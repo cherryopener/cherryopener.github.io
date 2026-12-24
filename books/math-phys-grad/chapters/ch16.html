@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>16 WKB와 특이 섭동 · 지식따개</title>
-<meta name="description" content="특이 섭동 · WKB 근사 · 전환점과 연결 공식 · 양자화 조건과 터널링 · 경계층과 맞춘 점근 전개 · 여러 척도 방법">
+<meta name="description" content="미분방정식의 점근 풀이: WKB 해와 오차 한계, 에어리 함수로 유도하는 연결 공식, 양자화 조건과 터널링, 이중 우물의 준위 갈라짐, 경계층의 맞춘 점근 전개, 영년항을 없애는 여러 척도 방법을 다룬다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,785 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="math-phys-grad" data-field="phys" data-chapter="ch16">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">16</span></div>
+    <h1 data-fill="chapter-title">WKB와 특이 섭동</h1>
+    <p class="lead">\(\hbar \to 0\)은 슈뢰딩거 방정식의 최고차 미분을 지우는 극한이다. 그래서 0차 근사를 풀고 보정을 더하는 보통의 섭동론이 시작조차 되지 않는다. 15장은 적분을 점근적으로 다루는 법을 세웠고, 이 장은 같은 일을 미분방정식에서 한다. 먼저 위상을 \(\hbar\)로 전개하는 WKB 근사를 오차 한계와 함께 세우고, 에어리 함수로 전환점을 건너 양자화 조건, 투과 인자, 이중 우물의 준위 갈라짐을 얻는다. 이어서 변화가 좁은 곳에 몰리는 문제(경계층)와 작은 효과가 오래 쌓이는 문제(여러 척도)를 다룬다. 마지막 예에서는 진폭의 흐름 방정식이 나오고, 그 구조가 재규격화군과 같음을 본다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>특이 섭동을 정칙 섭동과 구별하고, 주도 균형으로 알맞은 눈금을 찾을 수 있다.</li>
+      <li>WKB 해를 \(\hbar\)의 2차까지 유도하고, 성립 조건과 오차의 크기를 말할 수 있다.</li>
+      <li>에어리 함수로 연결 공식을 유도하고, 어느 방향으로 써야 하는지와 그 까닭을 설명할 수 있다.</li>
+      <li>양자화 조건, 투과 인자, 이중 우물의 갈라짐을 계산하고 수치 대각화와 비교할 수 있다.</li>
+      <li>경계층 문제의 바깥쪽 해와 안쪽 해를 맞추고, 여러 척도 방법으로 영년항을 없앨 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b><a href="ch14.html#def-asymptotic-expansion">14장의 점근 전개</a>, <a href="ch15.html#thm-airy-asymptotics">15장의 에어리 함수의 점근 꼴</a>과 <a href="ch15.html#def-stokes-line">스토크스 선</a>, <a href="../../math-phys/chapters/ch10.html#eq-damped-oscillator">학부 10장의 감쇠 진동자</a>, <a href="../../math-phys/chapters/ch11.html#thm-beta-gamma">학부 11장의 베타 함수</a>와 <a href="../../math-phys/chapters/ch11.html#ex-quartic-oscillator">거듭제곱 퍼텐셜의 주기</a>. 이 장은 \(\hbar\)를 식에 남긴다.</p>
   </header>
 
+  <!-- ============================================================ 16.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>특이 섭동</h2>
+    <p>슈뢰딩거 방정식 \(-\tfrac{\hbar^2}{2m}\psi'' + V\psi = E\psi\)에서 고전 극한을 얻겠다고 \(\hbar = 0\)을 넣으면 \((V - E)\psi = 0\)만 남는다. \(V(x) = E\)인 몇 점을 빼면 \(\psi = 0\)이고, 고전 역학은 어디에도 없다. 14장의 0차원 적분에서는 급수가 발산하기는 해도 0차 항이 \(g = 0\)의 답이었다. 여기서는 0차부터 답이 없다. 이런 문제에서는 \(\varepsilon\)을 지우기 전에 어떤 눈금으로 볼지를 먼저 정해야 한다. 이 절은 그런 문제를 가려내고 눈금을 찾는 법을 가장 작은 예로 익힌다.</p>
+    <div class="box def" id="def-singular-perturbation"><div class="box-h">정칙 섭동과 특이 섭동</div>
+      <p>작은 매개변수 \(\varepsilon\)이 든 문제 \(P_\varepsilon\)과, 거기에 \(\varepsilon = 0\)을 넣은 문제 \(P_0\)을 비교한다.</p>
+      <p>(1) \(\varepsilon \to 0^+\)에서 \(P_\varepsilon\)의 해가 모두, 생각하는 영역 전체에서 고르게 \(P_0\)의 해로 다가가면 <span class="term">정칙 섭동</span> <span class="en">(regular perturbation)</span>이라 한다. "고르게"는 두 해의 차이의 (영역 위에서의) 최댓값이 0으로 간다는 뜻이다. 점마다 따로 0으로 가는 것보다 강하다. 이때 차이는 대개 \(\varepsilon\)의 거듭제곱의 점근급수(<a href="ch14.html#def-asymptotic-expansion">정의 14.1</a>)로 전개된다. 급수가 수렴할 필요는 없다.</p>
+      <p>(2) 그렇지 않으면 <span class="term">특이 섭동</span> <span class="en">(singular perturbation)</span>이라 한다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>이 장이 다루는 특이 섭동은 세 모습이다. 앞의 둘은 \(\varepsilon\)이 최고차 도함수에 곱해져 \(P_0\)의 차수가 낮아지는 경우이고, 셋째는 차수는 그대로인데 영역이 무한한 경우다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>모습</th><th>가장 작은 예</th><th>\(P_0\)이 놓치는 것</th><th>방법</th></tr></thead>
+      <tbody>
+        <tr><td>어디서나 빠른 진동</td><td>\(\varepsilon^2y'' + y = 0\)</td><td>\(e^{\pm ix/\varepsilon}\): 해가 모두 사라짐</td><td>WKB (16.2~16.5절)</td></tr>
+        <tr><td>좁은 곳의 급한 변화</td><td>\(\varepsilon y'' + y' = 0\)</td><td>\(e^{-x/\varepsilon}\): 경계 조건 하나</td><td>맞춘 점근 전개 (16.6절)</td></tr>
+        <tr><td>오래 쌓이는 작은 효과</td><td>\(\ddot y + (1 + \varepsilon)^2y = 0\), \(t \ge 0\)</td><td>\(t\)가 \(1/\varepsilon\)일 때 1만큼 어긋나는 위상</td><td>여러 척도 (16.7절)</td></tr>
+      </tbody>
+    </table></div>
+    <p>셋째 예에서 \(\cos(1 + \varepsilon)t = \cos t - \varepsilon t\sin t + \cdots\)는 \(t\)를 고정하면 수렴하는 급수다. 그런데 어떤 \(\varepsilon\)에서도 \(t\)가 \(1/\varepsilon\)에 이르면 첫 보정이 0차 항만큼 크다. 정의에 "고르게"를 넣은 까닭이다.</p>
+    <div class="callout warn"><strong>정의가 다른 교재</strong><p>\(\varepsilon\)의 급수가 수렴하면 정칙, 수렴 반경이 0이거나 거듭제곱이 아니면 특이라고 나누는 교재가 있다. 그 정의로는 14장의 0차원 \(\varphi^4\) 적분(<a href="ch14.html#ex-zero-dim-phi4-borel">예제 14.5</a>)도 특이 섭동이다. 이 책은 0차 항이 \(P_0\)의 답인지를 기준으로 삼으므로 그것은 (발산하는 급수를 가진) 정칙 섭동이다. 급수의 수렴은 14장의 물음이고, 이 장의 물음은 0차 근사를 어디에서 시작하느냐다.</p></div>
+
+    <h3 id="s1-balance">주도 균형</h3>
+    <p>항이 셋 이상인 방정식에서 \(\varepsilon \to 0\)일 때 모든 항이 같은 크기로 남기는 어렵다. 그래서 다음 순서로 눈금을 찾는다. (1) 두 항이 크기가 같고 서로 지워진다고 가정한다. (2) 그 가정에서 미지수의 크기를 구한다. (3) 버린 항이 정말 더 작은지 확인한다. (3)을 통과한 짝을 <span class="term">주도 균형</span> <span class="en">(dominant balance)</span>이라 한다. 통과한 짝마다 해의 무리가 하나씩 있고, 방정식 \(P_0\)은 그 가운데 하나만 본다.</p>
+    <div class="box ex" id="ex-overdamped-roots"><div class="box-h">질량이 작은 감쇠 진동자의 두 시간 눈금</div>
+      <p>\(m\ddot x + b\dot x + kx = 0\)에서 시간을 \(b/k\)로 재면 \(\varepsilon\ddot y + \dot y + y = 0\), \(\varepsilon = mk/b^2\)이다. \(y = e^{\rho t}\)를 넣은 특성 방정식 \(\varepsilon\rho^2 + \rho + 1 = 0\)에서 (가) 주도 균형으로 두 근의 크기를 구하라. (나) 다음 항들을 구하라. (다) \(\varepsilon \to 0\)에서 사라지는 정보가 무엇인지 말하라.</p>
+      <p><b>풀이.</b> (가) 짝은 셋이다.</p>
+      <ul>
+        <li>\(\rho + 1 \approx 0\): \(\rho \approx -1\). 버린 항은 \(\varepsilon\)이라 작다. 통과.</li>
+        <li>\(\varepsilon\rho^2 + \rho \approx 0\): \(\rho \approx -1/\varepsilon\). 두 항의 크기가 \(1/\varepsilon\)이고 버린 항은 1이다. 통과.</li>
+        <li>\(\varepsilon\rho^2 + 1 \approx 0\): \(\rho \approx \pm i\varepsilon^{-1/2}\). 두 항의 크기는 1인데 버린 항이 \(\varepsilon^{-1/2}\)으로 더 크다. 탈락.</li>
+      </ul>
+      <p>(나) 첫째 근은 \(\rho = -1 - \varepsilon\rho^2\)에 되풀이해 넣는다. 둘째 근은 \(\rho = P/\varepsilon\)으로 눈금을 바꾸면 \(P^2 + P + \varepsilon = 0\)이 되어 정칙 섭동이고, \(P = -1 - \varepsilon/P\)에 되풀이해 넣는다.</p>
+      <div class="formula" id="eq-overdamped-roots">\[ \begin{aligned} \rho_1 &= -1 - \varepsilon - 2\varepsilon^2 + O(\varepsilon^3) \\ \rho_2 &= -\frac1\varepsilon + 1 + \varepsilon + O(\varepsilon^2) \end{aligned} \]</div>
+      <p>(다) \(\varepsilon = 0\)의 방정식 \(\dot y + y = 0\)은 1계라 처음 위치만 받아들인다. 둘째 해 \(e^{\rho_2t} \approx e^{-t/\varepsilon}\)이 처음 속도를 맡고, \(t\)가 \(\varepsilon\)의 몇 배가 되면 사라진다. 그 뒤의 운동은 처음 속도를 기억하지 못한다.</p>
+      <p><b>확인.</b> 근의 합은 \(-1/\varepsilon\)이어야 하고, 식 <a class="ref" href="#eq-overdamped-roots"></a>에서 \(\varepsilon^0\)과 \(\varepsilon^1\)의 항이 지워진다. \(\varepsilon = 0.05\)에서 정확한 근은 \(-1.055\,73\), \(-18.944\,27\)이고 이 식은 \(-1.055\), \(-18.95\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 방정식을 구간의 경계값 문제로 풀면 \(e^{\rho_2x}\)가 두께 \(\varepsilon\)의 층이 된다(<a class="ref" href="#calc-boundary-layer-composite"></a>).</p>
+    </div>
+    <p>같은 생각을 파동에 쓰자. \(\hbar^2\psi'' + p^2\psi = 0\)에 \(\psi = e^{S}\)를 넣으면 \(\hbar^2(S'' + S'^2) + p^2 = 0\)이다. \(S'^2\)과 \(p^2\)이 짝이면 \(S' = \pm ip/\hbar\)이고, 버린 항 \(\hbar^2S'' = \pm i\hbar p'\)은 \(\hbar\)가 작을 때 \(p^2\)보다 작다. 이 균형이 다음 절의 출발점이다. 균형이 깨지는 곳은 \(p = 0\), 곧 고전적인 입자가 되돌아서는 점이다.</p>
+  </section>
+
+  <!-- ============================================================ 16.2 -->
+  <section id="s2">
+    <h2>WKB 근사</h2>
+    <p>퍼텐셜이 상수이면 \(e^{\pm ipx/\hbar}\)가 정확한 해다. 퍼텐셜이 천천히 변하면 파동은 가는 곳마다 그 자리의 운동량 \(p(x)\)로 진동하리라고 짐작할 수 있다. 위상은 \(\tfrac1\hbar\int p\,dx\)가 될 것이다. 그런데 진폭은 어떻게 변하는가? "천천히"는 무엇에 견준 말인가? 오차는 얼마인가? 이 절은 위상을 \(\hbar\)로 전개해 앞의 둘에 답하고, 적분 방정식으로 셋째에 답한다. 『양자역학 (대학원)』 11장은 이 절의 해를 그대로 가져다 쓴다. 이 근사는 벤첼, 크라머스, 브릴루앙의 이름을 따서 <span class="term">WKB 근사</span> <span class="en">(WKB approximation)</span>라 하고, 수학에서는 리우빌-그린 근사라고도 부른다.</p>
+
+    <h3 id="s2-expansion">위상의 전개</h3>
+    <p>에너지 \(E\)인 1차원 슈뢰딩거 방정식을 다음 꼴로 쓴다.</p>
+    <div class="formula" id="eq-wkb-schrodinger">\[ \begin{aligned} &\hbar^2\psi'' + p(x)^2\psi = 0 \\ &p(x) = \sqrt{2m(E - V(x))} \end{aligned} \]<div class="where">\(E > V\)인 <b>허용 영역</b>에서 \(p > 0\)이다. \(E &lt; V\)인 <b>금지 영역</b>에서는 \(\kappa(x) = \sqrt{2m(V(x) - E)} > 0\)을 쓰고 \(p^2 = -\kappa^2\)이다. \(V(x) = E\)인 점이 <span class="term">전환점</span> <span class="en">(turning point)</span>이다.</div></div>
+    <p>해를 \(\psi = \exp\big(\tfrac i\hbar\int^x\sigma\,dx'\big)\)로 두면 \(\psi' = \tfrac{i\sigma}\hbar\psi\), \(\psi'' = \big(\tfrac{i\sigma'}\hbar - \tfrac{\sigma^2}{\hbar^2}\big)\psi\)이므로 선형 2계 방정식이 비선형 1계 방정식으로 바뀐다.</p>
+    <div class="formula" id="eq-wkb-riccati">\[ \sigma^2 - i\hbar\,\sigma' = p^2 \]</div>
+    <p>여기까지는 정확하다. \(\hbar\)가 이제 최고차 항에 곱해져 있지만 \(\sigma\)에 대한 이 방정식에서는 \(\hbar = 0\)이 뜻있는 답 \(\sigma = \pm p\)를 준다. 지수에 \(1/\hbar\)를 먼저 넣은 덕분이다. \(\sigma = \sigma_0 + \hbar\sigma_1 + \hbar^2\sigma_2 + \cdots\)를 넣고 \(\hbar\)의 차수마다 모으면 \(\sigma_0 = \pm p\)이고, \(n \ge 1\)에서</p>
+    <div class="formula" id="eq-wkb-recursion">\[ 2\sigma_0\sigma_n = i\sigma_{n-1}' - \sum_{j=1}^{n-1}\sigma_j\,\sigma_{n-j} \]</div>
+    <p>이다. 미분방정식을 풀 필요 없이 앞 항의 미분과 곱셈만으로 다음 항이 나온다. \(\sigma_0 = \pm p\)에서 처음 둘을 계산하면</p>
+    <div class="formula" id="eq-wkb-sigma12">\[ \begin{aligned} \sigma_1 &= \frac{i\sigma_0'}{2\sigma_0} = \frac i2\,\frac{p'}{p} \\ \sigma_2 &= \frac{i\sigma_1' - \sigma_1^2}{2\sigma_0} \\ &= \pm\Big(\frac{3p'^2}{8p^3} - \frac{p''}{4p^2}\Big) \end{aligned} \]</div>
+    <p>이다. 둘째 식에서 \(i\sigma_1' = -\tfrac12\big(\tfrac{p''}p - \tfrac{p'^2}{p^2}\big)\)와 \(-\sigma_1^2 = \tfrac{p'^2}{4p^2}\)을 썼다. \(\sigma_1\)은 부호와 무관하고, \(\tfrac i\hbar\cdot\hbar\int\sigma_1dx = -\tfrac12\ln p\)이므로 진폭 \(p^{-1/2}\)이 된다. \(\hbar\)의 1차까지 모으면 다음이 <b>WKB 해</b>다.</p>
+    <div class="formula" id="eq-wkb-solution">\[ \begin{aligned} \psi_\pm(x) &= \frac{1}{\sqrt{p(x)}}\exp\Big(\pm\frac i\hbar\int^xp\,dx'\Big) \\ \psi_\pm(x) &= \frac{1}{\sqrt{\kappa(x)}}\exp\Big(\pm\frac1\hbar\int^x\kappa\,dx'\Big) \end{aligned} \]<div class="where">윗줄은 허용 영역, 아랫줄은 금지 영역. 적분의 아래 끝은 상수 인자만 바꾼다. 일반해는 둘의 일차 결합이다.</div></div>
+    <p>진폭에는 고전적인 뜻이 있다. \(\lvert\psi_\pm\rvert^2 = 1/p\)은 속도에 반비례하고, 그 자리에 머무는 시간에 비례한다. 확률 흐름 \(\tfrac\hbar m\operatorname{Im}(\psi^*\psi')\)은 \(\psi_\pm\)에서 \(\pm\tfrac1m\)로 상수다. \(p^{-1/2}\)은 확률이 보존되도록 정해진 진폭이다.</p>
+    <p>이 구조는 모든 차수에서 유지된다. 허용 영역에서 \(\sigma = \mathcal P + i\mathcal Q\)로 실수부와 허수부를 나누면(식 <a class="ref" href="#eq-wkb-recursion"></a>에서 짝수 번째 \(\sigma_n\)은 실수, 홀수 번째는 순허수이므로 \(\mathcal P\)는 \(\hbar\)의 짝수 차수, \(\mathcal Q\)는 홀수 차수의 합이다) 식 <a class="ref" href="#eq-wkb-riccati"></a>의 허수부는 \(2\mathcal P\mathcal Q = \hbar\mathcal P'\), 곧 \(\mathcal Q = \tfrac\hbar2(\ln\mathcal P)'\)이다. 따라서</p>
+    <div class="formula" id="eq-wkb-all-orders">\[ \begin{aligned} \psi_\pm &= \frac{1}{\sqrt{\mathcal P}}\exp\Big(\pm\frac i\hbar\int^x\mathcal P\,dx'\Big) \\ \mathcal P &= p + \hbar^2\Big(\frac{3p'^2}{8p^3} - \frac{p''}{4p^2}\Big) + O(\hbar^4) \end{aligned} \]</div>
+    <p>이다(\(\hbar \to 0^+\)). 홀수 차수는 진폭으로만 들어가고, 위상의 보정은 \(\hbar\)의 두 차수마다 하나씩 온다.</p>
+
+    <h3 id="s2-validity">성립 조건과 오차</h3>
+    <p>식 <a class="ref" href="#eq-wkb-riccati"></a>에서 버린 항이 작으려면 \(\hbar\lvert p'\rvert \ll p^2\)이어야 한다. 파장을 \(2\pi\)로 나눈 길이 \(\bar\lambda = \hbar/p\)로 쓰면</p>
+    <div class="formula" id="eq-wkb-validity">\[ \begin{aligned} \Big\lvert\frac{d\bar\lambda}{dx}\Big\rvert = \frac{\hbar\,\lvert p'\rvert}{p^2} = \frac{m\hbar\,\lvert V'\rvert}{\lvert p\rvert^3} \ll 1 \end{aligned} \]</div>
+    <p>이다. 파장 하나를 가는 동안 파장 자체가 거의 변하지 않아야 한다. "천천히"는 파장에 견준 말이다. 전환점에서는 \(p \to 0\)이라 언제나 깨진다. 그러나 이 조건은 한 점에서의 어림일 뿐이고, 긴 구간을 지나며 쌓이는 오차는 말해 주지 않는다. 그것은 다음 정리가 정한다.</p>
+    <div class="box thm" id="thm-wkb-error"><div class="box-h">WKB 해의 오차 한계</div>
+      <p>구간 \([x_0, x_1]\)에서 \(p\)가 양수이고 두 번 연속 미분 가능하다 하자. 그러면 부호마다 다음 꼴의 정확한 해가 있다.</p>
+      <div class="formula" id="eq-wkb-error-bound">\[ \begin{aligned} &\psi = \frac{1}{\sqrt p}\exp\Big(\pm\frac i\hbar\int_{x_0}^xp\,dx'\Big)\big(1 + \eta(x)\big) \\ &\lvert\eta(x)\rvert \le e^{\mathcal K(x)} - 1 \\ &\mathcal K(x) = \hbar\int_{x_0}^x\Big\lvert\frac{1}{\sqrt p}\Big(\frac{1}{\sqrt p}\Big)''\Big\rvert\,dx' \end{aligned} \]</div>
+      <p>전환점에서 떨어진 정해진 구간에서는 \(\eta = O(\hbar)\)이다(\(\hbar \to 0^+\)).</p>
+    </div>
+    <p><b>증명.</b> (1) <i>변수를 바꾼다.</i> \(z = \tfrac1\hbar\int_{x_0}^xp\,dx'\), \(\psi = p^{-1/2}W(z)\)로 둔다. \(\psi''\)을 계산하면 \(W_z\)의 계수 \(\tfrac1\hbar\big[2(p^{-1/2})'p + p^{-1/2}p'\big]\)이 0이 되어(이것이 \(p^{-1/2}\)을 고른 이유다)</p>
+    <div class="formula" id="eq-wkb-liouville">\[ \begin{aligned} &W_{zz} + W = -h\,W \\ &h = \frac{\hbar^2}{p^{3/2}}\Big(\frac{1}{\sqrt p}\Big)'' \end{aligned} \]</div>
+    <p>가 남는다. 근사는 \(h\)를 버린 것이다.</p>
+    <p>(2) <i>적분 방정식으로 쓴다.</i> \(W(0) = 1\), \(W_z(0) = i\)인 해는 \(W(z) = e^{iz} - \int_0^z\sin(z - z')\,h(z')\,W(z')\,dz'\)을 만족한다(두 번 미분하면 식 <a class="ref" href="#eq-wkb-liouville"></a>이 된다). \(W = e^{iz}(1 + \eta)\)로 두면</p>
+    <div class="formula">\[ \begin{aligned} \eta(z) = -\int_0^z&e^{-i(z-z')}\sin(z - z') \\ &\times h(z')\,\big(1 + \eta(z')\big)\,dz' \end{aligned} \]</div>
+    <p>이다. (3) <i>되풀이해 넣는다.</i> \(\eta = \sum_{k\ge1}\eta_k\), \(\eta_1\)은 오른쪽에서 \(\eta = 0\)으로 둔 것이라 하자. \(\lvert e^{-i(z-z')}\sin(z-z')\rvert \le 1\)이고 \(\int_0^z\lvert h\rvert dz' = \mathcal K\)이므로 귀납법으로 \(\lvert\eta_k\rvert \le \mathcal K^k/k!\)이다. 급수는 고르게 수렴하므로 합이 적분 방정식의 해이고, 크기는 \(e^{\mathcal K} - 1\) 이하다. 아래 부호의 해는 켤레다. ∎</p>
+    <p>금지 영역에서도 같은 논법이 통한다. \(\sin\)이 \(\sinh\)로 바뀌고, 해가 가장 작은 끝에서 출발하면 핵이 \(\tfrac12\) 이하로 눌려 한계가 \(e^{\mathcal K/2} - 1\)이 된다(DLMF 2.7(iii)절의 식 2.7.23). 줄어드는 해는 작아지는 쪽 끝에서 정해야 한다는 조건을 기억해 두자. 다음 절의 방향 문제가 이것이다.</p>
+    <p><b>보기.</b> 직선 퍼텐셜에서 전환점까지의 거리를 \(d\)라 하면 \(p = \sqrt{2mF\,d}\)이다. \(\big(d^{-1/4}\big)'' = \tfrac5{16}d^{-9/4}\)이므로 \(d\)에서 무한대까지의 \(\mathcal K\)는 \(\hbar\tfrac{5}{16\sqrt{2mF}}\int_d^\infty d'^{-5/2}dd' = \tfrac{5}{36\,\xi}\), \(\xi = \tfrac1\hbar\cdot\tfrac23\sqrt{2mF}\,d^{3/2}\)이다. 같은 계산으로 식 <a class="ref" href="#eq-wkb-all-orders"></a>의 \(\hbar^2\)항이 주는 위상은 그 절반 \(\tfrac{5}{72\,\xi}\)이고, 이것은 <a href="ch15.html#eq-airy-asymptotics">15장 식 (15.31)</a>에서 안장점으로 얻은 다음 항과 같다. \(\xi = 1\), 곧 위상으로 재어 파장의 6분의 1쯤만 떨어져도 보정은 \(7\%\)다. 전환점이 문제를 일으키는 곳은 생각보다 좁다.</p>
+
+    <div class="box ex" id="ex-euler-langer"><div class="box-h">역제곱 퍼텐셜: 성립 조건과 랭어 보정</div>
+      <p>\(x > 0\)에서 \(\hbar^2\psi'' + \tfrac{c^2}{x^2}\psi = 0\)(\(c > 0\))을 보자. (가) WKB 해와 성립 조건을 구하라. (나) 위상을 \(\hbar\)의 다음 항까지 구하라. (다) 정확한 해와 비교하고, \(c^2\)을 어떻게 고치면 WKB가 정확해지는지 말하라.</p>
+      <p><b>풀이.</b> (가) \(p = c/x\)이므로 \(\psi_\pm = \sqrt{\tfrac xc}\,e^{\pm i(c/\hbar)\ln x}\)이다. 식 <a class="ref" href="#eq-wkb-validity"></a>의 왼쪽은 \(\hbar/c\)로 어디서나 같다. 이 퍼텐셜에는 길이 눈금이 없으므로 \(x\)가 크다고 좋아지지 않고, \(\hbar \ll c\)만이 조건이다.</p>
+      <p>(나) \(p' = -c/x^2\), \(p'' = 2c/x^3\)이므로 \(\tfrac{3p'^2}{8p^3} - \tfrac{p''}{4p^2} = \tfrac{3}{8cx} - \tfrac{1}{2cx} = -\tfrac{1}{8cx}\)이고, \(\ln x\)의 계수는 \(\tfrac c\hbar - \tfrac{\hbar}{8c}\)가 된다.</p>
+      <p>(다) \(\psi = x^r\)을 넣으면 \(r(r-1) = -c^2/\hbar^2\)이고</p>
+      <div class="formula" id="eq-euler-exact-exponent">\[ \begin{aligned} r &= \frac12 \pm i\sqrt{\frac{c^2}{\hbar^2} - \frac14} \\ &= \frac12 \pm i\Big(\frac c\hbar - \frac{\hbar}{8c} + \cdots\Big) \end{aligned} \]</div>
+      <p>이다. \(c^2\)을 \(c^2 - \tfrac{\hbar^2}4\)로 바꾸어 WKB 해를 쓰면 정확한 해가 된다. 이것을 <span class="term">랭어 보정</span> <span class="en">(Langer correction)</span>이라 한다.</p>
+      <p><b>확인.</b> \(c = 2\hbar\)에서 \(\ln x\)의 계수는 WKB 2, 다음 항까지 \(1.9375\), 정확한 값 \(1.936\,49\)이다. \(c &lt; \hbar/2\)이면 정확한 해는 진동하지 않는데 WKB는 진동한다고 한다. 조건 \(\hbar \ll c\)가 깨진 곳이다. 문턱 \(\tfrac14\)은 10장의 하디 부등식에서 나온 값과 같다(<a href="ch10.html#ex-inverse-square-potential">예제 10.8</a>).</p>
+      <p><b>어디에 쓰이나.</b> 중심력의 지름 방정식에서 원심 항 \(-l(l+1)\hbar^2/r^2\)에서는 \(c^2 = -l(l+1)\hbar^2\)이고, 보정하면 \(-(l + \tfrac12)^2\hbar^2\)이 된다. 이것을 쓰면 수소 원자의 WKB 준위가 정확해진다(<a class="ref" href="#prob-hydrogen-langer"></a>).</p>
+    </div>
+    <div class="callout deep"><strong>\(\hbar\)의 급수는 수렴하는가</strong><p>식 <a class="ref" href="#eq-wkb-recursion"></a>의 급수는 대개 발산하는 점근급수다. 14장의 보렐 합으로 뜻을 주고, 합이 스토크스 선에서 뛰는 양까지 따라가면 근사가 아니라 정확한 양자화 조건을 얻는다. 이것을 정확한 WKB(exact WKB)라 하고 리서전스의 대표적인 응용이다(4차 진동자의 경우는 A. Voros, Ann. Inst. H. Poincaré A 39, 211 (1983)). 이 책은 다루지 않는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 16.3 -->
+  <section id="s3">
+    <h2>전환점과 연결 공식</h2>
+    <p>전환점에서는 \(p^{-1/2}\)이 발산하고 WKB 해가 뜻을 잃는다. 그런데 속박 상태나 터널링을 다루려면 한쪽의 해가 다른 쪽에서 무엇이 되는지를 알아야 한다. 금지 영역에서 줄어드는 해는 허용 영역의 어떤 정상파와 이어지는가? 두 영역의 WKB 해를 전환점에서 그냥 이어 붙일 수는 없다. 대신 전환점 근처에서 퍼텐셜을 직선으로 바꾸면 방정식이 에어리 방정식이 되고, 15장이 에어리 함수의 양쪽 점근 꼴을 이미 구해 두었다. 이 절은 그 결과를 두 영역에 맞추어 연결 공식을 얻고, 공식을 한쪽 방향으로만 써야 하는 까닭을 밝힌다.</p>
+
+    <h3 id="s3-linear">전환점 근처의 직선 퍼텐셜</h3>
+    <p>\(x_2\)가 전환점이고 왼쪽이 허용, 오른쪽이 금지 영역이라 하자. \(F = V'(x_2) > 0\)이면 이 점을 <span class="term">단순 전환점</span> <span class="en">(simple turning point)</span>이라 한다. 가까이에서 \(V - E \approx F(x - x_2)\)이므로 식 <a class="ref" href="#eq-wkb-schrodinger"></a>는</p>
+    <div class="formula" id="eq-turning-point-scale">\[ \begin{aligned} &\frac{d^2\psi}{du^2} = u\,\psi \\ &u = \frac{x - x_2}{\ell} \\ &\ell = \Big(\frac{\hbar^2}{2mF}\Big)^{1/3} \end{aligned} \]</div>
+    <p>이 된다. <a href="ch15.html#eq-airy-equation">15장의 에어리 방정식(식 (15.29))</a>이다. \(\ell\)은 전환점 근처에서 파동이 느끼는 유일한 길이이고, <a href="ch15.html#prob-airy-zeros-bouncer">문제 15.6</a>에서 벽에 떨어지는 입자의 준위를 잰 자와 같다.</p>
+    <p>전환점에서 잰 위상과 지수를 양쪽에서 같은 글자로 적는다.</p>
+    <div class="formula" id="eq-wkb-phase-from-turning-point">\[ w(x) = \begin{cases} \dfrac1\hbar\displaystyle\int_x^{x_2}p\,dx' & (x &lt; x_2) \\[2ex] \dfrac1\hbar\displaystyle\int_{x_2}^x\kappa\,dx' & (x > x_2) \end{cases} \]</div>
+    <p>직선 퍼텐셜에서는 \(\kappa = \tfrac\hbar\ell\sqrt u\)이므로 \(w = \tfrac23\lvert u\rvert^{3/2}\)이고, 이것은 15장의 \(\xi\)와 같다.</p>
+    <p>두 근사가 함께 맞는 구간이 있어야 맞출 수 있다. WKB는 \(\lvert u\rvert \gg 1\), 곧 \(\lvert x - x_2\rvert \gg \ell\)을 바란다. 직선 근사는 퍼텐셜이 휘는 효과가 위상에 주는 차이가 작기를 바란다. \(V\)가 휘는 길이를 \(L\)이라 하면 그 차이는 \(\tfrac1\hbar\sqrt{2mF}\,\lvert x - x_2\rvert^{5/2}/L\) 정도다. 두 조건을 \(\hbar\)로 쓰면</p>
+    <div class="formula" id="eq-turning-point-overlap">\[ \hbar^{2/3} \ll \lvert x - x_2\rvert \ll \hbar^{2/5} \]<div class="where">나머지 양(\(m\), \(F\), \(L\))은 1 정도로 눈금을 맞춘 것이다.</div></div>
+    <p>이다. \(\hbar \to 0\)이면 겹치는 구간의 양끝의 비가 \(\hbar^{-4/15}\)으로 한없이 벌어진다. 이런 구간에서 두 근사를 같다고 놓는 방법은 16.6절에서 일반적인 이름을 얻는다.</p>
+
+    <h3 id="s3-connection">연결 공식</h3>
+    <div class="box thm" id="thm-wkb-connection"><div class="box-h">단순 전환점의 연결 공식</div>
+      <p>\(V\)가 매끄럽고 \(x_2\)가 위와 같은 단순 전환점이라 하자. \(x\)를 \(x_2\)의 양쪽에 고정하고 \(\hbar \to 0^+\)로 보낼 때, 화살표의 왼쪽이 알려지면 오른쪽이 따라 나온다. 오차는 진폭에 견주어 \(O(\hbar)\)이다.</p>
+      <div class="formula" id="eq-wkb-connection-formulas">\[ \begin{aligned} &\text{금지 영역} \Longrightarrow \text{허용 영역} \\ &\ \frac{1}{2\sqrt\kappa}\,e^{-w} \Longrightarrow \frac{1}{\sqrt p}\cos\Big(w - \frac\pi4\Big) \\[1ex] &\text{허용 영역} \Longrightarrow \text{금지 영역} \\ &\ -\frac{1}{\sqrt p}\sin\Big(w - \frac\pi4\Big) \Longrightarrow \frac{1}{\sqrt\kappa}\,e^{w} \end{aligned} \]</div>
+      <p>윗줄의 왼쪽은 "\(x\)가 커질 때 줄어드는 해, 곧 \(e^{+w}\)가 섞이지 않은 해"라는 뜻이다. 아랫줄은 위상이 \(\cos(w - \tfrac\pi4)\)에서 벗어난 모든 해에 쓴다. \(\varphi\)가 \(\pi\)의 정수배가 아닌 상수이면</p>
+      <div class="formula" id="eq-wkb-connection-general">\[ \frac{\cos(w - \frac\pi4 + \varphi)}{\sqrt p} \Longrightarrow \frac{\sin\varphi}{\sqrt\kappa}\,e^{w} \]</div>
+      <p>이다. 금지 영역이 왼쪽인 전환점 \(x_1\)에서도 \(w\)를 \(x_1\)에서 재면 같은 식이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>전환점 근처의 해.</i> 식 <a class="ref" href="#eq-turning-point-scale"></a>의 해는 \(\operatorname{Ai}(u)\)와 \(\operatorname{Bi}(u)\)의 결합이다. 겹치는 구간에서는 \(\lvert u\rvert \gg 1\)이므로 <a href="ch15.html#eq-airy-asymptotics">15장 식 (15.31)</a>과 <a href="ch15.html#eq-airy-bi-asymptotics">식 (15.32)</a>의 선도 항을 쓴다.</p>
+    <div class="formula" id="eq-airy-wkb-dictionary">\[ \begin{aligned} \sqrt{\frac{\pi\ell}\hbar}\operatorname{Ai}(u) &\approx \begin{cases} \dfrac{1}{\sqrt p}\cos\Big(w - \dfrac\pi4\Big) & (u &lt; 0) \\[2ex] \dfrac{1}{2\sqrt\kappa}\,e^{-w} & (u > 0) \end{cases} \\[1ex] \sqrt{\frac{\pi\ell}\hbar}\operatorname{Bi}(u) &\approx \begin{cases} -\dfrac{1}{\sqrt p}\sin\Big(w - \dfrac\pi4\Big) & (u &lt; 0) \\[2ex] \dfrac{1}{\sqrt\kappa}\,e^{w} & (u > 0) \end{cases} \end{aligned} \]</div>
+    <p>앞 인자는 \(p = \tfrac\hbar\ell\lvert u\rvert^{1/2}\)에서 \(\lvert u\rvert^{-1/4} = \sqrt{\hbar/\ell}\;p^{-1/2}\)임을 쓴 것이다. 오른쪽은 모두 그 영역의 WKB 해이므로, 겹치는 구간에서 계수를 정하면 그 영역 전체에서 같은 계수의 WKB 해로 이어진다(<a class="ref" href="#thm-wkb-error"></a>).</p>
+    <p>(2) <i>윗줄.</i> 금지 영역에서 \(e^{+w}\)가 없는 해는 상수배를 빼면 하나뿐이다. 겹치는 구간에서 \(\operatorname{Bi}\)의 성분이 있으면 오른쪽으로 갈수록 \(e^{+w}\)로 자라므로 그 계수는 0이고, 해는 \(\operatorname{Ai}\)다. 식 <a class="ref" href="#eq-airy-wkb-dictionary"></a>의 첫 줄이 허용 영역의 꼴을 준다.</p>
+    <p>(3) <i>아랫줄.</i> \(\cos(w - \tfrac\pi4 + \varphi) = \cos\varphi\cos(w - \tfrac\pi4) - \sin\varphi\sin(w - \tfrac\pi4)\)이므로 전환점 근처의 해는 \(\cos\varphi\operatorname{Ai} + \sin\varphi\operatorname{Bi}\)에 비례한다. \(\sin\varphi \ne 0\)이면 금지 영역에서 \(\operatorname{Bi}\)가 이긴다. 오차가 \(O(\hbar)\)인 것은 아래의 <a class="ref" href="#thm-langer-uniform"></a>에서 나온다. ∎</p>
+    <div class="callout warn"><strong>거꾸로 쓰면 안 되는 까닭</strong><p>두 화살표를 뒤집으면 모르는 것을 안다고 하게 된다. 허용 영역의 해가 \(\cos(w - \tfrac\pi4)\)라는 것은 \(O(\hbar)\)의 위상 오차 안에서만 안다. 그 오차 \(\varphi\)는 금지 영역에서 \(\varphi\,e^{w}\)로 자라 \(\tfrac12e^{-w}\)를 덮는다. 또 금지 영역의 해가 \(e^{w}/\sqrt\kappa\)라는 것만 알면, 그 뒤에 숨은 \(e^{-w}\)의 계수는 모른다. 허용 영역의 \(\cos(w - \tfrac\pi4)\)의 계수가 바로 그것이다. 외우는 법: 아는 쪽에서 출발해 <b>해가 커지는 방향으로</b> 나아간다.</p></div>
+
+    <div class="box ex" id="ex-connection-direction"><div class="box-h">백만 분의 1의 위상 오차</div>
+      <p>직선 퍼텐셜에서 허용 영역의 파동이 \(\cos(w - \tfrac\pi4 + \varphi)\), \(\varphi = 10^{-6}\)이다. (가) 정확한 해를 써라. (나) \(u = 3, 4, 5\)에서 \(\varphi = 0\)인 해와 비교하라. (다) 두 항의 크기가 같아지는 곳을 연결 공식으로 어림하라.</p>
+      <p><b>풀이.</b> (가) \(\psi = \cos\varphi\operatorname{Ai}(u) + \sin\varphi\operatorname{Bi}(u)\)이다. 허용 영역에서는 \(\varphi = 0\)인 해와 백만 분의 1만큼 다르다.</p>
+      <p>(나) 값은 다음과 같다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(u\)</th><th>\(\operatorname{Ai}(u)\)</th><th>\(10^{-6}\operatorname{Bi}(u)\)</th><th>\(\psi\)</th></tr></thead>
+        <tbody>
+          <tr><td>3</td><td>\(6.591 \times 10^{-3}\)</td><td>\(1.40 \times 10^{-5}\)</td><td>\(6.605 \times 10^{-3}\)</td></tr>
+          <tr><td>4</td><td>\(9.516 \times 10^{-4}\)</td><td>\(8.38 \times 10^{-5}\)</td><td>\(1.035 \times 10^{-3}\)</td></tr>
+          <tr><td>5</td><td>\(1.083 \times 10^{-4}\)</td><td>\(6.58 \times 10^{-4}\)</td><td>\(7.66 \times 10^{-4}\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>(다) \(\tfrac12e^{-w} = \varphi\,e^{w}\)에서 \(w = \tfrac12\ln\tfrac{1}{2\varphi} = 6.56\), \(u = (\tfrac32w)^{2/3} = 4.59\)이다. 정확한 값으로 푼 교차점도 \(4.59\)다.</p>
+      <p><b>확인.</b> \(\varphi\)를 백 배 줄여도 \(w\)는 \(\ln10 = 2.3\)만 늘어난다. 위상을 아무리 잘 알아도 금지 영역 깊은 곳의 값은 알 수 없다.</p>
+      <p><b>어디에 쓰이나.</b> 미분방정식을 허용 영역에서 금지 영역으로 적분해 속박 상태를 찾는 사격법이 언제나 발산하는 이유다. 발산의 부호가 바뀌는 에너지가 고유값이고, 다음 절의 양자화 조건은 그 조건을 식으로 쓴 것이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="4차 퍼텐셜의 n = 4 상태. 정확한 파동함수와 WKB 해가 전환점 1.79에서 떨어진 곳에서 거의 겹치고, 전환점에서 WKB 해가 발산한다"><defs><clipPath id="f1601-clip-a"><rect x="44" y="20" width="326" height="205"/></clipPath></defs><line x1="44" y1="225" x2="44" y2="20" class="s-grid"/><text x="44" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="160.4" y1="225" x2="160.4" y2="20" class="s-grid"/><text x="160.4" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">1</text><line x1="276.9" y1="225" x2="276.9" y2="20" class="s-grid"/><text x="276.9" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">2</text><line x1="44" y1="225" x2="370" y2="225" class="s-grid"/><text x="37" y="230" class="t-dim" style="font-size:14px" text-anchor="end">−1</text><line x1="44" y1="139.6" x2="370" y2="139.6" class="s-grid"/><text x="37" y="144.6" class="t-dim" style="font-size:14px" text-anchor="end">0</text><line x1="44" y1="54.2" x2="370" y2="54.2" class="s-grid"/><text x="37" y="59.2" class="t-dim" style="font-size:14px" text-anchor="end">1</text><line x1="252.2" y1="225" x2="252.2" y2="20" class="s-line" style="stroke-width:1.4" stroke-dasharray="2 4"/><path d="M44,83.8 L48.2,84.6 L52.9,87.1 L57.5,91.4 L62.2,97.2 L67.3,105.2 L72.4,114.6 L93.9,159.7 L103.2,176.8 L108.4,184.3 L113.5,190.1 L118.2,193.6 L122.8,195.3 L127.5,195.3 L132.6,193.2 L137.7,189.1 L142.9,183.1 L148,175.4 L153.6,165.5 L176.9,117.8 L187.6,98.8 L193.7,90.3 L199.8,83.9 L205.4,79.8 L211.4,77.4 L216.1,76.9 L220.8,77.5 L225.9,79.3 L231,82.1 L240.8,89.5 L262.7,109.7 L273,118.1 L284.7,125.9 L296.3,131.4 L309.4,135.4 L324.3,137.9 L342.5,139.1 L370,139.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1601-clip-a)"/><path d="M44,83.8 L49,84.8 L53.9,87.9 L59.3,93.4 L64.7,100.9 L74.7,118.9 L97,165.8 L102.9,176.2 L107.8,183.6 L112.8,189.4 L117.8,193.4 L122.7,195.4 L127.7,195.4 L132.3,193.7 L137.3,189.9 L142.2,184.4 L147.6,176.6 L157.1,159.5 L180.8,111.5 L187.8,99.4 L194.4,89.9 L199,84.7 L203.1,80.9 L207.7,77.7 L212.3,75.5 L216.4,74.4 L221,73.8 L237.1,74.3 L240.4,73.5 L242.9,72 L244.6,70.3 L246.2,67.6 L248.3,61.5 L250,51.5 L250.8,41.3" class="s-acc2" style="stroke-width:2" stroke-dasharray="7 4" fill="none" clip-path="url(#f1601-clip-a)"/><path d="M253.6,71.3 L254.8,81.5 L256.5,89.7 L259.4,97.6 L263.5,104.8 L269.4,112.2 L276.4,118.9 L284,124.6 L292.2,129.3 L299.8,132.5 L307.4,134.8 L316.1,136.7 L326.1,138 L349.5,139.3 L393.3,139.6" class="s-acc2" style="stroke-width:2" stroke-dasharray="7 4" fill="none" clip-path="url(#f1601-clip-a)"/><text x="252.2" y="14" class="t-math" style="font-size:15px" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="366" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="155.8" y="201.1" class="t-dim" style="font-size:14px">정확한 해</text><text x="265.2" y="55.9" class="t-dim" style="font-size:14px">WKB</text><text x="50" y="34" class="t-math" style="font-size:16px"><tspan font-style="italic">ψ</tspan><tspan baseline-shift="sub" font-size="72%">4</tspan></text></svg><svg viewBox="0 0 380 270" role="img" aria-label="전환점 근처를 넓힌 그림. 직선 퍼텐셜의 에어리 함수는 전환점 근처에서만 맞고, 고르게 성립하는 랭어 근사는 어디서나 정확한 해와 겹친다"><defs><clipPath id="f1601-clip-b"><rect x="44" y="20" width="326" height="205"/></clipPath></defs><line x1="64.4" y1="225" x2="64.4" y2="20" class="s-grid"/><text x="64.4" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">1.2</text><line x1="145.9" y1="225" x2="145.9" y2="20" class="s-grid"/><text x="145.9" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">1.6</text><line x1="227.4" y1="225" x2="227.4" y2="20" class="s-grid"/><text x="227.4" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">2.0</text><line x1="308.9" y1="225" x2="308.9" y2="20" class="s-grid"/><text x="308.9" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">2.4</text><line x1="44" y1="173.8" x2="370" y2="173.8" class="s-grid"/><text x="37" y="178.8" class="t-dim" style="font-size:14px" text-anchor="end">0</text><line x1="44" y1="109.7" x2="370" y2="109.7" class="s-grid"/><text x="37" y="114.7" class="t-dim" style="font-size:14px" text-anchor="end">0.5</text><line x1="44" y1="45.6" x2="370" y2="45.6" class="s-grid"/><text x="37" y="50.6" class="t-dim" style="font-size:14px" text-anchor="end">1</text><line x1="184.2" y1="225" x2="184.2" y2="20" class="s-line" style="stroke-width:1.4" stroke-dasharray="2 4"/><path d="M44,155.8 L56,135.4 L66.3,119.4 L76.1,106.4 L85.4,96.4 L94.6,88.6 L103.9,83.3 L108.2,81.6 L113.1,80.4 L122.4,79.7 L128.9,80.6 L136,82.5 L143.6,85.7 L151.2,89.9 L166.5,100.3 L200.7,127.4 L217.6,139.6 L227.4,145.8 L236.7,151 L245.9,155.5 L255.2,159.3 L266.1,163 L276.9,165.9 L288.4,168.3 L300.9,170.1 L329.7,172.5 L370,173.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1601-clip-b)"/><path d="M44,188.1 L60.3,154.9 L70.1,136.1 L79.4,120.5 L88.1,108 L97.3,97.7 L106,90.7 L110.4,88.2 L115.3,86.2 L119.6,85 L124.5,84.5 L131.1,84.7 L137.6,86.1 L144.7,88.7 L152.3,92.4 L166.5,101.4 L200.7,126.8 L218.2,138.6 L237.2,149.3 L247,153.8 L256.8,157.6 L267.7,161.2 L279.1,164.2 L291.1,166.7 L303.6,168.7 L332.4,171.5 L370,173.1" class="s-line" style="stroke-width:2" stroke-dasharray="2 4" fill="none" clip-path="url(#f1601-clip-b)"/><circle cx="54.2" cy="137.5" r="3.4" class="f-acc2"/><circle cx="74.6" cy="107.7" r="3.4" class="f-acc2"/><circle cx="94.9" cy="88" r="3.4" class="f-acc2"/><circle cx="115.3" cy="79.9" r="3.4" class="f-acc2"/><circle cx="135.7" cy="82.5" r="3.4" class="f-acc2"/><circle cx="156.1" cy="93.1" r="3.4" class="f-acc2"/><circle cx="176.4" cy="108.3" r="3.4" class="f-acc2"/><circle cx="196.8" cy="124.6" r="3.4" class="f-acc2"/><circle cx="217.2" cy="139.5" r="3.4" class="f-acc2"/><circle cx="237.6" cy="151.6" r="3.4" class="f-acc2"/><circle cx="257.9" cy="160.4" r="3.4" class="f-acc2"/><circle cx="278.3" cy="166.3" r="3.4" class="f-acc2"/><circle cx="298.7" cy="169.9" r="3.4" class="f-acc2"/><circle cx="319.1" cy="171.9" r="3.4" class="f-acc2"/><circle cx="339.4" cy="172.9" r="3.4" class="f-acc2"/><text x="184.2" y="14" class="t-math" style="font-size:15px" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="366" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="58.3" y="204.5" class="t-dim" style="font-size:14px">직선 퍼텐셜(점선)</text><text x="227.4" y="94.3" class="t-dim" style="font-size:14px">점: 랭어 근사</text></svg></div>
+      <!-- sim: wkb-turning-point -->
+      <figcaption><b>그림 16-1.</b> \(H = \tfrac12p^2 + x^4\)(\(\hbar = m = 1\))의 \(n = 4\) 상태. (가) 정확한 파동함수(실선)와 연결 공식으로 이은 WKB 해(파선). \(x_2 = 1.79\)에서만 발산한다. (나) 전환점 근처. 직선 퍼텐셜의 에어리 함수(점선)는 \(x_2\)에서 0.2쯤까지만 맞고, 랭어의 근사(점)는 어디서나 맞는다. 높이를 따로 맞추지 않았다. 규격화는 16.4절의 식 <a class="ref" href="#eq-wkb-normalization"></a>를 쓴다.</figcaption>
+    </figure>
+
+    <h3 id="s3-langer">고르게 성립하는 근사</h3>
+    <p>전환점 근처와 먼 곳에서 다른 식을 쓰는 대신, 처음부터 에어리 함수의 인수를 구부려 한 식으로 쓸 수 있다. <a class="ref" href="#thm-wkb-error"></a>의 증명에서 변수를 \(z\)로 바꾼 것은 방정식을 \(W'' = -W\)에 맞춘 것이었다. 여기서는 \(W'' = \zeta W\)에 맞춘다.</p>
+    <div class="box thm" id="thm-langer-uniform"><div class="box-h">랭어의 균일 근사</div>
+      <p>\(V\)가 매끄럽고 구간 \([a, b]\) 안의 전환점이 단순 전환점 \(x_2\) 하나뿐이라 하자. \(\zeta(x)\)를 \(\tfrac23\lvert\zeta\rvert^{3/2} = \hbar w(x)\)로 정하고 부호는 금지 영역에서 양, 허용 영역에서 음으로 한다. 그러면 \(\zeta\)는 \(x_2\)를 넘어 매끄럽고 \(\zeta' > 0\)이며, 다음 꼴의 해가 있다.</p>
+      <div class="formula" id="eq-langer-uniform">\[ \begin{aligned} \psi(x) \approx {}&\frac{\sqrt\pi}{\hbar^{1/6}}\Big(\frac{\zeta}{2m(V - E)}\Big)^{1/4} \\ &\times\operatorname{Ai}\big(\hbar^{-2/3}\zeta(x)\big) \end{aligned} \]</div>
+      <p>오차는 \([a, b]\) 전체에서 고르게, 에어리 함수의 포락선에 견주어 \(O(\hbar)\)이다(\(\hbar \to 0^+\)). \(\operatorname{Ai}\)를 \(\operatorname{Bi}\)로 바꾸면 둘째 해다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>\(\zeta\)의 정의를 미분하면 양쪽 영역에서 모두 \(\zeta\zeta'^2 = 2m(V - E)\)이다. \(x_2\) 근처에서 \(\zeta \approx (2mF)^{1/3}(x - x_2)\)이므로 \(\zeta\)는 매끄럽고 \(\zeta' > 0\)이다. \(\psi = \zeta'^{-1/2}W(\zeta)\)를 넣으면</p>
+        <div class="formula">\[ \begin{aligned} \hbar^2W_{\zeta\zeta} &= (\zeta - \hbar^2r)\,W \\ r &= \zeta'^{-3/2}\big(\zeta'^{-1/2}\big)'' \end{aligned} \]</div>
+        <p>이다. 식 <a class="ref" href="#eq-wkb-liouville"></a>의 \(h\)는 전환점에서 발산했지만 \(r\)은 \(\zeta' > 0\)이라 유계다. \(\hbar^2r\)을 버리면 \(W = \operatorname{Ai}(\hbar^{-2/3}\zeta)\)이고, \(\zeta'^{-1/2} = \big(\zeta/(2m(V-E))\big)^{1/4}\)이다. 버린 항을 적분 방정식으로 되돌려 넣어 오차를 누르는 단계는 <a class="ref" href="#thm-wkb-error"></a>과 같은 방식이고, 핵이 에어리 함수로 바뀐다. 모든 차수의 전개와 오차 항은 DLMF 2.8(iii)절에 있다(그곳의 \(u\)가 여기의 \(1/\hbar\)이다).</p>
+      </details>
+    </div>
+    <p>\(\lvert\zeta\rvert \gg \hbar^{2/3}\)에서 에어리 함수의 점근 꼴을 넣으면 식 <a class="ref" href="#eq-wkb-connection-formulas"></a>의 윗줄이 앞 인자까지 그대로 나온다. 맞추는 구간을 따로 고르지 않아도 되므로 연결 공식의 가장 깔끔한 증명이기도 하다. 그림 16-1 (나)의 점은 이 식에 WKB 준위 \(E_4 = 10.2265\)(16.4절)를 넣은 값이고, \(0 \le x \le 3\)에서 가장 큰 오차는 0.007이다. 정확한 준위 \(10.2443\)을 넣으면 0.004로 준다.</p>
+
+    <h3 id="s3-stokes">복소평면에서 본 전환점</h3>
+    <p>전환점을 지나지 않고 돌아가는 길도 있다. \(V\)가 해석 함수이면 \(x\)를 복소수로 보고 \(x_2\)에서 멀리 떨어져 위 반평면으로 반 바퀴 돈다. 그 길 위에서는 WKB 해가 언제나 맞고, 바뀌는 것은 두 지수의 계수뿐이다. 두 지수 \(e^{\pm Q/\hbar}\), \(Q = \int_{x_2}^x\sqrt{2m(V-E)}\,dx'\)에서 \(Q\)가 실수인 곳이 스토크스 선, 순허수인 곳이 반스토크스 선이다(<a href="ch15.html#def-stokes-line">정의 15.3</a>의 관례). 단순 전환점에서는 \(Q \propto (x - x_2)^{3/2}\)이므로 두 종류의 선이 셋씩, \(120^\circ\) 간격으로 나온다.</p>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 310" role="img" aria-label="조화 진동자의 복소 x 평면. 전환점 둘에서 스토크스 선과 반스토크스 선이 셋씩 120도 간격으로 나온다. 두 전환점 사이의 허용 영역은 반스토크스 선이고 바깥 실수축은 스토크스 선이다"><defs><clipPath id="f1602-clip"><rect x="10" y="10" width="400" height="290"/></clipPath></defs><line x1="210" y1="300" x2="210" y2="10" class="s-grid"/><path d="M281.4,155 L417.9,155" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1602-clip)"/><path d="M281.4,155 L291.1,139.4 L301.7,123.6 L314.1,106.4 L327.8,88.4 L361,48 L403,0.2" class="s-acc2" style="stroke-width:2.2" stroke-dasharray="7 5" fill="none" clip-path="url(#f1602-clip)"/><path d="M281.4,155 L271.9,137.7 L263.6,120.6 L256.6,103.7 L250.5,85.8 L245.1,66.8 L240.6,47 L236.7,24.8 L233.2,0.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1602-clip)"/><path d="M138.6,155 L281.4,155" class="s-acc2" style="stroke-width:2.2" stroke-dasharray="7 5" fill="none" clip-path="url(#f1602-clip)"/><path d="M281.4,155 L271.9,172.3 L263.6,189.4 L256.6,206.3 L250.5,224.2 L245.1,243.2 L240.6,263 L236.7,285.2 L233.2,309.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1602-clip)"/><path d="M281.4,155 L291.1,170.6 L301.7,186.4 L314.1,203.6 L327.8,221.6 L361,262 L403,309.8" class="s-acc2" style="stroke-width:2.2" stroke-dasharray="7 5" fill="none" clip-path="url(#f1602-clip)"/><path d="M138.6,155 L2.1,155" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1602-clip)"/><path d="M138.6,155 L128.9,170.6 L118.3,186.4 L105.9,203.6 L92.2,221.6 L59,262 L17,309.8" class="s-acc2" style="stroke-width:2.2" stroke-dasharray="7 5" fill="none" clip-path="url(#f1602-clip)"/><path d="M138.6,155 L148.1,172.3 L156.4,189.4 L163.4,206.3 L169.5,224.2 L174.9,243.2 L179.4,263 L183.3,285.2 L186.8,309.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1602-clip)"/><path d="M138.6,155 L148.1,137.7 L156.4,120.6 L163.4,103.7 L169.5,85.8 L174.9,66.8 L179.4,47 L183.3,24.8 L186.8,0.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1602-clip)"/><path d="M138.6,155 L128.9,139.4 L118.3,123.6 L105.9,106.4 L92.2,88.4 L59,48 L17,0.2" class="s-acc2" style="stroke-width:2.2" stroke-dasharray="7 5" fill="none" clip-path="url(#f1602-clip)"/><circle cx="281.4" cy="155" r="4.5" class="f-dim"/><circle cx="138.6" cy="155" r="4.5" class="f-dim"/><text x="296.4" y="147" class="t-math" style="font-size:16px"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="123.6" y="147" class="t-math" style="font-size:16px" text-anchor="end"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="406.4" y="147" class="t-dim" style="font-size:14px" text-anchor="end">스토크스 선</text><text x="341.7" y="105.3" class="t-dim" style="font-size:14px">반스토크스 선</text><text x="210" y="175" class="t-dim" style="font-size:14px" text-anchor="middle">허용 영역</text></svg></div>
+      <figcaption><b>그림 16-2.</b> 조화 진동자의 복소 \(x\) 평면. 실선은 스토크스 선, 파선은 반스토크스 선이고 \(\int\sqrt{x^2 - x_2^2}\,dx\)를 따라가며 계산했다. 두 전환점 사이의 허용 영역은 두 지수의 크기가 같은 반스토크스 선이고, 바깥 실수축은 한 지수가 가장 크게 이기는 스토크스 선이다.</figcaption>
+    </figure>
+    <p>오른쪽 실수축에서 \(e^{-w}\) 하나로 출발해 위로 돈다. \(120^\circ\)의 스토크스 선에서 \(e^{-Q/\hbar}\)가 가장 커졌을 때 \(i\,e^{+Q/\hbar}\)이 켜지고(<a href="ch15.html#eq-airy-stokes-jump">15장 식 (15.35)</a>), 허용 영역에 닿으면 두 항이 같은 크기가 되어 \(2\cos(w - \tfrac\pi4)\)를 이룬다. 전환점 근처를 전혀 보지 않고 연결 공식의 윗줄을 얻은 것이다. 반대로 출발점에 \(e^{+Q/\hbar}\)가 있으면 양의 실수축 자체가 스토크스 선이라 그 뒤의 \(e^{-Q/\hbar}\)의 계수가 정해지지 않는다. 한 방향성은 스토크스 현상의 다른 얼굴이다.</p>
+  </section>
+
+  <!-- ============================================================ 16.4 -->
+  <section id="s4">
+    <h2>양자화 조건</h2>
+    <p>옛 양자론의 보어-조머펠트 규칙은 \(\oint p\,dx = 2\pi\hbar n\)이었다. 조화 진동자에 쓰면 \(E = n\hbar\omega\)로 영점 에너지가 빠진다. 고치려면 \(n\)을 \(n + \tfrac12\)로 바꾸면 되지만, 규칙만으로는 그 \(\tfrac12\)이 어디서 오는지, 다른 퍼텐셜에서도 \(\tfrac12\)인지 알 수 없다. 앞 절의 연결 공식은 전환점마다 위상 \(\tfrac\pi4\)를 준다. 우물에는 전환점이 둘 있으므로 이제 답을 유도할 수 있다. 이 절은 양자화 조건을 증명하고, 정확히 맞는 예와 맞지 않는 예에서 수치 대각화와 비교한다.</p>
+
+    <h3 id="s4-bohr">보어-조머펠트 조건</h3>
+    <div class="box thm" id="thm-bohr-sommerfeld"><div class="box-h">우물의 양자화 조건</div>
+      <p>\(V\)가 매끄럽고, 에너지 \(E\)에서 전환점이 단순 전환점 \(x_1 &lt; x_2\) 둘뿐이며 그 사이가 허용 영역이라 하자. \(\hbar \to 0^+\)에서 속박 상태의 에너지는</p>
+      <div class="formula" id="eq-bohr-sommerfeld">\[ \begin{aligned} \int_{x_1}^{x_2}p\,dx &= \Big(n + \frac12\Big)\pi\hbar \\ n &= 0, 1, 2, \ldots \end{aligned} \]</div>
+      <p>을 만족한다. 위상 \(\tfrac1\hbar\int p\,dx\)로 재어 오차는 \(O(\hbar)\)이고, \(n\)은 파동함수의 마디의 수다. 왕복 적분으로 쓰면 \(\oint p\,dx = 2\pi\hbar(n + \tfrac12)\)이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>왼쪽.</i> \(x \to -\infty\)에서 0으로 가는 해는 \(x &lt; x_1\)에서 \(e^{-w}\) 하나이므로, 식 <a class="ref" href="#eq-wkb-connection-formulas"></a>의 윗줄에서 허용 영역의 해는 \(\tfrac{A}{\sqrt p}\cos(w_1 - \tfrac\pi4)\), \(w_1 = \tfrac1\hbar\int_{x_1}^xp\,dx'\)이다. (2) <i>오른쪽.</i> 마찬가지로 \(\tfrac{B}{\sqrt p}\cos(w_2 - \tfrac\pi4)\), \(w_2 = \tfrac1\hbar\int_x^{x_2}p\,dx'\)이다. 두 번 모두 금지 영역에서 허용 영역으로, 허락된 방향으로만 썼다. (3) <i>같은 함수여야 한다.</i> \(\Phi = \tfrac1\hbar\int_{x_1}^{x_2}p\,dx\)로 두면 \(w_2 = \Phi - w_1\)이고</p>
+    <div class="formula" id="eq-two-turning-point-phase">\[ \begin{aligned} \cos\Big(w_2 - \frac\pi4\Big) &= \cos\Big(w_1 - \Phi + \frac\pi4\Big) \\ &= \cos\Big(w_1 - \frac\pi4 - \big(\Phi - \tfrac\pi2\big)\Big) \end{aligned} \]</div>
+    <p>이다. 이것이 \(\cos(w_1 - \tfrac\pi4)\)의 상수배이려면 \(\Phi - \tfrac\pi2 = n\pi\)이고 \(B = (-1)^nA\)이다. (4) <i>마디.</i> \(w_1 - \tfrac\pi4\)는 \(-\tfrac\pi4\)에서 \(n\pi + \tfrac\pi4\)까지 늘어나므로 \(\cos\)은 그 사이에서 꼭 \(n\)번 0이 된다. 금지 영역의 WKB 해에는 영점이 없다. ∎</p>
+    <p>고전 주기 \(T_{\text{cl}} = 2\int_{x_1}^{x_2}\tfrac{m}{p}dx = \tfrac{2\pi}{\omega_{\text{cl}}}\)이 함께 나오는 결과가 둘 있다. 식 <a class="ref" href="#eq-bohr-sommerfeld"></a>를 \(E\)로 미분하면 \(\partial p/\partial E = m/p\)이므로(끝점에서 \(p = 0\)이라 끝점의 기여는 없다)</p>
+    <div class="formula" id="eq-wkb-level-spacing">\[ \frac{dE}{dn} = \frac{2\pi\hbar}{T_{\text{cl}}} = \hbar\,\omega_{\text{cl}}(E) \]</div>
+    <p>이다. 이웃한 준위의 간격은 고전 진동수가 정한다. 보어의 대응 원리다. 규격화는 허용 영역에서 \(\cos^2\)을 평균 \(\tfrac12\)로 바꾸어 구한다.</p>
+    <div class="formula" id="eq-wkb-normalization">\[ \begin{aligned} \psi_n(x) &\approx \sqrt{\frac{2m\omega_{\text{cl}}}{\pi\,p(x)}} \\ &\quad \times\cos\Big(\frac1\hbar\int_{x_1}^xp\,dx' - \frac\pi4\Big) \end{aligned} \]</div>
+    <p>\(\int\lvert C\rvert^2\tfrac{1}{2p}dx = \lvert C\rvert^2\tfrac{T_{\text{cl}}}{4m} = 1\)에서 나온 값이다. 금지 영역의 꼬리와 빠르게 진동하는 부분의 기여는 \(\hbar\)만큼 작다.</p>
+    <p>끝이 부드러운 전환점이 아니라 무한히 높은 벽이면 그곳에서 파동은 0이므로 \(\sin w = \cos(w - \tfrac\pi2)\)이다. 전환점의 위상 \(\tfrac\pi4\)가 벽에서는 \(\tfrac\pi2\)로 바뀐다. 두 끝의 위상을 더하면</p>
+    <div class="formula" id="eq-wkb-wall-phases">\[ \begin{aligned} &\int_{x_1}^{x_2}p\,dx = (n + \alpha)\,\pi\hbar \\ &\alpha = \begin{cases} \frac12 & \text{전환점 둘} \\ \frac34 & \text{전환점 하나, 벽 하나} \\ 1 & \text{벽 둘} \end{cases} \end{aligned} \]</div>
+    <p>이다. 벽이 둘이고 \(V = 0\)이면 \(p\,L = (n + 1)\pi\hbar\)로 상자의 정확한 준위이고, 가운데 줄은 <a href="ch15.html#prob-airy-zeros-bouncer">문제 15.6</a>에서 에어리 함수의 영점으로 얻은 \(\big(s - \tfrac14\big)\pi\)(\(s = n + 1\))와 같다. 이 끝점의 위상을 세는 정수가 마슬로프 지표(Maslov index)이고, 경로적분에서는 고전 경로가 되돌아설 때마다 붙는 위상으로 다시 나온다.</p>
+
+    <div class="box ex" id="ex-harmonic-wkb-exact"><div class="box-h">조화 진동자에서 WKB가 정확한 까닭</div>
+      <p>\(V = \tfrac12m\omega^2x^2\)이다. (가) 식 <a class="ref" href="#eq-bohr-sommerfeld"></a>로 준위를 구하라. (나) \(\hbar\)의 모든 차수까지 넣은 양자화 조건은 \(\oint\sigma\,dx = 2\pi\hbar n\)임을 보이고, 이 퍼텐셜에서 2차부터의 보정이 모두 0임을 보여라.</p>
+      <p><b>풀이.</b> (가) \(p = m\omega\sqrt{A^2 - x^2}\), \(A^2 = 2E/(m\omega^2)\)이고 반원의 넓이에서 \(\int_{-A}^Ap\,dx = \tfrac{\pi}2m\omega A^2 = \tfrac{\pi E}\omega\)이다. 따라서 \(E_n = (n + \tfrac12)\hbar\omega\)로 정확한 준위다.</p>
+      <p>(나) 식 <a class="ref" href="#eq-wkb-riccati"></a>의 \(\sigma\)는 \(-i\hbar\psi'/\psi\)이다. 속박 상태의 \(\psi\)는 복소평면에서 해석적이고 허용 영역에 영점이 \(n\)개 있다. 조화 진동자의 고유함수에는 다른 영점이 없다(일반 퍼텐셜에서는 복소 영점이 있을 수 있어 고리를 실수 구간 가까이 잡는다). 두 전환점을 감싸는 고리에서 유수 정리(<a href="../../math-phys/chapters/ch19.html#thm-residue">학부 19장의 유수 정리</a>)를 쓰면</p>
+      <div class="formula" id="eq-exact-quantization">\[ \oint\sigma\,dx = 2\pi i\cdot(-i\hbar)\,n = 2\pi\hbar\,n \]</div>
+      <p>이다. 고리를 전환점에서 멀리 잡으면 그 위에서 \(\sigma = p + \hbar\sigma_1 + \hbar^2\sigma_2 + \cdots\)를 쓸 수 있다. \(\oint\sigma_1dx = \tfrac i2\oint d\ln p\)에서 \(p^2\)의 영점이 고리 안에 둘이므로 \(\ln p\)는 한 바퀴에 \(2\pi i\) 늘고, 값은 \(-\pi\)다. <b>\(\tfrac12\)은 \(\hbar\)의 1차 항이 준다.</b> 다음 항들은 멀리서 \(p \approx im\omega x\)로 보고 센다. 식 <a class="ref" href="#eq-wkb-recursion"></a>에서 \(\sigma_n\)은 큰 \(x\)에서 \(x^{1-2n}\)으로 줄어드므로, \(n \ge 2\)이면 고리를 무한대로 넓혀 적분이 0이 된다. 고리와 특이점 사이에 다른 특이점이 없으니 값은 처음부터 0이었다. 곧 \(\hbar\)의 거듭제곱 보정은 모든 차수에서 0이다. 거듭제곱으로 보이지 않는 작은 항까지 없다는 것은 (가)의 준위가 정확한 준위와 같다는 데서 안다.</p>
+      <p><b>확인.</b> \(\sigma_1\)은 큰 \(x\)에서 \(\tfrac{i}{2x}\)로만 줄어들어 무한대의 고리에서도 살아남고, 값은 \(2\pi i\cdot\tfrac i2 = -\pi\)로 위와 같다. 전체 식은 \(\tfrac{2\pi E}\omega - \pi\hbar = 2\pi\hbar n\)이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\sigma_2\)가 0이 아닌 퍼텐셜에서 같은 고리 적분이 다음 보정을 준다(<a class="ref" href="#prob-code-quartic-second-order"></a>). 『양자역학 (대학원)』 11장은 이 조건으로 여러 퍼텐셜의 준위를 구한다.</p>
+    </div>
+
+    <h3 id="s4-quartic">4차 진동자의 준위</h3>
+    <div class="box calc" id="calc-wkb-quartic-levels"><div class="box-h">4차 진동자: 작용의 상수, WKB 준위, 준위 간격</div>
+      <p>\(H = \tfrac12p^2 + x^4\)에서 \(\hbar = m = 1\)로 두고 식 <a class="ref" href="#eq-bohr-sommerfeld"></a>를 푼다. 전환점은 \(x = \pm E^{1/4}\)이다.</p>
+      <p><b>계산.</b> (1) <i>눈금 바꾸기.</i> \(x = E^{1/4}v\)로 두면 \(E\)가 적분 밖으로 나온다.</p>
+      <div class="formula" id="eq-quartic-action">\[ \begin{aligned} \int_{-E^{1/4}}^{E^{1/4}}&\sqrt{2(E - x^4)}\,dx = a\,E^{3/4} \\ a &= \sqrt2\int_{-1}^1\sqrt{1 - v^4}\,dv \end{aligned} \]</div>
+      <p>(2) <i>베타 함수.</i> \(s = v^4\), \(dv = \tfrac14s^{-3/4}ds\)이므로 \(\int_{-1}^1\sqrt{1 - v^4}\,dv = \tfrac12\int_0^1s^{-3/4}(1-s)^{1/2}ds = \tfrac12B\big(\tfrac14, \tfrac32\big)\)이다. \(B\big(\tfrac14, \tfrac32\big) = \tfrac{\Gamma(1/4)\,\Gamma(3/2)}{\Gamma(7/4)}\)이고 \(\Gamma(\tfrac14) = 3.625\,610\), \(\Gamma(\tfrac32) = 0.886\,227\), \(\Gamma(\tfrac74) = 0.919\,063\)이므로 \(B = 3.496\,077\), \(a = \tfrac{\sqrt2}2B = 2.472\,100\)이다.</p>
+      <p>(3) <i>준위.</i> \(aE^{3/4} = (n + \tfrac12)\pi\)에서</p>
+      <div class="formula" id="eq-quartic-wkb-levels">\[ E_n = \Big[\frac{(n + \frac12)\,\pi}{a}\Big]^{4/3} = 1.376\,51\,\Big(n + \frac12\Big)^{4/3} \]</div>
+      <p>이다. \((\tfrac12)^{4/3} = 0.396\,850\), \((\tfrac32)^{4/3} = 1.717\,071\), \((\tfrac52)^{4/3} = 3.393\,022\)를 곱하면 \(E_0 = 0.546\,3\), \(E_1 = 2.363\,6\), \(E_2 = 4.670\,5\)다.</p>
+      <p>(4) <i>간격.</i> \(\tfrac{dE}{dn} = \tfrac43\tfrac{E}{n + 1/2}\)이므로 준위는 위로 갈수록 벌어진다. 고전적으로는 에너지가 클수록 진동이 빨라진다는 것이다.</p>
+      <p class="calc-result"><b>결과.</b> \(a = 2.472\,100\). WKB 준위는 \(E_0 = 0.5463\), \(E_1 = 2.3636\), \(E_2 = 4.6705\).</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-wkb-level-spacing"></a>과 견주자. <a href="../../math-phys/chapters/ch11.html#eq-power-law-period">학부 11장의 거듭제곱 퍼텐셜의 주기</a>에 \(\nu = 4\), \(c = m = 1\)과 진폭 \(E^{1/4}\)를 넣으면 \(T_{\text{cl}} = \tfrac{1}{\sqrt2}B\big(\tfrac14, \tfrac12\big)E^{-1/4} = 3.708\,E^{-1/4}\)이다. 한편 \(2\tfrac{d}{dE}\big(aE^{3/4}\big) = \tfrac{3a}2E^{-1/4} = 3.708\,E^{-1/4}\)로 같다.</p>
+    </div>
+
+    <div class="box code" id="code-wkb-vs-diagonalization" data-run="python" data-packages="numpy mpmath" data-check="calc-wkb-quartic-levels">
+      <div class="box-h">대각화한 준위와 WKB 준위의 비교</div>
+      <p>해밀토니안을 격자 위의 행렬로 만들어 대각화하고 <a class="ref" href="#calc-wkb-quartic-levels"></a>의 준위와 비교한다. 운동 에너지에는 이웃한 세 점만 쓰는 차분 대신 모든 점을 쓰는 차분을 쓴다. 격자점의 값을 \(\tfrac{\sin(\pi x/h)}{\pi x/h}\) 꼴의 함수로 이어 두 번 미분한 것이고, 오차가 간격 \(h\)의 거듭제곱이 아니라 지수로 준다. 끝으로 닫힌 꼴이 없는 퍼텐셜에서 양자화 조건을 이분법으로 푼다.</p>
+      <pre><code class="language-python">import numpy as np
+from mpmath import beta
+
+def sinc_hamiltonian(V, hbar, L, N, m=1.0):
+    """[-L, L]의 점 N개에서 H = p²/2m + V. 운동 에너지는 모든 이웃을
+    쓰는 차분(격자점을 지나는 sinc 보간을 두 번 미분한 값)이다."""
+    x = np.linspace(-L, L, N)
+    h = x[1] - x[0]
+    d = np.subtract.outer(np.arange(N), np.arange(N))
+    off = np.where(d == 0, 1, d)       # 대각 원소는 따로 넣는다
+    T = np.where(d == 0, np.pi**2 / 3, 2 * (-1.0)**d / off**2)
+    return hbar**2 / (2 * m * h * h) * T + np.diag(V(x))
+
+def action(E, V, x1, x2, M=20000):
+    """∫√(2(E - V))dx (m = 1). x = c + r sin t로 끝점을 다스린 중점 합."""
+    t = -np.pi / 2 + (np.arange(M) + 0.5) * np.pi / M
+    c, r = (x1 + x2) / 2, (x2 - x1) / 2
+    p = np.sqrt(np.maximum(2 * (E - V(c + r * np.sin(t))), 0))
+    return np.sum(p * r * np.cos(t)) * np.pi / M
+
+def quartic(x):
+    return x**4
+
+# 1) 손 계산 16.1: 상수 a와 WKB 준위 (ħ = m = 1)
+a = 2**0.5 * float(beta(0.25, 1.5)) / 2
+wkb = [((n + 0.5) * np.pi / a)**(4 / 3) for n in range(11)]
+assert abs(a - 2.472100) &lt; 1e-6
+assert abs(action(1.0, quartic, -1, 1) - a) &lt; 1e-6
+assert all(abs(u - v) &lt; 1e-4 for u, v in
+           zip(wkb, (0.5463, 2.3636, 4.6705)))
+
+# 2) 대각화한 준위와 비교
+E = np.linalg.eigvalsh(sinc_hamiltonian(quartic, 1.0, 5.0, 161))
+E2 = np.linalg.eigvalsh(sinc_hamiltonian(quartic, 1.0, 5.5, 201))
+assert np.max(abs(E[:11] - E2[:11])) &lt; 1e-9        # 격자와 무관하다
+print(" n    대각화       WKB     상대 오차  x (n+1/2)²")
+for n in range(11):
+    r = wkb[n] / E[n] - 1
+    print(f"{n:2d} {E[n]:10.6f} {wkb[n]:10.6f} {r:+.2e} "
+          f"{r * (n + 0.5)**2:+.5f}")
+
+# 3) 넓히기: 닫힌 꼴이 없는 V = x²/2 + x⁴에서 이분법으로 준위를 푼다
+def mixed(x):
+    return x**2 / 2 + x**4
+
+E = np.linalg.eigvalsh(sinc_hamiltonian(mixed, 1.0, 5.0, 161))
+for n in (0, 5, 10):
+    lo, hi = 0.0, 100.0
+    for _ in range(50):
+        e = (lo + hi) / 2
+        x2 = ((np.sqrt(1 + 16 * e) - 1) / 4)**0.5  # V(x2) = e
+        big = action(e, mixed, -x2, x2, 2000) &gt; (n + 0.5) * np.pi
+        lo, hi = (lo, e) if big else (e, hi)
+    print(f"x²/2 + x⁴, n={n}: {E[n]:.6f}, WKB {e:.6f}")</code></pre>
+      <pre class="code-out"><code> n    대각화       WKB     상대 오차  x (n+1/2)²
+ 0   0.667986   0.546267 -1.82e-01 -0.04555
+ 1   2.393644   2.363561 -1.26e-02 -0.02828
+ 2   4.696795   4.670520 -5.59e-03 -0.03496
+ 3   7.335730   7.314803 -2.85e-03 -0.03495
+ 4  10.244308  10.226536 -1.73e-03 -0.03513
+ 5  13.379337  13.363764 -1.16e-03 -0.03521
+ 6  16.711890  16.697945 -8.34e-04 -0.03525
+ 7  20.220849  20.208166 -6.27e-04 -0.03528
+ 8  23.889994  23.878321 -4.89e-04 -0.03530
+ 9  27.706393  27.695552 -3.91e-04 -0.03531
+10  31.659456  31.649313 -3.20e-04 -0.03532
+x²/2 + x⁴, n=0: 0.803771, WKB 0.704201
+x²/2 + x⁴, n=5: 14.203139, WKB 14.187447
+x²/2 + x⁴, n=10: 32.933263, WKB 32.923067</code></pre>
+      <p class="code-note">바닥 상태에서는 \(18\%\) 틀리지만 \(n = 10\)에서는 \(0.03\%\)다. 마지막 열은 상대 오차에 \((n + \tfrac12)^2\)을 곱한 것으로, \(-0.0354\)에 다가간다. 오차가 \(1/n^2\)로 준다는 뜻이고 이 상수는 정확히 \(-\tfrac{1}{9\pi}\)이다(<a class="ref" href="#prob-code-quartic-second-order"></a>). \(x^4\) 앞의 상수나 \(\hbar\)를 바꾸어도 준위 전체에 같은 배수가 곱해질 뿐이라 상대 오차는 그대로다. 여기서 작은 매개변수의 몫은 \(1/(n + \tfrac12)\)이 한다. 아래 세 줄에서도 높은 준위일수록 잘 맞는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 16.5 -->
+  <section id="s5">
+    <h2>터널링과 준위 갈라짐</h2>
+    <p>14장은 \(e^{-1/g}\)처럼 어떤 거듭제곱보다 작은 항이 섭동급수에서 보이지 않음을 보였다. 양자역학에서 그런 항의 대표가 터널링 인자 \(e^{-S/\hbar}\)다. 이중 우물의 준위 간격이나 알파 붕괴의 수명은 이 항이 전부다. 연결 공식은 금지 영역의 양끝에 전환점이 하나씩 있을 때도 쓸 수 있다. 이 절은 장벽의 투과 인자와 이중 우물의 갈라짐을 유도하고, 뒤의 것은 앞 인자까지 수치로 확인한다. 『양자역학 (대학원)』 18장은 같은 갈라짐을 순간자로 다시 얻는다.</p>
+
+    <h3 id="s5-barrier">장벽의 투과</h3>
+    <p>전환점 \(x_1 &lt; x_2\) 사이가 금지 영역이고 바깥 양쪽이 허용 영역이라 하자. 왼쪽에서 입자가 들어온다. 장벽의 지수를</p>
+    <div class="formula" id="eq-barrier-exponent">\[ \theta = \frac1\hbar\int_{x_1}^{x_2}\kappa(x)\,dx \]</div>
+    <p>로 적고, 오른쪽에서 왼쪽으로 거슬러 간다.</p>
+    <p>(1) \(x > x_2\)에는 나가는 파동만 있다. \(w = \tfrac1\hbar\int_{x_2}^xp\,dx'\)으로 \(\tfrac{1}{\sqrt p}e^{i(w - \pi/4)} = \tfrac{1}{\sqrt p}\big[\cos(w - \tfrac\pi4) + i\sin(w - \tfrac\pi4)\big]\)이라 두자. (2) \(x_2\)를 허용 쪽에서 금지 쪽으로 넘는다. 식 <a class="ref" href="#eq-wkb-connection-formulas"></a>의 아랫줄에서 장벽 안의 해는 \(-\tfrac{i}{\sqrt\kappa}\exp\big(\tfrac1\hbar\int_x^{x_2}\kappa\,dx'\big)\)이고, 이것을 \(x_1\)에서 재면 \(-\tfrac{i\,e^\theta}{\sqrt\kappa}\exp\big(-\tfrac1\hbar\int_{x_1}^x\kappa\,dx'\big)\)이다. (3) \(x_1\)에서 보면 금지 영역으로 갈수록 줄어드는 해이므로 윗줄로 넘어가 \(-\tfrac{2i\,e^\theta}{\sqrt p}\cos(w_1 - \tfrac\pi4)\), \(w_1 = \tfrac1\hbar\int_x^{x_1}p\,dx'\)이다. 두 단계 모두 허락된 방향이다. \(2\cos\)은 진폭 1인 입사파와 진폭 1인 반사파의 합이므로 입사 진폭은 \(e^\theta\), 투과 진폭은 1이다. 투과 계수는 다음과 같다.</p>
+    <div class="formula" id="eq-wkb-tunneling">\[ T \approx e^{-2\theta} = \exp\Big(-\frac2\hbar\int_{x_1}^{x_2}\kappa\,dx\Big) \]</div>
+    <p>이 어림에서는 반사 확률이 1이다. 흐름의 보존이 요구하는 \(1 - T\)와의 차이는 이미 버린 항의 크기다. \(\theta\)가 크지 않으면 두 전환점이 가까워 따로 다룰 수 없다. 장벽의 꼭대기를 포물선으로 보고 정확히 풀면 두 전환점을 함께 다룬</p>
+    <div class="formula" id="eq-wkb-tunneling-uniform">\[ T = \frac{1}{1 + e^{2\theta}} \]</div>
+    <p>을 얻는다. \(\theta \gg 1\)이면 식 <a class="ref" href="#eq-wkb-tunneling"></a>이 되고, 꼭대기(\(\theta = 0\))에서는 \(\tfrac12\)이다. 유도는 <a class="ref" href="#prob-parabolic-barrier"></a>에 있다. 투과 계수가 닫힌 꼴로 나오는 다른 예는 <a href="ch17.html#ex-poschl-teller-transmission">17장의 푀슐-텔러 퍼텐셜</a>이다.</p>
+    <div class="callout warn"><strong>모서리가 있는 장벽</strong><p>높이 \(V_0\), 너비 \(b\)인 네모 장벽의 투과 계수는 \(\kappa b \gg \hbar\)에서 \(\tfrac{16E(V_0 - E)}{V_0^2}e^{-2\kappa b/\hbar}\)이다. 지수는 식 <a class="ref" href="#eq-wkb-tunneling"></a>과 같지만 앞 인자가 1이 아니다. 퍼텐셜이 뛰는 끝은 단순 전환점이 아니라서 연결 공식의 가정이 깨진다. 지수는 믿고 앞 인자는 문제마다 확인한다.</p></div>
+
+    <div class="box ex" id="ex-gamow-factor"><div class="box-h">가모프 인자와 알파 붕괴의 수명</div>
+      <p>알파 입자가 원자 번호 \(Z\)인 딸핵 안에 갇혀 있다. \(r > R\)에서 퍼텐셜은 \(V = \tfrac{2Zke^2}r\)(\(ke^2 = 1.440\ \text{MeV}\,\text{fm}\))이고, 붕괴 에너지는 \(Q\), 환산 질량은 \(\mu\)다. (가) \(2\theta\)를 구하라. (나) \(^{212}\)Po(\(Q = 8.954\ \text{MeV}\))와 \(^{232}\)Th(\(Q = 4.082\ \text{MeV}\))의 반감기를 어림하고, 측정값 \(2.9 \times 10^{-7}\ \text{s}\)와 \(4.4 \times 10^{17}\ \text{s}\)(\(1.4 \times 10^{10}\)년)에 견주라. \(R = 1.2\,(A_d^{1/3} + 4^{1/3})\ \text{fm}\)(\(A_d\)는 딸핵의 질량수)으로 둔다.</p>
+      <p><b>풀이.</b> (가) 바깥 전환점은 \(r_2 = 2Zke^2/Q\)이고 \(\kappa = \sqrt{2\mu Q}\sqrt{r_2/r - 1}\)이다. \(r = r_2\cos^2\vartheta\)로 두면 \(\sqrt{r_2/r - 1} = \tan\vartheta\)이고 적분은 \(2r_2\int\sin^2\vartheta\,d\vartheta\)가 된다.</p>
+      <div class="formula" id="eq-gamow-exponent">\[ \begin{aligned} 2\theta &= \frac{2r_2\sqrt{2\mu Q}}{\hbar} \\ &\quad \times\big[\arccos\sqrt\beta - \sqrt{\beta(1-\beta)}\big] \\ \beta &= \frac{R}{r_2} \end{aligned} \]</div>
+      <p>(나) 핵 안에서 알파 입자가 속력 \(v = \sqrt{2Q/\mu}\)로 오가며 벽을 초당 \(v/(2R)\)번 두드리고, 두드릴 때마다 \(e^{-2\theta}\)의 확률로 빠져나간다고 보면 \(t_{1/2} = \ln2\cdot\tfrac{2R}{v}\,e^{2\theta}\)이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>\(Z\)</th><th>\(R\), \(r_2\) (fm)</th><th>\(2\theta\)</th><th>어림 (s)</th><th>측정 (s)</th></tr></thead>
+        <tbody>
+          <tr><td>\(^{212}\)Po</td><td>82</td><td>9.01, 26.4</td><td>32.3</td><td>\(6.3 \times 10^{-8}\)</td><td>\(2.9 \times 10^{-7}\)</td></tr>
+          <tr><td>\(^{232}\)Th</td><td>88</td><td>9.24, 62.1</td><td>89.1</td><td>\(4.6 \times 10^{17}\)</td><td>\(4.4 \times 10^{17}\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>에너지가 두 배 남짓 다를 뿐인데 수명은 \(10^{24}\)배 다르고, 지수 하나가 그것을 설명한다.</p>
+      <p><b>확인.</b> \(\beta \to 0\)이면 \(2\theta \to \tfrac{\pi r_2}\hbar\sqrt{2\mu Q} = \tfrac{2\pi Zke^2}\hbar\sqrt{\tfrac{2\mu}Q}\)로, 수명의 로그가 \(Z/\sqrt Q\)의 1차식이라는 가이거-너톨 법칙이 된다. 토륨에서 앞 인자까지 맞은 것은 우연이다. \(R\)을 \(5\%\)만 늘려도 \(2\theta\)가 약 1.9 줄어 수명이 여섯 배 남짓 짧아진다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 투과 인자가 『양자역학 (대학원)』 14장의 좁은 공명의 폭을 정하고, 『블랙홀』 6장에서는 지평선 밖의 유효 퍼텐셜을 넘는 확률(회색체 인자)이 된다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="알파 붕괴의 퍼텐셜. 핵 안의 우물, 쿨롱 장벽, 폴로늄 212의 붕괴 에너지 8.95 MeV와 바깥 전환점 26.4 fm"><defs><clipPath id="f1603-clip-a"><rect x="44" y="16" width="326" height="212"/></clipPath></defs><line x1="44" y1="228" x2="44" y2="16" class="s-grid"/><text x="44" y="247" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="152.7" y1="228" x2="152.7" y2="16" class="s-grid"/><text x="152.7" y="247" class="t-dim" style="font-size:14px" text-anchor="middle">20</text><line x1="261.3" y1="228" x2="261.3" y2="16" class="s-grid"/><text x="261.3" y="247" class="t-dim" style="font-size:14px" text-anchor="middle">40</text><line x1="370" y1="228" x2="370" y2="16" class="s-grid"/><text x="370" y="247" class="t-dim" style="font-size:14px" text-anchor="middle">60</text><path d="M93,59.3 L96.2,66.4 L101,75.5 L104.2,80.8 L109,87.8 L113.8,93.8 L118.6,99 L123.4,103.6 L128.2,107.7 L132.9,111.3 L139.3,115.6 L145.7,119.3 L153.7,123.4 L161.7,126.9 L169.7,129.9 L177.7,132.6 L187.3,135.5 L93,135.5Z" class="f-acc2-soft" style="stroke:none"/><line x1="44" y1="175" x2="370" y2="175" class="s-grid"/><text x="37" y="180" class="t-dim" style="font-size:14px" text-anchor="end">0</text><line x1="44" y1="130.8" x2="370" y2="130.8" class="s-grid"/><text x="37" y="135.8" class="t-dim" style="font-size:14px" text-anchor="end">10</text><line x1="44" y1="86.7" x2="370" y2="86.7" class="s-grid"/><text x="37" y="91.7" class="t-dim" style="font-size:14px" text-anchor="end">20</text><line x1="44" y1="42.5" x2="370" y2="42.5" class="s-grid"/><text x="37" y="47.5" class="t-dim" style="font-size:14px" text-anchor="end">30</text><path d="M46.2,214.8 L93,214.8 L93,59.3" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1603-clip-a)"/><path d="M93,59.3 L99.5,72.8 L106,83.5 L113.4,93.3 L122.6,102.9 L132.8,111.2 L143.9,118.3 L156.9,124.8 L170.8,130.3 L186.6,135.2 L205.1,139.8 L225.5,143.8 L247.7,147.2 L272.7,150.2 L301.4,153 L370,157.6" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1603-clip-a)"/><path d="M44,135.5 L370,135.5" class="s-acc2" style="stroke-width:2" stroke-dasharray="7 4" fill="none" clip-path="url(#f1603-clip-a)"/><circle cx="93" cy="135.5" r="4" class="f-acc2"/><circle cx="187.3" cy="135.5" r="4" class="f-acc2"/><text x="191.3" y="127.5" class="t-math" style="font-size:16px"><tspan font-style="italic">r</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="86" y="127.5" class="t-math" style="font-size:16px" text-anchor="end"><tspan font-style="italic">R</tspan></text><text x="100.5" y="125.5" class="t-dim" style="font-size:14px">장벽</text><text x="370" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">r</tspan> (fm)</text><text x="52" y="30" class="t-dim" style="font-size:14px">MeV</text><text x="163.3" y="60.2" class="t-math" style="font-size:16px"><tspan font-style="italic">V</tspan>(<tspan font-style="italic">r</tspan>) = 2<tspan font-style="italic">Zke</tspan><tspan baseline-shift="super" font-size="72%">2</tspan>/<tspan font-style="italic">r</tspan></text></svg><svg viewBox="0 0 380 270" role="img" aria-label="이중 우물과 ħ = 0.2일 때의 가장 낮은 두 상태. 짝수 상태와 홀수 상태는 오른쪽 우물에서 거의 같고 왼쪽 우물에서 부호가 반대다"><defs><clipPath id="f1603-clip-b"><rect x="14" y="16" width="352" height="212"/></clipPath></defs><line x1="97.4" y1="228" x2="97.4" y2="16" class="s-grid"/><text x="97.4" y="247" class="t-dim" style="font-size:14px" text-anchor="middle">−1</text><line x1="190" y1="228" x2="190" y2="16" class="s-grid"/><text x="190" y="247" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="282.6" y1="228" x2="282.6" y2="16" class="s-grid"/><text x="282.6" y="247" class="t-dim" style="font-size:14px" text-anchor="middle">1</text><path d="M14,-40 L42.9,-40 L43.6,-35.9 L50,33.5 L55.6,84.3 L61.3,125.8 L67.6,162.5 L71.1,178.8 L74.7,192.3 L78.2,203.4 L81.7,212.2 L85.2,218.8 L89.5,224.3 L93,226.9 L97.2,228 L101.5,227.1 L106.4,223.9 L111.3,218.8 L116.3,212.2 L126.2,195.5 L151.6,147.3 L158.6,135.7 L165,126.8 L171.3,119.6 L177.7,114.4 L184,111.2 L189.6,110.2 L196,111.2 L199.5,112.7 L203.1,114.9 L210.1,121.1 L217.2,129.6 L223.5,139 L230.6,151.1 L258.1,203.1 L264.4,213.2 L270.1,220.5 L275.7,225.6 L280.6,227.8 L283.5,228 L285.6,227.5 L288.4,226.1 L290.5,224.3 L294,219.9 L296.9,215.1 L300.4,207.2 L303.2,199.3 L309.6,175.7 L315.2,147.4 L320.9,111.3 L325.8,72.5 L330,33.5 L336.4,-35.9 L337.1,-40 L366,-40" class="s-line" style="stroke-width:2.2" fill="none" clip-path="url(#f1603-clip-b)"/><line x1="14" y1="183.6" x2="366" y2="183.6" class="s-grid" style="stroke-width:1.4"/><path d="M14,183.5 L25.3,183.1 L34.5,182.1 L41.5,180.6 L48.6,178.2 L54.2,175.5 L60.6,171.6 L79.6,157 L86,152.6 L93,149.1 L99.4,147.5 L103.6,147.3 L107.8,147.7 L116.3,150.4 L124,154.3 L145.9,167 L153.7,170.7 L160.7,173.4 L167.8,175.4 L174.8,176.8 L182.6,177.7 L190.4,178 L198.1,177.7 L205.9,176.7 L213.6,175 L220.7,172.9 L227.7,170.1 L234.8,166.6 L255.3,154.7 L262.3,151 L270.1,148.2 L277.1,147.3 L280.6,147.5 L284.9,148.4 L292.6,151.8 L299.7,156.5 L319.4,171.6 L325.8,175.5 L332.1,178.5 L339.2,180.8 L346.2,182.2 L354.7,183.1 L366,183.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1603-clip-b)"/><path d="M14,183.7 L25.3,184.2 L33.8,185.1 L40.8,186.5 L47.9,188.9 L54.2,192 L60.6,196 L79.6,210.8 L86.7,215.7 L94.4,219.2 L98.6,220.2 L102.2,220.5 L109.2,219.6 L117,216.7 L124.7,212.5 L146.6,198.9 L154.4,194.9 L162.1,191.6 L176.2,187 L207.3,179.2 L221.4,174.2 L234.8,167.5 L260.9,151.5 L267.9,148.4 L274.3,146.9 L278.5,146.7 L282.8,147.2 L287,148.5 L291.9,150.8 L299.7,155.9 L320.1,171.8 L326.5,175.6 L332.8,178.6 L339.9,180.9 L347,182.2 L355.4,183.1 L366,183.5" class="s-acc2" style="stroke-width:2.4" stroke-dasharray="7 4" fill="none" clip-path="url(#f1603-clip-b)"/><circle cx="247.6" cy="183.6" r="4" class="f-dim"/><circle cx="132.4" cy="183.6" r="4" class="f-dim"/><text x="254.6" y="177.6" class="t-math" style="font-size:15px"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="123.4" y="177.6" class="t-math" style="font-size:15px" text-anchor="end">−<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="97.4" y="139.3" class="t-dim" style="font-size:14px" text-anchor="middle">짝수</text><text x="143.7" y="218.2" class="t-dim" style="font-size:14px">홀수</text><text x="282.6" y="139.3" class="t-dim" style="font-size:14px" text-anchor="middle">둘 다</text><text x="190" y="102.2" class="t-math" style="font-size:15px" text-anchor="middle"><tspan font-style="italic">V</tspan>(0) = 1/2</text><text x="366" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">x</tspan></text></svg></div>
+      <figcaption><b>그림 16-3.</b> (가) \(^{212}\)Po의 알파 붕괴. 파선은 \(Q = 8.95\ \text{MeV}\), 칠한 부분이 \(R\)과 \(r_2\) 사이의 장벽이다. 우물의 깊이는 그림을 위한 값이다. (나) 이중 우물 \(V = \tfrac12(x^2 - 1)^2\)과 \(\hbar = 0.2\)에서 대각화로 얻은 가장 낮은 두 상태. 두 에너지의 차이는 0.003이라 한 선으로 그렸다. 오른쪽 우물에서는 두 파동함수가 겹치고 왼쪽에서는 부호가 반대다.</figcaption>
+    </figure>
+
+    <h3 id="s5-double-well">이중 우물</h3>
+    <p>\(V(-x) = V(x)\)이고 \(x = \pm a\)에 같은 우물이 둘 있다고 하자. 준위를 \(\hbar\)의 거듭제곱으로 전개하면 두 우물의 값은 모든 차수에서 같다. 실제로는 바닥 상태가 짝함수, 그 위가 홀함수이고 둘의 에너지는 다르다. 그 차이가 터널링이다.</p>
+    <div class="box thm" id="thm-double-well-splitting"><div class="box-h">이중 우물의 준위 갈라짐</div>
+      <p>에너지 \(E\)가 가운데 장벽보다 낮고, 오른쪽 우물의 전환점이 \(x_1 &lt; x_2\), 왼쪽 우물의 전환점이 \(-x_2 &lt; -x_1\)이라 하자. 우물의 고전 진동수가 \(\omega_{\text{cl}}\)이고 \(\theta = \tfrac1\hbar\int_{-x_1}^{x_1}\kappa\,dx\)이면, 짝을 이루는 두 준위의 차이는</p>
+      <div class="formula" id="eq-double-well-splitting">\[ \Delta E \approx \frac{\hbar\,\omega_{\text{cl}}}{\pi}\,e^{-\theta} \]</div>
+      <p>이고 짝함수가 아래다. 이 식은 \(E\)를 고정하고 \(\hbar \to 0^+\)로 보낼 때(높은 쌍)의 선도 항이다. 쌍의 번호 \(n\)을 고정하고 \(\hbar \to 0^+\)로 보내면 1에 가까운 수 \(g_n\)이 더 곱해진다(식 <a class="ref" href="#eq-double-well-prefactor-ratio"></a>. 바닥 쌍에서 \(\sqrt{\pi/e} = 1.075\)). 바닥 쌍에서는 그 결과를 퍼텐셜만의 적분으로 쓸 수 있다. \(V(\pm a) = 0\), \(V''(\pm a) = m\omega^2\)이고 \(S_0 = \int_{-a}^a\sqrt{2mV}\,dx\)이면 \(\hbar \to 0^+\)에서</p>
+      <div class="formula" id="eq-double-well-ground-splitting">\[ \begin{aligned} \Delta E_0 &\sim 2\hbar\omega\sqrt{\frac{m\omega a^2}{\pi\hbar}}\;e^{\mathcal A}\,e^{-S_0/\hbar} \\ \mathcal A &= \int_0^a\Big[\frac{m\omega}{\sqrt{2mV}} - \frac{1}{a - x}\Big]dx \end{aligned} \]</div>
+      <p>이다. \(S_0\)과 \(\mathcal A\)는 \(\hbar\)도 \(E\)도 들어 있지 않은 퍼텐셜만의 적분이다.</p>
+    </div>
+    <p><b>유도.</b> (1) <i>장벽 안.</i> 짝함수는 \(\cosh\), 홀함수는 \(\sinh\)이다. 오른쪽 전환점에서 잰 \(w = \tfrac1\hbar\int_x^{x_1}\kappa\,dx'\)로 쓰면, 상수배를 빼고 \(\tfrac{1}{\sqrt\kappa}\big(e^{-w} \pm e^{-\theta}e^{w}\big)\)이다(위 부호가 짝함수). (2) <i>\(x_1\)을 넘는다.</i> 식 <a class="ref" href="#eq-airy-wkb-dictionary"></a>에서 \(e^{-w}/\sqrt\kappa\)는 \(\operatorname{Ai}\) 쪽, \(e^{w}/\sqrt\kappa\)는 \(\operatorname{Bi}\) 쪽이므로 우물 안에서는 \(w_1 = \tfrac1\hbar\int_{x_1}^xp\,dx'\)로</p>
+    <div class="formula" id="eq-double-well-phase-shift">\[ \begin{aligned} &2\cos\Big(w_1 - \frac\pi4\Big) \mp e^{-\theta}\sin\Big(w_1 - \frac\pi4\Big) \\ &\ \propto \cos\Big(w_1 - \frac\pi4 \pm \delta\Big) \\ &\tan\delta = \tfrac12e^{-\theta} \end{aligned} \]</div>
+    <p>이다. 둘째 항은 연결 공식을 거꾸로 쓴 것처럼 보인다. 그러나 \(e^{w}\) 뒤에 숨은 \(e^{-w}\)의 모호함은 첫 항의 계수를 \(1 + O(e^{-\theta})\)배로 바꿀 뿐이어서 \(\delta\)의 선도 항에는 들어오지 않는다. (3) <i>양자화.</i> \(x_2\)에서 오는 \(\cos(w_2 - \tfrac\pi4)\)와 맞추면 식 <a class="ref" href="#eq-two-turning-point-phase"></a>에서처럼 \(\Phi = (n + \tfrac12)\pi \mp \delta\)이다. \(\tfrac{d\Phi}{dE} = \tfrac{T_{\text{cl}}}{2\hbar} = \tfrac{\pi}{\hbar\omega_{\text{cl}}}\)이므로 두 에너지는 \(E_n \mp \tfrac{\hbar\omega_{\text{cl}}}{2\pi}e^{-\theta}\)이고 식 <a class="ref" href="#eq-double-well-splitting"></a>이 나온다. \(O(\hbar)\)의 위상 오차는 두 부호에 똑같이 들어가 평균만 옮긴다.</p>
+    <p>(4) <i>바닥 상태.</i> \(n = 0\)이면 \(\hbar \to 0\)에서 우물의 두 전환점이 함께 우물 바닥으로 다가가므로 \(x_1\)을 단순 전환점으로 따로 다룰 수 없다. 대신 우물 안에서는 조화 진동자의 바닥 상태를 쓰고, 장벽 안의 WKB 해와 겹치는 구간에서 맞춘다. 오른쪽 우물에만 있는 해를 \(\psi_R\)이라 하면 두 상태는 \(\tfrac{1}{\sqrt2}(\psi_R(x) \pm \psi_R(-x))\)이고, 두 상태의 방정식에 서로를 곱해 빼고 \(0\)에서 \(\infty\)까지 적분하면</p>
+    <div class="formula" id="eq-herring-splitting">\[ \Delta E = \frac{2\hbar^2}m\,\psi_R(0)\,\psi_R'(0) \]</div>
+    <p>이다. 장벽 안에서 \(\kappa = \sqrt{2mV - m\hbar\omega} \approx \sqrt{2mV} - \tfrac{m\hbar\omega}{2\sqrt{2mV}}\)이므로 \(\psi_R = \tfrac{N}{\sqrt\kappa}\exp\big(\tfrac1\hbar\int_0^x\sqrt{2mV} - \tfrac12\int_0^x\tfrac{m\omega}{\sqrt{2mV}}\big)\)이다. \(y = a - x\)가 작아지면 첫 적분은 \(\tfrac{S_0}2 - \tfrac{m\omega y^2}2\), 둘째 적분은 \(\mathcal A + \ln\tfrac ay\), \(\kappa \approx m\omega y\)이므로 \(\sqrt y\)가 지워지고</p>
+    <div class="formula">\[ \begin{aligned} \psi_R \approx {}&\frac{N}{\sqrt{m\omega a}}\,e^{S_0/(2\hbar) - \mathcal A/2} \\ &\times e^{-m\omega(a-x)^2/(2\hbar)} \end{aligned} \]</div>
+    <p>이다. 진동자의 바닥 상태 \(\big(\tfrac{m\omega}{\pi\hbar}\big)^{1/4}e^{-m\omega(a-x)^2/(2\hbar)}\)와 맞추어 \(N\)을 얻고 \(\Delta E = \tfrac{2\hbar}mN^2\)에 넣으면 식 <a class="ref" href="#eq-double-well-ground-splitting"></a>이다. A. Garg, Am. J. Phys. 68, 430 (2000)(arXiv:cond-mat/0003115v1)의 식 (1.4)~(1.6)과 같다. 같은 논문의 부록 B에 따르면 \(n\)째 쌍에서는 식 <a class="ref" href="#eq-double-well-splitting"></a>에</p>
+    <div class="formula" id="eq-double-well-prefactor-ratio">\[ g_n = \frac{\sqrt{2\pi}}{n!}\Big(\frac{n + \frac12}{e}\Big)^{n + 1/2} \]</div>
+    <p>을 곱한다. \(g_0 = \sqrt{\pi/e} = 1.075\), \(g_1 = 1.028\)이고 스털링 공식에서 \(n \to \infty\)일 때 1로 간다. Garg의 식 (B1)은 \(\omega_{\text{cl}}\) 자리에 우물 바닥의 \(\omega\)를 쓰고 전환점을 \(E = (n + \tfrac12)\hbar\omega\)에서 잡는다. \(n\)을 고정한 \(\hbar \to 0^+\)에서 이것과 식 <a class="ref" href="#eq-double-well-splitting"></a>의 차이는 \(\hbar\ln\hbar\) 크기로 사라지므로 \(g_n\)은 같다. \(g_n\)의 유도는 여기서 하지 않고 아래 코드로 확인한다.</p>
+
+    <div class="box calc" id="calc-double-well-splitting"><div class="box-h">4차 이중 우물의 바닥 상태 갈라짐: 진동수, 작용, 앞 인자</div>
+      <p>\(V = \tfrac12(x^2 - 1)^2\), \(m = 1\), \(a = 1\)로 두고 식 <a class="ref" href="#eq-double-well-ground-splitting"></a>를 닫힌 꼴로 계산한다.</p>
+      <p><b>계산.</b> (1) <i>진동수.</i> \(V'' = 6x^2 - 2\)이므로 \(V''(\pm1) = 4\), \(\omega = 2\)이다. 장벽의 높이는 \(V(0) = \tfrac12\)이다.</p>
+      <p>(2) <i>작용.</i> \(\sqrt{2V} = 1 - x^2\)이므로 \(S_0 = \int_{-1}^1(1 - x^2)\,dx = \tfrac43\)이다.</p>
+      <p>(3) <i>\(\mathcal A\).</i> \(\tfrac{2}{1 - x^2} = \tfrac{1}{1-x} + \tfrac{1}{1+x}\)이므로 빼고 남는 것은 \(\int_0^1\tfrac{dx}{1+x} = \ln2\)이다.</p>
+      <p>(4) <i>모으기.</i> \(2\hbar\omega\sqrt{\tfrac{\omega}{\pi\hbar}}\cdot2 = 8\hbar\sqrt{\tfrac{2}{\pi\hbar}}\)이므로</p>
+      <div class="formula" id="eq-quartic-double-well">\[ \Delta E_0 \sim 8\sqrt{\frac{2\hbar}{\pi}}\;e^{-4/(3\hbar)} \]</div>
+      <p>이다(\(\hbar \to 0^+\)). \(\hbar = 0.2\)이면 \(2.854\,6 \times e^{-6.6667} = 3.633 \times 10^{-3}\), \(\hbar = 0.1\)이면 \(2.018\,5 \times e^{-13.3333} = 3.269 \times 10^{-6}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\omega = 2\), \(S_0 = \tfrac43\), \(\mathcal A = \ln2\). \(\Delta E_0(\hbar = 0.2) \approx 3.633 \times 10^{-3}\), \(\Delta E_0(\hbar = 0.1) \approx 3.269 \times 10^{-6}\).</p>
+      <p><b>확인.</b> \(S_0\)으로 바꾸어 쓰면 오른쪽은 \(2\hbar\omega\sqrt{\tfrac{6S_0}{\pi\hbar}}\,e^{-S_0/\hbar}\)이다. 순간자 계산에서 나오는 꼴이고, \(S_0\)이 순간자의 작용임은 <a class="ref" href="#ex-kink-interior-layer"></a>에서 본다.</p>
+    </div>
+
+    <div class="box code" id="code-double-well-splitting" data-run="python" data-packages="numpy" data-check="calc-double-well-splitting">
+      <div class="box-h">이중 우물의 갈라짐과 지수의 확인</div>
+      <p><a class="ref" href="#calc-double-well-splitting"></a>의 값을 확인하고, 대각화한 갈라짐 \(D\)를 두 공식과 비교한다. 바닥식은 식 <a class="ref" href="#eq-double-well-ground-splitting"></a>, 전환점식은 식 <a class="ref" href="#eq-double-well-splitting"></a>이다. 이어서 \(\hbar\)를 바꾸어 얻은 \(D\)만으로 지수 \(S_0\)과 앞 인자를 읽어 내고, 들뜬 쌍으로 넓힌다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def sinc_hamiltonian(V, hbar, L, N, m=1.0):    # 코드 16.1과 같은 함수
+    x = np.linspace(-L, L, N)
+    h = x[1] - x[0]
+    d = np.subtract.outer(np.arange(N), np.arange(N))
+    off = np.where(d == 0, 1, d)
+    T = np.where(d == 0, np.pi**2 / 3, 2 * (-1.0)**d / off**2)
+    return hbar**2 / (2 * m * h * h) * T + np.diag(V(x))
+
+def V(x):                              # 이중 우물, S_0 = 4/3, ω = 2
+    return (x**2 - 1)**2 / 2
+
+def midpoint(f, x1, x2, M=4000):
+    """∫f dx. x = c + r sin t로 끝점의 제곱근 특이성을 없앤다."""
+    t = -np.pi / 2 + (np.arange(M) + 0.5) * np.pi / M
+    c, r = (x1 + x2) / 2, (x2 - x1) / 2
+    return np.sum(f(c + r * np.sin(t)) * r * np.cos(t)) * np.pi / M
+
+def splitting_wkb(E, hbar):
+    """전환점 사이의 적분으로 쓴 ΔE = (ħω_cl/π) e^{-θ}."""
+    x1, x2 = (1 - (2 * E)**0.5)**0.5, (1 + (2 * E)**0.5)**0.5
+    period = 2 * midpoint(lambda x: (2 * abs(E - V(x)))**-0.5, x1, x2)
+    theta = midpoint(lambda x: (2 * abs(V(x) - E))**0.5, -x1, x1) / hbar
+    return 2 * hbar / period * np.exp(-theta)
+
+# 1) 손 계산 16.2: S_0, ln 2, 그리고 ħ = 0.2, 0.1의 값
+S0 = midpoint(lambda x: (2 * V(x))**0.5, -1, 1)
+A = midpoint(lambda x: 2 / (1 - x**2) - 1 / (1 - x), 0, 1)
+assert abs((V(1 + 1e-4) + V(1 - 1e-4)) / 1e-8 - 4) &lt; 1e-6  # ω² = 4
+assert abs(S0 - 4 / 3) &lt; 1e-6 and abs(A - np.log(2)) &lt; 1e-6
+
+def splitting_ground(hbar):
+    return 8 * (2 * hbar / np.pi)**0.5 * np.exp(-S0 / hbar)
+
+assert abs(splitting_ground(0.2) - 3.633e-3) &lt; 1e-6
+assert abs(splitting_ground(0.1) - 3.269e-6) &lt; 1e-9
+
+# 2) 대각화한 갈라짐 D와의 비
+print("  ħ     대각화 D  D/바닥식  D/전환점식")
+hs, D = (0.2, 0.15, 0.12, 0.1, 0.08), []
+for hbar in hs:
+    e = np.linalg.eigvalsh(sinc_hamiltonian(V, hbar, 2.6, 201))
+    d, mid = e[1] - e[0], (e[0] + e[1]) / 2
+    print(f"{hbar:.2f}  {d:.4e}  {d / splitting_ground(hbar):.4f}"
+          f"    {d / splitting_wkb(mid, hbar):.4f}")
+    D.append(d)
+
+# 3) ln(D/√ħ) = -S_0/ħ + ln C + (ħ, ħ²의 항)으로 맞춘다
+u = np.array(hs)
+M = np.stack([1 / u, np.ones_like(u), u, u**2], axis=1)
+c = np.linalg.lstsq(M, np.log(np.array(D) / u**0.5), rcond=None)[0]
+print(f"기울기 {c[0]:.3f} (-4/3 = {-4 / 3:.3f}), "
+      f"앞 인자 {np.exp(c[1]):.3f} (8√(2/π) = {8 * (2 / np.pi)**.5:.3f})")
+
+# 4) 넓히기: 들뜬 쌍(ħ = 0.08). 전환점식과의 비를 g_n과 비교한다
+fact = 1                               # e는 ħ = 0.08의 준위
+for n in range(3):
+    fact *= max(n, 1)
+    g = (2 * np.pi)**0.5 / fact * ((n + 0.5) / np.e)**(n + 0.5)
+    d, mid = e[2 * n + 1] - e[2 * n], (e[2 * n + 1] + e[2 * n]) / 2
+    r = d / splitting_wkb(mid, 0.08)
+    print(f"n={n}: D = {d:.4e}, 비 {r:.4f}, g_n = {g:.4f}")</code></pre>
+      <pre class="code-out"><code>  ħ     대각화 D  D/바닥식  D/전환점식
+0.20  3.0176e-03  0.8306    1.0812
+0.15  2.9960e-04  0.8788    1.0843
+0.12  2.9912e-05  0.9051    1.0842
+0.10  3.0141e-06  0.9220    1.0836
+0.08  9.7879e-08  0.9383    1.0826
+기울기 -1.332 (-4/3 = -1.333), 앞 인자 6.172 (8√(2/π) = 6.383)
+n=0: D = 9.7879e-08, 비 1.0826, g_n = 1.0750
+n=1: D = 1.4816e-05, 비 1.0319, g_n = 1.0275
+n=2: D = 8.2019e-04, 비 1.0155, g_n = 1.0167</code></pre>
+      <p class="code-note">\(\hbar\)가 0.2에서 0.08로 줄 때 \(D\)는 3만 배 작아지지만, 바닥식과의 비는 0.83에서 0.94로 1에 다가간다. (1 − 비)를 \(\hbar\)로 나누면 0.85에서 0.77로 거의 일정하니, 어긋남은 \(\hbar\)의 1차다. 전환점식과의 비는 1이 아니라 \(g_0 = 1.075\) 쪽으로 \(\hbar\ln\hbar\) 크기의 차이를 두고 천천히 간다. 맞춘 기울기는 \(-S_0 = -\tfrac43\)과 \(0.1\%\), 앞 인자는 \(4\%\) 안에서 같다. 마지막 세 줄에서 비는 \(g_n\)에 가깝고, 높은 쌍일수록 전환점식이 잘 맞는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 16.6 -->
+  <section id="s6">
+    <h2>경계층과 맞춘 점근 전개</h2>
+    <p>16.3절에서 전환점을 넘을 때 쓴 방법은 양자역학과 상관없이 쓸 수 있다. 영역마다 다른 근사를 쓰고, 둘이 함께 맞는 구간에서 상수를 정하는 것이다. 이 방법이 태어난 곳은 유체역학이다. 점성이 작은 유체는 거의 어디서나 점성이 없는 것처럼 흐르지만, 벽에서 속도가 0이라는 조건은 벽 바로 옆의 얇은 층에서만 지켜진다. 점성이 최고차 도함수에 곱해져 있어서 점성을 지우면 경계 조건 하나를 받을 자리가 없어지기 때문이다. <a class="ref" href="#ex-overdamped-roots"></a>의 방정식이 그 가장 작은 모형이다. 이 절은 층의 위치와 두께를 정하고 두 근사를 맞추는 법을 세운다. 끝의 예에서는 층이 경계가 아니라 가운데 생기고, 그 모양이 순간자와 같다.</p>
+    <div class="box def" id="def-boundary-layer"><div class="box-h">경계층, 바깥쪽 해와 안쪽 해</div>
+      <p>\(\varepsilon \to 0^+\)에서 두께가 0으로 가는데 그 안에서 해가 정해진 크기만큼 변하는 영역을 <span class="term">경계층</span> <span class="en">(boundary layer)</span>이라 한다. 영역의 안쪽에 생기면 내부층이라고도 부른다.</p>
+      <p>(1) <span class="term">바깥쪽 해</span> <span class="en">(outer solution)</span> \(y_0(x) + \varepsilon y_1(x) + \cdots\)는 \(x\)를 고정하고 \(\varepsilon \to 0^+\)로 보내 얻는 전개다.</p>
+      <p>(2) 층의 위치 \(x_*\)와 두께 \(\delta(\varepsilon)\)로 안쪽 변수 \(X = (x - x_*)/\delta\)를 만든다. <span class="term">안쪽 해</span> <span class="en">(inner solution)</span> \(Y_0(X) + \varepsilon Y_1(X) + \cdots\)는 \(X\)를 고정하고 \(\varepsilon \to 0^+\)로 보내 얻는 전개다.</p>
+    </div>
+    <p>같은 함수를 다른 눈금으로 전개한 것이므로 둘은 서로 이어져야 한다. \(\delta \ll \lvert x - x_*\rvert \ll 1\)인 구간에서는 \(x \to x_*\)이면서 \(X \to \infty\)이고 두 전개가 모두 맞는다. 선도 항에서 이 조건은 다음과 같다.</p>
+    <div class="formula" id="eq-matching-condition">\[ \lim_{X\to\infty}Y_0(X) = \lim_{x\to x_*^+}y_0(x) \]<div class="where">층이 영역의 왼쪽 끝 \(x_*\)에 있을 때다. 오른쪽 끝이면 \(x \to x_*^-\)이고 \(X\)를 안쪽으로 잰다.</div></div>
+    <p>이 방법을 <span class="term">맞춘 점근 전개</span> <span class="en">(matched asymptotic expansions)</span>라 한다. 식 <a class="ref" href="#eq-matching-condition"></a>의 공통 값을 \(y_{\mathrm m}\)이라 하면, 둘을 더하고 두 번 센 것을 한 번 뺀 <b>합성 해</b></p>
+    <div class="formula" id="eq-composite-solution">\[ y_{\mathrm c} = y_0(x) + Y_0(X) - y_{\mathrm m} \]</div>
+    <p>가 전 구간에서 쓸 수 있는 근사다. 층 밖에서는 \(Y_0 \to y_{\mathrm m}\)이라 \(y_0\)이 남고, 층 안에서는 \(y_0 \to y_{\mathrm m}\)이라 \(Y_0\)이 남는다.</p>
+
+    <h3 id="s6-location">층은 어디에, 얼마나 두껍게 생기는가</h3>
+    <p>\([0, 1]\)에서 \(\varepsilon y'' + a(x)y' + b(x)y = 0\)의 양끝 값이 주어졌고 \(a(x) > 0\)이라 하자. 층 안에서 \(y''\)은 \(1/\delta^2\), \(y'\)은 \(1/\delta\) 정도의 크기이므로 \(\varepsilon/\delta^2\)과 \(1/\delta\)의 주도 균형에서 \(\delta = \varepsilon\)이다. 왼쪽 끝에 층이 있다면 \(X = x/\varepsilon\)으로 \(Y'' + a(0)Y' = 0\)이고, 해 \(e^{-a(0)X}\)는 층을 벗어나며 사라져 바깥쪽 해와 맞출 수 있다. 오른쪽 끝에 있다면 \(x = 1 - \varepsilon X\)에서 \(Y'' - a(1)Y' = 0\)이고, 해 \(e^{a(1)X}\)는 층을 벗어나며 폭발해 맞출 수 없다. 따라서 <b>\(a > 0\)이면 층은 왼쪽 끝에, \(a &lt; 0\)이면 오른쪽 끝에</b> 생긴다. 바깥쪽 해는 층이 없는 쪽의 경계 조건을 받는다. \(y(0) = \alpha\), \(y(1) = \beta\)이면 \(a > 0\)에서</p>
+    <div class="formula" id="eq-boundary-layer-leading">\[ \begin{aligned} y &\approx y_0(x) + \big(\alpha - y_0(0)\big)\,e^{-a(0)x/\varepsilon} \\ y_0(x) &= \beta\exp\Big(\int_x^1\frac{b}{a}\,dx'\Big) \end{aligned} \]</div>
+    <p>이다. WKB로 보아도 같은 답이 나온다. \(y = e^{S/\varepsilon}\)을 넣으면 선도 차수에서 \(S'^2 + aS' = 0\)이고, \(S' = 0\)인 해가 바깥쪽 해, \(S' = -a\)인 해가 층이다.</p>
+
+    <div class="box calc" id="calc-boundary-layer-composite"><div class="box-h">왼쪽 끝에 층이 있는 문제: 바깥쪽·안쪽·합성 해와 정확한 해</div>
+      <p>\(\varepsilon y'' + y' + y = 0\), \(y(0) = y(1) = 1\)을 푼다. 식 <a class="ref" href="#eq-matching-condition"></a>과 식 <a class="ref" href="#eq-composite-solution"></a>을 처음부터 써 보고, <a class="ref" href="#ex-overdamped-roots"></a>의 두 근으로 쓴 정확한 해와 비교한다.</p>
+      <p><b>계산.</b> (1) <i>바깥쪽.</i> \(\varepsilon = 0\)이면 \(y_0' + y_0 = 0\)이다. \(a = 1 > 0\)이라 층은 \(x = 0\)에 있고 바깥쪽 해는 \(y(1) = 1\)을 받는다. \(y_0 = e^{1-x}\)이고 \(y_0(0) = e\)로 경계값 1과 다르다.</p>
+      <p>(2) <i>안쪽.</i> \(X = x/\varepsilon\)이면 \(Y'' + Y' + \varepsilon Y = 0\)이고 선도 항은 \(Y_0'' + Y_0' = 0\)이다. \(Y_0(0) = 1\)에서 \(Y_0 = C + (1 - C)e^{-X}\)이다.</p>
+      <p>(3) <i>맞춤.</i> \(Y_0(\infty) = C\)이고 \(y_0(0^+) = e\)이므로 \(C = e\)다.</p>
+      <p>(4) <i>합성.</i> 공통 값 \(e\)를 한 번 빼면</p>
+      <div class="formula" id="eq-boundary-layer-example">\[ y_{\mathrm c} = e^{1-x} + (1 - e)\,e^{-x/\varepsilon} \]</div>
+      <p>이다. (5) <i>정확한 해.</i> \(\rho_{1,2} = \tfrac{-1 \pm \sqrt{1 - 4\varepsilon}}{2\varepsilon}\)으로</p>
+      <div class="formula" id="eq-boundary-layer-exact">\[ y = \frac{(1 - e^{\rho_2})\,e^{\rho_1x} - (1 - e^{\rho_1})\,e^{\rho_2x}}{e^{\rho_1} - e^{\rho_2}} \]</div>
+      <p>이다. \(\varepsilon = 0.05\)에서 \(\rho_1 = -1.055\,73\), \(\rho_2 = -18.944\,27\)을 넣는다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(x\)</th><th>바깥쪽</th><th>안쪽</th><th>합성</th><th>정확</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>2.7183</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>0.05</td><td>2.5857</td><td>2.0862</td><td>1.9536</td><td>1.9995</td></tr>
+          <tr><td>0.5</td><td>1.6487</td><td>2.7182</td><td>1.6486</td><td>1.6952</td></tr>
+        </tbody>
+      </table></div>
+      <p class="calc-result"><b>결과.</b> \(y_{\mathrm c} = e^{1-x} + (1-e)e^{-x/\varepsilon}\). \(\varepsilon = 0.05\)에서 \(y_{\mathrm c}(0.05) = 1.9536\), \(y_{\mathrm c}(0.5) = 1.6486\), 정확한 값은 \(1.9995\), \(1.6952\).</p>
+      <p><b>확인.</b> 정확한 해에서 \(\varepsilon \to 0^+\)이면 \(\rho_1 \to -1\), \(e^{\rho_2} \to 0\)이므로 \(y \to e\cdot e^{-x} - e(1 - e^{-1})e^{-x/\varepsilon}\)이고 \(e(1 - e^{-1}) = e - 1\)이라 합성 해와 같다. 가장 큰 오차를 \(\varepsilon\)으로 나누면 \(\varepsilon = 0.05, 0.01, 0.001\)에서 1.82, 2.44, 2.68로 \(e\)에 다가간다. 다음 차수의 맞춤이 이 \(e\)를 설명한다(<a class="ref" href="#prob-boundary-second-order"></a>).</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="경계층 문제의 정확한 해를 ε = 0.2, 0.05, 0.01에서 그린 것. ε이 줄수록 x = 0 근처에서 가파르게 올라가 바깥쪽 해 e의 1 − x 제곱에 다가간다"><defs><clipPath id="f1604-clip-a"><rect x="44" y="20" width="326" height="205"/></clipPath></defs><line x1="44" y1="225" x2="44" y2="20" class="s-grid"/><text x="44" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="207" y1="225" x2="207" y2="20" class="s-grid"/><text x="207" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">0.5</text><line x1="370" y1="225" x2="370" y2="20" class="s-grid"/><text x="370" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">1</text><line x1="44" y1="205.5" x2="370" y2="205.5" class="s-grid"/><text x="37" y="210.5" class="t-dim" style="font-size:14px" text-anchor="end">1</text><line x1="44" y1="107.9" x2="370" y2="107.9" class="s-grid"/><text x="37" y="112.9" class="t-dim" style="font-size:14px" text-anchor="end">2</text><path d="M44,37.7 L61.4,51.5 L79.2,64.9 L97.5,77.9 L116,90.3 L134.9,102.3 L154,113.8 L173.6,124.8 L193.6,135.4 L214.1,145.6 L234.7,155.3 L277.8,173.6 L322.8,190.3 L370,205.5" class="s-line" style="stroke-width:2" stroke-dasharray="2 4" fill="none" clip-path="url(#f1604-clip-a)"/><path d="M44,205.5 L54.4,188.1 L65.5,173.1 L77.1,160.7 L83.1,155.4 L89.2,150.7 L95.5,146.6 L102.1,143 L108.8,140 L115.8,137.6 L122.9,135.7 L130.3,134.4 L138.2,133.5 L146.2,133.3 L160.8,134.1 L176.4,136.4 L193.6,140.4 L213,146.1 L245.8,157.7 L327.4,189.7 L370,205.5" class="s-acc2" style="stroke-width:2.4" fill="none" clip-path="url(#f1604-clip-a)"/><path d="M44,205.5 L47.9,171.8 L52,144.4 L56.6,121.7 L61.8,103.2 L67.3,90.2 L70.3,85.1 L73.6,81 L76.8,78 L80.5,75.7 L84.5,74.4 L88.8,74 L93.8,74.4 L99.2,75.9 L105.3,78.3 L112.5,81.8 L126.4,89.8 L168.2,115.6 L190.6,128.6 L219.5,144.2 L249.1,158.7 L277.8,171.5 L307.6,183.6 L338.2,194.9 L370,205.5" class="s-acc2" style="stroke-width:2.4" fill="none" clip-path="url(#f1604-clip-a)"/><path d="M44,205.5 L46.2,124.9 L48.8,78.8 L50.3,65.3 L52.3,55.7 L54.7,50.4 L56,49.3 L57.7,48.8 L60.5,49.5 L64.2,51.7 L102.9,79.8 L138.6,103.1 L172.1,122.8 L206.9,141.3 L245.2,159.4 L285,176 L326.5,191.4 L370,205.5" class="s-acc" style="stroke-width:2.4" fill="none" clip-path="url(#f1604-clip-a)"/><text x="74.3" y="41.6" class="t-dim" style="font-size:14px">바깥쪽 해(점선)</text><text x="141.8" y="156.7" class="t-math" style="font-size:15px" text-anchor="middle"><tspan font-style="italic">ε</tspan> = 0.2</text><text x="366" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">x</tspan></text></svg><svg viewBox="0 0 380 270" role="img" aria-label="ε = 0.05에서 바깥쪽 해, 안쪽 해, 합성 해와 정확한 해. 합성 해가 전 구간에서 정확한 해를 따라간다"><defs><clipPath id="f1604-clip-b"><rect x="44" y="20" width="326" height="205"/></clipPath></defs><line x1="44" y1="225" x2="44" y2="20" class="s-grid"/><text x="44" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="207" y1="225" x2="207" y2="20" class="s-grid"/><text x="207" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">0.5</text><line x1="370" y1="225" x2="370" y2="20" class="s-grid"/><text x="370" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">1</text><line x1="44" y1="205.5" x2="370" y2="205.5" class="s-grid"/><text x="37" y="210.5" class="t-dim" style="font-size:14px" text-anchor="end">1</text><line x1="44" y1="107.9" x2="370" y2="107.9" class="s-grid"/><text x="37" y="112.9" class="t-dim" style="font-size:14px" text-anchor="end">2</text><path d="M44,37.7 L61.4,51.5 L79.2,64.9 L97.5,77.9 L116,90.3 L134.9,102.3 L154,113.8 L173.6,124.8 L193.6,135.4 L214.1,145.6 L234.7,155.3 L277.8,173.6 L322.8,190.3 L370,205.5" class="s-line" style="stroke-width:2" stroke-dasharray="2 4" fill="none" clip-path="url(#f1604-clip-b)"/><path d="M44,205.5 L48.1,167.9 L52.5,137.4 L57.3,112.1 L62.7,91 L68.8,74.4 L72.1,67.7 L75.5,62 L79.2,57.1 L83.4,52.7 L87.9,49.1 L92.9,46.1 L101,42.8 L110.8,40.5 L122.9,39.1 L139,38.2 L182.3,37.8 L370,37.7" class="s-line" style="stroke-width:2" stroke-dasharray="8 5" fill="none" clip-path="url(#f1604-clip-b)"/><path d="M44,205.5 L47.9,171.8 L52,144.4 L56.6,121.7 L61.8,103.2 L67.3,90.2 L70.3,85.1 L73.6,81 L76.8,78 L80.5,75.7 L84.5,74.4 L88.8,74 L93.8,74.4 L99.2,75.9 L105.3,78.3 L112.5,81.8 L126.4,89.8 L168.2,115.6 L190.6,128.6 L219.5,144.2 L249.1,158.7 L277.8,171.5 L307.6,183.6 L338.2,194.9 L370,205.5" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1604-clip-b)"/><path d="M44,205.5 L47.7,174.4 L51.8,147.8 L56.2,126.9 L61.2,109.8 L66.4,97.8 L69.4,92.9 L72.5,89.2 L75.8,86.3 L79.4,84.1 L83.4,82.9 L87.5,82.5 L92.3,82.9 L97.5,84.2 L110.5,89.6 L124,96.7 L165.8,120.6 L188.6,132.8 L218,147.5 L248,161.2 L277.1,173.3 L307.1,184.7 L338,195.4 L370,205.5" class="s-acc2" style="stroke-width:2.2" stroke-dasharray="7 4" fill="none" clip-path="url(#f1604-clip-b)"/><text x="288.5" y="59.6" class="t-dim" style="font-size:14px" text-anchor="middle">안쪽 해</text><text x="182.9" y="96.1" class="t-dim" style="font-size:14px">바깥쪽 해</text><text x="86.4" y="122.5" class="t-dim" style="font-size:14px">합성 해</text><text x="366" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">x</tspan></text></svg></div>
+      <figcaption><b>그림 16-4.</b> \(\varepsilon y'' + y' + y = 0\), \(y(0) = y(1) = 1\). (가) 정확한 해. 아래에서부터 \(\varepsilon = 0.2, 0.05, 0.01\)이다. 점선은 바깥쪽 해 \(e^{1-x}\)이고, \(x = 0\)만 빼면 정확한 해가 여기로 다가간다. (나) \(\varepsilon = 0.05\)의 정확한 해(굵은 실선)와 바깥쪽 해(점선), 안쪽 해(긴 파선), 합성 해(짧은 파선).</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-kink-interior-layer"><div class="box-h">내부층: 두 바닥을 잇는 벽과 순간자</div>
+      <p>\([-1, 1]\)에서 \(\varepsilon^2\phi'' = \phi^3 - \phi\), \(\phi(\pm1) = \pm1\)이다. (가) 바깥쪽 해와 안쪽 해를 구하고 맞추어라. (나) 층의 에너지 \(\mathcal E = \int\big[\tfrac{\varepsilon^2}2\phi'^2 + \tfrac14(\phi^2 - 1)^2\big]dx\)의 선도 항을 구하라. (다) 이 해가 <a class="ref" href="#calc-double-well-splitting"></a>의 \(S_0\)과 어떻게 이어지는지 말하라.</p>
+      <p><b>풀이.</b> (가) \(\varepsilon = 0\)이면 \(\phi^3 = \phi\)이고 바깥쪽 해는 상수 \(\phi = \pm1\)이다(\(\phi = 0\) 근처의 해는 \(e^{\pm ix/\varepsilon}\)로 진동해 상수에 맞출 수 없다). 왼쪽은 \(-1\), 오른쪽은 \(+1\)이라 두 경계 조건은 이미 만족하고, 둘이 바뀌는 층이 안쪽 어딘가에 있어야 한다. \(\varepsilon^2/\delta^2\)이 1 정도여야 하므로 두께는 \(\delta = \varepsilon\)이다. \(X = (x - x_*)/\varepsilon\)이면 \(\Phi'' = \Phi^3 - \Phi\)이고, \(\Phi'\)을 곱해 적분하면 \(\tfrac12\Phi'^2 = \tfrac14(\Phi^2 - 1)^2 + C\)이다. 양쪽에서 상수에 맞추려면 \(\Phi' \to 0\), \(\Phi \to \pm1\)이므로 \(C = 0\)이고</p>
+      <div class="formula" id="eq-kink-inner">\[ \begin{aligned} \Phi' &= \tfrac{1}{\sqrt2}(1 - \Phi^2) \\ \Phi &= \tanh\frac{X}{\sqrt2} = \tanh\frac{x - x_*}{\sqrt2\,\varepsilon} \end{aligned} \]</div>
+      <p>이다. 맞춤 조건은 \(x_*\)를 정하지 못한다. 층을 옮겨도 선도 차수의 방정식은 그대로이기 때문이고, 대칭에서 \(x_* = 0\)이다. 끝점에서의 어긋남은 \(2e^{-\sqrt2/\varepsilon}\)으로 모든 차수 너머에 있다.</p>
+      <p>(나) \(C = 0\)에서 두 항이 같으므로 \(\mathcal E = \varepsilon\int\Phi'^2dX = \tfrac{\varepsilon}{\sqrt2}\int_{-1}^1(1 - \Phi^2)\,d\Phi = \tfrac{2\sqrt2}3\varepsilon\)이다.</p>
+      <p>(다) 이중 우물의 입자를 \(t = -i\tau\)로 돌리면 운동 방정식은 \(\ddot x = V'(x) = 2(x^3 - x)\)로 \(\varepsilon^2 = \tfrac12\)인 같은 식이고, 해 \(x = \tanh\tau\)가 순간자다. 그 작용은 \(\int(\tfrac12\dot x^2 + V)\,d\tau = \int\dot x\,dx = \int_{-1}^1(1 - x^2)\,dx = \tfrac43 = S_0\)이다.</p>
+      <p><b>확인.</b> \(\Phi = \tanh(X/\sqrt2)\)이면 \(\Phi'' = \tfrac{1}{\sqrt2}(-2\Phi\Phi') = -\Phi(1 - \Phi^2) = \Phi^3 - \Phi\)다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자역학 (대학원)』 18장의 순간자가 이 해이고, \(x_*\)가 정해지지 않는 것이 영모드다. 이 해 주위의 요동 연산자는 \(-\tfrac{d^2}{d\tau^2} + V''(\tanh\tau) = -\tfrac{d^2}{d\tau^2} + 4 - 6\operatorname{sech}^2\tau\)이고, 영모드를 뺀 행렬식은 <a href="ch19.html#ex-poschl-teller-determinant">예제 19.4</a>가 구한다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 16.7 -->
+  <section id="s7">
+    <h2>여러 척도 방법</h2>
+    <p>16.1절의 셋째 모습은 다르게 생겼다. 급한 변화는 어디에도 없고, \(\varepsilon\)에 비례하는 작은 효과가 \(1/\varepsilon\)만큼 긴 시간 동안 쌓인다. 보통의 섭동 전개를 하면 \(\varepsilon t\)가 곱해진 항이 나와 전개가 스스로 무너진다. 학부 책의 진자 주기에서는 에너지 적분으로 이 문제를 비켜 갔지만, 감쇠나 구동이 있으면 그런 적분이 없다. 이 절은 빠른 시간과 느린 시간을 나누어 이 항을 없앤다. 그러면 진폭과 위상이 따르는 느린 방정식이 나오고, 마지막 예에서 그것이 재규격화군의 흐름 방정식과 같은 논법으로 얻어짐을 본다.</p>
+    <div class="box def" id="def-multiple-scales"><div class="box-h">영년항과 여러 척도 방법</div>
+      <p>(1) 섭동 전개의 \(\varepsilon\)차 항에 \(t\)의 거듭제곱이 곱해져, \(t\)가 \(1/\varepsilon\)에 이르면 0차 항만큼 커지는 항을 <span class="term">영년항</span> <span class="en">(secular term)</span>이라 한다.</p>
+      <p>(2) <span class="term">여러 척도 방법</span> <span class="en">(method of multiple scales)</span>은 \(t\)와 느린 시간 \(s = \varepsilon t\)를 독립 변수처럼 다루어</p>
+      <div class="formula" id="eq-multiple-scales">\[ \begin{aligned} y(t) &= Y_0(t, s) + \varepsilon Y_1(t, s) + \cdots \\ \frac{d}{dt} &= \frac{\partial}{\partial t} + \varepsilon\frac{\partial}{\partial s} \end{aligned} \]</div>
+      <p>로 두고, \(Y_1\)에 영년항이 생기지 않도록 \(Y_0\)의 \(s\) 의존성을 정하는 방법이다.</p>
+    </div>
+    <p>변수를 하나 늘리면 답이 유일하지 않게 된다. 그 자유를 영년항을 없애는 데 쓰는 것이다. 영년항이 어디서 오는지는 공명이 말해 준다. \(\ddot Y_1 + Y_1 = f\)의 오른쪽에 \(\cos t\)나 \(\sin t\)가 있으면 \(Y_1\)은 \(t\)에 비례해 자란다(<a href="../../math-phys/chapters/ch10.html#eq-resonant-growth">학부 10장의 공명 성장</a>). 그래서 조건은 "오른쪽에서 고유 진동수의 성분이 0"이 된다.</p>
+
+    <h3 id="s7-duffing">더핑 진동자의 진동수</h3>
+    <p>복원력이 휘는 진동자 \(\ddot x + x + \varepsilon x^3 = 0\), \(x(0) = A\), \(\dot x(0) = 0\)을 보자. 먼저 보통의 전개 \(x = x_0 + \varepsilon x_1 + \cdots\)를 하면 \(x_0 = A\cos t\)이고, \(\cos^3t = \tfrac34\cos t + \tfrac14\cos3t\)이므로</p>
+    <div class="formula" id="eq-duffing-naive">\[ \begin{aligned} \ddot x_1 + x_1 &= -A^3\Big(\frac34\cos t + \frac14\cos3t\Big) \\ x_1 &= -\frac{3A^3}8\,t\sin t \\ &\quad + \frac{A^3}{32}(\cos3t - \cos t) \end{aligned} \]</div>
+    <p>이다. 첫 항이 영년항이다. 정확한 운동은 에너지가 보존되어 진폭이 \(A\)를 넘지 않는데, 이 식은 한없이 커진다.</p>
+    <p>이제 두 시간을 나눈다. \(\tfrac{d^2}{dt^2} = \partial_t^2 + 2\varepsilon\,\partial_t\partial_s + O(\varepsilon^2)\)이고, 0차 해는 진폭과 위상이 느리게 변하는 \(Y_0 = R(s)\cos\psi\), \(\psi = t + \vartheta(s)\)이다(이 절의 \(\psi\)는 파동함수가 아니라 위상이다). \(\varepsilon\)의 1차는</p>
+    <div class="formula" id="eq-duffing-solvability">\[ \begin{aligned} \partial_t^2Y_1 + Y_1 &= -2\,\partial_t\partial_sY_0 - Y_0^3 \\ &= 2R'\sin\psi + 2R\vartheta'\cos\psi \\ &\quad - R^3\Big(\frac34\cos\psi + \frac14\cos3\psi\Big) \end{aligned} \]</div>
+    <p>이다. \(\sin\psi\)와 \(\cos\psi\)의 계수가 0이려면 \(R' = 0\)이고 \(\vartheta' = \tfrac38R^2\)이다. 진폭은 그대로이고 위상이 일정한 빠르기로 앞서간다. \(\vartheta = \tfrac38A^2\varepsilon t\)이므로 진동수는</p>
+    <div class="formula" id="eq-duffing-frequency-shift">\[ \omega = 1 + \frac38\,\varepsilon A^2 + O(\varepsilon^2A^4) \]<div class="where">차원을 되살리면 \(\ddot x + \omega_0^2x + \beta x^3 = 0\)에서 \(\omega = \omega_0 + \dfrac{3\beta A^2}{8\omega_0} + \cdots\)이다.</div></div>
+    <p>이다. 영년항은 \(\cos(\omega t)\)를 \(\varepsilon\)으로 전개해서 생긴 것이었다. \(A\cos\big((1 + \tfrac38\varepsilon A^2)t\big)\)의 \(\varepsilon\)차 항이 바로 \(-\tfrac38A^3t\sin t\)다.</p>
+    <p><b>숫자로 보기.</b> 주기의 정확한 값은 <a href="../../math-phys/chapters/ch11.html#def-elliptic-integral">학부 11장의 제1종 완전 타원 적분</a>으로 \(\omega = \tfrac{\pi\sqrt{1 + q}}{2K(k)}\), \(k^2 = \tfrac{q}{2(1 + q)}\), \(q = \varepsilon A^2\)이다. \(q = 0.1\)에서 \(\omega = 1.036\,72\)이고 식 <a class="ref" href="#eq-duffing-frequency-shift"></a>은 \(1.037\,5\)다. \(q = 1\)로 작지 않을 때도 \(1.3178\)과 \(1.375\)로 \(4\%\) 차이다. 진자 \(\ddot\theta + \omega_0^2\sin\theta = 0\)에서는 \(\beta = -\omega_0^2/6\)이므로 \(\omega = \omega_0(1 - \theta_0^2/16)\)이고, <a href="../../math-phys/chapters/ch01.html#eq-pendulum-period-series">학부 1장의 진자 주기의 급수</a> \(T_0(1 + \theta_0^2/16 + \cdots)\)와 맞는다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="더핑 진동자의 t = 36부터 60까지. 보통의 섭동 전개는 진폭이 커져 틀리고, 진동수를 옮긴 해는 정확한 해와 겹친다"><defs><clipPath id="f1605-clip-a"><rect x="44" y="20" width="326" height="205"/></clipPath></defs><line x1="98.3" y1="225" x2="98.3" y2="20" class="s-grid"/><text x="98.3" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">40</text><line x1="234.2" y1="225" x2="234.2" y2="20" class="s-grid"/><text x="234.2" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">50</text><line x1="370" y1="225" x2="370" y2="20" class="s-grid"/><text x="370" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">60</text><line x1="44" y1="201.3" x2="370" y2="201.3" class="s-grid"/><text x="37" y="206.3" class="t-dim" style="font-size:14px" text-anchor="end">−2</text><line x1="44" y1="122.5" x2="370" y2="122.5" class="s-grid"/><text x="37" y="127.5" class="t-dim" style="font-size:14px" text-anchor="end">0</text><line x1="44" y1="43.7" x2="370" y2="43.7" class="s-grid"/><text x="37" y="48.7" class="t-dim" style="font-size:14px" text-anchor="end">2</text><path d="M44,74.7 L48.4,62.4 L50.5,58.4 L52.7,56.1 L54.9,55.6 L56.8,56.5 L58.7,58.7 L60.9,62.9 L64.4,73 L68.2,87.8 L81,151 L85.9,172 L88.6,181.1 L91.3,187.8 L93.8,191.6 L96.2,193.2 L98.7,192.4 L101.1,189.4 L103.5,184.1 L106,176.8 L111.7,152.8 L122.8,94 L127.7,71.5 L130.5,61.7 L133.2,54.3 L135.9,49.7 L138.3,48 L139.4,48 L140.8,48.7 L143.2,51.8 L145.7,57.3 L148.4,66 L153.8,90.1 L165,152 L169.9,175.7 L172.6,186.2 L175.3,194 L177.8,198.7 L180.2,200.9 L181.6,201 L182.7,200.5 L185.4,197.1 L187.8,191.4 L190.6,182.4 L196.3,155.8 L207.4,90.7 L212.3,65.9 L215,55.1 L217.7,47 L220.2,42.2 L222.6,40.1 L223.7,40 L225.1,40.6 L227.8,44.3 L230.2,50.4 L233,60 L238.7,88.1 L249.6,154.8 L254.2,179.8 L256.9,191.5 L259.3,199.8 L261.8,205.6 L264.2,208.6 L265.6,209.1 L267,208.8 L269.7,205.4 L272.4,198.7 L275.1,188.9 L280.8,159.7 L292,88.2 L296.6,62.2 L299.3,49.9 L301.8,41.3 L304.2,35.3 L306.6,32.2 L308,31.7 L309.4,32.2 L312.1,35.8 L314.8,42.9 L317.8,54.4 L323.5,85.5 L334.1,156.8 L338.5,182.9 L343.1,203.9 L345.3,210.7 L347.4,215.2 L348.8,216.8 L350.2,217.4 L351.2,217.3 L352.6,216.2 L355,212 L357.8,203.8 L360.5,192.3 L363.2,177.9 L370,133" class="s-line" style="stroke-width:2" stroke-dasharray="2 4" fill="none" clip-path="url(#f1605-clip-a)"/><path d="M44,85.9 L47.3,83.4 L50.3,83.3 L53.2,85.2 L56.5,89.6 L59.5,95.4 L62.8,103.2 L74.7,137.6 L79.6,149.8 L82.3,155.1 L85.1,159 L87.5,161.1 L89.9,161.9 L92.1,161.4 L94.6,159.6 L96.7,156.9 L99.2,152.7 L104.6,139.9 L115.5,108.5 L120.4,96 L123.1,90.6 L125.6,86.8 L128,84.3 L130.2,83.2 L132.6,83.3 L135.1,84.8 L137.5,87.6 L140,91.6 L145.4,104.1 L156.8,137 L162,149.9 L164.7,155.2 L167.4,159 L169.9,161.2 L172.3,161.9 L174.5,161.4 L177,159.5 L179.4,156.4 L181.8,152 L187,139.8 L197.9,108.3 L202.5,96.5 L207.4,87.5 L209.9,84.7 L212,83.4 L214.5,83.2 L216.9,84.4 L219.4,86.9 L222.1,91.2 L227.8,104.2 L239.2,137.2 L244.1,149.5 L246.8,154.8 L249.6,158.8 L252,161 L254.4,161.9 L256.9,161.4 L259.3,159.5 L261.8,156.3 L264.2,151.9 L269.4,139.6 L280,108.9 L284.4,97.6 L289,88.6 L291.2,85.7 L293.3,83.9 L296,83.1 L298.8,84 L301.5,86.7 L304.2,90.8 L309.9,103.7 L321.6,137.3 L326.5,149.6 L329.2,154.9 L331.9,158.9 L334.4,161.1 L336.8,161.9 L339.3,161.4 L342,159.1 L344.7,155.3 L347.4,150.1 L352.6,137.2 L364.3,103.6 L370,90.7" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1605-clip-a)"/><path d="M44,85.5 L47,83.4 L50,83.3 L53,85.3 L56.2,89.6 L59.2,95.4 L62.5,103.3 L74.2,137.3 L79.3,150.2 L82.1,155.4 L84.8,159.2 L87.2,161.2 L89.7,161.9 L91.9,161.4 L94.3,159.5 L96.5,156.8 L98.9,152.5 L104.1,140.4 L115,108.7 L119.9,96.1 L122.6,90.7 L125,86.9 L127.5,84.4 L129.6,83.2 L132.1,83.3 L134.5,84.6 L137,87.4 L139.7,91.8 L145.1,104.4 L156.6,137.7 L161.5,149.9 L164.2,155.2 L166.9,159 L169.3,161.1 L171.8,161.9 L174,161.5 L176.4,159.7 L178.9,156.6 L181.3,152.3 L186.5,140.1 L197.1,109.1 L201.7,97.1 L204.4,91.4 L206.9,87.5 L209.3,84.7 L211.5,83.4 L213.9,83.2 L216.7,84.5 L219.1,87.2 L221.8,91.5 L227.3,104 L238.7,137.2 L243.6,149.6 L246.3,154.9 L249,158.8 L251.7,161.2 L254.2,161.9 L256.6,161.3 L259.1,159.3 L261.5,156 L264,151.5 L269.1,139 L279.2,109.5 L283.5,98.1 L288.2,88.9 L290.3,85.9 L292.5,84 L295.2,83.1 L297.9,83.8 L300.7,86.3 L303.7,90.7 L309.4,103.6 L321.1,137.6 L326,149.8 L328.7,155.1 L331.4,159 L333.8,161.1 L336.3,161.9 L338.7,161.3 L341.5,159.1 L344.2,155.3 L346.9,150.1 L352.1,137.2 L363.7,103.2 L367,95.3 L370,89.6" class="s-acc2" style="stroke-width:2" stroke-dasharray="7 4" fill="none" clip-path="url(#f1605-clip-a)"/><text x="366" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">t</tspan></text></svg><svg viewBox="0 0 380 270" role="img" aria-label="판데르폴 진동자의 진폭 흐름. 기울기 R/2 − R³/8이 R = 0과 2에서 0이고, 화살표가 양쪽에서 R = 2로 모인다"><defs><clipPath id="f1605-clip-b"><rect x="44" y="20" width="326" height="205"/></clipPath></defs><line x1="44" y1="225" x2="44" y2="20" class="s-grid"/><text x="44" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="145.9" y1="225" x2="145.9" y2="20" class="s-grid"/><text x="145.9" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">1</text><line x1="247.8" y1="225" x2="247.8" y2="20" class="s-grid"/><text x="247.8" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">2</text><line x1="349.6" y1="225" x2="349.6" y2="20" class="s-grid"/><text x="349.6" y="244" class="t-dim" style="font-size:14px" text-anchor="middle">3</text><line x1="44" y1="184" x2="370" y2="184" class="s-grid"/><text x="37" y="189" class="t-dim" style="font-size:14px" text-anchor="end">−2</text><line x1="44" y1="125.4" x2="370" y2="125.4" class="s-grid"/><text x="37" y="130.4" class="t-dim" style="font-size:14px" text-anchor="end">−1</text><line x1="44" y1="66.9" x2="370" y2="66.9" class="s-grid"/><text x="37" y="71.9" class="t-dim" style="font-size:14px" text-anchor="end">0</text><line x1="44" y1="66.9" x2="370" y2="66.9" class="s-line" style="stroke-width:1.6"/><path d="M44,66.9 L80,56.8 L107.2,50.4 L131.2,46.4 L153,44.5 L163.9,44.3 L174.8,44.8 L194.5,47.2 L204.3,49.3 L214.1,52 L223.9,55.5 L232.6,59.1 L242.4,63.9 L251.2,68.9 L261,75.2 L269.7,81.6 L278.4,88.7 L287.1,96.5 L304.6,114.5 L322,135.8 L338.4,158.9 L354.7,185.3 L370,213.1" class="s-acc" style="stroke-width:2.6" fill="none" clip-path="url(#f1605-clip-b)"/><circle cx="247.8" cy="66.9" r="5.5" class="f-acc2"/><circle cx="44" cy="66.9" r="5" class="s-acc2" style="stroke-width:2"/><polygon points="107,66.9 95,61.9 95,71.9" class="f-acc2"/><polygon points="178.3,66.9 166.3,61.9 166.3,71.9" class="f-acc2"/><polygon points="317.2,66.9 329.2,61.9 329.2,71.9" class="f-acc2"/><text x="261.8" y="52.9" class="t-math" style="font-size:15px" text-anchor="middle"><tspan font-style="italic">R</tspan> = 2</text><text x="366" y="263" class="t-math" style="font-size:15px" text-anchor="end"><tspan font-style="italic">R</tspan></text><text x="50" y="34" class="t-math" style="font-size:15px"><tspan font-style="italic">dR</tspan>/<tspan font-style="italic">ds</tspan></text></svg></div>
+      <figcaption><b>그림 16-5.</b> (가) \(\varepsilon = 0.1\), \(A = 1\)인 더핑 진동자. 정확한 해(실선)와 진동수를 옮긴 \(\cos(1.0375\,t)\)(파선)는 \(t = 60\)까지 거의 겹치고, 영년항이 든 보통의 전개(점선)는 진폭이 두 배를 넘었다. (나) 판데르폴 진동자의 진폭 흐름 \(dR/ds = \tfrac R2 - \tfrac{R^3}8\). 채운 점 \(R = 2\)는 끌어당기고 빈 점 \(R = 0\)은 밀어낸다.</figcaption>
+    </figure>
+
+    <h3 id="s7-rg">영년항을 없애는 일과 재규격화군</h3>
+    <div class="box ex" id="ex-secular-terms-rg"><div class="box-h">판데르폴 진동자의 진폭 흐름</div>
+      <p>작은 진동은 키우고 큰 진동은 줄이는 마찰이 있는 \(\ddot x + x = \varepsilon(1 - x^2)\dot x\)를 보자. (가) 시각 \(t_0\)에서 진폭 \(R_0\)으로 시작하는 보통의 전개에서 영년항을 구하라. (나) 기준 시각을 임의의 \(t_*\)로 옮겨도 답이 같아야 한다는 조건에서 진폭의 방정식을 얻어라. (다) 고정점과 그 안정성을 구하고, 방정식을 풀어라.</p>
+      <p><b>풀이.</b> (가) \(x_0 = R_0\cos\psi\), \(\psi = t + \vartheta_0\)이면 \(\varepsilon\)차의 오른쪽은 \(-(1 - R_0^2\cos^2\psi)R_0\sin\psi\)이다. \(\cos^2\psi\sin\psi = \tfrac14(\sin\psi + \sin3\psi)\)이므로 \(\sin\psi\)의 계수는 \(-(R_0 - \tfrac14R_0^3)\)이고, \(\ddot x_1 + x_1 = -K\sin\psi\)의 해가 \(\tfrac K2(t - t_0)\cos\psi\)이므로</p>
+      <div class="formula" id="eq-van-der-pol-naive">\[ \begin{aligned} x = {}&R_0\cos\psi \\ &+ \varepsilon\Big(\frac{R_0}2 - \frac{R_0^3}8\Big)(t - t_0)\cos\psi \\ &- \frac{\varepsilon R_0^3}{32}\sin3\psi + O(\varepsilon^2) \end{aligned} \]</div>
+      <p>이다. 둘째 줄이 영년항이고 \(t - t_0\)이 \(1/\varepsilon\)에 이르면 쓸 수 없다.</p>
+      <p>(나) \(t - t_0 = (t - t_*) + (t_* - t_0)\)으로 나누고, 뒤의 몫을 진폭에 흡수한다.</p>
+      <div class="formula" id="eq-renormalized-amplitude">\[ \begin{aligned} R(t_*) = {}&R_0 \\ &+ \varepsilon\Big(\frac{R_0}2 - \frac{R_0^3}8\Big)(t_* - t_0) \end{aligned} \]</div>
+      <p>그러면 \(x = \big[R + \varepsilon\big(\tfrac R2 - \tfrac{R^3}8\big)(t - t_*)\big]\cos\psi - \cdots\)로, \(R_0\)과 \(t_0\)이 사라지고 \(R(t_*)\)와 \(t_*\)만 남는다. \(t_*\)는 우리가 고른 것이므로 \(x(t)\)는 \(t_*\)에 의존할 수 없다. \(\partial x/\partial t_* = 0\)에서 \(\varepsilon\)의 1차는 \(\tfrac{dR}{dt_*} = \varepsilon\big(\tfrac R2 - \tfrac{R^3}8\big)\)이다. 마지막으로 \(t_* = t\)로 고르면 영년항이 0이 된다. \(s = \varepsilon t\)로 쓰면</p>
+      <div class="formula" id="eq-amplitude-flow">\[ \begin{aligned} \frac{dR}{ds} &= \frac R2 - \frac{R^3}8 \\ x(t) &= R(\varepsilon t)\cos(t + \vartheta_0) + O(\varepsilon) \end{aligned} \]</div>
+      <p>이다. 여러 척도 방법으로 해도 같은 식이 나온다(식 <a class="ref" href="#eq-duffing-solvability"></a>에서 \(2R'\sin\psi\)와 위의 \(\sin\psi\) 항이 지워질 조건).</p>
+      <p>(다) 고정점은 \(R = 0\)과 \(R = 2\)다. 오른쪽의 기울기 \(\tfrac12 - \tfrac38R^2\)은 \(R = 0\)에서 \(+\tfrac12\), \(R = 2\)에서 \(-1\)이므로 어떤 진폭에서 시작해도 \(R = 2\)로 가고, 가까이에서 어긋남은 \(e^{-s}\)로 준다. 처음 조건과 상관없이 모이는 이 주기 운동을 <span class="term">한계 순환</span> <span class="en">(limit cycle)</span>이라 한다. \(u = R^2\)으로 두면 \(u' = u - \tfrac14u^2\)이라 닫힌 꼴로 풀린다.</p>
+      <div class="formula" id="eq-van-der-pol-flow-solution">\[ R(s) = \frac{2}{\sqrt{1 + \big(\frac{4}{R_0^2} - 1\big)e^{-s}}} \]</div>
+      <p><b>확인.</b> \(\varepsilon = 0.1\), \(R_0 = 0.5\)로 방정식을 수치로 풀면 \(t = 20\)에서 \(\sqrt{x^2 + \dot x^2} = 1.125\)이고 이 식은 \(1.149\)이다. \(\varepsilon\)의 크기만큼 다르고, \(t = 100\)에서는 \(2.019\)와 \(1.999\)다.</p>
+      <p><b>어디에 쓰이나.</b> 뒤 책들이 재규격화군 방정식을 얻는 논법이 이것과 같다. 임의로 고른 기준에 결과가 의존하지 않는다는 조건을 미분방정식으로 바꾸고, 그 방정식의 고정점과 안정성을 읽는다.</p>
+    </div>
+    <p>대응을 표로 적으면 다음과 같다. L.-Y. Chen, N. Goldenfeld, Y. Oono, Phys. Rev. E 54, 376 (1996)(arXiv:hep-th/9506161v1)은 이 관점으로 여러 척도, 경계층, WKB를 한 방법으로 다룬다. 이 책은 예 하나로 그친다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>진동자</th><th>재규격화군</th></tr></thead>
+      <tbody>
+        <tr><td>영년항 \(\varepsilon\,(t - t_0)\)</td><td>큰 로그 \(g\ln(k/\Lambda)\)</td></tr>
+        <tr><td>처음 진폭 \(R_0\), 처음 시각 \(t_0\)</td><td>맨 결합 상수, 자외선 기준 척도 \(\Lambda\)</td></tr>
+        <tr><td>\(t_*\)에서의 진폭 \(R(t_*)\)</td><td>척도 \(k\)에서의 결합 상수 \(g(k)\)</td></tr>
+        <tr><td>\(\partial x/\partial t_* = 0\)</td><td>관측량은 고른 척도와 무관</td></tr>
+        <tr><td>\(\tfrac{dR}{ds} = \tfrac R2 - \tfrac{R^3}8\)</td><td>\(\beta\) 함수</td></tr>
+        <tr><td>한계 순환 \(R = 2\), 기울기 \(-1\)</td><td>고정점과 그 근처의 안정성</td></tr>
+      </tbody>
+    </table></div>
+    <p>되풀이해 더하는 뜻도 같다. 식 <a class="ref" href="#eq-van-der-pol-flow-solution"></a>을 \(\varepsilon\)으로 전개하면 \((\varepsilon t)^n\)이 모든 차수로 나온다. 1차 계산에서 얻은 흐름 방정식을 푸는 것은 \(\varepsilon\,(\varepsilon t)^n\)보다 큰 항, 곧 \((\varepsilon t)^n\)을 모두 더한 것이다.</p>
+    <p>WKB도 두 척도의 문제로 읽을 수 있다. 빠른 변수는 위상 \(\tfrac1\hbar\int p\,dx\)이고 느린 변수는 \(x\) 자신이다. 1차 방정식에서 영년항이 없을 조건이 \(2pR' + p'R = 0\)이고, 그 해가 진폭 \(p^{-1/2}\)이다. 시간에 따라 천천히 변하는 진동자에 같은 조건을 쓰면 단열 불변량이 나온다(<a class="ref" href="#prob-adiabatic-invariant"></a>).</p>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>특이 섭동은 \(\varepsilon = 0\)의 문제가 해를 잃거나, 근사가 영역 전체에서 고르게 성립하지 않는 섭동이다. 두 항의 주도 균형을 가정하고 버린 항이 작은지 확인해 눈금을 찾는다.</li>
+      <li>WKB 해: \(\tfrac{1}{\sqrt p}e^{\pm\frac i\hbar\int p\,dx}\)(허용 영역), \(\tfrac{1}{\sqrt\kappa}e^{\pm\frac1\hbar\int\kappa\,dx}\)(금지 영역). 조건은 \(\hbar\lvert p'\rvert \ll p^2\)이고, 쌓이는 오차는 \(\exp\big(\hbar\int\lvert p^{-1/2}(p^{-1/2})''\rvert dx\big) - 1\) 이하다.</li>
+      <li>연결 공식(\(w\)는 전환점에서 잰 위상 또는 지수): \(\tfrac{1}{2\sqrt\kappa}e^{-w} \Rightarrow \tfrac{1}{\sqrt p}\cos(w - \tfrac\pi4)\)는 금지에서 허용으로만, \(-\tfrac{1}{\sqrt p}\sin(w - \tfrac\pi4) \Rightarrow \tfrac{1}{\sqrt\kappa}e^{w}\)는 허용에서 금지로만 쓴다. 해가 커지는 방향이다.</li>
+      <li>양자화 조건: \(\int_{x_1}^{x_2}p\,dx = (n + \tfrac12)\pi\hbar\). \(\tfrac12\)은 전환점 둘이 \(\tfrac\pi4\)씩 준 것이고 벽은 \(\tfrac\pi2\)를 준다. 준위 간격은 \(\hbar\omega_{\text{cl}}(E)\)다. 조화 진동자에서는 정확하고, 4차 진동자에서는 상대 오차가 \(-\tfrac{1}{9\pi(n + 1/2)^2}\)로 준다(\(n \to \infty\)).</li>
+      <li>터널링: 투과 계수 \(T \approx \exp\big(-\tfrac2\hbar\int_{x_1}^{x_2}\kappa\,dx\big)\). 두 전환점이 가까우면 \(T = 1/(1 + e^{2\theta})\)를 쓴다.</li>
+      <li>이중 우물: \(\Delta E \approx \tfrac{\hbar\omega_{\text{cl}}}\pi e^{-\theta}\). 바닥 상태의 정확한 점근 꼴은 \(2\hbar\omega\sqrt{\tfrac{m\omega a^2}{\pi\hbar}}\,e^{\mathcal A}e^{-S_0/\hbar}\)(\(\hbar \to 0^+\))이고, 4차 우물에서는 \(2\hbar\omega\sqrt{\tfrac{6S_0}{\pi\hbar}}\,e^{-S_0/\hbar}\)이다.</li>
+      <li>경계층: \(\varepsilon y'' + ay' + by = 0\)의 층은 \(a > 0\)이면 왼쪽 끝, \(a &lt; 0\)이면 오른쪽 끝에 두께 \(\varepsilon\)으로 생긴다. 안쪽 해의 먼 끝 값과 바깥쪽 해의 가까운 끝 값을 같게 놓고, 합성 해는 둘의 합에서 공통 값을 뺀다.</li>
+      <li>여러 척도: \(\varepsilon t\)를 독립 변수로 두고 영년항이 없을 조건에서 느린 방정식을 얻는다. 더핑 진동자는 \(\omega = 1 + \tfrac38\varepsilon A^2\), 판데르폴 진동자는 \(\tfrac{dR}{ds} = \tfrac R2 - \tfrac{R^3}8\)이다. 기준 시각에 답이 의존하지 않는다는 조건으로도 같은 식이 나온다.</li>
     </ol>
+    <div class="callout deep" data-later="qm-grad"><strong>다음에 쓰이는 곳: 『양자역학 (대학원)』</strong><p>11장(변분법과 WKB)은 식 <a class="ref" href="#eq-wkb-connection-formulas"></a>와 식 <a class="ref" href="#eq-bohr-sommerfeld"></a>를 그대로 가져가 여러 퍼텐셜의 준위와 터널링에 쓴다. 14장(부분파와 공명)에서는 식 <a class="ref" href="#eq-wkb-tunneling"></a>이 좁은 공명의 폭을 정한다. 18장(유클리드 경로적분)은 식 <a class="ref" href="#eq-double-well-ground-splitting"></a>를 순간자로 다시 얻고, <a class="ref" href="#calc-double-well-splitting"></a>의 값과 견준다. 20장은 같은 4차 진동자의 준위를 함수적 방법으로 계산하고, <a class="ref" href="#code-wkb-vs-diagonalization"></a>처럼 대각화한 값과 견준다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>블랙홀 밖의 파동은 1차원 장벽 문제로 바뀐다. 6장(호킹 복사)의 회색체 인자는 그 장벽의 투과 계수이고, 장벽의 꼭대기 근처에서는 식 <a class="ref" href="#eq-wkb-tunneling-uniform"></a>와 <a class="ref" href="#prob-parabolic-barrier"></a>의 방법을 쓴다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. \(\varepsilon \to 0^+\)에서 정칙 섭동인 것은?</p><div class="opts">
+        <button class="opt">\(\varepsilon y'' + y = 0\), \(0 \le x \le 1\)</button>
+        <button class="opt">\(\ddot y + y + \varepsilon y^3 = 0\), \(t \ge 0\) 전체</button>
+        <button class="opt" data-correct>\(\ddot y + y + \varepsilon y^3 = 0\), \(0 \le t \le 10\)</button>
+        <button class="opt">\(\varepsilon x^3 + x - 1 = 0\)의 세 근</button>
+      </div><div class="quiz-exp">유한한 시간 구간에서는 영년항이 \(10\varepsilon\)을 넘지 못하므로 보정이 고르게 0으로 간다. 같은 방정식도 \(t \ge 0\) 전체에서는 특이 섭동이다. 정칙인지 특이인지는 방정식만이 아니라 영역까지 보아야 정해진다. 첫째와 넷째에서는 \(\varepsilon = 0\)의 문제가 해나 근을 잃는다.</div></div>
+      <div class="quiz-q"><p>2. WKB 해가 전환점에서 떨어진 곳에서 잘 맞을 조건은?</p><div class="opts">
+        <button class="opt">퍼텐셜이 작다.</button>
+        <button class="opt" data-correct>\(\hbar/p\)가 그 길이만큼 가는 동안 거의 변하지 않는다.</button>
+        <button class="opt">입자의 에너지가 퍼텐셜보다 크다.</button>
+        <button class="opt">파동함수의 진폭이 거의 변하지 않는다.</button>
+      </div><div class="quiz-exp">식 <a class="ref" href="#eq-wkb-validity"></a>의 \(\lvert d\bar\lambda/dx\rvert \ll 1\)이다. 퍼텐셜이 아무리 커도 천천히 변하면 되고, 금지 영역에서도 \(\kappa\)로 같은 조건을 쓴다. 진폭 \(p^{-1/2}\)은 긴 거리에서 크게 변해도 상관없다.</div></div>
+      <div class="quiz-q"><p>3. 허용 영역에서 해가 \(\tfrac{1}{\sqrt p}\sin(w - \tfrac\pi4)\)이다. 금지 영역 깊은 곳에서는?</p><div class="opts">
+        <button class="opt">\(\tfrac{1}{2\sqrt\kappa}e^{-w}\)</button>
+        <button class="opt">\(\tfrac{1}{\sqrt\kappa}e^{w}\)</button>
+        <button class="opt" data-correct>\(-\tfrac{1}{\sqrt\kappa}e^{w}\)</button>
+        <button class="opt">정보가 모자라 정할 수 없다.</button>
+      </div><div class="quiz-exp">식 <a class="ref" href="#eq-wkb-connection-formulas"></a>의 아랫줄에 \(-1\)을 곱한 것이다. 허용에서 금지로, 커지는 방향이므로 쓸 수 있다. 거꾸로 금지 영역의 \(-e^w/\sqrt\kappa\)만 주어졌다면 허용 영역의 해는 정할 수 없다. \(\cos(w - \tfrac\pi4)\)가 얼마나 섞였는지 모르기 때문이다.</div></div>
+      <div class="quiz-q"><p>4. \(x = 0\)에 무한히 높은 벽이 있고 \(x > 0\)에서 \(V = \tfrac12m\omega^2x^2\)이다. WKB 준위는?</p><div class="opts">
+        <button class="opt">\((n + \tfrac12)\hbar\omega\)</button>
+        <button class="opt">\((n + \tfrac34)\hbar\omega\)</button>
+        <button class="opt" data-correct>\((2n + \tfrac32)\hbar\omega\)</button>
+        <button class="opt">\((2n + 1)\hbar\omega\)</button>
+      </div><div class="quiz-exp">식 <a class="ref" href="#eq-wkb-wall-phases"></a>에서 \(\int_0^Ap\,dx = \tfrac{\pi E}{2\omega} = (n + \tfrac34)\pi\hbar\)이므로 \(E = (2n + \tfrac32)\hbar\omega\)다. 온전한 진동자에서 원점의 값이 0인 홀수 준위 \(\big((2n+1) + \tfrac12\big)\hbar\omega\)와 정확히 같다. 둘째 보기는 적분 구간이 절반이라는 것을 잊은 것이다.</div></div>
+      <div class="quiz-q"><p>5. \(\varepsilon y'' - (2 - x)y' + y = 0\)(\(0 \le x \le 1\), 양끝 값이 주어짐)의 경계층은 어디에 있는가?</p><div class="opts">
+        <button class="opt">\(x = 0\), 두께 \(\varepsilon\)</button>
+        <button class="opt" data-correct>\(x = 1\), 두께 \(\varepsilon\)</button>
+        <button class="opt">\(x = 1\), 두께 \(\sqrt\varepsilon\)</button>
+        <button class="opt">양쪽 끝</button>
+      </div><div class="quiz-exp">\(a(x) = -(2 - x)\)가 구간 전체에서 음수이므로 층은 오른쪽 끝이다. \(x = 1 - \varepsilon X\)이면 \(Y'' + a_1Y' = 0\), \(a_1 = 2 - 1 = 1\)이고 \(e^{-X}\)가 안쪽으로 줄어든다. 두께 \(\sqrt\varepsilon\)은 \(y'\) 항이 없거나 그 계수가 0이 되는 곳에서 생긴다.</div></div>
+      <div class="quiz-q"><p>6. 장벽의 투과 계수가 \(T \approx e^{-2\theta} = 10^{-6}\)이다. 다른 것은 그대로 두고 \(\hbar\)를 절반으로 줄이면?</p><div class="opts">
+        <button class="opt">\(5 \times 10^{-7}\)</button>
+        <button class="opt">\(10^{-3}\)</button>
+        <button class="opt">\(2.5 \times 10^{-7}\)</button>
+        <button class="opt" data-correct>\(10^{-12}\)</button>
+      </div><div class="quiz-exp">\(\theta\)가 \(1/\hbar\)에 비례하므로 두 배가 되고 \(T\)는 제곱이 된다. \(\hbar\)의 어떤 거듭제곱보다 빨리 0으로 간다. 질량을 네 배로 해도 \(\kappa\)가 두 배가 되어 같은 결과다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-cubic-dominant-balance" data-level="1"><p>\(\varepsilon x^3 = (x - 1)^2\)(\(\varepsilon \to 0^+\))의 세 근을 주도 균형으로 찾고 다음 항까지 구하라. \(\varepsilon = 0.01\)에서 정확한 근 \(0.9128\), \(1.1183\), \(97.969\)와 비교하라. \(\varepsilon = 0\)의 문제가 놓치는 것은 무엇인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(x\)가 1 정도이면 왼쪽이 작으므로 \(x \approx 1\)이다. \(x = 1 + d\)이면 \(d^2 = \varepsilon(1 + d)^3\), \(d = \pm\sqrt\varepsilon\,(1 + \tfrac32d + \cdots)\)이므로 \(x = 1 \pm \sqrt\varepsilon + \tfrac32\varepsilon + O(\varepsilon^{3/2})\)이다. \(x\)가 크면 \(\varepsilon x^3 \approx x^2\)에서 \(x \approx 1/\varepsilon\)이고, 버린 항 \(-2x + 1\)은 \(x^2\)보다 작다. \(\varepsilon x = 1 - \tfrac2x + \tfrac1{x^2}\)에 되풀이해 넣으면 \(x = \tfrac1\varepsilon - 2 - 3\varepsilon + O(\varepsilon^2)\)이다.</p>
+        <p>\(\varepsilon = 0.01\)에서 \(0.915\), \(1.115\), \(97.97\)이다. 세 근의 합은 \(1/\varepsilon\)이어야 하고 실제로 \(\varepsilon^0\), \(\varepsilon^1\)의 항이 지워진다. \(\varepsilon = 0\)의 문제는 큰 근을 놓친다. 또 중근 \(x = 1\)이 갈라지는 폭이 \(\sqrt\varepsilon\)이라, 살아남은 근도 \(\varepsilon\)의 정수 거듭제곱으로는 전개되지 않는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-linear-well-levels" data-level="2"><p>\(V = F\lvert x\rvert\)에서 \(\ell = (\hbar^2/(2mF))^{1/3}\), \(E = zF\ell\)로 둔다. (가) 짝함수와 홀함수의 정확한 준위를 \(\operatorname{Ai}'\)과 \(\operatorname{Ai}\)의 영점으로 써라. (나) WKB 준위를 구하고 \(n = 0, 1, 2, 3\)의 정확한 값 \(z = 1.0188\), \(2.3381\), \(3.2482\), \(4.0879\)와 비교하라. (다) 오차의 부호가 번갈아 바뀌는 까닭을 짐작해 보라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(x > 0\)에서 줄어드는 해는 \(\operatorname{Ai}\big(\tfrac x\ell - z\big)\)다. 짝함수는 \(\psi'(0) = 0\)에서 \(\operatorname{Ai}'(-z) = 0\), 홀함수는 \(\psi(0) = 0\)에서 \(\operatorname{Ai}(-z) = 0\)이다. 뒤의 것은 <a href="ch15.html#prob-airy-zeros-bouncer">문제 15.6</a>의 준위다.</p>
+        <p>(나) \(2\int_0^{E/F}\sqrt{2m(E - Fx)}\,dx = \tfrac{4}{3}\tfrac{\sqrt{2m}E^{3/2}}{F} = \tfrac43z^{3/2}\hbar\)이므로</p>
+        <div class="formula">\[ z_n = \Big[\frac{3\pi}4\Big(n + \frac12\Big)\Big]^{2/3} \]</div>
+        <p>이다. \(1.1155\), \(2.3203\), \(3.2616\), \(4.0818\)로 오차는 \(+9.5\%\), \(-0.76\%\), \(+0.41\%\), \(-0.15\%\)다.</p>
+        <p>(다) \(V\)는 \(x = 0\)에서 꺾여 있어 매끄럽지 않다. 꺾인 점이 작은 반사파를 만들고, 그 효과는 \(x = 0\)이 파동의 배인 짝함수와 마디인 홀함수에서 부호가 반대다. 홀수 준위는 벽이 있는 문제의 준위이기도 해서, 식 <a class="ref" href="#eq-wkb-wall-phases"></a>의 \(\alpha = \tfrac34\)으로도 같은 값이 나온다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-power-law-levels" data-level="2"><p>\(V = g\lvert x\rvert^\nu\)(\(g, \nu > 0\))이다. (가) WKB 준위를 베타 함수로 구하고 \(E_n \propto (n + \tfrac12)^{2\nu/(\nu+2)}\)임을 보여라. \(\nu = 2\)와 \(\nu = 4\)를 확인하라. (나) 준위 간격이 위로 갈수록 좁아지는 것은 어떤 \(\nu\)인가? (다) \(\nu \to \infty\)이면 \([-1, 1]\)의 상자가 된다. WKB 준위의 극한을 정확한 값과 비교하고 차이를 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 전환점은 \(x_2 = (E/g)^{1/\nu}\)이다. \(x = x_2v\), \(s = v^\nu\)으로 바꾸면</p>
+        <div class="formula">\[ \begin{aligned} \int_{-x_2}^{x_2}p\,dx &= 2\sqrt{2mE}\,\Big(\frac Eg\Big)^{1/\nu} \\ &\quad \times\frac1\nu B\Big(\frac1\nu, \frac32\Big) \end{aligned} \]</div>
+        <p>이다. \(E\)의 지수가 \(\tfrac12 + \tfrac1\nu = \tfrac{\nu+2}{2\nu}\)이므로 \(E_n \propto (n + \tfrac12)^{2\nu/(\nu+2)}\)이다. \(\nu = 2\)이면 \(\tfrac12B(\tfrac12, \tfrac32) = \tfrac\pi4\), \(g = \tfrac12m\omega^2\)에서 \(\tfrac{\pi E}\omega\)가 되고, \(\nu = 4\)는 식 <a class="ref" href="#eq-quartic-action"></a>이다.</p>
+        <p>(나) 지수 \(\tfrac{2\nu}{\nu+2}\)가 1보다 작은 \(\nu &lt; 2\)이다. 이때 고전 주기가 에너지와 함께 길어진다(식 <a class="ref" href="#eq-wkb-level-spacing"></a>).</p>
+        <p>(다) \(\tfrac1\nu B(\tfrac1\nu, \tfrac32) = \tfrac{\Gamma(1 + 1/\nu)\Gamma(3/2)}{\Gamma(3/2 + 1/\nu)} \to 1\)이고 \(x_2 \to 1\)이므로 \(2\sqrt{2mE} = (n + \tfrac12)\pi\hbar\)이다. 정확한 준위는 \(2\sqrt{2mE} = (n + 1)\pi\hbar\)이다. \(\nu\)가 커지면 전환점 근처에서 퍼텐셜이 파장보다 짧은 거리에서 솟아 단순 전환점의 가정이 깨지고, 위상 \(\tfrac\pi4\)가 벽의 \(\tfrac\pi2\)로 바뀐다. \(\hbar \to 0\)과 \(\nu \to \infty\)는 순서를 바꿀 수 없는 극한이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-hydrogen-langer" data-level="2"><p>수소 원자의 지름 방정식은 \(\hbar^2u'' + \big[2m\big(E + \tfrac{ke^2}r\big) - \tfrac{l(l+1)\hbar^2}{r^2}\big]u = 0\)이다. (가) \(r = e^x\), \(u = e^{x/2}\chi(x)\)로 바꾸면 원심 항이 \((l + \tfrac12)^2\)이 됨을 보여라. (나) \(A, B, C > 0\), \(B^2 > AC^2\)일 때 \(\int_{r_1}^{r_2}\sqrt{-A + \tfrac{2B}r - \tfrac{C^2}{r^2}}\,dr = \pi\big(\tfrac{B}{\sqrt A} - C\big)\)를 증명하라. (다) 양자화 조건으로 준위를 구하라. (→ 『양자역학 (대학원)』 8장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\tfrac{d}{dr} = e^{-x}\tfrac d{dx}\)이므로 \(r^2u'' = \ddot u - \dot u\)(점은 \(x\) 미분)이고, \(u = e^{x/2}\chi\)를 넣으면 \(e^{x/2}(\ddot\chi - \tfrac14\chi)\)이다. 따라서 \(\hbar^2\ddot\chi + \big[2mr^2\big(E + \tfrac{ke^2}r\big) - (l + \tfrac12)^2\hbar^2\big]\chi = 0\)이다. \(l(l+1) + \tfrac14 = (l + \tfrac12)^2\)을 썼다. \(x\)는 \(-\infty\)에서 \(\infty\)까지이고 전환점 둘이 단순하므로 <a class="ref" href="#thm-bohr-sommerfeld"></a>의 가정이 맞는다. \(r = 0\)이 경계인 원래 변수에서는 그렇지 않았다.</p>
+        <p>(나) 왼쪽을 \(I(C)\)라 하자. \(s = 1/r\)이면 \(\tfrac{dI}{dC} = -\int\tfrac{C\,dr}{r^2\sqrt{\cdots}} = -\int_{s_2}^{s_1}\tfrac{C\,ds}{\sqrt{-A + 2Bs - C^2s^2}} = -\pi\)이다(\(s_{1,2} = 1/r_{1,2}\), 끝점의 기여는 0). \(C = B/\sqrt A\)이면 두 전환점이 합쳐져 \(I = 0\)이다.</p>
+        <p>(다) \(\int\sqrt{\cdots}\,dx = \int\sqrt{\cdots}\,\tfrac{dr}r\)에서 \(A = -2mE\), \(B = mke^2\), \(C = (l + \tfrac12)\hbar\)이다. \(\tfrac{mke^2}{\sqrt{-2mE}} - (l + \tfrac12)\hbar = (n_r + \tfrac12)\hbar\)이므로</p>
+        <div class="formula">\[ E = -\frac{m(ke^2)^2}{2\hbar^2(n_r + l + 1)^2} \]</div>
+        <p>로 정확한 준위다. \(l(l+1)\)을 그대로 두었다면 \(l + \tfrac12\) 자리에 \(\sqrt{l(l+1)}\)이 와서, \(l = 0\)의 바닥 상태가 네 배 깊어진다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-parabolic-barrier" data-level="3"><p>\(V = V_0 - \tfrac12m\omega^2x^2\)의 투과 계수가 식 <a class="ref" href="#eq-wkb-tunneling-uniform"></a>로 정확히 주어짐을 보이자. (가) \(y = x\sqrt{m\omega/\hbar}\), \(\nu = (E - V_0)/(\hbar\omega)\)로 방정식을 \(\psi'' + (y^2 + 2\nu)\psi = 0\)으로 바꾸고, \(\lvert y\rvert \to \infty\)의 WKB 해가 \(\lvert y\rvert^{\pm i\nu - 1/2}e^{\pm iy^2/2}\)임을 보여라. (나) 오른쪽에서 \(t\,y^{i\nu - 1/2}e^{iy^2/2}\)만 있는 해를 위 반평면의 큰 반원을 따라 왼쪽으로 이어 반사 진폭 \(r\)과 \(t\)의 관계를 구하라. (다) 흐름의 보존으로 \(T = \lvert t\rvert^2\)을 구하고 \(\theta\)로 써라. (→ 『블랙홀』 6장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\int\sqrt{y^2 + 2\nu}\,dy = \tfrac{y^2}2 + \nu\ln y + \text{상수} + O(y^{-2})\)이고 진폭은 \(y^{-1/2}\)이다. 오른쪽에서 \(e^{+iy^2/2}\)은 오른쪽으로 가고, 왼쪽에서는 \(e^{-iy^2/2}\)이 오른쪽으로 가는 입사파, \(e^{+iy^2/2}\)이 반사파다. 왼쪽의 해를 \(\lvert y\rvert^{-i\nu-1/2}e^{-iy^2/2} + r\lvert y\rvert^{i\nu-1/2}e^{iy^2/2}\)으로 둔다.</p>
+        <p>(나) \(y = \lvert y\rvert e^{i\phi}\)를 \(\phi = 0\)에서 \(\pi\)까지 돌린다. 큰 반원 위에서는 WKB 해가 언제나 맞는다. \(\lvert e^{iy^2/2}\rvert = e^{-\lvert y\rvert^2\sin2\phi/2}\)이므로 이 항은 \(\phi &lt; \tfrac\pi2\)에서 작고 \(\phi > \tfrac\pi2\)에서 크다. 스토크스 선은 \(\phi = \tfrac\pi4\)와 \(\tfrac{3\pi}4\)다. \(\tfrac\pi4\)에서는 이 항이 작은 쪽이고 큰 쪽이 없으므로 아무 일도 없다. \(\tfrac{3\pi}4\)에서는 가장 커진 이 항 뒤에서 \(e^{-iy^2/2}\)이 켜진다. 그것이 입사파다. 큰 쪽인 \(e^{iy^2/2}\)의 계수는 끝까지 바뀌지 않으므로</p>
+        <div class="formula">\[ \begin{aligned} r &= t\,\big(e^{i\pi}\big)^{i\nu - 1/2} \\ &= -i\,e^{-\pi\nu}\,t \end{aligned} \]</div>
+        <p>이다.</p>
+        <p>(다) \(\lvert r\rvert^2 + \lvert t\rvert^2 = 1\)에서 \(T = \tfrac{1}{1 + e^{-2\pi\nu}}\)이다. \(E &lt; V_0\)이면 \(\theta = \tfrac1\hbar\int\sqrt{2m(V_0 - E) - m^2\omega^2x^2}\,dx = \tfrac{\pi(V_0 - E)}{\hbar\omega} = -\pi\nu\)이므로(조화 진동자의 작용과 같은 적분) \(T = 1/(1 + e^{2\theta})\)다. \(E > V_0\)에서도 \(\nu > 0\)으로 두면 맞는다. 수치로 풀면 \(\nu = -0.5\)에서 \(0.04142\), \(\nu = 0.3\)에서 \(0.8682\)로 이 식과 같고, \(e^{2\pi\nu}\)은 \(0.0432\), \(6.6\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-adiabatic-invariant" data-level="2"><p>진동수가 천천히 변하는 진동자 \(\ddot x + \omega(\varepsilon t)^2x = 0\)을 보자. (가) \(s = \varepsilon t\)로 바꾸어 식 <a class="ref" href="#eq-wkb-schrodinger"></a>와 견주고 WKB 해를 써라. (나) \(J = \tfrac{1}{\omega}\big(\tfrac12\dot x^2 + \tfrac12\omega^2x^2\big)\)이 선도 차수에서 일정함을 보여라. (다) \(\omega\)가 1에서 2로 천천히 변하면 진폭과 에너지는 몇 배가 되는가? 양자역학에서 이것은 무엇이 보존된다는 말인가? (→ 『양자역학 (대학원)』 12장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\varepsilon^2x'' + \omega(s)^2x = 0\)이므로 \(\hbar \to \varepsilon\), \(p \to \omega\)이다. 해는 \(x \approx \tfrac{C}{\sqrt\omega}\cos\big(\int\omega\,dt + \vartheta_0\big)\)이고 조건은 \(\varepsilon\lvert\omega'\rvert \ll \omega^2\), 곧 한 주기 동안 진동수가 거의 변하지 않는 것이다.</p>
+        <p>(나) \(\dot x \approx -C\sqrt\omega\sin(\cdots)\)이므로 \(\tfrac12\dot x^2 + \tfrac12\omega^2x^2 \approx \tfrac12C^2\omega\)이고 \(J \approx \tfrac12C^2\)이다. 에너지도 진동수도 변하지만 비는 그대로다. 버린 항은 \(O(\varepsilon)\)이다.</p>
+        <p>(다) 진폭은 \(1/\sqrt2\)배, 에너지는 2배다. \(\omega = 1.5 + 0.5\tanh(0.05\,t)\)로 수치로 풀면 진폭의 비는 \(0.7071\), 에너지의 비는 \(2.000\)이다. 양자역학에서는 \(E/\omega = (n + \tfrac12)\hbar\)이므로 양자수 \(n\)이 보존된다는 말이다. 준위를 건너뛰지 않는다는 단열 정리의 고전적인 짝이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-boundary-layer-right" data-level="1"><p>\(\varepsilon y'' - y' - xy = 0\), \(y(0) = 1\), \(y(1) = 0\)의 합성 해를 선도 차수까지 구하라. \(\varepsilon = 0.01\)에서 \(y(0.99)\)의 정확한 값 \(0.3891\)과 비교하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(a = -1 &lt; 0\)이므로 층은 \(x = 1\)에 있고, 바깥쪽 해가 \(y(0) = 1\)을 받는다. \(y_0' = -xy_0\)에서 \(y_0 = e^{-x^2/2}\), \(y_0(1) = e^{-1/2}\)이다. \(x = 1 - \varepsilon X\)로 두면 \(Y'' + Y' = 0\)이고 \(Y(0) = 0\), \(Y(\infty) = e^{-1/2}\)에서 \(Y_0 = e^{-1/2}(1 - e^{-X})\)이다. 합성 해는</p>
+        <div class="formula">\[ y \approx e^{-x^2/2} - e^{-1/2}\,e^{-(1-x)/\varepsilon} \]</div>
+        <p>이다. \(x = 0.99\)에서 \(0.6126 - 0.2231 = 0.3895\)로 정확한 값과 \(0.1\%\) 차이다. 일정하게 흐르는 매질에 실려 오던 물질이 출구에서 갑자기 0이 되어야 할 때, 확산이 흐름을 거슬러 \(\varepsilon\)만큼만 올라가 만드는 층이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-boundary-second-order" data-level="2"><p><a class="ref" href="#calc-boundary-layer-composite"></a>의 문제를 \(\varepsilon\)의 1차까지 맞추자. (가) 바깥쪽의 \(y_1\)과 안쪽의 \(Y_1\)(상수 하나가 남음)을 구하라. (나) 안쪽 변수로 쓴 바깥쪽 해와 바깥쪽 변수로 쓴 안쪽 해를 견주어 상수를 정하라. (다) 합성 해를 쓰고 \(\varepsilon = 0.05\), \(x = 0.05\)에서 비교하라. 선도 합성 해의 오차가 \(e\,\varepsilon\)에 가까운 까닭을 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(y_1' + y_1 = -y_0'' = -e^{1-x}\), \(y_1(1) = 0\)에서 \(y_1 = (1 - x)e^{1-x}\)이다. \(Y_1'' + Y_1' = -Y_0 = -e - (1-e)e^{-X}\), \(Y_1(0) = 0\)에서 \(Y_1 = -eX + (1-e)Xe^{-X} + D(1 - e^{-X})\)이다.</p>
+        <p>(나) \(x = \varepsilon X\)를 넣고 \(\varepsilon\)의 1차까지 펴면 바깥쪽은 \(e - e\varepsilon X + e\varepsilon\)이다. \(X\)가 클 때 안쪽은 \(e + \varepsilon(-eX + D)\)이다. \(X\)에 비례하는 항은 저절로 맞고, 상수에서 \(D = e\)다.</p>
+        <p>(다) 합에서 공통 부분 \(e - ex + e\varepsilon\)을 빼면</p>
+        <div class="formula">\[ \begin{aligned} y \approx {}&e^{1-x}\big[1 + \varepsilon(1-x)\big] \\ &+ e^{-x/\varepsilon}\big[(1-e)(1+x) - e\varepsilon\big] \end{aligned} \]</div>
+        <p>이다. \(\varepsilon = x = 0.05\)에서 \(1.9948\)로, 선도 합성 해 \(1.9536\)보다 정확한 값 \(1.9995\)에 훨씬 가깝다. 선도 합성 해가 버린 것은 층 바로 밖에서 \(\varepsilon y_1(0^+) = e\,\varepsilon\)이고, 이것이 가장 큰 오차다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-quartic-second-order" data-level="3"><p>[코드] 식 <a class="ref" href="#eq-exact-quantization"></a>의 \(\hbar^2\)항까지 넣은 조건은 \(\oint(p + \hbar^2\sigma_2)\,dx = 2\pi\hbar(n + \tfrac12)\)이다. (가) 고리 적분에서 전미분을 버려 \(\oint\sigma_2dx = -\tfrac{1}{24}\tfrac{d}{dE}\oint\tfrac{V''}{p}dx\)임을 보여라. (나) \(H = \tfrac12p^2 + x^4\)에서 조건이 \(aE^{3/4} - bE^{-3/4} = (n + \tfrac12)\pi\), \(ab = \tfrac\pi{12}\)가 됨을 보이고, 1차 WKB 준위의 상대 오차가 \(-\tfrac{1}{9\pi(n + 1/2)^2}\)로 감을 유도하라. (다) \(n = 0, \ldots, 6\)에서 대각화와 비교하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\big(\tfrac{p'}{p^2}\big)' = \tfrac{p''}{p^2} - \tfrac{2p'^2}{p^3}\)이므로 고리 위에서 \(\tfrac{p''}{4p^2}\)은 \(\tfrac{p'^2}{2p^3}\)과 같고, \(\sigma_2\)는 \(-\tfrac{p'^2}{8p^3} = -\tfrac{m^2V'^2}{8p^5}\)과 같다(\(pp' = -mV'\)). \(\partial_Ep^{-3} = -3mp^{-5}\)에서 \(\tfrac{V'^2}{p^5} = -\tfrac1{3m}\partial_E\tfrac{V'^2}{p^3}\)이고, \(\big(\tfrac{V'}p\big)' = \tfrac{V''}p + \tfrac{mV'^2}{p^3}\)에서 \(\tfrac{V'^2}{p^3}\)은 \(-\tfrac{V''}{mp}\)와 같다. 모으면 \(\oint\sigma_2 = -\tfrac{m^2}8\cdot\tfrac{1}{3m^2}\partial_E\oint\tfrac{V''}p\)이다.</p>
+        <p>(나) \(\int\tfrac{12x^2}{\sqrt{2(E - x^4)}}dx = \tfrac{12}{\sqrt2}E^{1/4}\cdot\tfrac12B(\tfrac34, \tfrac12)\)이므로 \(b = \tfrac{1}{24}\cdot\tfrac{12}{\sqrt2}\cdot\tfrac14\cdot\tfrac12B(\tfrac34, \tfrac12) = \tfrac{1}{16\sqrt2}B(\tfrac34, \tfrac12)\)이다. \(a = \tfrac{1}{\sqrt2}B(\tfrac14, \tfrac32)\)와 곱하면 감마 함수가 지워져 \(\tfrac{1}{32}B(\tfrac14, \tfrac32)B(\tfrac34, \tfrac12) = \tfrac1{32}\cdot\tfrac{8\pi}3 = \tfrac\pi{12}\)이다. \(N = (n + \tfrac12)\pi\)로 쓰면 \(E^{3/4} \approx \tfrac Na\big(1 + \tfrac{ab}{N^2}\big)\)이므로 1차 준위의 상대 오차는 \(-\tfrac43\tfrac{ab}{N^2} = -\tfrac{1}{9\pi(n+1/2)^2}\)이다.</p>
+        <p>(다)</p>
+        <pre><code class="language-python">import numpy as np
+from mpmath import beta
+
+def sinc_hamiltonian(V, hbar, L, N, m=1.0):
+    x = np.linspace(-L, L, N)
+    h = x[1] - x[0]
+    d = np.subtract.outer(np.arange(N), np.arange(N))
+    off = np.where(d == 0, 1, d)
+    T = np.where(d == 0, np.pi**2 / 3, 2 * (-1.0)**d / off**2)
+    return hbar**2 / (2 * m * h * h) * T + np.diag(V(x))
+
+a = 2**0.5 * float(beta(0.25, 1.5)) / 2
+b = float(beta(0.75, 0.5)) / (16 * 2**0.5)
+assert abs(a * b - np.pi / 12) &lt; 1e-12
+E = np.linalg.eigvalsh(sinc_hamiltonian(lambda x: x**4, 1, 5.0, 161))
+for n in range(7):
+    N = (n + 0.5) * np.pi
+    E1 = (N / a)**(4 / 3)              # 1차 조건
+    X = (N + (N * N + 4 * a * b)**0.5) / (2 * a)       # X = E^(3/4)
+    E2 = X**(4 / 3)
+    print(f"n={n}: {E[n]:.6f}  {E1 / E[n] - 1:+.1e}  "
+          f"{E2 / E[n] - 1:+.1e}  {(E2 / E[n] - 1) * (n + .5)**4:+.4f}")</code></pre>
+        <pre><code>n=0: 0.667986  -1.8e-01  -7.5e-02  -0.0047
+n=1: 2.393644  -1.3e-02  +2.8e-03  +0.0142
+n=2: 4.696795  -5.6e-03  +1.3e-05  +0.0005
+n=3: 7.335730  -2.9e-03  +2.1e-05  +0.0031
+n=4: 10.244308  -1.7e-03  +6.8e-06  +0.0028
+n=5: 13.379337  -1.2e-03  +3.1e-06  +0.0028
+n=6: 16.711890  -8.3e-04  +1.6e-06  +0.0028</code></pre>
+        <p>셋째 열은 1차, 넷째 열은 2차 조건의 상대 오차다. \(n = 6\)에서 \(8 \times 10^{-4}\)이 \(2 \times 10^{-6}\)이 된다. 마지막 열에서 2차 조건의 오차는 \(0.0028/(n + \tfrac12)^4\)로 간다. \(\hbar\)의 두 차수마다 한 단계씩이라는 식 <a class="ref" href="#eq-wkb-all-orders"></a>과 맞는다. \(n = 0\)에서는 2차까지 넣어도 \(7.5\%\) 틀린다. 급수가 점근급수라, 작은 \(n\)에서는 항을 더해도 끝없이 좋아지지 않는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-van-der-pol" data-level="2"><p>[코드] <a class="ref" href="#ex-secular-terms-rg"></a>의 방정식을 룽게-쿠타 방법으로 풀어 \(\sqrt{x^2 + \dot x^2}\)을 식 <a class="ref" href="#eq-van-der-pol-flow-solution"></a>과 비교하라. \(R_0 = 0.5\)와 \(4\), \(s = \varepsilon t = 1, 2, 5\)를 고정하고 \(\varepsilon = 0.1, 0.05, 0.01\)로 줄일 때 차이는 어떻게 변하는가? 보통의 전개(식 <a class="ref" href="#eq-van-der-pol-naive"></a>)로는 \(s\)를 고정한 비교가 왜 뜻이 없는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <pre><code class="language-python">from math import cos, exp, hypot, sin, sqrt
+
+def flow(R0, s):                       # dR/ds = R/2 - R³/8의 정확한 해
+    return 2 / sqrt(1 + (4 / R0**2 - 1) * exp(-s))
+
+def simulate(eps, R0, t_end, h=0.01):
+    """x'' + x = ε(1 - x²)x'를 RK4로 풀고 √(x² + x'²)를 돌려준다."""
+    def f(x, v):
+        return v, -x + eps * (1 - x * x) * v
+    x, v = R0, 0.0
+    for _ in range(round(t_end / h)):
+        a1, b1 = f(x, v)
+        a2, b2 = f(x + h / 2 * a1, v + h / 2 * b1)
+        a3, b3 = f(x + h / 2 * a2, v + h / 2 * b2)
+        a4, b4 = f(x + h * a3, v + h * b3)
+        x += h / 6 * (a1 + 2 * a2 + 2 * a3 + a4)
+        v += h / 6 * (b1 + 2 * b2 + 2 * b3 + b4)
+    return hypot(x, v)
+
+for R0 in (0.5, 4.0):                  # s = εt를 고정하고 ε을 줄인다
+    for s in (1.0, 2.0, 5.0):
+        d = [simulate(eps, R0, s / eps) - flow(R0, s)
+             for eps in (0.1, 0.05, 0.01)]
+        print(f"R0={R0}, s={s}: 흐름 {flow(R0, s):.4f}, 차이",
+              *(f"{q:+.4f}" for q in d))</code></pre>
+        <pre><code>R0=0.5, s=1.0: 흐름 0.7834, 차이 -0.0166 -0.0077 +0.0016
+R0=0.5, s=2.0: 흐름 1.1490, 차이 -0.0243 +0.0149 +0.0029
+R0=0.5, s=5.0: 흐름 1.9060, 차이 +0.0031 +0.0105 -0.0020
+R0=4.0, s=1.0: 흐름 2.3504, 차이 +0.0021 -0.0409 +0.0022
+R0=4.0, s=2.0: 흐름 2.1099, 차이 -0.0452 +0.0356 +0.0070
+R0=4.0, s=5.0: 흐름 2.0051, 차이 +0.0442 +0.0237 -0.0014</code></pre>
+        <p>차이는 모두 \(0.9\,\varepsilon\)보다 작다. 부호가 들쭉날쭉한 것은 식 <a class="ref" href="#eq-van-der-pol-naive"></a>의 \(\sin3\psi\) 같은 \(O(\varepsilon)\)의 빠른 진동이 재는 순간마다 다른 값을 주기 때문이다. 시간 \(t = s/\varepsilon\)이 500까지 길어져도 오차가 쌓이지 않는다. 보통의 전개에서는 \(\varepsilon(t - t_0) = s\)가 작지 않으므로 다음 차수 \(s^2, s^3\)이 모두 같은 크기이고, \(\varepsilon\)을 줄여도 정확해지지 않는다.</p>
+      </details>
     </div>
   </section>
 </main>

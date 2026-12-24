@@ -130,17 +130,17 @@ window.ALBUMS = [
 
 - [ ] `math-phys-grad` (L4): 기획 fable/high → 1장 단독 → 사용자 확인 → 병렬 집필(opus/xhigh 최대 4개, 21장은 L5라 fable/high) → 검토 fable/high(증명 중심 장과 21장은 fable/xhigh, 검토자는 동시 2개). 배정과 묶음은 GUIDE 10절
   - [x] 기획: GUIDE.md, 목차, 참고서 판 확인 (2026-11-21)
-  - [x] 엔진: 손 계산·코드 상자(`book.js` KIND, `book.css`, 템플릿 주석). 브라우저 실행기(Pyodide)는 5부 전에
+  - [x] 엔진: 손 계산·코드 상자(`book.js` KIND, `book.css`, 템플릿 주석). 브라우저 실행기(Pyodide)와 `.py` 받기 (2026-12-24, `assets/js/pyrun.js`, `pyrun-worker.js`)
   - [x] 1장(기준 장) → 사용자 확인 (2026-11-21)
   - [x] 감마 행렬 부호 관례 확정: \(-2\eta^{\mu\nu}\) (2026-11-21, DECISIONS 7-4)
-  - [ ] 묶음 1~5. 장별 진행은 [books/math-phys-grad/PROGRESS.md](../books/math-phys-grad/PROGRESS.md)
+  - [x] 묶음 1~5: 21장 모두 `draft` (2026-12-24). 장별 진행은 [books/math-phys-grad/PROGRESS.md](../books/math-phys-grad/PROGRESS.md)
 - [ ] `qm-grad`, `em-grad` (L4): 같은 절차. 두 책은 병렬로 진행해도 됩니다
 - [ ] `relativity` (L4)
 - [ ] `qft` (L4)
 - [ ] `frg` (L5): 기획 fable/xhigh, 집필 fable/high(최근 연구 장은 fable/xhigh), 검토 fable/xhigh
 - [ ] `asymptotic-safety` (L5): `frg`와 같은 배정
 - [ ] 선택: `cm-grad`, `black-holes`
-- [ ] 엔진: 계산 트랙 부품. 손 계산 상자와 코드 상자, Pyodide 실행기(CDN 버전 고정), 내려받는 `.py` 파일의 자리. 처음 쓰는 책(`qm-grad` 20장 또는 `math-phys-grad` 5부)을 쓰기 전에 만듭니다. 여러 파일에 걸친 구조 변경이면 opus/high
+- [x] 엔진(2026-12-24 완료): 계산 트랙 부품. 손 계산 상자와 코드 상자, Pyodide 실행기(CDN 버전 고정), 내려받는 `.py` 파일의 자리. 처음 쓰는 책(`qm-grad` 20장 또는 `math-phys-grad` 5부)을 쓰기 전에 만듭니다. 여러 파일에 걸친 구조 변경이면 opus/high
 - [ ] 각 책 GUIDE.md 첫머리에 "이 책이 전제하는 것" 표를 둡니다
 - [ ] 정식 기획 전에 참고서의 판과 연도를 확인합니다
 

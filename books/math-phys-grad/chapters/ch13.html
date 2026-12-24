@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>13 적분 방정식 · 지식따개</title>
-<meta name="description" content="적분 방정식의 종류와 출처 · 분리 핵 · 노이만 급수와 볼테라 방정식 · 프레드홀름 이론과 프레드홀름 행렬식 · 대칭 핵과 힐베르트-슈미트 정리 · 리프만-슈윙거 방정식">
+<meta name="description" content="그린 함수로 옮긴 미분방정식은 원천 속에 미지 함수가 든 적분 방정식이 된다. 분리 핵, 노이만 급수와 볼테라 방정식, 프레드홀름 대안과 행렬식, 힐베르트-슈미트 전개로 이를 풀고, 리프만-슈윙거 방정식에서 T 연산자의 극이 속박 상태임을 본다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,724 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="math-phys-grad" data-field="phys" data-chapter="ch13">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">13</span></div>
+    <h1 data-fill="chapter-title">적분 방정식</h1>
+    <p class="lead">그린 함수는 원천을 알 때 해를 적분으로 적어 준다. 산란에서는 원천이 \(V\psi\)라서 그 안에 모르는 \(\psi\)가 다시 들어 있고, 적분으로 적은 식은 답이 아니라 적분 방정식이 된다. 이 장은 \(\varphi = f + \lambda K\varphi\) 꼴의 방정식을 네 가지 방법으로 푼다. 핵이 곱의 유한 합이면 연립방정식으로, \(\lambda\)가 작거나 적분이 과거로만 뻗으면 급수로, 일반적으로는 행렬식으로, 핵이 대칭이면 고유함수로 푼다. 마지막에 이 도구들을 산란의 리프만-슈윙거 방정식에 쓰고, \(T\) 연산자의 극이 속박 상태임을 본다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>미분방정식의 초깃값 문제를 볼테라 방정식으로, 경계값 문제를 프레드홀름 방정식으로 바꾸고, 아벨 방정식을 풀 수 있다.</li>
+      <li>분리 핵의 방정식을 유한한 연립방정식으로 풀고, 풀리지 않을 때의 조건을 수반 방정식의 해로 적을 수 있다.</li>
+      <li>노이만 급수가 수렴하는 범위를 판정하고, 볼테라 방정식과 다이슨 급수가 언제나 수렴함을 증명할 수 있다.</li>
+      <li>프레드홀름 대안을 증명하고, 프레드홀름 행렬식을 대각합으로 계산해 그 영점에서 고유값을 읽으며, 대칭 핵을 고유함수로 전개할 수 있다.</li>
+      <li>리프만-슈윙거 방정식을 분해능 항등식에서 얻고, 랭크 1 퍼텐셜의 \(T\) 연산자와 속박 상태를 정확히 구할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>10장의 <a href="ch10.html#def-bounded-operator">유계 연산자</a>, 11장의 <a href="ch11.html#def-resolvent">분해능</a>, <a href="ch11.html#def-compact-operator">콤팩트 연산자</a>, <a href="ch11.html#thm-spectral-compact">콤팩트 자기수반 연산자의 스펙트럼 정리</a>, <a href="ch11.html#def-trace-class">대각합류 연산자</a>, 12장의 <a href="ch12.html#def-generalized-eigenvector">일반화 고유벡터</a>. <a href="../../math-phys/chapters/ch16.html#def-sturm-liouville">학부 16장의 스투름-리우빌 문제</a>, <a href="../../math-phys/chapters/ch20.html#thm-green-bvp">학부 20장의 그린 함수의 구성</a>. 단위는 10·11장처럼 \(\hbar = 2m = 1\)이다.</p>
   </header>
 
+  <!-- ============================================================ 13.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>적분 방정식의 종류와 출처</h2>
+    <p>학부 20장은 \(\mathcal Lu = f\)를 \(u(x) = \int G(x, x')f(x')\,dx'\)으로 풀었다. 원천 \(f\)가 주어졌을 때의 이야기다. 진동하는 줄에서는 관성력 \(\omega^2\rho(x)u\)가 원천이고, 산란에서는 \(V\psi\)가 원천이다. 원천 속에 구하려는 함수가 들어 있으므로, 그린 함수를 써도 방정식은 풀리지 않고 적분 방정식으로 모양만 바뀐다. 그래도 얻는 것이 있다. 경계 조건은 그린 함수 속에 이미 들어 있고, 식을 자신에게 되풀이해 넣으면 섭동급수가 나오며, 비유계인 미분 연산자가 콤팩트한 적분 연산자로 바뀌어 11장의 정리를 쓸 수 있다. 이 절은 적분 방정식을 종류별로 나누고, 각각이 어디에서 나오는지 본다.</p>
+
+    <h3 id="s1-types">프레드홀름과 볼테라</h3>
+    <div class="box def" id="def-fredholm-equation"><div class="box-h">프레드홀름 방정식</div>
+      <p>구간 \([a, b]\)에서 함수 \(K(x, y)\)와 \(f(x)\), 복소수 \(\lambda\)가 주어지고 \(\varphi\)를 구한다고 하자. \(K\)를 <span class="term">핵</span> <span class="en">(kernel)</span>이라 한다. 미지 함수가 적분 안에만 있는</p>
+      <div class="formula" id="eq-fredholm-first-kind">\[ \int_a^bK(x, y)\,\varphi(y)\,dy = f(x) \]</div>
+      <p>를 <span class="term">제1종 프레드홀름 방정식</span>, 적분 밖에도 있는</p>
+      <div class="formula" id="eq-fredholm-second-kind">\[ \begin{aligned} \varphi(x) &= f(x) \\ &\quad + \lambda\int_a^bK(x, y)\,\varphi(y)\,dy \end{aligned} \]</div>
+      <p>를 <span class="term">제2종 프레드홀름 방정식</span> <span class="en">(Fredholm equation of the second kind)</span>이라 한다. \(f = 0\)이면 동차 방정식이다. 적분 연산자를 \((K\varphi)(x) = \int_a^bK(x, y)\varphi(y)\,dy\)로 쓰면 제2종은 \((1 - \lambda K)\varphi = f\)이다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>따로 말하지 않으면 \(\iint\lvert K(x, y)\rvert^2dx\,dy &lt; \infty\)라 하고 \(L^2(a, b)\)에서 생각한다. 그러면 \(K\)는 유계이고(<a href="ch10.html#eq-hilbert-schmidt-bound">10장 식 (10.4)</a>) 콤팩트하다(11.6절). 점마다의 수렴을 말할 때는 \(K\)와 \(f\)가 \([a, b]\)의 끝점까지 연속이라고 둔다.</p>
+    <div class="box def" id="def-volterra-equation"><div class="box-h">볼테라 방정식</div>
+      <p>적분의 위 끝이 \(x\)인 방정식을 <span class="term">볼테라 방정식</span> <span class="en">(Volterra equation)</span>이라 한다. 제2종은</p>
+      <div class="formula" id="eq-volterra-second-kind">\[ \begin{aligned} \varphi(x) &= f(x) \\ &\quad + \lambda\int_a^xK(x, y)\,\varphi(y)\,dy \end{aligned} \]</div>
+      <p>이고, 제1종은 왼쪽에 \(\varphi(x)\)가 없는 것이다. \(y > x\)에서 \(K(x, y) = 0\)인 프레드홀름 방정식과 같다.</p>
+    </div>
+    <p>볼테라 방정식은 프레드홀름 방정식의 특별한 경우지만 성질이 전혀 달라 따로 이름을 붙인다. \(x\)를 시각으로 읽으면 \(\varphi(x)\)는 그보다 앞선 시각의 값에만 기댄다. 과거에서 미래로 차례로 정해지므로 언제나 풀린다는 것을 13.3절에서 증명한다. 프레드홀름 방정식에서는 모든 점이 서로에게 기대고, 어떤 \(\lambda\)에서는 풀리지 않는다.</p>
+    <div class="callout warn"><strong>\(\lambda\)는 고유값이 아니라 그 역수와 짝짓는다</strong><p>동차 방정식 \(\varphi = \lambda K\varphi\)에 0이 아닌 해가 있으면 \(K\)의 고유값은 \(1/\lambda\)이다. 이 장에서 \(K\)의 고유값은 \(\kappa_n\), 그 역수 \(\lambda_n = 1/\kappa_n\)은 <span class="term">특성값</span> <span class="en">(characteristic value)</span>이라 부른다. \(K\)가 미분 연산자의 역이면 특성값이 그 미분 연산자의 고유값이다. 제2종 방정식을 \(\lambda\varphi = f + K\varphi\)로 쓰는 교재도 있고, 그때의 \(\lambda\)는 이 장의 \(\kappa\)에 해당한다. 또 이 장에서 "핵"은 언제나 \(K(x, y)\)를 뜻하고, \(A\psi = 0\)인 벡터의 모임은 기호 \(\operatorname{Ker}A\)로만 쓴다.</p></div>
+
+    <h3 id="s1-from-ode">미분방정식에서 오는 것</h3>
+    <p><b>초깃값 문제는 볼테라 방정식이 된다.</b> \(u'' = F(x)\)를 두 번 적분하고 순서를 바꾸면(\(a \le y \le s \le x\))</p>
+    <div class="formula" id="eq-double-integration">\[ \begin{aligned} u(x) &= u(a) + u'(a)(x - a) \\ &\quad + \int_a^x(x - y)F(y)\,dy \end{aligned} \]</div>
+    <p>이다. \(F = -q(x)u\)를 넣으면 \(u'' + q(x)u = 0\)이</p>
+    <div class="formula" id="eq-ivp-volterra">\[ \begin{aligned} u(x) &= u(a) + u'(a)(x - a) \\ &\quad - \int_a^x(x - y)\,q(y)\,u(y)\,dy \end{aligned} \]</div>
+    <p>가 된다. 초기 조건 두 개가 \(f(x)\) 자리에 들어갔고, 미분방정식과 초기 조건이 식 하나에 담겼다.</p>
+    <p><b>경계값 문제는 프레드홀름 방정식이 된다.</b> 양 끝의 조건을 그린 함수가 맡고, 그린 함수는 \(x\)의 양쪽에서 0이 아니기 때문이다.</p>
+    <div class="box ex" id="ex-bvp-to-fredholm"><div class="box-h">한쪽 끝이 자유로운 줄의 정상파</div>
+      <p>길이 1, 장력 1, 선밀도 \(\rho(x) > 0\)인 줄의 왼쪽 끝이 고정되고 오른쪽 끝이 자유롭다. 각진동수 \(\omega\)의 정상파는 \(-u'' = \lambda\rho(x)u\), \(u(0) = 0\), \(u'(1) = 0\)이고 \(\lambda = \omega^2\)이다. (가) 적분 방정식으로 바꿔라. (나) 핵이 대칭이 되도록 미지 함수를 바꿔라. (다) \(\rho = 1\)일 때 핵의 고유값을 모두 구하라.</p>
+      <p><b>풀이.</b> (가) <a href="../../math-phys/chapters/ch20.html#thm-green-bvp">학부 20장의 그린 함수의 구성</a>에서 \(\mathcal L = -d^2/dx^2\)(\(p = -1\), \(q = 0\))이고, 왼쪽 조건을 만족하는 해는 \(u_1 = x\), 오른쪽 조건을 만족하는 해는 \(u_2 = 1\)이다. \(W = u_1u_2' - u_1'u_2 = -1\)이라 \(pW = 1\)이고 \(G(x, y) = \min(x, y)\)이다. 원천이 \(\lambda\rho u\)이므로</p>
+      <div class="formula" id="eq-string-fredholm">\[ u(x) = \lambda\int_0^1\min(x, y)\,\rho(y)\,u(y)\,dy \]</div>
+      <p>이다. 동차 프레드홀름 방정식이고, 0이 아닌 해가 있는 \(\lambda\)가 정상파의 \(\omega^2\)이다.</p>
+      <p>(나) 식 <a class="ref" href="#eq-string-fredholm"></a>의 양쪽에 \(\sqrt{\rho(x)}\)를 곱하고 \(\varphi = \sqrt\rho\,u\)로 두면 핵은 \(\sqrt{\rho(x)}\min(x, y)\sqrt{\rho(y)}\)가 되어 \(x\)와 \(y\)를 바꾸어도 같다. 자기수반 연산자이므로 특성값이 실수다.</p>
+      <p>(다) \(\varphi(x) = \lambda\int_0^xy\varphi(y)\,dy + \lambda x\int_x^1\varphi(y)\,dy\)를 미분하면 \(\varphi' = \lambda\int_x^1\varphi\,dy\), 한 번 더 미분하면 \(\varphi'' = -\lambda\varphi\)이다. 적분 방정식 자신에서 \(\varphi(0) = 0\), \(\varphi'(1) = 0\)을 읽을 수 있다. 따라서 \(\varphi = \sin\sqrt\lambda\,x\), \(\cos\sqrt\lambda = 0\)이고</p>
+      <div class="formula" id="eq-min-kernel-eigenvalues">\[ \kappa_n = \frac{1}{\lambda_n} = \frac{1}{(n - \frac12)^2\pi^2} \]<div class="where">\(n = 1, 2, 3, \ldots\)</div></div>
+      <p>이다.</p>
+      <p><b>확인.</b> \(\min(x, y)\)는 연속이고, \(\langle\varphi|K\varphi\rangle = \int_0^1\lvert\int_s^1\varphi\,dx\rvert^2ds \ge 0\)이므로 양의 연산자다(\(\min(x, y)\)는 \(s \le x\)이고 \(s \le y\)인 \(s\)의 길이이기 때문이다). <a href="ch11.html#eq-trace-kernel">11장 식 (11.48)</a>에서 고유값의 합은 \(\int_0^1x\,dx = \tfrac12\)이어야 하고, 실제로 \(\tfrac{4}{\pi^2}\sum_n\tfrac{1}{(2n - 1)^2} = \tfrac{4}{\pi^2}\cdot\tfrac{\pi^2}{8} = \tfrac12\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 핵 \(\min(x, y)\)는 이 장의 시험대다. 13.2절에서 수치로 풀고, 13.4절에서 행렬식을, 13.5절에서 고유함수 전개를 구한다. 양 끝을 고정한 줄의 핵은 \(\min(x, y) - xy\)이고 <a href="ch11.html#prob-dirichlet-inverse-trace">11장 문제 11.2</a>에서 다루었다.</p>
+    </div>
+
+    <h3 id="s1-abel">제1종 방정식과 아벨의 풀이</h3>
+    <p>적분 방정식은 측정에서도 나온다. 측정값 \(f\)가 알고 싶은 \(\varphi\)를 핵 \(K\)로 뭉뚱그린 것이면 제1종 방정식이다. 손으로 풀리는 대표적인 예가 아벨 방정식이다.</p>
+    <div class="box thm" id="thm-abel-inversion"><div class="box-h">아벨 방정식의 해</div>
+      <p>\(f\)가 \([0, b]\)에서 연속인 도함수를 가지면, \(0 &lt; x \le b\)에서</p>
+      <div class="formula" id="eq-abel-equation">\[ \int_0^x\frac{\varphi(y)}{\sqrt{x - y}}\,dy = f(x) \]</div>
+      <p>를 만족하고 \((0, b]\)에서 연속이며 적분 가능한 \(\varphi\)는 하나뿐이고, 다음과 같다.</p>
+      <div class="formula" id="eq-abel-solution">\[ \begin{aligned} \varphi(y) &= \frac1\pi\frac{d}{dy}\int_0^y\frac{f(x)}{\sqrt{y - x}}\,dx \\ &= \frac1\pi\bigg[\frac{f(0)}{\sqrt y} + \int_0^y\frac{f'(x)}{\sqrt{y - x}}\,dx\bigg] \end{aligned} \]</div>
+      <details class="proof"><summary>증명</summary>
+        <p>식 <a class="ref" href="#eq-abel-equation"></a>에 \(1/\sqrt{z - x}\)를 곱해 \(0\)에서 \(z\)까지 적분하고 순서를 바꾼다. 안쪽 적분은 \(x = y + (z - y)\sin^2\theta\)로 두면</p>
+        <div class="formula" id="eq-abel-beta">\[ \begin{aligned} &\int_y^z\frac{dx}{\sqrt{(z - x)(x - y)}} \\ &\quad = \int_0^{\pi/2}2\,d\theta = \pi \end{aligned} \]</div>
+        <p>로 \(y\)와 \(z\)에 기대지 않는다. 그래서 \(\pi\int_0^z\varphi(y)\,dy = \int_0^zf(x)(z - x)^{-1/2}dx\)이고, 미분하면 첫 줄이다. 해가 있다면 이것뿐이다. 둘째 줄은 부분 적분 \(\int_0^yf(x)(y - x)^{-1/2}dx = 2\sqrt y\,f(0) + 2\int_0^y\sqrt{y - x}\,f'(x)\,dx\)를 미분한 것이다.</p>
+        <p>거꾸로 둘째 줄을 식 <a class="ref" href="#eq-abel-equation"></a>의 왼쪽에 넣으면, 같은 적분으로 첫 항은 \(f(0)\), 둘째 항은 순서를 바꾸어 \(\int_0^xf'(s)\,ds = f(x) - f(0)\)이 된다. 합은 \(f(x)\)이다.</p>
+      </details>
+    </div>
+    <div class="box ex" id="ex-abel-tautochrone"><div class="box-h">등시 곡선은 사이클로이드뿐이다</div>
+      <p>마찰 없는 구슬이 곡선을 따라 높이 \(h\)에서 가만히 출발해 바닥(높이 0)까지 내려간다. 바닥에서 잰 호의 길이를 높이 \(Y\)의 함수 \(s(Y)\)로 적자. (가) 내려오는 시간 \(T(h)\)를 \(s'(Y)\)로 나타내라. (나) \(T(h)\)가 \(h\)와 상관없이 \(T_0\)인 곡선을 모두 구하라. (다) 학부 21장의 사이클로이드와 비교하라. (이 예제의 \(g\)는 중력 가속도다.)</p>
+      <p><b>풀이.</b> (가) 높이 \(Y\)에서의 속력은 \(\sqrt{2g(h - Y)}\)이고 지나간 호의 길이는 \(s'(Y)\,dY\)이므로</p>
+      <div class="formula" id="eq-descent-abel">\[ T(h) = \frac{1}{\sqrt{2g}}\int_0^h\frac{s'(Y)}{\sqrt{h - Y}}\,dY \]</div>
+      <p>이다. \(\varphi = s'/\sqrt{2g}\)인 아벨 방정식이다. (나) \(f = T_0\)이면 \(f' = 0\)이므로 식 <a class="ref" href="#eq-abel-solution"></a>에서 \(s'(Y) = \sqrt{2g}\,T_0/(\pi\sqrt Y)\)이다. 적분하면</p>
+      <div class="formula" id="eq-tautochrone-arc">\[ \begin{aligned} s(Y)^2 &= 8R\,Y \\ R &= \frac{gT_0^2}{\pi^2} \end{aligned} \]</div>
+      <p>이다. (다) <a href="../../math-phys/chapters/ch21.html#eq-cycloid">학부 21장의 사이클로이드</a> \(x = R(\theta - \sin\theta)\), \(y = R(1 - \cos\theta)\)(\(y\)는 아래쪽)의 바닥은 \(\theta = \pi\)이다. 높이는 \(Y = 2R - y = 2R\cos^2\tfrac\theta2\)이고, \(ds = 2R\sin\tfrac\theta2\,d\theta\)이므로 바닥까지의 호의 길이는 \(s = 4R\cos\tfrac\theta2\)이다. 따라서 \(s^2 = 8RY\)로 같은 곡선이다.</p>
+      <p><b>확인.</b> \(T_0 = \pi\sqrt{R/g}\)는 학부 21장의 등시성에서 나온 시간과 같다. \(T_0 = 1.00\ \text{s}\)이면 \(R = 0.994\ \text{m}\)이다. 호의 길이는 높이보다 빨리 늘어나야 하므로 \(s' = \sqrt{2R/Y} \ge 1\), 곧 \(Y \le 2R\)인데, 이것은 사이클로이드의 가장 높은 점의 높이다.</p>
+      <p><b>어디에 쓰이나.</b> 학부 21장은 사이클로이드가 등시 곡선임을 확인했고, 유일성까지 말한 것이 이 계산이다. 같은 역변환이 투영된 밀도에서 공 모양 구름의 밀도를 되찾는 데 쓰인다(<a class="ref" href="#prob-abel-projection"></a>).</p>
+    </div>
+    <div class="callout warn"><strong>제1종 프레드홀름 방정식은 대개 잡음에 약하다</strong><p>\(\varphi\)에 \(\sin nx\)를 더해도 \(n\)이 크면 \(K\varphi\)는 거의 바뀌지 않는다. 빠른 진동이 적분에서 지워지기 때문이다. 거꾸로 보면 \(f\)의 작은 잡음이 \(\varphi\)에서 크게 부풀 수 있다. 무한 차원에서 콤팩트 연산자의 역은 유계일 수 없다는 말이다(유계라면 \(1 = K^{-1}K\)가 콤팩트하게 되어 모순이다). 유클리드 시간의 상관 함수 \(C(\tau) = \int\rho(\omega)\,e^{-\omega\tau}d\omega\)에서 스펙트럼 밀도 \(\rho(\omega)\)를 되찾는 문제가 이 꼴이라, 수치 자료만으로는 풀리지 않고 \(\rho\)에 대한 가정을 더해야 한다. <a class="ref" href="#prob-code-first-kind"></a>에서 잡음이 얼마나 부푸는지 잰다. 이 장의 나머지는 제2종만 다룬다.</p></div>
+  </section>
+
+  <!-- ============================================================ 13.2 -->
+  <section id="s2">
+    <h2>분리 핵</h2>
+    <p>손으로 끝까지 풀 수 있는 핵이 한 종류 있다. \(K(x, y)\)가 \(x\)의 함수와 \(y\)의 함수의 곱을 유한 개 더한 것이면, \(K\varphi\)는 언제나 유한 개의 함수가 펼치는 공간에 들고 적분 방정식은 유한한 연립방정식이 된다. 특별한 경우처럼 보이지만 쓰임이 넓다. 콤팩트 연산자는 모두 유한 랭크 연산자의 극한이고(11.6절), 컴퓨터가 실제로 푸는 것도 언제나 유한한 연립방정식이다. 13.4절의 일반 이론은 이 절의 선형대수에 작은 나머지를 더한 것이고, 13.6절의 분리 가능 퍼텐셜은 이 절을 그대로 쓴다.</p>
+
+    <h3 id="s2-linear">연립방정식으로 줄이기</h3>
+    <p>\(L^2(a, b)\)의 함수 \(a_j\), \(b_j\)로</p>
+    <div class="formula" id="eq-separable-kernel">\[ \begin{aligned} K(x, y) &= \sum_{j=1}^Na_j(x)\,b_j(y)^* \\ K &= \sum_{j=1}^N\lvert a_j\rangle\langle b_j\rvert \end{aligned} \]</div>
+    <p>로 쓸 수 있는 핵을 <span class="term">분리 핵</span> <span class="en">(separable kernel)</span>이라 한다. 다음과 같이 두자.</p>
+    <div class="formula" id="eq-separable-matrix">\[ \begin{aligned} C_{ij} &= \langle b_i|a_j\rangle \\ f_i &= \langle b_i|f\rangle \\ D(\lambda) &= \det(1 - \lambda C) \end{aligned} \]</div>
+    <div class="box thm" id="thm-separable-kernel"><div class="box-h">분리 핵의 방정식</div>
+      <p>\(K\)가 분리 핵이고 \(\lambda \ne 0\)이라 하자.</p>
+      <ol>
+        <li>\(D(\lambda) \ne 0\)이면 \(\varphi = f + \lambda K\varphi\)는 모든 \(f \in L^2(a, b)\)에서 해를 하나 갖고, 그 해는
+          <div class="formula" id="eq-separable-kernel-solution">\[ \begin{aligned} \varphi(x) &= f(x) + \lambda\sum_{i,j}a_i(x) \\ &\quad \times\big[(1 - \lambda C)^{-1}\big]_{ij}f_j \end{aligned} \]</div></li>
+        <li>\(D(\lambda) = 0\)이면 동차 방정식 \(\varphi = \lambda K\varphi\)에 0이 아닌 해가 있다. 이때 \(\varphi = f + \lambda K\varphi\)는 <b>수반 동차 방정식</b> \(\psi = \lambda^*K^\dagger\psi\)의 모든 해 \(\psi\)에 대해 \(\langle\psi|f\rangle = 0\)일 때 풀리고, 그때만 풀린다. 두 동차 방정식의 해 공간은 차원이 같고 유한하다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) <i>줄이기.</i> \(c_i = \langle b_i|\varphi\rangle\)라 하면 \(\varphi = f + \lambda\sum_jc_ja_j\)이다. 이것을 \(\langle b_i\rvert\)로 감싸면 \(c_i = f_i + \lambda\sum_jC_{ij}c_j\), 곧</p>
+    <div class="formula" id="eq-separable-linear-system">\[ \sum_j(\delta_{ij} - \lambda C_{ij})\,c_j = f_i \]</div>
+    <p>이다. 거꾸로 이 식의 해 \(c\)로 \(\varphi = f + \lambda\sum_jc_ja_j\)를 만들면 \(\langle b_i|\varphi\rangle = f_i + \lambda(Cc)_i = c_i\)이므로 \(\varphi\)는 원래 방정식의 해다. 두 방정식의 해는 일대일로 짝지어지고, \(D(\lambda) \ne 0\)이면 식 <a class="ref" href="#eq-separable-kernel-solution"></a>를 얻는다.</p>
+    <p>(2) <i>동차 방정식.</i> \(f = 0\)이면 \(\operatorname{Ker}(1 - \lambda C)\)의 벡터가 동차해와 짝이 된다. \(D(\lambda) = 0\)이면 이 공간은 0이 아니다. 수반 \(K^\dagger = \sum_j\lvert b_j\rangle\langle a_j\rvert\)에 같은 일을 하면, \(\psi = \lambda^*K^\dagger\psi\)의 해는 \(\psi = \sum_jd_jb_j\)이고 \(d\)는 \((1 - \lambda^*C^\dagger)d = 0\)의 해다. \(1 - \lambda^*C^\dagger = (1 - \lambda C)^\dagger\)이고 정사각 행렬과 그 수반은 랭크가 같으므로 두 해 공간의 차원이 같다.</p>
+    <p>(3) <i>풀릴 조건.</i> 유한 차원에서 \(\operatorname{Ran}(1 - \lambda C)\)는 \(\operatorname{Ker}(1 - \lambda C)^\dagger\)의 직교 여공간이다. 그래서 식 <a class="ref" href="#eq-separable-linear-system"></a>은 모든 \(d\)에서 \(\sum_jd_j^*f_j = 0\)일 때, 그리고 그때만 풀린다. 이 합은 \(\sum_jd_j^*\langle b_j|f\rangle = \langle\psi|f\rangle\)와 같다. ∎</p>
+    <p>조건에 나오는 것은 \(K\)의 동차해가 아니라 \(K^\dagger\)의 동차해다. 대칭 핵에서는 둘이 같아서 차이가 드러나지 않는다. 대칭이 아닌 가장 작은 예로 확인하자.</p>
+    <div class="box ex" id="ex-adjoint-solvability"><div class="box-h">대칭이 아닌 핵 \(K(x, y) = 2x\)</div>
+      <p>\([0, 1]\)에서 \(\varphi(x) = f(x) + 2\lambda x\int_0^1\varphi(y)\,dy\)를 생각한다. (가) \(D(\lambda)\)와 해를 구하라. (나) \(\lambda = 1\)에서 풀리는 \(f\)의 조건을 구하고, \(f = x - \tfrac12\)과 \(f = x\)를 판정하라. (다) \(\lambda \to 1\)이면 해는 어떻게 되는가?</p>
+      <p><b>풀이.</b> (가) \(a_1 = 2x\), \(b_1 = 1\)이므로 \(C = \int_0^12x\,dx = 1\), \(D = 1 - \lambda\)이고</p>
+      <div class="formula">\[ \varphi(x) = f(x) + \frac{2\lambda x}{1 - \lambda}\int_0^1f(y)\,dy \]</div>
+      <p>이다. (나) \(\lambda = 1\)에서 \(K\)의 동차해는 \(\varphi_0 = 2x\)이고, \(K^\dagger\)의 핵은 \(K(y, x)^* = 2y\)이므로 수반 동차 방정식 \(\psi(x) = \int_0^12y\,\psi(y)\,dy\)의 해는 상수 \(\psi = 1\)이다. 조건은 \(\int_0^1f\,dx = 0\)이다. \(f = x - \tfrac12\)이면 풀리고 해는 \(x - \tfrac12 + 2cx\)(\(c\)는 임의)다. \(f = x\)이면 \(c = \int\varphi = \tfrac12 + c\)가 되어 모순이므로 해가 없다.</p>
+      <p>(다) \(\int f \ne 0\)이면 해의 크기가 \(1/(1 - \lambda)\)로 발산하고, 모양은 동차해 \(\varphi_0\)을 닮는다.</p>
+      <p><b>확인.</b> \(f = x - \tfrac12\)은 \(\varphi_0\)에 직교하지 않는다: \(\int_0^12x(x - \tfrac12)\,dx = \tfrac23 - \tfrac12 = \tfrac16\). 그래도 풀리므로 \(\varphi_0\)과의 직교는 조건이 아니다.</p>
+      <p><b>어디에 쓰이나.</b> <a href="../../math-phys/chapters/ch20.html#thm-green-bvp">학부 20장</a>은 두 경계 조건을 모두 만족하는 동차해가 있으면 그린 함수가 없다고 했다. 이 정리의 2번 경우이고, (다)는 고유 진동수로 흔든 줄의 공명이다.</p>
+    </div>
+    <div class="box calc" id="calc-separable-kernel"><div class="box-h">핵 \(1 + xy\): 행렬식, 특성값, 해</div>
+      <p>\([0, 1]\)에서 \(\varphi(x) = x + \lambda\int_0^1(1 + xy)\,\varphi(y)\,dy\)를 <a class="ref" href="#thm-separable-kernel"></a>로 푼다.</p>
+      <p><b>계산.</b> (1) <i>행렬.</i> \(a_1 = b_1 = 1\), \(a_2 = b_2 = x\), \(f = x\)이므로</p>
+      <div class="formula" id="eq-separable-example-matrix">\[ \begin{aligned} C &= \begin{pmatrix} 1 & \frac12 \\[4pt] \frac12 & \frac13 \end{pmatrix} \\ (f_1, f_2) &= \big(\tfrac12, \tfrac13\big) \end{aligned} \]</div>
+      <p>(2) <i>행렬식.</i></p>
+      <div class="formula" id="eq-separable-example-determinant">\[ \begin{aligned} D(\lambda) &= (1 - \lambda)\big(1 - \tfrac\lambda3\big) - \tfrac{\lambda^2}{4} \\ &= 1 - \tfrac43\lambda + \tfrac1{12}\lambda^2 \end{aligned} \]</div>
+      <p>영점은 \(\lambda^2 - 16\lambda + 12 = 0\)의 근 \(\lambda_1 = 8 - 2\sqrt{13}\), \(\lambda_2 = 8 + 2\sqrt{13}\)이다.</p>
+      <p>(3) <i>연립방정식.</i> 2×2 행렬의 역으로</p>
+      <div class="formula">\[ \begin{aligned} c &= \frac1D\begin{pmatrix} 1 - \frac\lambda3 & \frac\lambda2 \\ \frac\lambda2 & 1 - \lambda \end{pmatrix}\begin{pmatrix} \frac12 \\ \frac13 \end{pmatrix} \\ &= \frac1D\begin{pmatrix} \frac12 \\ \frac13 - \frac\lambda{12} \end{pmatrix} \end{aligned} \]</div>
+      <p>(4) <i>해.</i> \(\varphi = x + \lambda(c_1 + c_2x)\)를 통분한다. \(x\)의 계수는 \(D + \tfrac\lambda3 - \tfrac{\lambda^2}{12} = 1 - \lambda\)이므로</p>
+      <div class="formula" id="eq-separable-example-solution">\[ \varphi(x) = \frac{\frac\lambda2 + (1 - \lambda)x}{D(\lambda)} \]</div>
+      <p>이다. \(\lambda = 1\)이면 \(D = -\tfrac14\)이고 \(\varphi = -2\), 곧 상수다.</p>
+      <p class="calc-result"><b>결과.</b> \(C\)는 식 <a class="ref" href="#eq-separable-example-matrix"></a>, \(D(\lambda) = 1 - \tfrac43\lambda + \tfrac1{12}\lambda^2\). 특성값은 \(8 \mp 2\sqrt{13}\), 곧 \(0.788897\)과 \(15.211103\). 해는 식 <a class="ref" href="#eq-separable-example-solution"></a>이고 \(\lambda = 1\)에서 \(\varphi = -2\)이다.</p>
+      <p><b>확인.</b> \(\lambda = 1\)의 해를 넣으면 \(x + \int_0^1(1 + xy)(-2)\,dy = x - 2 - x = -2\)로 맞는다. 고유값의 합 \(\tfrac1{\lambda_1} + \tfrac1{\lambda_2} = \tfrac{16}{12} = \tfrac43\)은 핵의 대각선의 적분 \(\int_0^1(1 + x^2)\,dx\)와 같다.</p>
+    </div>
+
+    <h3 id="s2-nystrom">구적으로 나누기: 니스트룀 방법</h3>
+    <p>분리되지 않는 핵은 적분을 유한한 합으로 바꾸어 분리 핵처럼 푼다. 구적점 \(x_j\)와 무게 \(w_j\)로 \(\int_a^bF(y)\,dy \approx \sum_jw_jF(x_j)\)라 하면, 구적점에서의 값 \(\varphi_i = \varphi(x_i)\)는</p>
+    <div class="formula" id="eq-nystrom-system">\[ \varphi_i = f(x_i) + \lambda\sum_{j=1}^NK(x_i, x_j)\,w_j\,\varphi_j \]</div>
+    <p>를 만족한다. 이것을 <span class="term">니스트룀 방법</span> <span class="en">(Nyström method)</span>이라 한다. 점 사이의 값은 보간하지 않고 \(\varphi(x) = f(x) + \lambda\sum_jK(x, x_j)w_j\varphi_j\)로 읽는다. 연립방정식의 행렬식은</p>
+    <div class="formula" id="eq-nystrom-determinant">\[ D_N(\lambda) = \det\big[\delta_{ij} - \lambda K(x_i, x_j)\,w_j\big] \]</div>
+    <p>이다. \(N\)이 커지면 이 값이 어떤 함수로 수렴하고, 그 극한이 13.4절의 프레드홀름 행렬식이다.</p>
+    <div class="box code" id="code-nystrom-fredholm" data-run="python" data-packages="numpy" data-check="calc-separable-kernel">
+      <div class="box-h">니스트룀 방법으로 푼 해, 특성값, 행렬식</div>
+      <p>가우스-르장드르 구적으로 <a class="ref" href="#calc-separable-kernel"></a>의 행렬식, 특성값, 해를 다시 얻는다. 핵이 다항식이라 점 여덟 개로도 정확하다. 다음에 \(\ln D(\lambda)\)를 핵의 거듭제곱의 대각합으로 쌓아 본다(13.4절의 식 <a class="ref" href="#eq-fredholm-determinant-trace"></a>). 마지막으로 분리되지 않는 핵 \(\min(x, y)\)로 넓혀 고유값(식 <a class="ref" href="#eq-min-kernel-eigenvalues"></a>), 행렬식 \(\cos\sqrt\lambda\)(<a class="ref" href="#ex-determinant-endpoint"></a>), 해를 확인한다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def gauss(n):                      # [0, 1]의 가우스-르장드르 구적
+    t, w = np.polynomial.legendre.leggauss(n)
+    return (1 + t) / 2, w / 2
+
+def matrix(K, n):                  # A_ij = K(x_i, x_j) w_j
+    x, w = gauss(n)
+    return x, K(x[:, None], x[None, :]) * w
+
+def solve(K, f, lam, n):           # φ = f + λKφ를 구적점에서 푼다
+    x, A = matrix(K, n)
+    return x, np.linalg.solve(np.eye(n) - lam * A, f(x))
+
+def det(K, lam, n):                # D(λ) = det(1 - λK)
+    M = np.eye(n) - lam * matrix(K, n)[1]
+    with np.errstate(all="ignore"):   # 일부 맥의 거짓 경고를 끈다
+        return np.linalg.det(M)
+
+def kappa(K, n):                   # K의 고유값, 큰 것부터
+    return np.sort(np.linalg.eigvals(matrix(K, n)[1]).real)[::-1]
+
+# 1) 손 계산 13.1: K = 1 + xy, f = x
+sep = lambda x, y: 1 + x * y
+D = lambda lam: 1 - 4 * lam / 3 + lam**2 / 12
+x, w = gauss(8)
+b = np.array([x**0, x])            # b_1 = 1, b_2 = x
+assert np.allclose((b * w) @ b.T, [[1, 1/2], [1/2, 1/3]])
+for lam in [1, 0.5, -3]:
+    x, phi = solve(sep, lambda x: x, lam, 8)
+    assert np.allclose(phi, (lam / 2 + (1 - lam) * x) / D(lam))
+    assert abs(det(sep, lam, 8) - D(lam)) &lt; 1e-12
+assert np.allclose(solve(sep, lambda x: x, 1, 8)[1], -2)
+char = 1 / kappa(sep, 8)[:2]       # D(λ)의 영점
+assert np.allclose(char, [8 - 2 * 13**0.5, 8 + 2 * 13**0.5])
+print(f"zeros of D: {char[0]:.6f} {char[1]:.6f}")
+
+# 2) ln D(λ) = -Σ λ^n Tr K^n / n 의 부분합
+A = matrix(sep, 8)[1]
+for lam in [0.5, 1]:
+    t = [lam**n * np.trace(np.linalg.matrix_power(A, n)) / n
+         for n in range(1, 41)]
+    s = -np.cumsum(t)
+    print(lam, " ".join(f"{s[n-1]:.4f}" for n in [1, 5, 10, 40]),
+          f"{np.log(D(lam)):.4f}" if D(lam) &gt; 0 else "D &lt; 0")
+
+# 3) 넓히기: 유한 랭크가 아닌 핵 min(x, y)
+mn = np.minimum
+for n in [10, 20, 40, 80]:
+    k = kappa(mn, n)[:3] * np.pi**2
+    print(n, " ".join(f"{v:.5f}" for v in k),
+          f"{det(mn, 10, n):.6f}")
+print(f"-- {4:.5f} {4/9:.5f} {4/25:.5f} {np.cos(10**0.5):.6f}")
+err = [abs(det(mn, 10, n) - np.cos(10**0.5)) for n in [40, 80]]
+assert 3.8 &lt; err[0] / err[1] &lt; 4.2                 # 오차는 1/n²
+x, phi = solve(mn, lambda x: 0 * x + 1, 10, 80)    # f = 1
+exact = np.cos(10**0.5 * (1 - x)) / np.cos(10**0.5)
+assert np.max(np.abs(phi - exact)) &lt; 1e-3</code></pre>
+      <pre class="code-out"><code>zeros of D: 0.788897 15.211103
+0.5 -0.6667 -1.0137 -1.0365 -1.0380 -1.0380
+1 -1.3333 -4.1179 -8.4035 -1755.4056 D &lt; 0
+10 4.01231 0.45702 0.17318 -0.999187
+20 4.00322 0.44768 0.16328 -0.999667
+40 4.00082 0.44527 0.16083 -0.999758
+80 4.00021 0.44465 0.16021 -0.999779
+-- 4.00000 0.44444 0.16000 -0.999786</code></pre>
+      <p class="code-note">첫 줄은 손 계산의 두 특성값이다. 다음 두 줄은 \(\ln D(\lambda)\)의 부분합을 \(n = 1, 5, 10, 40\)까지 더한 것이다. \(\lambda = 0.5\)에서는 \(\ln\tfrac{17}{48} = -1.0380\)으로 수렴하고, \(\lambda = 1\)은 가장 작은 특성값 \(0.789\)보다 커서 발산한다(\(D(1) = -\tfrac14\)이라 로그부터 실수가 아니다). 그 아래는 \(N = 10, 20, 40, 80\)에서 \(\min(x, y)\)의 큰 고유값 세 개에 \(\pi^2\)을 곱한 것과 \(D_N(10)\)이고, <code>--</code> 줄이 정확한 값 \(4, \tfrac49, \tfrac4{25}, \cos\sqrt{10}\)이다. 이 핵은 대각선에서 꺾여 있어 오차가 \(1/N^2\)로 준다. 코드의 마지막 세 줄은 출력 없이 \(f = 1\), \(\lambda = 10\)의 해가 \(\cos\sqrt\lambda(1 - x)/\cos\sqrt\lambda\)임을 확인한다(<a class="ref" href="#ex-mercer-min-kernel"></a>).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 13.3 -->
+  <section id="s3">
+    <h2>노이만 급수와 볼테라 방정식</h2>
+    <p>양자역학의 섭동급수는 방정식의 오른쪽에 식 자신을 되풀이해 넣어 얻는다. 이 급수를 믿어도 되는가? <a class="ref" href="#calc-separable-kernel"></a>에서 \(\lambda = 1\)의 해는 \(-2\)였다. 그런데 \(f = x\)에서 출발해 되풀이한 급수 \(x + Kx + K^2x + \cdots\)는 핵과 \(f\)가 양수라 모든 항이 양수이고, \(-2\)로 수렴할 수 없다. 해가 있다는 것과 급수가 그 해로 수렴한다는 것은 다른 말이다. 이 절은 급수가 수렴하는 범위를 정하고, 볼테라 방정식에서는 언제나 수렴한다는 것을 증명한다.</p>
+
+    <h3 id="s3-neumann">노이만 급수</h3>
+    <div class="box thm" id="thm-neumann-series"><div class="box-h">노이만 급수</div>
+      <p>\(K\)가 힐베르트 공간의 유계 연산자라 하자.</p>
+      <ol>
+        <li>\(\lvert\lambda\rvert\,\lVert K\rVert &lt; 1\)이면 \(1 - \lambda K\)는 유계인 역을 갖고, 역은 연산자 노름으로 수렴하는 급수다.
+          <div class="formula" id="eq-neumann-series">\[ (1 - \lambda K)^{-1} = \sum_{n=0}^\infty\lambda^nK^n \]</div>
+          \(q = \lvert\lambda\rvert\,\lVert K\rVert\)라 하면 \(n = N\)까지 더한 해의 오차는 \(\tfrac{q^{N+1}}{1 - q}\lVert f\rVert\) 이하다.</li>
+        <li>\(K\)가 콤팩트하고 \(\lambda_1\)이 크기가 가장 작은 특성값이면, 급수 \(\sum_n\lambda^nK^nf\)가 모든 \(f\)에서 수렴하는 것은 \(\lvert\lambda\rvert &lt; \lvert\lambda_1\rvert\)인 것과 같다. 특성값이 없으면 모든 \(\lambda\)에서 수렴한다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> 1. 부분합을 \(S_N\)이라 하면 \(M > N\)에서 \(\lVert S_M - S_N\rVert \le \sum_{n > N}q^n = \tfrac{q^{N+1}}{1 - q}\)이다. \(\mathcal B(\mathcal H)\)가 완비이므로(10.2절) \(S_N\)은 어떤 유계 연산자 \(S\)로 수렴한다. \((1 - \lambda K)S_N = S_N(1 - \lambda K) = 1 - \lambda^{N+1}K^{N+1} \to 1\)이므로 \(S\)가 역이다.</p>
+    <p>2. 11장의 분해능으로 쓰면 \((1 - \lambda K)^{-1} = -\tfrac1\lambda R_K(\tfrac1\lambda)\)이다. 콤팩트 연산자에서 \(1 - \lambda K\)는 \(\lambda\)가 특성값이 아니면 유계인 역을 가지므로(<a class="ref" href="#thm-fredholm-alternative"></a>에서 증명한다), \((1 - \lambda K)^{-1}\)은 \(\lambda = 0\) 근방에서는 1의 급수로, 그 밖에서는 <a href="ch11.html#thm-resolvent-analytic">11장 정리 11.2</a>로 해석적이다. 곧 원판 \(\lvert\lambda\rvert &lt; \lvert\lambda_1\rvert\) 전체에서 연산자를 값으로 갖는 해석 함수다. <a href="../../math-phys/chapters/ch19.html#thm-taylor-complex">학부 19장의 테일러 급수</a>의 논법은 연산자 값 함수에도 그대로 통하므로, \(\lambda = 0\)에서의 테일러 급수, 곧 노이만 급수가 이 원판 전체에서 수렴한다. 거꾸로 \(\lvert\lambda\rvert \ge \lvert\lambda_1\rvert\)이면 \(\lambda_1\)의 고유함수 \(e_1\)에 대해 \(\sum_n\lambda^nK^ne_1 = \sum_n(\lambda/\lambda_1)^ne_1\)이 발산한다. ∎</p>
+    <p>\(1 + xy\)의 수렴 반경은 \(\lambda_1 = 0.789\)이고 \(\lambda = 1\)은 그 밖이다(그림 13-1 (가)). 특성값은 \((1 - \lambda K)^{-1}\)의 극이고, 멱급수의 수렴 반경은 가장 가까운 극까지의 거리라는 학부 19장의 규칙과 같다. 항 하나하나가 아무 문제 없이 계산된다는 사실은 수렴에 대해 말해 주는 것이 없다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 260" role="img" aria-label="핵 1+xy의 방정식에서 x=1/2의 해를 λ의 함수로 그린 것. 정확한 해는 λ=0.789에서 발산하고 λ=1에서 −2다. 노이만 급수의 부분합은 |λ|&lt;0.789 안에서만 정확한 해를 따라간다"><defs><clipPath id="f1301-clip"><rect x="42" y="34" width="324" height="192"/></clipPath></defs><text x="12" y="20" class="t">(가) 해의 값과 노이만 급수</text><rect x="140.1" y="34" width="127.8" height="192" class="f-acc-soft" style="stroke:none"/><line x1="42" y1="194.0" x2="366" y2="194.0" class="s-grid"/><line x1="42" y1="66.0" x2="366" y2="66.0" class="s-grid"/><text x="35" y="199.0" class="t-dim" style="font-size:14px" text-anchor="end">−2</text><text x="35" y="135.0" class="t-dim" style="font-size:14px" text-anchor="end">0</text><text x="35" y="71.0" class="t-dim" style="font-size:14px" text-anchor="end">2</text><line x1="42" y1="130.0" x2="366" y2="130.0" class="s-line"/><text x="42.0" y="248" class="t-dim" style="font-size:14px" text-anchor="middle">−2</text><text x="123.0" y="248" class="t-dim" style="font-size:14px" text-anchor="middle">−1</text><text x="204.0" y="248" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><text x="285.0" y="248" class="t-dim" style="font-size:14px" text-anchor="middle">1</text><text x="366.0" y="248" class="t-dim" style="font-size:14px" text-anchor="middle">2</text><line x1="267.9" y1="34" x2="267.9" y2="226" class="s-line" stroke-dasharray="4 4"/><g clip-path="url(#f1301-clip)"><path d="M42.0,48.2 L47.1,53.6 L52.1,58.7 L57.2,63.6 L62.2,68.3 L67.3,72.8 L72.4,77.1 L77.4,81.1 L82.5,85.0 L87.6,88.6 L92.6,92.1 L97.7,95.3 L102.8,98.3 L107.8,101.1 L112.9,103.7 L117.9,106.1 L123.0,108.2 L128.1,110.2 L133.1,111.9 L138.2,113.4 L143.2,114.8 L148.3,115.9 L153.4,116.7 L158.4,117.4 L163.5,117.9 L168.6,118.1 L173.6,118.2 L178.7,118.0 L183.8,117.6 L188.8,117.0 L193.9,116.2 L198.9,115.2 L204.0,114.0 L209.1,112.6 L214.1,110.9 L219.2,109.0 L224.2,107.0 L229.3,104.7 L234.4,102.2 L239.4,99.5 L244.5,96.6 L249.6,93.4 L254.6,90.1 L259.7,86.5 L264.8,82.8 L269.8,78.8 L274.9,74.6 L279.9,70.2 L285.0,65.6 L290.1,60.7 L295.1,55.7 L300.2,50.4 L305.2,45.0 L310.3,39.3 L315.4,33.4 L320.4,27.3 L325.5,21.0 L330.6,14.5 L335.6,7.7 L340.7,0.8 L345.8,-6.4 L350.8,-13.7 L355.9,-21.3 L360.9,-29.1 L366.0,-37.1" class="s-acc2" style="stroke-width:1.6" stroke-dasharray="5 4"/><path d="M112.9,-45.8 L117.9,18.8 L123.0,60.5 L128.1,86.7 L133.1,102.5 L138.2,111.7 L143.2,116.7 L148.3,119.2 L153.4,120.3 L158.4,120.5 L163.5,120.3 L168.6,119.9 L173.6,119.4 L178.7,118.8 L183.8,118.0 L188.8,117.2 L193.9,116.3 L198.9,115.2 L204.0,114.0 L209.1,112.6 L214.1,110.8 L219.2,108.7 L224.2,106.2 L229.3,103.0 L234.4,98.8 L239.4,93.2 L244.5,85.6 L249.6,74.9 L254.6,59.7 L259.7,37.7 L264.8,5.8 L269.8,-40.5" class="s-acc2" style="stroke-width:2"/><path d="M42.0,126.0 L56.3,125.7 L70.7,125.3 L85.0,124.9 L99.3,124.4 L113.7,123.8 L128.0,123.1 L142.3,122.2 L156.6,121.2 L171.0,119.7 L185.3,117.8 L199.6,115.1 L214.0,110.9 L228.3,103.7 L232.3,100.6 L233.9,99.2 L235.4,97.8 L236.9,96.2 L238.4,94.4 L239.9,92.5 L241.4,90.3 L242.9,87.9 L244.4,85.1 L245.9,82.0 L247.4,78.4 L248.9,74.3 L250.4,69.5 L251.9,63.7 L253.4,56.8 L254.9,48.3 L256.4,37.6 L257.9,23.6 L259.4,4.8 L260.9,-22.0 L262.4,-63.4 L263.9,-135.3" class="s-acc" style="stroke-width:2.8"/><path d="M272.0,397.2 L273.5,323.9 L275.0,282.2 L276.6,255.3 L278.1,236.6 L279.6,222.7 L281.2,212.1 L282.7,203.7 L284.3,196.8 L285.8,191.2 L287.3,186.4 L288.9,182.3 L290.4,178.8 L292.0,175.8 L293.5,173.1 L295.0,170.7 L296.6,168.5 L298.1,166.6 L299.7,164.9 L301.2,163.3 L305.2,159.8 L312.0,155.4 L318.8,152.2 L325.5,149.7 L332.2,147.7 L339.0,146.1 L345.8,144.8 L352.5,143.7 L359.2,142.8 L366.0,142.0" class="s-acc" style="stroke-width:2.8"/></g><circle cx="285.0" cy="194.0" r="4" class="f-acc"/><text x="293.1" y="208.4" class="t-dim" style="font-size:13px"><tspan font-style="italic">λ</tspan> = 1, 값 −2</text><text x="46.1" y="116.6" class="t" style="font-size:14px;fill:var(--accent)">정확한 해</text><text x="128.7" y="54.8" class="t" style="font-size:14px;fill:var(--accent-2)"><tspan font-style="italic">N</tspan> = 8</text><text x="302.8" y="78.8" class="t" style="font-size:14px;fill:var(--accent-2)"><tspan font-style="italic">N</tspan> = 2</text></svg><svg viewBox="0 0 380 260" role="img" aria-label="두 시각의 정사각형. 대각선 아래의 삼각형 t1&gt;t2에서만 적분하면 넓이가 절반이다. 위쪽 삼각형은 두 시각의 이름을 바꾼 것이다"><text x="12" y="20" class="t">(나) 두 시각의 적분 영역</text><polygon points="70,218 250,218 250,38" class="f-acc-soft" style="stroke:none"/><rect x="70" y="38" width="180" height="180" class="s-line" style="fill:none"/><line x1="70" y1="218" x2="250" y2="38" class="s-acc" style="stroke-width:2.4"/><text x="188" y="174" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan> &gt; <tspan font-style="italic">t</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="132" y="90" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan> &gt; <tspan font-style="italic">t</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="70" y="238" class="t-math" style="font-size:14px" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan></text><text x="250" y="238" class="t-math" style="font-size:14px" text-anchor="middle"><tspan font-style="italic">t</tspan></text><text x="160.0" y="240" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="60" y="44" class="t-math" style="font-size:14px" text-anchor="end"><tspan font-style="italic">t</tspan></text><text x="60" y="133.0" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="264" y="96" class="t-dim" style="font-size:13px">시각 <tspan font-style="italic">n</tspan>개이면</text><text x="264" y="116" class="t-dim" style="font-size:13px">순서가 <tspan font-style="italic">n</tspan>!가지,</text><text x="264" y="136" class="t-dim" style="font-size:13px">한 순서의 부피는</text><text x="264" y="156" class="t-dim" style="font-size:13px">1/<tspan font-style="italic">n</tspan>!</text></svg></div>
+      <figcaption><b>그림 13-1.</b> (가) <a class="ref" href="#calc-separable-kernel"></a>의 해를 \(x = \tfrac12\)에서 본 값 \(\varphi(\tfrac12) = \tfrac{1}{2D(\lambda)}\)(굵은 선)과, 노이만 급수를 \(\lambda^N\)까지 더한 값(\(N = 2\)는 점선 곡선, \(N = 8\)은 가는 실선). 칠한 곳은 \(\lvert\lambda\rvert &lt; \lambda_1 = 0.789\)이고, 세로 점선 \(\lambda = \lambda_1\)에서 해가 발산한다. (나) 볼테라 방정식을 두 번 되풀이하면 적분 영역이 정사각형의 절반인 \(t_1 > t_2\)가 된다. 이 줄어드는 부피가 급수를 언제나 수렴하게 만든다.</figcaption>
+    </figure>
+    <div class="box def" id="def-resolvent-kernel"><div class="box-h">분해 핵</div>
+      <p>\(1 - \lambda K\)가 유계인 역을 가질 때 \(\mathcal R_\lambda = K(1 - \lambda K)^{-1}\)의 핵 \(\mathcal R(x, y; \lambda)\)를 <span class="term">분해 핵</span> <span class="en">(resolvent kernel)</span>이라 한다. \(K\)가 연속이면 분해 핵도 연속이다(13.4절). \((1 - \lambda K)^{-1} = 1 + \lambda\mathcal R_\lambda\)이므로 제2종 방정식의 해는</p>
+      <div class="formula" id="eq-resolvent-kernel-solution">\[ \begin{aligned} \varphi(x) &= f(x) \\ &\quad + \lambda\int_a^b\mathcal R(x, y; \lambda)\,f(y)\,dy \end{aligned} \]</div>
+      <p>이다. \(\mathcal R_\lambda\)는 다음 방정식을 만족한다.</p>
+      <div class="formula" id="eq-resolvent-kernel-equation">\[ \mathcal R_\lambda = K + \lambda K\mathcal R_\lambda = K + \lambda\mathcal R_\lambda K \]</div>
+    </div>
+    <p>노이만 급수가 수렴하면 분해 핵은 <span class="term">반복 핵</span> <span class="en">(iterated kernel)</span> \(K_n\)의 급수다.</p>
+    <div class="formula" id="eq-iterated-kernel">\[ \begin{aligned} \mathcal R(x, y; \lambda) &= \sum_{n=1}^\infty\lambda^{n-1}K_n(x, y) \\ K_{n+1}(x, y) &= \int_a^bK(x, s)\,K_n(s, y)\,ds \end{aligned} \]<div class="where">\(K_1 = K\)이고, \(K_n\)은 연산자 \(K^n\)의 핵이다.</div></div>
+    <p>뜻을 읽어 보자. \(K\)가 미분 연산자 \(A\)의 역이면 \(\mathcal R_\lambda = A^{-1}(1 - \lambda A^{-1})^{-1} = (A - \lambda)^{-1}\)이다. 분해 핵은 \(A - \lambda\)의 그린 함수이고, 이름의 유래인 11장의 분해능 \(R_A(\lambda)\) 그 자체다. 한편 \(K\)의 분해능으로 쓰면 \(\mathcal R_\lambda = -\tfrac1\lambda - \tfrac1{\lambda^2}R_K(\tfrac1\lambda)\)이다. 글자 \(R_K(z)\)와 \(\mathcal R_\lambda\)를 구별하자.</p>
+
+    <h3 id="s3-volterra">볼테라 방정식은 언제나 풀린다</h3>
+    <div class="box thm" id="thm-volterra-convergence"><div class="box-h">볼테라 방정식의 노이만 급수</div>
+      <p>\(a \le y \le x \le b\)에서 \(K(x, y)\)가 연속이고 \(\lvert K\rvert \le M\)이며, \(y > x\)에서 \(K = 0\)이라 하자.</p>
+      <ol>
+        <li>반복 핵은 \(y > x\)에서 0이고, \(y \le x\)에서
+          <div class="formula" id="eq-volterra-kernel-bound">\[ \lvert K_n(x, y)\rvert \le M^n\frac{(x - y)^{n-1}}{(n - 1)!} \]</div></li>
+        <li>\(f\)가 연속이면 노이만 급수는 <b>모든 \(\lambda\)에서</b> \([a, b]\) 위에서 고르게 수렴하고, 그 합이 \(\varphi = f + \lambda K\varphi\)의 \(L^2(a, b)\)에서 하나뿐인 해다. \(\lvert\varphi(x)\rvert \le \sup\lvert f\rvert\,e^{\lvert\lambda\rvert M(x - a)}\)이다.</li>
+        <li>\(K\)에는 0이 아닌 고유값이 없고 \(\sigma(K) = \{0\}\)이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> 1. \(n = 1\)은 가정이다. \(n\)에서 성립하면 \(K(x, s)K_n(s, y)\)는 \(y \le s \le x\)에서만 0이 아니므로</p>
+    <div class="formula" id="eq-volterra-induction">\[ \begin{aligned} \lvert K_{n+1}(x, y)\rvert &\le M^{n+1}\int_y^x\frac{(s - y)^{n-1}}{(n - 1)!}\,ds \\ &= M^{n+1}\frac{(x - y)^n}{n!} \end{aligned} \]</div>
+    <p>이다. 2. 1에서 \(\lvert\lambda^n(K^nf)(x)\rvert \le \sup\lvert f\rvert\,(\lvert\lambda\rvert M(x - a))^n/n!\)이다. 오른쪽은 지수 함수의 급수이므로 고르게 수렴하고 한계도 나온다. 두 해의 차 \(\chi \in L^2\)는 \(\chi = \lambda K\chi = \lambda^nK^n\chi\)를 만족하고, 바로 아래의 \(\lVert K^n\rVert\)의 한계에서 \(n \to \infty\)일 때 오른쪽이 0으로 가므로 \(\chi = 0\)이다. 3. 1은 \(\lVert K^n\rVert \le M^n(b - a)^n/(n - 1)!\)도 준다(식 <a class="ref" href="#eq-volterra-kernel-bound"></a>을 <a href="ch10.html#eq-hilbert-schmidt-bound">10장 식 (10.4)</a>에 넣는다). 따라서 모든 \(\lambda\)에서 \(\sum\lambda^nK^n\)이 연산자 노름으로 수렴해 \(1 - \lambda K\)의 역이 되고, \(z = 1/\lambda \ne 0\)은 모두 \(\rho(K)\)에 든다. 유계 연산자의 스펙트럼은 공집합이 아니므로 남는 것은 \(\{0\}\)뿐이다. ∎</p>
+    <p>\(n!\)은 순서가 정해진 영역의 부피에서 나온다. \(K^n\)에서 적분하는 점들은 \(x > s_1 > s_2 > \cdots > y\)를 지켜야 하고, 점 \(n\)개의 순서 \(n!\)가지 가운데 하나만 허용된다. 사이에 끼어들 자리가 갈수록 없어진다.</p>
+    <div class="box ex" id="ex-volterra-oscillator"><div class="box-h">진동자의 볼테라 방정식과 분해 핵</div>
+      <p>(가) \(u'' = -\omega^2u\), \(u(0) = 1\), \(u'(0) = 0\)을 볼테라 방정식으로 쓰고 반복 핵 \(K_n\)을 구하라. (나) 분해 핵을 구하고 해를 얻어라. (다) \(\omega x = 2\)에서 급수를 다섯 항까지 더해 정확한 값과 비교하라.</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-ivp-volterra"></a>에서 \(K(x, y) = x - y\)(\(y \le x\)), \(\lambda = -\omega^2\), \(f = 1\)이다. \(\int_y^x(x - s)\tfrac{(s - y)^{2n-1}}{(2n - 1)!}ds = \tfrac{(x - y)^{2n+1}}{(2n + 1)!}\)이므로 \(K_n(x, y) = \tfrac{(x - y)^{2n-1}}{(2n - 1)!}\)이다.</p>
+      <p>(나) 식 <a class="ref" href="#eq-iterated-kernel"></a>에 넣으면 사인 급수다.</p>
+      <div class="formula" id="eq-oscillator-resolvent-kernel">\[ \begin{aligned} \mathcal R(x, y; -\omega^2) &= \sum_{n=1}^\infty\frac{(-\omega^2)^{n-1}(x - y)^{2n-1}}{(2n - 1)!} \\ &= \frac{\sin\omega(x - y)}{\omega} \end{aligned} \]</div>
+      <p>해는 \(1 - \omega^2\int_0^x\tfrac{\sin\omega(x - y)}{\omega}\,dy = 1 - (1 - \cos\omega x) = \cos\omega x\)이다. (다) \(1 - 2 + \tfrac23 - \tfrac4{45} + \tfrac2{315} = -0.4159\)이고 \(\cos2 = -0.4161\)이다.</p>
+      <p><b>확인.</b> \(\sin\omega(x - y)/\omega\)(\(x > y\))는 <a href="../../math-phys/chapters/ch20.html#eq-green-oscillator">학부 20장의 진동자의 그린 함수</a>다. 핵 \(x - y\)는 \(d^2/dx^2\)의 지연 그린 함수이고, 분해 핵은 \(d^2/dx^2 + \omega^2\)의 지연 그린 함수다.</p>
+      <p><b>어디에 쓰이나.</b> 복원력을 원천으로 옮겨 자유 운동에서부터 쌓아 올린 것이다. 자유 해밀토니안에서 출발해 퍼텐셜을 쌓는 아래의 다이슨 급수와 13.6절의 보른 급수가 같은 구조다.</p>
+    </div>
+
+    <h3 id="s3-dyson">다이슨 급수</h3>
+    <p>\(H = H_0 + V\)에서 \(H_0\)의 운동을 벗겨 낸 상호작용 묘사의 시간 전개 연산자는 \(i\tfrac{d}{dt}U(t, t_0) = H_I(t)\,U(t, t_0)\), \(U(t_0, t_0) = 1\)을 만족한다. 여기서 \(H_I(t) = e^{iH_0t}Ve^{-iH_0t}\)이다. 양쪽을 적분하면 연산자를 미지수로 하는 볼테라 방정식이다.</p>
+    <div class="formula" id="eq-evolution-volterra">\[ \begin{aligned} U(t, t_0) &= 1 \\ &\quad - i\int_{t_0}^tH_I(t_1)\,U(t_1, t_0)\,dt_1 \end{aligned} \]</div>
+    <div class="box thm" id="thm-dyson-series"><div class="box-h">다이슨 급수</div>
+      <p>\(H_I(t)\)가 연산자 노름으로 연속이고 \(\lVert H_I(t)\rVert \le M\)이면, 식 <a class="ref" href="#eq-evolution-volterra"></a>의 해는 하나뿐이고 다음 급수가 모든 \(t\)에서 노름으로 수렴한다.</p>
+      <div class="formula" id="eq-dyson-series">\[ \begin{aligned} U(t, t_0) &= \sum_{n=0}^\infty U_n(t, t_0) \\ U_n &= (-i)^n\int_{t_0}^tdt_1\int_{t_0}^{t_1}dt_2\cdots \\ &\quad \int_{t_0}^{t_{n-1}}dt_n\,H_I(t_1)\cdots H_I(t_n) \\ &= \frac{(-i)^n}{n!}\int_{[t_0, t]^n}dt_1\cdots dt_n \\ &\quad \times \mathcal T\big[H_I(t_1)\cdots H_I(t_n)\big] \end{aligned} \]</div>
+      <p>\(\mathcal T\)는 늦은 시각의 연산자를 왼쪽에 놓는 <span class="term">시간 순서</span> <span class="en">(time ordering)</span>다. 마지막 꼴을 \(n\)에 대해 더한 것을 \(\mathcal T\exp\big(-i\int_{t_0}^tH_I\,dt'\big)\)로 줄여 쓴다. \(n\)번째 항의 노름은 \((M\lvert t - t_0\rvert)^n/n!\) 이하다.</p>
+    </div>
+    <p><b>증명.</b> <a class="ref" href="#thm-volterra-convergence"></a>의 증명에서 절댓값을 노름으로 바꾸면 수렴, 유일성, 항의 크기가 그대로 나온다. 되풀이해 넣은 \(n\)번째 항이 \(U_n\)의 첫 꼴이다. 둘째 꼴은 정육면체 \([t_0, t]^n\)을 시각의 순서에 따라 \(n!\)개로 나눈 것이다. 순서마다 적분 변수의 이름을 바꾸면 모두 \(t_1 > \cdots > t_n\)의 적분과 같고, \(\mathcal T\)가 있어 피적분 함수도 같다. ∎ (\(H_0\)이 비유계이면 \(H_I(t)\)는 벡터에 작용시켰을 때만 연속인 것이 보통이다. 그때는 적분을 벡터마다 하면 같은 증명이 통한다.)</p>
+    <div class="box ex" id="ex-time-ordering-two-steps"><div class="box-h">시간 순서를 무시하면</div>
+      <p>스핀 ½에 \(0 &lt; t &lt; 1\)에서 \(H_I = \tfrac\pi2\sigma_x\), \(1 &lt; t &lt; 2\)에서 \(H_I = \tfrac\pi2\sigma_z\)를 건다. (가) \(U(2, 0)\)을 구하고, 처음에 위를 향한 스핀이 뒤집힐 확률을 구하라. (나) 순서를 무시한 \(\exp(-i\int_0^2H_I\,dt)\)로는 얼마가 되는가? (다) 차이가 처음 나타나는 차수는?</p>
+      <p><b>풀이.</b> (가) 늦은 것이 왼쪽이므로 \(U = e^{-i\pi\sigma_z/2}e^{-i\pi\sigma_x/2} = (-i\sigma_z)(-i\sigma_x) = -\sigma_z\sigma_x = -i\sigma_y\)이고, 뒤집힐 확률은 1이다. (나) \(\int H_I\,dt = \tfrac\pi{\sqrt2}\cdot\tfrac{\sigma_x + \sigma_z}{\sqrt2}\)이므로 <a href="../../math-phys/chapters/ch08.html#eq-pauli-exponential">학부 8장의 파울리 행렬의 지수</a>로 뒤집힐 확률은 \(\tfrac12\sin^2\tfrac\pi{\sqrt2} = 0.317\)이다. (다) \(A = \tfrac\pi2\sigma_x\), \(B = \tfrac\pi2\sigma_z\)라 하면 1차 항은 같고, 2차 항의 차이는</p>
+      <div class="formula">\[ \begin{aligned} &-\tfrac12(A^2 + B^2 + 2BA) + \tfrac12(A + B)^2 \\ &\quad = -\tfrac12[B, A] = -\tfrac{i\pi^2}4\sigma_y \end{aligned} \]</div>
+      <p>이다. 서로 다른 시각의 \(H_I\)가 교환하지 않는 만큼 틀린다.</p>
+      <p><b>확인.</b> \(H_I\)가 \(t = 1\)에서 끊겨도 구간마다 연속이면 정리의 증명이 그대로 통하고, 그때 급수의 합은 구간별 \(U\)의 곱이다. 두 단계가 모두 \(\sigma_z\)였다면 교환자가 0이라 (나)의 방법도 정확하다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자역학 (대학원)』 12장의 시간 의존 섭동론은 이 급수의 처음 몇 항이고, 『양자장론』 6장의 \(S\)행렬은 \(t_0 \to -\infty\), \(t \to \infty\)로 보낸 다이슨 급수다.</p>
+    </div>
+    <div class="callout warn"><strong>"언제나 수렴한다"의 조건</strong><p>다이슨 급수가 모든 결합 상수에서 수렴하는 것은 \(H_I(t)\)가 유계일 때다. 비조화 진동자의 \(gx^4\)이나 장론의 상호작용은 유계가 아니고, 14.6절의 <a href="ch14.html#thm-zero-dim-phi4-bound">0차원 φ⁴</a>에서 보듯 그런 섭동급수는 발산하는 점근급수인 것이 보통이다. 볼테라 구조는 시간 쪽의 발산만 막아 준다.</p></div>
+  </section>
+
+  <!-- ============================================================ 13.4 -->
+  <section id="s4">
+    <h2>프레드홀름 이론과 프레드홀름 행렬식</h2>
+    <p>5부는 요동 연산자의 행렬식을 \(\det(1 + K)\) 꼴로 쓴다. 무한 차원의 행렬식은 무엇이고, 그것이 0이면 무슨 일이 생기는가? 유한 행렬에서는 \(1 - \lambda C\)의 행렬식이 0이 아니면 역이 있고, 0이면 동차해가 생겨 원천에 조건이 붙는다. 이 절은 콤팩트 연산자에서도 같은 갈림이 성립함을 증명하고, 어느 쪽인지 알려 주는 함수 \(D(\lambda)\)를 핵의 적분으로 만든다. 증명의 생각은 하나다. 콤팩트 연산자는 유한 랭크 연산자와 작은 나머지의 합이므로, 작은 나머지는 13.3절의 급수로 뒤집고 남은 것은 13.2절의 선형대수로 푼다.</p>
+
+    <h3 id="s4-alternative">프레드홀름 대안</h3>
+    <div class="box thm" id="thm-fredholm-alternative"><div class="box-h">프레드홀름 대안</div>
+      <p>\(K\)가 힐베르트 공간 \(\mathcal H\)의 콤팩트 연산자이고 \(\lambda \ne 0\)이면, 다음 둘 가운데 꼭 하나가 성립한다.</p>
+      <ol>
+        <li>모든 \(f \in \mathcal H\)에서 \((1 - \lambda K)\varphi = f\)의 해가 하나 있고, \((1 - \lambda K)^{-1}\)은 유계다.</li>
+        <li>\(\varphi = \lambda K\varphi\)에 0이 아닌 해가 있다. 이때 \(\operatorname{Ker}(1 - \lambda K)\)와 \(\operatorname{Ker}(1 - \lambda^*K^\dagger)\)는 차원이 같고 유한하며, \((1 - \lambda K)\varphi = f\)는 \(\psi = \lambda^*K^\dagger\psi\)의 모든 해 \(\psi\)에 대해 \(\langle\psi|f\rangle = 0\)일 때 풀리고, 그때만 풀린다.</li>
+      </ol>
+      <p>2번이 성립하는 \(\lambda\)(특성값)는 유계인 영역마다 유한 개이고, \((1 - \lambda K)^{-1}\)은 특성값에서 극을 갖는 것 말고는 \(\lambda\)의 해석 함수다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>가르기.</i> 반지름 \(r\)을 정하고 \(\lvert\lambda\rvert &lt; r\)만 본다. \(K\)가 콤팩트하므로 \(\lVert K - F\rVert &lt; 1/r\)인 유한 랭크 연산자 \(F = \sum_{j=1}^N\lvert a_j\rangle\langle b_j\rvert\)가 있다(<a href="ch11.html#def-compact-operator">11장 정의 11.6</a>). 작은 나머지를 \(K_\varepsilon = K - F\)라 하면 <a class="ref" href="#thm-neumann-series"></a>의 1에서 \(B_\lambda = (1 - \lambda K_\varepsilon)^{-1}\)이 있고 \(\lambda\)의 해석 함수다. 따라서</p>
+    <div class="formula" id="eq-fredholm-splitting">\[ \begin{aligned} 1 - \lambda K &= (1 - \lambda K_\varepsilon) - \lambda F \\ &= (1 - \lambda K_\varepsilon) \\ &\quad \times (1 - \lambda B_\lambda F) \end{aligned} \]</div>
+    <p>이고, \(B_\lambda F = \sum_j\lvert B_\lambda a_j\rangle\langle b_j\rvert\)는 여전히 유한 랭크다.</p>
+    <p>(2) <i>선형대수로 옮기기.</i> \((1 - \lambda K)\varphi = f\)는 \((1 - \lambda B_\lambda F)\varphi = B_\lambda f\)와 같다. <a class="ref" href="#thm-separable-kernel"></a>의 증명은 내적만 썼으므로 어느 힐베르트 공간에서나 통한다. \(D_F(\lambda) = \det\big[\delta_{ij} - \lambda\langle b_i|B_\lambda a_j\rangle\big]\)가 0이 아니면 1번이고, 식 <a class="ref" href="#eq-separable-kernel-solution"></a>에서 역이 유계다. \(D_F(\lambda) = 0\)이면 0이 아닌 동차해가 있고, 풀릴 조건은 \(\chi = \lambda^*(B_\lambda F)^\dagger\chi\)의 모든 해 \(\chi\)에서 \(\langle\chi|B_\lambda f\rangle = \langle B_\lambda^\dagger\chi|f\rangle = 0\)인 것이다. \(\psi = B_\lambda^\dagger\chi\)로 두자. 식 <a class="ref" href="#eq-fredholm-splitting"></a>의 수반에서</p>
+    <div class="formula" id="eq-fredholm-adjoint-map">\[ \begin{aligned} (1 - \lambda^*K^\dagger)\psi &= \big(1 - \lambda^*(B_\lambda F)^\dagger\big) \\ &\quad \times (1 - \lambda^*K_\varepsilon^\dagger)B_\lambda^\dagger\chi \\ &= \big(1 - \lambda^*(B_\lambda F)^\dagger\big)\chi \end{aligned} \]</div>
+    <p>이므로 \(\chi\)가 해인 것과 \(\psi\)가 \(\psi = \lambda^*K^\dagger\psi\)의 해인 것은 같고, \(B_\lambda^\dagger\)는 뒤집을 수 있으므로 두 해 공간의 차원도 같다. 2번의 조건을 얻었다.</p>
+    <p>(3) <i>특성값은 띄엄띄엄 있다.</i> \(D_F(\lambda)\)는 \(\lvert\lambda\rvert &lt; r\)에서 해석 함수이고 \(D_F(0) = 1\)이므로 영점이 고립되어 있고, 더 작은 닫힌 원판 안에는 유한 개다. 역은 (2)의 식에서 \(D_F\)로 나눈 꼴이므로 영점에서 극을 가질 뿐이다. \(r\)은 마음대로 크게 잡을 수 있다. ∎</p>
+    <p>유한 차원의 "단사이면 전사"가 콤팩트한 \(K\)에 대해 되살아난 것이다. 콤팩트성이 없으면 성립하지 않는다. <a href="ch10.html#ex-shift-operator">10장의 자리 옮김 연산자</a> \(S\)는 \(\lvert z\rvert &lt; 1\)에서 \(S - z\)가 단사지만 전사가 아니어서 어느 쪽도 아니다. </p>
+    <p>\(\lambda K\)를 \(z\)의 해석 함수인 콤팩트 연산자 \(K(z)\)로 바꾸면, 같은 증명이 점 \(z_0\)마다 그 근방에서 통한다. \(K(z_0)\)에 가까운 유한 랭크 \(F\)를 그 근방에서 쓰면 된다. 근방마다 \(D_F \equiv 0\)이라 역이 어디에도 없거나, \(D_F\)의 영점이 고립되어 역이 극만 갖거나 둘 중 하나다. 두 경우의 점의 집합이 모두 열려 있으므로 연결된 영역에서는 한쪽만 일어난다. 그래서 연결된 영역의 어느 한 점에서 \(1 - K(z)\)의 역이 있으면, 영역 전체에서 \((1 - K(z))^{-1}\)은 극 말고는 해석 함수다. 이것을 <span class="term">해석적 프레드홀름 정리</span> <span class="en">(analytic Fredholm theorem)</span>라 한다. 13.6절에서 \(z\)는 에너지가 되고, 극은 속박 상태가 된다.</p>
+
+    <h3 id="s4-determinant">행렬식을 무한 차원으로</h3>
+    <p>니스트룀의 행렬식(식 <a class="ref" href="#eq-nystrom-determinant"></a>)을 \(\lambda\)로 전개하자. \(A_{ij} = K(x_i, x_j)w_j\)라 하면 \(1 - \lambda A\)의 \(j\)번째 열은 \(u_j - \lambda A_j\)이다(\(u_j\)는 단위 열벡터, \(A_j\)는 \(A\)의 \(j\)번째 열). 행렬식은 열마다 선형이므로, \(n\)개의 열에서 \(-\lambda A_j\)를, 나머지에서 \(u_j\)를 고르면 \(n\)차 항은 \((-\lambda)^n\) 곱하기 \(A\)의 \(n \times n\) 주 소행렬식(같은 번호의 행과 열을 고른 것)의 합이다. 번호의 순서를 가리지 않고 더하면 \(1/n!\)이 붙고, 같은 번호가 겹치면 행렬식이 0이다. 무게를 밖으로 빼면</p>
+    <div class="formula" id="eq-nystrom-expansion">\[ \begin{aligned} D_N(\lambda) &= \sum_{n=0}^N\frac{(-\lambda)^n}{n!}\sum_{i_1, \ldots, i_n}w_{i_1}\cdots w_{i_n} \\ &\quad \times \det\big[K(x_{i_p}, x_{i_q})\big]_{p,q=1}^n \end{aligned} \]</div>
+    <p>이다. 안쪽 합은 \(n\)겹 적분의 구적이다. 프레드홀름은 \(N \to \infty\)의 극한을 행렬식의 정의로 삼았다(I. Fredholm, Acta Math. 27, 365 (1903)).</p>
+    <div class="box def" id="def-fredholm-determinant"><div class="box-h">프레드홀름 행렬식</div>
+      <p>\([a, b]^2\)에서 연속인 핵 \(K\)의 <span class="term">프레드홀름 행렬식</span> <span class="en">(Fredholm determinant)</span>은</p>
+      <div class="formula" id="eq-fredholm-series">\[ \begin{aligned} D(\lambda) &= \det(1 - \lambda K) \\ &= \sum_{n=0}^\infty\frac{(-\lambda)^n}{n!}\int_a^b\!\!\cdots\!\int_a^bdx_1\cdots dx_n \\ &\quad \times \det\big[K(x_p, x_q)\big]_{p,q=1}^n \end{aligned} \]</div>
+      <p>이다. \(n = 0\)의 항은 1이다. 대각합류 연산자에서는 고유값(대수적 중복도만큼 센 것)의 곱 \(\prod_j(1 - \lambda\kappa_j)\)로 정의해도 같다. 0이 아닌 고유값 \(\kappa\)의 <span class="term">대수적 중복도</span>는 어떤 \(m\)에서 \((K - \kappa)^m\varphi = 0\)이 되는 벡터 \(\varphi\) 전체의 공간의 차원이다. 유한 행렬에서는 특성 다항식의 근의 중복도와 같고, 자기수반 연산자에서는 고유 공간의 차원이다.</p>
+    </div>
+    <div class="box thm" id="thm-fredholm-determinant"><div class="box-h">프레드홀름 행렬식의 성질</div>
+      <p>\(K\)가 \([a, b]^2\)에서 연속이고 \(\lvert K\rvert \le M\), \(\ell = b - a\)라 하자.</p>
+      <ol>
+        <li>식 <a class="ref" href="#eq-fredholm-series"></a>는 모든 \(\lambda\)에서 수렴하고 \(D\)는 정함수다. 무게가 양수이고 연속 함수의 적분에 수렴하는 구적이면 \(D_N(\lambda) \to D(\lambda)\)이며, 유계인 \(\lambda\)에서 고르다.</li>
+        <li>\(\lvert\lambda\rvert M\ell &lt; 1\)이면
+          <div class="formula" id="eq-fredholm-determinant-trace">\[ \begin{aligned} \ln\det(1 - \lambda K) &= \operatorname{Tr}\ln(1 - \lambda K) \\ &= -\sum_{n=1}^\infty\frac{\lambda^n}{n}\operatorname{Tr}K^n \end{aligned} \]</div>
+          이다. 여기서 \(\operatorname{Tr}K^n = \int_a^bK_n(x, x)\,dx\)이고 \(K_n\)은 반복 핵이다(\(K\)가 대각합류가 아니면 \(n = 1\)에서는 이 적분을 \(\operatorname{Tr}K\)로 쓰기로 약속한다). \(\lambda_1\)을 크기가 가장 작은 특성값이라 하면 급수와 등식은 실제로 \(\lvert\lambda\rvert &lt; \lvert\lambda_1\rvert\) 전체에서 성립한다(특성값이 없으면 모든 \(\lambda\)). 미분하면 특성값이 아닌 모든 \(\lambda\)에서
+          <div class="formula" id="eq-determinant-log-derivative">\[ \frac{D'(\lambda)}{D(\lambda)} = -\int_a^b\mathcal R(x, x; \lambda)\,dx \]</div>
+          이다.</li>
+        <li>\(D(\lambda_0) = 0\)인 것과 \(\lambda_0\)이 특성값인 것은 같다. 영점의 차수는 고유값 \(1/\lambda_0\)의 대수적 중복도다.</li>
+        <li>\(K\)가 양의 연산자이면 \(D(\lambda) = \prod_j(1 - \lambda\kappa_j)\)이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> 1. 성분의 크기가 \(M\) 이하인 \(n \times n\) 행렬식은 열벡터의 길이의 곱을 넘지 못하므로 \(n^{n/2}M^n\) 이하다(아다마르 부등식). \(n\)차 항은 \(\lvert\lambda\rvert^n(M\ell)^nn^{n/2}/n!\) 이하이고, 스털링 공식에서 이것은 \(n\)이 커지면 어떤 등비수열보다 빨리 준다. 구적의 무게의 합도 \(\ell\)로 가므로(가우스-르장드르 구적에서는 정확히 \(\ell\)이다) 식 <a class="ref" href="#eq-nystrom-expansion"></a>의 항들이 같은 꼴의 한계를 갖고, 항마다 적분으로 수렴하므로 합도 수렴한다.</p>
+    <p>2. 행렬 \(A_{ij} = K(x_i, x_j)w_j\)의 고유값 \(\mu_j\)는 크기가 \(M\sum_jw_j\) 이하다(행마다 절댓값을 더하면 그 이하다). \(\sum_jw_j \to \ell\)이므로 \(\lvert\lambda\rvert M\ell &lt; 1\)이고 \(N\)이 크면 \(\ln\det(1 - \lambda A) = \sum_j\ln(1 - \lambda\mu_j) = -\sum_n\tfrac{\lambda^n}n\sum_j\mu_j^n = -\sum_n\tfrac{\lambda^n}n\operatorname{tr}A^n\)이다. <a href="../../math-phys/chapters/ch08.html#eq-det-exp-trace">학부 8장의 \(\det e^A = e^{\operatorname{tr}A}\)</a>를 로그로 읽은 것이다. \(\operatorname{tr}A^n = \sum w_{i_1}\cdots w_{i_n}K(x_{i_1}, x_{i_2})\cdots K(x_{i_n}, x_{i_1})\)은 \(\int K_n(x, x)\,dx\)로 가고 크기가 \(\big(M\sum_jw_j\big)^n\) 이하이므로, \(N \to \infty\)에서 급수도 항별로 수렴한다. 왼쪽은 1에서 \(\ln D(\lambda)\)로 간다. 미분하면 \(D'/D = -\sum_n\lambda^{n-1}\operatorname{Tr}K^n\)이고, 식 <a class="ref" href="#eq-iterated-kernel"></a>에서 이것이 분해 핵의 대각선 적분이다.</p>
+    <p>이 등식을 모든 \(\lambda\)로 넓히려면 대각선 적분이 \(\lambda\)의 해석 함수여야 한다. \(\mathcal R_\lambda = K + \lambda K\mathcal R_\lambda\)에 \(\mathcal R_\lambda = (1 - \lambda K)^{-1}K\)를 넣으면</p>
+    <div class="formula">\[ \begin{aligned} &\mathcal R(x, y; \lambda) = K(x, y) \\ &\; + \lambda\int_a^bK(x, s) \\ &\quad \times \big[(1 - \lambda K)^{-1}K(\cdot, y)\big](s)\,ds \end{aligned} \]</div>
+    <p>이다. \(K\)가 연속이라 \(x\)와 \(y\)를 움직일 때 \(K(x, \cdot)\)와 \(K(\cdot, y)\)는 \(L^2\)에서 연속으로 변하고, \((1 - \lambda K)^{-1}\)은 특성값 밖에서 노름으로 해석적이다(<a class="ref" href="#thm-fredholm-alternative"></a>). 그래서 이 핵은 \((x, y)\)에 대해 연속이고, \(\int_a^b\mathcal R(x, x; \lambda)\,dx\)는 특성값에서 극을 갖는 것 말고는 \(\lambda\)의 해석 함수다. \(D'/D\)도 \(D\)의 영점 밖에서 해석적이므로, 작은 \(\lambda\)의 등식이 모든 \(\lambda\)로 넓혀진다. 그러면 아래의 3에서 \(D\)는 \(\lvert\lambda\rvert &lt; \lvert\lambda_1\rvert\)에 영점이 없고 \(\ln D\)가 이 원판에서 해석적이므로, <a href="../../math-phys/chapters/ch19.html#thm-taylor-complex">학부 19장의 테일러 급수</a>에서 식 <a class="ref" href="#eq-fredholm-determinant-trace"></a>의 급수가 원판 전체에서 수렴한다. 3의 증명은 이 수렴을 쓰지 않으므로 순환이 아니다.</p>
+    <p>4. 연속이고 양의 연산자인 \(K\)는 대각합류이고 \(\operatorname{Tr}K^n = \sum_j\kappa_j^n\)이다(13.5절의 머서 정리). 2에 넣으면 작은 \(\lambda\)에서 \(\ln D = \sum_j\ln(1 - \lambda\kappa_j)\)이고, 양쪽이 모두 정함수이므로 모든 \(\lambda\)에서 같다. 3은 아래에 접어 둔다. ∎</p>
+    <details class="proof"><summary>증명의 생각</summary>
+      <p>항목 3. 식 <a class="ref" href="#eq-determinant-log-derivative"></a>의 오른쪽은 <a class="ref" href="#thm-fredholm-alternative"></a>에서 특성값에서만 극을 갖고, 왼쪽은 \(D\)의 영점마다 극을 갖는다. 특성값이 아닌 \(\lambda\)에서는 오른쪽이 유한하므로 \(D \ne 0\)이다. 특성값 \(\lambda_0\)에서 \(\mathcal R_\lambda\)의 유수는 \(-P\)이고, \(P\)는 고유값 \(\kappa = 1/\lambda_0\)에 대해 <a class="ref" href="#def-fredholm-determinant"></a>에서 말한 공간, 곧 \((K - \kappa)^m\varphi = 0\)인 벡터들의 공간으로의 사영이다(유한 행렬에서 조르당 블록이 차지하는 공간이다. 연속 스펙트럼에 대한 12장의 일반화 고유벡터와는 다른 것이다). 실제로 \(\varphi_0 = \lambda_0K\varphi_0\)이면 \(\mathcal R_\lambda\varphi_0 = \varphi_0/(\lambda_0 - \lambda)\)이다. 따라서 \(D'/D\)의 유수는 \(\operatorname{Tr}P\), 곧 대수적 중복도 \(m \ge 1\)이고, \(D\)는 \(\lambda_0\)에서 \(m\)차의 영점을 갖는다. \(P\)가 유한 랭크의 사영이라는 것은 유한 행렬의 조르당 분해와 같은 계산이다. 대각합류 연산자의 행렬식의 여러 정의가 같다는 것과 이 성질들은 F. Bornemann, Math. Comp. 79, 871 (2010), arXiv:0804.2543v2의 3절에 정리되어 있다(그 글은 \(z = -\lambda\)로 \(\det(1 + zK)\)를 쓴다. 1의 수렴은 정리 6.1).</p>
+    </details>
+    <p>19장은 \(\det(1 + K)\)를 쓴다. \(\lambda = -1\)을 넣으면 된다.</p>
+    <div class="formula" id="eq-det-one-plus-kernel">\[ \begin{aligned} \det(1 + K) &= \exp\operatorname{Tr}\ln(1 + K) \\ &= \exp\sum_{n=1}^\infty\frac{(-1)^{n+1}}n\operatorname{Tr}K^n \end{aligned} \]<div class="where">급수는 \(K\)의 고유값의 크기가 모두 1보다 작을 때 수렴한다(<a class="ref" href="#thm-fredholm-determinant"></a>의 2에서 \(\lvert\lambda_1\rvert > 1\)인 경우다). 그 밖에서는 정함수 \(D(\lambda)\)를 \(\lambda = -1\)에서 읽은 것이 왼쪽의 뜻이다.</div></div>
+    <div class="box ex" id="ex-determinant-endpoint"><div class="box-h">줄의 두 핵의 행렬식</div>
+      <p>\([0, 1]\)에서 (가) \(K = \min(x, y)\)와 (나) \(K = \min(x, y) - xy\)의 \(D(\lambda)\)를 구하고, 낮은 차수를 대각합으로 확인하라. (다) \(-u'' = \lambda u\), \(u(0) = 0\), \(u'(0) = 1\)의 해 \(u_\lambda\)로 두 결과를 나타내라.</p>
+      <p><b>풀이.</b> (가) \(K\)는 \(A = -d^2/dx^2\)(\(u(0) = u'(1) = 0\))의 역이므로 분해 핵은 \(A - \lambda\)의 그린 함수다(13.3절). \(k = \sqrt\lambda\)로 두고 학부 20장의 구성에 \(u_1 = \sin kx\), \(u_2 = \cos k(1 - x)\)를 넣으면 대각선의 값은 \(\tfrac{\sin kx\,\cos k(1 - x)}{k\cos k}\)이다. 분자는 \(\tfrac12[\sin k + \sin k(2x - 1)]\)이고 둘째 항의 적분은 0이므로, 식 <a class="ref" href="#eq-determinant-log-derivative"></a>에서</p>
+      <div class="formula" id="eq-determinant-cosine">\[ \begin{aligned} \frac{D'}{D} &= -\frac{\tan k}{2k} = \frac{d}{d\lambda}\ln\cos\sqrt\lambda \\ D(\lambda) &= \cos\sqrt\lambda \end{aligned} \]</div>
+      <p>이다(\(D(0) = 1\)). (나) \(u_2 = \sin k(1 - x)\)로 바꾸면 대각선의 값은 \(\tfrac{\sin kx\,\sin k(1 - x)}{k\sin k}\)이고, 적분하면 \(\tfrac12\big(\tfrac1{k^2} - \tfrac{\cot k}k\big) = -\tfrac{d}{d\lambda}\ln\tfrac{\sin k}k\)이므로</p>
+      <div class="formula" id="eq-determinant-sine">\[ D(\lambda) = \frac{\sin\sqrt\lambda}{\sqrt\lambda} \]</div>
+      <p>이다. (다) \(u_\lambda = \sin(\sqrt\lambda\,x)/\sqrt\lambda\)이므로 (가)는 \(u_\lambda'(1)\), (나)는 \(u_\lambda(1)\)이다. 오른쪽 끝의 경계 조건 \(u'(1) = 0\)과 \(u(1) = 0\)을 읽는 바로 그 값이다.</p>
+      <p><b>확인.</b> <a class="ref" href="#thm-fredholm-determinant"></a>의 4와 합치면 \(\cos z = \prod_n\big(1 - \tfrac{z^2}{(n - 1/2)^2\pi^2}\big)\)이라는 오일러의 무한곱이 나온다. \(\ln\cos\sqrt\lambda = -\tfrac\lambda2 - \tfrac{\lambda^2}{12} - \cdots\)에서 \(\operatorname{Tr}K = \tfrac12\), \(\operatorname{Tr}K^2 = \tfrac16\)이고, 직접 적분하면 \(\int x\,dx = \tfrac12\), \(\iint\min(x, y)^2 = 2\int_0^1\tfrac{y^3}3dy = \tfrac16\)이다. (나)는 \(-\tfrac\lambda6 - \tfrac{\lambda^2}{180} - \cdots\)로 11장 문제 11.2의 \(\tfrac16\), \(\tfrac1{90}\)과 맞는다. <a class="ref" href="#code-nystrom-fredholm"></a>의 \(D_{80}(10) = -0.999779\)는 \(\cos\sqrt{10} = -0.999786\)에 가깝다.</p>
+      <p><b>어디에 쓰이나.</b> 고유값을 하나도 모르고 초깃값 문제 하나로 행렬식을 얻는 것이 19장의 <a href="ch19.html#thm-gelfand-yaglom">겔판트-야글롬 정리</a>다. (나)에 \(\lambda = -\omega^2T^2\)을 넣은 \(\sinh(\omega T)/(\omega T)\)는 19장의 <a href="ch19.html#eq-oscillator-determinant">조화 진동자의 행렬식 비</a>다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 280" role="img" aria-label="두 핵의 프레드홀름 행렬식. cos √λ는 2.47, 22.2, 61.7에서, sin √λ/√λ는 9.87, 39.5에서 0이 된다. λ=0에서 둘 다 1이다"><defs><clipPath id="f1302-clip"><rect x="44" y="16" width="420" height="228"/></clipPath></defs><line x1="44" y1="228.4" x2="464" y2="228.4" class="s-grid"/><line x1="44" y1="103.5" x2="464" y2="103.5" class="s-grid"/><line x1="44" y1="41.0" x2="464" y2="41.0" class="s-grid"/><text x="37" y="233.4" class="t-dim" style="font-size:15px" text-anchor="end">−1</text><text x="37" y="170.9" class="t-dim" style="font-size:15px" text-anchor="end">0</text><text x="37" y="108.5" class="t-dim" style="font-size:15px" text-anchor="end">1</text><text x="37" y="46.0" class="t-dim" style="font-size:15px" text-anchor="end">2</text><line x1="44" y1="165.9" x2="464" y2="165.9" class="s-line"/><line x1="77.2" y1="16" x2="77.2" y2="244" class="s-faint"/><text x="77.2" y="266" class="t-dim" style="font-size:15px" text-anchor="middle">0</text><text x="187.7" y="266" class="t-dim" style="font-size:15px" text-anchor="middle">20</text><text x="298.2" y="266" class="t-dim" style="font-size:15px" text-anchor="middle">40</text><text x="408.7" y="266" class="t-dim" style="font-size:15px" text-anchor="middle">60</text><text x="462" y="184.9" class="t-math" text-anchor="end"><tspan font-style="italic">λ</tspan></text><g clip-path="url(#f1302-clip)"><path d="M44.0,19.3 L46.8,28.2 L49.5,36.7 L52.3,44.9 L55.1,52.6 L57.8,60.1 L60.6,67.2 L63.3,74.0 L66.1,80.4 L68.9,86.6 L71.6,92.5 L74.4,98.1 L77.2,103.5 L79.9,108.5 L82.7,113.4 L85.4,117.9 L88.2,122.3 L91.0,126.4 L93.7,130.3 L96.5,134.0 L99.3,137.5 L102.0,140.8 L104.8,143.9 L107.6,146.9 L110.3,149.6 L113.1,152.2 L115.8,154.7 L118.6,157.0 L121.4,159.1 L124.1,161.1 L126.9,163.0 L129.7,164.7 L132.4,166.3 L137.9,169.2 L144.6,172.1 L151.3,174.4 L157.9,176.2 L164.6,177.6 L171.2,178.5 L177.9,179.1 L184.5,179.4 L191.2,179.5 L197.8,179.3 L204.5,178.9 L211.1,178.3 L217.8,177.6 L224.5,176.8 L231.1,175.9 L237.8,174.9 L244.4,173.9 L251.1,172.9 L257.7,171.8 L264.4,170.7 L271.0,169.6 L277.7,168.6 L284.3,167.5 L291.0,166.5 L297.6,165.6 L304.3,164.7 L311.0,163.8 L317.6,163.0 L324.3,162.2 L330.9,161.6 L337.6,160.9 L344.2,160.3 L350.9,159.8 L357.5,159.4 L364.2,159.0 L370.8,158.7 L377.5,158.4 L384.2,158.2 L390.8,158.0 L397.5,157.9 L404.1,157.9 L410.8,157.9 L417.4,158.0 L424.1,158.1 L430.7,158.2 L437.4,158.4 L444.0,158.6 L450.7,158.8 L457.3,159.1 L464.0,159.4" class="s-acc2" style="stroke-width:2.6"/><path d="M44.0,-198.5 L46.8,-163.0 L49.5,-129.6 L52.3,-98.4 L55.1,-69.1 L57.8,-41.7 L60.6,-16.1 L63.3,7.7 L66.1,29.9 L68.9,50.4 L71.6,69.5 L74.4,87.2 L77.2,103.5 L79.9,118.4 L82.7,132.2 L85.4,144.7 L88.2,156.2 L91.0,166.6 L93.7,175.9 L96.5,184.4 L99.3,191.9 L102.0,198.6 L104.8,204.5 L107.6,209.6 L110.3,214.0 L113.1,217.8 L115.8,220.9 L118.6,223.4 L121.4,225.3 L124.1,226.8 L126.9,227.8 L129.7,228.3 L132.4,228.4 L137.9,227.4 L144.6,224.6 L151.3,220.1 L157.9,214.5 L164.6,207.8 L171.2,200.5 L177.9,192.7 L184.5,184.7 L191.2,176.5 L197.8,168.4 L204.5,160.4 L211.1,152.8 L217.8,145.5 L224.5,138.7 L231.1,132.4 L237.8,126.7 L244.4,121.6 L251.1,117.1 L257.7,113.2 L264.4,110.0 L271.0,107.5 L277.7,105.5 L284.3,104.3 L291.0,103.6 L297.6,103.5 L304.3,104.0 L311.0,105.0 L317.6,106.5 L324.3,108.5 L330.9,110.9 L337.6,113.7 L344.2,116.9 L350.9,120.4 L357.5,124.2 L364.2,128.3 L370.8,132.5 L377.5,137.0 L384.2,141.6 L390.8,146.2 L397.5,151.0 L404.1,155.8 L410.8,160.7 L417.4,165.5 L424.1,170.2 L430.7,174.9 L437.4,179.5 L444.0,184.0 L450.7,188.4 L457.3,192.5 L464.0,196.6" class="s-acc" style="stroke-width:2.6"/></g><circle cx="90.8" cy="165.9" r="4.5" class="f-acc"/><circle cx="199.9" cy="165.9" r="4.5" class="f-acc"/><circle cx="418.0" cy="165.9" r="4.5" class="f-acc"/><circle cx="131.7" cy="165.9" r="4.5" class="f-acc2"/><circle cx="295.3" cy="165.9" r="4.5" class="f-acc2"/><text x="287.2" y="87.8" class="t-math" style="font-size:16px;fill:var(--accent)" text-anchor="middle">cos √<tspan font-style="italic">λ</tspan></text><text x="207.0" y="204.6" class="t-math" style="font-size:16px;fill:var(--accent-2)">sin √<tspan font-style="italic">λ</tspan> / √<tspan font-style="italic">λ</tspan></text></svg>
+      <figcaption><b>그림 13-2.</b> \(\min(x, y)\)의 \(D(\lambda) = \cos\sqrt\lambda\)와 \(\min(x, y) - xy\)의 \(D(\lambda) = \sin\sqrt\lambda/\sqrt\lambda\). 점은 영점이고, 그 \(\lambda\)에서 줄이 스스로 진동하며 비동차 방정식은 원천에 조건이 붙는다. \(\lambda &lt; 0\)에서는 \(\cosh\)와 \(\sinh\)가 되어 영점이 없다. 영점의 자리는 왼쪽 끝이 고정된 줄의 오른쪽 끝이 자유로운가 고정되었는가에 따라 갈린다.</figcaption>
+    </figure>
+    <div class="callout warn"><strong>대각선에서 끊기는 핵: \(\Theta(0)\)</strong><p>\([0, 1]\)에서 \(K(x, y) = \Theta(x - y)\)인 볼테라 연산자를 생각하자. \(n \ge 2\)이면 \(K_n(x, x) = 0\)이다. 그런데 \(n = 1\)의 \(\int K(x, x)\,dx = \Theta(0)\)은 정해지지 않은 값이다. \(\Theta(0) = 0\)으로 읽으면 \(D = 1\), \(\tfrac12\)로 읽으면 \(D = e^{-\lambda/2}\)이 된다. 이 핵은 연속이 아니고 연산자는 대각합류도 아니어서(특잇값이 \(1/((n - \tfrac12)\pi)\)로 합이 발산한다) 정의가 그 값을 정해 주지 않는다. 시간에 대해 1계인 연산자의 행렬식에서 이 모호함이 다시 나타나고, 답은 시간을 어떻게 잘랐는지가 정한다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>대각합이 발산할 때</strong><p>힐베르트-슈미트이지만 대각합류가 아닌 \(K\)에서는 \(\operatorname{Tr}K\)만 문제이고 \(\operatorname{Tr}K^2, \operatorname{Tr}K^3, \ldots\)은 유한하다. 그래서 식 <a class="ref" href="#eq-fredholm-determinant-trace"></a>에서 \(n = 1\) 항을 뺀 \(\det_2(1 - \lambda K) = \prod_j(1 - \lambda\kappa_j)e^{\lambda\kappa_j}\)가 정함수로 정의된다(Bornemann의 같은 글 3절). 3차원의 \(K = G_0V\)가 그 예다. \(G_0(\mathbf r, \mathbf r)\)이 무한대라 \(n = 1\) 항만 발산한다. 『양자장론』에서 \(n\)번째 항은 외부 장이 \(n\)번 붙은 고리 도형이고, 발산하는 낮은 차수의 항을 떼어 따로 처리하는 것이 재규격화다. 한편 \(1/(x - y)\)처럼 콤팩트하지 않은 핵의 방정식(특이 적분 방정식)에는 이 절의 정리가 그대로 통하지 않는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 13.5 -->
+  <section id="s5">
+    <h2>대칭 핵과 힐베르트-슈미트 정리</h2>
+    <p>학부 16장의 고유함수 전개는 "평균 제곱의 뜻에서" 수렴했다. 뒤 장에서는 그것으로 모자랄 때가 있다. 21장의 열핵은 대각선의 값 \(K(x, x)\)를 고유함수의 합으로 읽고, 그것을 적분해 대각합을 얻는다. 점마다의 값을 더해도 되는가? 11장의 스펙트럼 정리는 \(L^2\)의 수렴만 준다. 이 절은 핵이라는 구체적인 꼴을 써서, 적분 연산자의 치역에 드는 함수는 고르게 전개된다는 것과, 연속이고 양의 연산자인 핵은 핵 자체가 고르게 전개된다는 것을 증명한다. "고르게 수렴"은 학부 책의 균등 수렴이다.</p>
+    <p>\(K(x, y) = K(y, x)^*\)인 핵을 <span class="term">대칭 핵</span> <span class="en">(symmetric kernel)</span>이라 한다. \(\iint\lvert K\rvert^2 &lt; \infty\)이면 \(K\)는 콤팩트 자기수반 연산자이므로 <a href="ch11.html#thm-spectral-compact">11장 정리 11.12</a>를 쓸 수 있다. 0이 아닌 고유값 \(\kappa_n\)은 실수이고, 고유함수 \(e_n\)은 정규직교로 고를 수 있으며, \(\kappa_n = 1/\lambda_n\)은 0으로 간다.</p>
+    <div class="box thm" id="thm-hilbert-schmidt"><div class="box-h">힐베르트-슈미트 정리</div>
+      <p>\(K\)가 \(\iint\lvert K\rvert^2dx\,dy &lt; \infty\)인 대칭 핵이고 \(\kappa_n\), \(e_n\)이 0이 아닌 고유값과 정규직교 고유함수라 하자.</p>
+      <ol>
+        <li>\(g = K\chi\)(\(\chi \in L^2\)) 꼴의 함수는 고유함수로 전개된다.
+          <div class="formula" id="eq-hilbert-schmidt-expansion">\[ g(x) = \sum_n\langle e_n|g\rangle\,e_n(x) \]</div>
+          급수는 \(L^2\)에서 수렴하고, \(K(x, y)\)가 \([a, b]^2\)에서 연속이면 절대 수렴하며 고르게 수렴한다.</li>
+        <li>\(\lambda\)가 특성값이 아니면 \(\varphi = f + \lambda K\varphi\)의 해는
+          <div class="formula" id="eq-hilbert-schmidt-solution">\[ \begin{aligned} \varphi(x) &= f(x) \\ &\quad + \lambda\sum_n\frac{\kappa_n\langle e_n|f\rangle}{1 - \lambda\kappa_n}\,e_n(x) \end{aligned} \]</div>
+          이고 수렴은 1과 같다.</li>
+        <li>\(\lambda = 1/\kappa_m\)이면 \(\kappa_n = \kappa_m\)인 모든 \(n\)에서 \(\langle e_n|f\rangle = 0\)일 때 풀리고, 그때만 풀린다. 해는 2의 합에서 그 \(n\)을 뺀 것에 그 \(e_n\)들의 임의의 결합을 더한 것이다.</li>
+        <li>\(\sum_n\kappa_n^2 = \iint\lvert K(x, y)\rvert^2dx\,dy\)이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> 1. \(L^2\)의 전개는 <a href="ch11.html#eq-compact-expansion">11장 식 (11.42)</a>이고, 계수는 \(\langle e_n|g\rangle = \langle Ke_n|\chi\rangle = \kappa_n\langle e_n|\chi\rangle\)이다. \(x\)를 고정하면 \(\kappa_ne_n(x) = \int K(x, y)e_n(y)\,dy\)는 \(y\)의 함수 \(K(x, y)^*\)의 \(e_n\) 성분의 켤레이므로, 베셀 부등식에서 \(\sum_n\lvert\kappa_ne_n(x)\rvert^2 \le \int\lvert K(x, y)\rvert^2dy\)이다. 코시-슈바르츠 부등식을 꼬리에 쓰면</p>
+    <div class="formula" id="eq-hilbert-schmidt-tail">\[ \begin{aligned} &\sum_{n > N}\lvert\kappa_n\langle e_n|\chi\rangle\,e_n(x)\rvert \\ &\le \Big(\sum_{n > N}\lvert\langle e_n|\chi\rangle\rvert^2\Big)^{1/2} \\ &\quad \times \Big(\int_a^b\lvert K(x, y)\rvert^2dy\Big)^{1/2} \end{aligned} \]</div>
+    <p>이다. 첫 인수는 \(x\)와 상관없이 0으로 가고, \(K\)가 연속이면 둘째 인수는 유계다. 고르게 수렴한 합은 연속이고 연속 함수 \(g\)와 \(L^2\)에서 같으므로 점마다 같다.</p>
+    <p>2. \(\varphi - f = \lambda K\varphi\)는 1의 꼴이므로 전개된다. \(c_n = \langle e_n|\varphi\rangle\)는 \(c_n = \langle e_n|f\rangle + \lambda\kappa_nc_n\)을 만족하고, 이것을 풀어 \(\lambda\sum_n\kappa_nc_ne_n\)에 넣으면 식 <a class="ref" href="#eq-hilbert-schmidt-solution"></a>이다. 3. \(\kappa_n = \kappa_m\)인 \(n\)에서는 이 식이 \(0 = \langle e_n|f\rangle\)이 되고 \(c_n\)은 정해지지 않는다. <a class="ref" href="#thm-fredholm-alternative"></a>의 2번에서 \(K^\dagger = K\)인 경우다. 4. \(\operatorname{Ker}K\)의 기저까지 더한 정규직교 기저에서 \(\iint\lvert K\rvert^2 = \sum_n\lVert Ke_n\rVert^2\)이다(\(x\)마다 파르스발 등식을 쓴다). ∎</p>
+    <p>미분 연산자의 말로 옮기면 1의 가정 \(g = K\chi\)는 "\(g\)가 경계 조건을 만족하고 두 번 미분할 수 있다"는 뜻이다. \(g = \int G\chi\)는 \(\mathcal Lg = \chi\)의 해이기 때문이다(0이 고유값이면 \(\mathcal L\)에 상수를 더해 옮긴다). 학부 16장의 급수가 그런 함수에서 고르게 수렴한다는 것이 이제 증명되었다.</p>
+
+    <h3 id="s5-mercer">머서 정리</h3>
+    <p>핵 자신도 \(\sum_n\kappa_ne_n(x)e_n(y)^*\)로 전개된다. 이 급수는 \((x, y)\)의 \(L^2\)에서 언제나 수렴하지만, 대각선 \(y = x\)는 넓이가 0이라 \(L^2\)의 수렴은 대각선에 대해 말해 주는 것이 없다. 양의 연산자이면 사정이 좋아진다.</p>
+    <div class="box thm" id="thm-mercer"><div class="box-h">머서 정리</div>
+      <p>\(K(x, y)\)가 \([a, b]^2\)에서 연속인 대칭 핵이고 양의 연산자이면</p>
+      <div class="formula" id="eq-mercer-expansion">\[ K(x, y) = \sum_n\kappa_n\,e_n(x)\,e_n(y)^* \]</div>
+      <p>가 \([a, b]^2\)에서 절대 수렴하고 고르게 수렴한다. 따라서 \(K\)는 대각합류이고 \(\operatorname{Tr}K = \sum_n\kappa_n = \int_a^bK(x, x)\,dx\)이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>(1) \(e_n = Ke_n/\kappa_n\)은 연속이다. 연속인 핵 \(L\)이 양의 연산자이면 \(L(x, x) \ge 0\)이다. 어느 \(x_0\)에서 음수이면 그 둘레의 작은 정사각형에서 \(\operatorname{Re}L &lt; 0\)이고, 그 구간에서 1, 밖에서 0인 \(\chi\)가 \(\langle\chi|L\chi\rangle &lt; 0\)을 주기 때문이다.</p>
+        <p>(2) \(L_N = K - \sum_{n \le N}\kappa_n\lvert e_n\rangle\langle e_n\rvert\)은 \(\sum_{n > N}\kappa_n\lvert e_n\rangle\langle e_n\rvert\)이므로 양의 연산자이고 핵이 연속이다. (1)에서 \(\sum_{n \le N}\kappa_n\lvert e_n(x)\rvert^2 \le K(x, x)\)이다. \(N\)은 임의이므로 대각선의 급수는 점마다 수렴한다.</p>
+        <p>(3) 코시-슈바르츠 부등식에서 \(\sum_{n > N}\kappa_n\lvert e_n(x)e_n(y)\rvert\)는 \(\big(\sum_{n > N}\kappa_n\lvert e_n(x)\rvert^2\big)^{1/2}K(y, y)^{1/2}\) 이하다. \(x\)를 고정하면 급수는 \(y\)에 대해 고르게 수렴하고 합은 \(y\)의 연속 함수다. 이 합과 \(K(x, \cdot)\)은 모든 \(e_n\)과 \(\operatorname{Ker}K\)의 원소에 대해 같은 적분을 주므로 \(L^2\)에서 같고, 둘 다 연속이므로 모든 \(y\)에서 같다. (\(\chi \in \operatorname{Ker}K\)이면 \(\int K(x, y)\chi(y)\,dy\)는 연속이고 \(L^2\)에서 0이므로 모든 \(x\)에서 0이다.)</p>
+        <p>(4) \(y = x\)로 두면 연속 함수들의 증가하는 열 \(\sum_{n \le N}\kappa_n\lvert e_n(x)\rvert^2\)이 연속 함수 \(K(x, x)\)로 점마다 수렴한다. 닫힌 구간에서 그런 수렴은 고르다(디니의 정리). (3)의 부등식에 넣으면 \([a, b]^2\)에서 고르게 수렴하고, 대각선을 항별로 적분하면 대각합을 얻는다.</p>
+      </details>
+    </div>
+    <div class="box ex" id="ex-mercer-min-kernel"><div class="box-h">\(\min(x, y)\)의 전개와 공명</div>
+      <p>\([0, 1]\)에서 \(K = \min(x, y)\)라 하자. (가) 머서 전개를 적고 \(x = y = 1\)에서 읽어라. (나) \(\varphi = 1 + \lambda K\varphi\)를 닫힌 꼴로 풀어라. (다) \(\lambda = 2.4\)에서 \(\varphi(1)\)을 구하고, 전개의 첫 항만으로 얻은 값과 비교하라.</p>
+      <p><b>풀이.</b> (가) \(e_n = \sqrt2\sin(n - \tfrac12)\pi x\)이므로</p>
+      <div class="formula" id="eq-min-kernel-expansion">\[ \begin{aligned} &\min(x, y) = \\ &\;\sum_{n=1}^\infty\frac{2\sin(n - \frac12)\pi x\,\sin(n - \frac12)\pi y}{(n - \frac12)^2\pi^2} \end{aligned} \]</div>
+      <p>이다. \(x = y = 1\)이면 \(1 = \tfrac8{\pi^2}\sum_n\tfrac1{(2n - 1)^2}\), 곧 \(\sum_n\tfrac1{(2n - 1)^2} = \tfrac{\pi^2}8\)이다. (나) 두 번 미분하면 \(\varphi'' = -\lambda\varphi\), 적분 방정식에서 \(\varphi(0) = 1\), \(\varphi'(1) = 0\)이다.</p>
+      <div class="formula" id="eq-min-kernel-response">\[ \varphi(x) = \frac{\cos\sqrt\lambda(1 - x)}{\cos\sqrt\lambda} \]</div>
+      <p>분모가 \(D(\lambda)\)이다. (다) \(\varphi(1) = 1/\cos\sqrt{2.4} = 46.29\)이다. 식 <a class="ref" href="#eq-hilbert-schmidt-solution"></a>에서 \(n = 1\)만 남기면 \(\langle e_1|1\rangle\,e_1(1) = \tfrac{2\sqrt2}\pi\cdot\sqrt2 = \tfrac4\pi\)이고 \(\lambda\kappa_1 = 0.972683\)이므로 \(1 + \tfrac{0.972683}{0.027317}\cdot\tfrac4\pi = 46.34\)이다. 0.1%만 다르다. 특성값 \(\lambda_1 = \pi^2/4 = 2.467\) 가까이에서는 첫 고유함수 하나가 답을 거의 다 정한다.</p>
+      <p><b>확인.</b> \(\lambda = \lambda_1\)이면 \(\langle e_1|1\rangle \ne 0\)이므로 해가 없고, 식 <a class="ref" href="#eq-min-kernel-response"></a>도 발산한다. 전개를 \(N\)항에서 자른 대각선의 오차는 \(x = 1\)에서 가장 크고 \(\tfrac2{\pi^2N}\)쯤이다. \(N = 10\)이면 0.0202로 어림 0.0203과 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> 핵의 대각선을 고유함수로 읽는 것은 21장의 <a href="ch21.html#def-heat-kernel">열핵</a>에서 되풀이되고, 고유값 대신 대각합으로 가장 낮은 진동수를 좁히는 것은 <a class="ref" href="#prob-trace-bounds"></a>에서 한다.</p>
+    </div>
+    <div class="callout warn"><strong>연속인 것만으로는 대각합류가 아니다</strong><p>머서 정리에서 "양의 연산자"를 빼면 결론이 무너질 수 있다. 연속인 핵을 갖지만 대각합류가 아닌 적분 연산자가 있다(T. Carleman의 1918년 반례. Bornemann, arXiv:0804.2543v2의 2절). 그때 \(\int K(x, x)\,dx\)는 유한하지만 고유값의 합이라는 뜻이 없다. \(\partial_yK(x, y)\)까지 연속이면 대각합류다(같은 글의 판정법). 물리에서 만나는 매끄러운 핵은 이 조건을 만족하고, 문제가 되는 것은 대개 대각선에서 발산하거나 끊기는 핵이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 13.6 -->
+  <section id="s6">
+    <h2>리프만-슈윙거 방정식</h2>
+    <p>『양자역학 (대학원)』 13장은 산란 상태를 "들어온 평면파와 퍼텐셜이 만든 나가는 파의 합"으로 정의한다. 학부 20장 끝에서 그 식은 \(\psi = e^{i\mathbf k\cdot\mathbf r} + \int G_+U\psi\)라는 적분 방정식으로 이름만 나왔다. 이 절은 이 방정식을 11장의 분해능 항등식에서 연산자의 식으로 얻고, 앞 절들의 도구로 푼다. 보른 급수는 노이만 급수이고, 속박 상태는 프레드홀름 행렬식의 영점이다. 단면적과 부분파는 『양자역학 (대학원)』 13·14장의 몫이고, 여기서는 방정식의 구조까지만 본다.</p>
+
+    <h3 id="s6-equation">상태의 방정식과 \(T\) 연산자</h3>
+    <p>\(H_0 = P^2 = -\nabla^2\), \(H = H_0 + V\)라 하고, 물리의 부호로 그린 연산자 \(G_0(z) = (z - H_0)^{-1} = -R_{H_0}(z)\), \(G(z) = (z - H)^{-1} = -R_H(z)\)를 쓴다. <a href="ch11.html#eq-second-resolvent-identity">11장 식 (11.7)</a>을 이 부호로 옮기면</p>
+    <div class="formula" id="eq-green-operator-identity">\[ G = G_0 + G_0VG = G_0 + GVG_0 \]</div>
+    <p>이다. 산란 상태는 연속 스펙트럼의 일반화 고유벡터다. \((E - H_0)\lvert\phi\rangle = 0\)인 평면파 \(\lvert\phi\rangle\)가 들어올 때 \((E - H_0)\lvert\psi\rangle = V\lvert\psi\rangle\)의 해는, 오른쪽을 원천으로 보면</p>
+    <div class="formula" id="eq-lippmann-schwinger">\[ \begin{aligned} \lvert\psi^\pm\rangle &= \lvert\phi\rangle \\ &\quad + G_0(E \pm i\varepsilon)\,V\lvert\psi^\pm\rangle \end{aligned} \]<div class="where">\(\varepsilon \to 0^+\)의 극한이다. \(\lvert\phi\rangle\)는 앞 절까지의 미지 함수 \(\varphi\)가 아니라 주어진 입사파다.</div></div>
+    <p>이다. <span class="term">리프만-슈윙거 방정식</span> <span class="en">(Lippmann–Schwinger equation)</span>이라 한다(B. A. Lippmann, J. Schwinger, Phys. Rev. 79, 469 (1950)). 제2종 프레드홀름 방정식에서 \(K = G_0V\), \(\lambda = 1\)로 둔 것이다. \(E\)는 \(H_0\)의 연속 스펙트럼 위에 있으므로 \(G_0(E)\)는 정의되지 않고, 절단의 어느 쪽에서 다가가는지를 골라야 한다. 시간 의존성이 \(e^{-iEt}\)이므로 \(E + i\varepsilon\)은 나가는 파(<a href="ch11.html#eq-free-resolvent">11장 식 (11.39)</a>의 \(e^{+ik\lvert x - x'\rvert}\)), \(E - i\varepsilon\)은 들어오는 파를 준다.</p>
+    <p>상태 대신 연산자를 미지수로 삼으면 \(\lvert\phi\rangle\)와 상관없는 방정식이 된다.</p>
+    <div class="box thm" id="thm-t-operator"><div class="box-h">\(T\) 연산자</div>
+      <p>\(V\)가 유계인 자기수반 연산자이고 \(z\)가 \(H_0\)과 \(H\)의 스펙트럼 밖에 있을 때 \(T(z) = V + VG(z)V\)로 정의한다. 그러면</p>
+      <ol>
+        <li>\(T\)는 다음 방정식을 만족한다.
+          <div class="formula" id="eq-t-matrix-equation">\[ \begin{aligned} T(z) &= V + VG_0(z)\,T(z) \\ &= V + T(z)\,G_0(z)V \end{aligned} \]</div></li>
+        <li>\(G = G_0 + G_0TG_0\)이고, \(V\lvert\psi^\pm\rangle = T(E \pm i\varepsilon)\lvert\phi\rangle\)이다.</li>
+        <li>\(E_B\)가 \(H\)의 고립된 고유값이고 \(H_0\)의 스펙트럼 밖에 있으면, \(E_B\) 근처에서
+          <div class="formula" id="eq-t-pole">\[ \begin{aligned} T(z) &= \frac{V\,P_B\,V}{z - E_B} \\ &\quad + (\text{해석 함수}) \end{aligned} \]</div>
+          이다. \(P_B\)는 고유 공간으로의 사영이다.</li>
+      </ol>
+      <p>델타 퍼텐셜처럼 유계가 아닌 \(V\)에는 같은 식을 형식적으로 쓰고, 결과를 따로 확인한다.</p>
+    </div>
+    <p><b>증명.</b> 1. \(VG_0T = VG_0V + V(G_0VG)V\)이고 식 <a class="ref" href="#eq-green-operator-identity"></a>에서 \(G_0VG = G - G_0\)이므로 \(VG_0T = VGV = T - V\)이다. 둘째 줄은 \(GVG_0 = G - G_0\)으로 같게 얻는다. 2. \(G_0TG_0 = G_0V(G_0 + GVG_0) = G_0VG = G - G_0\)이다. 또 식 <a class="ref" href="#eq-green-operator-identity"></a>에서 \((1 - G_0V)(1 + GV) = 1 + (G - G_0 - G_0VG)V = 1\)이고, 순서를 바꾼 곱도 \(G = G_0 + GVG_0\)에서 1이다. \(z = E \pm i\varepsilon\)으로 두면 식 <a class="ref" href="#eq-lippmann-schwinger"></a>의 해는 \(\psi^\pm = (1 + GV)\phi\) 하나뿐이고, \(V\psi^\pm = (V + VGV)\phi = T\phi\)이다. 3. <a href="ch11.html#eq-resolvent-pole">11장 식 (11.31)</a>에서 \(R_H\)의 유수가 \(-P_B\)이므로 \(G = -R_H\)의 유수는 \(+P_B\)이다. ∎</p>
+    <p>식 <a class="ref" href="#eq-t-matrix-equation"></a>은 분해 핵의 방정식(식 <a class="ref" href="#eq-resolvent-kernel-equation"></a>)과 같은 꼴이다. \(V\)를 한 번 맞은 것에서 시작해, 자유롭게 날아가다 다시 맞는 일을 모두 더한 것이 \(T\)이다. 되풀이해 넣은 노이만 급수를 <span class="term">보른 급수</span> <span class="en">(Born series)</span>라 한다.</p>
+    <div class="formula" id="eq-born-series">\[ T = V + VG_0V + VG_0VG_0V + \cdots \]</div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 210" role="img" aria-label="보른 급수의 세 항. 첫째는 산란하지 않고 지나가는 길, 둘째는 퍼텐셜에서 한 번, 셋째는 두 번 꺾이는 길이다"><ellipse cx="82" cy="98" rx="44" ry="50" class="f-acc-soft" style="stroke:none"/><line x1="14" y1="120" x2="150" y2="76" class="s-line" style="stroke-width:2.6"/><polygon points="156.7,73.8 145.8,82.6 142.8,73.1" class="t"/><text x="82" y="28" class="t" style="font-size:15px" text-anchor="middle">산란 없음</text><text x="82" y="188" class="t-math" style="font-size:17px" text-anchor="middle"><tspan font-style="italic">ϕ</tspan></text><text x="165" y="188" class="t-math" style="font-size:17px" text-anchor="middle">+</text><ellipse cx="240" cy="98" rx="44" ry="50" class="f-acc-soft" style="stroke:none"/><line x1="172" y1="120" x2="238" y2="99" class="s-line" style="stroke-width:2.6"/><line x1="238" y1="99" x2="308" y2="140" class="s-acc" style="stroke-width:2.6"/><polygon points="314.0,143.5 300.3,141.3 305.3,132.7" class="f-acc"/><circle cx="238" cy="99" r="6" class="f-acc2"/><text x="240" y="28" class="t" style="font-size:15px" text-anchor="middle">한 번</text><text x="240" y="188" class="t-math" style="font-size:17px" text-anchor="middle"><tspan font-style="italic">G</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan><tspan font-style="italic">Vϕ</tspan></text><text x="323" y="188" class="t-math" style="font-size:17px" text-anchor="middle">+</text><ellipse cx="398" cy="98" rx="44" ry="50" class="f-acc-soft" style="stroke:none"/><line x1="330" y1="120" x2="380" y2="104" class="s-line" style="stroke-width:2.6"/><line x1="380" y1="104" x2="418" y2="72" class="s-acc" style="stroke-width:2.6"/><line x1="418" y1="72" x2="466" y2="130" class="s-acc" style="stroke-width:2.6"/><polygon points="470.5,135.4 458.3,128.6 466.0,122.2" class="f-acc"/><circle cx="380" cy="104" r="6" class="f-acc2"/><circle cx="418" cy="72" r="6" class="f-acc2"/><text x="398" y="28" class="t" style="font-size:15px" text-anchor="middle">두 번</text><text x="398" y="188" class="t-math" style="font-size:17px" text-anchor="middle"><tspan font-style="italic">G</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan><tspan font-style="italic">VG</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan><tspan font-style="italic">Vϕ</tspan></text></svg>
+      <figcaption><b>그림 13-3.</b> 식 <a class="ref" href="#eq-lippmann-schwinger"></a>을 되풀이해 넣은 급수의 처음 세 항. 칠한 곳은 퍼텐셜이 있는 자리, 점은 \(V\)가 작용하는 곳, 점 사이와 점 뒤의 선은 자유 전파 인자 \(G_0\)이다. 시간이 지나는 순서로 읽으면 연산자는 오른쪽에서 왼쪽으로 늘어선다.</figcaption>
+    </figure>
+
+    <h3 id="s6-born">해가 있는가, 급수가 수렴하는가</h3>
+    <p>평면파는 \(L^2\)에 들지 않고 \(E > 0\)의 \(G_0\)도 유계가 아니므로 13.4절의 정리를 곧바로 쓸 수는 없다. 1차원에서는 \(V\)를 양쪽에 나누어 붙이면 된다. \(v = \lvert V\rvert^{1/2}\), \(V = v\,\operatorname{sgn}(V)\,v\)라 하고 \(\eta = v\psi^+\)로 두면 방정식은 \(\eta = v\phi + M_k\eta\)이고, 핵은 \(E = k^2\)에서</p>
+    <div class="formula" id="eq-symmetrized-kernel">\[ \begin{aligned} M_k(x, y) &= -\frac{i}{2k}\,v(x)\,e^{ik\lvert x - y\rvert} \\ &\quad \times \operatorname{sgn}V(y)\,v(y) \end{aligned} \]</div>
+    <p>이다. \(\iint\lvert M_k\rvert^2dx\,dy = \big(\tfrac1{2k}\int\lvert V\rvert\,dx\big)^2\)이므로, \(\int\lvert V\rvert dx &lt; \infty\)이면 \(M_k\)는 콤팩트하고 \(v\phi\)는 \(L^2\)에 든다. 두 가지를 바로 얻는다.</p>
+    <ul>
+      <li><b>급수.</b> 연산자 노름은 이 적분의 제곱근을 넘지 않으므로(10장 식 (10.4)),
+        <div class="formula" id="eq-born-criterion">\[ \int_{-\infty}^\infty\lvert V(x)\rvert\,dx &lt; 2k \]</div>
+        이면 보른 급수가 수렴한다. 입자가 빠르거나 퍼텐셜이 약할 때다.</li>
+      <li><b>해.</b> 유계 구간 밖에서 \(V = 0\)이면 모든 \(k > 0\)에서 해가 하나 있다. 프레드홀름 대안에서 동차해가 없다는 것만 보이면 된다. 동차해 \(\psi = G_0V\psi\)는 오른쪽 밖에서 \(Ae^{ikx}\), 왼쪽 밖에서 \(Be^{-ikx}\)이다. 정상 상태의 확률 흐름 \(\operatorname{Im}(\psi^*\psi')\)은 \(x\)와 무관한데 오른쪽에서는 \(k\lvert A\rvert^2\), 왼쪽에서는 \(-k\lvert B\rvert^2\)이므로 \(A = B = 0\)이다. 구간 밖에서 0인 해는 미분방정식의 유일성에서 어디서나 0이다.</li>
+    </ul>
+    <p>급수가 발산하는 \(k\)에서도 해는 있다. <a class="ref" href="#calc-separable-kernel"></a>의 \(\lambda = 1\)과 같은 상황이다.</p>
+    <div class="box ex" id="ex-delta-potential-scattering"><div class="box-h">1차원 델타 퍼텐셜의 산란</div>
+      <p>\(V(x) = -g\,\delta(x)\)(\(g\)는 실수)에 \(e^{ikx}\)(\(k > 0\))가 왼쪽에서 들어온다. (가) 식 <a class="ref" href="#eq-lippmann-schwinger"></a>을 풀어 투과 진폭 \(t\)와 반사 진폭 \(r\)을 구하라. (나) 보른 급수는 언제 수렴하는가? (다) \(t(k)\)를 복소 \(k\)로 넓혀 극을 찾고 해석하라.</p>
+      <p><b>풀이.</b> (가) \(G_0(E + i\varepsilon)\)의 핵은 \(-\tfrac{i}{2k}e^{ik\lvert x - x'\rvert}\)이므로 적분이 바로 되어</p>
+      <div class="formula" id="eq-delta-scattering-state">\[ \psi^+(x) = e^{ikx} + \frac{ig}{2k}\,e^{ik\lvert x\rvert}\,\psi^+(0) \]</div>
+      <p>이다. 핵이 랭크 1이라 미지수는 \(\psi^+(0)\) 하나다. \(x = 0\)을 넣으면 \(\psi^+(0) = \big(1 - \tfrac{ig}{2k}\big)^{-1}\)이고, \(x > 0\)과 \(x &lt; 0\)에서 계수를 읽으면</p>
+      <div class="formula" id="eq-delta-amplitudes">\[ \begin{aligned} t &= \frac{2k}{2k - ig} \\ r &= \frac{ig}{2k - ig} \end{aligned} \]</div>
+      <p>이다. (나) 되풀이하면 \(\psi^+(0) = \sum_n\big(\tfrac{ig}{2k}\big)^n\)이고, \(\lvert g\rvert &lt; 2k\)일 때만 수렴한다. 식 <a class="ref" href="#eq-born-criterion"></a>와 정확히 같다. (다) 극은 \(k = ig/2\)이다. \(g > 0\)이면 위쪽 반평면에 있고 에너지 \(E = k^2 = -g^2/4\)의 속박 상태다. \(g &lt; 0\)이면 아래쪽 반평면, 곧 둘째 시트에 있어서 상태가 아니다(11.5절).</p>
+      <p><b>확인.</b> \(\lvert t\rvert^2 + \lvert r\rvert^2 = \tfrac{4k^2 + g^2}{4k^2 + g^2} = 1\)이다. 0에서 \(t = 1 + r\)이라 \(\psi\)는 연속이고, 도함수의 도약은 \(ikt - ik(1 - r) = 2ikr = -gt = -g\psi(0)\)으로 <a href="ch10.html#prob-delta-interaction">10장 문제 10.5</a>의 경계 조건(거기의 \(\lambda\)가 \(-g\))이다. 속박 에너지도 그 문제의 답과 같다.</p>
+      <p><b>어디에 쓰이나.</b> \(S\)행렬의 극이 속박 상태라는 『양자역학 (대학원)』 14장의 명제가 이 예에서 이미 다 보인다. 보른 급수를 유한한 항까지 더한 것은 \(k = 0\) 말고는 극이 없으므로, 속박 상태는 섭동으로 얻을 수 없다는 것도 여기서 읽힌다.</p>
+    </div>
+
+    <h3 id="s6-separable">분리 가능 퍼텐셜</h3>
+    <p>델타 퍼텐셜이 풀린 까닭은 \(V\)가 랭크 1이었기 때문이다. \(\lvert\chi\rangle\)를 임의의 벡터로 바꾼 \(V = -g\lvert\chi\rangle\langle\chi\rvert\)(\(g > 0\))를 <span class="term">분리 가능 퍼텐셜</span> <span class="en">(separable potential)</span>이라 한다. 식 <a class="ref" href="#eq-t-matrix-equation"></a>에 \(T = -g\tau(z)\lvert\chi\rangle\langle\chi\rvert\)를 넣으면 수 하나의 방정식 \(\tau = 1 - g\langle\chi|G_0(z)\chi\rangle\tau\)가 되고</p>
+    <div class="formula" id="eq-rank-one-t">\[ \begin{aligned} T(z) &= -\frac{g\,\lvert\chi\rangle\langle\chi\rvert}{1 - gF_0(z)} \\ F_0(z) &= \langle\chi|R_{H_0}(z)\chi\rangle \\ &= \int\frac{d^dk}{(2\pi)^d}\frac{\lvert\tilde\chi(\mathbf k)\rvert^2}{k^2 - z} \end{aligned} \]</div>
+    <p>이다. 분모는 \(1 - \lambda C\)를 1×1로 쓴 것, 곧 프레드홀름 행렬식 \(\det(1 - G_0(z)V)\)이다. 일반적인 \(V\)에서도 \((z - H)(z - H_0)^{-1} = 1 - VG_0(z)\)이므로 이 행렬식은 "\(z - H\)의 행렬식을 \(z - H_0\)의 행렬식으로 나눈 것"이라는 뜻을 갖고, 영점은 속박 상태다. 두 연산자의 행렬식이 따로따로는 무한대라도 비는 유한하다는 것이 19장의 <a href="ch19.html#def-functional-determinant">범함수 행렬식</a>의 출발점이다.</p>
+    <p>\(E &lt; 0\)에서 \(F_0(E)\)는 양수이고 \(F_0'(E) = \int\tfrac{d^dk}{(2\pi)^d}\tfrac{\lvert\tilde\chi\rvert^2}{(k^2 - E)^2} > 0\)이므로 증가한다. 그래서 \(gF_0(E) = 1\)의 해, 곧 속박 상태는 많아야 하나이고, \(gF_0(0^-) > 1\)일 때만 있다. 1차원이나 2차원에서 \(\tilde\chi(0) \ne 0\)이면 \(F_0(0^-) = \infty\)라 아무리 약해도 속박한다. 3차원에서는 유한하므로 문턱이 있다. 격자에서 본 1차원 판이 <a href="ch11.html#prob-code-impurity-pole">11장 문제 11.8</a>이다.</p>
+    <div class="box calc" id="calc-separable-potential-bound-state"><div class="box-h">3차원 분리 가능 퍼텐셜: 속박 상태와 \(T\)의 극</div>
+      <p>\(\tilde\chi(\mathbf k) = 1/(k^2 + \beta^2)\)인 3차원 퍼텐셜(Y. Yamaguchi, Phys. Rev. 95, 1628 (1954)의 꼴)의 문턱, 속박 에너지, 파동함수를 구하고, \(\beta = 1\), \(g = 32\pi\)를 넣는다. 이 절에서 첨자 없는 \(\kappa\)는 \(E = -\kappa^2\)의 \(\kappa > 0\)이다.</p>
+      <p><b>계산.</b> (1) <i>\(F_0\).</i> 각도를 적분하면 \(\int\tfrac{d^3k}{(2\pi)^3} = \tfrac1{2\pi^2}\int_0^\infty k^2dk\)이다. 부분분수로</p>
+      <div class="formula">\[ \begin{aligned} &\int_0^\infty\frac{k^2\,dk}{(k^2 + \beta^2)(k^2 + \kappa^2)} \\ &= \frac{1}{\beta^2 - \kappa^2}\Big(\frac{\pi\beta}2 - \frac{\pi\kappa}2\Big) = \frac{\pi}{2(\beta + \kappa)} \end{aligned} \]</div>
+      <p>이고, \(-\tfrac{1}{2\beta}\tfrac{\partial}{\partial\beta}\)를 작용시키면 분모의 \(k^2 + \beta^2\)이 제곱이 되어 \(\tfrac{\pi}{4\beta(\beta + \kappa)^2}\)이다. 따라서</p>
+      <div class="formula" id="eq-yamaguchi-f0">\[ F_0(-\kappa^2) = \frac{1}{8\pi\beta(\beta + \kappa)^2} \]</div>
+      <p>(2) <i>속박 상태.</i> \(gF_0 = 1\)에서</p>
+      <div class="formula" id="eq-yamaguchi-binding">\[ \begin{aligned} \kappa &= \sqrt{\frac{g}{8\pi\beta}} - \beta \\ g_c &= 8\pi\beta^3 \end{aligned} \]</div>
+      <p>이고 \(g > g_c\)일 때만 \(\kappa > 0\)이다. \(\beta = 1\), \(g = 32\pi\)이면 \(\kappa = 1\), \(E_B = -1\)이다.</p>
+      <p>(3) <i>파동함수.</i> 동차 방정식 \(\lvert\psi_B\rangle = G_0(E_B)V\lvert\psi_B\rangle\)에서 \(\tilde\psi_B = \mathcal N\tilde\chi/(k^2 + \kappa^2)\)이고, 규격화 조건은 \(\mathcal N^{-2} = F_0'(E_B)\)이다. \(\tfrac{d}{dE} = -\tfrac1{2\kappa}\tfrac{d}{d\kappa}\)이므로 \(F_0'(E_B) = \tfrac{1}{8\pi\beta\kappa(\beta + \kappa)^3} = \tfrac1{64\pi}\)이다. \(\tilde\psi_B = \tfrac{\sqrt{64\pi}}{(k^2 + 1)^2}\)이고, \(\tfrac{1}{(k^2 + 1)^2}\)은 \(\tfrac{e^{-r}}{8\pi}\)의 푸리에 변환이므로 \(\psi_B(r) = \tfrac{1}{\sqrt\pi}e^{-r}\)이다.</p>
+      <p>(4) <i>극.</i> 식 <a class="ref" href="#eq-rank-one-t"></a>의 분모를 \(E_B\)에서 전개하면 \(1 - gF_0 \approx -gF_0'(E_B)(z - E_B)\)이므로 \(T \approx \tfrac{64\pi\,\lvert\chi\rangle\langle\chi\rvert}{z - E_B}\)이다. \(V\lvert\psi_B\rangle = -g\lvert\chi\rangle\,\mathcal NF_0(E_B) = -\mathcal N\lvert\chi\rangle\)이므로 유수는 \(V\lvert\psi_B\rangle\langle\psi_B\rvert V\), 곧 식 <a class="ref" href="#eq-t-pole"></a>이다.</p>
+      <p class="calc-result"><b>결과.</b> \(g_c = 8\pi\beta^3\), \(\kappa = \sqrt{g/(8\pi\beta)} - \beta\). \(\beta = 1\), \(g = 32\pi\)이면 \(E_B = -1\), \(\psi_B = e^{-r}/\sqrt\pi\), \(T\)의 유수는 \(64\pi\,\lvert\chi\rangle\langle\chi\rvert\)이다.</p>
+      <p><b>확인.</b> \(\int\lvert\psi_B\rvert^2d^3r = 4\int_0^\infty r^2e^{-2r}dr = 1\)이다. \(\langle H_0\rangle = \int\lvert\nabla\psi_B\rvert^2d^3r = 1\)이고 \(\langle V\rangle = -g\lvert\langle\chi|\psi_B\rangle\rvert^2 = -\mathcal N^2/g = -2\)이므로 합은 \(-1 = E_B\)이다. \(T\)의 이 극과 아래에서 볼 둘째 시트의 극은 『양자역학 (대학원)』 14장이 \(S\)행렬의 극으로 다시 읽는다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 260" role="img" aria-label="3차원 분리 가능 퍼텐셜에서 gF0(E). g=32π이면 E=−1에서 1을 지나고, g=4π이면 E=0에서도 0.5라 1에 닿지 못한다"><defs><clipPath id="f1304a-clip"><rect x="36" y="34" width="328" height="190"/></clipPath></defs><text x="12" y="20" class="t">(가) 3차원, 손 계산의 χ</text><line x1="36" y1="133.5" x2="364" y2="133.5" class="s-grid"/><line x1="36" y1="88.3" x2="364" y2="88.3" class="s-grid"/><line x1="36" y1="43.0" x2="364" y2="43.0" class="s-grid"/><line x1="36" y1="224.0" x2="364" y2="224.0" class="s-line"/><line x1="364.0" y1="34" x2="364.0" y2="224.0" class="s-faint"/><text x="29" y="229.0" class="t-dim" style="font-size:14px" text-anchor="end">0</text><text x="29" y="183.8" class="t-dim" style="font-size:14px" text-anchor="end">1</text><text x="29" y="138.5" class="t-dim" style="font-size:14px" text-anchor="end">2</text><text x="29" y="93.3" class="t-dim" style="font-size:14px" text-anchor="end">3</text><text x="29" y="48.0" class="t-dim" style="font-size:14px" text-anchor="end">4</text><text x="36.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−4</text><text x="118.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−3</text><text x="200.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−2</text><text x="282.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−1</text><text x="364.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="36" y1="178.8" x2="364" y2="178.8" class="s-line" stroke-dasharray="6 4" style="stroke-width:1.8"/><g clip-path="url(#f1304a-clip)"><path d="M36.0,203.9 L49.5,203.3 L62.8,202.7 L75.7,202.1 L88.4,201.5 L100.8,200.8 L112.9,200.1 L124.7,199.3 L136.2,198.6 L147.5,197.7 L158.4,196.9 L169.1,196.0 L179.5,195.0 L189.6,194.1 L199.4,193.0 L209.0,191.9 L218.2,190.8 L227.2,189.5 L235.9,188.3 L244.3,186.9 L252.4,185.5 L260.2,183.9 L267.8,182.3 L275.0,180.6 L282.0,178.8 L288.7,176.8 L295.1,174.7 L301.2,172.5 L307.1,170.2 L312.6,167.6 L317.9,164.9 L322.9,162.0 L327.6,158.9 L332.0,155.5 L336.1,151.8 L339.9,147.9 L343.5,143.6 L346.8,138.9 L349.8,133.8 L352.5,128.3 L354.9,122.2 L357.0,115.5 L358.9,108.2 L360.4,100.1 L361.7,91.1 L362.7,81.0 L363.4,69.8 L363.9,57.2 L364.0,43.4" class="s-acc" style="stroke-width:2.6"/><path d="M36.0,221.5 L49.5,221.4 L62.8,221.3 L75.7,221.3 L88.4,221.2 L100.8,221.1 L112.9,221.0 L124.7,220.9 L136.2,220.8 L147.5,220.7 L158.4,220.6 L169.1,220.5 L179.5,220.4 L189.6,220.3 L199.4,220.1 L209.0,220.0 L218.2,219.8 L227.2,219.7 L235.9,219.5 L244.3,219.4 L252.4,219.2 L260.2,219.0 L267.8,218.8 L275.0,218.6 L282.0,218.3 L288.7,218.1 L295.1,217.8 L301.2,217.6 L307.1,217.3 L312.6,217.0 L317.9,216.6 L322.9,216.2 L327.6,215.9 L332.0,215.4 L336.1,215.0 L339.9,214.5 L343.5,213.9 L346.8,213.4 L349.8,212.7 L352.5,212.0 L354.9,211.3 L357.0,210.4 L358.9,209.5 L360.4,208.5 L361.7,207.4 L362.7,206.1 L363.4,204.7 L363.9,203.2 L364.0,201.4" class="s-acc2" style="stroke-width:2.6"/></g><circle cx="282.0" cy="178.8" r="4.5" class="f-acc"/><text x="253.3" y="156.1" class="t" style="font-size:14px;fill:var(--accent)" text-anchor="end"><tspan font-style="italic">g</tspan> = 32π</text><text x="253.3" y="210.4" class="t" style="font-size:14px;fill:var(--accent-2)" text-anchor="end"><tspan font-style="italic">g</tspan> = 4π</text><text x="287.7" y="196.0" class="t-math" style="font-size:14px"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">B</tspan> = −1</text></svg><svg viewBox="0 0 380 260" role="img" aria-label="1차원 델타 퍼텐셜에서 gF0(E)=g/(2√−E). E=0에서 발산하므로 g가 아무리 작아도 1을 지난다"><defs><clipPath id="f1304b-clip"><rect x="36" y="34" width="328" height="190"/></clipPath></defs><text x="12" y="20" class="t">(나) 1차원 델타 퍼텐셜</text><line x1="36" y1="133.5" x2="364" y2="133.5" class="s-grid"/><line x1="36" y1="88.3" x2="364" y2="88.3" class="s-grid"/><line x1="36" y1="43.0" x2="364" y2="43.0" class="s-grid"/><line x1="36" y1="224.0" x2="364" y2="224.0" class="s-line"/><line x1="364.0" y1="34" x2="364.0" y2="224.0" class="s-faint"/><text x="29" y="229.0" class="t-dim" style="font-size:14px" text-anchor="end">0</text><text x="29" y="183.8" class="t-dim" style="font-size:14px" text-anchor="end">1</text><text x="29" y="138.5" class="t-dim" style="font-size:14px" text-anchor="end">2</text><text x="29" y="93.3" class="t-dim" style="font-size:14px" text-anchor="end">3</text><text x="29" y="48.0" class="t-dim" style="font-size:14px" text-anchor="end">4</text><text x="36.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−4</text><text x="118.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−3</text><text x="200.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−2</text><text x="282.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">−1</text><text x="364.0" y="246" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><line x1="36" y1="178.8" x2="364" y2="178.8" class="s-line" stroke-dasharray="6 4" style="stroke-width:1.8"/><g clip-path="url(#f1304b-clip)"><path d="M36.0,201.4 L49.5,200.9 L62.8,200.4 L75.7,199.9 L88.4,199.3 L100.8,198.8 L112.9,198.1 L124.7,197.5 L136.2,196.9 L147.5,196.2 L158.4,195.4 L169.1,194.7 L179.5,193.8 L189.6,193.0 L199.4,192.1 L209.0,191.1 L218.2,190.1 L227.2,189.0 L235.9,187.8 L244.3,186.6 L252.4,185.2 L260.2,183.8 L267.8,182.2 L275.0,180.6 L282.0,178.8 L288.7,176.8 L295.1,174.6 L301.2,172.3 L307.1,169.7 L312.6,166.9 L317.9,163.7 L322.9,160.1 L327.6,156.1 L332.0,151.6 L336.1,146.4 L339.9,140.5 L343.5,133.5 L346.8,125.3 L349.8,115.4 L352.5,103.4 L354.9,88.3 L357.0,68.9 L358.9,43.0 L360.4,6.9 L361.7,-47.4 L362.7,-137.9 L363.4,-183.1 L363.9,-183.1 L364.0,-183.1" class="s-acc" style="stroke-width:2.6"/><path d="M36.0,218.3 L49.5,218.2 L62.8,218.1 L75.7,218.0 L88.4,217.8 L100.8,217.7 L112.9,217.5 L124.7,217.4 L136.2,217.2 L147.5,217.0 L158.4,216.9 L169.1,216.7 L179.5,216.5 L189.6,216.2 L199.4,216.0 L209.0,215.8 L218.2,215.5 L227.2,215.2 L235.9,215.0 L244.3,214.6 L252.4,214.3 L260.2,213.9 L267.8,213.6 L275.0,213.1 L282.0,212.7 L288.7,212.2 L295.1,211.7 L301.2,211.1 L307.1,210.4 L312.6,209.7 L317.9,208.9 L322.9,208.0 L327.6,207.0 L332.0,205.9 L336.1,204.6 L339.9,203.1 L343.5,201.4 L346.8,199.3 L349.8,196.9 L352.5,193.8 L354.9,190.1 L357.0,185.2 L358.9,178.8 L360.4,169.7 L361.7,156.1 L362.7,133.5 L363.4,88.3 L363.9,-47.4 L364.0,-183.1" class="s-acc2" style="stroke-width:2.6"/></g><circle cx="282.0" cy="178.8" r="4.5" class="f-acc"/><circle cx="358.9" cy="178.8" r="4.5" class="f-acc2"/><text x="253.3" y="165.2" class="t" style="font-size:14px;fill:var(--accent)" text-anchor="end"><tspan font-style="italic">g</tspan> = 2</text><text x="253.3" y="205.0" class="t" style="font-size:14px;fill:var(--accent-2)" text-anchor="end"><tspan font-style="italic">g</tspan> = 0.5</text></svg></div>
+      <figcaption><b>그림 13-4.</b> \(E &lt; 0\)에서 \(gF_0(E)\). 가로축은 \(E\), 점선은 1이고, 만나는 점이 \(T(E)\)의 극이자 속박 상태다. (가) 손 계산의 퍼텐셜. \(g = 4\pi &lt; g_c = 8\pi\)이면 \(E = 0\)에서도 \(\tfrac12\)이라 속박 상태가 없다. (나) 델타 퍼텐셜은 \(gF_0 = g/(2\sqrt{-E})\)로 \(E \to 0^-\)에서 발산하므로 언제나 만난다. \(g = 0.5\)의 속박 에너지는 \(-\tfrac1{16}\)이다.</figcaption>
+    </figure>
+    <p>양의 에너지는 같은 식을 해석 접속하면 된다. \(z = k^2 + i0\)은 \(\kappa \to -ik\)이므로 \(F_0(k^2 + i0) = \tfrac{1}{8\pi\beta(\beta - ik)^2}\)이다. 손 계산의 값에서 분모의 영점 \((1 - ik)^2 = 4\)는 \(k = i\)와 \(k = -3i\)이고, 앞의 것이 속박 상태, 뒤의 것은 둘째 시트에 있다. 허수부 \(\operatorname{Im}F_0(k^2 + i0) = \tfrac{k\lvert\tilde\chi(k)\rvert^2}{4\pi}\)은 \(\pi\langle\chi|\delta(k^2 - H_0)\chi\rangle\)이다(<a href="ch11.html#eq-delta-resolvent">11장 식 (11.35)</a>). 산란에서 확률이 보존되는 것은 이 허수부에서 나온다.</p>
+    <div class="callout warn"><strong>부호와 \(\pm\)의 약속</strong><p>(1) \(G_0 = (z - H_0)^{-1}\)이면 방정식은 \(\psi = \phi + G_0V\psi\)이고, 분해능 \(R = (H_0 - z)^{-1}\)로 쓰면 \(\psi = \phi - RV\psi\)이다. 학부 20장의 \(G_+ = -e^{ikr}/(4\pi r)\)은 앞의 부호다. (2) \(\psi^+\)와 \(\psi^-\)는 같은 에너지의 정상 상태이고, 평면파에 덧붙은 파가 나가는가 들어오는가가 다르다. 장론 책이 \(\psi^+\)를 in 상태, \(\psi^-\)를 out 상태라 부르는 것은 각각 아주 먼 과거와 먼 미래에 자유로운 파속과 같아지기 때문이다. (3) 산란 진폭은 \(-T\)에 비례한다. 앞에 붙는 \(4\pi\), \(2\pi\), \(m\)은 교재마다 다르므로 \(\langle\mathbf k|\mathbf k'\rangle\)의 규격화부터 확인해야 한다.</p></div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>그린 함수로 옮기면 초깃값 문제는 볼테라 방정식, 경계값 문제는 프레드홀름 방정식이 된다. 제2종은 \((1 - \lambda K)\varphi = f\)이고, \(K\)의 고유값은 특성값의 역수 \(\kappa_n = 1/\lambda_n\)이다. 아벨 방정식 \(\int_0^x\varphi(y)(x - y)^{-1/2}dy = f\)는 같은 핵을 한 번 더 곱해 풀린다.</li>
+      <li>분리 핵 \(K = \sum_j\lvert a_j\rangle\langle b_j\rvert\)의 방정식은 \(\sum_j(\delta_{ij} - \lambda C_{ij})c_j = f_i\), \(C_{ij} = \langle b_i|a_j\rangle\), \(f_i = \langle b_i|f\rangle\)로 줄어든다. \(\det(1 - \lambda C) = 0\)이면 \(f\)가 \(K^\dagger\)의 동차해에 직교할 때만 풀린다.</li>
+      <li>노이만 급수 \((1 - \lambda K)^{-1} = \sum_n\lambda^nK^n\)은 가장 가까운 특성값까지, \(\lvert\lambda\rvert &lt; \lvert\lambda_1\rvert\)에서 수렴한다. 볼테라 방정식은 특성값이 없고 \(\lvert K_n(x, y)\rvert \le M^n(x - y)^{n-1}/(n - 1)!\)이라 언제나 수렴한다.</li>
+      <li>시간 전개 연산자의 다이슨 급수 \(U = \mathcal T\exp\big(-i\int H_I\,dt\big)\)는 연산자의 볼테라 방정식을 되풀이한 것이다. \(1/n!\)은 시각의 순서 \(n!\)가지 가운데 하나만 적분하는 데서 나오고, \(H_I\)가 유계이면 언제나 수렴한다.</li>
+      <li>프레드홀름 대안: 콤팩트한 \(K\)에서 \(1 - \lambda K\)는 유계인 역을 갖거나, 유한 차원의 동차해를 갖고 \(f\)가 \(\operatorname{Ker}(1 - \lambda^*K^\dagger)\)에 직교할 때만 풀리거나 둘 중 하나다. 특성값은 유계인 영역마다 유한 개다.</li>
+      <li>프레드홀름 행렬식 \(D(\lambda) = \det(1 - \lambda K)\)는 정함수이고 영점이 특성값이다. \(\ln\det(1 - \lambda K) = \operatorname{Tr}\ln(1 - \lambda K) = -\sum_n\tfrac{\lambda^n}n\operatorname{Tr}K^n\)(\(\lvert\lambda\rvert &lt; \lvert\lambda_1\rvert\))이고 \(\tfrac{D'}D = -\int\mathcal R(x, x; \lambda)\,dx\)이다. \(\min(x, y)\)에서 \(D = \cos\sqrt\lambda\), \(\min(x, y) - xy\)에서 \(D = \sin\sqrt\lambda/\sqrt\lambda\)다.</li>
+      <li>대칭 핵에서 \(\varphi = f + \lambda\sum_n\tfrac{\kappa_n\langle e_n|f\rangle}{1 - \lambda\kappa_n}e_n\)이다. 연속이고 양의 연산자인 핵은 \(K(x, y) = \sum_n\kappa_ne_n(x)e_n(y)^*\)로 고르게 전개되고 \(\operatorname{Tr}K = \int K(x, x)\,dx\)이다(머서 정리).</li>
+      <li>리프만-슈윙거 방정식 \(\lvert\psi^\pm\rangle = \lvert\phi\rangle + G_0(E \pm i\varepsilon)V\lvert\psi^\pm\rangle\)과 \(T = V + VG_0T\)는 분해능 항등식에서 나온다. \(T\)의 극은 속박 상태, 유수는 \(VP_BV\)다. \(V = -g\lvert\chi\rangle\langle\chi\rvert\)이면 \(T = -g\lvert\chi\rangle\langle\chi\rvert/(1 - gF_0(z))\), \(F_0 = \langle\chi|R_{H_0}\chi\rangle\)이다.</li>
     </ol>
+    <div class="callout deep" data-later="qm-grad"><strong>다음에 쓰이는 곳: 『양자역학 (대학원)』</strong><p>12장의 시간 의존 섭동론은 <a class="ref" href="#thm-dyson-series"></a>의 처음 몇 항이다. 13장은 식 <a class="ref" href="#eq-lippmann-schwinger"></a>에서 출발해 산란 진폭과 단면적을 정의하고, 보른 근사는 식 <a class="ref" href="#eq-born-series"></a>의 첫 항이다. 14장은 \(T\)의 극과 둘째 시트(<a class="ref" href="#calc-separable-potential-bound-state"></a>)를 부분파의 \(S\)행렬에서 다시 읽는다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>6장의 섭동 전개는 식 <a class="ref" href="#eq-dyson-series"></a>에서 \(H_I\)를 장의 상호작용으로 바꾼 것이고, 시간 순서 기호가 그대로 옮겨 간다. 장의 상호작용은 유계가 아니므로 수렴은 옮겨 가지 않는다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. \(u'' + q(x)u = 0\), \(u(0) = 1\), \(u'(0) = 0\)(\(q\)는 \([0, 1]\)에서 연속)을 적분 방정식으로 바꾸어 되풀이한 급수에 대해 옳은 것은?</p><div class="opts">
+        <button class="opt">\(\lvert q\rvert\)의 최댓값이 1보다 작을 때만 수렴한다</button>
+        <button class="opt" data-correct>\(q\)가 아무리 커도 \([0, 1]\)에서 고르게 수렴한다</button>
+        <button class="opt">\(-u'' = qu\)의 고유값 문제에 해가 있으면 발산한다</button>
+        <button class="opt">\(q\)가 상수일 때만 수렴한다</button>
+      </div><div class="quiz-exp">초깃값 문제이므로 볼테라 방정식(식 <a class="ref" href="#eq-ivp-volterra"></a>)이고 <a class="ref" href="#thm-volterra-convergence"></a>에서 언제나 수렴한다. 셋째 보기는 경계값 문제, 곧 프레드홀름 방정식에 대한 말이다.</div></div>
+      <div class="quiz-q"><p>2. \([0, 1]\)에서 \(\varphi(x) = f(x) + 3x^2\int_0^1\varphi(y)\,dy\)가 풀리는 \(f\)는?</p><div class="opts">
+        <button class="opt">\(f = 1\)</button>
+        <button class="opt">\(f = x\)</button>
+        <button class="opt" data-correct>\(f = 1 - 2x\)</button>
+        <button class="opt">\(f = 3x^2\)</button>
+      </div><div class="quiz-exp">\(a = 3x^2\), \(b = 1\)이라 \(C = 1\)이고 \(\lambda = 1\)에서 \(D = 0\)이다. 수반 동차 방정식 \(\psi(x) = \int_0^13y^2\psi(y)\,dy\)의 해는 상수이므로 조건은 \(\int_0^1f = 0\)이다. \(K\)의 동차해 \(3x^2\)과의 직교를 따지면 틀린다(\(\int_0^13x^2(1 - 2x)\,dx = -\tfrac12\)).</div></div>
+      <div class="quiz-q"><p>3. <a class="ref" href="#calc-separable-kernel"></a>의 방정식에서 \(\lambda = 2\)일 때 옳은 것은?</p><div class="opts">
+        <button class="opt">해가 없다</button>
+        <button class="opt">해가 무한히 많다</button>
+        <button class="opt">노이만 급수가 해로 수렴한다</button>
+        <button class="opt" data-correct>해가 하나 있지만 노이만 급수는 발산한다</button>
+      </div><div class="quiz-exp">\(D(2) = 1 - \tfrac83 + \tfrac13 = -\tfrac43 \ne 0\)이므로 해는 \(\varphi = -\tfrac34(1 - x)\) 하나다. 가장 작은 특성값 \(0.789\)보다 \(\lambda\)가 크므로 급수는 발산한다.</div></div>
+      <div class="quiz-q"><p>4. 핵 \(\min(x, y)\)의 행렬식이 \(D(\lambda) = \cos\sqrt\lambda = 1 - \tfrac\lambda2 + \tfrac{\lambda^2}{24} - \cdots\)이다. \(\operatorname{Tr}K^2\)은?</p><div class="opts">
+        <button class="opt">\(\tfrac1{24}\)</button>
+        <button class="opt">\(\tfrac1{12}\)</button>
+        <button class="opt" data-correct>\(\tfrac16\)</button>
+        <button class="opt">\(\tfrac14\)</button>
+      </div><div class="quiz-exp">대각합은 \(D\)가 아니라 \(\ln D\)의 계수에서 읽는다. \(\ln D = -\tfrac\lambda2 + \tfrac{\lambda^2}{24} - \tfrac12\cdot\tfrac{\lambda^2}4 + \cdots = -\tfrac\lambda2 - \tfrac{\lambda^2}{12} - \cdots\)이고 \(\lambda^2\)의 계수가 \(-\tfrac12\operatorname{Tr}K^2\)이므로 \(\tfrac16\)이다.</div></div>
+      <div class="quiz-q"><p>5. \(\mathcal T\exp\big(-i\int_0^tH_I\,dt'\big)\)를 보통의 지수 \(\exp\big(-i\int_0^tH_I\,dt'\big)\)로 바꾸어도 되는 충분조건은?</p><div class="opts">
+        <button class="opt" data-correct>모든 시각의 쌍에서 \([H_I(t_1), H_I(t_2)] = 0\)이다</button>
+        <button class="opt">\(H_I(t)\)가 모든 시각에 자기수반이다</button>
+        <button class="opt">\(H_I(t)\)가 시간의 연속 함수다</button>
+        <button class="opt">\(\int_0^t\lVert H_I\rVert\,dt' &lt; 1\)이다</button>
+      </div><div class="quiz-exp">교환하면 곱의 순서가 상관없으므로 \(\mathcal T\)를 떼어도 된다. 상호작용이 약하면(넷째 보기) 급수가 빨리 수렴할 뿐이고, 2차 항부터 차이 \(-\tfrac12[B, A]\)가 남는다(<a class="ref" href="#ex-time-ordering-two-steps"></a>).</div></div>
+      <div class="quiz-q"><p>6. <a class="ref" href="#calc-separable-potential-bound-state"></a>의 퍼텐셜에서 \(g\)를 \(g_c\)보다 작게 줄이면, 속박 상태였던 \(T\)의 극은 어디로 가는가?</p><div class="opts">
+        <button class="opt">사라진다</button>
+        <button class="opt">양의 에너지의 실수축 위로 가서 산란 상태가 된다</button>
+        <button class="opt">\(E = 0\)에 멈춘다</button>
+        <button class="opt" data-correct>복소 \(k\)의 아래쪽 반평면, 곧 둘째 시트로 넘어간다</button>
+      </div><div class="quiz-exp">극은 \(k = i\kappa\), \(\kappa = \sqrt{g/(8\pi\beta)} - \beta\)에 있고 \(g &lt; g_c\)이면 \(\kappa &lt; 0\)이다. \(\operatorname{Im}k &lt; 0\)이면 파동함수가 멀리서 커지므로 상태가 아니다. \(g &lt; 0\)인 델타 퍼텐셜의 극과 같은 자리다(<a class="ref" href="#ex-delta-potential-scattering"></a>).</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+
+    <div class="prob" id="prob-airy-volterra" data-level="1"><p>\(u'' = xu\), \(u(0) = 1\), \(u'(0) = 0\)을 볼테라 방정식으로 쓰고, 두 번 되풀이해 \(x^6\)까지 구하라. 미분방정식에 넣어 확인하라. (15장의 <a href="ch15.html#eq-airy-equation">에어리 방정식</a>이다.)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>식 <a class="ref" href="#eq-double-integration"></a>에 \(F = xu\)를 넣으면 \(u(x) = 1 + \int_0^x(x - y)\,y\,u(y)\,dy\)이다. 0차가 1이므로 1차는 \(\int_0^x(x - y)y\,dy = \tfrac{x^3}6\), 2차는 \(\int_0^x(x - y)\tfrac{y^4}6\,dy = \tfrac16\big(\tfrac15 - \tfrac16\big)x^6 = \tfrac{x^6}{180}\)이다. 따라서 \(u = 1 + \tfrac{x^3}6 + \tfrac{x^6}{180} + \cdots\)이다. 확인: \(u'' = x + \tfrac{x^4}6 + \cdots = x\big(1 + \tfrac{x^3}6 + \cdots\big)\)이다. 볼테라 방정식이라 이 급수는 모든 \(x\)에서 수렴한다. 다만 \(x\)가 크게 음수이면 큰 항들이 서로 지워지므로, 계산에는 15장의 점근 꼴이 낫다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-trigonometric-kernels" data-level="2"><p>\([0, \pi]\)에서 (가) \(K_1(x, y) = \sin x\cos y\)의 \(D(\lambda)\)와 고유값을 구하고, \(\varphi = f + \lambda K_1\varphi\)를 풀어라. (나) \(K_2(x, y) = \sin(x + y)\)의 특성값과 고유함수를 구하라. (다) \(\lambda = 2/\pi\)에서 \(\varphi = f + \lambda K_2\varphi\)를 \(f = 1\)과 \(f = \cos x - \sin x\)에 대해 풀 수 있는지 판정하고, 풀리면 모든 해를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(C = \int_0^\pi\cos x\sin x\,dx = 0\)이므로 모든 \(\lambda\)에서 \(D = 1\)이다. 0이 아닌 고유값이 하나도 없고 \(K_1^2 = 0\)이다. 노이만 급수는 두 항에서 끝나 \(\varphi = f + \lambda\sin x\int_0^\pi\cos y\,f(y)\,dy\)이다. 볼테라 방정식이 아니어도 대칭이 아닌 핵에는 고유값이 없을 수 있다.</p>
+        <p>(나) \(\sin(x + y) = \sin x\cos y + \cos x\sin y\)이므로 \(a = (\sin x, \cos x)\), \(b = (\cos x, \sin x)\)이고</p>
+        <div class="formula">\[ \begin{aligned} C &= \begin{pmatrix} 0 & \frac\pi2 \\[4pt] \frac\pi2 & 0 \end{pmatrix} \\ D(\lambda) &= 1 - \frac{\pi^2\lambda^2}4 \end{aligned} \]</div>
+        <p>이다. 특성값은 \(\pm\tfrac2\pi\)이고, 고유함수는 \(\kappa = \tfrac\pi2\)에서 \(\sin x + \cos x\), \(\kappa = -\tfrac\pi2\)에서 \(\sin x - \cos x\)이다.</p>
+        <p>(다) 대칭 핵이므로 조건은 \(\langle\sin x + \cos x|f\rangle = 0\)이다. \(f = 1\)이면 이 값이 2라 해가 없다. \(f = \cos x - \sin x\)이면 \(\int_0^\pi(\cos^2x - \sin^2x)\,dx = 0\)이라 풀린다. \(f\)는 \(\kappa = -\tfrac\pi2\)의 고유함수이므로 \(\varphi = f/(1 - \lambda\kappa) = \tfrac12f\)이고, 모든 해는 \(\varphi = \tfrac12(\cos x - \sin x) + c(\sin x + \cos x)\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-abel-projection" data-level="2"><p>공 모양 기체 구름의 밀도가 \(n(r)\)이다. 중심에서 \(p\)만큼 떨어진 시선을 따라 적분한 기둥 밀도 \(N(p) = \int_{-\infty}^\infty n\big(\sqrt{p^2 + z^2}\big)\,dz\)를 관측했다. (가) \(N(p)\)를 \(r\)에 대한 적분으로 써라. (나) <a class="ref" href="#thm-abel-inversion"></a>의 방법을 흉내 내어 \(n(r) = -\tfrac1\pi\int_r^\infty\tfrac{N'(p)\,dp}{\sqrt{p^2 - r^2}}\)를 보여라. (다) \(N(p) = N_0e^{-p^2/a^2}\)의 밀도를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(r^2 = p^2 + z^2\)이면 \(dz = r\,dr/\sqrt{r^2 - p^2}\)이고 앞뒤가 같으므로 \(N(p) = 2\int_p^\infty\tfrac{n(r)\,r\,dr}{\sqrt{r^2 - p^2}}\)이다.</p>
+        <p>(나) \(p/\sqrt{p^2 - r^2}\)를 곱해 \(r\)에서 무한대까지 적분하고 순서를 바꾼다. 안쪽 적분은 \(u = p^2\)로 두면 식 <a class="ref" href="#eq-abel-beta"></a>의 절반이다.</p>
+        <div class="formula">\[ \begin{aligned} I(r) &= \int_r^\infty\frac{N(p)\,p\,dp}{\sqrt{p^2 - r^2}} \\ &= 2\int_r^\infty n(s)\,s\,\frac\pi2\,ds \end{aligned} \]</div>
+        <p>미분하면 \(I'(r) = -\pi r\,n(r)\)이다. 한편 부분 적분으로 \(I(r) = -\int_r^\infty N'(p)\sqrt{p^2 - r^2}\,dp\)이므로 \(I'(r) = r\int_r^\infty\tfrac{N'(p)\,dp}{\sqrt{p^2 - r^2}}\)이다. 둘을 같게 놓으면 된다.</p>
+        <p>(다) \(N' = -\tfrac{2p}{a^2}N\)이고 \(q^2 = p^2 - r^2\)으로 두면 \(n(r) = \tfrac{2N_0}{\pi a^2}\int_0^\infty e^{-(r^2 + q^2)/a^2}dq = \tfrac{N_0}{a\sqrt\pi}e^{-r^2/a^2}\)이다. 확인: \(\int n\,dz = \tfrac{N_0}{a\sqrt\pi}e^{-p^2/a^2}\cdot a\sqrt\pi = N(p)\)이다. 식에 \(N'\)이 들어 있으므로 관측 잡음은 미분만큼 커진다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-detuned-two-level" data-level="2"><p>두 준위 \(\lvert g\rangle\), \(\lvert e\rangle\)에 상호작용 묘사의 \(H_I(t) = \tfrac\Omega2\big(e^{i\delta t}\lvert e\rangle\langle g\rvert + e^{-i\delta t}\lvert g\rangle\langle e\rvert\big)\)를 \(t = 0\)부터 건다. 처음 상태는 \(\lvert g\rangle\)이다. (가) 다이슨 급수의 1차 항으로 \(\lvert e\rangle\)에 있을 확률 \(P_1(t)\)를 구하라. (나) \(\delta = 0\)에서 모든 차수를 더하라. (다) \(\delta \ne 0\)의 정확한 확률을 구하고, 1차 항이 모든 시각에서 좋은 근사인 조건을 말하라. (→ 『양자역학 (대학원)』 12장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 1차 진폭은 \(-i\tfrac\Omega2\int_0^te^{i\delta s}ds = -i\tfrac\Omega\delta e^{i\delta t/2}\sin\tfrac{\delta t}2\)이므로 \(P_1 = \tfrac{\Omega^2}{\delta^2}\sin^2\tfrac{\delta t}2\)이다.</p>
+        <p>(나) \(\delta = 0\)이면 \(H_I = \tfrac\Omega2\sigma_x\)는 시각이 달라도 교환하므로 \(n\)차 항은 \(\tfrac1{n!}\big(-\tfrac{i\Omega t}2\sigma_x\big)^n\)이고 홀수 차수만 \(\lvert e\rangle\)에 닿는다. 합은 \(-i\sin\tfrac{\Omega t}2\), 확률은 \(\sin^2\tfrac{\Omega t}2\)이다. 1차 항 \(\big(\tfrac{\Omega t}2\big)^2\)은 \(\Omega t > 2\)에서 1을 넘는다.</p>
+        <p>(다) 진폭 \(c_g, c_e\)는 \(i\dot c_e = \tfrac\Omega2e^{i\delta t}c_g\), \(i\dot c_g = \tfrac\Omega2e^{-i\delta t}c_e\)를 만족한다. \(c_g\)를 없애면 \(\ddot c_e - i\delta\dot c_e + \tfrac{\Omega^2}4c_e = 0\)이고, \(c_e(0) = 0\), \(\dot c_e(0) = -\tfrac{i\Omega}2\)에서</p>
+        <div class="formula">\[ \begin{aligned} c_e &= -\frac{i\Omega}W\,e^{i\delta t/2}\sin\frac{Wt}2 \\ P &= \frac{\Omega^2}{W^2}\sin^2\frac{Wt}2 \\ W &= \sqrt{\Omega^2 + \delta^2} \end{aligned} \]</div>
+        <p>이다. \(\Omega \ll \lvert\delta\rvert\)이면 진폭의 크기는 언제나 \(P_1\)과 가깝다(위상은 시각이 \(\delta/\Omega^2\)쯤 되면 어긋난다). \(\Omega = 0.4\), \(\delta = 1\), \(t = \pi\)에서 \(P_1 = 0.160\), \(P = 0.136\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-trace-bounds" data-level="2"><p>\(K\)가 양의 연산자이고 대각합류라 하자. (가) 가장 큰 고유값 \(\kappa_1\)이 \(\tfrac{\operatorname{Tr}K^{n+1}}{\operatorname{Tr}K^n} \le \kappa_1 \le (\operatorname{Tr}K^n)^{1/n}\) 사이에 있음을 보여라. (나) \(\ln\cos z = -\tfrac{z^2}2 - \tfrac{z^4}{12} - \tfrac{z^6}{45} - \tfrac{17z^8}{2520} - \cdots\)를 써서 \(\min(x, y)\)의 \(\operatorname{Tr}K^3\), \(\operatorname{Tr}K^4\)를 구하고, 줄의 가장 낮은 \(\lambda_1 = \omega_1^2\)의 범위를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\kappa_j \le \kappa_1\)이므로 \(\sum\kappa_j^{n+1} \le \kappa_1\sum\kappa_j^n\)이고, \(\kappa_1^n \le \sum_j\kappa_j^n\)이다.</p>
+        <p>(나) \(\ln D(\lambda) = \ln\cos\sqrt\lambda\)의 \(\lambda^n\)의 계수는 \(-\tfrac1n\operatorname{Tr}K^n\)이므로 \(\operatorname{Tr}K^3 = \tfrac3{45} = \tfrac1{15}\), \(\operatorname{Tr}K^4 = \tfrac{4\cdot17}{2520} = \tfrac{17}{630}\)이다. \(n = 3\)의 왼쪽과 \(n = 4\)의 오른쪽에서</p>
+        <div class="formula">\[ \begin{aligned} \Big(\frac{630}{17}\Big)^{1/4} &\le \lambda_1 \le \frac{42}{17} \\ 2.4673 &\le \lambda_1 \le 2.4706 \end{aligned} \]</div>
+        <p>이다. 정확한 값은 \(\pi^2/4 = 2.4674\)다. <a href="../../math-phys/chapters/ch16.html#thm-rayleigh-min">학부 16장의 레일리 몫</a>은 위쪽 한계만 주는데, 대각합은 아래쪽 한계도 준다. 고유함수를 하나도 몰라도 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-robin-determinant" data-level="2"><p>\([0, 1]\)에서 \(-u'' = \lambda u\), \(u(0) = 0\), \(u'(1) + hu(1) = 0\)(\(h > 0\))을 생각한다. (가) \(-d^2/dx^2\)의 그린 함수 \(K(x, y)\)를 구하라. (나) 식 <a class="ref" href="#eq-determinant-log-derivative"></a>으로 \(D(\lambda) = \tfrac{1}{1 + h}\big(\cos\sqrt\lambda + h\tfrac{\sin\sqrt\lambda}{\sqrt\lambda}\big)\)를 보여라. (다) \(u_\lambda(0) = 0\), \(u_\lambda'(0) = 1\)인 해로 \(D\)를 나타내고, \(h \to 0\)과 \(h \to \infty\)를 확인하라. (→ 19장의 <a href="ch19.html#thm-gelfand-yaglom">겔판트-야글롬 정리</a>)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(u_1 = x\), \(u_2 = 1 + h - hx\)이고 \(W = -hx - (1 + h - hx) = -(1 + h)\), \(p = -1\)이므로 \(K(x, y) = \tfrac{x_&lt;(1 + h - hx_>)}{1 + h}\)이다.</p>
+        <p>(나) \(k = \sqrt\lambda\), \(u = \tfrac{\sin kx}k\), \(v = \cos k(1 - x) + \tfrac hk\sin k(1 - x)\)로 두면 \(v(1) = 1\), \(v'(1) = -h\)이다. \(x = 1\)에서 \(pW = u'(1) + hu(1) \equiv B(\lambda)\)이므로 \(B = \cos k + h\tfrac{\sin k}k\)이고 분해 핵의 대각선은 \(uv/B\)이다. 적분하면</p>
+        <div class="formula">\[ \begin{aligned} \int_0^1uv\,dx &= \frac{\sin k}{2k} \\ &\quad + \frac h{2k^2}\Big(\frac{\sin k}k - \cos k\Big) \\ &= -\frac1{2k}\frac{dB}{dk} = -\frac{dB}{d\lambda} \end{aligned} \]</div>
+        <p>이다. 따라서 \(D'/D = B'/B\)이고 \(D(0) = 1\), \(B(0) = 1 + h\)에서 \(D = B(\lambda)/B(0)\)이다.</p>
+        <p>(다) \(B\)는 해 \(u_\lambda\)가 오른쪽 경계 조건을 얼마나 어기는지를 읽은 값이다. \(D(\lambda) = \tfrac{u_\lambda'(1) + hu_\lambda(1)}{u_0'(1) + hu_0(1)}\)이고, \(h \to 0\)이면 \(\cos\sqrt\lambda\), \(h \to \infty\)이면 \(\sin\sqrt\lambda/\sqrt\lambda\)로 <a class="ref" href="#ex-determinant-endpoint"></a>의 둘을 잇는다. 확인: \(\lambda\)의 1차 계수는 \(-\tfrac{1/2 + h/6}{1 + h}\)이고 \(\int_0^1K(x, x)\,dx = \tfrac{1}{1 + h}\big(\tfrac{1 + h}2 - \tfrac h3\big)\)의 음수와 같다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-two-deltas" data-level="2"><p>\(V(x) = -g[\delta(x - a) + \delta(x + a)]\)(\(g, a > 0\))의 속박 상태를 \(\psi = G_0V\psi\)로 구한다. \(E = -\kappa^2\)이다. (가) \(\psi(\pm a)\)의 연립방정식을 쓰고 \(\det(1 - G_0V)\)를 구하라. (나) 짝 상태는 언제나 하나, 홀 상태는 \(ga > 1\)일 때만 하나 있음을 보여라. (다) \(a \to \infty\)에서 두 준위의 간격을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(E &lt; 0\)에서 \(G_0\)의 핵은 \(-\tfrac1{2\kappa}e^{-\kappa\lvert x - x'\rvert}\)이므로 \(\psi(x) = \tfrac g{2\kappa}\big[e^{-\kappa\lvert x - a\rvert}\psi(a) + e^{-\kappa\lvert x + a\rvert}\psi(-a)\big]\)이다. \(x = \pm a\)를 넣은 2×2 행렬의 행렬식은</p>
+        <div class="formula">\[ \begin{aligned} D &= \Big(1 - \frac g{2\kappa}\Big)^2 - \Big(\frac g{2\kappa}\Big)^2e^{-4\kappa a} \\ &= \Big[1 - \frac g{2\kappa}(1 + e^{-2\kappa a})\Big] \\ &\quad \times \Big[1 - \frac g{2\kappa}(1 - e^{-2\kappa a})\Big] \end{aligned} \]</div>
+        <p>이다. (나) 짝 상태는 \(\tfrac{2\kappa}g = 1 + e^{-2\kappa a}\)이다. 왼쪽은 0에서 증가하고 오른쪽은 2에서 1로 감소하므로 꼭 한 번 만난다. 홀 상태는 \(\tfrac{2\kappa}g = 1 - e^{-2\kappa a}\)이다. 오른쪽은 0에서 출발하는 위로 볼록한 증가 함수이므로, \(\kappa = 0\)에서의 기울기 \(2a\)가 \(2/g\)보다 클 때, 곧 \(ga > 1\)일 때만 \(\kappa > 0\)에서 만난다. \(g = 1.5\), \(a = 1\)이면 \(E = -0.773\)과 \(-0.191\)이다.</p>
+        <p>(다) \(\kappa \approx \tfrac g2(1 \pm e^{-ga})\)이므로 \(E \approx -\tfrac{g^2}4 \mp \tfrac{g^2}2e^{-ga}\)이고 간격은 \(g^2e^{-ga}\)이다. \(e^{-2\kappa a}\)는 한 우물에서 산란한 뒤 다른 우물까지 가는 \(G_0\)이다. 두 우물 사이를 오가는 과정이 겹친 준위를 가른다. \(a \to 0\)이면 짝 상태는 \(\kappa \to g\), 세기 \(2g\)인 델타 하나의 답이 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-weak-well" data-level="3"><p>1차원에서 \(H = P^2 - gU(x)\)이고 \(U \ge 0\)은 연속이며 유계 구간 밖에서 0이고 어디서나 0은 아니다. (가) \(E = -\kappa^2\)이 고유값인 것은 \(gL_\kappa\)가 고유값 1을 갖는 것과 같음을 보여라. 여기서 \(L_\kappa(x, y) = \sqrt{U(x)}\,\tfrac{e^{-\kappa\lvert x - y\rvert}}{2\kappa}\,\sqrt{U(y)}\)이다. (나) \(L_\kappa\)에서 \(\kappa \to 0\)에 발산하는 랭크 1 부분을 떼어, 작은 \(g > 0\)에서 속박 상태가 언제나 있고 \(\kappa = \tfrac g2\int U\,dx - \tfrac{g^2}4\iint U(x)\lvert x - y\rvert U(y)\,dx\,dy + O(g^3)\)임을 보여라. (다) \(\lvert x\rvert &lt; \tfrac12\)에서 \(U = 1\)인 우물에서 \(g = 0.1\)일 때 확인하라(끊긴 점은 결과를 바꾸지 않는다). (→ 『양자역학 (대학원)』 14장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\psi = G_0V\psi\), 곧 \(\psi = g\,(P^2 + \kappa^2)^{-1}U\psi\)에 \(\sqrt U\)를 곱하면 \(\eta = \sqrt U\psi\)가 \(\eta = gL_\kappa\eta\)를 만족한다. 거꾸로 \(\eta = gL_\kappa\eta \ne 0\)이면 \(\psi = g(P^2 + \kappa^2)^{-1}\sqrt U\eta\)가 \(\sqrt U\psi = \eta\)이고 원래 방정식의 해다.</p>
+        <p>(나) \(L_\kappa = \tfrac1{2\kappa}\lvert\sqrt U\rangle\langle\sqrt U\rvert + A_\kappa\)이고 \(A_\kappa\)의 핵은 \(\sqrt{U(x)}\,\tfrac{e^{-\kappa\lvert x - y\rvert} - 1}{2\kappa}\,\sqrt{U(y)}\)이다. \(0 \le \tfrac{1 - e^{-\kappa s}}{2\kappa} \le \tfrac s2\)이므로 \(A_\kappa\)의 노름은 \(\kappa\)와 상관없는 한계를 갖고, \(g\)가 작으면 \(1 - gA_\kappa\)를 노이만 급수로 뒤집을 수 있다. 식 <a class="ref" href="#eq-fredholm-splitting"></a>처럼 갈라 랭크 1의 방정식으로 줄이면 조건은</p>
+        <div class="formula">\[ \kappa = \frac g2\langle\sqrt U|(1 - gA_\kappa)^{-1}\sqrt U\rangle \]</div>
+        <p>이다. 오른쪽은 \(\kappa\)의 연속 함수이고 \(\tfrac g2\int U\,(1 + O(g))\)로 양수이면서 작으므로, \(\kappa\)가 0에서 커지는 동안 반드시 만난다. \(g\)의 1차까지 펼치고 \(\kappa \to 0\)에서 \(A_\kappa \to -\tfrac12\sqrt U\lvert x - y\rvert\sqrt U\)를 넣으면 식의 2차 항이 나온다.</p>
+        <p>(다) \(\int U = 1\), \(\iint\lvert x - y\rvert = \tfrac13\)이므로 \(\kappa \approx \tfrac g2 - \tfrac{g^2}{12} = 0.04917\)이다. 짝 상태의 정확한 조건 \(q\tan\tfrac q2 = \kappa\), \(q^2 + \kappa^2 = g\)를 수치로 풀면 \(0.04919\)이다. 속박 상태가 언제나 있다는 것은 1차원의 특징이고, \(\int U\)만 1차 항에 나타나므로 아주 약한 우물은 델타 퍼텐셜처럼 보인다. 부호가 바뀌는 퍼텐셜까지의 결과는 B. Simon, Ann. Phys. 97, 279 (1976)에 있다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-first-kind" data-level="2"><p>[코드] 제1종 방정식 \(\int_0^1\min(x, y)\varphi(y)\,dy = f(x)\)를 고유함수 전개 \(\varphi = \sum_j\tfrac{\langle e_j|f\rangle}{\kappa_j}e_j\)로 푼다. 참값은 \(\varphi = 1\), \(f = x - \tfrac{x^2}2\)이다. \(f\)를 400개의 점에서 크기 \(10^{-4}\)의 잡음과 함께 측정했을 때, 앞의 \(m\)개 항만 더한 해의 오차가 \(m\)에 따라 어떻게 변하는지 구하고 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>혼자 도는 코드다.</p>
+        <pre><code class="language-python">import numpy as np
+
+n, sig = 400, 1e-4                  # 측정점의 수, 잡음의 크기
+x = (np.arange(n) + 0.5) / n
+f = x - x**2 / 2                    # 참값: φ = 1, Kφ = x - x²/2
+f += sig * np.random.default_rng(0).normal(size=n)
+j = np.arange(1, 201)
+kap = 1 / ((j - 0.5) * np.pi)**2    # min(x, y)의 고유값과 고유함수
+e = np.sqrt(2) * np.sin(np.outer(j - 0.5, np.pi * x))
+c = e @ f / n / kap                 # φ의 계수 = &lt;e_j|f&gt; / κ_j
+for m in [2, 5, 10, 20, 50, 200]:   # 앞의 m개만 더한다
+    phi = c[:m] @ e[:m]
+    err = np.sqrt(np.mean((phi - 1)**2))
+    noise = np.sqrt(np.sum((sig / kap[:m])**2) / n)
+    print(m, f"{err:.3f} {noise:.3f}")</code></pre>
+        <pre class="code-out"><code>2 0.315 0.000
+5 0.201 0.001
+10 0.142 0.007
+20 0.111 0.039
+50 0.495 0.390
+200 12.328 12.484</code></pre>
+        <p>줄마다 \(m\), 평균 제곱근 오차, 잡음만으로 어림한 오차 \(\big(\sum_{j \le m}\sigma^2/(n\kappa_j^2)\big)^{1/2}\)이다. \(m\)이 작으면 잘라 낸 항 때문에 틀리고(오차가 \(\sqrt{2/m}/\pi\)로 준다), \(m\)이 크면 잡음이 \(1/\kappa_j \sim \pi^2j^2\)(\(j \to \infty\))배로 부풀어 틀린다. \(10^{-4}\)의 잡음으로 \(m = 200\)에서 오차가 12가 되었다. 가장 좋은 \(m\)은 20 근처이고 그때도 오차가 0.1이다. 항을 자르는 것은 "\(\varphi\)에 빠른 진동이 없다"는 가정을 더하는 일이고, 이런 처방을 정규화라 한다. 제2종 방정식에서는 분모가 \(1 - \lambda\kappa_j \to 1\)이라 이런 일이 없다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-gaussian-well" data-level="3"><p>[코드] \(V(x) = -4e^{-x^2}\)에 대해 13.6절의 대칭으로 만든 핵 \(M_k\)를 격자로 옮겨 (가) 속박 에너지를 \(M_{i\kappa}\)의 고유값이 1이 되는 \(\kappa\)로 구하고 해밀토니안의 대각화와 비교하라. (나) \(k = 0.5, 2, 5\)에서 투과 계수 \(\lvert t\rvert^2\)을 구하고, \(\lvert t\rvert^2 + \lvert r\rvert^2 = 1\)과 \(\lvert t\rvert = 1/\lvert\det(1 - M_k)\rvert\)를 확인하라. (다) 보른 급수의 부분합을 \(M_k\)의 고유값의 크기, 그리고 식 <a class="ref" href="#eq-born-criterion"></a>의 \(\int\lvert V\rvert/(2k)\)와 견주어라. (→ 『양자역학 (대학원)』 13·14장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\eta = \sqrt U\,\psi^+\)로 두면 \(\eta = \sqrt U\,\phi + M_k\eta\)이고, \(x \to \pm\infty\)의 계수에서 \(t = 1 - \tfrac i{2k}\int e^{-ikx}V\psi^+dx\), \(r = -\tfrac i{2k}\int e^{ikx}V\psi^+dx\)이다. 혼자 도는 코드다.</p>
+        <pre><code class="language-python">import numpy as np
+
+g, h = 4.0, 0.04                    # V(x) = -g U(x), U = exp(-x²)
+x = np.arange(-125, 126) * h        # [-5, 5]의 사다리꼴 공식
+v = np.sqrt(np.exp(-x**2) * h)      # 본문의 v = √|V|에서 √g를 떼고 √h
+X = np.abs(x[:, None] - x[None, :])
+
+def M(k):                           # -√U G_0(k²) √U
+    return v[:, None] * 1j * np.exp(1j * k * X) / (2 * k) * v
+
+# (가) 속박 상태: gM(iκ)의 n번째 고유값 = 1, 이분법
+def bound(n):
+    a, b = 0.01, 2.0                # 고유값은 κ가 커지면 줄어든다
+    for _ in range(40):
+        c = (a + b) / 2
+        top = g * np.linalg.eigvalsh(M(1j * c).real)[-n]
+        a, b = (c, b) if top &gt; 1 else (a, c)
+    return -a**2
+
+y = np.arange(-600, 601) * 0.02     # 비교: 차분 해밀토니안의 대각화
+H = np.diag(2 / 0.02**2 - g * np.exp(-y**2))
+H -= (np.eye(1201, k=1) + np.eye(1201, k=-1)) / 0.02**2
+e = np.linalg.eigvalsh(H)[:3]
+for n in [1, 2]:
+    print(f"E_{n} = {bound(n):.3f} {e[n-1]:.3f}")
+assert e[2] &gt; 0                     # 속박 상태는 둘뿐
+
+# (나) 투과와 (다) 보른 급수
+def amp(u, k, s):                   # -(i/2k)∫e^{-iskx} V ψ, u = √U ψ
+    wave = np.exp(-1j * s * k * x)
+    return 1j * g / (2 * k) * np.sum(v * wave * u)
+
+for k in [0.5, 2.0, 5.0]:
+    A, f = g * M(k), v * np.exp(1j * k * x)
+    u = np.linalg.solve(np.eye(len(x)) - A, f)
+    t, r = 1 + amp(u, k, 1), amp(u, k, -1)
+    assert abs(abs(t)**2 + abs(r)**2 - 1) &lt; 1e-10
+    kap = np.linalg.eigvals(A)
+    s, p, born = 1, f, []
+    for n in range(1, 21):
+        s, p = s + amp(p, k, 1), A @ p
+        if n in (1, 5, 20):
+            born.append(f"{abs(s)**2:.4g}")
+    print(k, f"{abs(t)**2:.4f} {abs(1 / np.prod(1 - kap))**2:.4f}",
+          f"{max(abs(kap)):.3f} {g * np.pi**0.5 / (2 * k):.3f}", *born)</code></pre>
+        <pre class="code-out"><code>E_1 = -2.377 -2.375
+E_2 = -0.151 -0.151
+0.5 0.6879 0.6879 6.652 7.090 51.27 1.385e+08 6.752e+32
+2.0 0.9999 0.9999 0.912 1.772 4.142 0.8076 1.071
+5.0 1.0000 1.0000 0.157 0.709 1.503 1 1</code></pre>
+        <p>처음 두 줄은 속박 에너지이고, 핵이 대각선에서 꺾여 있어 격자 간격의 제곱만큼 틀린다. 그 아래는 \(k\), \(\lvert t\rvert^2\), \(1/\lvert\det(1 - M_k)\rvert^2\), 고유값의 최대 크기, \(\int\lvert V\rvert/(2k)\), 그리고 보른 급수를 1·5·20차까지 더한 \(\lvert t\rvert^2\)이다. \(k = 0.5\)에서는 급수가 발산하지만 해는 멀쩡하다. \(k = 2\)에서는 \(\int\lvert V\rvert/(2k) = 1.77\)이라 충분조건은 깨졌지만 고유값이 모두 1보다 작아 천천히 수렴한다. \(k = 5\)에서는 다섯 항으로 충분하다. 속박 상태가 \(\det(1 - M_k)\)의 영점이면서 \(t\)의 극이라는 것은 \(t = 1/\det(1 - M_k)\)에서 나온다.</p>
+        <p><i>\(t = 1/\det(1 - M_k)\)의 증명.</i> 이 등식은 \(\int\lvert V\rvert\,dx &lt; \infty\)인 실수 퍼텐셜에서 성립한다(같은 결과를 다룬 글: F. Gesztesy, K. A. Makarov, arXiv:math/0312267). 여기서는 \(V\)가 연속이고 유계 구간 밖에서 0인 경우만 보인다. \(V\)를 \(\mu V\)로 바꾸고 \(\mu\)로 미분하자. (1) \(-f'' + \mu Vf = k^2f\)의 해 가운데 오른쪽 밖에서 \(e^{ikx}\)인 것을 \(f_+\), 왼쪽 밖에서 \(e^{-ikx}\)인 것을 \(f_-\)라 하자. 왼쪽 밖에서 \(f_+ = (e^{ikx} + r\,e^{-ikx})/t\)이므로 론스키안 \(W = f_-f_+' - f_-'f_+\)는 \(2ik/t\)이고, \(G_\mu = (k^2 - H_0 - \mu V)^{-1}\)의 핵은 \(f_-(x_&lt;)f_+(x_>)/W\)이다. (2) \(u_\pm = \partial_\mu f_\pm\)은 \(u_\pm'' = (\mu V - k^2)u_\pm + Vf_\pm\)을 만족하고 \(u_+\)는 오른쪽 밖, \(u_-\)는 왼쪽 밖에서 0이다. \((f_-u_+' - f_-'u_+)' = Vf_-f_+\)와 \((u_-f_+' - u_-'f_+)' = -Vf_-f_+\)를 0인 쪽에서부터 적분해 더하면</p>
+        <div class="formula">\[ \partial_\mu W = -\int_{-\infty}^\infty V f_-f_+\,dx \]</div>
+        <p>이다. (3) \(\operatorname{Tr}M_k^n = \operatorname{Tr}(G_0V)^n\)이므로 두 핵의 행렬식은 같다. \(\lambda = \mu\), \(K = G_0V\)로 놓은 식 <a class="ref" href="#eq-determinant-log-derivative"></a>과 \((1 - \mu G_0V)^{-1}G_0 = G_\mu\)에서</p>
+        <div class="formula">\[ \begin{aligned} &\partial_\mu\ln\det(1 - \mu G_0V) \\ &\quad = -\int G_\mu(x, x)\,V(x)\,dx \\ &\quad = \frac{\partial_\mu W}W \end{aligned} \]</div>
+        <p>이다. \(\mu = 0\)에서 행렬식은 1, \(W = 2ik\)이므로 \(\det(1 - \mu G_0V) = W/(2ik)\)이고, \(\mu = 1\)에서 \(1/t\)이다. ∎ 행렬식을 해의 경계값으로 바꾸는 이 논법이 19장의 <a href="ch19.html#thm-gelfand-yaglom">겔판트-야글롬 정리</a>에서 다시 나온다. 델타 퍼텐셜에서는 식 <a class="ref" href="#eq-delta-amplitudes"></a>에서 바로 보인다.</p>
+      </details>
     </div>
   </section>
 </main>

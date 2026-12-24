@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>04 SU(N)와 영 도표 · 지식따개</title>
-<meta name="description" content="su(3)와 겔만 행렬 · 카르탄 부분대수, 근과 가중치 · 최고 가중치와 su(3)의 기약 표현 · 단순 근과 딘킨 도형 · 텐서 방법과 영 도표 · 텐서곱의 분해 · 카시미르 값과 딘킨 지수">
+<meta name="description" content="겔만 행렬에서 근과 가중치를 읽어 su(3)의 기약 표현 (p, q)를 모두 구하고 차원 공식을 증명한 뒤, 영 도표와 가중치 두 방법으로 텐서곱을 분해하고, 완비성 관계에서 SU(N)의 카시미르 값과 색 인자를 계산한다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,909 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="math-phys-grad" data-field="phys" data-chapter="ch04">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">04</span></div>
+    <h1 data-fill="chapter-title">SU(N)와 영 도표</h1>
+    <p class="lead">3장은 \(\mathfrak{su}(2)\)의 기약 표현을 \(J_3\)의 고유값 사다리로 모두 구했다. 쿼크의 색을 섞는 \(SU(3)\)에는 서로 교환하는 생성자가 둘 있어서, 사다리가 평면 위의 격자로 바뀐다. 이 장은 겔만 행렬에서 출발해 그 격자의 방향(근)과 점(가중치)을 읽고, 기약 표현을 두 정수 \((p, q)\)로 모두 분류한다. 그 다음 2장의 대칭군 \(S_n\)을 다시 불러 영 도표로 \(SU(N)\)의 표현을 그리고, 텐서곱을 분해하고, 『양자장론』의 모든 게이지 이론 계산에 곱해지는 색 인자를 완비성 관계 하나에서 얻는다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>겔만 행렬을 만들고, 교환자와 반교환자에서 \(f_{abc}\)와 \(d_{abc}\)를 손과 코드로 계산할 수 있다.</li>
+      <li>카르탄 부분대수로 근과 가중치를 정의하고, 근마다 \(\mathfrak{su}(2)\)가 하나씩 있다는 것에서 사다리 조건을 증명할 수 있다.</li>
+      <li>\(\mathfrak{su}(3)\)의 기약 표현을 최고 가중치 \((p, q)\)로 분류하고, 가중치 도형을 그리고, 차원 공식을 증명할 수 있다.</li>
+      <li>단순 근과 딘킨 도형에서 근 전체를 되살리고, 영 도표와 갈고리 길이로 \(SU(N)\) 표현의 차원을 구할 수 있다.</li>
+      <li>텐서곱을 가중치와 영 도표 두 방법으로 분해하고, 완비성 관계에서 \(C_2(R)\)과 \(T(R)\)을 계산할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b><a href="ch03.html#def-structure-constants">3장의 구조 상수</a>와 <a href="ch03.html#eq-generator-normalization">규격화</a>, <a href="ch03.html#def-adjoint-representation">수반 표현</a>, <a href="ch03.html#def-casimir-operator">카시미르 연산자</a>, <a href="ch03.html#thm-su2-irreps">\(\mathfrak{su}(2)\)의 기약 표현</a>, <a href="ch02.html#thm-schur-lemma">2장의 슈어 보조정리</a>, <a href="ch02.html#thm-compact-group-representations">콤팩트 군의 표현</a>, <a href="ch02.html#ex-three-particle-decomposition">동일 입자 세 개의 상태 공간</a>, <a href="../../math-phys/chapters/ch08.html#thm-simultaneous-diag">학부 8장의 동시 대각화</a>. 이 책은 \(\hbar = c = 1\)로 쓴다.</p>
   </header>
 
+  <!-- ============================================================ 4.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>su(3)와 겔만 행렬</h2>
+    <p>『양자장론』 15장의 쿼크장은 세 값을 갖는 색이라는 지수를 달고 있고, 게이지 변환은 그 세 성분을 \(SU(3)\)의 행렬로 섞는다. 게이지장은 생성자의 수만큼, 곧 여덟 개 있고, 그 사이의 상호작용의 세기에는 구조 상수 \(f_{abc}\)가 곱해진다. 3장은 구조 상수를 대각합으로 계산하는 식까지 세웠지만 값을 구한 것은 \(\mathfrak{su}(2)\)뿐이다. 이 절은 \(\mathfrak{su}(3)\)의 생성자 여덟 개를 실제로 적는다. 파울리 행렬을 \(3 \times 3\) 행렬의 세 자리에 끼워 넣으면 거의 다 되고, 교환자에서 \(f_{abc}\)를, 반교환자에서 \(\mathfrak{su}(2)\)에는 없던 대칭인 수 \(d_{abc}\)를 얻는다.</p>
+    <h3 id="s1-gell-mann">생성자 여덟 개</h3>
+    <p>\(\mathfrak{su}(3)\)는 대각합이 0인 \(3 \times 3\) 에르미트 행렬이 이루는 8차원 실수 벡터 공간이다. 물리학에서 쓰는 표준 기저는 다음이다.</p>
+    <div class="box def" id="def-gell-mann-matrices"><div class="box-h">겔만 행렬</div>
+      <p>다음 여덟 행렬을 <span class="term">겔만 행렬</span> <span class="en">(Gell-Mann matrices)</span>이라 하고, \(\mathfrak{su}(3)\)의 생성자를 \(T_a = \tfrac12\lambda_a\)로 고른다.</p>
+      <div class="formula" id="eq-gell-mann-matrices">\[ \begin{aligned} \lambda_1 &= \left(\begin{smallmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 0\end{smallmatrix}\right) & \lambda_2 &= \left(\begin{smallmatrix} 0 & -i & 0 \\ i & 0 & 0 \\ 0 & 0 & 0\end{smallmatrix}\right) \\[4pt] \lambda_4 &= \left(\begin{smallmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 1 & 0 & 0\end{smallmatrix}\right) & \lambda_5 &= \left(\begin{smallmatrix} 0 & 0 & -i \\ 0 & 0 & 0 \\ i & 0 & 0\end{smallmatrix}\right) \\[4pt] \lambda_6 &= \left(\begin{smallmatrix} 0 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0\end{smallmatrix}\right) & \lambda_7 &= \left(\begin{smallmatrix} 0 & 0 & 0 \\ 0 & 0 & -i \\ 0 & i & 0\end{smallmatrix}\right) \\[4pt] \lambda_3 &= \left(\begin{smallmatrix} 1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 0\end{smallmatrix}\right) & \lambda_8 &= \tfrac1{\sqrt3}\left(\begin{smallmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -2\end{smallmatrix}\right) \end{aligned} \]</div>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>규칙을 읽어 두면 외울 것이 없다. \((\lambda_1, \lambda_2)\), \((\lambda_4, \lambda_5)\), \((\lambda_6, \lambda_7)\)은 \(\sigma_1\)과 \(\sigma_2\)를 각각 축 1·2, 1·3, 2·3의 자리에 넣은 것이다. \(\lambda_3\)은 축 1·2의 \(\sigma_3\)이고, \(\lambda_8\)은 대각합이 0이면서 \(\operatorname{tr}(\lambda_3\lambda_8) = 0\)인 남은 대각 행렬이다. 규격화도 맞다. 대각선 밖의 여섯은 크기가 1인 성분이 둘씩이고 \(\operatorname{tr}\lambda_8^2 = \tfrac13(1 + 1 + 4) = 2\)이므로 \(\operatorname{tr}(\lambda_a\lambda_b) = 2\delta_{ab}\), 곧 <a href="ch03.html#eq-generator-normalization">3장 식 (3.12)</a>의 \(\operatorname{tr}(T_aT_b) = \tfrac12\delta_{ab}\)다.</p>
+    <p>\(SU(N)\)도 똑같이 만든다. 두 축을 고르는 방법 \(\tfrac12N(N-1)\)가지마다 \(\tfrac12\sigma_1\), \(\tfrac12\sigma_2\)를 넣고, 대각합이 0인 대각 행렬 \(N - 1\)개를 더하면 모두 \(N(N - 1) + N - 1 = N^2 - 1\)개다.</p>
+
+    <h3 id="s1-f-d">교환자와 반교환자</h3>
+    <p>두 생성자의 곱 \(T_aT_b\)를 알려면 교환자와 함께 반교환자도 있어야 한다. \(\{T_a, T_b\} = T_aT_b + T_bT_a\)는 에르미트이므로 단위 행렬과 \(T_c\)의 실수 계수 합으로 쓸 수 있다. \(\{T_a, T_b\} = c_{ab}\mathbf 1 + d_{abc}T_c\)로 두고 대각합을 취하면 왼쪽은 \(2\cdot\tfrac12\delta_{ab}\), 오른쪽은 \(c_{ab}N\)이므로 \(c_{ab} = \tfrac1N\delta_{ab}\)이다. \(T_c\)를 곱해 대각합을 취하면 \(d_{abc}\)를 얻는다. \(SU(3)\)에서 정리하면 다음과 같다.</p>
+    <div class="formula" id="eq-su3-structure-constants">\[ \begin{gathered} [T_a, T_b] = if_{abc}T_c \\ \{T_a, T_b\} = \tfrac13\delta_{ab}\mathbf 1 + d_{abc}T_c \\ f_{abc} = -2i\operatorname{tr}\big([T_a, T_b]T_c\big) \\ d_{abc} = 2\operatorname{tr}\big(\{T_a, T_b\}T_c\big) \end{gathered} \]<div class="where">\(SU(N)\)에서는 둘째 줄의 \(\tfrac13\)이 \(\tfrac1N\)이 되고 나머지는 같다</div></div>
+    <p>\(f_{abc}\)는 <a href="ch03.html#eq-structure-constants-trace">3장 식 (3.13)</a>에서 본 대로 완전 반대칭이다. \(d_{abc}\)는 대각합의 순환 성질과 \(a \leftrightarrow b\) 대칭 때문에 <b>완전 대칭</b>이고, 에르미트 행렬 둘의 곱의 대각합이라 실수다. 위의 두 줄을 더해 반으로 나누면 곱셈표가 된다.</p>
+    <div class="formula" id="eq-sun-generator-product">\[ T_aT_b = \frac1{2N}\delta_{ab}\mathbf 1 + \tfrac12\big(d_{abc} + if_{abc}\big)T_c \]</div>
+    <p>\(N = 2\)에서는 \(\{\sigma_a, \sigma_b\} = 2\delta_{ab}\mathbf 1\)이라 \(d_{abc} = 0\)이고, 이 식은 <a href="../../math-phys/chapters/ch08.html#eq-pauli-product">학부 8장의 파울리 행렬의 곱</a> \(\sigma_a\sigma_b = \delta_{ab}\mathbf 1 + i\varepsilon_{abc}\sigma_c\)를 4로 나눈 것이다.</p>
+
+    <div class="box calc" id="calc-su3-commutator"><div class="box-h">겔만 행렬의 교환자: \(f_{123}\), \(f_{458}\)과 그 짝</div>
+      <p>식 <a class="ref" href="#eq-su3-structure-constants"></a>의 계수를 행렬 곱에서 직접 읽는다. \(e_{jk}\)는 \(j\)행 \(k\)열만 1인 행렬이고 \(e_{jk}e_{lm} = \delta_{kl}e_{jm}\)이다.</p>
+      <p><b>계산.</b> (1) <i>축 1·2.</i> 왼쪽 위 \(2 \times 2\) 자리의 파울리 행렬이므로 \([\lambda_1, \lambda_2] = 2i\lambda_3\)이다. 4로 나누면 \([T_1, T_2] = iT_3\)이다.</p>
+      <p>(2) <i>축 1·3.</i> 같은 까닭으로 \([\lambda_4, \lambda_5] = 2i\operatorname{diag}(1, 0, -1)\)이다. 이 대각 행렬은 \(\lambda_3\)도 \(\lambda_8\)도 아니고 둘의 합이다.</p>
+      <div class="formula" id="eq-su3-v-spin-diagonal">\[ \operatorname{diag}(1, 0, -1) = \tfrac12\lambda_3 + \tfrac{\sqrt3}2\lambda_8 \]</div>
+      <p>성분별로 \(\tfrac12 + \tfrac12 = 1\), \(-\tfrac12 + \tfrac12 = 0\), \(0 - 1 = -1\)이다. 따라서 \([T_4, T_5] = i\big(\tfrac12T_3 + \tfrac{\sqrt3}2T_8\big)\)이다.</p>
+      <p>(3) <i>축 2·3.</i> \([\lambda_6, \lambda_7] = 2i\operatorname{diag}(0, 1, -1)\)이고 \(\operatorname{diag}(0, 1, -1) = -\tfrac12\lambda_3 + \tfrac{\sqrt3}2\lambda_8\)이므로 \([T_6, T_7] = i\big({-\tfrac12}T_3 + \tfrac{\sqrt3}2T_8\big)\)이다.</p>
+      <p>(4) <i>다른 자리끼리.</i> \(\lambda_1 = e_{12} + e_{21}\), \(\lambda_4 = e_{13} + e_{31}\)이므로 \(\lambda_1\lambda_4 = e_{23}\), \(\lambda_4\lambda_1 = e_{32}\)이다. \([\lambda_1, \lambda_4] = e_{23} - e_{32} = i\lambda_7\)이고 \([T_1, T_4] = \tfrac i2T_7\)이다.</p>
+      <p>(5) <i>반교환자 하나.</i> \(\{T_4, T_4\} = \tfrac12\lambda_4^2 = \tfrac12\operatorname{diag}(1, 0, 1)\)이다. \(\tfrac13\mathbf 1\)을 빼면 \(\tfrac16\operatorname{diag}(1, -2, 1)\)이고, 이것은 \(\tfrac12T_3 - \tfrac1{2\sqrt3}T_8\)이다. 첫 성분은 \(\tfrac14 - \tfrac1{12} = \tfrac16\), 둘째는 \(-\tfrac14 - \tfrac1{12} = -\tfrac13\), 셋째는 \(\tfrac16\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(f_{123} = 1\), \(f_{128} = 0\), \(f_{147} = \tfrac12\), \(f_{453} = \tfrac12\), \(f_{458} = \tfrac{\sqrt3}2\), \(f_{673} = -\tfrac12\), \(f_{678} = \tfrac{\sqrt3}2\)이고 \(d_{443} = \tfrac12\), \(d_{448} = -\tfrac1{2\sqrt3}\)이다.</p>
+      <p><b>확인.</b> 세 자리의 \(\mathfrak{su}(2)\)는 축의 이름만 다르므로 교환자의 크기가 같아야 한다. \(\sum_cf_{45c}^2 = \tfrac14 + \tfrac34 = 1\), \(\sum_cf_{67c}^2 = \tfrac14 + \tfrac34 = 1\)로 \(\sum_cf_{12c}^2 = 1\)과 같다.</p>
+    </div>
+
+    <div class="box code" id="code-su3-structure-constants" data-run="python" data-packages="numpy" data-check="calc-su3-commutator">
+      <div class="box-h">\(\mathfrak{su}(3)\)의 구조 상수 전부와 \(SU(N)\)의 생성자</div>
+      <p>축의 짝마다 \(\tfrac12\sigma_1\), \(\tfrac12\sigma_2\)를 넣는 규칙으로 \(SU(N)\)의 생성자를 만들고, \(\operatorname{tr}(T_aT_bT_c)\) 하나에서 \(f_{abc}\)와 \(d_{abc}\)를 함께 뽑는다. <a class="ref" href="#calc-su3-commutator"></a>의 값을 확인하고, 0이 아닌 성분을 모두 찍는다. 그 다음 \(N = 2, \ldots, 6\)에서 야코비 항등식과 식 <a class="ref" href="#eq-sun-generator-product"></a>을 검사하고 제곱의 합 셋을 계산한다.</p>
+      <pre><code class="language-python">import numpy as np
+from itertools import combinations_with_replacement
+
+def generators(N):           # T_a = λ_a/2. N = 3이면 겔만 행렬의 순서
+    T = []
+    for k in range(1, N):    # 지수는 0부터: k는 본문의 k+1번째 축
+        for j in range(k):
+            S, A = np.zeros((2, N, N), complex)
+            S[j, k] = S[k, j] = 1
+            A[j, k], A[k, j] = -1j, 1j
+            T += [S / 2, A / 2]
+        diag = np.array([1] * k + [-k] + [0] * (N - k - 1))
+        T.append(np.diag(diag / np.sqrt(2 * k * (k + 1))) + 0j)
+    return np.array(T)
+
+def f_and_d(T):              # t_abc = tr(T_a T_b T_c)에서 한꺼번에
+    t = np.einsum("aij,bjk,cki-&gt;abc", T, T, T)
+    s = t.transpose(1, 0, 2)             # tr(T_b T_a T_c)
+    f, d = -2 * 1j * (t - s), 2 * (t + s)
+    assert np.allclose(f.imag, 0) and np.allclose(d.imag, 0)
+    return f.real, d.real
+
+# 1) 손 계산 4.1. 본문의 지수 1~8은 배열의 0~7이다
+f, d = f_and_d(generators(3))
+r3 = np.sqrt(3)
+hand_f = {"123": 1, "128": 0, "147": 1 / 2, "453": 1 / 2,
+          "458": r3 / 2, "673": -1 / 2, "678": r3 / 2}
+hand_d = {"443": 1 / 2, "448": -1 / (2 * r3)}
+for table, hand in ((f, hand_f), (d, hand_d)):
+    for abc, value in hand.items():
+        i, j, k = (int(c) - 1 for c in abc)
+        assert abs(table[i, j, k] - value) &lt; 1e-12
+
+# 2) 0이 아닌 성분 모두 (a &lt;= b &lt;= c만)를 값으로 묶어 찍는다
+for name, table in (("f", f), ("d", d)):
+    groups = {}
+    for i, j, k in combinations_with_replacement(range(8), 3):
+        v = round(table[i, j, k], 4)
+        if v:
+            groups.setdefault(v, []).append(f"{i+1}{j+1}{k+1}")
+    for v in sorted(groups, reverse=True):
+        print(f"{name} = {v:+.4f}:", *groups[v])
+
+# 3) 넓히기: SU(N)에서 야코비 항등식, T_a T_b의 식, 제곱의 합
+for N in range(2, 7):
+    T = generators(N)
+    f, d = f_and_d(T)
+    n, one = len(T), np.eye(N)
+    J = np.einsum("abe,ecg-&gt;abcg", f, f)
+    assert np.allclose(J + J.transpose(2, 0, 1, 3)
+                       + J.transpose(1, 2, 0, 3), 0)
+    rhs = (np.einsum("ab,ik-&gt;abik", np.eye(n), one) / N
+           + np.einsum("abc,cik-&gt;abik", d + 1j * f, T)) / 2
+    assert np.allclose(np.einsum("aij,bjk-&gt;abik", T, T), rhs)
+    CF = np.einsum("aij,ajk-&gt;ik", T, T).real
+    CA = np.einsum("acd,bcd-&gt;ab", f, f)
+    dd = np.einsum("acd,bcd-&gt;ab", d, d)
+    for M in (CF, CA, dd):               # 모두 단위 행렬의 상수배
+        assert np.allclose(M, M[0, 0] * np.eye(len(M)))
+    print(N, n, *(f"{M[0, 0]:.6f}" for M in (CF, CA, dd)))</code></pre>
+      <pre class="code-out"><code>f = +1.0000: 123
+f = +0.8660: 458 678
+f = +0.5000: 147 246 257 345
+f = -0.5000: 156 367
+d = +0.5774: 118 228 338
+d = +0.5000: 146 157 256 344 355
+d = -0.2887: 448 558 668 778
+d = -0.5000: 247 366 377
+d = -0.5774: 888
+2 3 0.750000 2.000000 0.000000
+3 8 1.333333 3.000000 1.666667
+4 15 1.875000 4.000000 3.000000
+5 24 2.400000 5.000000 4.200000
+6 35 2.916667 6.000000 5.333333</code></pre>
+      <p class="code-note">첫 네 줄은 \(a &lt; b &lt; c\)인 0이 아닌 \(f_{abc}\) 아홉 개를 값으로 묶은 것이다. \(0.8660 = \tfrac{\sqrt3}2\)이다. 다음 다섯 줄은 \(a \le b \le c\)인 \(d_{abc}\) 열여섯 개이고 \(0.5774 = \tfrac1{\sqrt3}\), \(0.2887 = \tfrac1{2\sqrt3}\)이다. 마지막 다섯 줄은 \(N\), 생성자의 수, 그리고 \(T_aT_a\), \(f_{acd}f_{bcd}\), \(d_{acd}d_{bcd}\)가 단위 행렬의 몇 배인지다. 앞의 둘은 기본 표현과 수반 표현의 카시미르 값 \(\tfrac{N^2 - 1}{2N}\)과 \(N\)이고 4.7절에서 유도한다. 셋째는 \(\tfrac{N^2 - 4}N\)이고 <a class="ref" href="#prob-d-tensor-square"></a>에서 구한다. \(N = 2\)에서 0이다.</p>
+    </div>
+
+    <h3 id="s1-conjugate">켤레 표현과 \(d_{abc}\)</h3>
+    <p>표현 \(D(g)\)의 모든 성분에 켤레를 취한 \(D(g)^*\)도 표현이다. \(\big(e^{i\alpha_aT_a}\big)^* = e^{-i\alpha_aT_a^*}\)이므로 켤레 표현 \(\bar R\)의 생성자는</p>
+    <div class="formula" id="eq-conjugate-generators">\[ T_a^{\bar R} = -\big(T_a^R\big)^* = -\big(T_a^R\big)^{\mathsf T} \]</div>
+    <p>이다. \(SU(3)\)의 기본 표현을 \(\mathbf 3\), 그 켤레를 \(\bar{\mathbf 3}\)이라 쓴다. 쿼크가 \(\mathbf 3\)이면 반쿼크가 \(\bar{\mathbf 3}\)이다.</p>
+    <div class="box ex" id="ex-conjugate-representation"><div class="box-h">\(\mathbf 2 \cong \bar{\mathbf 2}\)와 \(\mathbf 3 \not\cong \bar{\mathbf 3}\)</div>
+      <p>(가) \(SU(2)\)의 기본 표현이 그 켤레와 동치임을 보여라. (나) \(SU(3)\)에서는 그렇지 않음을 보여라.</p>
+      <p><b>풀이.</b> (가) \(\sigma_1, \sigma_3\)은 실수이고 \(\sigma_2\)는 순허수다. \(\sigma_2\)는 \(\sigma_1, \sigma_3\)과 반교환하고 자신과 교환하므로 \(\sigma_2\sigma_a\sigma_2 = -\sigma_a^*\)가 세 \(a\) 모두에서 성립한다. 따라서 \(S = \sigma_2\)로 \(S\,T_a\,S^{-1} = -T_a^*\)이다.</p>
+      <p>(나) \(S\,T_a\,S^{-1} = -T_a^*\)인 \(S\)가 있다면 대각합 \(\operatorname{tr}(\{T_a, T_b\}T_c)\)는 두 표현에서 같아야 한다. 그런데 켤레 표현에서는 부호가 셋 붙어 \(\operatorname{tr}(\{T_a^*, T_b^*\}T_c^*)\cdot(-1)^3 = -\tfrac12d_{abc}\)이다(\(d_{abc}\)는 실수). 두 값이 같으려면 \(d_{abc} = 0\)이어야 하는데 \(d_{118} = \tfrac1{\sqrt3}\)이므로 모순이다.</p>
+      <p><b>확인.</b> 교환 관계로는 둘을 구별할 수 없다. \([-T_a^*, -T_b^*] = [T_a, T_b]^* = -if_{abc}T_c^* = if_{abc}(-T_c^*)\)로 \(f_{abc}\)가 같다. 3차의 대칭 대각합까지 가야 차이가 보인다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 대각합이 『양자장론』 21장의 이상 계산에 나온다. 게이지 이론에 모순이 없으려면 왼손 페르미온의 이 대각합을 모두 더한 것이 0이어야 하는데, 여기의 부호 때문에 \(\mathbf 3\)과 \(\bar{\mathbf 3}\)이 짝을 이루면 저절로 만족된다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 4.2 -->
+  <section id="s2">
+    <h2>카르탄 부분대수, 근과 가중치</h2>
+    <p>3장 3.5절의 방법은 \(J_3\)을 대각화하고, 그 고유값을 1씩 올리고 내리는 \(J_\pm\)로 표현 전체를 훑는 것이었다. \(\mathfrak{su}(3)\)에서는 \(T_3\)과 \(T_8\)이 함께 대각 행렬이다. 그러면 상태의 이름표는 고유값 둘을 묶은 2차원 벡터가 되고, \(T_1 \pm iT_2\) 같은 연산자는 그 벡터를 정해진 방향으로 옮긴다. 이 절은 이름표(가중치)와 옮기는 방향(근)을 정의하고, 방향마다 \(\mathfrak{su}(2)\)가 하나씩 들어 있음을 증명한다. 그래서 \(\mathfrak{su}(2)\)에서 얻은 결과를 방향마다 다시 쓸 수 있다.</p>
+    <p>이 장에서 \(G\)는 \(SU(N)\)이고 표현은 유한 차원 유니타리 표현이다. 다만 이 절의 증명은 \(\operatorname{tr}(T_aT_b)\)를 \(\tfrac12\delta_{ab}\)로 고를 수 있다는 것만 쓰므로 다른 콤팩트 리 군에도 통한다.</p>
+
+    <h3 id="s2-cartan">함께 대각화하는 생성자</h3>
+    <div class="box def" id="def-cartan-subalgebra"><div class="box-h">카르탄 부분대수와 랭크</div>
+      <p>에르미트 생성자의 실수 선형 결합 가운데 서로 교환하는 것들로 이루어진 부분 공간이 더 늘릴 수 없게 크면 <span class="term">카르탄 부분대수</span> <span class="en">(Cartan subalgebra)</span>라 한다. 그 차원 \(r\)를 <span class="term">랭크</span> <span class="en">(rank)</span>라 하고, 기저를 다음으로 고른다.</p>
+      <div class="formula" id="eq-cartan-generators">\[ \begin{gathered} [H_i, H_j] = 0 \\ \operatorname{tr}(H_iH_j) = \tfrac12\delta_{ij} \end{gathered} \]<div class="where">\(i, j = 1, \ldots, r\)</div></div>
+    </div>
+    <p>\(\mathfrak{su}(N)\)에서 서로 교환하는 에르미트 행렬들은 <a href="../../math-phys/chapters/ch08.html#thm-simultaneous-diag">학부 8장의 동시 대각화</a>에 따라 유니타리 행렬 하나로 모두 대각화된다. 그러니 기저만 바꾸면 카르탄 부분대수는 언제나 대각합이 0인 대각 행렬 전체이고, 랭크는 \(N - 1\)이다. 규격화까지 맞춘 기저는 \(m = 1, \ldots, N - 1\)에 대해</p>
+    <div class="formula" id="eq-sun-cartan-generators">\[ H_m = \frac{\operatorname{diag}(\overbrace{1, \ldots, 1}^{m}, -m, 0, \ldots, 0)}{\sqrt{2m(m + 1)}} \]</div>
+    <p>이다. \(\operatorname{tr}H_m^2 = \frac{m + m^2}{2m(m + 1)} = \tfrac12\)이고, \(m &lt; m'\)이면 \(H_{m'}\)은 \(H_m\)이 0이 아닌 자리에서 상수라 \(\operatorname{tr}(H_mH_{m'}) = 0\)이다. \(N = 3\)이면 \(H_1 = T_3\), \(H_2 = T_8\)이다. 이 장의 모든 그림은 가로축이 \(H_1\), 세로축이 \(H_2\)다.</p>
+
+    <h3 id="s2-weights">가중치</h3>
+    <div class="box def" id="def-weight"><div class="box-h">가중치</div>
+      <p>표현 \(R\)에서 \(H_i^R\)는 서로 교환하는 에르미트 행렬이므로 함께 대각화하는 정규 직교 기저가 있다. 그 기저의 상태에서</p>
+      <div class="formula" id="eq-weight-definition">\[ H_i^R\lvert\boldsymbol\mu\rangle = \mu_i\lvert\boldsymbol\mu\rangle \]</div>
+      <p>일 때 실수 벡터 \(\boldsymbol\mu = (\mu_1, \ldots, \mu_r)\)를 상태의 <span class="term">가중치</span> <span class="en">(weight)</span>라 하고, 가중치가 \(\boldsymbol\mu\)인 상태의 공간의 차원을 그 가중치의 <span class="term">중복도</span> <span class="en">(multiplicity)</span>라 한다.</p>
+    </div>
+    <p>3장에서 \(J_3\)의 고유값 \(m\)을 가중치라 부른 것이 \(r = 1\)인 경우다. 기본 표현의 가중치는 식 <a class="ref" href="#eq-sun-cartan-generators"></a>의 대각 성분을 세로로 읽으면 된다. \(j\)번째 기저 벡터의 가중치를 \(\boldsymbol\nu_j\)라 하자. \(SU(3)\)에서는</p>
+    <div class="formula" id="eq-su3-fundamental-weights">\[ \begin{aligned} \boldsymbol\nu_1 &= \big(\tfrac12, \tfrac1{2\sqrt3}\big) \\ \boldsymbol\nu_2 &= \big({-\tfrac12}, \tfrac1{2\sqrt3}\big) \\ \boldsymbol\nu_3 &= \big(0, -\tfrac1{\sqrt3}\big) \end{aligned} \]</div>
+    <p>이고, 쿼크 모형의 이름으로 차례로 \(u, d, s\)다. 세 점은 원점을 중심으로 한 정삼각형을 이룬다. \(SU(N)\)에서도 마찬가지로 대칭이다. \(\sqrt2\,(H_m)_{jj}\)를 \(m\)행 \(j\)열에 적고 마지막 행을 모두 \(1/\sqrt N\)으로 채운 \(N \times N\) 행렬은 행이 정규 직교이므로 직교 행렬이고, 그러면 열도 정규 직교다. 곧 \(2\boldsymbol\nu_j\cdot\boldsymbol\nu_k + \tfrac1N = \delta_{jk}\)이다.</p>
+    <div class="formula" id="eq-sun-weight-products">\[ \boldsymbol\nu_j\cdot\boldsymbol\nu_k = \tfrac12\delta_{jk} - \frac1{2N} \]</div>
+    <p>두 가지가 바로 나온다. 식 <a class="ref" href="#eq-conjugate-generators"></a>에서 \(H_i^{\bar R} = -(H_i^R)^{\mathsf T}\)이므로 <b>켤레 표현의 가중치는 부호가 반대</b>다. 또 텐서곱의 생성자는 <a href="ch03.html#eq-total-angular-momentum">3장 식 (3.41)</a>처럼 더해지므로 <b>텐서곱에서 가중치는 더해진다</b>.</p>
+
+    <h3 id="s2-roots">근</h3>
+    <p>나머지 생성자는 가중치를 옮긴다. 옮기는 양을 찾으려면 수반 표현의 가중치를 보면 된다. <a href="ch03.html#eq-adjoint-derivation">3장 식 (3.17)</a>에서 수반 표현의 생성자는 \(X \mapsto [T_a, X]\)로 작용한다. \(X\)는 \(T_b\)의 복소 계수 결합까지 허용하고, 내적을 \(\langle X, Y\rangle = 2\operatorname{tr}(X^\dagger Y)\)로 두면 \(T_b\)들이 정규 직교 기저다.</p>
+    <div class="box def" id="def-root"><div class="box-h">근과 올림·내림 연산자</div>
+      <p>수반 표현의 0이 아닌 가중치를 <span class="term">근</span> <span class="en">(root)</span>이라 하고 \(\boldsymbol\alpha\)로 쓴다. 근에 해당하는 상태는</p>
+      <div class="formula" id="eq-root-commutator">\[ [H_i, E_{\boldsymbol\alpha}] = \alpha_iE_{\boldsymbol\alpha} \]</div>
+      <p>인 행렬 \(E_{\boldsymbol\alpha}\)이고, \(\operatorname{tr}(E_{\boldsymbol\alpha}^\dagger E_{\boldsymbol\alpha}) = \tfrac12\)로 규격화한다.</p>
+    </div>
+    <p>가중치가 0인 상태는 모든 \(H_i\)와 교환하는 행렬이다. \(X\)가 그러면 \(X + X^\dagger\)와 \(i(X - X^\dagger)\)도 그렇고, 카르탄 부분대수는 더 늘릴 수 없으므로 둘 다 \(H_i\)의 결합이다. 따라서 수반 표현의 가중치 0의 중복도는 랭크 \(r\)이고, 근의 수는 중복도까지 세어 \(\dim G - r\)이다.</p>
+    <p>\(\mathfrak{su}(N)\)에서는 근을 눈으로 읽을 수 있다. \(H_i\)가 대각 행렬이므로 \([H_i, e_{jk}] = \big((\boldsymbol\nu_j)_i - (\boldsymbol\nu_k)_i\big)e_{jk}\)이다. 곧</p>
+    <div class="formula" id="eq-sun-roots">\[ \begin{gathered} \boldsymbol\alpha = \boldsymbol\nu_j - \boldsymbol\nu_k \\ E_{\boldsymbol\alpha} = \tfrac1{\sqrt2}e_{jk} \end{gathered} \]<div class="where">\(j \ne k\). 근은 \(N(N - 1)\)개</div></div>
+    <p>이고, 식 <a class="ref" href="#eq-sun-weight-products"></a>에서 \(\boldsymbol\alpha^2 = \tfrac12 + \tfrac12 = 1\)이므로 길이가 모두 1이다. 근 하나에 행렬이 하나씩만 붙고, 근의 2배나 3배는 근이 아니라는 것도 보인다. 이 두 가지는 아래에서 일반적으로 증명한다.</p>
+    <p>근이 가중치를 옮기는 방향이라는 말은 한 줄로 확인된다. 어느 표현에서든 <a href="ch03.html#thm-representation-differential">3장의 정리 3.5</a>에 따라 식 <a class="ref" href="#eq-root-commutator"></a>이 그대로 성립하므로</p>
+    <div class="formula" id="eq-root-shifts-weight">\[ \begin{aligned} H_iE_{\boldsymbol\alpha}\lvert\boldsymbol\mu\rangle &= \big([H_i, E_{\boldsymbol\alpha}] + E_{\boldsymbol\alpha}H_i\big)\lvert\boldsymbol\mu\rangle \\ &= (\mu_i + \alpha_i)\,E_{\boldsymbol\alpha}\lvert\boldsymbol\mu\rangle \end{aligned} \]</div>
+    <p>이다. \(E_{\boldsymbol\alpha}\lvert\boldsymbol\mu\rangle\)는 가중치가 \(\boldsymbol\mu + \boldsymbol\alpha\)인 상태이거나 0이다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 300" role="img" aria-label="su(3)의 근 도형. 길이가 1인 근 여섯 개가 원점 둘레에 60도 간격으로 정육각형을 이룬다. 단순 근 α(1) = (1, 0)과 α(2) = (−1/2, √3/2)는 120도를 이루고, 둘의 합은 (1/2, √3/2)이다"><defs><marker id="f0401-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0401-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="18" class="t">(가) 근 도형</text><line x1="30" y1="158" x2="368" y2="158" class="s-line" style="stroke-width:1"/><line x1="186" y1="290" x2="186" y2="24" class="s-line" style="stroke-width:1"/><text x="366" y="151" class="t-math dim" text-anchor="end"><tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="194" y="33" class="t-math dim"><tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><line x1="186" y1="158" x2="290.0" y2="158.0" class="s-acc" style="stroke-width:3" marker-end="url(#f0401-a)"/><line x1="186" y1="158" x2="82.0" y2="158.0" class="s-line" style="stroke-width:1.8" marker-end="url(#f0401-b)"/><line x1="186" y1="158" x2="134.0" y2="67.9" class="s-acc" style="stroke-width:3" marker-end="url(#f0401-a)"/><line x1="186" y1="158" x2="238.0" y2="248.1" class="s-line" style="stroke-width:1.8" marker-end="url(#f0401-b)"/><line x1="186" y1="158" x2="238.0" y2="67.9" class="s-line" style="stroke-width:1.8" marker-end="url(#f0401-b)"/><line x1="186" y1="158" x2="134.0" y2="248.1" class="s-line" style="stroke-width:1.8" marker-end="url(#f0401-b)"/><text x="298" y="180" class="t-math acc"><tspan font-weight="700"><tspan font-style="italic">α</tspan></tspan><tspan baseline-shift="super" font-size="72%">(1)</tspan></text><text x="124.0" y="59.9" class="t-math acc" text-anchor="end"><tspan font-weight="700"><tspan font-style="italic">α</tspan></tspan><tspan baseline-shift="super" font-size="72%">(2)</tspan></text><text x="246.0" y="59.9" class="t-math"><tspan font-weight="700"><tspan font-style="italic">α</tspan></tspan><tspan baseline-shift="super" font-size="72%">(1)</tspan> + <tspan font-weight="700"><tspan font-style="italic">α</tspan></tspan><tspan baseline-shift="super" font-size="72%">(2)</tspan></text><text x="76" y="180" class="t-math dim" text-anchor="end">−<tspan font-weight="700"><tspan font-style="italic">α</tspan></tspan><tspan baseline-shift="super" font-size="72%">(1)</tspan></text><text x="246.0" y="266.1" class="t-math dim">−<tspan font-weight="700"><tspan font-style="italic">α</tspan></tspan><tspan baseline-shift="super" font-size="72%">(2)</tspan></text><circle cx="186" cy="158" r="4.5" class="f-dim"/><circle cx="186" cy="158" r="9" class="s-line" style="stroke-width:1.4"/><path d="M216,158 A30,30 0 0 0 171,132" class="s-line" style="stroke-width:1.2"/><text x="224" y="144" class="t-dim">120°</text></svg><svg viewBox="0 0 380 300" role="img" aria-label="3과 3bar의 가중치. 3의 가중치 셋은 아래로 향한 정삼각형 (1/2, 0.289), (−1/2, 0.289), (0, −0.577)이고 3bar는 그것을 원점에 대해 뒤집은 정삼각형이다"><text x="10" y="18" class="t">(나) 기본 표현과 그 켤레의 가중치</text><line x1="30" y1="160" x2="368" y2="160" class="s-line" style="stroke-width:1"/><line x1="190" y1="292" x2="190" y2="34" class="s-line" style="stroke-width:1"/><text x="366" y="153" class="t-math dim" text-anchor="end"><tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="198" y="43" class="t-math dim"><tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><polygon points="280.0,108.0 100.0,108.0 190.0,263.9" class="s-acc" style="stroke-width:1.8"/><circle cx="280.0" cy="108.0" r="6" class="f-acc"/><circle cx="100.0" cy="108.0" r="6" class="f-acc"/><circle cx="190.0" cy="263.9" r="6" class="f-acc"/><polygon points="100.0,212.0 280.0,212.0 190.0,56.1" class="s-acc2" style="stroke-width:1.8;stroke-dasharray:6 4"/><rect x="94.5" y="206.5" width="11" height="11" class="f-acc2"/><rect x="274.5" y="206.5" width="11" height="11" class="f-acc2"/><rect x="184.5" y="50.6" width="11" height="11" class="f-acc2"/><text x="284.0" y="96.0" class="t-math acc" text-anchor="middle"><tspan font-weight="700"><tspan font-style="italic">ν</tspan></tspan><tspan baseline-shift="sub" font-size="72%">1</tspan> (<tspan font-style="italic">u</tspan>)</text><text x="96.0" y="96.0" class="t-math acc" text-anchor="middle"><tspan font-weight="700"><tspan font-style="italic">ν</tspan></tspan><tspan baseline-shift="sub" font-size="72%">2</tspan> (<tspan font-style="italic">d</tspan>)</text><text x="204.0" y="277.9" class="t-math acc" text-anchor="start"><tspan font-weight="700"><tspan font-style="italic">ν</tspan></tspan><tspan baseline-shift="sub" font-size="72%">3</tspan> (<tspan font-style="italic">s</tspan>)</text><text x="98.0" y="236.0" class="t-math acc2" text-anchor="middle">−<tspan font-weight="700"><tspan font-style="italic">ν</tspan></tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="282.0" y="236.0" class="t-math acc2" text-anchor="middle">−<tspan font-weight="700"><tspan font-style="italic">ν</tspan></tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="178.0" y="60.1" class="t-math acc2" text-anchor="end">−<tspan font-weight="700"><tspan font-style="italic">ν</tspan></tspan><tspan baseline-shift="sub" font-size="72%">3</tspan></text><text x="298.0" y="112.0" class="t-math acc"><tspan font-weight="700">3</tspan></text><text x="298.0" y="216.0" class="t-math acc2"><tspan font-weight="700">3</tspan>*</text></svg></div>
+      <figcaption><b>그림 4-1.</b> (가) \(\mathfrak{su}(3)\)의 근 여섯 개와, 원점의 가중치 0(중복도 2). 이름 \(\boldsymbol\alpha^{(1)}, \boldsymbol\alpha^{(2)}\)는 4.3절에서 정하는 단순 근이다. (나) 기본 표현 \(\mathbf 3\)(동그라미)과 켤레 표현(네모, \(\bar{\mathbf 3}\)을 <b>3</b>*로 적었다)의 가중치. 한 삼각형의 두 꼭짓점을 잇는 벡터가 근이다. 두 그림의 축척은 다르다.</figcaption>
+    </figure>
+
+    <h3 id="s2-su2">근마다 \(\mathfrak{su}(2)\)가 하나씩 있다</h3>
+    <div class="box thm" id="thm-root-su2"><div class="box-h">근이 만드는 \(\mathfrak{su}(2)\)</div>
+      <p>\(\boldsymbol\alpha\)가 근이면 \(-\boldsymbol\alpha\)도 근이고 \(E_{-\boldsymbol\alpha} = E_{\boldsymbol\alpha}^\dagger\)로 고를 수 있다. 이때 \([E_{\boldsymbol\alpha}, E_{-\boldsymbol\alpha}] = \boldsymbol\alpha\cdot\mathbf H\)이고, 다음 셋은 \(\mathfrak{su}(2)\)의 교환 관계를 만족한다.</p>
+      <div class="formula" id="eq-root-su2">\[ \begin{gathered} J_3 = \frac{\boldsymbol\alpha\cdot\mathbf H}{\boldsymbol\alpha^2} \\[6pt] J_\pm = \frac{\sqrt2}{\lvert\boldsymbol\alpha\rvert}E_{\pm\boldsymbol\alpha} \end{gathered} \]</div>
+      <p>또 \(E_{\boldsymbol\alpha}\)는 상수배를 빼고 하나뿐이고, \(\boldsymbol\alpha\)의 정수배 가운데 근은 \(\pm\boldsymbol\alpha\)뿐이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>\(-\boldsymbol\alpha\).</i> 식 <a class="ref" href="#eq-root-commutator"></a>에 수반을 취하면 \([H_i, E_{\boldsymbol\alpha}]^\dagger = -[H_i, E_{\boldsymbol\alpha}^\dagger]\)이므로 \([H_i, E_{\boldsymbol\alpha}^\dagger] = -\alpha_iE_{\boldsymbol\alpha}^\dagger\)이다.</p>
+    <p>(2) <i>둘의 교환자.</i> \(X = [E_{\boldsymbol\alpha}, E_{-\boldsymbol\alpha}]\)는 가중치가 \(\boldsymbol\alpha - \boldsymbol\alpha = 0\)이고 에르미트이므로 \(X = \beta_iH_i\)이다. 계수는 \(\operatorname{tr}(H_iH_j) = \tfrac12\delta_{ij}\)와 대각합의 순환 성질로 구한다.</p>
+    <div class="formula" id="eq-root-commutator-coefficient">\[ \begin{aligned} \beta_i &= 2\operatorname{tr}\big(H_i[E_{\boldsymbol\alpha}, E_{-\boldsymbol\alpha}]\big) \\ &= 2\operatorname{tr}\big([H_i, E_{\boldsymbol\alpha}]E_{-\boldsymbol\alpha}\big) \\ &= 2\alpha_i\operatorname{tr}\big(E_{\boldsymbol\alpha}^\dagger E_{\boldsymbol\alpha}\big) = \alpha_i \end{aligned} \]</div>
+    <p>(3) <i>교환 관계.</i> \([J_3, J_\pm] = \pm\frac{\boldsymbol\alpha\cdot\boldsymbol\alpha}{\boldsymbol\alpha^2}J_\pm = \pm J_\pm\)이고 \([J_+, J_-] = \frac2{\boldsymbol\alpha^2}\,\boldsymbol\alpha\cdot\mathbf H = 2J_3\)이다. <a href="ch03.html#eq-ladder-operators">3장 식 (3.29)</a>와 같다.</p>
+    <p>(4) <i>근의 정수배.</i> \(E_{-\boldsymbol\alpha}\)와 모든 \(H_i\), 그리고 가중치가 \(k\boldsymbol\alpha\)(\(k = 1, 2, \ldots\))인 상태 전부가 펼치는 공간은 (3)의 \(J_3, J_\pm\)에 불변이다. 그 위에서 \(\operatorname{tr}J_3 = \tfrac12\operatorname{tr}[J_+, J_-] = 0\)이다. \(J_3\)의 고유값은 차례로 \(-1, 0, k\)이므로, 가중치가 \(k\boldsymbol\alpha\)인 독립인 상태의 수를 \(n_k\)라 하면 \(\sum_kk\,n_k = 1\)이다. \(n_1 \ge 1\)이므로 \(n_1 = 1\)이고 나머지는 0이다. 음의 정수배는 (1)에 따라 이것의 수반이다. ∎</p>
+    <p>이제 3장의 결과가 근의 방향마다 하나씩 조건을 준다. 이 조건 하나가 이 장의 모든 정수(\((p, q)\), 카르탄 행렬, 영 도표의 행의 길이)의 출처다.</p>
+    <div class="box thm" id="thm-weight-ladder"><div class="box-h">가중치의 사다리 조건</div>
+      <p>\(\boldsymbol\mu\)가 표현 \(R\)의 가중치이고 \(\boldsymbol\alpha\)가 근이면 다음이 성립한다.</p>
+      <p>i. \(\boldsymbol\mu + k\boldsymbol\alpha\)(\(k\)는 정수) 꼴의 가중치는 \(-k_- \le k \le k_+\)에서 빠짐없이 나오고</p>
+      <div class="formula" id="eq-weight-ladder">\[ \frac{2\boldsymbol\alpha\cdot\boldsymbol\mu}{\boldsymbol\alpha^2} = k_- - k_+ \in \mathbb Z \]</div>
+      <p>이다. \(k_\pm\)는 \(\boldsymbol\mu \pm k\boldsymbol\alpha\)가 가중치인 가장 큰 \(k\)다. 가중치의 범위이지, 상태 하나에 \(E_{\pm\boldsymbol\alpha}\)를 작용할 수 있는 횟수가 아니다.</p>
+      <p>ii. \(\boldsymbol\mu\)를 \(\boldsymbol\alpha\)에 수직인 면에 대해 반사한 \(\boldsymbol\mu - \frac{2\boldsymbol\alpha\cdot\boldsymbol\mu}{\boldsymbol\alpha^2}\boldsymbol\alpha\)도 가중치이고 중복도가 같다. 이 반사를 <span class="term">바일 반사</span> <span class="en">(Weyl reflection)</span>라 한다.</p>
+    </div>
+    <p><b>증명.</b> 가중치가 \(\boldsymbol\mu + k\boldsymbol\alpha\)인 상태를 모든 정수 \(k\)에 대해 모은 공간 \(W\)는 식 <a class="ref" href="#eq-root-shifts-weight"></a>에 따라 <a class="ref" href="#thm-root-su2"></a>의 \(J_3, J_\pm\)에 불변이다. 그래서 \(W\)는 스핀 \(j\) 표현들의 직합이다. \(W\)에서 \(J_3\)의 고유값은 \(m_k = \frac{\boldsymbol\alpha\cdot\boldsymbol\mu}{\boldsymbol\alpha^2} + k\)이므로 \(k\)와 하나씩 짝을 이룬다. <a href="ch03.html#thm-su2-irreps">3장의 정리 3.8</a>에서 \(2m_0\)은 정수다. \(W\)에 들어 있는 가장 큰 스핀을 \(j\)라 하면 \(m\)은 \(-j\)부터 \(j\)까지 빠짐없이 나오므로 \(k_+ = j - m_0\), \(k_- = j + m_0\)이고, 빼면 i이다. 또 \(\mathfrak{su}(2)\)의 어느 표현에서나 \(m\)과 \(-m\)의 중복도는 같다. \(-m_0\)은 \(k = -2m_0\)에 해당하므로 ii를 얻는다. ∎</p>
+    <div class="box ex" id="ex-su3-three-spins"><div class="box-h">\(\mathfrak{su}(3)\) 안의 \(\mathfrak{su}(2)\) 셋</div>
+      <p>(가) <a class="ref" href="#calc-su3-commutator"></a>의 세 자리를 근으로 다시 읽어라. (나) \(\mathbf 3\)의 가중치에서 사다리 조건을 확인하고, 바일 반사가 세 상태를 어떻게 옮기는지 구하라.</p>
+      <p><b>풀이.</b> (가) \(T_1 + iT_2 = e_{12}\), \(T_4 + iT_5 = e_{13}\), \(T_6 + iT_7 = e_{23}\)이고 모두 \(\sqrt2E_{\boldsymbol\alpha}\)다. \(\lvert\boldsymbol\alpha\rvert = 1\)이므로 식 <a class="ref" href="#eq-root-su2"></a>의 \(J_+\) 그대로다.</p>
+      <div class="table-wrap"><table class="nowrap">
+        <thead><tr><th>\(J_+\)</th><th>근</th><th>\(J_3 = \boldsymbol\alpha\cdot\mathbf H\)</th><th>이름</th></tr></thead>
+        <tbody>
+          <tr><td>\(T_1 + iT_2\)</td><td>\((1, 0)\)</td><td>\(T_3\)</td><td>아이소스핀</td></tr>
+          <tr><td>\(T_4 + iT_5\)</td><td>\((\tfrac12, \tfrac{\sqrt3}2)\)</td><td>\(\tfrac12T_3 + \tfrac{\sqrt3}2T_8\)</td><td>V-스핀</td></tr>
+          <tr><td>\(T_6 + iT_7\)</td><td>\((-\tfrac12, \tfrac{\sqrt3}2)\)</td><td>\(-\tfrac12T_3 + \tfrac{\sqrt3}2T_8\)</td><td>U-스핀</td></tr>
+        </tbody>
+      </table></div>
+      <p>셋째 열은 손 계산에서 얻은 \([T_4, T_5]\), \([T_6, T_7]\)의 오른쪽과 같다. \([J_1, J_2] = iJ_3\)이기 때문이다. 구조 상수 \(\tfrac12\)과 \(\tfrac{\sqrt3}2\)은 근의 성분이었다.</p>
+      <p>(나) \(\boldsymbol\alpha = \boldsymbol\nu_1 - \boldsymbol\nu_2\)이면 식 <a class="ref" href="#eq-sun-weight-products"></a>에서 \(2\boldsymbol\alpha\cdot\boldsymbol\nu_1 = 1\), \(2\boldsymbol\alpha\cdot\boldsymbol\nu_2 = -1\), \(2\boldsymbol\alpha\cdot\boldsymbol\nu_3 = 0\)이다. \(\boldsymbol\nu_1, \boldsymbol\nu_2\)가 스핀 \(\tfrac12\)이고 \(\boldsymbol\nu_3\)은 스핀 0이다. 반사는 \(\boldsymbol\nu_1 \to \boldsymbol\nu_1 - \boldsymbol\alpha = \boldsymbol\nu_2\)로, \(\boldsymbol\nu_1\)과 \(\boldsymbol\nu_2\)를 맞바꾸고 \(\boldsymbol\nu_3\)은 그대로 둔다.</p>
+      <p><b>확인.</b> 세 근의 바일 반사는 \(\boldsymbol\nu_1, \boldsymbol\nu_2, \boldsymbol\nu_3\)의 호환 셋이고, 이것으로 만드는 군은 <a href="ch01.html#calc-s3-table">1장의 \(S_3\)</a>다. 그래서 \(\mathfrak{su}(3)\)의 모든 가중치 도형은 정삼각형의 대칭을 가진다. 그림 4-1의 두 그림이 그렇다.</p>
+      <p><b>어디에 쓰이나.</b> \(SU(3)\) 안의 \(SU(2)\)를 고르는 일은 『양자장론』 18장의 비가환 힉스 기구에서 어느 게이지장이 질량을 얻는지 셀 때 쓴다(<a class="ref" href="#prob-su3-higgs-masses"></a>).</p>
+    </div>
+    <div class="callout warn"><strong>축의 눈금은 관례다</strong><p>\(H_2 = T_8\)의 고유값에 \(\tfrac1{\sqrt3}\)이 붙는 것은 \(\operatorname{tr}(H_iH_j) = \tfrac12\delta_{ij}\)로 두 축의 눈금을 맞췄기 때문이다. 그래야 근의 길이와 각을 그림에서 잴 수 있고 도형이 정삼각형과 정육각형이 된다. 쿼크 모형에서는 세로축에 초전하 \(Y = \tfrac2{\sqrt3}T_8\)을 쓰기도 한다. \(u, d\)가 \(\tfrac13\), \(s\)가 \(-\tfrac23\)이라 숫자는 깔끔하지만 내적은 바로 읽을 수 없다. 규격화가 \(\operatorname{tr}(T_aT_b) = \delta_{ab}\)이거나 \(2\delta_{ab}\)인 교재에서는 근의 길이가 1이 아니다. 사다리 조건의 왼쪽은 비율이라 어느 규격화에서나 같다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.3 -->
+  <section id="s3">
+    <h2>최고 가중치와 su(3)의 기약 표현</h2>
+    <p>『양자장론』에서 \(SU(3)\)의 표현은 \(\mathbf 3\), \(\bar{\mathbf 3}\), \(\mathbf 8\)처럼 차원으로 불린다. 이런 이름표가 몇 개나 더 있고, 각각의 차원은 얼마인가. 3장에서는 가장 높은 상태 하나에서 \(J_-\)로 내려오면 표현 전체가 나왔고, 그 높이 \(j\)가 유일한 이름표였다. 가중치가 평면 위의 점이 되면 "가장 높은"의 뜻부터 정해야 한다. 이 절은 평면에 순서를 주고, 같은 논법으로 \(SU(3)\)의 기약 표현을 음이 아닌 정수의 쌍 \((p, q)\)로 모두 분류하고, 차원 공식을 끝까지 증명한다.</p>
+
+    <h3 id="s3-order">순서와 최고 가중치</h3>
+    <p>0이 아닌 벡터의 <b>마지막 0이 아닌 성분</b>이 양수이면 그 벡터를 양이라 하고, \(\boldsymbol\mu - \boldsymbol\mu'\)이 양이면 \(\boldsymbol\mu\)가 \(\boldsymbol\mu'\)보다 높다고 하자. 그림에서는 위에 있을수록, 같은 높이면 오른쪽일수록 높다. 어느 두 벡터든 비교할 수 있고, 양인 벡터의 합은 양이다. 식 <a class="ref" href="#eq-su3-fundamental-weights"></a>에서 \(\boldsymbol\nu_1 &gt; \boldsymbol\nu_2 &gt; \boldsymbol\nu_3\)이므로 양의 근은 \(\boldsymbol\nu_j - \boldsymbol\nu_k\)(\(j &lt; k\))이고, 그 올림 연산자 \(e_{jk}\)는 대각선 위의 행렬이다. 식 <a class="ref" href="#eq-sun-cartan-generators"></a>을 쓰면 \(SU(N)\)에서도 그렇다. \(SU(3)\)의 양의 근 셋 가운데 다른 둘의 합이 아닌 것은</p>
+    <div class="formula" id="eq-su3-simple-roots">\[ \begin{aligned} \boldsymbol\alpha^{(1)} &= \boldsymbol\nu_1 - \boldsymbol\nu_2 = (1, 0) \\ \boldsymbol\alpha^{(2)} &= \boldsymbol\nu_2 - \boldsymbol\nu_3 = \big({-\tfrac12}, \tfrac{\sqrt3}2\big) \end{aligned} \]</div>
+    <p>이고, 셋째 양의 근은 \(\boldsymbol\alpha^{(1)} + \boldsymbol\alpha^{(2)} = \boldsymbol\nu_1 - \boldsymbol\nu_3\)이다. 이 둘을 단순 근이라 한다(4.4절).</p>
+    <div class="box def" id="def-highest-weight"><div class="box-h">최고 가중치와 \((p, q)\) 라벨</div>
+      <p>모든 양의 근 \(\boldsymbol\alpha\)에 대해 \(E_{\boldsymbol\alpha}\lvert\boldsymbol\mu\rangle = 0\)인 가중치 상태를 <span class="term">최고 가중치 상태</span>, 그 가중치를 <span class="term">최고 가중치</span> <span class="en">(highest weight)</span>라 한다. \(SU(3)\)에서 최고 가중치 \(\boldsymbol\mu\)의 <span class="term">딘킨 라벨</span> <span class="en">(Dynkin label)</span>은</p>
+      <div class="formula" id="eq-dynkin-labels">\[ \begin{aligned} p &= \frac{2\boldsymbol\alpha^{(1)}\cdot\boldsymbol\mu}{(\boldsymbol\alpha^{(1)})^2} \\ q &= \frac{2\boldsymbol\alpha^{(2)}\cdot\boldsymbol\mu}{(\boldsymbol\alpha^{(2)})^2} \end{aligned} \]</div>
+      <p>이다. 최고 가중치가 아닌 가중치에도 같은 식으로 정수 둘을 붙이고 \((a_1, a_2)\)로 쓴다.</p>
+    </div>
+    <p>\(\boldsymbol\nu_1, \boldsymbol\nu_2, \boldsymbol\nu_3\)의 \((a_1, a_2)\)는 식 <a class="ref" href="#eq-sun-weight-products"></a>에서 \((1, 0)\), \((-1, 1)\), \((0, -1)\)이다. 거꾸로 \((a_1, a_2)\)에서 \(H_1 = \tfrac12a_1\), \(H_2 = \tfrac{a_1 + 2a_2}{2\sqrt3}\)이다. \(\mathbf 3\)의 최고 가중치는 \(\boldsymbol\nu_1\), \(\bar{\mathbf 3}\)의 최고 가중치는 \(-\boldsymbol\nu_3\)이므로 \(\mathbf 3 = (1, 0)\), \(\bar{\mathbf 3} = (0, 1)\)이다. 이 두 가중치를</p>
+    <div class="formula" id="eq-su3-fundamental-highest">\[ \begin{gathered} \boldsymbol\mu^{(1)} = \boldsymbol\nu_1 = \big(\tfrac12, \tfrac1{2\sqrt3}\big) \\ \boldsymbol\mu^{(2)} = -\boldsymbol\nu_3 = \big(0, \tfrac1{\sqrt3}\big) \\ \boldsymbol\mu = p\,\boldsymbol\mu^{(1)} + q\,\boldsymbol\mu^{(2)} \end{gathered} \]</div>
+    <p>로 쓰면 \(\frac{2\boldsymbol\alpha^{(i)}\cdot\boldsymbol\mu^{(j)}}{(\boldsymbol\alpha^{(i)})^2} = \delta_{ij}\)이고, 라벨이 \((p, q)\)인 가중치는 셋째 줄 하나뿐이다.</p>
+    <div class="box thm" id="thm-highest-weight"><div class="box-h">\(SU(3)\)의 기약 표현의 분류</div>
+      <p>i. 기약 표현에는 최고 가중치 상태가 상수배를 빼고 하나뿐이고, 나머지 상태는 모두 이 상태에 내림 연산자를 거듭 작용해 얻는다.</p>
+      <p>ii. 최고 가중치가 같은 두 기약 표현은 동치다.</p>
+      <p>iii. 최고 가중치의 라벨 \(p, q\)는 음이 아닌 정수이고, 음이 아닌 정수의 쌍마다 기약 표현이 있다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>내려온 것이 전부다.</i> 표현 공간이 유한 차원이므로 가장 높은 가중치 \(\boldsymbol\mu\)가 있고, 양의 근의 \(E_{\boldsymbol\alpha}\)는 가중치를 더 높이므로 그 상태 \(v\)를 0으로 보낸다. \(v\)에 음의 근의 \(E\)를 몇 번이든 작용한 벡터들이 펼치는 공간을 \(W\)라 하자. \(W\)는 \(H_i\)와 음의 근의 \(E\)에 불변이다. 양의 근의 \(E_{\boldsymbol\alpha}\)는 내림 연산자들을 하나씩 지나 \(v\)까지 옮긴다. 지날 때 생기는 교환자가 \(H\)의 결합이거나 내림 연산자이면 그 항은 이미 \(W\) 안에 있고, 올림 연산자이면 지나야 할 내림 연산자가 하나 줄어든 항이다. 그 수에 대한 귀납법으로 결과는 모두 \(W\) 안에 있다. 따라서 \(W\)는 모든 생성자에 불변이고, 기약이면 표현 공간 전체다.</p>
+    <p>(2) <i>i.</i> \(W\)의 벡터 가운데 가중치가 \(\boldsymbol\mu\)인 것은 내림 연산자를 하나도 쓰지 않은 \(v\)뿐이고, 나머지는 모두 \(\boldsymbol\mu\)보다 낮다. 다른 최고 가중치 상태 \(v'\)이 있으면 (1)을 \(v'\)에 써서 \(\boldsymbol\mu\)도 \(v'\)의 가중치보다 높지 않다. 그러면 두 가중치가 같고 \(v'\)은 \(v\)의 상수배다.</p>
+    <p>(3) <i>ii.</i> 두 표현 \(V, V'\)의 최고 가중치 상태를 \(v, v'\)이라 하고, 직합 \(V \oplus V'\) 안에서 \((v, v')\)에 내림 연산자를 작용해 얻는 불변 부분 공간을 \(U\)라 하자. \(U\)에서 \(V\)로 가는 사영은 생성자와 교환하고 0이 아니므로, 상은 \(V\) 전체다. 그 핵 \(U \cap V'\)은 \(V'\)의 불변 부분 공간이라 0이거나 \(V'\)이다. \(V'\)이면 \((0, v') \in U\)인데, \(U\)에서 가중치 \(\boldsymbol\mu\)인 벡터는 \((v, v')\)의 상수배뿐이므로 모순이다. 그래서 \(U \cong V\)이고, 같은 까닭으로 \(U \cong V'\)이다.</p>
+    <p>(4) <i>iii.</i> 최고 가중치보다 높은 가중치는 없으므로 식 <a class="ref" href="#eq-weight-ladder"></a>에서 \(k_+ = 0\)이고 \(p, q\)는 \(k_- \ge 0\)이다. 거꾸로 \(\mathbf 3\)을 \(p\)번, \(\bar{\mathbf 3}\)을 \(q\)번 텐서곱한 공간에서 최고 가중치 상태끼리 곱한 벡터 \(v\)는 모든 올림 연산자가 0으로 보내고 가중치가 \(p\boldsymbol\mu^{(1)} + q\boldsymbol\mu^{(2)}\)이다. 이 공간은 <a href="ch02.html#thm-compact-group-representations">2장의 정리 2.6</a>에 따라 기약 표현의 직합이고, \(v\)의 성분이 0이 아닌 기약 성분에서 그 성분이 라벨 \((p, q)\)의 최고 가중치 상태다. ∎</p>
+    <p>증명은 랭크가 2라는 것을 쓰지 않았다. \(SU(N)\)의 기약 표현도 같은 방법으로 음이 아닌 정수 \(N - 1\)개로 분류된다(4.4절).</p>
+
+    <h3 id="s3-diagrams">가중치 도형을 그리는 법</h3>
+    <div class="box ex" id="ex-su3-octet-weights"><div class="box-h">\((1, 1)\)의 가중치와 가운데의 중복도</div>
+      <p>최고 가중치 \((1, 1)\)에서 내려가 가중치 도형을 그리고, 가중치 0의 중복도를 구하라.</p>
+      <p><b>풀이.</b> (1) <i>바깥.</i> \(\boldsymbol\mu = \boldsymbol\mu^{(1)} + \boldsymbol\mu^{(2)} = (\tfrac12, \tfrac{\sqrt3}2) = \boldsymbol\alpha^{(1)} + \boldsymbol\alpha^{(2)}\)이다. 바일 반사로 얻는 점들은 그림 4-1의 근 여섯 개이고 중복도는 모두 1이다.</p>
+      <p>(2) <i>안쪽.</i> \(p = q = 1\)이므로 \(\boldsymbol\alpha^{(1)}\)로도 \(\boldsymbol\alpha^{(2)}\)로도 한 번씩 내려갈 수 있다. 가중치 0에는 두 길로 닿는다.</p>
+      <div class="formula" id="eq-octet-zero-weight">\[ \begin{gathered} \lvert A\rangle = E_{-\boldsymbol\alpha^{(1)}}E_{-\boldsymbol\alpha^{(2)}}\lvert\boldsymbol\mu\rangle \\ \lvert B\rangle = E_{-\boldsymbol\alpha^{(2)}}E_{-\boldsymbol\alpha^{(1)}}\lvert\boldsymbol\mu\rangle \end{gathered} \]</div>
+      <p>두 벡터가 독립인지는 내적으로 판정한다. \([E_{\boldsymbol\alpha}, E_{-\boldsymbol\alpha}] = \boldsymbol\alpha\cdot\mathbf H\)를 거듭 쓴다. 먼저 \(\lVert E_{-\boldsymbol\alpha^{(2)}}\lvert\boldsymbol\mu\rangle\rVert^2 = \boldsymbol\alpha^{(2)}\cdot\boldsymbol\mu = \tfrac12\)이다. 이 상태의 가중치는 \(\boldsymbol\alpha^{(1)}\)이고, \(2\boldsymbol\alpha^{(1)}\)은 가중치가 아니므로 \(E_{\boldsymbol\alpha^{(1)}}\)이 0으로 보낸다. 따라서 \(\langle A\vert A\rangle = \boldsymbol\alpha^{(1)}\cdot\boldsymbol\alpha^{(1)}\times\tfrac12 = \tfrac12\)이고, 대칭으로 \(\langle B\vert B\rangle = \tfrac12\)이다. 교차항에서는 \([E_{\boldsymbol\alpha^{(1)}}, E_{-\boldsymbol\alpha^{(2)}}] = 0\)(\(\boldsymbol\alpha^{(1)} - \boldsymbol\alpha^{(2)}\)는 근도 0도 아니다)을 쓰면</p>
+      <div class="formula" id="eq-octet-gram">\[ \begin{aligned} &\langle A\vert B\rangle \\ &= \langle\boldsymbol\mu\vert E_{\boldsymbol\alpha^{(2)}}E_{\boldsymbol\alpha^{(1)}}E_{-\boldsymbol\alpha^{(2)}}E_{-\boldsymbol\alpha^{(1)}}\vert\boldsymbol\mu\rangle \\ &= \big(\boldsymbol\alpha^{(2)}\cdot\boldsymbol\mu\big)\big(\boldsymbol\alpha^{(1)}\cdot\boldsymbol\mu\big) = \tfrac14 \end{aligned} \]</div>
+      <p>이다. 내적 행렬의 행렬식이 \(\tfrac14 - \tfrac1{16} = \tfrac3{16} \ne 0\)이므로 두 벡터는 독립이다. <a class="ref" href="#thm-highest-weight"></a>의 i에 따라 가중치 0인 상태는 \(\lvert\boldsymbol\mu\rangle\)에서 내려온 것뿐인데, 셋째 음의 근으로 한 번에 내려오는 길이 하나 더 있다. 그러나 \([e_{21}, e_{32}] = -e_{31}\)에서 \(E_{-\boldsymbol\alpha^{(1)}-\boldsymbol\alpha^{(2)}} = -\sqrt2\,[E_{-\boldsymbol\alpha^{(1)}}, E_{-\boldsymbol\alpha^{(2)}}]\)이므로 그 상태는 \(-\sqrt2\,(\lvert A\rangle - \lvert B\rangle)\)이고 새 방향이 아니다. 따라서 중복도는 2이고, 차원은 \(6 + 2 = 8\)이다.</p>
+      <p><b>확인.</b> 근과 가중치 0(중복도 2)은 수반 표현의 가중치 전부이므로 \((1, 1)\)은 수반 표현 \(\mathbf 8\)이다. \(\lvert A\rangle, \lvert B\rangle\)의 사잇각은 \(\cos\theta = \tfrac14/\tfrac12 = \tfrac12\)인데, 수반 표현에서 \(\lvert A\rangle \propto \boldsymbol\alpha^{(1)}\cdot\mathbf H\), \(\lvert B\rangle \propto \boldsymbol\alpha^{(2)}\cdot\mathbf H\)이고 두 단순 근의 사잇각이 \(120^\circ\)이므로 부호를 빼면 맞다.</p>
+      <p><b>어디에 쓰이나.</b> 글루온 여덟 가지의 색이 이 도형이다. 『양자장론』 15장에서 가중치가 근인 여섯은 색을 바꾸고 가운데 둘은 바꾸지 않는다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 300" role="img" aria-label="(1, 1) = 8의 가중치 도형. 정육각형의 꼭짓점 여섯에 상태가 하나씩, 가운데에 둘 있다. 위에서부터 n, p, 가운데 줄 Σ−, Σ0과 Λ, Σ+, 아래 Ξ−, Ξ0이다"><text x="10" y="18" class="t">(가) (1, 1) = <tspan font-weight="700">8</tspan></text><path d="M134.0,43.0L246.0,43.0M134.0,43.0L78.0,140.0M134.0,43.0L190.0,140.0M246.0,43.0L190.0,140.0M246.0,43.0L302.0,140.0M78.0,140.0L190.0,140.0M78.0,140.0L134.0,237.0M190.0,140.0L302.0,140.0M190.0,140.0L134.0,237.0M190.0,140.0L246.0,237.0M302.0,140.0L246.0,237.0M134.0,237.0L246.0,237.0" class="s-line" style="stroke-width:1;stroke-opacity:.55"/><circle cx="134.0" cy="43.0" r="6" class="f-acc"/><text x="134.0" y="29.0" class="t-math" text-anchor="middle"><tspan font-style="italic">n</tspan></text><circle cx="246.0" cy="43.0" r="6" class="f-acc"/><text x="246.0" y="29.0" class="t-math" text-anchor="middle"><tspan font-style="italic">p</tspan></text><circle cx="78.0" cy="140.0" r="6" class="f-acc"/><text x="78.0" y="126.0" class="t-math" text-anchor="middle">Σ<tspan baseline-shift="super" font-size="72%">−</tspan></text><circle cx="190.0" cy="140.0" r="6" class="f-acc"/><circle cx="190.0" cy="140.0" r="11" class="s-acc" style="stroke-width:2"/><text x="190.0" y="172.0" class="t-math" text-anchor="middle">Σ<tspan baseline-shift="super" font-size="72%">0</tspan>, Λ</text><circle cx="302.0" cy="140.0" r="6" class="f-acc"/><text x="302.0" y="126.0" class="t-math" text-anchor="middle">Σ<tspan baseline-shift="super" font-size="72%">+</tspan></text><circle cx="134.0" cy="237.0" r="6" class="f-acc"/><text x="134.0" y="263.0" class="t-math" text-anchor="middle">Ξ<tspan baseline-shift="super" font-size="72%">−</tspan></text><circle cx="246.0" cy="237.0" r="6" class="f-acc"/><text x="246.0" y="263.0" class="t-math" text-anchor="middle">Ξ<tspan baseline-shift="super" font-size="72%">0</tspan></text><text x="268.0" y="48.0" class="t-dim">최고 가중치</text></svg><svg viewBox="0 0 380 300" role="img" aria-label="(3, 0) = 10의 가중치 도형. 아래로 향한 정삼각형에 상태가 넷, 셋, 둘, 하나씩 늘어서고 모두 한 번씩 나온다. 위에서부터 Δ 넷, Σ* 셋, Ξ* 둘, 맨 아래 Ω−이다"><text x="10" y="18" class="t">(나) (3, 0) = <tspan font-weight="700">10</tspan></text><path d="M64.0,51.3L148.0,51.3M64.0,51.3L106.0,124.0M148.0,51.3L232.0,51.3M148.0,51.3L106.0,124.0M148.0,51.3L190.0,124.0M232.0,51.3L316.0,51.3M232.0,51.3L190.0,124.0M232.0,51.3L274.0,124.0M316.0,51.3L274.0,124.0M106.0,124.0L190.0,124.0M106.0,124.0L148.0,196.7M190.0,124.0L274.0,124.0M190.0,124.0L148.0,196.7M190.0,124.0L232.0,196.7M274.0,124.0L232.0,196.7M148.0,196.7L232.0,196.7M148.0,196.7L190.0,269.5M232.0,196.7L190.0,269.5" class="s-line" style="stroke-width:1;stroke-opacity:.55"/><circle cx="64.0" cy="51.3" r="6" class="f-acc"/><text x="64.0" y="37.3" class="t-math" text-anchor="middle">Δ<tspan baseline-shift="super" font-size="72%">−</tspan></text><circle cx="148.0" cy="51.3" r="6" class="f-acc"/><text x="148.0" y="37.3" class="t-math" text-anchor="middle">Δ<tspan baseline-shift="super" font-size="72%">0</tspan></text><circle cx="232.0" cy="51.3" r="6" class="f-acc"/><text x="232.0" y="37.3" class="t-math" text-anchor="middle">Δ<tspan baseline-shift="super" font-size="72%">+</tspan></text><circle cx="316.0" cy="51.3" r="6" class="f-acc"/><text x="316.0" y="37.3" class="t-math" text-anchor="middle">Δ<tspan baseline-shift="super" font-size="72%">++</tspan></text><circle cx="106.0" cy="124.0" r="6" class="f-acc"/><text x="117.0" y="143.0" class="t-math">Σ*<tspan baseline-shift="super" font-size="72%">−</tspan></text><circle cx="190.0" cy="124.0" r="6" class="f-acc"/><text x="201.0" y="143.0" class="t-math">Σ*<tspan baseline-shift="super" font-size="72%">0</tspan></text><circle cx="274.0" cy="124.0" r="6" class="f-acc"/><text x="285.0" y="143.0" class="t-math">Σ*<tspan baseline-shift="super" font-size="72%">+</tspan></text><circle cx="148.0" cy="196.7" r="6" class="f-acc"/><text x="159.0" y="215.7" class="t-math">Ξ*<tspan baseline-shift="super" font-size="72%">−</tspan></text><circle cx="232.0" cy="196.7" r="6" class="f-acc"/><text x="243.0" y="215.7" class="t-math">Ξ*<tspan baseline-shift="super" font-size="72%">0</tspan></text><circle cx="190.0" cy="269.5" r="6" class="f-acc"/><text x="201.0" y="288.5" class="t-math">Ω<tspan baseline-shift="super" font-size="72%">−</tspan></text></svg></div>
+      <figcaption><b>그림 4-2.</b> 가중치 도형. 점 하나가 가중치 하나이고, 테를 두른 가운데 점은 중복도가 2다. 이웃한 점을 잇는 선은 근의 방향이다. 글자는 쿼크 모형에서 그 자리에 놓이는 중입자의 이름이다(4.6절). 가로축은 \(H_1 = T_3\), 세로축은 \(H_2 = T_8\)이고 두 그림의 축척은 다르다.</figcaption>
+    </figure>
+    <p>일반 \((p, q)\)의 도형은 층으로 되어 있다. 맨 바깥층은 변의 길이가 \(p\)와 \(q\)로 번갈아 나오는 육각형이다. 한 층 들어갈 때마다 \((p - 1, q - 1), (p - 2, q - 2), \ldots\)의 바깥층이 되고 중복도가 1씩 늘어난다. 둘 중 하나가 0이 되어 삼각형이 되면 그 안쪽의 중복도는 더 늘지 않는다. 이 규칙은 증명하지 않고 쓴다. \(p, q \le 7\)인 모든 경우에 아래 식 <a class="ref" href="#eq-su3-multiplicity"></a>과 같은 결과가 나옴을 계산으로 확인했다(<a class="ref" href="#code-su3-product-decomposition"></a>의 <code>irrep</code>으로 층을 하나씩 벗겨 비교하면 된다).</p>
+
+    <h3 id="s3-dimension">차원 공식</h3>
+    <p>층 규칙으로도 차원을 셀 수 있지만, 여기서는 대칭 텐서로 증명한다. \(\mathbf 3\)의 기저를 \(z_1, z_2, z_3\), \(\bar{\mathbf 3}\)의 쌍대 기저를 \(w_1, w_2, w_3\)이라는 변수로 쓰자. 그러면 \(\operatorname{Sym}^p(\mathbf 3) \otimes \operatorname{Sym}^q(\bar{\mathbf 3})\)는 \(z\)에 대해 \(p\)차 동차, \(w\)에 대해 \(q\)차 동차인 다항식 \(f(z, w)\)의 공간이다.</p>
+    <div class="box thm" id="thm-su3-irrep-dimension"><div class="box-h">\((p, q)\)의 차원</div>
+      <p>\(SU(3)\)의 표현으로서</p>
+      <div class="formula" id="eq-su3-symmetric-product">\[ \begin{aligned} &\operatorname{Sym}^p(\mathbf 3) \otimes \operatorname{Sym}^q(\bar{\mathbf 3}) \\ &\quad= \bigoplus_{k=0}^{\min(p, q)}(p - k, q - k) \end{aligned} \]</div>
+      <p>이고, 따라서 다음이 성립한다.</p>
+      <div class="formula" id="eq-su3-irrep-dimension">\[ \begin{aligned} &\dim(p, q) \\ &= \tfrac12(p + 1)(q + 1)(p + q + 2) \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) <i>최고 가중치 상태를 세면 된다.</i> 이 표현은 기약 표현의 직합이고, <a class="ref" href="#thm-highest-weight"></a>에 따라 기약 성분마다 최고 가중치 상태가 하나씩 있다. 그러니 \(E_{\boldsymbol\alpha}f = 0\)(\(\boldsymbol\alpha\)는 양의 근 셋)인 다항식을 모두 찾는다.</p>
+    <p>(2) <i>올림 연산자.</i> \(e_{12}\)는 \(z_2\)를 \(z_1\)로 바꾸고, 식 <a class="ref" href="#eq-conjugate-generators"></a>에 따라 \(-e_{12}^{\mathsf T}\)가 \(w_1\)을 \(-w_2\)로 바꾼다. 지수를 취하면 \(e^{te_{12}}\)은 변수를 다음처럼 바꾸는 것이다.</p>
+    <div class="formula" id="eq-raising-substitution">\[ \begin{gathered} z_2 \to z_2 + tz_1 \\ w_1 \to w_1 - tw_2 \end{gathered} \]</div>
+    <p>\(e_{13}\)과 \(e_{23}\)도 지수만 바꾸면 된다. \(E_{\boldsymbol\alpha}f = 0\)이라는 것은 \(f\)가 이 변수 바꾸기 셋에서 모든 \(t\)에 대해 변하지 않는다는 것과 같다. \(z\cdot w = z_1w_1 + z_2w_2 + z_3w_3\)은 셋 모두에서 변하지 않고, \(z_1\)과 \(w_3\)도 그렇다.</p>
+    <p>(3) <i>변수를 지운다.</i> \(z_1 \ne 0\), \(w_3 \ne 0\)인 점을 하나 잡고 \(t\)를 점마다 골라 차례로 변수를 바꾼다. \(e_{12}\)로 \(z_2\)를 0으로, \(e_{13}\)으로 \(z_3\)을 0으로 만든다. 그 다음 \(e_{23}\)은 \(z_3 \to z_3 + tz_2 = 0\)이라 \(z\)를 건드리지 않고 \(w_2 \to w_2 - tw_3\)이므로 \(w_2\)를 0으로 만든다. 남은 점은 \(z = (z_1, 0, 0)\), \(w = (w_1', 0, w_3)\)이고, \(z\cdot w\)가 변하지 않으므로 \(w_1' = z\cdot w/z_1\)이다. \(f\)의 값은 그대로이고 \(f\)는 \((p, q)\)차 동차이므로</p>
+    <div class="formula" id="eq-su3-highest-polynomials">\[ f = \sum_{k=0}^qc_k\,z_1^{\,p-k}\,w_3^{\,q-k}\,(z\cdot w)^k \]</div>
+    <p>이다. \(k &gt; p\)인 항은 \(z_1 = 0\)에서 발산하므로 \(f\)가 다항식이려면 \(c_k = 0\)이다.</p>
+    <p>(4) <i>세기.</i> 그래서 최고 가중치 상태는 \(k = 0, \ldots, \min(p, q)\)마다 하나이고, 그 가중치는 \((p - k)\boldsymbol\nu_1 - (q - k)\boldsymbol\nu_3\), 곧 라벨 \((p - k, q - k)\)이다. 이것이 식 <a class="ref" href="#eq-su3-symmetric-product"></a>다. \(p, q\)를 하나씩 줄인 같은 식을 빼면 \((p, q)\) 하나가 남는다. \(\dim\operatorname{Sym}^p(\mathbf 3) = \tfrac12(p + 1)(p + 2)\)이므로</p>
+    <div class="formula" id="eq-su3-dimension-derivation">\[ \begin{aligned} &\dim(p, q) \\ &= \tfrac14(p + 1)(q + 1) \\ &\quad\times\big[(p + 2)(q + 2) - pq\big] \\ &= \tfrac14(p + 1)(q + 1)(2p + 2q + 4) \end{aligned} \]</div>
+    <p>이고, 식 <a class="ref" href="#eq-su3-irrep-dimension"></a>이다. \(p\)나 \(q\)가 0이면 뺄 것이 없고 공식은 \(\dim\operatorname{Sym}^p\)를 준다. ∎</p>
+    <p>빼낸 부분은 \(z\cdot w\)로 나누어지는 다항식이고, 그 직교 여공간은 위아래 지수 한 쌍을 축약하면 0이 되는 텐서다. 곧 <b>\((p, q)\)는 \(\mathbf 3\)의 지수 \(p\)개와 \(\bar{\mathbf 3}\)의 지수 \(q\)개에 각각 대칭이고 대각합이 0인 텐서의 공간</b>이다.</p>
+    <p>같은 뺄셈을 차원 대신 가중치의 중복도에 하면, 모든 \((p, q)\)의 가중치 도형을 계산하는 식이 된다. 가중치 \(\boldsymbol\mu\)의 중복도를 \(n(\boldsymbol\mu)\)라 하면</p>
+    <div class="formula" id="eq-su3-multiplicity">\[ n_{(p, q)} = n_{p, q}^{\operatorname{Sym}} - n_{p-1, q-1}^{\operatorname{Sym}} \]<div class="where">\(n_{p, q}^{\operatorname{Sym}}\)은 \(\operatorname{Sym}^p(\mathbf 3) \otimes \operatorname{Sym}^q(\bar{\mathbf 3})\)의 중복도. 첨자가 음수면 0</div></div>
+    <p>이다. 4.6절의 코드가 이 식을 쓴다.</p>
+    <div class="table-wrap"><table class="nowrap">
+      <thead><tr><th>\((p, q)\)</th><th>차원</th><th>이름</th><th>텐서로는</th></tr></thead>
+      <tbody>
+        <tr><td>\((1, 0)\), \((0, 1)\)</td><td>3</td><td>\(\mathbf 3\), \(\bar{\mathbf 3}\)</td><td>쿼크, 반쿼크</td></tr>
+        <tr><td>\((2, 0)\), \((0, 2)\)</td><td>6</td><td>\(\mathbf 6\), \(\bar{\mathbf 6}\)</td><td>대칭인 \(\mathbf 3 \otimes \mathbf 3\)과 그 켤레</td></tr>
+        <tr><td>\((1, 1)\)</td><td>8</td><td>\(\mathbf 8\)</td><td>수반 표현</td></tr>
+        <tr><td>\((3, 0)\), \((0, 3)\)</td><td>10</td><td>\(\mathbf{10}\), \(\overline{\mathbf{10}}\)</td><td>대칭인 \(\mathbf 3 \otimes \mathbf 3 \otimes \mathbf 3\)과 그 켤레</td></tr>
+        <tr><td>\((2, 1)\), \((1, 2)\)</td><td>15</td><td>\(\mathbf{15}\), \(\overline{\mathbf{15}}\)</td><td>\(\mathbf 6 \otimes \bar{\mathbf 3}\)에서 \(\mathbf 3\)을 뺀 것</td></tr>
+        <tr><td>\((2, 2)\)</td><td>27</td><td>\(\mathbf{27}\)</td><td>\(\mathbf 6 \otimes \bar{\mathbf 6}\)에서 \(\mathbf 8\)과 \(\mathbf 1\)을 뺀 것</td></tr>
+      </tbody>
+    </table></div>
+    <p>차원만으로는 표현이 정해지지 않는다. \((4, 0)\)의 차원도 15다. 그럴 때는 라벨을 함께 적는다. 켤레를 취하면 가중치의 부호가 바뀌므로 \(\overline{(p, q)} = (q, p)\)이고, \(p = q\)인 표현은 자기 켤레와 동치다.</p>
+  </section>
+
+  <!-- ============================================================ 4.4 -->
+  <section id="s4">
+    <h2>단순 근과 딘킨 도형</h2>
+    <p>4.3절은 양의 근 셋 가운데 둘만 써서 표현에 이름을 붙였다. 우연이 아니다. \(\mathfrak{su}(N)\)의 근은 \(N(N - 1)\)개지만 정보는 그중 \(N - 1\)개에 모두 들어 있고, 그 \(N - 1\)개가 이루는 각만 알면 근 전체와 교환 관계를 되살릴 수 있다. 『양자장론』 18장의 표준 모형에서 게이지 군이 \(SU(3) \times SU(2) \times U(1)\)이라고 할 때, 군을 이렇게 이름 몇 개로 부를 수 있는 것도 이 정보가 점과 선 몇 개로 줄어들기 때문이다. 이 절은 단순 근을 정의하고, 근을 되살리는 계산을 해 보고, 가능한 그림의 전체 목록을 적는다.</p>
+    <div class="box def" id="def-simple-root"><div class="box-h">단순 근과 카르탄 행렬</div>
+      <p>두 양의 근의 합으로 쓸 수 없는 양의 근을 <span class="term">단순 근</span> <span class="en">(simple root)</span>이라 하고 \(\boldsymbol\alpha^{(1)}, \ldots, \boldsymbol\alpha^{(r)}\)로 쓴다. 정수 행렬</p>
+      <div class="formula" id="eq-cartan-matrix">\[ A_{ij} = \frac{2\boldsymbol\alpha^{(i)}\cdot\boldsymbol\alpha^{(j)}}{(\boldsymbol\alpha^{(j)})^2} \]</div>
+      <p>를 <span class="term">카르탄 행렬</span> <span class="en">(Cartan matrix)</span>이라 한다.</p>
+    </div>
+    <p>\(\mathfrak{su}(N)\)의 양의 근은 \(\boldsymbol\nu_j - \boldsymbol\nu_k\)(\(j &lt; k\))이고, 이웃한 것의 차를 이어 더하면 모두 나온다. 그래서 단순 근은</p>
+    <div class="formula" id="eq-sun-simple-roots">\[ \boldsymbol\alpha^{(i)} = \boldsymbol\nu_i - \boldsymbol\nu_{i+1} \]<div class="where">\(i = 1, \ldots, N - 1\)</div></div>
+    <p>이다. 식 <a class="ref" href="#eq-sun-weight-products"></a>에서 이웃한 단순 근의 내적은 \(-\tfrac12\), 떨어진 것은 0이다. 카르탄 행렬은 대각선이 2, 바로 옆이 \(-1\), 나머지가 0이다.</p>
+    <div class="box thm" id="thm-simple-roots"><div class="box-h">단순 근의 성질</div>
+      <p>i. 서로 다른 단순 근의 차는 근이 아니고, \(\boldsymbol\alpha^{(i)}\cdot\boldsymbol\alpha^{(j)} \le 0\)이다.</p>
+      <p>ii. 단순 근들은 일차 독립이고, 모든 양의 근은 단순 근의 음이 아닌 정수 계수 결합이다.</p>
+      <p>iii. 단순 근이 아닌 양의 근 \(\boldsymbol\beta\)에는 \(\boldsymbol\beta - \boldsymbol\alpha^{(i)}\)가 양의 근인 \(i\)가 있다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>(1) \(\boldsymbol\alpha, \boldsymbol\beta\)가 단순 근이고 \(\boldsymbol\gamma = \boldsymbol\alpha - \boldsymbol\beta\)가 근이라 하자. \(\boldsymbol\gamma\)가 양이면 \(\boldsymbol\alpha = \boldsymbol\beta + \boldsymbol\gamma\)이고, 음이면 \(\boldsymbol\beta = \boldsymbol\alpha + (-\boldsymbol\gamma)\)라 어느 쪽이든 단순 근이라는 것과 모순이다. 그러면 \(\boldsymbol\beta\)를 \(\boldsymbol\alpha\) 방향으로 내릴 수 없으므로 식 <a class="ref" href="#eq-weight-ladder"></a>(수반 표현)에서 \(k_- = 0\)이고 \(2\boldsymbol\alpha\cdot\boldsymbol\beta/\boldsymbol\alpha^2 = -k_+ \le 0\)이다.</p>
+        <p>(2) 0이 아닌 계수로 \(\sum_ic_i\boldsymbol\alpha^{(i)} = 0\)이면 음의 계수를 옮겨 \(\mathbf x = \sum_{i \in I}c_i\boldsymbol\alpha^{(i)} = \sum_{j \in J}c_j'\boldsymbol\alpha^{(j)}\)로 쓴다. 계수는 모두 양수이고 \(I, J\)는 겹치지 않는다. (1)에서 \(\mathbf x^2 = \sum c_ic_j'\,\boldsymbol\alpha^{(i)}\cdot\boldsymbol\alpha^{(j)} \le 0\)이므로 \(\mathbf x = 0\)이다. 그런데 양인 벡터를 양수 계수로 더하면 양이라 0일 수 없다. 모순이다. 둘째 주장은 단순 근이 아닌 양의 근을 두 양의 근의 합으로 거듭 쪼개면 된다. 쪼갠 것은 모두 더 낮으므로 유한 번에 끝난다.</p>
+        <p>(3) 모든 \(i\)에서 \(\boldsymbol\beta - \boldsymbol\alpha^{(i)}\)가 근이 아니면(0도 아니다) (1)처럼 \(\boldsymbol\alpha^{(i)}\cdot\boldsymbol\beta \le 0\)이다. \(\boldsymbol\beta = \sum_ik_i\boldsymbol\alpha^{(i)}\)(\(k_i \ge 0\))를 넣으면 \(\boldsymbol\beta^2 \le 0\)이 되어 모순이다. 따라서 어떤 \(i\)에서 근이고, \(\boldsymbol\beta\)의 다른 계수 가운데 양수가 남아 있으므로 양의 근이다.</p>
+      </details>
+    </div>
+    <p>iii이 되살리는 방법을 알려 준다. 단순 근에서 시작해, 이미 얻은 근에 단순 근을 하나씩 더할 수 있는지를 사다리 조건으로 판정한다. 얼마나 내려갈 수 있는지(\(k_-\))는 이미 얻은 근의 목록에서 보이고, \(k_+ = k_- - 2\boldsymbol\alpha^{(i)}\cdot\boldsymbol\beta/(\boldsymbol\alpha^{(i)})^2\)가 양수면 \(\boldsymbol\beta + \boldsymbol\alpha^{(i)}\)도 근이다.</p>
+    <p>각도 마음대로일 수 없다. 두 단순 근의 사잇각을 \(\theta\)라 하면 \(A_{ij}A_{ji} = 4\cos^2\theta\)는 음이 아닌 정수이고, 평행하지 않으므로 4보다 작다. 내적이 양수가 아니므로 가능한 것은 넷이다.</p>
+    <div class="table-wrap"><table class="nowrap">
+      <thead><tr><th>\(A_{ij}A_{ji}\)</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead>
+      <tbody>
+        <tr><th>\(\theta\)</th><td>\(90^\circ\)</td><td>\(120^\circ\)</td><td>\(135^\circ\)</td><td>\(150^\circ\)</td></tr>
+        <tr><th>길이의 비</th><td>정해지지 않음</td><td>1</td><td>\(\sqrt2\)</td><td>\(\sqrt3\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box def" id="def-dynkin-diagram"><div class="box-h">딘킨 도형</div>
+      <p>단순 근마다 점을 하나 찍고, 두 점을 \(A_{ij}A_{ji}\)개의 선으로 잇는다. 길이가 다르면 긴 근에서 짧은 근 쪽으로 화살표를 단다. 이 그림을 <span class="term">딘킨 도형</span> <span class="en">(Dynkin diagram)</span>이라 한다.</p>
+    </div>
+    <p>\(\mathfrak{su}(N)\)의 도형은 점 \(N - 1\)개를 홑줄로 한 줄로 이은 것이고, 이름은 \(A_{N-1}\)이다. 1장의 교대군 \(A_n\), 이면체군 \(D_n\)이나 2장의 멀리컨 기호 \(A_1, A_2\)와는 글자만 같다. 도형에서 카르탄 행렬을 읽고, 카르탄 행렬에서 근을 되살린다.</p>
+    <div class="box ex" id="ex-roots-from-dynkin"><div class="box-h">딘킨 도형 \(A_3\)과 \(B_2\)에서 되살린 근</div>
+      <p>(가) 점 셋을 홑줄로 이은 \(A_3\)과 (나) 점 둘을 겹줄로 이은 \(B_2\)에서 양의 근을 모두 구하고 군의 차원을 계산하라.</p>
+      <p><b>풀이.</b> 단순 근을 1, 2, 3으로, 그 합을 \(12 = \boldsymbol\alpha^{(1)} + \boldsymbol\alpha^{(2)}\)처럼 줄여 쓰고, 근 \(\boldsymbol\beta\)의 \(i\) 방향의 값이란 \(2\boldsymbol\alpha^{(i)}\cdot\boldsymbol\beta/(\boldsymbol\alpha^{(i)})^2 = k_- - k_+\)를 말한다.</p>
+      <p>(가) 이웃한 근의 \(A_{ij}\)는 \(-1\)이고 단순 근끼리는 \(k_- = 0\)이므로 \(k_+ = 1\)이다. \(12\)와 \(23\)이 근이고 \(13\)은 아니다(\(A_{13} = 0\)). 다음으로 \(12\)에 3을 더할 수 있는지 본다. \(12 - 3\)은 근이 아니라 \(k_- = 0\)이고 값은 \(0 - 1 = -1\)이므로 \(k_+ = 1\), 곧 \(123\)이 근이다. \(12\)에 1이나 2를 더하는 방향에서는 \(k_- = 1\)이고 값도 \(2 - 1 = 1\)이라 \(k_+ = 0\)이다. \(123\)에서는 1 방향이 \(k_- = 1\), 값 \(2 - 1 = 1\), 2 방향이 \(k_- = 0\), 값 \(-1 + 2 - 1 = 0\), 3 방향이 1 방향과 대칭이라 더 나아가지 못한다. 양의 근은 \(1, 2, 3, 12, 23, 123\)의 여섯이다.</p>
+      <p>(나) 1이 긴 근이면 \((\boldsymbol\alpha^{(1)})^2 = 2(\boldsymbol\alpha^{(2)})^2\)이고 \(A_{12} = -2\), \(A_{21} = -1\)이다. 1에 2를 더하는 방향은 \(k_+ = -A_{12} = 2\)이므로 \(12\)와 \(122\)가 근이다. 2에 1을 더하는 방향은 \(k_+ = 1\)이라 \(12\)에서 끝난다. \(122\)에 1을 더하는 방향의 값은 \(2 + 2A_{21} = 0\)이고, \(122 - 1\)은 단순 근의 2배라 근이 아니므로 \(k_- = 0\), 따라서 \(k_+ = 0\)이다. 양의 근은 \(1, 2, 12, 122\)의 넷이다.</p>
+      <p>차원은 근의 수와 랭크의 합이다.</p>
+      <div class="formula" id="eq-dimension-from-roots">\[ \begin{aligned} \dim A_3 &= 2\cdot6 + 3 = 15 \\ \dim B_2 &= 2\cdot4 + 2 = 10 \end{aligned} \]</div>
+      <p><b>확인.</b> \(\dim SU(4) = 4^2 - 1 = 15\)이고 양의 근의 수 \(\tfrac12\cdot4\cdot3 = 6\)도 맞는다. \(\dim SO(5) = \tfrac12\cdot5\cdot4 = 10\)이라 \(B_2\)는 \(\mathfrak{so}(5)\)와 어긋나지 않는다.</p>
+      <p><b>어디에 쓰이나.</b> 4.5절의 영 도표는 \(A_{N-1}\)의 라벨을 상자의 수로 옮긴 것이다. 근을 되살리는 같은 계산으로 <a class="ref" href="#prob-g2-roots"></a>에서 예외 리 대수 \(G_2\)를 만든다.</p>
+    </div>
+    <h3 id="s4-fundamental">기본 가중치</h3>
+    <p>라벨을 \(SU(N)\)으로 넓히자. 식 <a class="ref" href="#eq-dynkin-labels"></a>처럼 \(a_i = 2\boldsymbol\alpha^{(i)}\cdot\boldsymbol\mu/(\boldsymbol\alpha^{(i)})^2\)로 두면 <a class="ref" href="#thm-highest-weight"></a>의 증명이 그대로 통해서, 기약 표현은 음이 아닌 정수 \((a_1, \ldots, a_{N-1})\)과 하나씩 대응한다. 존재는 아래의 \(\boldsymbol\mu^{(i)}\)를 최고 가중치로 하는 표현을 \(a_i\)번씩 텐서곱해 보인다. \(a_j = \delta_{ij}\)인 최고 가중치는</p>
+    <div class="formula" id="eq-sun-fundamental-highest">\[ \boldsymbol\mu^{(i)} = \boldsymbol\nu_1 + \boldsymbol\nu_2 + \cdots + \boldsymbol\nu_i \]</div>
+    <p>이다. \(2\boldsymbol\alpha^{(j)}\cdot\boldsymbol\mu^{(i)}\)는 \(j \le i\)이면 1, \(j + 1 \le i\)이면 1을 빼므로 \(j = i\)에서만 1이다. 이것은 기저 벡터 \(1, \ldots, i\)를 반대칭으로 곱한 상태의 가중치다. \(i\)중 반대칭 곱의 가중치는 서로 다른 \(\boldsymbol\nu\) \(i\)개의 합이고 모두 한 번씩 나오며, 바일 반사(\(\boldsymbol\nu\)들의 순열)로 서로 옮겨지므로 이 표현은 기약이다. 곧 라벨 하나만 1인 표현은 \(\mathbf N\)의 \(i\)중 <b>반대칭 곱</b>이다. \(SU(3)\)에서 \(\boldsymbol\mu^{(2)} = \boldsymbol\nu_1 + \boldsymbol\nu_2 = -\boldsymbol\nu_3\)이므로 \(\bar{\mathbf 3}\)은 두 \(\mathbf 3\)의 반대칭 곱이다. 다음 절이 여기서 시작한다.</p>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 480 330" role="img" aria-label="단순 리 대수의 딘킨 도형. A_n은 홑줄로 이은 사슬, B_n과 C_n은 끝에 겹줄이 하나, D_n은 끝이 둘로 갈라지고, 예외 E6, E7, E8은 가지가 하나 있고, F4는 가운데 겹줄, G2는 세 겹 줄이다"><path d="M98.5,32.0L119.5,32.0M180.1,32.0L201.1,32.0M98.5,96.0L119.5,96.0M180.1,93.4L201.1,93.4M180.1,98.6L201.1,98.6M98.5,160.0L119.5,160.0M180.1,157.4L201.1,157.4M180.1,162.6L201.1,162.6M98.5,226.0L119.5,226.0M179.0,222.4L198.8,209.6M179.0,229.6L198.8,242.4M334.0,37.5L334.0,24.5M284.5,44.0L299.5,44.0M312.5,44.0L327.5,44.0M340.5,44.0L355.5,44.0M368.5,44.0L383.5,44.0M334.0,101.5L334.0,88.5M284.5,108.0L299.5,108.0M312.5,108.0L327.5,108.0M340.5,108.0L355.5,108.0M368.5,108.0L383.5,108.0M396.5,108.0L411.5,108.0M334.0,165.5L334.0,152.5M284.5,172.0L299.5,172.0M312.5,172.0L327.5,172.0M340.5,172.0L355.5,172.0M368.5,172.0L383.5,172.0M396.5,172.0L411.5,172.0M424.5,172.0L439.5,172.0M284.5,226.0L299.5,226.0M312.5,223.4L333.5,223.4M312.5,228.6L333.5,228.6M346.5,226.0L361.5,226.0M284.5,274.0L307.5,274.0M284.5,278.0L307.5,278.0M284.5,282.0L307.5,282.0M186.6,88.0L195.6,96.0L186.6,104.0M194.6,152.0L185.6,160.0L194.6,168.0M319.0,218.0L328.0,226.0L319.0,234.0M292.0,270.0L301.0,278.0L292.0,286.0" class="s-line"/><path d="M132.5,32L167.1,32M132.5,96L167.1,96M132.5,160L167.1,160M132.5,226L167.1,226" class="s-line" style="stroke-dasharray:2 5"/><text x="12" y="37" class="t-math"><tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">n</tspan></tspan></text><text x="12" y="59" class="t-dim"><tspan font-style="italic">SU</tspan>(<tspan font-style="italic">n</tspan> + 1)</text><circle cx="92" cy="32" r="6.5" class="f-acc-soft"/><circle cx="126" cy="32" r="6.5" class="f-acc-soft"/><circle cx="173.6" cy="32" r="6.5" class="f-acc-soft"/><circle cx="207.6" cy="32" r="6.5" class="f-acc-soft"/><text x="12" y="101" class="t-math"><tspan font-style="italic">B</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">n</tspan></tspan></text><text x="12" y="123" class="t-dim"><tspan font-style="italic">SO</tspan>(2<tspan font-style="italic">n</tspan> + 1)</text><circle cx="92" cy="96" r="6.5" class="f-acc-soft"/><circle cx="126" cy="96" r="6.5" class="f-acc-soft"/><circle cx="173.6" cy="96" r="6.5" class="f-acc-soft"/><circle cx="207.6" cy="96" r="6.5" class="f-acc-soft"/><text x="12" y="165" class="t-math"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">n</tspan></tspan></text><text x="12" y="187" class="t-dim"><tspan font-style="italic">Sp</tspan>(2<tspan font-style="italic">n</tspan>)</text><circle cx="92" cy="160" r="6.5" class="f-acc-soft"/><circle cx="126" cy="160" r="6.5" class="f-acc-soft"/><circle cx="173.6" cy="160" r="6.5" class="f-acc-soft"/><circle cx="207.6" cy="160" r="6.5" class="f-acc-soft"/><text x="12" y="231" class="t-math"><tspan font-style="italic">D</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">n</tspan></tspan></text><text x="12" y="253" class="t-dim"><tspan font-style="italic">SO</tspan>(2<tspan font-style="italic">n</tspan>)</text><circle cx="92" cy="226" r="6.5" class="f-acc-soft"/><circle cx="126" cy="226" r="6.5" class="f-acc-soft"/><circle cx="173.6" cy="226" r="6.5" class="f-acc-soft"/><circle cx="204.2" cy="206" r="6.5" class="f-acc-soft"/><circle cx="204.2" cy="246" r="6.5" class="f-acc-soft"/><text x="240" y="49" class="t-math"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">6</tspan></text><circle cx="334" cy="18" r="6.5" class="f-acc-soft"/><circle cx="278" cy="44" r="6.5" class="f-acc-soft"/><circle cx="306" cy="44" r="6.5" class="f-acc-soft"/><circle cx="334" cy="44" r="6.5" class="f-acc-soft"/><circle cx="362" cy="44" r="6.5" class="f-acc-soft"/><circle cx="390" cy="44" r="6.5" class="f-acc-soft"/><text x="240" y="113" class="t-math"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">7</tspan></text><circle cx="334" cy="82" r="6.5" class="f-acc-soft"/><circle cx="278" cy="108" r="6.5" class="f-acc-soft"/><circle cx="306" cy="108" r="6.5" class="f-acc-soft"/><circle cx="334" cy="108" r="6.5" class="f-acc-soft"/><circle cx="362" cy="108" r="6.5" class="f-acc-soft"/><circle cx="390" cy="108" r="6.5" class="f-acc-soft"/><circle cx="418" cy="108" r="6.5" class="f-acc-soft"/><text x="240" y="177" class="t-math"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">8</tspan></text><circle cx="334" cy="146" r="6.5" class="f-acc-soft"/><circle cx="278" cy="172" r="6.5" class="f-acc-soft"/><circle cx="306" cy="172" r="6.5" class="f-acc-soft"/><circle cx="334" cy="172" r="6.5" class="f-acc-soft"/><circle cx="362" cy="172" r="6.5" class="f-acc-soft"/><circle cx="390" cy="172" r="6.5" class="f-acc-soft"/><circle cx="418" cy="172" r="6.5" class="f-acc-soft"/><circle cx="446" cy="172" r="6.5" class="f-acc-soft"/><text x="240" y="231" class="t-math"><tspan font-style="italic">F</tspan><tspan baseline-shift="sub" font-size="72%">4</tspan></text><circle cx="278" cy="226" r="6.5" class="f-acc-soft"/><circle cx="306" cy="226" r="6.5" class="f-acc-soft"/><circle cx="340" cy="226" r="6.5" class="f-acc-soft"/><circle cx="368" cy="226" r="6.5" class="f-acc-soft"/><text x="240" y="283" class="t-math"><tspan font-style="italic">G</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><circle cx="278" cy="278" r="6.5" class="f-acc-soft"/><circle cx="314" cy="278" r="6.5" class="f-acc-soft"/><text x="12" y="284" class="t-dim">선의 수: 0, 1, 2, 3</text><text x="12" y="304" class="t-dim">사이의 각: 90°, 120°, 135°, 150°</text><text x="12" y="324" class="t-dim">화살표: 긴 근 → 짧은 근</text></svg></div>
+      <figcaption><b>그림 4-3.</b> 단순 리 대수의 딘킨 도형 전부. 왼쪽은 랭크 \(n\)마다 하나씩 있는 네 계열과 그 콤팩트 군이고, 오른쪽은 예외 리 대수 다섯이다. 점선은 같은 꼴이 되풀이된다는 뜻이다.</figcaption>
+    </figure>
+    <div class="callout deep"><strong>단순 리 대수의 분류</strong><p>비가환이고 0과 자신 말고는 불변 부분대수(대수의 아무 원소 \(X\)와 그 안의 \(Y\)에 대해 \([X, Y]\)가 언제나 안에 남는 부분 공간)가 없는 리 대수를 단순하다고 한다. 콤팩트 단순 리 대수의 딘킨 도형은 그림 4-3의 네 계열과 다섯 개가 전부다. 카르탄 행렬의 정수 조건과 단순 근의 일차 독립만으로 나오는 결과지만, 이 책은 증명하지 않고 결과만 쓴다. 랭크가 작으면 이름이 겹친다. \(A_1 = B_1 = C_1\)은 \(\mathfrak{su}(2) \cong \mathfrak{so}(3)\)이고, \(B_2 = C_2\)는 \(\mathfrak{so}(5) \cong \mathfrak{sp}(4)\)다. \(D_2\)는 점 둘이 떨어진 도형이라 <a href="ch03.html#ex-so4-su2-su2">3장의 \(\mathfrak{so}(4) \cong \mathfrak{su}(2) \oplus \mathfrak{su}(2)\)</a>다. \(A_3 = D_3\)은 \(\mathfrak{su}(4) \cong \mathfrak{so}(6)\)을 뜻한다. \(SO(N)\), \(Sp(2n)\)(콤팩트한 꼴이고 \(USp(2n)\)이나 \(Sp(n)\)으로도 쓴다), 예외군의 표현은 이 책에서 다루지 않는다.</p></div>
+    <div class="callout warn"><strong>순서를 바꾸면 단순 근도 바뀐다</strong><p>양의 벡터를 첫 성분으로 정하는 교재도 있다. 그러면 \(\mathfrak{su}(3)\)의 단순 근은 \((\tfrac12, \pm\tfrac{\sqrt3}2)\)이고 \(\mathbf 3\)의 순서는 \(u, s, d\)가 된다. 사잇각 \(120^\circ\), 카르탄 행렬, 라벨 \((p, q)\)와 차원은 그대로다. 이 책은 올림 연산자가 대각선 위의 행렬 \(e_{jk}\)(\(j &lt; k\))가 되는 순서를 골랐고, \(SU(N)\)에서도 이 순서를 쓴다. 카르탄 행렬의 정의에서 \(i\)와 \(j\)를 맞바꾼 교재도 있다. \(A_{N-1}\)에서는 대칭 행렬이라 차이가 없다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.5 -->
+  <section id="s5">
+    <h2>텐서 방법과 영 도표</h2>
+    <p>2장은 동일 입자 세 개의 상태 공간 \((\mathbb C^d)^{\otimes3}\)을 \(S_3\)의 기약 표현으로 나누면서, 같은 공간을 \(SU(d)\)의 표현으로도 읽을 수 있다고 했다. \(d = 3\)에서 대칭인 상태가 10개, 반대칭이 1개, 그 사이의 \(E\)(올림 연산자가 아니라 \(S_3\)의 2차원 기약 표현의 이름이다)가 8번 나와 16개였다. 이 수는 4.3절의 표에 있는 \(\mathbf{10}\), \(\mathbf 8\)과 단일항의 차원이고, 4.6절에서 \(\mathbf 3 \otimes \mathbf 3 \otimes \mathbf 3 = \mathbf{10} \oplus \mathbf 8 \oplus \mathbf 8 \oplus \mathbf 1\)임을 본다. 우연이 아니라, 텐서의 지수를 순열로 섞는 일과 모든 지수에 같은 \(U\)를 곱하는 일이 교환하기 때문이다. 그래서 \(S_n\)의 기약 표현 하나가 \(SU(N)\)의 기약 표현 하나를 골라낸다. 이 절은 그 짝을 상자 그림으로 적고, 차원을 상자만 보고 계산하는 공식을 얻는다. 가중치 평면을 그릴 수 없는 \(SU(4)\)나 일반 \(SU(N)\)에서도 통하는 방법이다.</p>
+
+    <h3 id="s5-tensors">위 지수, 아래 지수, 불변 텐서</h3>
+    <p>\(\mathbf N\)의 성분을 \(\psi^i\), \(\bar{\mathbf N}\)의 성분을 \(\eta_i\)로 쓰고, \(\psi^i \to U^i{}_j\psi^j\), \(\eta_i \to (U^i{}_j)^*\eta_j\)로 변환한다고 하자. 지수가 여럿인 텐서는 지수마다 하나씩 곱한다. 어느 \(U\)에서도 변하지 않는 텐서가 둘 있다. \(\delta^i{}_j\)는 \(UU^\dagger = \mathbf 1\) 때문에, \(\varepsilon^{i_1\cdots i_N}\)은 \(\det U = 1\) 때문에 그렇다. 이 둘로 텐서를 더 작은 것으로 쪼갠다.</p>
+    <ul>
+      <li>\(\delta\)로는 위아래 지수 한 쌍을 축약한다. \(\psi^i\eta_j\)에서 대각합 \(\tfrac1N\delta^i{}_j\psi^k\eta_k\)를 떼면 단일항과 \(N^2 - 1\)차원의 나머지로 갈라진다. 뒤의 것이 수반 표현이다.</li>
+      <li>\(\varepsilon\)으로는 반대칭인 위 지수 \(N - 1\)개를 아래 지수 하나로 바꾼다. \(SU(3)\)에서 \(\eta_i = \varepsilon_{ijk}\psi^j\phi^k\)는 \(\bar{\mathbf 3}\)이다. 앞 절에서 가중치로 본 것과 같다.</li>
+    </ul>
+    <p>둘째 덕분에 <b>아래 지수는 없어도 된다.</b> 위 지수만 있는 텐서를 지수의 대칭성으로 나누면 \(SU(N)\)의 모든 기약 표현이 나온다. 4.3절의 \((p, q)\)는 위 지수 \(p\)개와 아래 지수 \(q\)개에 각각 대칭이고 대각합이 0인 텐서였는데, 아래 지수를 \(\varepsilon\)으로 올리면 위 지수가 \(p + 2q\)개인 텐서가 된다.</p>
+
+    <h3 id="s5-diagrams">영 도표</h3>
+    <div class="box def" id="def-young-diagram"><div class="box-h">영 도표와 영 타블로</div>
+      <p>자연수 \(n\)의 <a href="ch01.html#thm-sn-conjugacy">분할</a> \([\lambda_1, \lambda_2, \ldots]\)(\(\lambda_1 \ge \lambda_2 \ge \cdots &gt; 0\), 합이 \(n\))을 길이가 \(\lambda_1, \lambda_2, \ldots\)인 상자의 행으로 왼쪽을 맞춰 위에서 아래로 쌓은 그림을 <span class="term">영 도표</span> <span class="en">(Young diagram)</span>라 한다. 상자에 숫자를 채운 것이 <span class="term">영 타블로</span> <span class="en">(Young tableau)</span>다.</p>
+      <ul>
+        <li><b>표준 타블로</b> <span class="en">(standard tableau)</span>: \(1, \ldots, n\)을 한 번씩 써서 행은 오른쪽으로, 열은 아래로 커지게 채운 것.</li>
+        <li><b>준표준 타블로</b> <span class="en">(semistandard tableau)</span>: \(1, \ldots, N\)을 되풀이해 써서 행은 오른쪽으로 작아지지 않게, 열은 아래로 커지게 채운 것.</li>
+      </ul>
+    </div>
+    <p>이 절부터 \(\lambda_i\)는 분할의 \(i\)번째 행의 길이다. 겔만 행렬은 \(T_a\)로만 쓴다. 도표는 텐서의 지수를 섞는 법을 적은 것이다. 상자 하나가 지수 하나이고, 같은 행의 지수는 대칭으로, 같은 열의 지수는 반대칭으로 만든다.</p>
+    <div class="table-wrap"><table class="nowrap">
+      <thead><tr><th>도표</th><th>분할</th><th>\(S_n\)의 기약 표현</th><th>\(SU(3)\)의 표현</th></tr></thead>
+      <tbody>
+        <tr><td><svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="14" height="14" style="stroke-width:1.3"/></svg></td><td>\([1]\)</td><td>\(S_1\)의 자명 표현</td><td>\(\mathbf 3 = (1, 0)\)</td></tr>
+        <tr><td><svg width="30" height="16" viewBox="0 0 30 16" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="15" y="1" width="14" height="14" style="stroke-width:1.3"/></svg></td><td>\([2]\)</td><td>\(S_2\)의 자명 표현</td><td>\(\mathbf 6 = (2, 0)\)</td></tr>
+        <tr><td><svg width="16" height="30" viewBox="0 0 16 30" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="1" y="15" width="14" height="14" style="stroke-width:1.3"/></svg></td><td>\([1, 1]\)</td><td>\(S_2\)의 부호 표현</td><td>\(\bar{\mathbf 3} = (0, 1)\)</td></tr>
+        <tr><td><svg width="44" height="16" viewBox="0 0 44 16" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="15" y="1" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="29" y="1" width="14" height="14" style="stroke-width:1.3"/></svg></td><td>\([3]\)</td><td>\(S_3\)의 자명 표현 \(A_1\)</td><td>\(\mathbf{10} = (3, 0)\)</td></tr>
+        <tr><td><svg width="30" height="30" viewBox="0 0 30 30" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="15" y="1" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="1" y="15" width="14" height="14" style="stroke-width:1.3"/></svg></td><td>\([2, 1]\)</td><td>\(S_3\)의 2차원 표현 \(E\)</td><td>\(\mathbf 8 = (1, 1)\)</td></tr>
+        <tr><td><svg width="16" height="44" viewBox="0 0 16 44" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="1" y="15" width="14" height="14" style="stroke-width:1.3"/><rect class="s-line" x="1" y="29" width="14" height="14" style="stroke-width:1.3"/></svg></td><td>\([1, 1, 1]\)</td><td>\(S_3\)의 부호 표현 \(A_2\)</td><td>\(\mathbf 1 = (0, 0)\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box thm" id="thm-schur-weyl"><div class="box-h">영 도표와 \(SU(N)\)의 기약 표현 (슈어-바일 쌍대성)</div>
+      <p>i. \(S_n\)의 기약 표현은 상자가 \(n\)개인 영 도표 \(\lambda\)와 하나씩 대응한다. 그 차원 \(f_\lambda\)는 \(\lambda\) 모양의 표준 타블로의 수다.</p>
+      <p>ii. \(\mathbf N\)을 \(n\)번 텐서곱한 공간은 \(S_n\)과 \(SU(N)\)의 표현으로서 다음과 같다.</p>
+      <div class="formula" id="eq-schur-weyl">\[ (\mathbb C^N)^{\otimes n} = \bigoplus_\lambda\,S_\lambda \otimes V_\lambda \]<div class="where">\(\lambda\)는 상자가 \(n\)개이고 행이 \(N\)개 이하인 도표. \(S_\lambda\)는 \(S_n\)의, \(V_\lambda\)는 \(SU(N)\)의 기약 표현</div></div>
+      <p>iii. \(V_\lambda\)의 기저는 \(\lambda\) 모양의 준표준 타블로와 하나씩 대응하고, 타블로의 가중치는 적힌 숫자 \(i\)마다 \(\boldsymbol\nu_i\)를 더한 것이다. \(V_\lambda\)의 딘킨 라벨은</p>
+      <div class="formula" id="eq-young-dynkin-labels">\[ a_i = \lambda_i - \lambda_{i+1} \]<div class="where">\(i = 1, \ldots, N - 1\). 없는 행의 길이는 0</div></div>
+      <p>이다. 길이가 \(N\)인 열을 지워도 \(SU(N)\)의 표현은 같다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>(1) <i>두 군이 서로의 짝이다.</i> \(S_n\)의 순열 행렬 \(P_\sigma\)는 \(U^{\otimes n}\)과 교환한다. 그 이상으로, 모든 \(P_\sigma\)와 교환하는 연산자는 \(U^{\otimes n}\)들의 선형 결합뿐이다. 공간을 \(S_n\)의 기약 성분으로 쪼개면 \(\bigoplus_\lambda S_\lambda \otimes V_\lambda\)이고(\(V_\lambda\)는 중복도 공간), 슈어 보조정리에 따라 \(P_\sigma\)와 교환하는 연산자는 \(\bigoplus_\lambda\mathbf 1 \otimes B_\lambda\) 꼴 전부다. \(U^{\otimes n}\)들이 이것을 모두 펼치므로 \(V_\lambda\)에는 불변 부분 공간이 없다. 곧 기약이다.</p>
+        <p>(2) <i>최고 가중치.</i> \(V_\lambda\)에서 가장 높은 준표준 타블로는 \(i\)번째 행을 모두 \(i\)로 채운 것이다. 열이 아래로 커져야 하므로 더 작은 숫자를 쓸 수 없다. 가중치는 \(\sum_i\lambda_i\boldsymbol\nu_i\)이고, 식 <a class="ref" href="#eq-sun-fundamental-highest"></a>과 \(\sum_i\boldsymbol\nu_i = 0\)으로 다시 묶으면 \(\sum_i(\lambda_i - \lambda_{i+1})\boldsymbol\mu^{(i)}\)이다.</p>
+        <p>(3) <i>긴 열.</i> 길이 \(N\)인 열은 \(1, \ldots, N\)으로 채우는 방법뿐이고, \(\varepsilon^{i_1\cdots i_N}\)에 해당해 \(SU(N)\)에서 변하지 않는다. 행이 \(N\)개보다 많으면 열을 채울 수 없으므로 \(V_\lambda = 0\)이다.</p>
+        <p>(4) <i>타블로 세기.</i> 준표준 타블로에 숫자 \(i\)가 \(m_i\)번 적혀 있으면 단항식 \(x_1^{m_1}\cdots x_N^{m_N}\)을 만든다. \(\lambda\) 모양의 타블로 전부에 대해 더한 다항식이 슈어 다항식 \(s_\lambda(x)\)이고, \(V_\lambda\)의 지표, 곧 \(\operatorname{diag}(x_1, \ldots, x_N)\)의 표현 행렬의 대각합과 같다. 그래서 가중치 \(\sum_im_i\boldsymbol\nu_i\)의 중복도가 그런 타블로의 수다(iii). 이 등식과, i의 \(f_\lambda\)가 표준 타블로의 수라는 것은 증명하지 않고 쓴다. 작은 경우는 <a class="ref" href="#prob-code-tableaux"></a>에서 확인한다.</p>
+        <p>ii와 긴 열의 규칙의 엄밀한 증명은 에팅고프(P. Etingof) 외, <i>Introduction to representation theory</i>, arXiv:0901.0827v5의 4.18~4.21절에 있다(정리 4.57, 따름정리 4.59, 정리 4.63, 명제 4.64). 그 글은 \(S_n\)의 기약 표현을 \(V_\lambda\), \(GL(N)\)의 것을 \(L_\lambda\)로 써서 \(V_\lambda\)의 뜻이 이 책과 다르고, 슈어 다항식을 행렬식의 비로 정의한다. 타블로로 세는 (4)는 그 글에 없다. 또 \(GL(N)\)으로 쓰지만, \(SU(N)\)에 불변인 부분 공간은 \(SL(N, \mathbb C)\)에도 불변이고 상수배는 불변 부분 공간을 바꾸지 않으므로 기약성은 그대로 옮겨진다.</p>
+      </details>
+    </div>
+    <p>\(SU(3)\)에서는 \(p = \lambda_1 - \lambda_2\), \(q = \lambda_2 - \lambda_3\)이다. 거꾸로 \((p, q)\)의 가장 작은 도표는 \([p + q, q]\)이고, 상자의 수는 \(p + 2q\)다. \(SU(2)\)의 스핀 \(j\)는 상자 \(2j\)개짜리 한 행이다. 스핀 \(j\)가 스핀 \(\tfrac12\) \(2j\)개의 대칭 상태라는 뜻이다.</p>
+
+    <h3 id="s5-hook">갈고리 길이 공식</h3>
+    <p>상자 \((i, j)\)(\(i\)행 \(j\)열)의 <span class="term">갈고리</span> <span class="en">(hook)</span>는 그 상자와, 같은 행의 오른쪽 상자들과, 같은 열의 아래쪽 상자들이다. 그 수를 갈고리 길이 \(h_{ij}\)라 한다.</p>
+    <div class="box thm" id="thm-hook-length"><div class="box-h">갈고리 길이 공식</div>
+      <p>상자가 \(n\)개인 도표 \(\lambda\)에 대해 다음이 성립한다. 곱은 모든 상자에 대한 것이다.</p>
+      <div class="formula" id="eq-hook-length-formula">\[ \begin{gathered} \dim V_\lambda = \prod_{(i, j)}\frac{N + j - i}{h_{ij}} \\[6pt] f_\lambda = \frac{n!}{\prod_{(i, j)}h_{ij}} \end{gathered} \]</div>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>출발점은 바일의 차원 공식이다. 행의 수를 0으로 채워 \(N\)개로 맞추고 \(l_i = \lambda_i + N - i\)로 두면 \(\dim V_\lambda = \prod_{i &lt; k}\frac{l_i - l_k}{k - i}\)이다(앞의 글 arXiv:0901.0827의 정리 4.63). 남은 것은 셈이다. \(i\)행의 갈고리 길이들은 \(1, 2, \ldots, l_i\)에서 \(l_i - l_k\)(\(k &gt; i\))를 뺀 나머지다. 그래서 \(i\)행의 \(\prod_jh_{ij} = l_i!/\prod_{k &gt; i}(l_i - l_k)\)이다. 같은 행의 분자의 곱은 \(\prod_j(N + j - i) = l_i!/(N - i)!\)이다. 나누고 모든 행을 곱하면 \(\prod_{i &lt; k}(l_i - l_k)/\prod_i(N - i)!\)이고, \(\prod_{i &lt; k}(k - i) = \prod_i(N - i)!\)이므로 바일의 공식이다. \(f_\lambda\)의 식은 같은 글의 정리 4.53이다.</p>
+      </details>
+    </div>
+    <p>계산은 도표 둘로 한다. 하나에는 왼쪽 위에 \(N\)을 쓰고 오른쪽으로 1씩 더하고 아래로 1씩 뺀 수를, 다른 하나에는 갈고리 길이를 적고, 곱의 비를 구한다. 아래는 \([2, 1]\), \(N = 3\)이다.</p>
+    <p style="text-align:center"><svg width="38" height="38" viewBox="0 0 38 38" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="18" height="18" style="stroke-width:1.3"/><text class="t" x="10" y="15.5" text-anchor="middle" style="font-size:13.0px">3</text><rect class="s-line" x="19" y="1" width="18" height="18" style="stroke-width:1.3"/><text class="t" x="28" y="15.5" text-anchor="middle" style="font-size:13.0px">4</text><rect class="s-line" x="1" y="19" width="18" height="18" style="stroke-width:1.3"/><text class="t" x="10" y="33.5" text-anchor="middle" style="font-size:13.0px">2</text></svg> &nbsp; ÷ &nbsp; <svg width="38" height="38" viewBox="0 0 38 38" style="vertical-align:middle" aria-hidden="true"><rect class="s-line" x="1" y="1" width="18" height="18" style="stroke-width:1.3"/><text class="t" x="10" y="15.5" text-anchor="middle" style="font-size:13.0px">3</text><rect class="s-line" x="19" y="1" width="18" height="18" style="stroke-width:1.3"/><text class="t" x="28" y="15.5" text-anchor="middle" style="font-size:13.0px">1</text><rect class="s-line" x="1" y="19" width="18" height="18" style="stroke-width:1.3"/><text class="t" x="10" y="33.5" text-anchor="middle" style="font-size:13.0px">1</text></svg> &nbsp; \(= \dfrac{3\cdot4\cdot2}{3\cdot1\cdot1} = 8\)</p>
+    <div class="box ex" id="ex-three-box-dimensions"><div class="box-h">상자 세 개짜리 도표의 차원과 \(N^3\)</div>
+      <p>\([3], [2, 1], [1, 1, 1]\)에 대해 \(f_\lambda\)와 \(\dim V_\lambda\)를 일반 \(N\)에서 구하고, 식 <a class="ref" href="#eq-schur-weyl"></a>의 차원이 맞는지 확인하라.</p>
+      <p><b>풀이.</b> 갈고리 길이는 \([3]\)에서 \(3, 2, 1\), \([2, 1]\)에서 \(3, 1, 1\), \([1, 1, 1]\)에서 \(3, 2, 1\)이다. 따라서 \(f = 1, 2, 1\)이고</p>
+      <div class="formula" id="eq-three-box-dimensions">\[ \begin{aligned} \dim V_{[3]} &= \tfrac16N(N + 1)(N + 2) \\ \dim V_{[2, 1]} &= \tfrac13N(N + 1)(N - 1) \\ \dim V_{[1, 1, 1]} &= \tfrac16N(N - 1)(N - 2) \end{aligned} \]</div>
+      <p>이다. \(N = 3\)에서 \(10, 8, 1\)이다.</p>
+      <p><b>확인.</b> \(\sum f_\lambda\dim V_\lambda = \tfrac N6\big[(N^2 + 3N + 2) + 4(N^2 - 1) + (N^2 - 3N + 2)\big] = \tfrac N6\cdot6N^2 = N^3\)이다. \(\sum f_\lambda^2 = 1 + 4 + 1 = 6 = 3!\)도 <a href="ch02.html#eq-irrep-dimension-sum">2장 식 (2.22)</a>와 맞는다. 둘째 줄은 2장에서 지표로 구한 \(E\)의 중복도 \(\tfrac13(d^3 - d)\)(<a href="ch02.html#eq-three-particle-mixed">식 (2.31)</a>)와 같은 식이다. 한쪽의 중복도가 다른 쪽의 차원이다.</p>
+      <p><b>어디에 쓰이나.</b> 바로 다음 절에서 쿼크 세 개의 \(\mathbf 3 \otimes \mathbf 3 \otimes \mathbf 3\)을 이 표로 분해한다. 『양자장론』 15장과 17장에서 \(SU(N)\)의 \(N\)을 정하지 않고 색 인자를 계산할 때도 이 식을 쓴다.</p>
+    </div>
+    <p>켤레 표현도 그림으로 얻는다. \(N\)행 \(\lambda_1\)열의 직사각형에서 \(\lambda\)를 빼고 남은 것을 \(180^\circ\) 돌리면 \(\bar V_\lambda\)의 도표다. 반대칭 지수 \(m\)개를 \(\varepsilon\)으로 옮기면 반대칭 지수 \(N - m\)개가 되기 때문에, 길이 \(m\)인 열이 길이 \(N - m\)인 열로 바뀐다. 예를 들어 \(\bar{\mathbf N}\)은 길이 \(N - 1\)인 열 하나, 곧 \([1^{N-1}]\)이다. 수반 표현은 여기에 상자를 하나 더한 \([2, 1^{N-2}]\)이고, 갈고리 길이는 왼쪽 위가 \(N\), 그 오른쪽이 1, 첫 열의 나머지가 \(N - 2, \ldots, 1\)이다.</p>
+    <div class="formula" id="eq-adjoint-hook-dimension">\[ \begin{aligned} \dim V_{[2, 1^{N-2}]} &= \frac{(N + 1)\cdot N!/1}{N\cdot(N - 2)!} \\ &= (N + 1)(N - 1) \end{aligned} \]</div>
+    <p>분자는 첫 열의 \(N(N - 1)\cdots2 = N!\)과 둘째 열의 \(N + 1\)이다. \(N^2 - 1\)이 나온다.</p>
+    <div class="callout tip"><strong>왜 \(S_n\)과 \(SU(N)\)이 짝이 되나</strong><p>슈어 보조정리의 그림으로 보면 쉽다. 상태 공간을 표로 펼쳐서, 세로 방향은 \(S_n\)이 섞고 가로 방향은 \(SU(N)\)이 섞는다고 하자. 두 군의 작용이 교환하므로 표는 직사각형 블록으로 나뉘고, 블록 하나가 \(f_\lambda \times \dim V_\lambda\)다. 2장에서 블록의 세로 길이만 보고 \(E\)가 8번 나온다고 한 것을, 이 장은 가로로 읽어 \(\mathbf 8\)이 2번 나온다고 한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.6 -->
+  <section id="s6">
+    <h2>텐서곱의 분해</h2>
+    <p>강한 상호작용에서 떨어져 나와 관측되는 입자는 색이 단일항이라고 알려져 있다. 쿼크와 반쿼크로, 또는 쿼크 셋으로 단일항을 만들 수 있는가. 이것은 \(\mathbf 3 \otimes \bar{\mathbf 3}\)과 \(\mathbf 3 \otimes \mathbf 3 \otimes \mathbf 3\)에 \(\mathbf 1\)이 들어 있는지를 묻는 것이고, 3장에서 두 스핀을 합성한 것과 같은 종류의 문제다. 이 절은 두 방법을 쓴다. 가중치를 더해서 높은 것부터 떼어 내는 방법은 원리가 분명하고 코드로 옮기기 쉽다. 영 도표에 상자를 붙이는 방법은 손이 빠르고 \(N\)에 상관없이 통한다.</p>
+
+    <h3 id="s6-weights">가중치를 떼어 내기</h3>
+    <p>텐서곱의 가중치는 두 가중치의 합이다(4.2절). 그 가운데 가장 높은 것은 반드시 어느 기약 성분의 최고 가중치이고, <a class="ref" href="#thm-highest-weight"></a>에 따라 그 성분이 무엇인지 안다. 그 성분의 가중치를 중복도대로 모두 지우고, 남은 것에서 같은 일을 되풀이한다. 3장의 <a href="ch03.html#eq-weight-counting">식 (3.40)</a>을 평면으로 옮긴 것이다.</p>
+    <div class="box calc" id="calc-three-times-antithree"><div class="box-h">\(\mathbf 3 \otimes \bar{\mathbf 3}\): 가중치 아홉 개를 나누기</div>
+      <p>\(\mathbf 3\)의 가중치는 \(\boldsymbol\nu_j\), \(\bar{\mathbf 3}\)의 가중치는 \(-\boldsymbol\nu_k\)다(식 <a class="ref" href="#eq-su3-fundamental-weights"></a>). 아홉 개의 합을 늘어놓고 높은 것부터 뗀다.</p>
+      <p><b>계산.</b> (1) <i>합.</i> \(\boldsymbol\nu_j - \boldsymbol\nu_k\)는 \(j \ne k\)이면 근이다. 표의 칸은 라벨 \((a_1, a_2)\)이고, \(\boldsymbol\nu_1, \boldsymbol\nu_2, \boldsymbol\nu_3\)의 라벨 \((1, 0), (-1, 1), (0, -1)\)에서 뺀 값이다.</p>
+      <div class="table-wrap"><table class="cayley">
+        <thead><tr><th></th><th>\(\bar u\)</th><th>\(\bar d\)</th><th>\(\bar s\)</th></tr></thead>
+        <tbody>
+          <tr><th>\(u\)</th><td>\((0, 0)\)</td><td>\((2, -1)\)</td><td>\((1, 1)\)</td></tr>
+          <tr><th>\(d\)</th><td>\((-2, 1)\)</td><td>\((0, 0)\)</td><td>\((-1, 2)\)</td></tr>
+          <tr><th>\(s\)</th><td>\((-1, -1)\)</td><td>\((1, -2)\)</td><td>\((0, 0)\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>(2) <i>가장 높은 것.</i> \(u\bar s\)의 \(\boldsymbol\nu_1 - \boldsymbol\nu_3 = (\tfrac12, \tfrac{\sqrt3}2)\)이고 라벨은 \((1, 1)\)이다. 따라서 \((1, 1) = \mathbf 8\)이 한 번 들어 있다.</p>
+      <p>(3) <i>떼기.</i> \((1, 1)\)의 가중치는 근 여섯이 한 번씩, 0이 두 번이다(<a class="ref" href="#ex-su3-octet-weights"></a>). 지우면 가중치 0이 하나 남는다. 라벨 \((0, 0)\)의 단일항이다.</p>
+      <p>(4) <i>단일항의 상태.</i> \(\lvert u\bar u\rangle\), \(\lvert d\bar d\rangle\), \(\lvert s\bar s\rangle\)의 결합 가운데 올림 연산자 \(e_{12}\)와 \(e_{23}\)이 모두 0으로 보내는 것이다. 식 <a class="ref" href="#eq-conjugate-generators"></a>에서 \(e_{12}\)는 \(d \to u\), \(\bar u \to -\bar d\)이므로 \(e_{12}\lvert u\bar u\rangle = -\lvert u\bar d\rangle\), \(e_{12}\lvert d\bar d\rangle = \lvert u\bar d\rangle\)이다. 계수가 같아야 하고, \(e_{23}\)도 같은 조건을 주므로</p>
+      <div class="formula" id="eq-color-singlet-meson">\[ \lvert\mathbf 1\rangle = \tfrac1{\sqrt3}\big(\lvert u\bar u\rangle + \lvert d\bar d\rangle + \lvert s\bar s\rangle\big) \]</div>
+      <p>이다. 불변 텐서 \(\delta^i{}_j\)를 규격화한 것이다.</p>
+      <p class="calc-result"><b>결과.</b> 가중치 0이 세 번, 근 여섯이 한 번씩이고 서로 다른 가중치는 일곱 개다. 떼어 낸 라벨은 차례로 \((1, 1)\), \((0, 0)\)이다. \(\mathbf 3 \otimes \bar{\mathbf 3} = \mathbf 8 \oplus \mathbf 1\).</p>
+      <p><b>확인.</b> 차원은 \(3 \times 3 = 8 + 1\)이다. 가중치 0인 나머지 두 상태는 단일항에 수직인 \(\tfrac1{\sqrt2}(u\bar u - d\bar d)\)와 \(\tfrac1{\sqrt6}(u\bar u + d\bar d - 2s\bar s)\)이고, 계수는 \(T_3\)과 \(T_8\)의 대각 성분에 비례한다. \(\mathbf 8\)이 수반 표현이라는 것이 여기서도 보인다.</p>
+    </div>
+
+    <div class="box code" id="code-su3-product-decomposition" data-run="python" data-check="calc-three-times-antithree">
+      <div class="box-h">\(SU(3)\)의 텐서곱을 분해하는 프로그램</div>
+      <p>가중치를 정수 라벨 \((a_1, a_2)\)로 적으면 실수 계산이 필요 없다. \((p, q)\)의 가중치와 중복도는 식 <a class="ref" href="#eq-su3-multiplicity"></a>로 만든다. <a class="ref" href="#calc-three-times-antithree"></a>의 가중치 목록과 떼어 낸 순서를 확인하고, 다른 텐서곱을 분해하고, 식 <a class="ref" href="#eq-su3-dimension-derivation"></a>의 셈을 \(p, q \le 8\)에서 다시 한다. 식 <a class="ref" href="#eq-su3-multiplicity"></a>은 따로 두 가지로 점검된다. 떼어 낸 뒤의 중복도가 음수가 되지 않는지(<code>decompose</code>), 떼어 낸 표현의 차원의 합이 맞는지(<code>show</code>)다.</p>
+      <pre><code class="language-python">from collections import Counter
+from itertools import combinations_with_replacement
+
+# 가중치는 정수 쌍 (a1, a2) = (2α(1)·μ, 2α(2)·μ)로 적는다
+U, D, S = (1, 0), (-1, 1), (0, -1)       # 3의 가중치
+BAR = [(-a, -b) for a, b in (U, D, S)]   # 3bar의 가중치
+
+def add(*ws):
+    return tuple(map(sum, zip((0, 0), *ws)))
+
+def product(A, B):                       # 텐서곱: 가중치를 더한다
+    C = Counter()
+    for x, m in A.items():
+        for y, n in B.items():
+            C[add(x, y)] += m * n
+    return C
+
+def sym(basis, k):                       # 대칭 텐서 Sym^k의 가중치
+    if k &lt; 0:
+        return Counter()
+    return Counter(add(*c)
+                   for c in combinations_with_replacement(basis, k))
+
+def irrep(p, q):                         # 식 (4.27): 대각합을 뺀다
+    big = product(sym([U, D, S], p), sym(BAR, q))
+    big.subtract(product(sym([U, D, S], p - 1), sym(BAR, q - 1)))
+    return +big                          # 0인 항을 버린다
+
+def height(w):                           # (T8, T3)의 순서로 비교
+    return (w[0] + 2 * w[1], w[0])
+
+def decompose(C):                        # 최고 가중치부터 떼어 낸다
+    C, found = Counter(C), []
+    while C:
+        top = max(C, key=height)
+        n = C[top]
+        found += [top] * n
+        for w, m in irrep(*top).items():
+            C[w] -= n * m
+        assert min(C.values()) &gt;= 0      # 음수면 어딘가 틀렸다
+        C = +C
+    return found
+
+def dim(p, q):
+    return (p + 1) * (q + 1) * (p + q + 2) // 2
+
+# 1) 손 계산 4.2: 3 ⊗ 3bar
+three, anti = irrep(1, 0), irrep(0, 1)
+nine = product(three, anti)
+assert nine[0, 0] == 3 and len(nine) == 7 and nine.total() == 9
+assert decompose(nine) == [(1, 1), (0, 0)]
+
+# 2) 넓히기: (p, q)와 차원의 목록
+def show(name, C):
+    parts = decompose(C)
+    assert sum(dim(*r) for r in parts) == C.total()
+    print(f"{name} = {C.total()}:",
+          " + ".join(f"{dim(*r)}{r}".replace(" ", "") for r in parts))
+
+six, eight, ten = irrep(2, 0), irrep(1, 1), irrep(3, 0)
+show("3x3x3", product(product(three, three), three))
+show("6x3", product(six, three))
+show("6x3bar", product(six, anti))
+show("8x8", product(eight, eight))
+show("10x8", product(ten, eight))
+show("27x8", product(irrep(2, 2), eight))
+
+# 3) 차원 공식: (p, q)의 가중치의 수를 p, q &lt;= 8에서 비교한다
+assert all(irrep(p, q).total() == dim(p, q)
+           for p in range(9) for q in range(9))
+big = product(irrep(6, 3), irrep(4, 5))
+print(big.total(), len(decompose(big)), len(set(decompose(big))))</code></pre>
+      <pre class="code-out"><code>3x3x3 = 27: 10(3,0) + 8(1,1) + 8(1,1) + 1(0,0)
+6x3 = 18: 10(3,0) + 8(1,1)
+6x3bar = 18: 15(2,1) + 3(1,0)
+8x8 = 64: 27(2,2) + 10(0,3) + 10(3,0) + 8(1,1) + 8(1,1) + 1(0,0)
+10x8 = 80: 35(4,1) + 27(2,2) + 10(3,0) + 8(1,1)
+27x8 = 216: 64(3,3) + 35(1,4) + 35(4,1) + 27(2,2) + 27(2,2) + 10(0,3) + 10(3,0) + 8(1,1)
+25410 100 48</code></pre>
+      <p class="code-note">각 줄은 텐서곱의 차원과 분해이고, <code>8(1,1)</code>은 차원 8, 라벨 \((1, 1)\)이라는 뜻이다. 높은 것부터 떼므로 \(q\)가 큰 쪽이 먼저 나온다. 첫 줄은 \(\mathbf{10} \oplus \mathbf 8 \oplus \mathbf 8 \oplus \mathbf 1\)이다. 넷째 줄은 \(\mathbf 8 \otimes \mathbf 8 = \mathbf{27} \oplus \overline{\mathbf{10}} \oplus \mathbf{10} \oplus \mathbf 8 \oplus \mathbf 8 \oplus \mathbf 1\)이고, 다섯째 줄에서 \(\mathbf{10} \otimes \mathbf 8\)에 \(\mathbf{10}\)이 한 번만 들어 있다는 것은 <a class="ref" href="#prob-decuplet-spacing"></a>에서 쓴다. 마지막 줄은 \(154 \times 165 = 25410\)차원인 \((6, 3) \otimes (4, 5)\)가 기약 표현 100개로 갈라지고 그 가운데 서로 다른 것이 48가지라는 뜻이다.</p>
+    </div>
+
+    <h3 id="s6-young">영 도표에 상자를 붙이기</h3>
+    <p>같은 일을 도표로 하는 규칙이 있다. \(V_\lambda \otimes V_\mu\)에서 \(\mu\)의 상자를 \(\lambda\)에 하나씩 옮겨 붙이되, \(\mu\)의 같은 행에 있던 지수는 대칭, 같은 열에 있던 지수는 반대칭이었다는 것을 잊지 않게 글자를 적어 둔다. 이 절에서 굵지 않은 \(\mu\)는 둘째 도표(분할)이고 가중치 \(\boldsymbol\mu\)와 다르다.</p>
+    <div class="box thm" id="thm-young-product-rule"><div class="box-h">영 도표로 텐서곱을 분해하는 규칙 (리틀우드-리처드슨 규칙)</div>
+      <p>\(\mu\)의 첫 행의 상자에 모두 \(a\), 둘째 행에 \(b\), 셋째 행에 \(c\), …를 적는다. \(a\)를 모두, 다음에 \(b\)를 모두, …의 순서로 \(\lambda\)의 오른쪽과 아래에 붙이되 다음을 지킨다.</p>
+      <p>i. 글자 하나를 다 붙일 때마다 영 도표이고, 행은 \(N\)개 이하다.</p>
+      <p>ii. 같은 열에 같은 글자가 둘 있으면 안 된다.</p>
+      <p>iii. 붙인 글자를 첫 행부터 아래로, 각 행에서는 <b>오른쪽에서 왼쪽으로</b> 읽을 때, 어느 순간에나 \(a\)의 수 \(\ge\) \(b\)의 수 \(\ge\) \(c\)의 수 \(\ge \cdots\)이다.</p>
+      <p>이렇게 얻는, 모양이나 글자의 배치가 서로 다른 도표마다 그 모양의 기약 표현이 \(V_\lambda \otimes V_\mu\)에 한 번씩 들어 있다. 길이 \(N\)인 열은 마지막에 지운다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>\(\mu\)가 상자 하나이면 규칙은 "상자를 붙여 영 도표가 되는 자리마다 하나씩"이다. 가중치로 보면 분명하다. \(V_\lambda\)의 최고 가중치에 \(\boldsymbol\nu_i\)를 더한 것 가운데 라벨이 모두 음이 아닌 것이 새 최고 가중치이고, 그것은 \(i\)행에 상자를 붙여도 도표인 경우다. \(\mu\)가 한 행이면 상자를 차례로 붙인 것 가운데 대칭인 것만 남겨야 하고, 같은 열에 붙은 두 상자는 반대칭이 되므로 조건 ii가 나온다. 조건 iii은 \(\mu\)의 행 사이의 반대칭을 지키면서 같은 표현을 두 번 세지 않게 하는 조건이다. 전체 증명은 조합론적이고 길다. 진술과 증명은 판 레이우엔(M. A. A. van Leeuwen), <i>The Littlewood–Richardson rule, and related combinatorics</i>, arXiv:math/9908099의 명제 1.4.3, 정리 1.4.4, 명제 1.4.5에 있다. 여기서는 규칙을 쓰고, <a class="ref" href="#prob-code-littlewood-richardson"></a>에서 가중치로 분해한 결과와 비교한다.</p>
+      </details>
+    </div>
+    <div class="box ex" id="ex-quark-model-multiplets"><div class="box-h">쿼크 모형의 다중항: \(\mathbf 3 \otimes \bar{\mathbf 3}\)과 \(\mathbf 3 \otimes \mathbf 3 \otimes \mathbf 3\)</div>
+      <p>세 가지 맛 \(u, d, s\)를 \(SU(3)\)의 \(\mathbf 3\)으로 본다. (가) 중간자 \(q\bar q\)와 (나) 중입자 \(qqq\)의 맛 다중항을 영 도표와 가중치 두 방법으로 구하라. (다) 색이 단일항일 때 바닥 상태의 중입자가 스핀 \(\tfrac32\)의 \(\mathbf{10}\)과 스핀 \(\tfrac12\)의 \(\mathbf 8\)임을 보여라.</p>
+      <p><b>풀이.</b> (가) \(\bar{\mathbf 3} = [1, 1]\)에 \(\mathbf 3 = [1]\)의 상자 \(a\)를 붙이는 자리는 첫 행 끝과 셋째 행이다. \([2, 1] = \mathbf 8\)과 \([1, 1, 1] = \mathbf 1\)이고 <a class="ref" href="#calc-three-times-antithree"></a>와 같다.</p>
+      <p>(나) 상자를 하나씩 두 번 붙인다.</p>
+      <div class="formula" id="eq-three-quarks-young">\[ \begin{aligned} [1] \otimes [1] &= [2] \oplus [1, 1] \\ [2] \otimes [1] &= [3] \oplus [2, 1] \\ [1, 1] \otimes [1] &= [2, 1] \oplus [1, 1, 1] \end{aligned} \]</div>
+      <p>따라서 \(\mathbf 3 \otimes \mathbf 3 \otimes \mathbf 3 = \mathbf{10} \oplus \mathbf 8 \oplus \mathbf 8 \oplus \mathbf 1\)이다. 가중치로는 쿼크의 내용물만 세면 된다. \(uuu\)처럼 셋이 같은 것 3종류가 한 번씩, \(uud\)처럼 둘이 같은 것 6종류가 세 번씩, \(uds\)가 여섯 번 나온다. 가장 높은 \(uuu\)가 라벨 \((3, 0)\)이고, \(\mathbf{10}\)은 열 종류를 한 번씩 가져간다. 남은 것은 둘이 같은 것이 두 번씩, \(uds\)가 다섯 번이다. 이제 가장 높은 \(uud\)의 라벨이 \((1, 1)\)이고 두 번이므로 \(\mathbf 8\)을 둘 뗀다. \(uds\)가 \(5 - 2\cdot2 = 1\)번 남고, 이것이 \(\mathbf 1\)이다.</p>
+      <p>(다) 쿼크는 페르미온이므로 세 쿼크의 상태는 순열에 반대칭이다. 색 단일항은 \([1, 1, 1]\), 곧 \(\varepsilon_{ijk}\)라 반대칭이고, 바닥 상태의 공간 파동함수는 대칭이다. 그러니 스핀과 맛을 합친 것이 대칭이어야 한다. 스핀도 \(SU(2)\)의 영 도표로 \([3]\)이 스핀 \(\tfrac32\), \([2, 1]\)이 스핀 \(\tfrac12\)이다. 대칭인 짝은 \(S_3\)의 표현의 곱에 자명 표현이 들어 있는 것이다. \(A_1 \otimes A_1\)과 \(E \otimes E\)에 한 번씩 들어 있고(<a href="ch02.html#eq-s3-ee-decomposition">2장의 \(E \otimes E\)</a>) \(A_1 \otimes E\)에는 없으므로, 짝은 (\(\tfrac32\), \(\mathbf{10}\))과 (\(\tfrac12\), \(\mathbf 8\)) 둘이다. 맛 단일항 \(A_2\)와 짝을 이룰 스핀 \([1, 1, 1]\)은 \(SU(2)\)에 없다.</p>
+      <p><b>확인.</b> 스핀과 맛을 합친 상태는 쿼크마다 \(2 \times 3 = 6\)개이므로 대칭인 상태의 수는 \(\binom{6 + 2}3 = 56\)이다. \(4\cdot10 + 2\cdot8 = 56\)으로 맞는다. 전하도 본다. \(u\)가 \(\tfrac23\), \(d\)와 \(s\)가 \(-\tfrac13\)이면 \(uuu\)는 \(+2\)(\(\Delta^{++}\)), \(sss\)는 \(-1\)(\(\Omega^-\)), \(uud\)는 \(+1\)(\(p\))로 그림 4-2의 자리와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 분해를 맛 대신 색에 쓰면 \(qqq\)와 \(q\bar q\)에 색 단일항이 하나씩 있다는 결론이 된다. 『양자장론』 15장이 양자색역학의 게이지 군을 \(SU(3)\)로 고르는 근거 가운데 하나다.</p>
+    </div>
+    <div class="box ex" id="ex-eight-times-eight"><div class="box-h">\(\mathbf 8 \otimes \mathbf 8\)</div>
+      <p>글루온 두 개의 색 상태 \(\mathbf 8 \otimes \mathbf 8\)을 영 도표로 분해하고, \(\mathbf 8\)이 두 번 나오는 까닭을 설명하라.</p>
+      <p><b>풀이.</b> \([2, 1]\)에 \(a, a, b\)를 붙인다. (1) 조건 ii를 지키며 \(a\) 둘을 붙이면 \([4, 1]\), \([3, 2]\), \([3, 1, 1]\), \([2, 2, 1]\)의 넷이다. (2) \(b\)는 첫 행에 붙일 수 없다. 오른쪽부터 읽으면 \(b\)가 \(a\)보다 먼저 나오기 때문이다. \([4, 1]\)에서는 둘째와 셋째 행, \([3, 2]\)에서도 둘째와 셋째 행이 된다. \([3, 1, 1]\)에서는 둘째 행만, \([2, 2, 1]\)에서는 셋째 행만 된다. 모두 여섯이고 그림 4-4와 같다.</p>
+      <p>두 \(\mathbf 8\)은 상자의 배치가 다르다. 텐서로 보면 두 수반 텐서 \(A = A_aT_a\), \(B = B_bT_b\)에서 수반 텐서를 만드는 방법이 둘이기 때문이다. \([A, B]\)는 \(f_{abc}A_aB_b\)를, \(\{A, B\}\)의 대각합이 0인 부분은 \(d_{abc}A_aB_b\)를 준다.</p>
+      <p><b>확인.</b> 차원은 \(27 + 10 + 10 + 8 + 8 + 1 = 64\)이다. 두 글루온의 맞바꿈에 대칭인 상태는 \(\tfrac12\cdot8\cdot9 = 36 = 27 + 8 + 1\)개, 반대칭인 상태는 \(28 = 10 + 10 + 8\)개로 \(d\)의 \(\mathbf 8\)과 \(f\)의 \(\mathbf 8\)이 하나씩 들어간다. \(SU(2)\)에서는 \(d_{abc} = 0\)이라 수반 표현이 한 번만 나온다(\(1 \otimes 1 = 2 \oplus 1 \oplus 0\)).</p>
+      <p><b>어디에 쓰이나.</b> 『양자장론』 15장에서 글루온 셋의 꼭짓점은 \(f_{abc}\)에 비례하고 \(d_{abc}\)는 나오지 않는다. 양-밀스 작용의 3차항이 교환자에서 오기 때문이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 480 258" role="img" aria-label="8 ⊗ 8의 영 도표 분해. [2, 1]에 a 둘과 b 하나를 붙여 [4, 2], [4, 1, 1], [3, 3], [3, 2, 1] 두 가지, [2, 2, 2]를 얻는다. 차원은 27, 10, 10, 8, 8, 1이다"><rect x="20" y="14" width="22" height="22" class="s-line"/><rect x="42" y="14" width="22" height="22" class="s-line"/><rect x="64" y="14" width="22" height="22" class="f-acc-soft"/><text x="75.0" y="30" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="86" y="14" width="22" height="22" class="f-acc-soft"/><text x="97.0" y="30" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="20" y="36" width="22" height="22" class="s-line"/><rect x="42" y="36" width="22" height="22" class="f-acc-soft"/><text x="53.0" y="52" class="t-math" text-anchor="middle"><tspan font-style="italic">b</tspan></text><text x="20" y="100" class="t-dim">[4, 2] = (2, 2)</text><text x="20" y="120" class="t">차원 <tspan font-weight="700">27</tspan></text><rect x="180" y="14" width="22" height="22" class="s-line"/><rect x="202" y="14" width="22" height="22" class="s-line"/><rect x="224" y="14" width="22" height="22" class="f-acc-soft"/><text x="235.0" y="30" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="246" y="14" width="22" height="22" class="f-acc-soft"/><text x="257.0" y="30" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="180" y="36" width="22" height="22" class="s-line"/><rect x="180" y="58" width="22" height="22" class="f-acc-soft"/><text x="191.0" y="74" class="t-math" text-anchor="middle"><tspan font-style="italic">b</tspan></text><text x="180" y="100" class="t-dim">[4, 1, 1] = (3, 0)</text><text x="180" y="120" class="t">차원 <tspan font-weight="700">10</tspan></text><rect x="340" y="14" width="22" height="22" class="s-line"/><rect x="362" y="14" width="22" height="22" class="s-line"/><rect x="384" y="14" width="22" height="22" class="f-acc-soft"/><text x="395.0" y="30" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="340" y="36" width="22" height="22" class="s-line"/><rect x="362" y="36" width="22" height="22" class="f-acc-soft"/><text x="373.0" y="52" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="384" y="36" width="22" height="22" class="f-acc-soft"/><text x="395.0" y="52" class="t-math" text-anchor="middle"><tspan font-style="italic">b</tspan></text><text x="340" y="100" class="t-dim">[3, 3] = (0, 3)</text><text x="340" y="120" class="t">차원 <tspan font-weight="700">10</tspan>*</text><rect x="20" y="142" width="22" height="22" class="s-line"/><rect x="42" y="142" width="22" height="22" class="s-line"/><rect x="64" y="142" width="22" height="22" class="f-acc-soft"/><text x="75.0" y="158" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="20" y="164" width="22" height="22" class="s-line"/><rect x="42" y="164" width="22" height="22" class="f-acc-soft"/><text x="53.0" y="180" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="20" y="186" width="22" height="22" class="f-acc-soft"/><text x="31.0" y="202" class="t-math" text-anchor="middle"><tspan font-style="italic">b</tspan></text><text x="20" y="228" class="t-dim">[3, 2, 1] = (1, 1)</text><text x="20" y="248" class="t">차원 <tspan font-weight="700">8</tspan></text><rect x="180" y="142" width="22" height="22" class="s-line"/><rect x="202" y="142" width="22" height="22" class="s-line"/><rect x="224" y="142" width="22" height="22" class="f-acc-soft"/><text x="235.0" y="158" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="180" y="164" width="22" height="22" class="s-line"/><rect x="202" y="164" width="22" height="22" class="f-acc-soft"/><text x="213.0" y="180" class="t-math" text-anchor="middle"><tspan font-style="italic">b</tspan></text><rect x="180" y="186" width="22" height="22" class="f-acc-soft"/><text x="191.0" y="202" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><text x="180" y="228" class="t-dim">[3, 2, 1] = (1, 1)</text><text x="180" y="248" class="t">차원 <tspan font-weight="700">8</tspan></text><rect x="340" y="142" width="22" height="22" class="s-line"/><rect x="362" y="142" width="22" height="22" class="s-line"/><rect x="340" y="164" width="22" height="22" class="s-line"/><rect x="362" y="164" width="22" height="22" class="f-acc-soft"/><text x="373.0" y="180" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="340" y="186" width="22" height="22" class="f-acc-soft"/><text x="351.0" y="202" class="t-math" text-anchor="middle"><tspan font-style="italic">a</tspan></text><rect x="362" y="186" width="22" height="22" class="f-acc-soft"/><text x="373.0" y="202" class="t-math" text-anchor="middle"><tspan font-style="italic">b</tspan></text><text x="340" y="228" class="t-dim">[2, 2, 2] = (0, 0)</text><text x="340" y="248" class="t">차원 <tspan font-weight="700">1</tspan></text></svg></div>
+      <figcaption><b>그림 4-4.</b> \([2, 1]\)에 \(a, a, b\)를 붙인 여섯 도표. 색을 칠한 상자가 붙인 것이다. 읽는 순서(위에서 아래로, 오른쪽에서 왼쪽으로)로 글자를 읽으면 모두 \(a\)로 시작한다. 별표를 단 10은 \(\overline{\mathbf{10}}\)이고, 괄호는 길이 3인 열을 지운 뒤의 \((p, q)\)다.</figcaption>
+    </figure>
+    <div class="callout tip"><strong>빠른 점검: 상자의 수를 \(N\)으로 나눈 나머지</strong><p>길이 \(N\)인 열을 지워도 상자의 수를 \(N\)으로 나눈 나머지는 그대로이고, 텐서곱에서는 이 나머지가 더해진다. \(SU(3)\)에서는 \(p + 2q\)를 3으로 나눈 나머지, 곧 \(p - q\)를 3으로 나눈 나머지다. 그래서 한 텐서곱에서 나오는 기약 표현은 이 값이 모두 같다. \(\mathbf 6 \otimes \bar{\mathbf 3} = \mathbf{15} \oplus \mathbf 3\)에서 \((2, 1)\)과 \((1, 0)\)은 모두 1이다. 군으로 말하면 \(SU(N)\)의 중심 원소 \(e^{2\pi i/N}\mathbf 1\)이 표현마다 상수로 작용한다는 것이고, 정수 스핀과 반정수 스핀이 섞이지 않는 것의 일반형이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.7 -->
+  <section id="s7">
+    <h2>카시미르 값과 딘킨 지수</h2>
+    <p>『양자장론』의 게이지 이론 계산에서 파인만 도형의 값은 운동량 적분과 색 인자의 곱이다. 색 인자는 \(T_a\)를 도형을 따라 곱하고 되풀이된 지수를 더한 수이고, 결과는 언제나 몇 개의 상수로 적힌다. 쿼크의 자기 에너지에는 \(C_F\), 글루온의 자기 에너지에는 \(C_A\)와 \(T_F\)가 붙고, 17장의 β 함수도 이 셋으로 쓴다. 이 절은 그 상수들을 식 하나에서 모두 얻는다.</p>
+    <h3 id="s7-completeness">완비성 관계</h3>
+    <p>\(\mathbf 1\)과 \(T_a\)는 \(N \times N\) 행렬 전체의 기저다. 아무 행렬 \(M\)을 \(M = m_0\mathbf 1 + m_aT_a\)로 전개하고 \(\mathbf 1\)과 \(T_b\)를 곱해 대각합을 취하면 \(m_0 = \tfrac1N\operatorname{tr}M\), \(m_a = 2\operatorname{tr}(MT_a)\)이다. 성분으로 쓰면</p>
+    <div class="formula" id="eq-matrix-expansion">\[ M_{ij} = \tfrac1N\delta_{ij}M_{kk} + 2M_{lk}(T_a)_{kl}(T_a)_{ij} \]</div>
+    <p>이다. \(M\)이 임의이므로 양변의 \(M_{lk}\)의 계수가 같다. 왼쪽은 \(\delta_{il}\delta_{jk}\)이고, 정리하면 생성자의 <span class="term">완비성 관계</span> <span class="en">(completeness relation)</span>를 얻는다.</p>
+    <div class="formula" id="eq-sun-completeness">\[ \begin{aligned} &(T_a)_{ij}(T_a)_{kl} \\ &\quad= \tfrac12\Big(\delta_{il}\delta_{jk} - \frac1N\delta_{ij}\delta_{kl}\Big) \end{aligned} \]</div>
+    <p>첫 항은 두 지수를 맞바꾸는 순열이다. 두 \(\mathbf N\)의 텐서곱 위에서 \(P\)가 두 자리를 맞바꾸는 연산자라면</p>
+    <div class="formula" id="eq-completeness-swap">\[ T_a \otimes T_a = \tfrac12\Big(P - \frac1N\Big) \]</div>
+    <p>이다. \(S_n\)과 \(SU(N)\)의 짝이 식 하나로 보인다. \(j = k\)로 두고 더하면 \((T_aT_a)_{il} = \tfrac12\big(N - \tfrac1N\big)\delta_{il}\)이므로, 기본 표현의 카시미르 값은 \(C_2(F) = \tfrac{N^2 - 1}{2N}\)이다.</p>
+
+    <h3 id="s7-index">딘킨 지수</h3>
+    <div class="box def" id="def-dynkin-index"><div class="box-h">딘킨 지수</div>
+      <p>표현 \(R\)의 생성자에 대해</p>
+      <div class="formula" id="eq-dynkin-index">\[ \operatorname{tr}\big(T_a^RT_b^R\big) = T(R)\,\delta_{ab} \]</div>
+      <p>로 정한 수 \(T(R)\)을 <span class="term">딘킨 지수</span> <span class="en">(Dynkin index)</span>라 한다. 기본 표현에서는 규격화에 따라 \(T(F) = \tfrac12\)이다.</p>
+    </div>
+    <p>왼쪽이 \(\delta_{ab}\)에 비례하는 것은 슈어 보조정리 때문이다. \(D(g)T_b^RD(g)^{-1} = T_c^RD^{\text{adj}}_{cb}(g)\)를 두 생성자에 넣어도 대각합은 그대로이므로, 행렬 \(M_{ab} = \operatorname{tr}(T_a^RT_b^R)\)는 실수 직교 행렬 \(D^{\text{adj}}(g)\)와 모두 교환한다. \(SU(N)\)의 수반 표현은 기약이다. 모든 \(e_{jk}\)(\(j &lt; k\))와 교환하고 대각합이 0인 행렬이 \(e_{1N}\)의 상수배뿐이라 최고 가중치 상태가 하나이기 때문이다. 그래서 \(M\)은 단위 행렬의 상수배다.</p>
+    <div class="box thm" id="thm-dynkin-index-rules"><div class="box-h">딘킨 지수의 계산 규칙</div>
+      <p>i. \(R\)이 기약이면 \(C_2(R)\dim R = T(R)\dim G\)이다.</p>
+      <p>ii. \(T(R_1 \oplus R_2) = T(R_1) + T(R_2)\)이고 \(T(\bar R) = T(R)\)이다.</p>
+      <p>iii. \(T(R_1 \otimes R_2) = T(R_1)\dim R_2 + \dim R_1\,T(R_2)\)이다.</p>
+    </div>
+    <p><b>증명.</b> i은 식 <a class="ref" href="#eq-dynkin-index"></a>에서 \(a = b\)로 두고 더한 것이다. 왼쪽은 \(\operatorname{tr}\big(C_2(R)\mathbf 1\big)\)이다. ii는 정의에서 바로 나온다. iii에서 생성자는 \(T_a \otimes \mathbf 1 + \mathbf 1 \otimes T_a\)이고, 두 개를 곱해 대각합을 취하면 섞인 항은 \(\operatorname{tr}T_a^{R_1}\operatorname{tr}T_b^{R_2} = 0\)이다. ∎</p>
+    <p>수반 표현의 값은 구조 상수를 하나도 쓰지 않고 나온다. \(\mathbf N \otimes \bar{\mathbf N}\)은 수반 표현과 단일항의 직합이고 단일항의 지수는 0이므로, ii와 iii에서 \(T(A) = \tfrac12N + \tfrac12N = N\)이다. \(\dim A = \dim G\)이므로 i에서 \(C_2(A) = T(A)\)이다. 모으면 다음과 같다.</p>
+    <div class="formula" id="eq-sun-casimir-values">\[ \begin{gathered} T(F) = \tfrac12 \\ C_2(F) = \frac{N^2 - 1}{2N} \\ C_2(A) = T(A) = N \end{gathered} \]</div>
+    <p>『양자장론』에서는 차례로 \(T_F\), \(C_F\), \(C_A\)라 쓴다. 셋째는 <a class="ref" href="#code-su3-structure-constants"></a>의 \(f_{acd}f_{bcd} = N\delta_{ab}\)이고, <a href="ch03.html#eq-killing-form">3장의 킬링 형식</a>으로는 \(\kappa_{ab} = T(A)\,\delta_{ab}\)다.</p>
+
+    <h3 id="s7-highest">최고 가중치로 쓴 카시미르 값</h3>
+    <p>다른 표현의 값은 최고 가중치 상태 하나에서 계산하면 된다. \(\mathbf T^2 = T_aT_a\)를 \(H_i\)와 \(E_{\boldsymbol\alpha}\)로 바꾸면 양의 근마다 \(E_{\boldsymbol\alpha}E_{-\boldsymbol\alpha} + E_{-\boldsymbol\alpha}E_{\boldsymbol\alpha}\)가 하나씩 나오고(\(T_1^2 + T_2^2\)이 그 예다), 남는 것은 \(H_iH_i\)다. 최고 가중치 상태에서 \(H_iH_i\)는 \(\boldsymbol\mu^2\)이고, 둘째 항은 0이고, 첫째 항은 \([E_{\boldsymbol\alpha}, E_{-\boldsymbol\alpha}] = \boldsymbol\alpha\cdot\mathbf H\)다. 따라서</p>
+    <div class="formula" id="eq-casimir-highest-weight">\[ \begin{gathered} C_2 = \boldsymbol\mu\cdot(\boldsymbol\mu + 2\boldsymbol\rho) \\ \boldsymbol\rho = \tfrac12\sum_{\boldsymbol\alpha &gt; 0}\boldsymbol\alpha \end{gathered} \]</div>
+    <p>이다. \(\mathfrak{su}(2)\)에서 \(\boldsymbol\mu = j\), \(\boldsymbol\rho = \tfrac12\)이면 \(j(j + 1)\)이다. \(\mathfrak{su}(3)\)에서는 \(\boldsymbol\rho = \boldsymbol\alpha^{(1)} + \boldsymbol\alpha^{(2)} = \boldsymbol\mu^{(1)} + \boldsymbol\mu^{(2)}\)이고, 식 <a class="ref" href="#eq-su3-fundamental-highest"></a>에서 \((\boldsymbol\mu^{(1)})^2 = (\boldsymbol\mu^{(2)})^2 = \tfrac13\), \(\boldsymbol\mu^{(1)}\cdot\boldsymbol\mu^{(2)} = \tfrac16\)이므로 다음을 얻는다.</p>
+    <div class="formula" id="eq-su3-casimir-pq">\[ C_2(p, q) = \tfrac13\big(p^2 + q^2 + pq\big) + p + q \]</div>
+    <div class="table-wrap"><table class="nowrap">
+      <thead><tr><th></th><th>\(\mathbf 3\)</th><th>\(\mathbf 6\)</th><th>\(\mathbf 8\)</th><th>\(\mathbf{10}\)</th><th>\(\mathbf{15}\)</th><th>\(\mathbf{27}\)</th></tr></thead>
+      <tbody>
+        <tr><th>\((p, q)\)</th><td>\((1, 0)\)</td><td>\((2, 0)\)</td><td>\((1, 1)\)</td><td>\((3, 0)\)</td><td>\((2, 1)\)</td><td>\((2, 2)\)</td></tr>
+        <tr><th>\(C_2\)</th><td>\(\tfrac43\)</td><td>\(\tfrac{10}3\)</td><td>3</td><td>6</td><td>\(\tfrac{16}3\)</td><td>8</td></tr>
+        <tr><th>\(T = \tfrac18C_2\dim\)</th><td>\(\tfrac12\)</td><td>\(\tfrac52\)</td><td>3</td><td>\(\tfrac{15}2\)</td><td>10</td><td>27</td></tr>
+      </tbody>
+    </table></div>
+    <p>\(\mathbf 8 \otimes \mathbf 8\)로 규칙 iii을 점검하면 왼쪽은 \(3\cdot8 + 8\cdot3 = 48\), 오른쪽은 \(27 + \tfrac{15}2 + \tfrac{15}2 + 3 + 3 + 0 = 48\)이다. 차원과 따로 맞춰 볼 수 있는 둘째 점검이라, 텐서곱을 분해한 뒤에 쓰기 좋다.</p>
+    <div class="box ex" id="ex-color-factors"><div class="box-h">양자색역학의 색 인자와 두 색전하 사이의 힘</div>
+      <p>(가) \(SU(3)\)에서 \(C_F, C_A, T_F\)의 값을 적어라. (나) 글루온 하나를 주고받는 두 입자의 퍼텐셜에는 \(\mathbf T_1\cdot\mathbf T_2 = \sum_aT_a^{(1)}T_a^{(2)}\)가 곱해지고, 양수면 밀어내고 음수면 끌어당긴다. \(q\bar q\)의 단일항과 \(\mathbf 8\), \(qq\)의 \(\bar{\mathbf 3}\)과 \(\mathbf 6\)에서 값을 구하라.</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-sun-casimir-values"></a>에 \(N = 3\)을 넣으면</p>
+      <div class="formula" id="eq-qcd-color-factors">\[ \begin{gathered} C_F = \tfrac43 \\ C_A = 3 \\ T_F = \tfrac12 \end{gathered} \]</div>
+      <p>이다.</p>
+      <p>(나) 3장에서 \(\mathbf L\cdot\mathbf S\)를 구한 것과 같다. 전체 생성자의 제곱에서</p>
+      <div class="formula" id="eq-casimir-pair">\[ \begin{aligned} &\mathbf T_1\cdot\mathbf T_2 \\ &= \tfrac12\big[C_2(R) - C_2(R_1) - C_2(R_2)\big] \end{aligned} \]</div>
+      <p>이다. \(R\)은 두 입자가 이루는 표현이다. \(C_2(\mathbf 3) = C_2(\bar{\mathbf 3}) = \tfrac43\)이므로</p>
+      <div class="table-wrap"><table class="nowrap">
+        <thead><tr><th></th><th>\(C_2(R)\)</th><th>\(\mathbf T_1\cdot\mathbf T_2\)</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>\(q\bar q\), \(\mathbf 1\)</td><td>0</td><td>\(-\tfrac43\)</td><td>끌어당김</td></tr>
+          <tr><td>\(q\bar q\), \(\mathbf 8\)</td><td>3</td><td>\(+\tfrac16\)</td><td>밀어냄</td></tr>
+          <tr><td>\(qq\), \(\bar{\mathbf 3}\)</td><td>\(\tfrac43\)</td><td>\(-\tfrac23\)</td><td>끌어당김</td></tr>
+          <tr><td>\(qq\), \(\mathbf 6\)</td><td>\(\tfrac{10}3\)</td><td>\(+\tfrac13\)</td><td>밀어냄</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>확인.</b> \(\mathbf T_1\cdot\mathbf T_2\)의 대각합은 0이어야 한다. \(q\bar q\)에서 \(-\tfrac43 + 8\cdot\tfrac16 = 0\), \(qq\)에서 \(3\cdot\big({-\tfrac23}\big) + 6\cdot\tfrac13 = 0\)이다. \(qq\)의 두 값은 식 <a class="ref" href="#eq-completeness-swap"></a>에 \(P = \mp1\)을 넣은 \(\tfrac12\big(\mp1 - \tfrac13\big)\)과도 같다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자장론』 15장의 비가환 파인만 규칙에서 쿼크와 글루온의 색 인자가 이 값이고, 17장의 양-밀스 β 함수는 \(C_A\)에, 쿼크가 있으면 \(T_F\)에도 비례한다.</p>
+    </div>
+    <div class="callout warn"><strong>색 인자는 규격화를 따라간다</strong><p>생성자를 \(\operatorname{tr}(T_aT_b) = \delta_{ab}\)로 고르면 \(T_a\)가 \(\sqrt2\)배, \(C_2\)와 \(T(R)\)이 2배가 되고, 물리량이 그대로이도록 결합 상수가 \(1/\sqrt2\)배가 된다. 규격화와 상관없는 것은 \(C_2(A)/C_2(F)\) 같은 비뿐이다. 다른 책의 β 함수나 색 인자를 옮길 때는 \(T(F)\)가 얼마인지부터 본다.</p></div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>\(\mathfrak{su}(3)\)의 생성자는 \(T_a = \tfrac12\lambda_a\)이고 \([T_a, T_b] = if_{abc}T_c\), \(\{T_a, T_b\} = \tfrac13\delta_{ab}\mathbf 1 + d_{abc}T_c\)다. \(f_{123} = 1\), \(f_{458} = f_{678} = \tfrac{\sqrt3}2\), \(f_{147} = f_{246} = f_{257} = f_{345} = \tfrac12\), \(f_{156} = f_{367} = -\tfrac12\)이고 나머지는 지수를 바꾼 것이거나 0이다.</li>
+      <li>서로 교환하는 생성자 \(H_i\)의 고유값의 묶음이 가중치, 수반 표현의 0이 아닌 가중치가 근이다. \(\mathfrak{su}(N)\)의 근은 \(\boldsymbol\nu_j - \boldsymbol\nu_k\)이고 길이가 1이다. 근마다 \(\mathfrak{su}(2)\)가 하나씩 있어서 \(2\boldsymbol\alpha\cdot\boldsymbol\mu/\boldsymbol\alpha^2\)은 정수다.</li>
+      <li>\(SU(3)\)의 기약 표현은 최고 가중치의 라벨 \((p, q)\)로 분류되고 \(\dim(p, q) = \tfrac12(p + 1)(q + 1)(p + q + 2)\)다. \(\mathbf 3 = (1, 0)\), \(\bar{\mathbf 3} = (0, 1)\), \(\mathbf 6 = (2, 0)\), \(\mathbf 8 = (1, 1)\), \(\mathbf{10} = (3, 0)\).</li>
+      <li>단순 근 \(r\)개의 사잇각과 길이의 비가 근 전체를 정하고, 딘킨 도형은 그것을 점과 선으로 적은 것이다. \(\mathfrak{su}(N)\)의 딘킨 도형은 점 \(N - 1\)개를 홑줄로 이은 \(A_{N-1}\)이다.</li>
+      <li>\((\mathbb C^N)^{\otimes n} = \bigoplus_\lambda S_\lambda \otimes V_\lambda\). 상자 \(n\)개의 영 도표 하나가 \(S_n\)과 \(SU(N)\)의 기약 표현을 하나씩 정하고 \(\dim V_\lambda = \prod\frac{N + j - i}{h_{ij}}\), \(a_i = \lambda_i - \lambda_{i+1}\)이다.</li>
+      <li>\(\mathbf 3 \otimes \bar{\mathbf 3} = \mathbf 8 \oplus \mathbf 1\), \(\mathbf 3 \otimes \mathbf 3 = \mathbf 6 \oplus \bar{\mathbf 3}\), \(\mathbf 3 \otimes \mathbf 3 \otimes \mathbf 3 = \mathbf{10} \oplus \mathbf 8 \oplus \mathbf 8 \oplus \mathbf 1\), \(\mathbf 8 \otimes \mathbf 8 = \mathbf{27} \oplus \mathbf{10} \oplus \overline{\mathbf{10}} \oplus \mathbf 8 \oplus \mathbf 8 \oplus \mathbf 1\).</li>
+      <li>완비성 관계 \((T_a)_{ij}(T_a)_{kl} = \tfrac12\big(\delta_{il}\delta_{jk} - \tfrac1N\delta_{ij}\delta_{kl}\big)\)에서 \(C_2(F) = \tfrac{N^2 - 1}{2N}\), \(T(F) = \tfrac12\), \(C_2(A) = T(A) = N\)이다. \(C_2(R)\dim R = T(R)\dim G\)이고 \(C_2(p, q) = \tfrac13(p^2 + q^2 + pq) + p + q\)다.</li>
     </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>15장(비가환 게이지 이론)의 파인만 규칙은 <a class="ref" href="#def-gell-mann-matrices"></a>의 생성자와 구조 상수로 쓰이고, 색 인자는 식 <a class="ref" href="#eq-sun-completeness"></a>과 식 <a class="ref" href="#eq-sun-casimir-values"></a>으로 계산한다. 17장(배경장 방법)의 양-밀스 β 함수에는 \(C_2(A)\)와 \(T(R)\)이, 18장(힉스 기구)에는 수반 표현이 부분군에서 갈라지는 법이 들어간다.</p></div>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>22장(게이지 이론의 FRG)의 양-밀스 흐름에서 수반 표현의 대각합은 \(f_{acd}f_{bcd} = N\delta_{ab}\)로 정리된다. 21장(페르미온과 유카와 계)에서 네 페르미온 상호작용의 색 구조를 바꿔 쓸 때 식 <a class="ref" href="#eq-sun-completeness"></a>을 쓴다.</p></div>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>15장(표준 모형과의 결합)에서 게이지 결합의 흐름은 \(SU(3)\), \(SU(2)\)의 \(C_2(A)\)와 물질장의 \(T(R)\)의 합으로 정해진다. 물질장 하나가 표현 \(R\)에 있으면 <a class="ref" href="#thm-dynkin-index-rules"></a>로 그 몫을 센다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. \([T_4, T_5] = i\big(\tfrac12T_3 + \tfrac{\sqrt3}2T_8\big)\)의 계수 \(\tfrac12, \tfrac{\sqrt3}2\)은 무엇인가?</p><div class="opts">
+        <button class="opt" data-correct>\(T_4 \pm iT_5\)가 가중치를 옮기는 방향, 곧 근의 성분</button>
+        <button class="opt">\(\mathbf 3\)의 최고 가중치의 성분</button>
+        <button class="opt">\(d_{45c}\)의 값</button>
+        <button class="opt">\(\lambda_8\)의 규격화 인수</button>
+      </div><div class="quiz-exp">\([E_{\boldsymbol\alpha}, E_{-\boldsymbol\alpha}] = \boldsymbol\alpha\cdot\mathbf H\)이고 \(T_4 + iT_5 = e_{13}\)의 근이 \(\boldsymbol\nu_1 - \boldsymbol\nu_3 = (\tfrac12, \tfrac{\sqrt3}2)\)이다. \(\mathbf 3\)의 최고 가중치는 \((\tfrac12, \tfrac1{2\sqrt3})\)이고, \(d_{45c}\)는 모두 0이다.</div></div>
+      <div class="quiz-q"><p>2. \(SU(5)\)의 랭크와 근의 수는?</p><div class="opts">
+        <button class="opt">5, 25</button>
+        <button class="opt">4, 24</button>
+        <button class="opt" data-correct>4, 20</button>
+        <button class="opt">5, 20</button>
+      </div><div class="quiz-exp">대각합이 0인 대각 행렬은 \(N - 1 = 4\)차원이다. 생성자 24개에서 카르탄 생성자 4개를 뺀 20이 근의 수 \(N(N - 1)\)이다. 24는 가중치 0까지 센 수다.</div></div>
+      <div class="quiz-q"><p>3. \(SU(3)\)의 표현 \((2, 1)\)의 차원과 켤레 표현은?</p><div class="opts">
+        <button class="opt">15, 자기 자신</button>
+        <button class="opt" data-correct>15, \((1, 2)\)</button>
+        <button class="opt">12, \((1, 2)\)</button>
+        <button class="opt">15, \((-2, -1)\)</button>
+      </div><div class="quiz-exp">\(\tfrac12\cdot3\cdot2\cdot5 = 15\)다. 켤레를 취하면 가중치가 모두 부호를 바꾸고, 그 가운데 가장 높은 것의 라벨은 \((q, p)\)다. \(-\boldsymbol\mu\)는 가장 낮은 가중치이지 최고 가중치가 아니다.</div></div>
+      <div class="quiz-q"><p>4. 점 넷을 홑줄로 한 줄로 이은 딘킨 도형의 리 대수는?</p><div class="opts">
+        <button class="opt">\(\mathfrak{su}(4)\)</button>
+        <button class="opt" data-correct>\(\mathfrak{su}(5)\)</button>
+        <button class="opt">\(\mathfrak{so}(8)\)</button>
+        <button class="opt">\(\mathfrak{so}(9)\)</button>
+      </div><div class="quiz-exp">점의 수는 랭크이고 \(\mathfrak{su}(N)\)의 랭크는 \(N - 1\)이므로 \(A_4 = \mathfrak{su}(5)\)다. \(\mathfrak{so}(8) = D_4\)와 \(\mathfrak{so}(9) = B_4\)도 점이 넷이지만, 앞의 것은 가지가 있고 뒤의 것은 겹줄이 있다.</div></div>
+      <div class="quiz-q"><p>5. \(SU(4)\)에서 영 도표 \([2, 2, 1, 1]\)과 같은 표현은?</p><div class="opts">
+        <button class="opt">\([2, 2]\)</button>
+        <button class="opt" data-correct>\([1, 1]\)</button>
+        <button class="opt">\([1, 1, 1, 1]\)</button>
+        <button class="opt">그런 표현은 없다</button>
+      </div><div class="quiz-exp">첫 열의 길이가 4이므로 지운다. 남는 것은 길이 2인 열 하나, 곧 \([1, 1]\)이고 6차원이다. \(SU(3)\)이었다면 행이 넷이라 0이다. 지우는 것은 길이 \(N\)인 열이지 행이 아니다.</div></div>
+      <div class="quiz-q"><p>6. \(\mathbf 6\)과 \(\bar{\mathbf 6}\)의 텐서곱에서 딘킨 지수의 합은?</p><div class="opts">
+        <button class="opt">5</button>
+        <button class="opt">\(\tfrac{25}4\)</button>
+        <button class="opt" data-correct>30</button>
+        <button class="opt">36</button>
+      </div><div class="quiz-exp">\(T(\mathbf 6) = \tfrac52\)이고 \(T(R_1 \otimes R_2) = T(R_1)\dim R_2 + \dim R_1\,T(R_2) = \tfrac52\cdot6 + 6\cdot\tfrac52 = 30\)이다. 분해 \(\mathbf{27} \oplus \mathbf 8 \oplus \mathbf 1\)의 합 \(27 + 3 + 0\)과 같다. 지수는 텐서곱에서 더해지지도 곱해지지도 않고 상대의 차원이 곱해져 더해진다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-su2-young-series" data-level="1"><p>\(SU(2)\)에서 영 도표의 규칙(<a class="ref" href="#thm-young-product-rule"></a>)으로 스핀 \(j_1\)과 \(j_2\)의 텐서곱(\(j_1 \ge j_2\))을 분해하고 <a href="ch03.html#eq-clebsch-gordan-series">3장의 클렙시-고든 급수</a>와 비교하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(n_i = 2j_i\)라 하면 \([n_1]\)에 \(a\)를 \(n_2\)개 붙이는 문제다. 행은 둘까지이므로 \(k\)개를 둘째 행에, 나머지를 첫 행에 붙인다. 조건 ii 때문에 둘째 행의 \(a\)는 원래 상자 아래에만 놓을 수 있어 \(k \le n_1\)이고, \(n_1 \ge n_2\)라 \(k = 0, 1, \ldots, n_2\)가 모두 된다. 얻는 도표 \([n_1 + n_2 - k, k]\)에서 길이 2인 열을 지우면 상자 \(n_1 + n_2 - 2k\)개의 한 행, 곧 \(j = j_1 + j_2 - k\)이다. \(k\)가 0에서 \(2j_2\)까지이므로 \(j\)는 \(j_1 + j_2\)에서 \(j_1 - j_2\)까지 한 번씩 나온다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-su4-six" data-level="1"><p>\(SU(4)\)에서 (가) \([1, 1]\), \([2, 2]\), \([2, 1, 1]\)의 차원을 구하라. (나) \([1, 1] \otimes [1, 1]\)을 분해하고, 결과를 \(SO(6)\)의 벡터 둘의 텐서곱과 비교하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\frac{4\cdot3}{2\cdot1} = 6\), \(\frac{4\cdot5\cdot3\cdot4}{3\cdot2\cdot2\cdot1} = 20\), \(\frac{4\cdot5\cdot3\cdot2}{4\cdot1\cdot2\cdot1} = 15\)이다. 마지막은 수반 표현이다.</p>
+        <p>(나) \(a\), \(b\)를 하나씩 붙인다. \(a\)가 첫 행이면 \(b\)는 둘째 행이나 셋째 행에 가서 \([2, 2]\), \([2, 1, 1]\)이 된다. \(a\)가 셋째 행이면 \(b\)는 넷째 행뿐이고 \([1, 1, 1, 1]\)이다. \(\mathbf 6 \otimes \mathbf 6 = \mathbf{20} \oplus \mathbf{15} \oplus \mathbf 1\)이다. \(SO(6)\)의 벡터 \(v_mw_n\)은 대각합이 0인 대칭 부분 \(21 - 1 = 20\), 반대칭 부분 15, 대각합 1로 갈라진다. \([1, 1]\)의 켤레는 길이 \(4 - 2 = 2\)인 열이라 자기 자신이고, 그래서 실수 벡터로 볼 수 있다. \(A_3 = D_3\)이 여기서 보인다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-so3-in-su3" data-level="2"><p>실수인 \(SU(3)\) 행렬은 부분군 \(SO(3)\)를 이룬다. (가) \(\lambda_2, \lambda_5, \lambda_7\)로 그 에르미트 생성자 \(L_1, L_2, L_3\)(3장 3.6절부터의 뜻이다)을 적고 \(\mathbf 3\)의 스핀을 구하라. (나) \(\mathbf 6\)과 \(\mathbf 8\)을 \(SO(3)\)의 표현으로 분해하라. (다) 3차원 등방 조화 진동자의 \(n\)번째 준위의 상태는 \(a_i^\dagger\)(\(i = 1, 2, 3\))의 \(n\)차 단항식으로 만든다. 이 준위를 \(SU(3)\)의 표현으로 밝히고, 축퇴도와 들어 있는 \(l\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \((L_k)_{ab} = -i\varepsilon_{kab}\)와 비교하면 \(L_3 = \lambda_2\), \(L_2 = -\lambda_5\), \(L_1 = \lambda_7\)이다. 3차원 회전의 생성자 그대로이므로 \(\mathbf 3\)은 \(l = 1\)이다. \(T_a\)의 2배라는 데 주의한다.</p>
+        <p>(나) \(\mathbf 6 = \operatorname{Sym}^2(\mathbf 3)\)은 대칭 텐서이므로 \(1 \otimes 1\)의 대칭 부분 \(2 \oplus 0\)이다. 회전에서 \(\bar{\mathbf 3}\)과 \(\mathbf 3\)은 같으므로 \(\mathbf 8 \oplus \mathbf 1 = 1 \otimes 1 = 2 \oplus 1 \oplus 0\)이고 \(\mathbf 8 = 2 \oplus 1\)이다. 차원은 \(6 = 5 + 1\), \(8 = 5 + 3\)이다. \(l = 1\)인 셋은 \(L_k\) 자신이다.</p>
+        <p>(다) \(a_i^\dagger\)는 \(\mathbf 3\)으로 변환하고 서로 교환하므로 \(n\)차 단항식은 \(\operatorname{Sym}^n(\mathbf 3) = (n, 0)\)이다. 축퇴도는 \(\tfrac12(n + 1)(n + 2)\)다. \(n\)차 다항식에서 \(\mathbf a^\dagger\cdot\mathbf a^\dagger\)로 나누어지는 부분은 \(n - 2\)차 다항식 전체와 같은 표현이고, 남는 차원은 \(\tfrac12(n + 1)(n + 2) - \tfrac12(n - 1)n = 2n + 1\)로 \(l = n\)이다(\((a_1^\dagger + ia_2^\dagger)^n\)이 \(L_3 = n\)이다). 되풀이하면 \(l = n, n - 2, \ldots\)가 1이나 0까지 한 번씩 나온다. 회전 대칭만으로는 \(l\)이 다른 준위가 겹치는 까닭을 설명할 수 없다. \(SU(3)\)가 그것을 설명한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-su3-higgs-masses" data-level="2"><p>\(SU(3)\) 게이지 이론에서 \(\mathbf 3\)인 스칼라장이 상수 \(\langle\phi\rangle = (0, 0, v)^{\mathsf T}\)를 가지면 게이지장의 질량 행렬은 \(M_{ab}^2 = g^2\langle\phi\rangle^\dagger\{T_a, T_b\}\langle\phi\rangle\)이다. 질량을 모두 구하고, 남은 대칭 \(SU(2)\)의 표현으로 여덟 게이지장을 분류하라. (→ 『양자장론』 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>식 <a class="ref" href="#eq-su3-structure-constants"></a>를 넣고 33 성분을 읽는다. \(c = 3\)과 8만 대각 행렬이고 \((T_3)_{33} = 0\), \((T_8)_{33} = -\tfrac1{\sqrt3}\)이므로</p>
+        <div class="formula">\[ M_{ab}^2 = g^2v^2\Big(\tfrac13\delta_{ab} - \tfrac1{\sqrt3}d_{ab8}\Big) \]</div>
+        <p>이다. \(d_{118} = d_{228} = d_{338} = \tfrac1{\sqrt3}\), \(d_{448} = \cdots = d_{778} = -\tfrac1{2\sqrt3}\), \(d_{888} = -\tfrac1{\sqrt3}\)이고 \(a \ne b\)이면 0이다. 괄호는 \(a = 1, 2, 3\)에서 \(\tfrac13 - \tfrac13 = 0\), \(a = 4, \ldots, 7\)에서 \(\tfrac13 + \tfrac16 = \tfrac12\), \(a = 8\)에서 \(\tfrac13 + \tfrac13 = \tfrac23\)이다. 질량은 차례로 0(셋), \(gv/\sqrt2\)(넷), \(\sqrt{2/3}\,gv\)(하나)다.</p>
+        <p>\(T_1, T_2, T_3\)은 \(\langle\phi\rangle\)를 0으로 보내는 \(SU(2)\)의 생성자다. 그림 4-2의 (가)를 가로줄로 자르면 \(\mathbf 8 = \mathbf 3 \oplus \mathbf 2 \oplus \mathbf 2 \oplus \mathbf 1\)이다. 질량이 같은 것끼리 이 묶음과 맞고, \(\mathbf 2\) 둘은 서로 켤레라 질량이 같다. 대각합으로 점검하면 \(4\cdot\tfrac12 + \tfrac23 = \tfrac83 = 2C_F\)다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-decuplet-spacing" data-level="2"><p>맛 \(SU(3)\)를 깨는 상호작용이 \(\mathbf 8\)의 여덟째 성분처럼 변환한다고 하자. (가) \(\mathbf{10}\) 안에서 1차 섭동으로 얻는 질량이 \(m = m_0 + c\,T_8\) 꼴임을 보여라. (나) \(\Delta\), \(\Sigma^*\), \(\Xi^*\)의 질량이 약 1232, 1385, 1533 MeV일 때 \(\Omega^-\)의 질량을 예측하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\mathbf 8\)로 변환하는 연산자 \(O_a\)의 \(\mathbf{10}\) 안의 행렬 원소는, <a href="ch03.html#thm-wigner-eckart">3장의 위그너-에카르트 정리</a>의 증명을 \(SU(3)\)로 옮기면 \(\mathbf{10} \otimes \mathbf 8\)에 든 \(\mathbf{10}\)의 수만큼의 상수로 정해진다. <a class="ref" href="#code-su3-product-decomposition"></a>의 다섯째 줄에서 그 수는 1이다. \(\mathbf{10}\)의 생성자 \(T_a\) 자신이 그런 연산자이고 0이 아니므로 \(O_a = c\,T_a\)이다. 깨지지 않은 부분은 상수 \(m_0\)이다.</p>
+        <p>(나) 그림 4-2의 (나)에서 네 줄의 \(T_8\)은 \(\tfrac{\sqrt3}2, 0, -\tfrac{\sqrt3}2, -\sqrt3\)으로 간격이 같으므로 질량의 간격도 같다. 앞의 두 간격은 153과 148 MeV이고 평균은 약 150 MeV이므로 \(\Omega^-\)는 \(1533 + 150 \approx 1683\) MeV로 예측된다. 측정값은 약 1672 MeV로 0.7% 차이다. \(\mathbf 8 \otimes \mathbf 8\)에는 \(\mathbf 8\)이 둘이라, \(\mathbf 8\)의 중입자에서는 상수가 하나 더 필요하다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-d-tensor-square" data-level="2"><p>\(SU(N)\)에서 (가) \(T_bT_aT_b = -\tfrac1{2N}T_a\)를 보여라. (나) \(d_{acd}d_{bcd} = \tfrac{N^2 - 4}N\delta_{ab}\)를 보여라. (→ 『양자장론』 15장: (가)는 쿼크-글루온 꼭짓점의 1루프 보정에 나오는 색 인자다)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-sun-completeness"></a>에서 \((T_b)_{ij}(T_a)_{jk}(T_b)_{kl} = \tfrac12\big(\delta_{il}\operatorname{tr}T_a - \tfrac1N(T_a)_{il}\big)\)이고 첫 항은 0이다.</p>
+        <p>(나) \(X_{ab} = \sum_c\operatorname{tr}\big(\{T_a, T_c\}\{T_b, T_c\}\big)\)를 두 방법으로 계산한다. \(\{T_a, T_c\} = \tfrac1N\delta_{ac}\mathbf 1 + d_{ace}T_e\)를 넣으면 \(X_{ab} = \tfrac1N\delta_{ab} + \tfrac12d_{ace}d_{bce}\)이다. 풀어 쓰면 네 항인데, 둘은 \(T_cT_c = C_F\mathbf 1\)로 \(\tfrac12C_F\delta_{ab}\)씩, 둘은 (가)로 \(-\tfrac1{4N}\delta_{ab}\)씩이다.</p>
+        <div class="formula">\[ \begin{aligned} X_{ab} &= C_F\,\delta_{ab} - \frac1{2N}\delta_{ab} \\ &= \frac{N^2 - 2}{2N}\delta_{ab} \end{aligned} \]</div>
+        <p>두 식을 같다고 두면 \(d_{ace}d_{bce} = 2\big(\tfrac{N^2 - 2}{2N} - \tfrac1N\big)\delta_{ab} = \tfrac{N^2 - 4}N\delta_{ab}\)이다. \(N = 2\)에서 0, \(N = 3\)에서 \(\tfrac53\)으로 <a class="ref" href="#code-su3-structure-constants"></a>의 마지막 열과 같다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-casimir-permutations" data-level="2"><p>쿼크 \(n\)개의 공간 \((\mathbb C^N)^{\otimes n}\)에서 (가) \(\mathbf T^2 = nC_F + \sum_{i &lt; j}\big(P_{ij} - \tfrac1N\big)\)임을 보여라. \(P_{ij}\)는 호환이다. (나) \(n = 3\), \(N = 3\)에서 <a href="ch02.html#calc-s3-character-table">2장의 \(S_3\)의 지표표</a>만으로 \(\mathbf{10}, \mathbf 8, \mathbf 1\)의 \(C_2\)를 구하라. (다) 색 단일항인 중입자 안에서 두 쿼크 사이의 \(\mathbf T_i\cdot\mathbf T_j\)는 얼마인가.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\mathbf T^2 = \big(\sum_i\mathbf T_i\big)^2 = \sum_i\mathbf T_i^2 + 2\sum_{i &lt; j}\mathbf T_i\cdot\mathbf T_j\)이고 둘째 항에 식 <a class="ref" href="#eq-completeness-swap"></a>을 쓴다.</p>
+        <p>(나) 호환 셋의 합은 \(S_3\)의 모든 원소와 교환하므로 기약 표현에서 상수이고, 대각합을 취하면 \(3\chi/d\)다. \(A_1, E, A_2\)에서 \(3, 0, -3\)이다. \(nC_F - \tfrac33 = 4 - 1 = 3\)이므로 \(C_2 = 6, 3, 0\)이고 4.7절의 표와 같다.</p>
+        <p>(다) 색이 완전히 반대칭이므로 어느 짝에서나 \(P_{ij} = -1\)이고 \(\mathbf T_i\cdot\mathbf T_j = \tfrac12\big({-1} - \tfrac13\big) = -\tfrac23\)이다. 두 쿼크는 언제나 \(\bar{\mathbf 3}\)이고 서로 끌어당긴다. 세기는 \(q\bar q\) 단일항의 절반이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-g2-roots" data-level="3"><p>점 둘을 세 줄로 이은 딘킨 도형 \(G_2\)에서(\(A_{12} = -3\), \(A_{21} = -1\)) (가) 양의 근을 모두 구하고 차원을 계산하라. (나) 긴 근만 모으면 \(\mathfrak{su}(3)\)의 근임을 보이고, \(G_2\)의 수반 표현을 이 \(SU(3)\)의 표현으로 분해하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) <a class="ref" href="#ex-roots-from-dynkin"></a>처럼 줄여 쓴다. 1에 2를 더하는 방향은 \(k_+ = 3\)이라 \(12, 122, 1222\)가 근이다. 여기에 1을 더하는 방향을 본다. \(12\)는 값이 \(2 - 1 = 1\)이고 \(k_- = 1\)이라 끝이다. \(122\)는 값이 \(2 - 2 = 0\), \(k_- = 0\)이라 끝이다. \(1222\)는 값이 \(2 - 3 = -1\), \(k_- = 0\)이므로 \(k_+ = 1\)이고 \(11222\)가 근이다. \(11222\)는 1 방향이 \(4 - 3 = 1 = k_-\), 2 방향이 \(-6 + 6 = 0\)이고 \(k_- = 0\)이라 끝이다. 양의 근은 여섯이고 차원은 \(12 + 2 = 14\)다.</p>
+        <p>(나) 짧은 근의 길이를 1로 두면 \((\boldsymbol\alpha^{(1)})^2 = 3\), \(\boldsymbol\alpha^{(1)}\cdot\boldsymbol\alpha^{(2)} = -\tfrac32\)이다. \(1222\)의 제곱은 \(3 - 9 + 9 = 3\), \(11222\)의 제곱은 \(12 - 18 + 9 = 3\)이고 나머지 \(2, 12, 122\)는 1이다. 1과 \(1222\)의 내적은 \(3 - \tfrac92 = -\tfrac32\)라 사잇각이 \(120^\circ\)이고, 둘의 합이 \(11222\)다. 긴 근 여섯은 \(1\)과 \(1222\)를 단순 근으로 하는 \(A_2\)다. 이 둘로 짧은 근의 라벨을 계산하면 \(12\)가 \((1, 0)\), \(2\)가 \((-1, 1)\), \(-122\)가 \((0, -1)\)로 \(\mathbf 3\)의 가중치이고, 부호를 바꾼 셋이 \(\bar{\mathbf 3}\)이다. \(\mathbf{14} = \mathbf 8 \oplus \mathbf 3 \oplus \bar{\mathbf 3}\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-tableaux" data-level="2"><p>[코드] <a class="ref" href="#code-su3-product-decomposition"></a>에 덧붙여 표준 타블로와 준표준 타블로를 직접 만들어 세고, (가) 갈고리 길이 공식(식 <a class="ref" href="#eq-hook-length-formula"></a>)과 식 <a class="ref" href="#eq-schur-weyl"></a>의 차원을 \(n \le 6\), \(N \le 4\)에서 확인하라. (나) \(SU(3)\)에서 타블로의 가중치가 \((p, q)\)의 가중치와 중복도까지 같은지 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p><a class="ref" href="#code-su3-product-decomposition"></a> 끝에 덧붙인다. 준표준 타블로는 행마다 작아지지 않는 숫자열을 고르고 윗행보다 큰지만 본다. 표준 타블로는 가장 큰 수가 든 상자를 떼어 내며 센다.</p>
+        <pre><code class="language-python"># 코드 4.2 끝에 덧붙인다. 도표는 행의 길이의 튜플, 숫자는 1..N
+from fractions import Fraction
+from math import factorial, prod
+
+def partitions(n, most=None):            # n의 분할
+    if n == 0:
+        yield ()
+    for k in range(min(n, most or n), 0, -1):
+        for rest in partitions(n - k, k):
+            yield (k,) + rest
+
+def semistandard(shape, N):              # 한 행씩 채운다
+    def fill(rows):
+        if len(rows) == len(shape):
+            yield rows
+            return
+        up = rows[-1] if rows else (0,) * shape[0]
+        for row in combinations_with_replacement(
+                range(1, N + 1), shape[len(rows)]):
+            if all(x &gt; y for x, y in zip(row, up)):
+                yield from fill(rows + [row])
+    return fill([])
+
+def standard(shape):                     # n이 든 상자를 떼어 센다
+    if sum(shape) == 0:
+        return 1
+    count = 0
+    for i, k in enumerate(shape):
+        if k &gt; (shape[i + 1] if i + 1 &lt; len(shape) else 0):
+            count += standard(shape[:i] + (k - 1,) + shape[i + 1:])
+    return count
+
+def hooks(shape):                        # (N에 더할 수, 갈고리 길이)
+    return [(j - i, k - j + sum(m &gt; j for m in shape[i+1:]))
+            for i, k in enumerate(shape) for j in range(k)]
+
+for N in range(2, 5):
+    for n in range(1, 7):
+        total = 0
+        for lam in partitions(n):
+            H = hooks(lam)
+            dimension = prod(Fraction(N + c, h) for c, h in H)
+            f = Fraction(factorial(n), prod(h for c, h in H))
+            assert len(list(semistandard(lam, N))) == dimension
+            assert standard(lam) == f
+            total += f * dimension
+        assert total == N**n
+    print(N, *(f"{lam}:{len(list(semistandard(lam, N)))}"
+               .replace(" ", "") for lam in partitions(4)))
+
+three = dict(zip((1, 2, 3), (U, D, S)))  # 타블로의 가중치 = (p, q)의 것
+for p, q in [(1, 1), (3, 0), (2, 2), (4, 1)]:
+    w = Counter(add(*(three[x] for row in t for x in row))
+                for t in semistandard((p + q, q), 3))
+    assert w == irrep(p, q)
+print("weights ok")</code></pre>
+        <pre class="code-out"><code>2 (4,):5 (3,1):3 (2,2):1 (2,1,1):0 (1,1,1,1):0
+3 (4,):15 (3,1):15 (2,2):6 (2,1,1):3 (1,1,1,1):0
+4 (4,):35 (3,1):45 (2,2):20 (2,1,1):15 (1,1,1,1):1
+weights ok</code></pre>
+        <p>앞의 세 줄은 \(N\)과, 상자 네 개짜리 도표마다 \(SU(N)\)의 차원이다(덧붙인 부분의 출력만 적었다). \(N = 2, 3, 4\)의 수는 <a href="ch02.html#prob-code-three-particles">2장 문제 2.8</a>에서 \(S_4\)의 지표로 구한 중복도와 같다. 행이 \(N\)개보다 많은 도표는 0이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-littlewood-richardson" data-level="3"><p>[코드] <a class="ref" href="#thm-young-product-rule"></a>의 규칙을 그대로 짜서, \(SU(3)\)의 텐서곱 여러 개에서 <a class="ref" href="#code-su3-product-decomposition"></a>의 가중치 분해와 같은지 확인하라. \(SU(4)\)에서 \([2, 1] \otimes [2, 1]\)도 분해하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p><a class="ref" href="#code-su3-product-decomposition"></a> 끝에 덧붙인다. 조건 i과 ii는 "\(i\)행에 붙인 뒤의 길이는 윗행의 옛 길이를 넘지 못한다"는 한 조건으로 합쳐진다.</p>
+        <pre><code class="language-python"># 코드 4.2 끝에 덧붙인다. 도표는 행의 길이의 튜플, 글자는 0, 1, 2
+def readable(rows, letters):             # 조건 iii
+    count = [0] * letters
+    for row in rows:
+        for x in reversed(row):
+            count[x] += 1
+            if x and count[x] &gt; count[x - 1]:
+                return False
+    return True
+
+def strips(lam, k):                      # 조건 i, ii: 글자 하나를 k개
+    def go(i, left, new):
+        if i == len(lam):
+            if left == 0:
+                yield tuple(new)
+            return
+        room = left if i == 0 else min(left, lam[i - 1] - lam[i])
+        for m in range(room + 1):
+            yield from go(i + 1, left - m, new + [m])
+    return go(0, k, [])
+
+def young_product(lam, mu, N=3):
+    states = [(tuple(lam) + (0,) * (N - len(lam)), ((),) * N)]
+    for x, k in enumerate(mu):           # x번째 글자를 mu[x]개 붙인다
+        states = [(tuple(map(sum, zip(s, m))),
+                   tuple(r + (x,) * n for r, n in zip(rows, m)))
+                  for s, rows in states for m in strips(s, k)]
+    return Counter(s for s, rows in states if readable(rows, len(mu)))
+
+def box(p, q):
+    return (p + q, q)
+
+def label(s):                            # 길이 3인 열을 지운 (p, q)
+    return (s[0] - s[1], s[1] - s[2])
+
+pairs = [(a, b, c, d) for a in range(5) for b in range(5)
+         for c in range(4) for d in range(4)]
+for a, b, c, d in pairs:
+    young = Counter()
+    for s, m in young_product(box(a, b), box(c, d)).items():
+        young[label(s)] += m
+    weights = decompose(product(irrep(a, b), irrep(c, d)))
+    assert young == Counter(weights)
+print(len(pairs), "products agree")
+for s, m in sorted(young_product((2, 1), (2, 1), 4).items())[::-1]:
+    print(s, m)</code></pre>
+        <pre class="code-out"><code>400 products agree
+(4, 2, 0, 0) 1
+(4, 1, 1, 0) 1
+(3, 3, 0, 0) 1
+(3, 2, 1, 0) 2
+(3, 1, 1, 1) 1
+(2, 2, 2, 0) 1
+(2, 2, 1, 1) 1</code></pre>
+        <p>\((a, b) \otimes (c, d)\)를 \(a, b \le 4\), \(c, d \le 3\)에서 모두 비교한 400개가 같다(덧붙인 부분의 출력만 적었다). 나머지 줄은 \(SU(4)\)의 도표와 중복도다. \(SU(3)\)에서 버렸던 \([3, 1, 1, 1]\)과 \([2, 2, 1, 1]\)이 더해졌다. 갈고리 길이로 차원을 더하면 \(126 + 70 + 50 + 2\cdot64 + 10 + 10 + 6 = 400 = 20^2\)이다.</p>
+      </details>
     </div>
   </section>
 </main>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>12 분포와 그린 함수 다시 보기 · 지식따개</title>
-<meta name="description" content="시험 함수와 분포 · 분포의 미분과 연산 · 완화 분포의 푸리에 변환 · 주값, iε, 유한 부분 · 기본해와 그린 함수 · 일반화 고유함수와 리그드 힐베르트 공간">
+<meta name="description" content="시험 함수와 분포를 세워 델타 함수의 미분과 푸리에 변환을 정당화하고, 주값과 iε과 유한 부분을 분포의 등식으로 읽고, 진동자의 네 그린 함수와 d차원 유클리드 전파 함수를 구한 뒤 리그드 힐베르트 공간에서 평면파를 일반화 고유벡터로 다룬다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,729 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="math-phys-grad" data-field="phys" data-chapter="ch12">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">12</span></div>
+    <h1 data-fill="chapter-title">분포와 그린 함수 다시 보기</h1>
+    <p class="lead">양자장론의 전파 함수는 \(1/(k^2 + m^2 - i\varepsilon)\)의 푸리에 변환이다. 그런데 이 적분은 대개 수렴하지 않고, \(\varepsilon \to 0\)의 극한은 함수가 아니며, 같은 방정식을 푸는 다른 답도 여럿 있다. 이 장은 함수를 "점마다의 값" 대신 "시험 함수와 곱해 적분한 값"으로 알아보는 분포의 언어를 세워 이 세 가지를 한꺼번에 정리한다. 미분과 푸리에 변환이 언제나 되고, \(i\varepsilon\)은 어느 해를 고르는지를 적는 기호가 되며, 발산하는 적분에서 유한 부분을 떼는 규칙이 해석 접속으로 나온다. 마지막에는 10장과 11장에서 미뤄 둔 \(\lvert x\rangle\)와 \(\lvert k\rangle\)에 자리를 마련한다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>시험 함수와 분포를 정의하고, 분포의 도함수와 극한을 시험 함수에 작용시켜 계산할 수 있다. \(\nabla^2(1/r) = -4\pi\delta^3\)을 증명할 수 있다.</li>
+      <li>완화 분포의 푸리에 변환을 정의하고, 계단 함수의 변환을 구하며, 한쪽 시간에만 있는 분포와 반평면에서 해석적인 함수를 짝지을 수 있다.</li>
+      <li>소호츠키-플레멜 공식을 분포의 등식으로 증명하고, 발산하는 적분의 유한 부분을 자르기와 해석 접속 두 방법으로 구할 수 있다.</li>
+      <li>\(\partial_t^2 + \omega_0^2\)의 네 그린 함수를 \(i\varepsilon\)의 위치로 구별하고, \(d\)차원 유클리드 전파 함수를 변형 베셀 함수로 쓸 수 있다.</li>
+      <li>리그드 힐베르트 공간에서 일반화 고유벡터를 정의하고, 평면파와 델타 함수에 의한 전개를 정당화할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>10장의 <a href="ch10.html#def-self-adjoint-operator">자기수반 연산자</a>, 11장의 <a href="ch11.html#def-resolvent">분해능</a>과 <a href="ch11.html#thm-spectral-unbounded">스펙트럼 정리</a>. <a href="../../math-phys/chapters/ch06.html#def-dirac-delta">학부 6장의 디랙 델타</a>, <a href="../../math-phys/chapters/ch15.html#def-fourier-transform">학부 15장의 푸리에 변환</a>, <a href="../../math-phys/chapters/ch19.html#eq-principal-value">학부 19장의 주값</a>과 <a href="../../math-phys/chapters/ch19.html#eq-sokhotski">소호츠키-플레멜 공식</a>, <a href="../../math-phys/chapters/ch20.html#def-green-function">학부 20장의 그린 함수</a>. 단위는 \(\hbar = c = 1\)이고, 푸리에 변환은 공간에서 \(\tilde f(k) = \int f\,e^{-ikx}dx\), 시간에서 \(\tilde f(\omega) = \int f\,e^{i\omega t}dt\)이다.</p>
   </header>
 
+  <!-- ============================================================ 12.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>시험 함수와 분포</h2>
+    <p>학부 6장은 델타를 "적분 안에서 이렇게 작용하는 기호"로 정의하고 함수열의 극한으로 이해했다. 이 방식은 델타 하나에는 충분하지만, \(\delta\)를 두 번 미분하거나, \(\int e^{ikx}dk\)처럼 수렴하지 않는 적분을 다루거나, \(\delta^2\)이 뜻이 있는지 물을 때마다 규칙을 새로 정해야 한다. 양자장론의 전파 함수는 이런 대상을 한꺼번에 담고 있다. 해결책은 정의를 뒤집는 것이다. 측정 장치는 한 점의 값을 읽지 못하고 언제나 폭이 있는 창으로 평균한 값을 읽는다. 그러니 모든 창 \(\varphi\)에 대한 응답 \(\int T\varphi\,dx\)를 아는 것이 곧 \(T\)를 아는 것이라고 정한다.</p>
+
+    <h3 id="s1-test">시험 함수</h3>
+    <div class="box def" id="def-test-function"><div class="box-h">시험 함수 공간 \(\mathcal D\)와 \(\mathcal S\)</div>
+      <ol>
+        <li>유계인 영역 밖에서 0이고 몇 번이든 미분할 수 있는 함수 \(\varphi : \mathbb R^d \to \mathbb C\)의 공간을 \(\mathcal D(\mathbb R^d)\)라 한다. 10장의 \(C_c^\infty(\mathbb R^d)\)와 같은 집합이다. 어떤 유계 영역 하나가 모든 \(\varphi_n\)의 0이 아닌 곳을 담고, 도함수마다 \(\partial^\beta\varphi_n \to \partial^\beta\varphi\)가 고르게 수렴하면 \(\mathcal D\)에서 \(\varphi_n \to \varphi\)라 한다.</li>
+        <li>모든 도함수가 어떤 거듭제곱보다도 빨리 줄어드는 함수, 곧 모든 \(N\)에서
+          <div class="formula" id="eq-schwartz-seminorm">\[ p_N(\varphi) = \max_{\lvert\alpha\rvert, \lvert\beta\rvert \le N}\sup_x\lvert x^\alpha\partial^\beta\varphi(x)\rvert \]</div>
+          가 유한한 함수의 공간을 <span class="term">슈바르츠 공간</span> <span class="en">(Schwartz space)</span> \(\mathcal S(\mathbb R^d)\)라 한다. 모든 \(N\)에서 \(p_N(\varphi_n - \varphi) \to 0\)이면 \(\mathcal S\)에서 \(\varphi_n \to \varphi\)라 한다. \(\alpha = (\alpha_1, \ldots, \alpha_d)\)는 다중 지수이고 \(x^\alpha = x_1^{\alpha_1}\cdots x_d^{\alpha_d}\), \(\lvert\alpha\rvert = \sum_i\alpha_i\)이다.</li>
+      </ol>
+      <p>두 공간의 원소를 <span class="term">시험 함수</span> <span class="en">(test function)</span>라 한다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>\(\mathcal D\)의 대표는 범프 함수 \(h(x) = e^{-1/(1 - x^2)}\)(\(\lvert x\rvert &lt; 1\)), \(h(x) = 0\)(\(\lvert x\rvert \ge 1\))이다. \(h\)의 도함수는 \(h\)에 \(1 - x^2\)의 음의 거듭제곱과 다항식을 곱한 것이고, \(x \to \pm1\)에서 지수 함수가 거듭제곱을 이기므로 끝점에서 모든 도함수가 0이다. \(e^{-x^2}\)은 \(\mathcal S\)에 들지만 \(\mathcal D\)에는 들지 않는다. \(1/(1 + x^2)\)은 줄어드는 속도가 모자라고 \(e^{-\lvert x\rvert}\)은 0에서 꺾이므로 둘 다 \(\mathcal S\)의 원소가 아니다. \(\mathcal D \subset \mathcal S\)이고, \(\mathcal D\)에서 수렴하면 \(\mathcal S\)에서도 수렴한다.</p>
+    <div class="callout warn"><strong>\(\mathcal D\), \(\langle\,,\rangle\), \(\varphi\)의 뜻</strong><p>(1) 정의역 \(\mathcal D(A)\)의 괄호 안은 연산자이고, 시험 함수 공간 \(\mathcal D(\mathbb R^d)\)의 괄호 안은 공간이다. (2) 분포가 시험 함수에 작용한 값은 쉼표를 써서 \(\langle T, \varphi\rangle\)로 적는다. 켤레가 없고 두 자리 모두 선형이다. 세로줄을 쓰는 내적 \(\langle u|v\rangle\)는 왼쪽 자리에 켤레가 붙는다. 둘을 잇는 것은 12.6절이다. (3) 시험 함수의 \(\varphi\)는 5부에서 적분 변수로 쓰는 요동장 \(\varphi\)와 관계가 없다.</p></div>
+
+    <h3 id="s1-distribution">분포</h3>
+    <div class="box def" id="def-distribution"><div class="box-h">분포</div>
+      <p>선형 사상 \(T : \mathcal D(\mathbb R^d) \to \mathbb C\)가 연속일 때, 곧 \(\mathcal D\)에서 \(\varphi_n \to \varphi\)이면 \(\langle T, \varphi_n\rangle \to \langle T, \varphi\rangle\)일 때 \(T\)를 <span class="term">분포</span> <span class="en">(distribution)</span>라 한다. 분포의 공간을 \(\mathcal D'(\mathbb R^d)\)로 쓴다. 유계 영역마다 적분할 수 있는 함수 \(f\)는</p>
+      <div class="formula" id="eq-regular-distribution">\[ \langle f, \varphi\rangle = \int f(x)\,\varphi(x)\,d^dx \]</div>
+      <p>로 분포를 정한다. 두 분포는 모든 \(\varphi\)에서 값이 같을 때 같다. 모든 \(\varphi\)에서 \(\langle T_n, \varphi\rangle \to \langle T, \varphi\rangle\)이면 \(\mathcal D'\)에서 \(T_n \to T\)라 한다.</p>
+    </div>
+    <p>연속 함수 \(f\)와 \(g\)가 같은 분포를 주면 \(f = g\)이다. \(f - g\)가 한 점에서 0이 아니면 그 근처에 몰린 범프 함수로 적분해 0이 아닌 값을 얻기 때문이다. 그래서 함수를 분포로 읽어도 잃는 것이 없고, 앞으로 함수와 그것이 정하는 분포를 같은 글자로 쓴다. 디랙 델타는 \(\langle\delta_a, \varphi\rangle = \varphi(a)\)인 분포다. \(\delta_a\)를 \(\delta(x - a)\)로 쓰는 것은 기호일 뿐이다. 실제로 \(\delta\)를 식 <a class="ref" href="#eq-regular-distribution"></a>의 꼴로 주는 함수 \(f\)는 없다. \(\varphi_n(x) = h(nx)\)를 넣으면 \(\int f\varphi_n\)은 적분 구간이 줄어들어 0으로 가지만 \(\varphi_n(0) = h(0) = e^{-1}\)은 그대로다.</p>
+    <p>연속이라는 조건은 다음처럼 한계 하나로 바꾸어 확인한다.</p>
+    <div class="box thm" id="thm-distribution-bound"><div class="box-h">연속성은 유한한 한계와 같다</div>
+      <ol>
+        <li>선형 사상 \(T : \mathcal D \to \mathbb C\)가 분포인 것은, \(R > 0\)마다 상수 \(C\)와 \(N\)이 있어 \(\lvert x\rvert \le R\) 밖에서 0인 모든 \(\varphi \in \mathcal D\)에서 다음이 성립하는 것과 같다.
+          <div class="formula" id="eq-distribution-bound">\[ \lvert\langle T, \varphi\rangle\rvert \le C\max_{\lvert\beta\rvert \le N}\sup_x\lvert\partial^\beta\varphi(x)\rvert \]</div></li>
+        <li>선형 사상 \(T : \mathcal S \to \mathbb C\)가 연속인 것은 \(\lvert\langle T, \varphi\rangle\rvert \le C\,p_N(\varphi)\)인 \(C\)와 \(N\)이 있는 것과 같다.</li>
+      </ol>
+      <details class="proof"><summary>증명</summary>
+        <p>한계가 있으면 \(\varphi_n \to \varphi\)일 때 \(\varphi_n - \varphi\)를 넣어 연속임을 안다. 거꾸로 2에서 그런 \(C\)와 \(N\)이 없다고 하자. 그러면 \(N\)마다 \(\lvert\langle T, \varphi_N\rangle\rvert > N\,p_N(\varphi_N)\)인 \(\varphi_N\)이 있다. \(\psi_N = \varphi_N/\langle T, \varphi_N\rangle\)으로 두면 \(p_N(\psi_N) &lt; 1/N\)이다. \(p_N\)은 \(N\)과 함께 커지므로 고정한 \(M\)에서 \(N \ge M\)이면 \(p_M(\psi_N) \le p_N(\psi_N) &lt; 1/N\)이고, \(\mathcal S\)에서 \(\psi_N \to 0\)이다. 그런데 \(\langle T, \psi_N\rangle = 1\)이라 연속이 아니다. 1은 \(R\)을 고정하고 \(p_N\) 자리에 오른쪽의 최댓값을 넣은 같은 논법이다.</p>
+      </details>
+    </div>
+    <p>1에서 \(R\)과 무관한 \(N\)을 잡을 수 있으면 그 가운데 가장 작은 것을 \(T\)의 <span class="term">차수</span> <span class="en">(order)</span>라 한다. \(\delta\)는 차수가 0이고, 뒤에서 볼 \(\delta'\)과 \(\mathcal P\tfrac1x\)은 1이다. 유계인 영역 안에서는 어떤 분포도 시험 함수의 도함수를 유한 개만 본다. 이 유한성이 뒤에서 "발산을 유한 개의 상수로 묶을 수 있다"는 말의 바탕이 된다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 250" role="img" aria-label="범프 함수 h와 그 도함수. 둘 다 구간 −1에서 1 밖에서 정확히 0이고 끝점에서 매끄럽게 이어진다"><text x="12" y="20" class="t">(가) 시험 함수 하나</text><line x1="30.0" y1="127.0" x2="366.0" y2="127.0" class="s-line"/><line x1="198.0" y1="34.0" x2="198.0" y2="220.0" class="s-faint"/><line x1="93.0" y1="123.0" x2="93.0" y2="131.0" class="s-line"/><text x="93.0" y="147.0" class="t-math" style="font-size:14px" text-anchor="middle">−1</text><line x1="303.0" y1="123.0" x2="303.0" y2="131.0" class="s-line"/><text x="303.0" y="147.0" class="t-math" style="font-size:14px" text-anchor="middle">1</text><path d="M30,127 L93,127 L95.1,127 L97.8,126.7 L100.4,120.3 L103.1,103.5 L105.7,83.5 L108.4,66.7 L111.1,55.1 L113.7,48.2 L116.4,45 L119,44.6 L121.7,46 L124.4,48.6 L127,51.9 L129.7,55.6 L132.3,59.5 L135,63.5 L140.2,71.3 L145.5,78.6 L150.8,85.3 L156,91.4 L161.2,96.9 L166.5,102.1 L171.8,106.8 L177,111.2 L182.3,115.3 L187.5,119.3 L192.8,123.2 L198,127 L203.2,130.8 L208.5,134.7 L213.8,138.7 L219,142.8 L224.2,147.2 L229.5,151.9 L234.8,157.1 L240,162.6 L245.2,168.7 L250.5,175.4 L255.8,182.7 L261,190.5 L263.7,194.5 L266.3,198.4 L269,202.1 L271.6,205.4 L274.3,208 L277,209.4 L279.6,209 L282.3,205.8 L284.9,198.9 L287.6,187.3 L290.3,170.5 L292.9,150.5 L295.6,133.7 L298.2,127.3 L300.9,127 L303,127 L366,127" class="s-acc2" style="stroke-width:2"/><path d="M30,127 L93,127 L95.1,127 L97.8,127 L100.4,126.9 L103.1,126.6 L105.7,125.7 L108.4,124.4 L111.1,122.7 L113.7,120.8 L116.4,118.7 L119,116.7 L121.7,114.6 L124.4,112.6 L127,110.6 L129.7,108.8 L132.3,107 L135,105.3 L140.2,102.4 L145.5,99.8 L150.8,97.5 L156,95.6 L161.2,93.9 L166.5,92.6 L171.8,91.4 L177,90.5 L182.3,89.9 L187.5,89.4 L192.8,89.1 L198,89 L203.2,89.1 L208.5,89.4 L213.8,89.9 L219,90.5 L224.2,91.4 L229.5,92.6 L234.8,93.9 L240,95.6 L245.2,97.5 L250.5,99.8 L255.8,102.4 L261,105.3 L263.7,107 L266.3,108.8 L269,110.6 L271.6,112.6 L274.3,114.6 L277,116.7 L279.6,118.7 L282.3,120.8 L284.9,122.7 L287.6,124.4 L290.3,125.7 L292.9,126.6 L295.6,126.9 L298.2,127 L300.9,127 L303,127 L366,127" class="s-acc" style="stroke-width:2.8"/><text x="227.4" y="81.5" class="t-math" style="font-size:16px;fill:var(--accent)"><tspan font-style="italic">h</tspan>(<tspan font-style="italic">x</tspan>)</text><text x="95.1" y="75.3" class="t-math" style="font-size:16px;fill:var(--accent-2)" text-anchor="end"><tspan font-style="italic">h</tspan><tspan style="font-family:var(--font)">′</tspan>(<tspan font-style="italic">x</tspan>)</text></svg><svg viewBox="0 0 380 250" role="img" aria-label="델타로 가는 두 함수. 폭 0.25인 가우스 함수와, 사인 8x를 파이 x로 나눈 진동 함수. 진동 함수는 음의 값도 갖고 꼬리가 천천히 줄어든다"><text x="12" y="20" class="t">(나) δ로 가는 두 함수</text><line x1="30.0" y1="179.8" x2="366.0" y2="179.8" class="s-line"/><line x1="198.0" y1="34.0" x2="198.0" y2="220.0" class="s-faint"/><text x="58.0" y="236" class="t-math" style="font-size:14px" text-anchor="middle">−2</text><text x="128.0" y="236" class="t-math" style="font-size:14px" text-anchor="middle">−1</text><text x="268.0" y="236" class="t-math" style="font-size:14px" text-anchor="middle">1</text><text x="338.0" y="236" class="t-math" style="font-size:14px" text-anchor="middle">2</text><path d="M30,177.5 L32.8,179.6 L35.6,181.8 L38.4,183.8 L41.2,185.5 L44,186.7 L46.8,187.2 L49.6,187 L52.4,186 L55.2,184.3 L58,182.1 L60.8,179.6 L63.6,176.9 L66.4,174.5 L69.2,172.5 L72,171.2 L74.8,170.7 L77.6,171.1 L80.4,172.5 L83.2,174.7 L86,177.5 L88.8,180.7 L91.6,183.9 L94.4,187 L97.2,189.4 L100,191 L102.8,191.5 L105.6,190.8 L108.4,188.9 L111.2,185.9 L114,182.1 L116.8,177.8 L119.6,173.4 L122.4,169.3 L125.2,166 L128,164 L130.8,163.4 L133.6,164.5 L136.4,167.3 L139.2,171.7 L142,177.5 L144.8,184 L147.6,190.9 L150.4,197.4 L153.2,202.7 L156,206.4 L158.8,207.6 L161.6,206 L164.4,201.2 L167.2,193.2 L170,182.1 L172.8,168.3 L175.6,152.3 L178.4,135 L181.2,117.1 L184,99.8 L186.8,84 L189.6,70.5 L192.4,60.3 L195.2,53.9 L198,51.8 L200.8,53.9 L203.6,60.3 L206.4,70.5 L209.2,84 L212,99.8 L214.8,117.1 L217.6,135 L220.4,152.3 L223.2,168.3 L226,182.1 L228.8,193.2 L231.6,201.2 L234.4,206 L237.2,207.6 L240,206.4 L242.8,202.7 L245.6,197.4 L248.4,190.9 L251.2,184 L254,177.5 L256.8,171.7 L259.6,167.3 L262.4,164.5 L265.2,163.4 L268,164 L270.8,166 L273.6,169.3 L276.4,173.4 L279.2,177.8 L282,182.1 L284.8,185.9 L287.6,188.9 L290.4,190.8 L293.2,191.5 L296,191 L298.8,189.4 L301.6,187 L304.4,183.9 L307.2,180.7 L310,177.5 L312.8,174.7 L315.6,172.5 L318.4,171.1 L321.2,170.7 L324,171.2 L326.8,172.5 L329.6,174.5 L332.4,176.9 L335.2,179.6 L338,182.1 L340.8,184.3 L343.6,186 L346.4,187 L349.2,187.2 L352,186.7 L354.8,185.5 L357.6,183.8 L360.4,181.8 L363.2,179.6 L366,177.5" class="s-acc2" style="stroke-width:2"/><path d="M30,179.8 L32.8,179.8 L35.6,179.8 L38.4,179.8 L41.2,179.8 L44,179.8 L46.8,179.8 L49.6,179.8 L52.4,179.8 L55.2,179.8 L58,179.8 L60.8,179.8 L63.6,179.8 L66.4,179.8 L69.2,179.8 L72,179.8 L74.8,179.8 L77.6,179.8 L80.4,179.8 L83.2,179.8 L86,179.8 L88.8,179.8 L91.6,179.8 L94.4,179.8 L97.2,179.8 L100,179.8 L102.8,179.8 L105.6,179.8 L108.4,179.8 L111.2,179.8 L114,179.8 L116.8,179.8 L119.6,179.8 L122.4,179.8 L125.2,179.8 L128,179.8 L130.8,179.7 L133.6,179.7 L136.4,179.6 L139.2,179.5 L142,179.3 L144.8,179 L147.6,178.5 L150.4,177.8 L153.2,176.8 L156,175.3 L158.8,173.3 L161.6,170.6 L164.4,167.1 L167.2,162.7 L170,157.5 L172.8,151.3 L175.6,144.4 L178.4,136.9 L181.2,129.2 L184,121.5 L186.8,114.4 L189.6,108.3 L192.4,103.6 L195.2,100.6 L198,99.6 L200.8,100.6 L203.6,103.6 L206.4,108.3 L209.2,114.4 L212,121.5 L214.8,129.2 L217.6,136.9 L220.4,144.4 L223.2,151.3 L226,157.5 L228.8,162.7 L231.6,167.1 L234.4,170.6 L237.2,173.3 L240,175.3 L242.8,176.8 L245.6,177.8 L248.4,178.5 L251.2,179 L254,179.3 L256.8,179.5 L259.6,179.6 L262.4,179.7 L265.2,179.7 L268,179.8 L270.8,179.8 L273.6,179.8 L276.4,179.8 L279.2,179.8 L282,179.8 L284.8,179.8 L287.6,179.8 L290.4,179.8 L293.2,179.8 L296,179.8 L298.8,179.8 L301.6,179.8 L304.4,179.8 L307.2,179.8 L310,179.8 L312.8,179.8 L315.6,179.8 L318.4,179.8 L321.2,179.8 L324,179.8 L326.8,179.8 L329.6,179.8 L332.4,179.8 L335.2,179.8 L338,179.8 L340.8,179.8 L343.6,179.8 L346.4,179.8 L349.2,179.8 L352,179.8 L354.8,179.8 L357.6,179.8 L360.4,179.8 L363.2,179.8 L366,179.8" class="s-acc" style="stroke-width:2.8"/><text x="227.4" y="61.6" class="t-math" style="font-size:15px;fill:var(--accent-2)">sin 8<tspan font-style="italic">x</tspan> / π<tspan font-style="italic">x</tspan></text><text x="168.6" y="119.5" class="t" style="font-size:14px;fill:var(--accent)" text-anchor="end">가우스, ε = 0.25</text></svg></div>
+      <figcaption><b>그림 12-1.</b> (가) 범프 함수 \(h\)와 그 도함수. \(\lvert x\rvert \ge 1\)에서 정확히 0이면서 끝점에서도 매끄럽다. (나) \(\varepsilon = 0.25\)인 가우스 함수와 \(\sin(nx)/(\pi x)\)(\(n = 8\)). 뒤의 것은 원점 밖에서 크기가 0으로 가지 않고 빠르게 진동할 뿐인데도, \(n \to \infty\)에서 분포로서 \(\delta\)로 간다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-weak-limits"><div class="box-h">분포의 극한: 진동, 델타, 그리고 제곱</div>
+      <p>\(n \to \infty\)와 \(\varepsilon \to 0^+\)에서 다음 극한을 \(\mathcal D'(\mathbb R)\)에서 구하라. (가) \(n^pe^{inx}\)(\(p\)는 자연수). (나) \(\sin(nx)/(\pi x)\). (다) \(\cos nx\)와 \(\cos^2nx\), 그리고 \(\sqrt\varepsilon\,\delta_\varepsilon\)과 그 제곱. 여기서 \(\delta_\varepsilon(x) = \tfrac{1}{\sqrt{2\pi}\,\varepsilon}e^{-x^2/2\varepsilon^2}\)이다.</p>
+      <p><b>풀이.</b> (가) \(e^{inx} = (in)^{-1}\tfrac{d}{dx}e^{inx}\)를 써서 \(p + 1\)번 부분 적분한다. \(\varphi\)는 유계 구간 밖에서 0이라 경계 항이 없다.</p>
+      <div class="formula" id="eq-oscillation-decay">\[ \begin{aligned} \lvert\langle n^pe^{inx}, \varphi\rangle\rvert &= \frac{n^p}{n^{p+1}}\Big\lvert\int e^{inx}\varphi^{(p+1)}dx\Big\rvert \\ &\le \frac1n\int\lvert\varphi^{(p+1)}\rvert\,dx \to 0 \end{aligned} \]</div>
+      <p>크기가 \(n^p\)으로 커져도 극한은 0이다. 매끄러운 창으로 보면 빠른 진동은 서로 지워진다.</p>
+      <p>(나) \(\varphi\)가 \([-R, R]\) 밖에서 0이라 하자. \(\varphi(x) = \varphi(0) + x\,\psi(x)\)로 두면 \(\psi\)는 \([-R, R]\)에서 매끄럽고</p>
+      <div class="formula">\[ \begin{aligned} \Big\langle\frac{\sin nx}{\pi x}, \varphi\Big\rangle &= \varphi(0)\int_{-R}^R\frac{\sin nx}{\pi x}\,dx \\ &\quad + \frac1\pi\int_{-R}^R\psi\sin nx\,dx \end{aligned} \]</div>
+      <p>이다. 첫 적분은 \(u = nx\)로 두면 \(\int_{-nR}^{nR}\tfrac{\sin u}{\pi u}du \to 1\)이고(<a href="../../math-phys/chapters/ch19.html#eq-sinc-integral">학부 19장의 싱크 적분</a>), 둘째 적분은 한 번 부분 적분하면 \(O(1/n)\)이다. 극한은 \(\delta\)다.</p>
+      <p>(다) (가)에서 \(\cos nx \to 0\)이고, \(\cos^2nx = \tfrac12(1 + \cos2nx) \to \tfrac12\)이다. 다음으로 \(\sqrt\varepsilon\,\delta_\varepsilon \to 0\)인데, 그 제곱은 \(\varepsilon\delta_\varepsilon^2 = \tfrac{1}{2\pi\varepsilon}e^{-x^2/\varepsilon^2}\)이고 넓이가 \(\tfrac{\sqrt\pi\,\varepsilon}{2\pi\varepsilon} = \tfrac{1}{2\sqrt\pi}\)로 일정하므로 \(\tfrac{1}{2\sqrt\pi}\,\delta\)로 간다.</p>
+      <p><b>확인.</b> (가)에서 \(p = 0\)이고 \(\varphi = e^{-x^2}\)이면 정확한 값은 \(\sqrt\pi\,e^{-n^2/4}\)이다(\(e^{-x^2}\)은 \(\mathcal D\)가 아니라 \(\mathcal S\)의 함수다. 이 장의 확인에 나오는 분포는 모두 완화 분포라서 써도 된다. 12.3절). 어떤 거듭제곱보다도 빨리 줄어드는 것은 부분 적분을 몇 번이든 할 수 있기 때문이다. (다)의 넓이는 0.2821이다.</p>
+      <p><b>어디에 쓰이나.</b> (나)는 \(\int_{-n}^n\tfrac{dk}{2\pi}e^{ikx}\)이므로 운동량을 \(n\)에서 자른 델타 함수다. (다)는 0으로 가는 열의 제곱이 0으로 가지 않을 수 있다는 것, 곧 곱셈이 분포의 극한과 어긋난다는 것을 보여 주고, 이 문제는 12.2절의 끝에서 다시 나온다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 12.2 -->
+  <section id="s2">
+    <h2>분포의 미분과 연산</h2>
+    <p>학부 6장은 \(\delta'\)을 부분 적분으로 정했고, \(\Theta' = \delta\)와 \(\nabla^2(1/r) = -4\pi\delta^3\)을 함수열과 가우스 법칙으로 설명했다. 셋은 한 원리의 예다. 함수에 하는 연산을 부분 적분이나 치환으로 시험 함수 쪽에 옮길 수 있으면, 옮긴 식을 분포의 정의로 삼는다. 시험 함수는 몇 번이든 미분할 수 있으므로 분포도 몇 번이든 미분할 수 있게 된다.</p>
+    <div class="box def" id="def-distribution-derivative"><div class="box-h">분포의 미분, 곱, 좌표 변환</div>
+      <p>\(T \in \mathcal D'(\mathbb R^d)\), 매끄러운 함수 \(a\), 가역 행렬 \(M\), 벡터 \(b\)에 대해 다음과 같이 정한다.</p>
+      <div class="formula" id="eq-distribution-derivative">\[ \langle\partial_jT, \varphi\rangle = -\langle T, \partial_j\varphi\rangle \]</div>
+      <div class="formula" id="eq-distribution-operations">\[ \begin{aligned} \langle aT, \varphi\rangle &= \langle T, a\varphi\rangle \\ \langle T(x - b), \varphi\rangle &= \langle T, \varphi(x + b)\rangle \\ \langle T(Mx), \varphi\rangle &= \frac{\langle T, \varphi(M^{-1}x)\rangle}{\lvert\det M\rvert} \end{aligned} \]</div>
+      <p>\(T(x - b)\)와 \(T(Mx)\)는 새 분포의 이름이고, \(T\)에 점마다의 값이 있다는 뜻이 아니다.</p>
+    </div>
+    <p>\(T\)가 매끄러운 함수이면 네 식은 모두 보통의 부분 적분과 치환이다. 예를 들어 \(\langle\delta(ax), \varphi\rangle = \varphi(0)/\lvert a\rvert\)이므로 \(\delta(ax) = \delta(x)/\lvert a\rvert\)이고, \(\langle a\delta', \varphi\rangle = -(a\varphi)'(0)\)이므로 \(a\,\delta' = a(0)\,\delta' - a'(0)\,\delta\)이다. 특히 \(x\delta = 0\), \(x\delta' = -\delta\)이다.</p>
+    <div class="box thm" id="thm-distribution-derivative"><div class="box-h">분포는 몇 번이든 미분할 수 있다</div>
+      <ol>
+        <li>\(T \in \mathcal D'\)이면 \(\partial_jT \in \mathcal D'\)이고, \(\partial_i\partial_jT = \partial_j\partial_iT\)이다. \(T\)가 연속으로 미분 가능한 함수이면 \(\partial_jT\)는 보통의 도함수다.</li>
+        <li>\(\mathcal D'\)에서 \(T_n \to T\)이면 \(\partial_jT_n \to \partial_jT\)이다.</li>
+        <li>\(a\)가 매끄러우면 \(\partial_j(aT) = (\partial_ja)T + a\,\partial_jT\)이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> 1. \(\mathcal D\)에서 \(\varphi_n \to \varphi\)이면 정의에 따라 \(\partial_j\varphi_n \to \partial_j\varphi\)이므로 \(\langle\partial_jT, \varphi_n\rangle \to \langle\partial_jT, \varphi\rangle\)이다. 선형성은 분명하다. \(\langle\partial_i\partial_jT, \varphi\rangle = \langle T, \partial_j\partial_i\varphi\rangle\)이고 시험 함수의 편미분은 순서를 바꿀 수 있다. 연속으로 미분 가능한 \(f\)에서는 \(-\int f\,\partial_j\varphi = \int(\partial_jf)\varphi\)이다. 2. \(\langle\partial_jT_n, \varphi\rangle = -\langle T_n, \partial_j\varphi\rangle \to -\langle T, \partial_j\varphi\rangle\)이다. 3. \(\langle\partial_j(aT), \varphi\rangle = -\langle T, a\,\partial_j\varphi\rangle = -\langle T, \partial_j(a\varphi)\rangle + \langle T, (\partial_ja)\varphi\rangle\)이다. ∎</p>
+    <p>항목 2는 보통의 함수에서는 성립하지 않는다. \(\tfrac1n\sin nx\)는 고르게 0으로 가지만 도함수 \(\cos nx\)는 어느 점에서도 0으로 가지 않는다. 분포로서는 0으로 간다. 푸리에 급수를 항별로 몇 번이든 미분해도 되는 근거가 이것이다.</p>
+    <p>구간마다 연속으로 미분 가능하고 \(x = a\)에서 \([f]_a = f(a^+) - f(a^-)\)만큼 뛰는 함수 \(f\)를 미분하자. \(-\int f\varphi'\)을 \(a\)에서 둘로 나누어 부분 적분하면 경계 항 \([f]_a\varphi(a)\)가 남는다. 보통의 도함수(점 \(a\)를 뺀 곳에서 정의된다)를 \(\{f'\}\)으로 쓰면</p>
+    <div class="formula" id="eq-piecewise-derivative">\[ f' = \{f'\} + [f]_a\,\delta(x - a) \]</div>
+    <p>이다. \(f = \Theta\)이면 다음을 얻는다.</p>
+    <div class="formula" id="eq-heaviside-derivative">\[ \Theta'(x) = \delta(x) \]</div>
+
+    <h3 id="s2-log">로그의 도함수와 주값</h3>
+    <p>\(1/x\)는 0 근처에서 적분할 수 없으므로 식 <a class="ref" href="#eq-regular-distribution"></a>로는 분포가 되지 않는다. 하지만 \(\ln\lvert x\rvert\)는 적분할 수 있는 함수이고 분포로 미분할 수 있다. 결과는 학부 19장의 주값이다. <span class="term">주값 분포</span> <span class="en">(principal value distribution)</span> \(\mathcal P\tfrac1x\)를</p>
+    <div class="formula" id="eq-principal-value-distribution">\[ \begin{aligned} \Big\langle\mathcal P\frac1x, \varphi\Big\rangle &= \lim_{\varepsilon\to0^+}\int_{\lvert x\rvert > \varepsilon}\frac{\varphi(x)}{x}\,dx \\ &= \int_0^\infty\frac{\varphi(x) - \varphi(-x)}{x}\,dx \end{aligned} \]</div>
+    <p>로 정한다. 둘째 줄의 피적분 함수는 \(x \to 0^+\)에서 \(2\varphi'(0)\)으로 가므로 특이점이 없다.</p>
+    <div class="box thm" id="thm-log-derivative"><div class="box-h">로그의 도함수는 주값이다</div>
+      <div class="formula" id="eq-log-derivative-principal-value">\[ \frac{d}{dx}\ln\lvert x\rvert = \mathcal P\frac1x \]</div>
+    </div>
+    <p><b>증명.</b> \(\ln\lvert x\rvert\)는 적분할 수 있으므로 원점의 작은 구간을 빼고 적분한 뒤 극한을 보내도 된다. \(x > \varepsilon\)과 \(x &lt; -\varepsilon\)에서 따로 부분 적분하면</p>
+    <div class="formula" id="eq-log-by-parts">\[ \begin{aligned} -\int_{\lvert x\rvert > \varepsilon}\ln\lvert x\rvert\,\varphi'\,dx &= \big[\varphi(\varepsilon) - \varphi(-\varepsilon)\big]\ln\varepsilon \\ &\quad + \int_{\lvert x\rvert > \varepsilon}\frac{\varphi(x)}{x}\,dx \end{aligned} \]</div>
+    <p>이다. 첫 항은 \(2\varepsilon\varphi'(0)\ln\varepsilon\)의 크기라 0으로 가고, 둘째 항의 극한이 주값이다. ∎</p>
+    <p>좌우를 같은 폭으로 자르는 약속이 첫 항을 없앤다. 왼쪽은 \(\varepsilon\), 오른쪽은 \(2\varepsilon\)에서 자르면 첫 항이 \(\varphi(0)\ln2\)로 간다. 왼쪽 변의 극한은 자르는 법과 무관하므로, 이렇게 잘라서 정한 "\(1/x\)"은 \(\mathcal P\tfrac1x - \ln2\,\delta\)라는 다른 분포다. 이 모호함은 우연이 아니다. 다음 정리의 2가 말하듯 \(xT = 1\)의 해는 \(\mathcal P\tfrac1x + c\,\delta\)이고, \(c\)는 방정식이 정해 주지 않는다.</p>
+    <div class="box thm" id="thm-elementary-equations"><div class="box-h">두 가지 기본 방정식</div>
+      <p>\(\mathbb R\) 위의 분포에서 다음이 성립한다. \(\mathcal S\) 위의 연속 선형 범함수에서도 같다.</p>
+      <ol>
+        <li>\(T' = 0\)이면 \(T\)는 상수 함수다.</li>
+        <li>\(xT = 0\)이면 어떤 상수 \(c\)에서 \(T = c\,\delta\)이다. 되풀이하면 \(x^nT = 0\)의 해는 \(\delta, \delta', \ldots, \delta^{(n-1)}\)의 일차 결합이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> 1. \(\int\rho = 1\)인 시험 함수 \(\rho\)를 하나 고정하고 \(I = \int\varphi\,dx\)로 둔다. \(\varphi_1(x) = \int_{-\infty}^x(\varphi - I\rho)\,dt\)는 오른쪽 끝에서도 0이 되므로 시험 함수이고, \(\varphi = I\rho + \varphi_1'\)이다. 그래서 \(\langle T, \varphi\rangle = I\,\langle T, \rho\rangle - \langle T', \varphi_1\rangle = \langle T, \rho\rangle\int\varphi\,dx\)이고, \(T\)는 상수 \(\langle T, \rho\rangle\)이다. 2. \(\varphi_0(0) = 1\)인 \(\varphi_0 \in \mathcal D\)를 고정하면 \(\varphi - \varphi(0)\varphi_0\)은 0에서 0이 되므로 \(x\psi(x)\)로 쓸 수 있고, \(\psi\)는 시험 함수다. 따라서 \(\langle T, \varphi\rangle = \varphi(0)\langle T, \varphi_0\rangle + \langle xT, \psi\rangle = \langle T, \varphi_0\rangle\,\varphi(0)\)이다. \(x^nT = 0\)이면 \(x(x^{n-1}T) = 0\)이므로 \(x^{n-1}T = c\,\delta\)이고, \(x^{n-1}\delta^{(n-1)} = (-1)^{n-1}(n - 1)!\,\delta\)이므로 \(\delta^{(n-1)}\)의 알맞은 상수배를 빼면 \(n - 1\)인 경우로 내려간다. ∎</p>
+
+    <h3 id="s2-coulomb">점전하의 라플라시안</h3>
+    <div class="box ex" id="ex-coulomb-laplacian-distribution"><div class="box-h">\(1/r\)의 라플라시안</div>
+      <p>(가) \(\mathbb R^3\)에서 \(\nabla^2(1/r) = -4\pi\delta^3(\mathbf r)\)을 시험 함수에 작용시켜 증명하라. (나) \(d \ge 3\)에서 \(\nabla^2r^{2-d}\)을 구하라.</p>
+      <p><b>풀이.</b> (가) \(1/r\)은 원점 근처에서 적분할 수 있으므로 분포다. 두 번 미분하면 \(\langle\nabla^2\tfrac1r, \varphi\rangle = \langle\tfrac1r, \nabla^2\varphi\rangle = \lim_{\varepsilon\to0}\int_{r > \varepsilon}\tfrac1r\nabla^2\varphi\,d^3r\)이다. \(r > \varepsilon\)에서는 \(\nabla^2(1/r) = 0\)이므로 <a href="../../math-phys/chapters/ch20.html#thm-green-second-identity">학부 20장의 그린의 제2 항등식</a>에서 구면 \(r = \varepsilon\)의 항만 남는다. 영역의 바깥쪽 법선은 \(-\hat{\mathbf r}\)이다.</p>
+      <div class="formula" id="eq-coulomb-surface-terms">\[ \begin{aligned} &\int_{r > \varepsilon}\frac1r\nabla^2\varphi\,d^3r \\ &= \oint_{r = \varepsilon}\Big[-\frac1r\frac{\partial\varphi}{\partial r} + \varphi\,\frac{\partial}{\partial r}\frac1r\Big]dS \\ &= -\varepsilon\oint\frac{\partial\varphi}{\partial r}\,d\Omega - \oint\varphi\,d\Omega \end{aligned} \]</div>
+      <p>\(dS = \varepsilon^2d\Omega\)를 썼다. \(\varphi\)의 도함수는 유계이므로 첫 항은 \(O(\varepsilon)\)이고, 둘째 항은 연속성에서 \(-4\pi\varphi(0)\)으로 간다.</p>
+      <p>(나) \(r^{2-d}\)도 원점 밖에서 조화 함수이고 \(\partial_rr^{2-d} = -(d - 2)r^{1-d}\)이다. 넓이 요소는 \(\varepsilon^{d-1}d\Omega\)이므로 첫 항은 \(O(\varepsilon)\), 둘째 항은 \(-(d - 2)S_d\,\varphi(0)\)이다. \(S_d = 2\pi^{d/2}/\Gamma(\tfrac d2)\)는 단위 구면의 넓이다(<a href="../../math-phys/chapters/ch11.html#eq-sphere-area">학부 11장의 구면의 넓이</a>).</p>
+      <div class="formula" id="eq-laplacian-power">\[ \nabla^2\frac{1}{r^{d-2}} = -\frac{(d - 2)\,2\pi^{d/2}}{\Gamma(d/2)}\,\delta^d(x) \]</div>
+      <p><b>확인.</b> \(\varphi = e^{-r^2}\)이면 \(\nabla^2\varphi = (4r^2 - 6)e^{-r^2}\)이고 \(\int\tfrac1r\nabla^2\varphi\,d^3r = 4\pi\int_0^\infty(4r^3 - 6r)e^{-r^2}dr = 4\pi(2 - 3) = -4\pi\)이다. (나)에 \(d = 3\)을 넣으면 \(\Gamma(\tfrac32) = \tfrac{\sqrt\pi}{2}\)이므로 \(-4\pi\)이다.</p>
+      <p><b>어디에 쓰이나.</b> (나)의 역수가 12.5절에서 질량이 없는 유클리드 전파 함수의 계수가 된다. 라플라시안 대신 \(\partial_i\partial_j\)를 작용시키면 쌍극자 장의 접촉 항이 나온다(<a class="ref" href="#prob-dipole-contact-term"></a>).</p>
+    </div>
+    <div class="callout warn"><strong>분포끼리는 곱할 수 없다</strong><p>매끄러운 함수와 분포는 곱할 수 있지만, 분포 두 개의 곱은 일반적으로 정의되지 않는다. \(\delta^2\)을 함수열로 정하려 하면 <a class="ref" href="#ex-weak-limits"></a>의 (다)처럼 넓이가 \(1/\varepsilon\)로 커진다. 규칙만으로 정하려 해도 막힌다. 결합 법칙이 성립한다면 \(\big(\mathcal P\tfrac1x\cdot x\big)\delta = \delta\)와 \(\mathcal P\tfrac1x\,(x\,\delta) = 0\)이 같아야 하기 때문이다. 분포를 모두 담는 결합 대수 가운데, 상수 1이 항등원이고, 연속 함수끼리의 곱이 보통의 곱과 같으며, 분포의 미분을 넓힌 미분이 라이프니츠 규칙을 만족하는 것은 없다. 이것이 슈바르츠의 불가능성 정리다(증명 없이 적는다. L. Schwartz, C. R. Acad. Sci. Paris 239, 847 (1954)). "\(\delta(0)\)", "\(\Theta(0)\delta(x)\)" 같은 식이 나오면 어떤 순서로 극한을 보냈는지를 물어야 한다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>장론의 발산은 분포의 곱이다</strong><p>양자장론의 고리 도형은 전파 함수를 같은 두 점 사이에서 곱한 것이다. 4차원 유클리드 공간의 전파 함수는 짧은 거리에서 \(1/(4\pi^2x^2)\)이므로 제곱은 \(1/x^4\)에 비례하고, 원점 근처에서 로그로 발산해 적분할 수 없다. 원점을 뺀 곳에서는 아무 문제가 없다. 문제는 원점까지 넓히는 것이고, 넓히는 방법은 하나가 아니며 그 차이는 \(c\,\delta^4(x)\)이다. 이 \(c\)가 결합 상수의 재규격화다. 이 그림을 <a class="ref" href="#prob-log-divergence-extension"></a>에서 끝까지 계산한다. 특이점의 방향까지 보고 곱할 수 있는 경우를 가리는 도구가 파면 집합(wavefront set)이다(C. Brouder, N. V. Dang, F. Hélein, J. Phys. A 47, 443001 (2014), arXiv:1404.1778).</p></div>
+  </section>
+
+  <!-- ============================================================ 12.3 -->
+  <section id="s3">
+    <h2>완화 분포의 푸리에 변환</h2>
+    <p>학부 15장은 \(1 \leftrightarrow 2\pi\delta(k)\)를 함수열로 정당화했다. 1의 푸리에 적분은 수렴하지 않기 때문이다. 분포의 방식을 따르면 변환을 시험 함수 쪽으로 옮기면 된다. 그런데 \(\mathcal D\)로는 안 된다. \(\varphi \in \mathcal D\)이면 \(\tilde\varphi(k) = \int\varphi\,e^{-ikx}dx\)는 유계 구간 위의 적분이라 모든 복소수 \(k\)에서 해석적이고, 0이 아닌 해석 함수는 구간 하나에서 통째로 0일 수 없으므로 \(\tilde\varphi\)는 \(\mathcal D\)에 들지 않는다. 변환해도 제자리인 공간이 필요하고, 그것이 \(\mathcal S\)다.</p>
+    <div class="box thm" id="thm-schwartz-fourier"><div class="box-h">푸리에 변환은 \(\mathcal S\)를 \(\mathcal S\)로 보낸다</div>
+      <p>\(\varphi \in \mathcal S(\mathbb R^d)\)이면 \(\tilde\varphi \in \mathcal S(\mathbb R^d)\)이고, \(\mathcal S\)에서 \(\varphi_n \to \varphi\)이면 \(\tilde\varphi_n \to \tilde\varphi\)이다. 역변환도 그러하므로 푸리에 변환은 \(\mathcal S\)의 일대일 대응이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(d = 1\)로 쓴다. 부분 적분과 적분 기호 안의 미분에서 \((ik)^a\,\tilde\varphi^{(b)}(k)\)는 \(\psi = \tfrac{d^a}{dx^a}\big[(-ix)^b\varphi\big]\)의 푸리에 변환이다. 따라서</p>
+        <div class="formula">\[ \begin{aligned} \lvert k^a\tilde\varphi^{(b)}(k)\rvert &\le \int\lvert\psi\rvert\,dx \\ &\le \int\frac{dx}{1 + x^2}\,\sup_x(1 + x^2)\lvert\psi\rvert \end{aligned} \]</div>
+        <p>이고, 오른쪽은 \(\varphi\)의 도함수에 거듭제곱을 곱한 것들의 상한으로 묶인다. 곧 \(p_N(\tilde\varphi) \le C_N\,p_{N+2}(\varphi)\)이다. 이 한계가 \(\tilde\varphi \in \mathcal S\)와 연속성을 함께 준다. \(\mathcal S\)의 함수는 절대 적분 가능하고 매끄러우므로 <a href="../../math-phys/chapters/ch15.html#thm-fourier-inversion">학부 15장의 푸리에 반전 정리</a>가 성립하고, 역변환은 지수의 부호와 \(2\pi\)만 다르므로 같은 한계를 갖는다.</p>
+      </details>
+    </div>
+    <div class="box def" id="def-tempered-distribution"><div class="box-h">완화 분포</div>
+      <p>연속인 선형 사상 \(T : \mathcal S(\mathbb R^d) \to \mathbb C\)를 <span class="term">완화 분포</span> <span class="en">(tempered distribution)</span>라 하고 그 공간을 \(\mathcal S'(\mathbb R^d)\)로 쓴다. \(\mathcal D \subset \mathcal S\)이므로 완화 분포는 분포다. 거꾸로는 성립하지 않는다.</p>
+    </div>
+    <p>\(\lvert f(x)\rvert \le C(1 + \lvert x\rvert)^N\)처럼 거듭제곱으로 묶이는 함수와 \(L^2\)의 함수는 완화 분포다. \(\delta\)와 \(\mathcal P\tfrac1x\)도 그렇고, 완화 분포의 도함수와 다항식 배도 그렇다. \(e^x\)은 분포이지만 완화 분포가 아니다. \(\varphi_n(x) = e^{-x}h(x - n)\)은 \(\mathcal S\)에서 0으로 가는데 \(\int e^x\varphi_n\,dx = \int h\,dx\)는 0.4440으로 일정하기 때문이다. 중요한 것은 크기 자체가 아니라 평균한 크기다. \(e^x\cos e^x\)은 \(e^x\)만큼 커지지만 유계 함수 \(\sin e^x\)의 도함수이므로 완화 분포다. 한 분포가 \(\mathcal S'\)에 드는지는 물리에서도 뜻이 있다. 12.6절에서 이 조건이 실수 운동량만 골라낸다.</p>
+    <div class="box def" id="def-distribution-fourier"><div class="box-h">완화 분포의 푸리에 변환</div>
+      <p>\(T \in \mathcal S'\)의 푸리에 변환 \(\tilde T \in \mathcal S'\)을</p>
+      <div class="formula" id="eq-distribution-fourier">\[ \langle\tilde T, \varphi\rangle = \langle T, \tilde\varphi\rangle \]</div>
+      <p>로 정한다. 역변환도 시험 함수의 역변환으로 정한다.</p>
+    </div>
+    <p>\(T\)가 절대 적분 가능한 함수 \(f\)이면 \(\int\tilde f(k)\varphi(k)\,dk = \iint f(x)\varphi(k)e^{-ikx}dx\,dk = \int f(x)\tilde\varphi(x)\,dx\)이므로 옛 정의와 같다. <a class="ref" href="#thm-schwartz-fourier"></a>에서 변환은 \(\mathcal S'\)의 일대일 대응이고, \(T_n \to T\)이면 \(\tilde T_n \to \tilde T\)이다. 그래서 <b>수렴 인자를 넣고 나중에 빼는 계산은 언제나 옳다.</b> 규칙도 그대로 옮겨 간다. \(\varphi'\)과 \(x\varphi\)의 규칙(<a href="../../math-phys/chapters/ch15.html#eq-ft-derivative">학부 15장의 도함수 규칙</a>)을 시험 함수에 쓰면 다음을 얻는다.</p>
+    <div class="formula" id="eq-distribution-fourier-rules">\[ \begin{aligned} T' &\;\longleftrightarrow\; ik\,\tilde T \\ x\,T &\;\longleftrightarrow\; i\,\frac{d\tilde T}{dk} \end{aligned} \]<div class="where">시간 변환에서는 \(T' \leftrightarrow -i\omega\tilde T\)이다.</div></div>
+
+    <div class="box ex" id="ex-fourier-heaviside"><div class="box-h">델타, 상수, 계단 함수의 변환</div>
+      <p>(가) \(\delta(x - a)\)와 1을 변환하라. (나) \(\Theta(x)\)의 변환을 \(\Theta' = \delta\)에서 구하라. (다) 같은 변환을 수렴 인자 \(e^{-\eta x}\)으로 구하고 (나)와 비교하라.</p>
+      <p><b>풀이.</b> (가) \(\langle\tilde\delta_a, \varphi\rangle = \tilde\varphi(a) = \int\varphi(k)e^{-ika}dk\)이므로 \(\tilde\delta_a = e^{-ika}\)이다. \(\langle\tilde1, \varphi\rangle = \int\tilde\varphi(x)\,dx = 2\pi\varphi(0)\)이므로(반전 공식의 원점 값) \(\tilde1 = 2\pi\delta(k)\)이다.</p>
+      <p>(나) \(\Theta' = \delta\)를 변환하면 \(ik\,\tilde\Theta = 1\)이다. <a class="ref" href="#thm-elementary-equations"></a>의 2에서 \(\tilde\Theta = \tfrac1i\mathcal P\tfrac1k + c\,\delta(k)\)이다. \(c\)는 짝함수인 시험 함수로 정한다. 주값은 짝함수에서 0이고, \(\tilde\varphi\)도 짝함수이므로 \(\langle\tilde\Theta, \varphi\rangle = \int_0^\infty\tilde\varphi\,dx = \tfrac12\int\tilde\varphi\,dx = \pi\varphi(0)\)이다. 따라서 \(c = \pi\)이다.</p>
+      <div class="formula" id="eq-fourier-heaviside">\[ \begin{aligned} \Theta(x) \;\longleftrightarrow\;& \frac{1}{ik + 0^+} \\ &= -i\,\mathcal P\frac1k + \pi\,\delta(k) \end{aligned} \]</div>
+      <p>(다) \(\eta > 0\)이면 \(\int_0^\infty e^{-\eta x - ikx}dx = 1/(ik + \eta)\)이다. \(\eta \to 0^+\)에서 \(\Theta e^{-\eta x} \to \Theta\)가 \(\mathcal S'\)에서 성립하므로 변환도 수렴하고, 극한은 (나)와 같아야 한다. 이것이 위 식의 첫 줄이다. 양쪽에 \(i\)를 곱하면</p>
+      <div class="formula" id="eq-sokhotski-from-heaviside">\[ \lim_{\eta\to0^+}\frac{1}{k - i\eta} = \mathcal P\frac1k + i\pi\,\delta(k) \]</div>
+      <p>를 덤으로 얻는다. 소호츠키-플레멜 공식이다.</p>
+      <p><b>확인.</b> \(\Theta(x) + \Theta(-x) = 1\)이다. \(\Theta(-x)\)의 변환은 \(k \to -k\)로 \(+i\mathcal P\tfrac1k + \pi\delta(k)\)이고, 더하면 \(2\pi\delta(k)\)이다. 빼면 부호 함수의 변환 \(-2i\,\mathcal P\tfrac1k\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 시간 변환으로 쓰면 \(\int_0^\infty e^{i\omega t}dt = \tfrac{i}{\omega + i0}\)이고, 역변환 \(\Theta(t) = \int\tfrac{d\omega}{2\pi}\tfrac{i}{\omega + i0}e^{-i\omega t}\)는 『양자장론』 3장에서 시간 순서 곱을 4차원 적분으로 쓸 때 나온다.</p>
+    </div>
+    <p>자주 쓰는 변환을 모으면 다음과 같다. 셋째 줄은 둘째 줄에 역변환을 써서, 넷째와 다섯째 줄은 \(\lvert x\rvert' = \operatorname{sgn}x\)에서 얻는다(<a class="ref" href="#prob-fourier-abs-x"></a>). 유한 부분 \(\operatorname{f.p.}\)는 12.4절에서 정한다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>\(T(x)\)</th><th>\(\tilde T(k)\)</th><th>성질</th></tr></thead>
+      <tbody>
+        <tr><td>\(\delta(x - a)\)</td><td>\(e^{-ika}\)</td><td>한 점에 몰림 ↔ 고르게 퍼짐</td></tr>
+        <tr><td>\(\operatorname{sgn}x\)</td><td>\(-2i\,\mathcal P\tfrac1k\)</td><td>홀 ↔ 홀</td></tr>
+        <tr><td>\(\mathcal P\tfrac1x\)</td><td>\(-i\pi\operatorname{sgn}k\)</td><td>홀 ↔ 홀</td></tr>
+        <tr><td>\(\lvert x\rvert\)</td><td>\(-2\operatorname{f.p.}\tfrac{1}{k^2}\)</td><td>큰 \(x\)에서 커짐 ↔ \(k = 0\)에서 특이</td></tr>
+        <tr><td>\(\operatorname{f.p.}\tfrac{1}{x^2}\)</td><td>\(-\pi\lvert k\rvert\)</td><td>\(x = 0\)에서 특이 ↔ 큰 \(k\)에서 커짐</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="s3-support">한쪽에만 있는 분포와 해석성</h3>
+    <p>학부 20장은 인과율을 "응답 함수가 위쪽 반평면에서 해석적"이라는 말로 바꾸었다. 거기서는 충격 응답이 절대 적분 가능하다고 가정했다. 감쇠가 없는 진동자의 \(\Theta(t)\sin\omega_0t\)는 이 조건을 어기는데도 결론은 맞다. 분포로 쓰면 절대 적분 가능이라는 조건이 "완화 분포"로 느슨해지고 역도 성립한다. 분포 \(T\)가 "\(t &lt; 0\)에서 0"이라는 것은, \(t &lt; 0\)인 곳에만 0이 아닌 값이 있는 모든 \(\varphi\)에서 \(\langle T, \varphi\rangle = 0\)이라는 뜻이다. 변환은 시간 변환이다.</p>
+    <div class="box thm" id="thm-support-analyticity"><div class="box-h">인과율과 위쪽 반평면</div>
+      <ol>
+        <li>\(T \in \mathcal S'(\mathbb R)\)이 \(t &lt; 0\)에서 0이면, \(\operatorname{Im}\zeta > 0\)에서 해석적인 함수 \(F(\zeta) = \langle T, e^{i\zeta t}\rangle\)(\(t &lt; 0\) 쪽은 매끄럽게 끄고 읽는다)가 있어 \(\eta \to 0^+\)일 때 \(\mathcal S'\)에서 \(F(\omega + i\eta) \to \tilde T(\omega)\)이고, 어떤 \(C, N\)에서
+          <div class="formula" id="eq-halfplane-bound">\[ \lvert F(\omega + i\eta)\rvert \le C(1 + \lvert\zeta\rvert)^N(1 + \eta^{-N}) \]</div></li>
+        <li>거꾸로 \(\operatorname{Im}\zeta > 0\)에서 해석적이고 식 <a class="ref" href="#eq-halfplane-bound"></a>을 만족하는 함수 \(F\)가 주어지면, \(t &lt; 0\)에서 0인 완화 분포 \(T\)가 하나 있어 \(F(\omega + i\eta) \to \tilde T(\omega)\)이다.</li>
+      </ol>
+      <details class="proof"><summary>증명</summary>
+        <p>1. \(e^{i\zeta t}\)는 \(t \to -\infty\)에서 커지므로 시험 함수가 아니다. \(t \ge -\tfrac\ell2\)에서 1이고 \(t \le -\ell\)에서 0인 매끄러운 함수 \(a(t)\)를 곱해 \(F(\zeta) = \langle T, a e^{i\zeta t}\rangle\)로 정한다. 두 \(a\)의 차는 \(t &lt; 0\)에만 있으므로 \(F\)는 \(a\)와 무관하다. \(\zeta\)로 나눈 차분이 \(\mathcal S\)에서 도함수로 수렴하므로 \(F\)는 해석적이다. \(\ell = 1/(1 + \lvert\zeta\rvert)\)로 잡으면 \(a e^{i\zeta t}\)의 \(j\)번째 도함수는 \((1 + \lvert\zeta\rvert)^je^{-\eta t}\)의 상수배로 묶이고, \(t \ge 0\)에서 \(t^Ne^{-\eta t} \le C\eta^{-N}\)이므로 <a class="ref" href="#thm-distribution-bound"></a>의 2에서 한계가 나온다.</p>
+        <p>이제 \(a\)를 고정한다. 시험 함수 \(\psi(\omega)\)에서 \(\int\psi(\omega)\,a(t)e^{i(\omega + i\eta)t}d\omega\)의 리만 합은 \(\mathcal S\)에서 수렴한다. \(a e^{i\zeta t}\)의 \(p_N\)이 \(\omega\)의 거듭제곱으로만 커지고 \(\psi\)가 더 빨리 줄어들기 때문이다. \(T\)는 연속이므로 적분 안으로 들어가</p>
+        <div class="formula">\[ \begin{aligned} &\int F(\omega + i\eta)\,\psi(\omega)\,d\omega \\ &= \Big\langle T, a e^{-\eta t}\!\int\psi(\omega)e^{i\omega t}d\omega\Big\rangle \end{aligned} \]</div>
+        <p>이다. 곧 \(F(\omega + i\eta)\)는 \(a e^{-\eta t}T\)의 변환이다. \(\eta \to 0^+\)이면 \(a e^{-\eta t}T \to aT = T\)이므로 변환도 \(\tilde T\)로 간다.</p>
+        <p>2. \(G(\zeta) = F(\zeta)/(\zeta + i)^{N+2}\)으로 둔다. \(\operatorname{Im}\zeta > 0\)에서 \(\lvert\zeta + i\rvert^2 \ge 1 + \lvert\zeta\rvert^2\)이므로</p>
+        <div class="formula">\[ \lvert G(\omega + i\eta)\rvert \le C\,\frac{1 + \eta^{-N}}{(1 + \lvert\zeta\rvert)^2} \]</div>
+        <p>이다. \(G\)는 \(\operatorname{Im}\zeta = \eta\)인 직선에서 절대 적분 가능하고, \(\eta\)가 유한한 양의 구간에 있는 띠에서 \(\lvert\omega\rvert \to \infty\)일 때 고르게 0으로 간다. 두 직선을 잇는 세로 변의 기여가 사라지므로 코시 정리에서</p>
+        <div class="formula">\[ g(t) = e^{\eta t}\int\frac{d\omega}{2\pi}\,G(\omega + i\eta)\,e^{-i\omega t} \]</div>
+        <p>는 \(\eta > 0\)과 무관하고, 크기는 \(Ce^{\eta t}(1 + \eta^{-N})\) 이하다. \(t &lt; 0\)이면 \(\eta \to \infty\)로 보내 \(g(t) = 0\)이고, \(t \ge 0\)이면 \(\eta = 1/(1 + t)\)로 잡아 \(\lvert g(t)\rvert \le C'(1 + t)^N\)이다. 그래서 \(g\)는 완화 분포이고, \(e^{-\eta t}g\)의 변환이 \(G(\omega + i\eta)\)이며, \(\eta \to 0^+\)에서 \(G(\omega + i\eta) \to \tilde g\)이다.</p>
+        <p>시간 변환에서 \(i\,d/dt\)는 \(\omega\)를 곱하는 것이므로 \(T = (i\tfrac{d}{dt} + i)^{N+2}g\)로 두면 \(\tilde T = (\omega + i)^{N+2}\tilde g\)이고, \(T\)도 \(t &lt; 0\)에서 0이다. 한편 \(F(\omega + i\eta) = (\omega + i\eta + i)^{N+2}G(\omega + i\eta)\)이다. 두 인수의 차 \((\omega + i\eta + i)^{N+2} - (\omega + i)^{N+2}\)는 \(\eta\)에 \(\omega\)와 \(\eta\)의 다항식을 곱한 것이고, \(G(\omega + i\eta)\)에 다항식을 곱한 것은 \(\mathcal S'\)에서 수렴하므로, 차가 만드는 항은 \(\eta\)와 함께 0으로 간다. 따라서 \(F(\omega + i\eta) \to \tilde T\)이다. 극한이 \(\tilde T\)를 정하므로 \(T\)는 하나뿐이다.</p>
+      </details>
+    </div>
+    <p>극이 실수축에 있어도, 델타 함수처럼 줄어들지 않는 변환이어도 된다는 것이 학부 20장과 다른 점이다. \(F(\zeta) = i/\zeta\)는 \(\Theta\)를, \(F = 1\)은 \(\delta(t)\)를, \(F = -i\zeta\)는 \(\delta'(t)\)를 준다. 학부 20장의 <a href="../../math-phys/chapters/ch20.html#thm-kramers-kronig">크라머스-크로니히 관계</a>도 한 줄이 된다. 충격 응답을 \(r(t)\)라 하고 \(r = \Theta r\)의 양쪽을 변환하면 곱은 합성곱이 되고</p>
+    <div class="formula" id="eq-kramers-kronig-convolution">\[ \begin{aligned} \chi(\omega) &= \int\frac{d\omega'}{2\pi}\,\Big[i\,\mathcal P\frac{1}{\omega - \omega'} \\ &\quad + \pi\,\delta(\omega - \omega')\Big]\chi(\omega') \\ &= \frac{i}{2\pi}\,\mathcal P\!\int\frac{\chi(\omega')}{\omega - \omega'}\,d\omega' + \frac12\chi(\omega) \end{aligned} \]</div>
+    <p>이므로 \(\chi(\omega) = \tfrac{1}{i\pi}\mathcal P\int\tfrac{\chi(\omega')}{\omega' - \omega}d\omega'\)이다. \(\chi\)는 학부 20장의 응답 함수, 곧 \(r\)의 변환이고, 실수부와 허수부를 나누면 학부의 두 식이다. 여기서는 \(\chi\)가 무한대에서 줄어드는 매끄러운 함수일 때만 합성곱을 그대로 썼다. 줄어들지 않는 응답에는 위 증명의 2처럼 \((\omega + i)\)의 거듭제곱으로 나눈 것에 써야 하고, 그때 정해지지 않는 다항식이 하나 남는다.</p>
+  </section>
+
+  <!-- ============================================================ 12.4 -->
+  <section id="s4">
+    <h2>주값, iε, 유한 부분</h2>
+    <p>전파 함수의 분모에 붙는 \(i\varepsilon\)은 "아주 작은 수를 더한다"는 뜻으로 읽으면 이상한 기호다. 결과에 남지도 않는데 빼면 적분이 정의되지 않는다. 이 절은 \(\tfrac{1}{x \pm i0}\)을 하나의 분포로 정의하고 주값과 델타로 나눈다. 그 다음 \(1/x^2\)이나 \(1/\lvert x\rvert\)처럼 주값으로도 구할 수 없는 특이점에서 유한 부분을 떼어 낸다. 떼는 방법은 자르기와 해석 접속 두 가지이고, 뒤의 것이 차원 정규화의 원형이다.</p>
+
+    <h3 id="s4-sokhotski">\(1/(x \pm i0)\)</h3>
+    <div class="box thm" id="thm-sokhotski-distribution"><div class="box-h">소호츠키-플레멜 공식</div>
+      <p>\(\varepsilon \to 0^+\)에서 \(\tfrac{1}{x \pm i\varepsilon}\)은 \(\mathcal S'(\mathbb R)\)에서 수렴한다. 극한을 \(\tfrac{1}{x \pm i0}\)으로 쓰면</p>
+      <div class="formula" id="eq-sokhotski-distribution">\[ \frac{1}{x \pm i0} = \mathcal P\frac1x \mp i\pi\,\delta(x) \]</div>
+      <p>이다. 곧 모든 \(\varphi \in \mathcal S\)에서 \(\lim_{\varepsilon\to0^+}\int\tfrac{\varphi(x)}{x \pm i\varepsilon}dx = \mathcal P\!\int\tfrac{\varphi(x)}{x}dx \mp i\pi\varphi(0)\)이다.</p>
+    </div>
+    <p><b>증명.</b> 위쪽 부호로 쓴다. \(\tfrac{1}{x + i\varepsilon}\)의 실수부와 허수부는 각각 도함수다.</p>
+    <div class="formula" id="eq-sokhotski-antiderivative">\[ \begin{aligned} \frac{1}{x + i\varepsilon} &= \frac{x}{x^2 + \varepsilon^2} - \frac{i\varepsilon}{x^2 + \varepsilon^2} \\ &= \frac{d}{dx}\Big[\tfrac12\ln(x^2 + \varepsilon^2) \\ &\quad - i\arctan\frac x\varepsilon\Big] \end{aligned} \]</div>
+    <p>괄호 안의 함수는 \(\varepsilon \to 0^+\)에서 \(x \ne 0\)인 점마다 \(\ln\lvert x\rvert - \tfrac{i\pi}{2}\operatorname{sgn}x\)로 간다. \(\varepsilon \le 1\)이면 크기가 \(\lvert\ln\lvert x\rvert\rvert + \tfrac12\ln(1 + x^2) + \tfrac\pi2\) 이하이고, 이것에 시험 함수를 곱하면 적분할 수 있으므로 지배 수렴으로 \(\mathcal S'\)에서도 수렴한다. 미분은 극한과 순서를 바꿀 수 있다(<a class="ref" href="#thm-distribution-derivative"></a>의 2). \(\tfrac{d}{dx}\ln\lvert x\rvert = \mathcal P\tfrac1x\)이고 \(\tfrac{d}{dx}\operatorname{sgn}x = 2\delta\)이므로 \(\mathcal P\tfrac1x - i\pi\delta\)이다. 아래쪽 부호는 켤레다. ∎</p>
+    <p>이 증명은 복소 로그의 그림이다. 실수축 바로 위에서 \(\ln(x + i0) = \ln\lvert x\rvert + i\pi\Theta(-x)\)이고, 그 도함수가 \(\tfrac{1}{x + i0}\)이다. 델타는 분지점을 돌아갈 때 로그의 허수부가 \(\pi\)만큼 뛴 자국이다. 증명이 \(\varphi\)에 요구한 것은 \(\varphi\)가 연속으로 미분 가능하고 \(\varphi\ln\lvert x\rvert \to 0\), \(\int\lvert\varphi'\ln\lvert x\rvert\rvert dx &lt; \infty\)라는 것뿐이다. 그래서 공식은 \(1/(1 + x^2)\)처럼 \(\mathcal S\)에 들지 않는 함수에도 쓸 수 있다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" aria-label="1/(x+iε)의 실수부와 허수부. ε이 0.6에서 0.25로 줄면 허수부의 골은 깊이 1/ε로 좁아지고 넓이는 −π로 같다. 실수부는 1/x에 다가간다"><defs><clipPath id="f1202-clip"><rect x="44" y="16" width="420" height="250"/></clipPath></defs><line x1="44" y1="251.7" x2="464" y2="251.7" class="s-grid"/><line x1="44" y1="180.3" x2="464" y2="180.3" class="s-grid"/><line x1="44" y1="37.4" x2="464" y2="37.4" class="s-grid"/><text x="36" y="256.7" class="t-dim" style="font-size:15px" text-anchor="end">−4</text><text x="36" y="185.3" class="t-dim" style="font-size:15px" text-anchor="end">−2</text><text x="36" y="113.9" class="t-dim" style="font-size:15px" text-anchor="end">0</text><text x="36" y="42.4" class="t-dim" style="font-size:15px" text-anchor="end">2</text><line x1="44" y1="108.9" x2="464" y2="108.9" class="s-line"/><line x1="254.0" y1="16" x2="254.0" y2="266" class="s-faint"/><text x="44.0" y="288" class="t-dim" style="font-size:15px" text-anchor="middle">−2</text><text x="149.0" y="288" class="t-dim" style="font-size:15px" text-anchor="middle">−1</text><text x="254.0" y="288" class="t-dim" style="font-size:15px" text-anchor="middle">0</text><text x="359.0" y="288" class="t-dim" style="font-size:15px" text-anchor="middle">1</text><text x="464.0" y="288" class="t-dim" style="font-size:15px" text-anchor="middle">2</text><g clip-path="url(#f1202-clip)"><path d="M44,125.2 L50.4,125.7 L56.8,126.1 L63.2,126.6 L69.6,127.1 L76,127.6 L82.3,128.1 L88.7,128.7 L95.1,129.3 L101.5,129.9 L107.9,130.5 L114.3,131.2 L120.7,131.9 L127.1,132.6 L133.5,133.3 L139.9,134 L146.3,134.8 L152.7,135.5 L159,136.3 L165.4,137 L171.8,137.6 L178.2,138.1 L184.6,138.5 L191,138.6 L195.2,138.5 L197.3,138.5 L199.4,138.3 L201.5,138.1 L203.6,137.9 L205.7,137.6 L207.8,137.2 L209.9,136.8 L212,136.3 L214.1,135.8 L216.2,135.1 L218.3,134.4 L220.4,133.6 L222.5,132.7 L224.6,131.7 L226.7,130.6 L228.8,129.4 L230.9,128.1 L233,126.7 L235.1,125.2 L237.2,123.7 L239.3,122 L241.4,120.3 L243.5,118.5 L245.6,116.7 L247.7,114.8 L249.8,112.8 L251.9,110.8 L254,108.9 L256.1,106.9 L258.2,104.9 L260.3,103 L262.4,101.1 L264.5,99.2 L266.6,97.4 L268.7,95.7 L270.8,94 L272.9,92.5 L275,91 L277.1,89.6 L279.2,88.3 L281.3,87.1 L283.4,86 L285.5,85 L287.6,84.1 L289.7,83.3 L291.8,82.6 L293.9,82 L296,81.4 L298.1,80.9 L300.2,80.5 L302.3,80.1 L304.4,79.8 L306.5,79.6 L308.6,79.4 L310.7,79.3 L312.8,79.2 L317,79.1 L323.4,79.2 L329.8,79.6 L336.2,80.1 L342.6,80.7 L349,81.4 L355.3,82.2 L361.7,82.9 L368.1,83.7 L374.5,84.4 L380.9,85.2 L387.3,85.9 L393.7,86.5 L400.1,87.2 L406.5,87.8 L412.9,88.5 L419.3,89 L425.7,89.6 L432,90.1 L438.4,90.6 L444.8,91.1 L451.2,91.6 L457.6,92 L464,92.5" class="s-acc" style="stroke-width:1.8;stroke-dasharray:6 5"/><path d="M44,113.8 L50.4,114.1 L56.8,114.4 L63.2,114.7 L69.6,115.1 L76,115.5 L82.3,115.9 L88.7,116.4 L95.1,116.9 L101.5,117.5 L107.9,118.2 L114.3,118.9 L120.7,119.7 L127.1,120.6 L133.5,121.6 L139.9,122.8 L146.3,124 L152.7,125.4 L159,127.1 L165.4,128.9 L171.8,130.9 L178.2,133.2 L184.6,135.8 L191,138.6 L195.2,140.7 L197.3,141.7 L199.4,142.8 L201.5,144 L203.6,145.2 L205.7,146.3 L207.8,147.6 L209.9,148.8 L212,150.1 L214.1,151.3 L216.2,152.6 L218.3,153.9 L220.4,155.2 L222.5,156.5 L224.6,157.7 L226.7,159 L228.8,160.2 L230.9,161.3 L233,162.4 L235.1,163.5 L237.2,164.4 L239.3,165.3 L241.4,166.1 L243.5,166.8 L245.6,167.3 L247.7,167.8 L249.8,168.1 L251.9,168.3 L254,168.4 L256.1,168.3 L258.2,168.1 L260.3,167.8 L262.4,167.3 L264.5,166.8 L266.6,166.1 L268.7,165.3 L270.8,164.4 L272.9,163.5 L275,162.4 L277.1,161.3 L279.2,160.2 L281.3,159 L283.4,157.7 L285.5,156.5 L287.6,155.2 L289.7,153.9 L291.8,152.6 L293.9,151.3 L296,150.1 L298.1,148.8 L300.2,147.6 L302.3,146.3 L304.4,145.2 L306.5,144 L308.6,142.8 L310.7,141.7 L312.8,140.7 L317,138.6 L323.4,135.8 L329.8,133.2 L336.2,130.9 L342.6,128.9 L349,127.1 L355.3,125.4 L361.7,124 L368.1,122.8 L374.5,121.6 L380.9,120.6 L387.3,119.7 L393.7,118.9 L400.1,118.2 L406.5,117.5 L412.9,116.9 L419.3,116.4 L425.7,115.9 L432,115.5 L438.4,115.1 L444.8,114.7 L451.2,114.4 L457.6,114.1 L464,113.8" class="s-acc2" style="stroke-width:1.8;stroke-dasharray:6 5"/><path d="M44,126.4 L50.4,127 L56.8,127.5 L63.2,128.1 L69.6,128.8 L76,129.5 L82.3,130.2 L88.7,131 L95.1,131.8 L101.5,132.7 L107.9,133.7 L114.3,134.8 L120.7,135.9 L127.1,137.2 L133.5,138.6 L139.9,140.1 L146.3,141.7 L152.7,143.5 L159,145.5 L165.4,147.8 L171.8,150.3 L178.2,153 L184.6,156.1 L191,159.6 L195.2,162 L197.3,163.3 L199.4,164.6 L201.5,166 L203.6,167.4 L205.7,168.8 L207.8,170.2 L209.9,171.6 L212,173.1 L214.1,174.5 L216.2,175.8 L218.3,177 L220.4,178.2 L222.5,179.1 L224.6,179.8 L226.7,180.2 L228.8,180.2 L230.9,179.7 L233,178.5 L235.1,176.6 L237.2,173.7 L239.3,169.8 L241.4,164.6 L243.5,158.1 L245.6,150.3 L247.7,141.3 L249.8,131.1 L251.9,120.2 L254,108.9 L256.1,97.5 L258.2,86.6 L260.3,76.4 L262.4,67.4 L264.5,59.6 L266.6,53.1 L268.7,48 L270.8,44 L272.9,41.1 L275,39.2 L277.1,38 L279.2,37.5 L281.3,37.5 L283.4,37.9 L285.5,38.6 L287.6,39.6 L289.7,40.7 L291.8,41.9 L293.9,43.3 L296,44.7 L298.1,46.1 L300.2,47.5 L302.3,48.9 L304.4,50.3 L306.5,51.7 L308.6,53.1 L310.7,54.4 L312.8,55.7 L317,58.1 L323.4,61.6 L329.8,64.7 L336.2,67.4 L342.6,69.9 L349,72.2 L355.3,74.2 L361.7,76 L368.1,77.7 L374.5,79.2 L380.9,80.5 L387.3,81.8 L393.7,82.9 L400.1,84 L406.5,85 L412.9,85.9 L419.3,86.7 L425.7,87.5 L432,88.2 L438.4,88.9 L444.8,89.6 L451.2,90.2 L457.6,90.7 L464,91.3" class="s-acc" style="stroke-width:2.8"/><path d="M44,111.1 L50.4,111.2 L56.8,111.3 L63.2,111.5 L69.6,111.7 L76,111.9 L82.3,112.1 L88.7,112.4 L95.1,112.7 L101.5,113 L107.9,113.3 L114.3,113.7 L120.7,114.2 L127.1,114.7 L133.5,115.3 L139.9,116 L146.3,116.9 L152.7,117.8 L159,119 L165.4,120.4 L171.8,122.1 L178.2,124.2 L184.6,126.7 L191,130 L195.2,132.6 L197.3,134.1 L199.4,135.7 L201.5,137.4 L203.6,139.3 L205.7,141.4 L207.8,143.7 L209.9,146.2 L212,149 L214.1,152 L216.2,155.3 L218.3,159 L220.4,163 L222.5,167.4 L224.6,172.2 L226.7,177.5 L228.8,183.2 L230.9,189.4 L233,196 L235.1,202.9 L237.2,210.2 L239.3,217.6 L241.4,225 L243.5,232 L245.6,238.4 L247.7,243.9 L249.8,248.1 L251.9,250.8 L254,251.7 L256.1,250.8 L258.2,248.1 L260.3,243.9 L262.4,238.4 L264.5,232 L266.6,225 L268.7,217.6 L270.8,210.2 L272.9,202.9 L275,196 L277.1,189.4 L279.2,183.2 L281.3,177.5 L283.4,172.2 L285.5,167.4 L287.6,163 L289.7,159 L291.8,155.3 L293.9,152 L296,149 L298.1,146.2 L300.2,143.7 L302.3,141.4 L304.4,139.3 L306.5,137.4 L308.6,135.7 L310.7,134.1 L312.8,132.6 L317,130 L323.4,126.7 L329.8,124.2 L336.2,122.1 L342.6,120.4 L349,119 L355.3,117.8 L361.7,116.9 L368.1,116 L374.5,115.3 L380.9,114.7 L387.3,114.2 L393.7,113.7 L400.1,113.3 L406.5,113 L412.9,112.7 L419.3,112.4 L425.7,112.1 L432,111.9 L438.4,111.7 L444.8,111.5 L451.2,111.3 L457.6,111.2 L464,111.1" class="s-acc2" style="stroke-width:2.8"/></g><text x="343.2" y="57.1" class="t" style="font-size:16px;fill:var(--accent)">실수부</text><text x="298.1" y="201.7" class="t" style="font-size:16px;fill:var(--accent-2)">허수부</text><text x="49.3" y="207.1" class="t-dim" style="font-size:14px">점선: ε = 0.6</text><text x="49.3" y="228.5" class="t-dim" style="font-size:14px">실선: ε = 0.25</text></svg>
+      <figcaption><b>그림 12-2.</b> \(\tfrac{1}{x + i\varepsilon}\)의 실수부 \(\tfrac{x}{x^2 + \varepsilon^2}\)와 허수부 \(-\tfrac{\varepsilon}{x^2 + \varepsilon^2}\). \(\varepsilon\)이 줄면 허수부의 골은 깊이 \(1/\varepsilon\), 폭 \(\varepsilon\)으로 좁아지면서 넓이 \(-\pi\)를 지키고, 실수부는 원점을 지나는 홀함수인 채로 \(1/x\)에 다가간다. 앞의 것이 \(-\pi\delta\), 뒤의 것이 주값이 된다.</figcaption>
+    </figure>
+
+    <div class="box calc" id="calc-sokhotski-lorentzian"><div class="box-h">로런츠 함수에 작용한 \(1/(x - a + i\varepsilon)\): 정확한 값, 주값 부분, 델타 부분</div>
+      <p>실수 \(a\)와 \(\varepsilon > 0\)에서 \(I(\varepsilon) = \int_{-\infty}^\infty\tfrac{dx}{(x - a + i\varepsilon)(1 + x^2)}\)을 정확히 구하고, \(\varepsilon \to 0^+\)의 극한을 식 <a class="ref" href="#eq-sokhotski-distribution"></a>의 두 부분과 따로 비교한다. 숫자는 \(a = 2\)로 넣는다.</p>
+      <p><b>계산.</b> (1) <i>유수.</i> 극은 \(x = a - i\varepsilon\)(아래)과 \(x = \pm i\)이다. 피적분 함수가 \(x^{-3}\)으로 줄어드니 위로 닫으면 \(x = i\) 하나만 들어온다.</p>
+      <div class="formula" id="eq-lorentzian-smeared">\[ \begin{aligned} I(\varepsilon) &= 2\pi i\cdot\frac{1}{(i - a + i\varepsilon)\,2i} \\ &= \frac{-\pi}{a - i(1 + \varepsilon)} \\ &= -\pi\,\frac{a + i(1 + \varepsilon)}{a^2 + (1 + \varepsilon)^2} \end{aligned} \]</div>
+      <p>(2) <i>극한.</i> \(\varepsilon \to 0^+\)이면 \(I(0^+) = -\tfrac{\pi a}{1 + a^2} - \tfrac{i\pi}{1 + a^2}\)이다.</p>
+      <p>(3) <i>델타 부분.</i> \(\varphi(x) = \tfrac{1}{1 + x^2}\)이면 \(-i\pi\varphi(a) = -\tfrac{i\pi}{1 + a^2}\)이고 (2)의 허수부와 같다.</p>
+      <p>(4) <i>주값 부분.</i> 부분분수로 나눈다.</p>
+      <div class="formula" id="eq-lorentzian-partial-fractions">\[ \begin{aligned} &\frac{1}{(x - a)(1 + x^2)} \\ &= \frac{1}{1 + a^2}\Big[\frac{1}{x - a} - \frac{x + a}{1 + x^2}\Big] \end{aligned} \]</div>
+      <p>괄호를 \([-L, L]\)에서 적분하고 \(L \to \infty\)로 보내면, \(\tfrac{1}{x - a}\)의 주값은 \(\ln\tfrac{L - a}{L + a} \to 0\), \(\tfrac{x}{1 + x^2}\)은 홀함수라 0, 남는 것은 \(-a\pi\)이다. 주값은 \(-\tfrac{\pi a}{1 + a^2}\)이고 (2)의 실수부와 같다.</p>
+      <p>(5) <i>다가가는 속도.</i> 식 <a class="ref" href="#eq-lorentzian-smeared"></a>를 \(\varepsilon\)으로 미분하면 \(I'(0^+) = \tfrac{d}{d\varepsilon}\tfrac{-\pi}{a - i(1 + \varepsilon)}\big|_0 = \tfrac{-i\pi}{(a - i)^2}\)이다. \(a = 2\)이면 \((2 - i)^2 = 3 - 4i\)이므로 \(\tfrac{-i\pi(3 + 4i)}{25} = \tfrac{\pi(4 - 3i)}{25}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(a = 2\)에서 \(I(1) = -\tfrac\pi4(1 + i)\), 주값 부분 \(-\tfrac{2\pi}{5}\), 델타 부분 \(-\tfrac{i\pi}{5}\), 극한 \(I(0^+) = -\tfrac\pi5(2 + i)\)이고, 차 \(I(\varepsilon) - I(0^+)\)를 \(\varepsilon\)으로 나눈 값은 \(\tfrac{\pi}{25}(4 - 3i)\)로 간다.</p>
+      <p><b>확인.</b> \(a = 0\)이면 홀함수의 주값이라 실수부가 0이고 \(I(0^+) = -i\pi\)이다. \(a \to \infty\)이면 \(\varphi\)가 멀리서 넓이 \(\pi\)인 덩어리로 보여 \(I \approx -\pi/a\)여야 하고, 식도 그렇다. 부호가 반대인 \(a = 0\)의 계산은 <a href="../../math-phys/chapters/ch19.html#prob-sokhotski-check">학부 19장의 문제</a>에 있다.</p>
+    </div>
+    <div class="box code" id="code-sokhotski-numeric" data-run="python" data-packages="mpmath" data-check="calc-sokhotski-lorentzian">
+      <div class="box-h">\(\varepsilon\)을 줄이는 수치 적분과 유클리드 전파 함수의 역변환</div>
+      <p>먼저 <a class="ref" href="#calc-sokhotski-lorentzian"></a>의 적분을 유수를 쓰지 않고 수치로 구한다. 주값은 특이점 양쪽을 묶은 식 <a class="ref" href="#eq-principal-value-distribution"></a>의 둘째 줄로 따로 구해 델타 부분과 더한다. 다음에 \(1/(k^2 + 1)\)을 \(d = 1\)과 \(d = 3\)에서 거꾸로 변환한다. \(d = 3\)의 적분은 절대 수렴하지 않지만, 수렴 인자 \(e^{-\eta k^2}\)을 넣고 \(\eta \to 0^+\)로 보내면 된다. 비교할 값은 \(\tfrac12e^{-r}\)과 <a href="../../math-phys/chapters/ch15.html#eq-yukawa-ft">학부 15장의 유카와 변환</a> \(\tfrac{1}{4\pi r}e^{-r}\)이다(일반 \(d\)는 12.5절).</p>
+      <pre><code class="language-python">from mpmath import mp, mpf, mpc, quad, inf, pi, exp, sin, cos
+
+mp.dps = 20
+f = lambda x: 1 / (1 + x**2)
+
+def smeared(a, eps):               # ∫ f(x)/(x - a + iε) dx, 수치 적분
+    # ε = 1이면 겹치는 점이 있다. 길이 0인 구간은 0을 준다
+    cuts = [-inf, -1, a - 1, a - eps, a, a + eps, a + 1, 2 * a, inf]
+    return quad(lambda x: f(x) / (x - a + 1j * eps), cuts)
+
+def exact(a, eps):                 # 손 계산 12.1: 유수로 구한 값
+    return -pi * (a + 1j * (1 + eps)) / (a**2 + (1 + eps)**2)
+
+def principal(a):                  # 주값: 양쪽을 묶어 0 근처를 없앤다
+    g = lambda t: (f(a + t) - f(a - t)) / t
+    return quad(g, [0, 1, a, 2 * a, inf])
+
+# 1) 손 계산 12.1: a = 2
+a = mpf(2)
+assert abs(smeared(a, 1) - exact(a, 1)) &lt; 1e-10
+assert abs(exact(a, 1) + pi * (1 + 1j) / 4) &lt; 1e-15
+assert abs(principal(a) + 2 * pi / 5) &lt; 1e-10       # 주값 부분
+limit = principal(a) - 1j * pi * f(a)               # 주값 - iπδ
+assert abs(limit + pi * (2 + 1j) / 5) &lt; 1e-10
+
+# 2) ε을 줄이며 극한으로: 오차/ε → π(4 - 3i)/25
+for eps in [mpf(1), mpf("0.1"), mpf("0.01"), mpf("0.001")]:
+    val = smeared(a, eps)
+    assert abs(val - exact(a, eps)) &lt; 1e-10
+    rate = (val - limit) / eps
+    print(f"{float(eps):5.3f} {float(val.real):.6f} "
+          f"{float(val.imag):.6f} | {float(rate.real):.4f} "
+          f"{float(rate.imag):.4f}")
+assert abs(rate - pi * (4 - 3j) / 25) &lt; 1e-3
+
+# 3) 넓히기: 1/(k² + 1)의 역변환을 e^{-ηk²}로 눌러서 (m = 1)
+def G1(r, eta):
+    h = lambda k: cos(k * r) * exp(-eta * k**2) / (k**2 + 1)
+    return quad(h, mp.linspace(0, 8 / mp.sqrt(eta), 41)) / pi
+
+def G3(r, eta):
+    h = lambda k: k * sin(k * r) * exp(-eta * k**2) / (k**2 + 1)
+    K = mp.linspace(0, 8 / mp.sqrt(eta), 41)
+    return quad(h, K) / (2 * pi**2 * r)
+
+mp.dps = 15
+for r in [mpf("0.5"), mpf(1), mpf(2)]:
+    e1, e3 = exp(-r) / 2, exp(-r) / (4 * pi * r)
+    r1 = [G1(r, eta) / e1 - 1 for eta in (0.01, 0.0025)]
+    r3 = [G3(r, eta) / e3 - 1 for eta in (0.01, 0.0025)]
+    assert max(abs(r1[1]), abs(r3[1])) &lt; 0.003
+    print(f"{float(r):.1f} {float(e1):.6f} {float(e3):.6f} | "
+          + " ".join(f"{float(v):.5f}" for v in r1 + r3))</code></pre>
+      <pre class="code-out"><code>1.000 -0.785398 -0.785398 | 0.4712 -0.1571
+0.100 -1.205986 -0.663292 | 0.5065 -0.3497
+0.010 -1.251606 -0.632061 | 0.5031 -0.3742
+0.001 -1.256134 -0.628695 | 0.5027 -0.3767
+0.5 0.303265 0.096532 | 0.01003 0.00250 0.00938 0.00250
+1.0 0.183940 0.029275 | 0.01005 0.00250 0.01005 0.00250
+2.0 0.067668 0.005385 | 0.01005 0.00250 0.01005 0.00250</code></pre>
+      <p class="code-note">앞의 네 줄은 \(\varepsilon\), \(I(\varepsilon)\)의 실수부와 허수부, 그리고 극한과의 차를 \(\varepsilon\)으로 나눈 값이다. 값은 \(-\tfrac{2\pi}{5} = -1.256637\)과 \(-\tfrac\pi5 = -0.628319\)로 가고, 나눈 값은 \(\tfrac{4\pi}{25} = 0.5027\)과 \(-\tfrac{3\pi}{25} = -0.3770\)으로 간다. 오차는 \(\varepsilon\)에 비례한다. 뒤의 세 줄은 \(r\), \(d = 1\)과 \(d = 3\)의 정확한 값, 그리고 \(d = 1\)에서 \(\eta = 0.01, 0.0025\)의 상대 오차와 \(d = 3\)의 상대 오차다. 네 칸 모두 거의 \(\eta\)와 같다. \(e^{-\eta(k^2 + 1)}/(k^2 + 1) = \int_\eta^\infty e^{-s(k^2 + 1)}ds\)이므로, 수렴 인자를 넣는 것은 인수 \(e^\eta\)를 빼면 \(s\)의 적분을 \(\eta\)에서 자르는 것과 같기 때문이다. \(r = 0.5\), \(\eta = 0.01\)에서만 조금 다른 것은 잘라 낸 부분 \(e^{-r^2/4\eta}\)가 보이는 것이다.</p>
+    </div>
+
+    <h3 id="s4-finite-part">유한 부분</h3>
+    <p>\(1/x^2\)은 원점의 양쪽에서 부호가 같아 대칭으로 잘라도 \(2\varphi(0)/\varepsilon\)이 남는다. 이 항은 \(\varphi(0)\), 곧 \(\delta\)에만 달려 있고 나머지는 유한하다. 아다마르는 발산하는 항을 버리고 남는 것을 값으로 삼았다.</p>
+    <div class="box def" id="def-finite-part"><div class="box-h">아다마르 유한 부분</div>
+      <p>원점에서 특이한 함수 \(f\)가 모든 시험 함수 \(\varphi\)에서 \(\varepsilon \to 0^+\)일 때</p>
+      <div class="formula" id="eq-hadamard-expansion">\[ \begin{aligned} \int_{\lvert x\rvert > \varepsilon}f\varphi\,dx &= \sum_jA_j\,\varepsilon^{-a_j} + B\ln\frac1\varepsilon \\ &\quad + F + o(1) \end{aligned} \]</div>
+      <p>(\(a_j > 0\), 유한 합)의 꼴이면, 상수항 \(F\)를 \(\langle\operatorname{f.p.}f, \varphi\rangle\)로 정하고 <span class="term">유한 부분</span> <span class="en">(finite part)</span>이라 한다. \(A_j\), \(B\), \(F\)는 \(\varphi\)에 따라 달라지는 수다.</p>
+    </div>
+    <p>\(f = 1/x^2\)이면 \(A_1 = 2\varphi(0)\)이고</p>
+    <div class="formula" id="eq-finite-part-inverse-square">\[ \begin{aligned} &\Big\langle\operatorname{f.p.}\frac{1}{x^2}, \varphi\Big\rangle \\ &= \int_0^\infty\frac{\varphi(x) + \varphi(-x) - 2\varphi(0)}{x^2}\,dx \\ &= \Big\langle\mathcal P\frac1x, \varphi'\Big\rangle \end{aligned} \]</div>
+    <p>이다. 둘째 등호는 한 번의 부분 적분이고, \(\operatorname{f.p.}\tfrac{1}{x^2} = -\tfrac{d}{dx}\mathcal P\tfrac1x\)라는 뜻이다. 양의 함수 \(1/x^2\)에서 나온 분포인데도 양수가 아니다. \(\varphi = e^{-x^2}\)에서 값은 \(-2\sqrt\pi\)이다. 무한대를 뺐기 때문이다. 식 <a class="ref" href="#eq-sokhotski-distribution"></a>을 미분하면 \(\tfrac{1}{(x \pm i0)^2} = \operatorname{f.p.}\tfrac{1}{x^2} \pm i\pi\,\delta'(x)\)도 얻는다.</p>
+
+    <div class="box ex" id="ex-analytic-regularization"><div class="box-h">\(x_+^\lambda\)의 해석 접속: 극과 유한 부분</div>
+      <p>\(\operatorname{Re}\lambda > -1\)이면 \(x_+^\lambda = \Theta(x)\,x^\lambda\)는 적분할 수 있는 함수다. (가) \(\langle x_+^\lambda, \varphi\rangle\)를 \(\lambda\)의 해석 함수로 보고 복소평면으로 접속하라. (나) 극과 유수를 구하라. (다) \(\lambda = -n\)에서 상수항이 유한 부분과 같음을 보여라. (라) \(\varphi = e^{-x^2}\)으로 확인하라.</p>
+      <p><b>풀이.</b> (가) \([0, 1]\)에서 \(\varphi\)의 테일러 다항식을 빼고 더한다. 더한 항은 \(\int_0^1x^{\lambda+k}dx = \tfrac{1}{\lambda+k+1}\)로 적분된다.</p>
+      <div class="formula" id="eq-homogeneous-continuation">\[ \begin{aligned} &\langle x_+^\lambda, \varphi\rangle \\ &= \int_0^1x^\lambda\Big[\varphi - \sum_{k=0}^{n-1}\frac{\varphi^{(k)}(0)}{k!}x^k\Big]dx \\ &\quad + \int_1^\infty x^\lambda\varphi\,dx \\ &\quad + \sum_{k=0}^{n-1}\frac{\varphi^{(k)}(0)}{k!\,(\lambda + k + 1)} \end{aligned} \]</div>
+      <p>대괄호는 \(x^n\)의 크기이므로 오른쪽은 \(\operatorname{Re}\lambda > -n - 1\)까지 뜻이 있다. \(\operatorname{Re}\lambda > -1\)에서 처음 정의와 같으므로 해석 접속이고, \(n\)을 키우면 평면 전체에 이른다. \(\lambda = -1, -2, \ldots\)만 빠진다.</p>
+      <p>(나) \(\lambda = -n\)에서 특이한 항은 \(k = n - 1\) 하나다. \(\varphi^{(n-1)}(0) = (-1)^{n-1}\langle\delta^{(n-1)}, \varphi\rangle\)이므로</p>
+      <div class="formula" id="eq-homogeneous-distribution-poles">\[ x_+^\lambda = \frac{(-1)^{n-1}}{(n - 1)!}\,\frac{\delta^{(n-1)}(x)}{\lambda + n} + O(1) \]</div>
+      <p>이다. 발산의 계수는 언제나 원점에 몰린 분포다. \(\varphi = e^{-x}\)을 \(x \ge 0\)에서 쓰면 왼쪽은 \(\Gamma(\lambda + 1)\)이고, 이 식은 <a href="../../math-phys/chapters/ch11.html#eq-gamma-poles">학부 11장의 감마 함수의 극</a>이 된다.</p>
+      <p>(다) \(\lambda = -n\)에서 극을 뺀 상수항은 식 <a class="ref" href="#eq-homogeneous-continuation"></a>에서 \(k = n - 1\)인 항을 지우고 \(\lambda = -n\)을 넣은 것이다. 이번에는 \(\varepsilon\)에서 자른 적분에 같은 다항식을 빼고 더하자. 바뀌는 것은 \(\int_\varepsilon^1x^{k-n}dx\)뿐이다.</p>
+      <div class="formula" id="eq-cutoff-powers">\[ \int_\varepsilon^1x^{k-n}dx = \begin{cases} \dfrac{1 - \varepsilon^{k-n+1}}{k - n + 1} &amp; (k \ne n - 1) \\ \ln\dfrac1\varepsilon &amp; (k = n - 1) \end{cases} \]</div>
+      <p>발산하는 항을 버리면 \(\tfrac{1}{k-n+1}\)과 0이 남아 앞의 상수항과 같다. 두 방법은 유한 부분이 같고, 다른 것은 발산의 모습이다. 자르기는 \(\varepsilon^{-1}, \ldots, \varepsilon^{-(n-1)}\)과 로그를 모두 보여 주지만, 해석 접속은 <b>로그 발산만 극으로 남기고 거듭제곱 발산은 보이지 않게 한다.</b></p>
+      <p>(라) \(u = x^2\)으로 두면 \(\langle x_+^\lambda, e^{-x^2}\rangle = \tfrac12\Gamma\big(\tfrac{\lambda+1}{2}\big)\)이다. \(\lambda = -2\)에서는 \(\varphi'(0) = 0\)이라 극이 없고 값은 \(\tfrac12\Gamma(-\tfrac12) = -\sqrt\pi\)이다. 위의 \(\operatorname{f.p.}\tfrac{1}{x^2}\)의 값의 반이다. \(\lambda = -1 + \kappa\)에서는 \(\tfrac12\Gamma(\tfrac\kappa2) = \tfrac1\kappa - \tfrac{\gamma_E}{2} + O(\kappa)\)이므로 유수는 \(\varphi(0) = 1\), 유한 부분은 \(-\tfrac{\gamma_E}{2}\)이다.</p>
+      <p><b>확인.</b> \(\operatorname{f.p.}x_+^{-1} = \tfrac{d}{dx}(\Theta\ln x)\)이다. \(-\int_0^\infty\ln x\,(-2x)e^{-x^2}dx = \tfrac12\int_0^\infty e^{-u}\ln u\,du = \tfrac12\Gamma'(1) = -\tfrac{\gamma_E}{2}\)로 (라)와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자장론』 9장의 차원 정규화는 운동량 적분 \(\int d^dk\)의 지수에서 \(d\)를 \(\lambda\)처럼 움직인다. 테일러 계수와 극이 짝을 이루는 것은 <a href="ch14.html#def-mellin-transform">14장 정의 14.5</a>의 멜린 변환에서 다시 보고, 21장의 열핵 전개가 같은 구조로 발산을 센다.</p>
+    </div>
+    <p>로그가 있으면 유한 부분에 길이의 단위가 숨는다. \(\ln\tfrac1\varepsilon\)을 버리는 것과 \(\ln\tfrac{1}{\mu\varepsilon}\)을 버리는 것은 \(\varphi(0)\ln\mu\)만큼 다른 답을 주기 때문이다. 식으로 쓰면, \(c > 0\)일 때</p>
+    <div class="formula" id="eq-finite-part-scaling">\[ (\operatorname{f.p.}x_+^{-1})(cx) = \frac1c\Big[\operatorname{f.p.}x_+^{-1} + \ln c\;\delta(x)\Big] \]</div>
+    <p>이다. \(\Theta(x)\ln(cx) = \Theta(x)\ln x + \Theta(x)\ln c\)를 미분한 것이다. 원점 밖의 함수 \(1/x\)은 \(1/(cx) = c^{-1}/x\)로 척도 변환에 곱으로만 바뀌는데, 원점까지 넓힌 분포는 \(\delta\)가 하나 더 나온다. 어떤 상수를 골라도 이 항을 없앨 수 없다. \(\delta(cx) = \delta(x)/c\)라서 \(a\,\delta\)를 더해도 \(\ln c\) 항은 그대로이기 때문이다. 고전적인 척도 대칭이 발산을 다루는 과정에서 깨지는 가장 단순한 예이고, <a href="ch10.html#ex-inverse-square-potential">10장 예제 10.8</a>의 역제곱 퍼텐셜에서 확장을 고를 때 길이가 생긴 것과 같은 일이다.</p>
+  </section>
+
+  <!-- ============================================================ 12.5 -->
+  <section id="s5">
+    <h2>기본해와 그린 함수</h2>
+    <p>학부 20장은 \(\mathcal LG = \delta\)의 해를 경계 조건이나 인과율로 골랐다. 경계가 없는 공간에서 상수 계수 연산자를 푸리에 변환하면 다항식 \(q(k)\)를 곱하는 것이 되고, 방정식은 나눗셈 문제 \(q(k)\,\tilde G = 1\)이 된다. 분포의 눈으로 보면 해가 하나인지 여럿인지는 \(q(k)\)에 실수 영점이 있는지로 갈린다. 유클리드 공간의 \(k^2 + m^2\)은 0이 되지 않아 답이 하나이고, 민코프스키 공간의 \(-\omega^2 + \mathbf k^2 + m^2\)은 0이 되므로 답이 여럿이다. \(i\varepsilon\)은 그 가운데 하나를 고르는 표시다.</p>
+    <div class="box def" id="def-fundamental-solution"><div class="box-h">기본해</div>
+      <p>\(\mathbb R^d\)의 상수 계수 선형 미분 연산자 \(L\)에 대해</p>
+      <div class="formula" id="eq-fundamental-solution">\[ L\,E = \delta^d(x) \]</div>
+      <p>를 만족하는 분포 \(E \in \mathcal D'(\mathbb R^d)\)를 \(L\)의 <span class="term">기본해</span> <span class="en">(fundamental solution)</span>라 한다. \(E\)에 \(Lu_0 = 0\)인 분포 \(u_0\)를 더한 것도 기본해다. 이 절에서 홀로 쓴 \(E\)는 기본해이고, 에너지는 \(E_{\mathbf k}\)처럼 운동량을 첨자로 붙이며, \(G_E\)의 첨자 \(E\)는 유클리드를 뜻한다.</p>
+    </div>
+    <p>기본해와 학부 20장의 그린 함수는 \(G(x, x') = E(x - x')\)으로 이어진다. 경계가 없고 \(L\)이 병진 불변이라 두 점의 차에만 기대는 경우다. 원천 \(f \in \mathcal D\)에 대한 해는 합성곱이다.</p>
+    <div class="formula" id="eq-fundamental-convolution">\[ \begin{aligned} u(x) &= (E * f)(x) \\ &= \langle E(y), f(x - y)\rangle \end{aligned} \]</div>
+    <p>\(x\)로 미분하는 것은 시험 함수 \(f(x - y)\)를 미분하는 것이므로 \(u\)는 매끄럽다. \(x\)-미분을 \(-\partial_y\)로 바꾸어 \(E\)로 옮기면 \(Lu = (LE) * f = \delta * f = f\)이다. 기본해가 언제나 있는지는 다음 정리가 답한다.</p>
+    <div class="box thm" id="thm-malgrange-ehrenpreis"><div class="box-h">말그랑주-에렌프라이스 정리</div>
+      <p>0이 아닌 상수 계수 선형 편미분 연산자는 모두 \(\mathcal D'(\mathbb R^d)\)에 기본해를 갖는다.</p>
+      <p>증명 없이 적는다. 원 논문은 L. Ehrenpreis, Amer. J. Math. 76, 883 (1954)와 B. Malgrange, Ann. Inst. Fourier 6, 271 (1955–56)이고, 기본해를 식으로 적는 짧은 증명은 P. Wagner, Amer. Math. Monthly 116, 457 (2009)에 있다. 이 책이 쓰는 연산자에서는 기본해를 직접 구하므로 이 정리에 기대지 않는다.</p>
+    </div>
+
+    <h3 id="s5-ieps">같은 방정식, 네 가지 답</h3>
+    <div class="box ex" id="ex-ieps-prescriptions"><div class="box-h">\(\partial_t^2 + \omega_0^2\)의 네 그린 함수</div>
+      <p>\(\omega_0 > 0\)이고 \((\partial_t^2 + \omega_0^2)\,G(t) = \delta(t)\)이다. 시간 변환 \(\tilde G(\omega) = \int G\,e^{i\omega t}dt\)를 쓴다. (가) \(\mathcal S'\)에 있는 해를 모두 구하라. (나) \(i\varepsilon\)을 네 가지로 넣어 얻는 \(G(t)\)를 구하라. (다) 이 가운데 11장의 분해능의 경계값은 어느 것인가?</p>
+      <p><b>풀이.</b> (가) 변환하면 \((\omega_0^2 - \omega^2)\,\tilde G = 1\)이다. 두 영점 \(\pm\omega_0\)의 근처에서 <a class="ref" href="#thm-elementary-equations"></a>의 2를 쓰면</p>
+      <div class="formula" id="eq-oscillator-general-green">\[ \begin{aligned} \tilde G(\omega) &= \mathcal P\frac{1}{\omega_0^2 - \omega^2} \\ &\quad + A\,\delta(\omega - \omega_0) + B\,\delta(\omega + \omega_0) \end{aligned} \]</div>
+      <p>이다. \(A\)와 \(B\) 항은 동차해 \(e^{\mp i\omega_0t}\)이다. 방정식은 \(A\)와 \(B\)를 정하지 않는다.</p>
+      <p>(나) \(y = \omega_0^2 - \omega^2\)에 식 <a class="ref" href="#eq-sokhotski-distribution"></a>을 쓴다. \(\delta(\omega_0^2 - \omega^2) = \tfrac{1}{2\omega_0}\big[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)\big]\)이다. 지연에서는 \(\omega_0^2 - (\omega + i\varepsilon)^2 \approx y - 2i\varepsilon\omega\)라서 허수부의 부호가 \(\omega\)를 따라 바뀌고, 파인만에서는 바뀌지 않는다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>이름</th><th>\(\tilde G(\omega)\)</th><th>\(\tfrac{2\omega_0}{i\pi}(A, B)\)</th><th>\(G(t)\)</th></tr></thead>
+        <tbody>
+          <tr><td>지연 \(G_{\text{ret}}\)</td><td>\(\dfrac{1}{\omega_0^2 - (\omega + i0)^2}\)</td><td>\((1, -1)\)</td><td>\(\Theta(t)\dfrac{\sin\omega_0t}{\omega_0}\)</td></tr>
+          <tr><td>선행 \(G_{\text{adv}}\)</td><td>\(\dfrac{1}{\omega_0^2 - (\omega - i0)^2}\)</td><td>\((-1, 1)\)</td><td>\(-\Theta(-t)\dfrac{\sin\omega_0t}{\omega_0}\)</td></tr>
+          <tr><td>파인만 \(G_F\)</td><td>\(\dfrac{1}{\omega_0^2 - \omega^2 - i0}\)</td><td>\((1, 1)\)</td><td>\(\dfrac{i}{2\omega_0}e^{-i\omega_0\lvert t\rvert}\)</td></tr>
+          <tr><td>주값 \(G_{\mathcal P}\)</td><td>\(\mathcal P\dfrac{1}{\omega_0^2 - \omega^2}\)</td><td>\((0, 0)\)</td><td>\(\dfrac{\sin\omega_0\lvert t\rvert}{2\omega_0}\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>파인만의 경우를 유수로 확인하자. \(t > 0\)이면 \(e^{-i\omega t}\)가 아래 반평면에서 줄어들므로 아래로 닫는다. 극은 \(\pm(\omega_0 - i\varepsilon')\)에 있어 \(\omega = \omega_0\) 하나만 들어온다. 그 유수는 \(\tfrac{1}{2\pi}\cdot\tfrac{-e^{-i\omega_0t}}{2\omega_0}\)이고 시계 방향이라 \(-2\pi i\)를 곱해</p>
+      <div class="formula" id="eq-feynman-oscillator">\[ G_F(t) = \frac{i}{2\omega_0}\,e^{-i\omega_0\lvert t\rvert} \]</div>
+      <p>이다. \(t &lt; 0\)이면 위로 닫아 \(-\omega_0\)을 얻는다. 지연은 두 극이 모두 아래에 있어 \(t &lt; 0\)에서 0이고(<a class="ref" href="#thm-support-analyticity"></a>), \(t > 0\)에서는 두 유수의 합이 \(\sin\omega_0t/\omega_0\)이다. 선행(학부 20장에서는 "앞선"이라 불렀다)은 \(t \to -t\)로 뒤집은 것, 주값은 지연과 선행의 평균이다.</p>
+      <p>(다) \(H_t = -d^2/dt^2\)이라 하면 \(\partial_t^2 + \omega_0^2 = \omega_0^2 - H_t\)이므로, 이 방정식은 \(z = \omega_0^2\)에서 \(G(z) = (z - H_t)^{-1} = -R_{H_t}(z)\) 쪽의 부호를 가진다. <a href="ch11.html#eq-free-resolvent">11장 식 (11.39)</a>의 핵 \(\tfrac{i}{2k}e^{ik\lvert t\rvert}\)에 \(z = \omega_0^2 - i0\), 곧 \(k = -\omega_0\)을 넣으면 \(-R_{H_t} = \tfrac{i}{2\omega_0}e^{-i\omega_0\lvert t\rvert}\)로 \(G_F\)다. \(z = \omega_0^2 + i0\)이면 그 켤레다. 지연과 선행은 자기수반 연산자 \(H_t\)의 함수가 아니다. \(H_t\)는 시간을 뒤집어도 그대로이므로 \(f(H_t)\)의 핵은 \(\lvert t - t'\rvert\)만의 함수인데 지연과 선행은 그렇지 않다.</p>
+      <p><b>확인.</b> 넷 모두 \(t = 0\)에서 연속이고 도함수가 1만큼 뛴다. 지연은 \(1 - 0\), 파인만은 \(\tfrac{i}{2\omega_0}(-2i\omega_0)\), 주값은 \(\tfrac12 - (-\tfrac12)\)이다. 서로의 차는 \(e^{\pm i\omega_0t}\)의 일차 결합으로 동차해다. 지연은 <a href="../../math-phys/chapters/ch20.html#eq-green-oscillator">학부 20장의 진동자의 그린 함수</a>에서 \(\gamma \to 0^+\)로 보낸 것과 같다.</p>
+      <p><b>어디에 쓰이나.</b> 외부 힘에 대한 응답은 지연이고(『전자기학 (대학원)』 9장의 지연 퍼텐셜), 양자론의 섭동 전개에는 파인만이 나온다. 위치 연산자의 시간 순서 곱의 바닥 상태 기댓값이 \(\tfrac{1}{2\omega_0}e^{-i\omega_0\lvert t\rvert} = -iG_F\)이기 때문이다(질량 1). 『양자장론』 3장이 여기서 시작한다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 226" role="img" aria-label="복소 ω 평면의 적분 경로 둘. 지연: 두 극의 위로 지나간다. 선행: 두 극의 아래로 지나간다"><text x="12" y="24" class="t-b">지연</text><text x="368" y="24" class="t-dim" style="font-size:13px" text-anchor="end">두 극의 위로</text><line x1="14" y1="62" x2="366" y2="62" class="s-faint"/><path d="M20,62 L90,62 A20,20 0 0 1 130,62 L250,62 A20,20 0 0 1 290,62 L346,62" class="s-acc" style="stroke-width:2.6;fill:none"/><polygon points="358,62 345,56 345,68" class="f-acc"/><line x1="104" y1="56" x2="116" y2="68" class="s-acc2" style="stroke-width:2.6"/><line x1="104" y1="68" x2="116" y2="56" class="s-acc2" style="stroke-width:2.6"/><text x="110" y="84" class="t-math" style="font-size:14px" text-anchor="middle">−<tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text><line x1="264" y1="56" x2="276" y2="68" class="s-acc2" style="stroke-width:2.6"/><line x1="264" y1="68" x2="276" y2="56" class="s-acc2" style="stroke-width:2.6"/><text x="270" y="84" class="t-math" style="font-size:14px" text-anchor="middle"><tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text><text x="12" y="138" class="t-b">선행</text><text x="368" y="138" class="t-dim" style="font-size:13px" text-anchor="end">두 극의 아래로</text><line x1="14" y1="176" x2="366" y2="176" class="s-faint"/><path d="M20,176 L90,176 A20,20 0 0 0 130,176 L250,176 A20,20 0 0 0 290,176 L346,176" class="s-acc" style="stroke-width:2.6;fill:none"/><polygon points="358,176 345,170 345,182" class="f-acc"/><line x1="104" y1="170" x2="116" y2="182" class="s-acc2" style="stroke-width:2.6"/><line x1="104" y1="182" x2="116" y2="170" class="s-acc2" style="stroke-width:2.6"/><text x="110" y="163" class="t-math" style="font-size:14px" text-anchor="middle">−<tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text><line x1="264" y1="170" x2="276" y2="182" class="s-acc2" style="stroke-width:2.6"/><line x1="264" y1="182" x2="276" y2="170" class="s-acc2" style="stroke-width:2.6"/><text x="270" y="163" class="t-math" style="font-size:14px" text-anchor="middle"><tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text></svg><svg viewBox="0 0 380 226" role="img" aria-label="복소 ω 평면의 적분 경로 둘. 파인만: 음의 극은 아래로, 양의 극은 위로 지나간다. 주값: 두 극의 양쪽을 대칭으로 잘라 낸다"><text x="12" y="24" class="t-b">파인만</text><text x="368" y="24" class="t-dim" style="font-size:13px" text-anchor="end">왼쪽 극은 아래로, 오른쪽 극은 위로</text><line x1="14" y1="62" x2="366" y2="62" class="s-faint"/><path d="M20,62 L90,62 A20,20 0 0 0 130,62 L250,62 A20,20 0 0 1 290,62 L346,62" class="s-acc" style="stroke-width:2.6;fill:none"/><polygon points="358,62 345,56 345,68" class="f-acc"/><line x1="104" y1="56" x2="116" y2="68" class="s-acc2" style="stroke-width:2.6"/><line x1="104" y1="68" x2="116" y2="56" class="s-acc2" style="stroke-width:2.6"/><text x="110" y="49" class="t-math" style="font-size:14px" text-anchor="middle">−<tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text><line x1="264" y1="56" x2="276" y2="68" class="s-acc2" style="stroke-width:2.6"/><line x1="264" y1="68" x2="276" y2="56" class="s-acc2" style="stroke-width:2.6"/><text x="270" y="84" class="t-math" style="font-size:14px" text-anchor="middle"><tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text><text x="12" y="138" class="t-b">주값</text><text x="368" y="138" class="t-dim" style="font-size:13px" text-anchor="end">양쪽을 대칭으로 자름</text><line x1="14" y1="176" x2="366" y2="176" class="s-faint"/><line x1="90" y1="169" x2="90" y2="183" class="s-acc" style="stroke-width:2.4"/><line x1="130" y1="169" x2="130" y2="183" class="s-acc" style="stroke-width:2.4"/><line x1="250" y1="169" x2="250" y2="183" class="s-acc" style="stroke-width:2.4"/><line x1="290" y1="169" x2="290" y2="183" class="s-acc" style="stroke-width:2.4"/><path d="M20,176 L90,176 M130,176 L250,176 M290,176 L346,176" class="s-acc" style="stroke-width:2.6;fill:none"/><polygon points="358,176 345,170 345,182" class="f-acc"/><line x1="104" y1="170" x2="116" y2="182" class="s-acc2" style="stroke-width:2.6"/><line x1="104" y1="182" x2="116" y2="170" class="s-acc2" style="stroke-width:2.6"/><text x="110" y="198" class="t-math" style="font-size:14px" text-anchor="middle">−<tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text><line x1="264" y1="170" x2="276" y2="182" class="s-acc2" style="stroke-width:2.6"/><line x1="264" y1="182" x2="276" y2="170" class="s-acc2" style="stroke-width:2.6"/><text x="270" y="198" class="t-math" style="font-size:14px" text-anchor="middle"><tspan font-style="italic">ω</tspan><tspan dy="4" style="font-size:10px">0</tspan></text></svg></div>
+      <figcaption><b>그림 12-3.</b> 역변환 \(\int\tfrac{d\omega}{2\pi}\tilde G(\omega)e^{-i\omega t}\)에서 실수축 위의 두 극 \(\pm\omega_0\)을 피하는 네 가지 방법. 극을 아래로 옮기는 것과 경로가 극의 위로 지나가는 것은 같은 말이다. 파인만의 경로는 시계 반대 방향으로 90° 돌려 허수축에 놓을 수 있다. 도는 동안 쓸고 가는 첫째와 셋째 사분면에 극이 없기 때문이다. 지연과 선행의 경로는 어느 쪽으로 돌려도 극 하나에 걸린다.</figcaption>
+    </figure>
+    <p>스칼라장에서는 \(\omega_0\) 자리에 \(E_{\mathbf k} = \sqrt{\mathbf k^2 + m^2}\)이 온다. 계량이 \((-, +, +, +)\)이므로 \(k^2 = -\omega^2 + \mathbf k^2\)이고, <span class="term">파인만 전파 함수</span> <span class="en">(Feynman propagator)</span>는</p>
+    <div class="formula" id="eq-feynman-propagator">\[ \begin{aligned} \Delta_F(x) &= \int\frac{d^4k}{(2\pi)^4}\,\frac{e^{ik\cdot x}}{k^2 + m^2 - i0} \\ &= \int\frac{d^3k}{(2\pi)^3}\,\frac{i}{2E_{\mathbf k}}\,e^{i\mathbf k\cdot\mathbf x - iE_{\mathbf k}\lvert t\rvert} \end{aligned} \]</div>
+    <p>이고 \((-\partial^2 + m^2)\Delta_F = \delta^4(x)\)이다. \(k\cdot x = -\omega t + \mathbf k\cdot\mathbf x\)이다. 위 표의 파인만과 부호까지 같다.</p>
+    <div class="callout warn"><strong>전파 함수의 부호를 옮길 때</strong><p>(1) 이 장의 연산자는 \(-\partial^2 + m^2 = \partial_t^2 - \nabla^2 + m^2\)이고 오른쪽은 \(+\delta\)다. <a href="../../math-phys/chapters/ch20.html#eq-green-wave-retarded">학부 20장의 지연 그린 함수</a>는 \(\nabla^2 - \partial_t^2\)의 것이라 부호가 반대다. 이 장의 부호로 쓰면 질량이 없는 지연 그린 함수는 \(+\delta(t - r)/(4\pi r)\)이다. (2) 계량이 \((+, -, -, -)\)인 교재는 시간 순서 곱의 기댓값 자체를 전파 함수라 하고 \(\tfrac{i}{p^2 - m^2 + i0}\)으로 쓴다. \(p^2 = -k^2\)이므로 이것은 \(-i\Delta_F\)다. (3) \(i0\)의 부호는 계량을 바꾸면 겉보기에 바뀐다. 변하지 않는 것은 "양의 진동수의 극이 실수축 아래에 있다"는 사실이다.</p></div>
+
+    <h3 id="s5-euclidean">유클리드 전파 함수</h3>
+    <div class="box thm" id="thm-euclidean-propagator"><div class="box-h">\(d\)차원 유클리드 전파 함수</div>
+      <p>\(m > 0\)이면 \((-\nabla^2 + m^2)\,G_E = \delta^d(x)\)의 해는 \(\mathcal S'(\mathbb R^d)\)에 하나뿐이고, \(r = \lvert x\rvert\)로 쓰면</p>
+      <div class="formula" id="eq-euclidean-propagator">\[ \begin{aligned} G_E(x) &= \int\frac{d^dk}{(2\pi)^d}\,\frac{e^{ik\cdot x}}{k^2 + m^2} \\ &= \frac{1}{(2\pi)^{d/2}}\Big(\frac mr\Big)^{\frac d2 - 1}K_{\frac d2 - 1}(mr) \end{aligned} \]</div>
+      <p>이다. 첫 줄의 적분은 \(\mathcal S'\)에서의 역변환으로 읽는다. \(K_\nu\)는 <a href="../../math-phys/chapters/ch13.html#def-modified-bessel">학부 13장의 변형 베셀 함수</a>다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>유일성.</i> 변환하면 \((k^2 + m^2)\,\tilde G_E = 1\)이다. \(1/(k^2 + m^2)\)은 매끄럽고 도함수까지 유계이므로 양쪽에 곱할 수 있고, \(\tilde G_E = 1/(k^2 + m^2)\) 하나뿐이다. 더할 수 있는 델타가 없다.</p>
+    <p>(2) <i>고유 시간.</i> \(\tfrac{1}{k^2 + m^2} = \int_0^\infty e^{-s(k^2 + m^2)}ds\)로 쓴다. 시험 함수 \(\varphi\)에 작용시키면</p>
+    <div class="formula" id="eq-proper-time-pairing">\[ \begin{aligned} \langle G_E, \varphi\rangle &= \int\frac{d^dk}{(2\pi)^d}\,\frac{\tilde\varphi(-k)}{k^2 + m^2} \\ &= \int_0^\infty ds\,e^{-m^2s} \\ &\quad \times \int\frac{d^dk}{(2\pi)^d}\,\tilde\varphi(-k)\,e^{-sk^2} \end{aligned} \]</div>
+    <p>이다. \(\tilde\varphi\)가 빨리 줄어들어 이중 적분이 모든 \(d\)에서 절대 수렴하므로 순서를 바꿀 수 있다. \(d \ge 2\)에서 \(\int d^dk\,\tfrac{1}{k^2 + m^2}\) 자체는 발산하지만, 분포로 읽으면 걸림돌이 되지 않는다. 안쪽 적분은 가우스 함수의 변환을 옮긴 것이라 \(\int d^dx\,\varphi(x)\,(4\pi s)^{-d/2}e^{-x^2/4s}\)이다. 따라서</p>
+    <div class="formula" id="eq-euclidean-proper-time">\[ G_E(x) = \int_0^\infty\frac{ds}{(4\pi s)^{d/2}}\,e^{-r^2/4s - m^2s} \]</div>
+    <p>이다. 피적분 함수는 <a href="../../math-phys/chapters/ch20.html#eq-heat-kernel">학부 20장의 열 핵</a>(\(D = 1\), 시간 \(s\))에 \(e^{-m^2s}\)을 곱한 것이다.</p>
+    <p>(3) <i>베셀 함수.</i> \(s = \tfrac{r}{2m}e^u\)로 두면 지수는 \(-\tfrac{mr}{2}(e^{-u} + e^u) = -mr\cosh u\)이고 \(s^{-d/2}ds = \big(\tfrac{r}{2m}\big)^{1 - d/2}e^{-(d/2 - 1)u}du\)이다. \(\nu = \tfrac d2 - 1\)로 쓰고 \(u\)와 \(-u\)를 묶으면</p>
+    <div class="formula" id="eq-euclidean-bessel-integral">\[ \begin{aligned} G_E &= \frac{1}{(4\pi)^{d/2}}\Big(\frac{2m}{r}\Big)^\nu \\ &\quad \times 2\int_0^\infty e^{-mr\cosh u}\cosh\nu u\,du \end{aligned} \]</div>
+    <p>이다. 적분은 학부 13장의 적분 표현에 따라 \(K_\nu(mr)\)이고, 계수는 \(2\cdot2^\nu(4\pi)^{-d/2} = (2\pi)^{-d/2}\)이다. ∎</p>
+    <p>\(G_E\)는 \(H = -\nabla^2\)의 분해능 \(R_H(-m^2) = (H + m^2)^{-1}\)의 핵이므로 11장의 \(R\) 쪽 부호이고 어디서나 양수다. 학부 20장의 \(-e^{-\mu r}/(4\pi r)\)은 \(\nabla^2 - \mu^2\)의 것이라 \(G = -R\) 쪽이다.</p>
+
+    <div class="box ex" id="ex-euclidean-propagator-limits"><div class="box-h">차원마다 다른 짧은 거리와 먼 거리</div>
+      <p>(가) \(d = 1, 2, 3, 4\)의 꼴을 적어라. (나) \(m \to 0\)의 극한을 구하라. (다) \(r \to \infty\)의 꼴을 구하라. (라) 같은 점의 값 \(G_E(0)\)을 \(d\)의 해석 함수로 정하라.</p>
+      <p><b>풀이.</b> (가) \(K_{\pm1/2}(x) = \sqrt{\pi/(2x)}\,e^{-x}\)이므로 \(d = 1\)은 \(\tfrac{1}{2m}e^{-mr}\), \(d = 3\)은 유카와 꼴 \(\tfrac{1}{4\pi r}e^{-mr}\)이다. \(d = 2\)는 \(\tfrac{1}{2\pi}K_0(mr)\), \(d = 4\)는 \(\tfrac{m}{4\pi^2r}K_1(mr)\)이다.</p>
+      <p>(나) \(d > 2\)이면 식 <a class="ref" href="#eq-euclidean-proper-time"></a>에 \(m = 0\)을 넣어도 적분이 수렴한다. \(v = r^2/(4s)\)로 치환하면</p>
+      <div class="formula" id="eq-massless-propagator">\[ G_E(x) \to \frac{\Gamma(\frac d2 - 1)}{4\pi^{d/2}\,r^{d-2}} \]</div>
+      <p>이다. \(d = 3\)에서 \(\tfrac{1}{4\pi r}\), \(d = 4\)에서 \(\tfrac{1}{4\pi^2r^2}\)이다. \(d \le 2\)에서는 큰 \(s\)에서 발산한다. \(d = 1\)은 \(\tfrac{1}{2m} - \tfrac r2 + O(m)\), \(d = 2\)는 \(-\tfrac{1}{2\pi}\big(\ln\tfrac{mr}{2} + \gamma_E\big)\)에 0으로 가는 항을 더한 것이다. 발산하는 상수는 \(\nabla^2\)이 지우므로, 그것을 뺀 \(-\tfrac r2\)와 \(-\tfrac{1}{2\pi}\ln r\)이 \(-\nabla^2\)의 기본해다.</p>
+      <p>(다) \(K_\nu(x) \sim \sqrt{\pi/(2x)}\,e^{-x}\)(\(x \to \infty\))에서</p>
+      <div class="formula" id="eq-euclidean-large-distance">\[ G_E \sim \frac{m^{(d-3)/2}}{2\,(2\pi r)^{(d-1)/2}}\,e^{-mr} \quad (r \to \infty) \]</div>
+      <p>이다. 어느 차원에서나 길이 \(1/m\)로 줄어든다.</p>
+      <p>(라) \(r = 0\)이면 식 <a class="ref" href="#eq-euclidean-proper-time"></a>은 \((4\pi)^{-d/2}\langle s_+^{-d/2}, e^{-m^2s}\rangle\)이다. \(d &lt; 2\)에서만 수렴하고, <a class="ref" href="#ex-analytic-regularization"></a>처럼 접속하면</p>
+      <div class="formula" id="eq-coincident-propagator">\[ G_E(0) = \frac{\Gamma(1 - \frac d2)}{(4\pi)^{d/2}}\,m^{d-2} \]</div>
+      <p>이다. \(d = 2, 4, 6, \ldots\)에 극이 있다. \(d = 3\)은 유한하고 값은 \(-\tfrac{m}{4\pi}\)로 음수다.</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-massless-propagator"></a>의 계수는 식 <a class="ref" href="#eq-laplacian-power"></a>의 \((d - 2)\,2\pi^{d/2}/\Gamma(\tfrac d2)\)의 역수와 같다(\(\Gamma(\tfrac d2) = (\tfrac d2 - 1)\Gamma(\tfrac d2 - 1)\)). \(d = 3\)의 (라)는 \(\tfrac{1}{4\pi r}e^{-mr} = \tfrac{1}{4\pi r} - \tfrac{m}{4\pi} + \cdots\)에서 발산하는 항을 버린 상수항이다. (다)는 \(d = 1\)과 \(d = 3\)에서 정확하다.</p>
+      <p><b>어디에 쓰이나.</b> (나)와 (다)는 『양자장론』 19장이 유클리드 장론의 짧은 거리 꼴과, 먼 거리에서 줄어드는 길이 \(1/m\)을 읽는 식이고, (라)는 9장의 차원 정규화가 처음 계산하는 고리 적분이다. 식 <a class="ref" href="#eq-euclidean-proper-time"></a>은 21장에서 <a href="ch21.html#eq-schwinger-proper-time">슈윙거의 고유 시간 표현</a>으로 굽은 공간에 옮겨진다.</p>
+    </div>
+    <p>두 전파 함수는 한 함수의 두 얼굴이다. \(d = 1\)로 보자. 그림 12-3의 파인만 경로를 허수축 \(\omega = i\omega_E\)로 돌리고 \(t = -i\tau\)를 넣으면 \(e^{-i\omega t} = e^{-i\omega_E\tau}\), \(\omega_0^2 - \omega^2 = \omega_0^2 + \omega_E^2\), \(d\omega = i\,d\omega_E\)이므로</p>
+    <div class="formula" id="eq-wick-rotation-propagator">\[ G_F(t = -i\tau) = i\,G_E(\tau) \]</div>
+    <p>이다. 직접 넣어 보면 \(\tau > 0\)에서 \(\tfrac{i}{2\omega_0}e^{-i\omega_0(-i\tau)} = i\cdot\tfrac{1}{2\omega_0}e^{-\omega_0\tau}\)로 맞는다. 유클리드 공간에는 \(i\varepsilon\)이 필요 없고, 거기서 얻은 하나뿐인 답을 실시간으로 되돌리면 파인만의 것이 나온다. \(i\varepsilon\)의 위치는 이 회전에 걸리지 않는 쪽으로 정해져 있다.</p>
+  </section>
+
+  <!-- ============================================================ 12.6 -->
+  <section id="s6">
+    <h2>일반화 고유함수와 리그드 힐베르트 공간</h2>
+    <p>물리학자는 \(X\lvert x\rangle = x\lvert x\rangle\)과 \(\int\lvert x\rangle\langle x\rvert\,dx = 1\)을 매일 쓴다. 그런데 11장에서 보았듯 위치 연산자에는 고유벡터가 없고, 10장에서 보았듯 점의 값을 읽는 \(\langle x_0\rvert\)은 \(L^2\)의 브라가 아니다. 학부 9장과 15장은 이 틈을 "이런 대상을 엄밀하게 다루는 틀이 따로 있다"는 말로 남겨 두었다. 필요한 재료는 이미 다 있다. \(\varphi\)를 \(\mathcal S\)로 좁히면 \(\varphi \mapsto \varphi(x_0)\)은 연속이고, 그것이 \(\delta(x - x_0)\)이다.</p>
+    <div class="box def" id="def-rigged-hilbert-space"><div class="box-h">리그드 힐베르트 공간</div>
+      <p>힐베르트 공간 \(\mathcal H\)의 조밀한 부분 공간 \(\Phi\)에 \(\mathcal H\)의 노름보다 강한 수렴이 주어져 있고(\(\Phi\)에서 수렴하면 \(\mathcal H\)에서도 수렴한다), \(\Phi'\)이 \(\Phi\) 위의 연속 선형 범함수의 공간일 때, 세 공간의 묶음</p>
+      <div class="formula" id="eq-gelfand-triple">\[ \Phi \subset \mathcal H \subset \Phi' \]</div>
+      <p>을 <span class="term">리그드 힐베르트 공간</span> <span class="en">(rigged Hilbert space)</span> 또는 겔판트 삼중항 <span class="en">(Gelfand triple)</span>이라 한다. 이 장의 예는 \(\mathcal S(\mathbb R) \subset L^2(\mathbb R) \subset \mathcal S'(\mathbb R)\)이다. \(\psi \in L^2\)는 식 <a class="ref" href="#eq-regular-distribution"></a>로 \(\mathcal S'\)의 원소가 된다.</p>
+    </div>
+    <p>시험 함수를 줄일수록 그 위의 연속 범함수는 늘어난다. 가운데의 \(L^2\)는 자기 자신과 짝을 이루고(<a href="ch10.html#thm-riesz-representation">10장 정리 10.2</a>의 리스 표현 정리), 그보다 좁은 \(\mathcal S\)의 짝 \(\mathcal S'\)은 \(L^2\)보다 넓다. 내적의 켤레를 맞추기 위해 \(F \in \mathcal S'\)의 켤레를 \(\langle F^*, \varphi\rangle = \langle F, \varphi^*\rangle^*\)로 정하고</p>
+    <div class="formula" id="eq-generalized-bra">\[ \begin{aligned} \langle F|\varphi\rangle &= \langle F^*, \varphi\rangle \\ \langle\varphi|F\rangle &= \langle F, \varphi^*\rangle = \langle F|\varphi\rangle^* \end{aligned} \]</div>
+    <p>로 쓴다. \(F\)가 \(L^2\)의 함수이면 보통의 내적이다. 브라 \(\langle F\rvert\)은 \(\varphi\)에 선형, 켓 \(\lvert F\rangle\)은 켤레 선형으로 작용한다. 이제 두 켓에 뜻이 생긴다.</p>
+    <div class="formula" id="eq-position-momentum-kets">\[ \begin{aligned} \lvert x_0\rangle &= \delta(x - x_0) \\ \langle x_0|\varphi\rangle &= \varphi(x_0) \\ \lvert k\rangle &= e^{ikx} \\ \langle k|\varphi\rangle &= \tilde\varphi(k) \end{aligned} \]</div>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 300" role="img" aria-label="세 겹의 타원. 가장 안이 슈바르츠 공간 S, 그 밖이 L², 가장 밖이 완화 분포 S′. 델타와 평면파는 L²의 밖, S′의 안에 있다"><ellipse cx="210" cy="152" rx="202" ry="142" class="f-surface" style="stroke:var(--border);stroke-width:2"/><ellipse cx="210" cy="180" rx="142" ry="96" class="f-acc-soft" style="stroke:var(--accent);stroke-width:2"/><ellipse cx="210" cy="208" rx="86" ry="52" class="f-surface" style="stroke:var(--accent-2);stroke-width:2"/><text x="210" y="34" class="t-b" text-anchor="middle">완화 분포 <tspan font-style="italic">S</tspan><tspan style="font-family:var(--font)">′</tspan></text><text x="120" y="64" class="t-math" style="font-size:16px" text-anchor="middle">δ(<tspan font-style="italic">x</tspan> − <tspan font-style="italic">x</tspan><tspan dy="4" style="font-size:11px">0</tspan><tspan dy="-4">)</tspan></text><text x="214" y="62" class="t-math" style="font-size:16px" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan dy="-6" style="font-size:12px;font-style:italic">ikx</tspan></text><text x="300" y="66" class="t-math" style="font-size:16px" text-anchor="middle">1/(<tspan font-style="italic">x</tspan> + <tspan font-style="italic">i</tspan>0)</text><text x="210" y="106" class="t-b" text-anchor="middle">힐베르트 공간 <tspan font-style="italic">L</tspan><tspan dy="-5" style="font-size:10px">2</tspan></text><text x="150" y="136" class="t-math" style="font-size:16px" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan dy="-6" style="font-size:12px">−|<tspan font-style="italic">x</tspan>|</tspan></text><text x="262" y="134" class="t-dim" style="font-size:13px" text-anchor="middle">네모 함수</text><text x="210" y="196" class="t-b" text-anchor="middle">시험 함수 <tspan font-style="italic">S</tspan></text><text x="210" y="226" class="t-math" style="font-size:16px" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan dy="-6" style="font-size:12px">−<tspan font-style="italic">x</tspan><tspan dy="-4" style="font-size:9px">2</tspan></tspan></text></svg></div>
+      <figcaption><b>그림 12-4.</b> \(\mathcal S \subset L^2 \subset \mathcal S'\). 안쪽일수록 조건이 많고 원소가 적다. \(L^2\)의 원소 가운데 꺾이거나 끊긴 함수는 \(\mathcal S\)의 밖에 있고, 델타, 평면파, \(1/(x + i0)\)은 \(L^2\)의 밖, \(\mathcal S'\)의 안에 있다. 지수로 커지는 \(e^x\)은 가장 바깥에도 들지 못한다.</figcaption>
+    </figure>
+
+    <h3 id="s6-generalized">일반화 고유벡터</h3>
+    <div class="box def" id="def-generalized-eigenvector"><div class="box-h">일반화 고유벡터</div>
+      <p>자기수반 연산자 \(A\)가 \(\Phi\)를 \(\Phi\)로 연속으로 보낸다고 하자. \(F \in \Phi'\)에 대한 작용을 \(\langle AF|\varphi\rangle = \langle F|A\varphi\rangle\)로 정한다. 0이 아닌 \(F \in \Phi'\)가</p>
+      <div class="formula" id="eq-generalized-eigenvector">\[ AF = \lambda F \]</div>
+      <p>를 만족하면 \(F\)를 \(A\)의 <span class="term">일반화 고유벡터</span> <span class="en">(generalized eigenvector)</span>, 함수 공간에서는 일반화 고유함수라 한다.</p>
+    </div>
+    <p>\(A\)가 대칭이므로 \(F\)가 \(\mathcal D(A)\)의 벡터이면 보통의 고유벡터다. \(P = -i\,d/dx\)의 작용은 분포의 미분 \(PF = -iF'\)이고, \(X\)의 작용은 분포에 \(x\)를 곱한 것이다. 정의에서 \(\lambda\)를 실수로 제한하지 않았다는 점에 주의하자. 실수라는 것은 결과로 나와야 한다.</p>
+    <div class="box ex" id="ex-generalized-position-momentum"><div class="box-h">위치와 운동량의 일반화 고유함수</div>
+      <p>\(\Phi = \mathcal S(\mathbb R)\)에서 (가) \(X\)와 (나) \(P\)의 일반화 고유벡터를 모두 구하라. (다) \(\int\tfrac{dk}{2\pi}\lvert k\rangle\langle k\rvert = 1\)과 \(\langle k|k'\rangle = 2\pi\delta(k - k')\)에 뜻을 주어라.</p>
+      <p><b>풀이.</b> (가) \((x - \lambda)F = 0\)이다. \(\lambda\)가 실수가 아니면 \(1/(x - \lambda)\)는 매끄럽고 도함수까지 유계이므로 양쪽에 곱해 \(F = 0\)이다. 실수이면 <a class="ref" href="#thm-elementary-equations"></a>의 2를 \(\lambda\)만큼 옮겨 \(F = c\,\delta(x - \lambda)\)이다. 실수마다 하나씩 있다.</p>
+      <p>(나) \(F' = i\lambda F\)이면 \((e^{-i\lambda x}F)' = 0\)이므로 같은 정리의 1에서 \(F = c\,e^{i\lambda x}\)이다. 여기까지는 모든 복소수 \(\lambda\)에서 \(\mathcal D'\)의 해다. \(\operatorname{Im}\lambda \ne 0\)이면 \(F\)가 한쪽에서 지수로 커져 \(\mathcal S'\)에 들지 않는다. 남는 것은 실수 \(\lambda = k\)의 평면파뿐이고, 이것이 11장에서 구한 \(\sigma(P) = \mathbb R\)이다. <b>완화 분포라는 조건이 운동량을 실수로 만든다.</b></p>
+      <p>(다) 첫 식은 양쪽을 \(\varphi, \psi \in \mathcal S\)로 감싼 것이다.</p>
+      <div class="formula" id="eq-generalized-completeness">\[ \begin{aligned} \int\frac{dk}{2\pi}\,\langle\varphi|k\rangle\langle k|\psi\rangle &= \int\frac{dk}{2\pi}\,\tilde\varphi(k)^*\,\tilde\psi(k) \\ &= \langle\varphi|\psi\rangle \end{aligned} \]</div>
+      <p>곧 <a href="../../math-phys/chapters/ch15.html#thm-plancherel">학부 15장의 플랑슈렐 정리</a>다. 둘째 식의 왼쪽은 \(\mathcal S'\)의 두 원소의 내적이라 그 자체로는 정의되지 않는다. \(k'\)으로 평균한 \(\psi = \int\tfrac{dk'}{2\pi}g(k')\lvert k'\rangle\)(\(g \in \mathcal S\))은 \(\mathcal S\)의 함수이고 \(\langle k|\psi\rangle = \tilde\psi(k) = g(k)\)이다. 이것을 \(\int\tfrac{dk'}{2\pi}g(k')\langle k|k'\rangle\)으로 쓰려고 적는 줄임표가 둘째 식이다.</p>
+      <p><b>확인.</b> \(\varphi = \psi = e^{-x^2/2}\)이면 \(\tilde\varphi = \sqrt{2\pi}\,e^{-k^2/2}\)이고 \(\int\tfrac{dk}{2\pi}2\pi e^{-k^2} = \sqrt\pi = \int e^{-x^2}dx\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자역학 (대학원)』 2장의 \(\lvert x\rangle\)와 \(\lvert p\rangle\)가 이것이다. 거기서 \(\lvert p\rangle\)를 \(e^{ipx}/\sqrt{2\pi}\)로 규격화하면 \(\langle p|p'\rangle = \delta(p - p')\), 측도는 \(dp\)가 되지만, 이 책은 \(2\pi\)를 측도에 둔다.</p>
+    </div>
+    <p>이 예가 일반적으로 성립한다는 것이 다음 정리다. \(\Phi\)에 붙는 조건 "핵형"은(적분 핵이나 \(\operatorname{Ker}\)와는 관계없는 말이다) \(\mathcal S\)와 \(\mathcal D\)가 가진 성질이라는 것만 알면 된다. 무한 차원의 바나흐 공간은 핵형이 아니어서, \(\mathcal H\) 자신을 \(\Phi\)로 쓸 수는 없다.</p>
+    <div class="box thm" id="thm-nuclear-spectral"><div class="box-h">핵 스펙트럼 정리</div>
+      <p>\(\Phi \subset \mathcal H \subset \Phi'\)이 리그드 힐베르트 공간이고 \(\Phi\)가 핵형 <span class="en">(nuclear)</span> 공간이라 하자. 자기수반 연산자 \(A\)가 \(\Phi\)를 \(\Phi\)로 연속으로 보내면, \(\sigma(A)\) 위의 측도 \(\mu\)와, \(\mu\)에 대해 거의 모든 \(\lambda\)에서 \(AF_{\lambda,j} = \lambda F_{\lambda,j}\)인 일반화 고유벡터 \(F_{\lambda,j} \in \Phi'\)이 있어 모든 \(\varphi, \psi \in \Phi\)와 유계 보렐 함수 \(f\)에서 다음이 성립한다.</p>
+      <div class="formula" id="eq-nuclear-expansion">\[ \begin{aligned} &\langle\varphi|f(A)\psi\rangle \\ &= \int d\mu(\lambda)\,f(\lambda)\sum_j\langle\varphi|F_{\lambda,j}\rangle\langle F_{\lambda,j}|\psi\rangle \end{aligned} \]</div>
+      <p>증명 없이 적는다. 겔판트와 빌렌킨의 <i>Generalized Functions</i> 4권(Academic Press 1964)과 마우린의 결과이고, 양자역학의 예로 풀어 쓴 글은 R. de la Madrid, Eur. J. Phys. 26, 287 (2005), arXiv:quant-ph/0502053이다.</p>
+    </div>
+    <p>11장의 스펙트럼 정리는 \(A\)를 "\(\lambda\)를 곱하는 연산자"로 바꾸는 유니타리 변환이 있다고 했다. 이 정리는 그 변환의 적분 핵이 \(\langle F_{\lambda,j}|\,\cdot\,\rangle\)임을 말한다. 변환 자체는 스펙트럼 정리가 이미 주었으므로, 새로 얻은 것은 성분 하나하나를 벡터처럼 부를 수 있는 이름이다. \(j\)는 축퇴를 센다.</p>
+    <div class="box ex" id="ex-free-generalized-expansion"><div class="box-h">자유 입자: \(\delta(E - H)\)를 평면파로</div>
+      <p>\(H = P^2 = -d^2/dx^2\)이고 \(E\)는 이제 에너지다. (가) \(\mathcal S'(\mathbb R)\)에서 \(HF = EF\)의 해를 모두 구하라. (나) \(\delta(E - H)\)의 핵을 평면파로 구해 11장의 결과와 비교하라. (다) 유한 폭의 파속 \(\psi \in \mathcal S\)가 에너지 \(E\)를 가질 확률 밀도를 적어라.</p>
+      <p><b>풀이.</b> (가) 변환하면 \((k^2 - E)\,\tilde F = 0\)이다. \(E &lt; 0\)이거나 실수가 아니면 \(k^2 - E\)가 0이 되지 않아 \(F = 0\)이다. \(E > 0\)이면 \(\tilde F = c_+\delta(k - \sqrt E) + c_-\delta(k + \sqrt E)\), 곧 \(e^{\pm i\sqrt E\,x}\)의 두 해가 있어 두 겹으로 축퇴한다. \(E = 0\)이면 \(k^2\tilde F = 0\)이므로 <a class="ref" href="#thm-elementary-equations"></a>의 2에서 \(\tilde F\)는 \(\delta\)와 \(\delta'\)의 결합이고 \(F = a + bx\)이다.</p>
+      <p>(나) \(f(H) = \int\tfrac{dk}{2\pi}\lvert k\rangle f(k^2)\langle k\rvert\)에 \(f = \delta(E - \cdot)\)를 넣는다. \(E > 0\)에서 \(\delta(E - k^2) = \tfrac{1}{2\sqrt E}\big[\delta(k - \sqrt E) + \delta(k + \sqrt E)\big]\)이므로 핵은</p>
+      <div class="formula" id="eq-free-delta-kernel">\[ \begin{aligned} &\int\frac{dk}{2\pi}\,e^{ik(x - x')}\,\delta(E - k^2) \\ &= \frac{\cos\sqrt E(x - x')}{2\pi\sqrt E} \end{aligned} \]</div>
+      <p>이다. <a href="ch11.html#eq-free-spectral-kernel">11장 식 (11.40)</a>이 분해능의 불연속에서 얻은 것과 같다.</p>
+      <p>(다) \(\langle\psi|\delta(E - H)\psi\rangle = \tfrac{1}{4\pi\sqrt E}\big[\lvert\tilde\psi(\sqrt E)\rvert^2 + \lvert\tilde\psi(-\sqrt E)\rvert^2\big]\)이다. \(\lVert\psi\rVert = 1\)이면 이것이 11장의 \(d\mu_\psi/dE\)이다.</p>
+      <p><b>확인.</b> (다)를 \(E = k^2\), \(dE = 2k\,dk\)로 0에서 무한대까지 적분하면 \(\int_{-\infty}^\infty\tfrac{dk}{2\pi}\lvert\tilde\psi\rvert^2 = 1\)이다. \(E = 0\)의 해 \(x\)는 어느 전개에도 나타나지 않는다. 점 하나는 측도가 0이라 정리가 요구하지 않는 해가 있어도 상관없다. "일반화 고유벡터가 있다"는 것과 "전개에 쓰인다"는 것은 다르다.</p>
+      <p><b>어디에 쓰이나.</b> 퍼텐셜이 있으면 \(\lvert\pm\sqrt E\rangle\) 자리에 산란 상태가 온다. 13장의 <a href="ch13.html#eq-lippmann-schwinger">리프만-슈윙거 방정식</a>은 \(E \pm i0\)로 나가는 파와 들어오는 파를 가르고, 『양자역학 (대학원)』 13장이 그 해를 일반화 고유함수로 쓴다.</p>
+    </div>
+    <div class="callout warn"><strong>켓을 \(L^2\)의 벡터처럼 쓰면 안 되는 곳</strong><p>(1) \(\lvert x\rangle\)와 \(\lvert k\rangle\)는 상태가 아니다. 규격화할 수 없으므로 확률을 말할 때는 언제나 \(\mathcal S\)나 \(L^2\)의 파속으로 감싼다. (2) \(\langle x|x\rangle = \delta(0)\)이나 \(\langle k|k\rangle\)는 정의되지 않은 식이다. 상자의 길이 \(L\)로 바꾸어 읽는 \(2\pi\delta(0) \to L\)은 처음부터 유한한 상자에서 계산하고 \(L \to \infty\)로 보내는 것의 줄임말로만 옳다. (3) \(\Phi\)는 연산자에 맞추어 골라야 한다. 경계가 있는 문제에서는 \(\mathcal S\) 대신 경계 조건까지 담은 공간을 써야 하고, 경계 조건을 바꾸면 일반화 고유함수도 달라진다(<a href="ch10.html#ex-laplacian-half-line-robin">10장 예제 10.6</a>의 로빈 조건).</p></div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>분포 \(T\)는 시험 함수 \(\varphi\)마다 수 \(\langle T, \varphi\rangle\)를 주는 연속 선형 사상이다. 함수에 하는 연산은 시험 함수 쪽으로 옮겨 정의한다. \(\langle T', \varphi\rangle = -\langle T, \varphi'\rangle\)이므로 분포는 몇 번이든 미분할 수 있고, 미분은 극한과 언제나 순서를 바꿀 수 있다.</li>
+      <li>\(\Theta' = \delta\), \((\ln\lvert x\rvert)' = \mathcal P\tfrac1x\), \(\nabla^2\tfrac1r = -4\pi\delta^3\)이다. \(T' = 0\)이면 상수, \(xT = 0\)이면 \(c\,\delta\)이다. 분포끼리의 곱은 일반적으로 정의되지 않고, 장론의 발산은 여기서 나온다.</li>
+      <li>완화 분포의 푸리에 변환은 \(\langle\tilde T, \varphi\rangle = \langle T, \tilde\varphi\rangle\)이고 \(\mathcal S'\)의 일대일 대응이다. \(\Theta(x) \leftrightarrow -i\,\mathcal P\tfrac1k + \pi\delta(k)\), 시간 변환으로는 \(\Theta(t) \leftrightarrow \tfrac{i}{\omega + i0}\)이다. \(t &lt; 0\)에서 0인 분포와 위쪽 반평면에서 해석적인 함수가 짝을 이룬다.</li>
+      <li>\(\tfrac{1}{x \pm i0} = \mathcal P\tfrac1x \mp i\pi\,\delta(x)\)는 시험 함수에 작용시킨 극한의 등식이다. 복소 로그 \(\ln(x \pm i0)\)의 도함수로 기억한다.</li>
+      <li>\(x_+^\lambda\)는 \(\lambda\)의 해석 함수로 접속되고 \(\lambda = -n\)에 유수 \(\tfrac{(-1)^{n-1}}{(n-1)!}\delta^{(n-1)}\)인 극이 있다. 극을 뺀 상수항이 아다마르 유한 부분이다. 해석 접속은 로그 발산만 극으로 남기고, 유한 부분에는 척도 \(\ln\mu\)만큼의 \(\delta\)가 정해지지 않은 채 남는다.</li>
+      <li>\((\partial_t^2 + \omega_0^2)G = \delta\)의 해는 \(i0\)의 위치로 갈린다. 지연 \(\Theta(t)\tfrac{\sin\omega_0t}{\omega_0}\), 선행 \(-\Theta(-t)\tfrac{\sin\omega_0t}{\omega_0}\), 파인만 \(\tfrac{i}{2\omega_0}e^{-i\omega_0\lvert t\rvert}\), 주값 \(\tfrac{\sin\omega_0\lvert t\rvert}{2\omega_0}\)이다. 계량 \((-, +, +, +)\)에서 파인만 전파 함수의 분모는 \(k^2 + m^2 - i0\)이다.</li>
+      <li>유클리드 전파 함수는 하나뿐이다. \(G_E = (2\pi)^{-d/2}\big(\tfrac mr\big)^{d/2-1}K_{d/2-1}(mr) = \int_0^\infty\tfrac{ds}{(4\pi s)^{d/2}}e^{-r^2/4s - m^2s}\)이고, \(d > 2\)에서 \(m \to 0\)이면 \(\tfrac{\Gamma(d/2 - 1)}{4\pi^{d/2}r^{d-2}}\)이다. \(t = -i\tau\)로 돌리면 \(G_F = iG_E\)이다.</li>
+      <li>리그드 힐베르트 공간 \(\mathcal S \subset L^2 \subset \mathcal S'\)에서 \(\lvert x_0\rangle = \delta(x - x_0)\)과 \(\lvert k\rangle = e^{ikx}\)은 일반화 고유벡터다. 완비성 \(\int\tfrac{dk}{2\pi}\lvert k\rangle\langle k\rvert = 1\)은 플랑슈렐 정리이고, 완화 분포라는 조건이 스펙트럼을 실수로 만든다.</li>
     </ol>
+    <div class="callout deep" data-later="qm-grad"><strong>다음에 쓰이는 곳: 『양자역학 (대학원)』</strong><p>2장은 위치와 운동량의 켓을 <a class="ref" href="#ex-generalized-position-momentum"></a>의 뜻으로 쓰고, 연속 스펙트럼에 의한 전개를 <a class="ref" href="#thm-nuclear-spectral"></a>으로 정당화한다. 13장의 산란 상태는 해밀토니안의 일반화 고유함수이고, 나가는 파와 들어오는 파를 가르는 \(E \pm i0\)은 식 <a class="ref" href="#eq-sokhotski-distribution"></a>의 기호다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>3장은 파인만 전파 함수를 식 <a class="ref" href="#eq-feynman-propagator"></a>의 꼴로 얻고 미시 인과율을 지연과 선행의 차로 읽는다. 9장의 차원 정규화는 <a class="ref" href="#ex-analytic-regularization"></a>의 해석 접속을 운동량 적분에 쓴 것이고, 첫 예가 식 <a class="ref" href="#eq-coincident-propagator"></a>이다. 19장은 식 <a class="ref" href="#eq-euclidean-propagator"></a>와 <a class="ref" href="#eq-wick-rotation-propagator"></a>에서 유클리드 장론을 시작한다.</p></div>
+    <div class="callout deep" data-later="em-grad"><strong>다음에 쓰이는 곳: 『전자기학 (대학원)』</strong><p>9장의 복사는 지연 그린 함수에서 출발한다. 네 해 가운데 지연을 고르는 근거가 <a class="ref" href="#ex-ieps-prescriptions"></a>와 <a class="ref" href="#thm-support-analyticity"></a>이다. 4장의 다중극은 점 쌍극자의 장이 원점에서 갖는 접촉 항(<a class="ref" href="#prob-dipole-contact-term"></a>)을 쓴다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. \(n \to \infty\)에서 \(n^3\sin nx\)의 \(\mathcal D'(\mathbb R)\)에서의 극한은?</p><div class="opts">
+        <button class="opt">발산한다</button>
+        <button class="opt" data-correct>0</button>
+        <button class="opt">\(\delta'''(x)\)의 상수배</button>
+        <button class="opt">\(\delta(x)\)의 상수배</button>
+      </div><div class="quiz-exp">네 번 부분 적분하면 \(\lvert\langle n^3\sin nx, \varphi\rangle\rvert \le \tfrac1n\int\lvert\varphi^{(4)}\rvert dx\)이다(<a class="ref" href="#ex-weak-limits"></a>의 (가)). 점마다 보면 커지기만 하지만 매끄러운 창으로 평균하면 지워진다. 델타가 나오려면 한 점 근처에서 위상이 맞아야 한다.</div></div>
+      <div class="quiz-q"><p>2. \(x^2T = 0\)인 분포 \(T\)의 일반해는?</p><div class="opts">
+        <button class="opt">\(T = 0\)</button>
+        <button class="opt">\(c\,\delta(x)\)</button>
+        <button class="opt">\(c\operatorname{f.p.}\tfrac{1}{x^2}\)</button>
+        <button class="opt" data-correct>\(c_0\,\delta(x) + c_1\,\delta'(x)\)</button>
+      </div><div class="quiz-exp">\(\langle x^2\delta', \varphi\rangle = -(x^2\varphi)'(0) = 0\)이므로 \(\delta'\)도 해다. <a class="ref" href="#thm-elementary-equations"></a>의 2가 이것이 전부임을 말한다. 셋째 보기는 \(x^2T = c\)의 해다. 운동량 공간에서 읽으면 \(F'' = 0\)의 해 \(a + bx\)와 같은 말이다.</div></div>
+      <div class="quiz-q"><p>3. 시간 변환 \(\tilde T(\omega) = \int Te^{i\omega t}dt\)에서 \(\tilde T(\omega) = \tfrac{1}{\omega - i0}\)이면 \(T(t)\)는?</p><div class="opts">
+        <button class="opt" data-correct>\(i\,\Theta(-t)\)</button>
+        <button class="opt">\(-i\,\Theta(t)\)</button>
+        <button class="opt">\(i\,\Theta(t)\)</button>
+        <button class="opt">\(-\tfrac i2\operatorname{sgn}t\)</button>
+      </div><div class="quiz-exp">\(\tfrac{1}{\omega - i\varepsilon}\)의 극 \(\omega = i\varepsilon\)은 위쪽 반평면에 있으므로 \(T\)는 \(t > 0\)에서 0이다. \(\int_{-\infty}^0e^{i\omega t + \varepsilon t}dt = \tfrac{1}{i\omega + \varepsilon} = \tfrac{-i}{\omega - i\varepsilon}\)에 \(i\)를 곱한다. 둘째 보기는 \(\tfrac{1}{\omega + i0}\)의 역변환이고 넷째는 \(\mathcal P\tfrac1\omega\)의 역변환이다. 공간 변환과 지수의 부호가 반대라 식 <a class="ref" href="#eq-fourier-heaviside"></a>을 그대로 옮기면 틀린다.</div></div>
+      <div class="quiz-q"><p>4. \(\langle x_+^\lambda, e^{-x}\rangle = \Gamma(\lambda + 1)\)을 접속한 값으로 볼 때, \(\int_0^\infty x^{-3/2}e^{-x}dx\)의 유한 부분은?</p><div class="opts">
+        <button class="opt">\(+2\sqrt\pi\)</button>
+        <button class="opt">무한대</button>
+        <button class="opt" data-correct>\(-2\sqrt\pi\)</button>
+        <button class="opt">\(-\sqrt\pi\)</button>
+      </div><div class="quiz-exp">\(\Gamma(-\tfrac12) = -2\Gamma(\tfrac12) = -2\sqrt\pi\)이다. 자르기로는 \(\int_\varepsilon^\infty x^{-3/2}e^{-x}dx = 2\varepsilon^{-1/2} - 2\sqrt\pi + o(1)\)이고 발산하는 항을 버리면 같다. 양의 함수의 유한 부분이 음수인 것은 무한히 큰 양수를 뺐기 때문이다. 로그가 없는 발산이라 극도 척도의 모호함도 없다.</div></div>
+      <div class="quiz-q"><p>5. 계량이 \((-, +, +, +)\)일 때 파인만 전파 함수의 분모와 \(\mathbf k\)를 고정했을 때의 극의 위치로 옳은 것은?</p><div class="opts">
+        <button class="opt">\(k^2 + m^2 + i0\), 양의 진동수의 극이 실수축 아래</button>
+        <button class="opt" data-correct>\(k^2 + m^2 - i0\), 양의 진동수의 극이 실수축 아래</button>
+        <button class="opt">\(k^2 + m^2 - i0\), 두 극이 모두 실수축 아래</button>
+        <button class="opt">\(k^2 + m^2 - i0\), 양의 진동수의 극이 실수축 위</button>
+      </div><div class="quiz-exp">\(k^2 + m^2 - i\varepsilon = -\omega^2 + E_{\mathbf k}^2 - i\varepsilon\)이므로 극은 \(\omega = \pm(E_{\mathbf k} - i\varepsilon')\)이다. 양의 극은 아래, 음의 극은 위다. 두 극이 모두 아래에 있는 것은 지연이고 분모는 \(-(\omega + i0)^2 + E_{\mathbf k}^2\)이다. \((+, -, -, -)\) 교재의 \(p^2 - m^2 + i0\)은 이 식의 부호를 통째로 바꾼 것이다.</div></div>
+      <div class="quiz-q"><p>6. \(\mathcal S'(\mathbb R)\)에서 \(P = -i\,d/dx\)의 일반화 고유벡터에 대해 옳은 것은?</p><div class="opts">
+        <button class="opt">모든 복소수 \(\lambda\)에서 \(e^{i\lambda x}\)이 일반화 고유벡터다</button>
+        <button class="opt">\(e^{ikx}\)은 \(L^2\)의 바일 열이므로 \(\mathcal S'\)에 들지 않는다</button>
+        <button class="opt" data-correct>실수 \(k\)의 \(e^{ikx}\)뿐이다. \(\operatorname{Im}\lambda \ne 0\)이면 \(e^{i\lambda x}\)이 지수로 커져 완화 분포가 아니다</button>
+        <button class="opt">없다. \(P\)의 스펙트럼은 연속이다</button>
+      </div><div class="quiz-exp">방정식 \(-iF' = \lambda F\)의 해는 언제나 \(e^{i\lambda x}\)이지만, \(\mathcal S'\)에 드는 것은 실수뿐이다(<a class="ref" href="#ex-generalized-position-momentum"></a>). \(\mathcal D'\)에서 찾으면 첫째 보기처럼 되어 스펙트럼과 맞지 않는다. 연속 스펙트럼의 점은 \(L^2\)에 고유벡터가 없을 뿐 \(\mathcal S'\)에는 있다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+
+    <div class="prob" id="prob-delta-prime-products" data-level="1"><p>\(a(x)\)가 매끄러운 함수일 때 (가) \(a(x)\,\delta''(x)\)를 \(\delta''\), \(\delta'\), \(\delta\)의 결합으로 적고 \(e^{-x}\delta''(x)\)를 구하라. (나) 두 식 \((x\delta)' = 0\)과 \(x\delta' = -\delta\)가 라이프니츠 규칙과 맞는지 확인하라. (다) \(\delta'(cx)\)(\(c \ne 0\))를 \(\delta'(x)\)로 적어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\langle a\delta'', \varphi\rangle = (a\varphi)''(0) = a(0)\varphi''(0) + 2a'(0)\varphi'(0) + a''(0)\varphi(0)\)이다. \(\varphi''(0) = \langle\delta'', \varphi\rangle\), \(\varphi'(0) = -\langle\delta', \varphi\rangle\)이므로</p>
+        <div class="formula">\[ \begin{aligned} a\,\delta'' &= a(0)\,\delta'' - 2a'(0)\,\delta' \\ &\quad + a''(0)\,\delta \end{aligned} \]</div>
+        <p>이다. \(a = e^{-x}\)이면 \(\delta'' + 2\delta' + \delta\)이다. (나) \((x\delta)' = \delta + x\delta' = \delta - \delta = 0\)이다. (다) \(\langle\delta'(cx), \varphi\rangle = \tfrac{1}{\lvert c\rvert}\langle\delta', \varphi(x/c)\rangle = -\tfrac{1}{\lvert c\rvert c}\varphi'(0)\)이므로 \(\delta'(cx) = \tfrac{1}{c\lvert c\rvert}\delta'(x)\)이다. \(\delta(cx) = \delta(x)/\lvert c\rvert\)의 양쪽을 미분해도 같다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-tempered-comb" data-level="1"><p>수열 \(a_n\)(\(n\)은 정수)으로 만든 \(T = \sum_na_n\,\delta(x - n)\)을 생각한다. (가) \(T\)는 어떤 \(a_n\)에서도 \(\mathcal D'(\mathbb R)\)의 원소임을 보여라. (나) \(T\)가 완화 분포인 것은 \(\lvert a_n\rvert \le C(1 + \lvert n\rvert)^N\)인 \(C, N\)이 있는 것과 같음을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\varphi\)가 \([-R, R]\) 밖에서 0이면 \(\langle T, \varphi\rangle = \sum_{\lvert n\rvert \le R}a_n\varphi(n)\)은 유한한 합이고 \(\sum_{\lvert n\rvert \le R}\lvert a_n\rvert\,\sup\lvert\varphi\rvert\) 이하다. \(C\)는 \(R\)에 따라 달라져도 된다(<a class="ref" href="#thm-distribution-bound"></a>의 1).</p>
+        <p>(나) 한계가 있으면 \(\sum_n\lvert a_n\varphi(n)\rvert \le C\sup_x(1 + \lvert x\rvert)^{N+2}\lvert\varphi\rvert\sum_n(1 + \lvert n\rvert)^{-2}\)이라 연속이다. 거꾸로 \(T\)가 완화 분포이면 범프 함수를 옮긴 \(\varphi_n(x) = h(2(x - n))\)을 넣는다. 정수점 가운데 \(n\)에서만 0이 아니므로 \(e^{-1}\lvert a_n\rvert = \lvert\langle T, \varphi_n\rangle\rvert \le C\,p_N(\varphi_n) \le C'(1 + \lvert n\rvert)^N\)이다. 주기 함수의 푸리에 계수로 \(a_n\)을 읽으면, 계수가 거듭제곱으로 커지는 푸리에 급수까지 분포로 수렴한다는 뜻이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-abs-sine-series" data-level="2"><p>(가) 분포로서 \(\lvert\sin x\rvert'' + \lvert\sin x\rvert = 2\sum_{n}\delta(x - n\pi)\)임을 보여라. (나) <a href="../../math-phys/chapters/ch15.html#eq-poisson-summation">학부 15장의 푸아송 합 공식</a>으로 오른쪽을 푸리에 급수로 바꾸어 \(\lvert\sin x\rvert\)의 푸리에 급수를 적분 없이 구하라. (다) \(x = 0\)을 넣어 \(\sum_{n=1}^\infty\tfrac{1}{4n^2 - 1}\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\lvert\sin x\rvert\)는 연속이므로 첫 도함수에는 델타가 없고, \(\{\cdot\}\)로 쓴 도함수는 \(n\pi\)에서 \(-1\)에서 \(+1\)로 2만큼 뛴다. 식 <a class="ref" href="#eq-piecewise-derivative"></a>을 한 번 더 쓰면 구간 안에서는 \(-\lvert\sin x\rvert\), \(n\pi\)마다 \(2\delta(x - n\pi)\)이다.</p>
+        <p>(나) 간격이 \(\pi\)인 델타의 빗은 \(\sum_n\delta(x - n\pi) = \tfrac1\pi\sum_ne^{2inx}\)이다. \(\lvert\sin x\rvert = \sum_nc_ne^{2inx}\)를 분포로서 항별로 두 번 미분하면 \((1 - 4n^2)c_n = \tfrac2\pi\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \lvert\sin x\rvert &= \frac2\pi\sum_{n=-\infty}^\infty\frac{e^{2inx}}{1 - 4n^2} \\ &= \frac2\pi - \frac4\pi\sum_{n=1}^\infty\frac{\cos2nx}{4n^2 - 1} \end{aligned} \]</div>
+        <p>이다. 계수를 비교해도 되는 것은 급수가 분포로 수렴하고 \(e^{2inx}\)의 계수를 한 주기에 걸친 짝짓기로 뽑을 수 있기 때문이다.</p>
+        <p>(다) \(0 = \tfrac2\pi - \tfrac4\pi\sum\tfrac{1}{4n^2 - 1}\)에서 합은 \(\tfrac12\)이다. \(\tfrac{1}{4n^2 - 1} = \tfrac12\big(\tfrac{1}{2n - 1} - \tfrac{1}{2n + 1}\big)\)로 직접 더해도 같다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-fourier-abs-x" data-level="2"><p>(가) \(\operatorname{sgn}x \leftrightarrow -2i\,\mathcal P\tfrac1k\)와 역변환으로 \(\mathcal P\tfrac1x \leftrightarrow -i\pi\operatorname{sgn}k\)를 보여라. (나) \(\lvert x\rvert \leftrightarrow -2\operatorname{f.p.}\tfrac{1}{k^2}\)을 보여라. 정해지지 않는 상수가 있으면 가우스 함수로 정하라. (다) \(d = 1\)의 유클리드 전파 함수에서 상수를 뺀 \(\tfrac{1}{2m}(e^{-m\lvert x\rvert} - 1)\)의 \(m \to 0\) 극한과 그 변환을 구하고, 운동량 공간에서 무엇을 뺀 것인지 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 변환을 두 번 하면 \(2\pi T(-x)\)이다. \(-2i\,\mathcal P\tfrac1k\)를 다시 변환한 것이 \(2\pi\operatorname{sgn}(-x) = -2\pi\operatorname{sgn}x\)이므로 \(\mathcal P\tfrac1k\)의 변환은 \(-2\pi\operatorname{sgn}x/(-2i) = -i\pi\operatorname{sgn}x\)이다. 글자만 바꾸면 답이다.</p>
+        <p>(나) \(\lvert x\rvert' = \operatorname{sgn}x\)에서 \(ik\tilde T = -2i\,\mathcal P\tfrac1k\), 곧 \(k\tilde T = -2\mathcal P\tfrac1k\)이다. 식 <a class="ref" href="#eq-finite-part-inverse-square"></a>에 \(k\varphi\)를 넣으면 \(k\operatorname{f.p.}\tfrac{1}{k^2} = \mathcal P\tfrac1k\)이므로 \(\tilde T = -2\operatorname{f.p.}\tfrac{1}{k^2} + c\,\delta\)이다. \(\varphi = e^{-k^2/2}\), \(\tilde\varphi = \sqrt{2\pi}e^{-x^2/2}\)으로 시험한다. 왼쪽은 \(\langle\lvert x\rvert, \tilde\varphi\rangle = 2\sqrt{2\pi}\)이다. 오른쪽은</p>
+        <div class="formula">\[ \begin{aligned} &-4\int_0^\infty\frac{e^{-k^2/2} - 1}{k^2}\,dk + c \\ &= 4\int_0^\infty e^{-k^2/2}dk + c = 2\sqrt{2\pi} + c \end{aligned} \]</div>
+        <p>이므로 \(c = 0\)이다.</p>
+        <p>(다) 극한은 \(-\tfrac12\lvert x\rvert\)이고 변환은 \(\operatorname{f.p.}\tfrac{1}{k^2}\)이다. 뺀 것은 \(\tfrac{1}{2m} \leftrightarrow \tfrac\pi m\,\delta(k)\)이므로 \(\tfrac{1}{k^2 + m^2} - \tfrac\pi m\delta(k) \to \operatorname{f.p.}\tfrac{1}{k^2}\)이다. \(\int\tfrac{dk}{k^2 + m^2} = \tfrac\pi m\)이라서, \(k = 0\)에 쌓이는 넓이를 그만큼의 델타로 덜어 낸 것이다. 큰 거리의 발산(적외선 발산)이 유한 부분의 다른 얼굴임을 보여 준다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-propagator-differences" data-level="2"><p><a class="ref" href="#ex-ieps-prescriptions"></a>의 진동자를 질량 1인 양자 진동자로 읽는다. 위치 연산자는 \(X(t) = X\cos\omega_0t + \tfrac{P}{\omega_0}\sin\omega_0t\)이고 \([X, P] = i\)이다. (가) \(G_{\text{ret}}(t) = i\,\Theta(t)\,[X(t), X(0)]\)임을 보여라. (나) \(G_{\text{ret}} - G_{\text{adv}}\)를 교환자로 적고 변환을 구하라. (다) \(G_F - G_{\text{ret}}\)를 구하고, 변환이 음의 진동수에만 있음을 확인하라. (→ 『양자장론』 3장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \([X(t), X(0)] = \tfrac{\sin\omega_0t}{\omega_0}[P, X] = -\tfrac{i}{\omega_0}\sin\omega_0t\)이고 \(i\Theta(t)\)를 곱하면 지연 그린 함수다. 교환자가 수이므로 상태에 기대지 않는다.</p>
+        <p>(나) 둘의 차는 모든 \(t\)에서 \(\tfrac{\sin\omega_0t}{\omega_0} = i[X(t), X(0)]\)이고 동차해다. 표에서 두 줄의 \((A, B)\)를 빼면 변환은 \(\tfrac{i\pi}{\omega_0}\big[\delta(\omega - \omega_0) - \delta(\omega + \omega_0)\big]\)이다. 장론에서 이 차가 공간꼴 거리에서 0이 되는 것이 미시 인과율이다.</p>
+        <p>(다) \(t > 0\)에서 \(\tfrac{i}{2\omega_0}e^{-i\omega_0t} - \tfrac{1}{2i\omega_0}\big(e^{i\omega_0t} - e^{-i\omega_0t}\big) = \tfrac{i}{2\omega_0}e^{i\omega_0t}\)이고, \(t &lt; 0\)에서는 지연이 0이라 \(\tfrac{i}{2\omega_0}e^{i\omega_0t}\)이다. 두 쪽이 한 식이므로 동차해다. 변환은 \(\tfrac{i\pi}{\omega_0}\,\delta(\omega + \omega_0)\)로 \(\omega = -\omega_0\)에만 있다. 파인만과 지연은 음의 진동수의 극을 다루는 방식에서만 다르다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-dipole-contact-term" data-level="2"><p>\(\mathbb R^3\)에서 \(n_i = x_i/r\)라 하자. (가) 원점을 중심으로 하는 반지름 \(\varepsilon\)의 공을 빼고 적분한 뒤 \(\varepsilon \to 0\)으로 보내는 것을 \(\operatorname{f.p.}\)로 쓸 때</p>
+      <div class="formula" id="eq-second-derivative-coulomb">\[ \begin{aligned} \partial_i\partial_j\frac1r &= \operatorname{f.p.}\frac{3n_in_j - \delta_{ij}}{r^3} \\ &\quad - \frac{4\pi}{3}\,\delta_{ij}\,\delta^3(\mathbf r) \end{aligned} \]</div>
+      <p>임을 보여라. 왜 버릴 발산이 없는가? (나) 점 쌍극자 \(\mathbf p\)의 퍼텐셜 \(-\mathbf p\cdot\nabla\tfrac{1}{4\pi r}\)(헤비사이드-로런츠 단위)에서 전기장을 원점까지 포함해 적어라. (→ 『전자기학 (대학원)』 4장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\langle\partial_i\partial_j\tfrac1r, \varphi\rangle = \lim\int_{r > \varepsilon}\tfrac1r\partial_i\partial_j\varphi\,d^3r\)을 두 번 부분 적분한다. 바깥쪽 법선은 \(-\mathbf n\)이다. 첫 번째 경계 항 \(-\oint\tfrac1r n_i\,\partial_j\varphi\,dS\)는 \(O(\varepsilon)\)이다. 두 번째는</p>
+        <div class="formula">\[ \begin{aligned} &-\int_{r > \varepsilon}\Big(\partial_i\frac1r\Big)\partial_j\varphi\,d^3r \\ &= \oint n_j\Big(\partial_i\frac1r\Big)\varphi\,dS \\ &\quad + \int_{r > \varepsilon}\Big(\partial_i\partial_j\frac1r\Big)\varphi\,d^3r \end{aligned} \]</div>
+        <p>이고 \(\partial_i\tfrac1r = -n_i/r^2\)이므로 경계 항은 \(-\varphi(0)\oint n_in_j\,d\Omega = -\tfrac{4\pi}{3}\delta_{ij}\varphi(0)\)으로 간다. 남은 적분의 핵은 \((3n_in_j - \delta_{ij})/r^3\)이다. 각도로 평균하면 0이라 \(\varphi(0)\)에 비례하는 로그 항이 사라지고, 다음 항부터는 적분할 수 있다. 그래서 극한이 그대로 있다. 구가 아닌 모양으로 자르면 각도 평균이 달라져 델타의 계수도 달라진다. 주값에서 좌우를 같은 폭으로 자른 것과 같은 약속이 들어 있다. 대각합을 취하면 첫 항은 0이고 \(\nabla^2\tfrac1r = -4\pi\delta^3\)이다.</p>
+        <p>(나) \(E_i = -\partial_i\big(-p_j\partial_j\tfrac{1}{4\pi r}\big) = \tfrac{p_j}{4\pi}\,\partial_i\partial_j\tfrac1r\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \mathbf E &= \operatorname{f.p.}\frac{3\mathbf n(\mathbf n\cdot\mathbf p) - \mathbf p}{4\pi r^3} \\ &\quad - \frac{\mathbf p}{3}\,\delta^3(\mathbf r) \end{aligned} \]</div>
+        <p>이다. 원점의 항을 접촉 항이라 한다. 이 꼴의 항등식은 C. P. Frahm, Am. J. Phys. 51, 826 (1983)이 다룬다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-power-law-propagator" data-level="2"><p>질량이 없는 전파 함수가 \(1/k^{2a}\)(\(k = \lvert k\rvert\), \(0 &lt; a &lt; \tfrac d2\))으로 바뀌었다고 하자. (가) \(\tfrac{1}{k^{2a}} = \tfrac{1}{\Gamma(a)}\int_0^\infty s^{a-1}e^{-sk^2}ds\)로 역변환이</p>
+      <div class="formula" id="eq-power-law-propagator">\[ \begin{aligned} &\int\frac{d^dk}{(2\pi)^d}\,\frac{e^{ik\cdot x}}{k^{2a}} \\ &= \frac{\Gamma(\frac d2 - a)}{4^a\pi^{d/2}\,\Gamma(a)}\,\frac{1}{r^{d-2a}} \end{aligned} \]</div>
+      <p>임을 보여라. (나) \(a = 1 - \tfrac\eta2\)이면 거리에 따라 어떻게 줄어드는가? 이 \(\eta\)는 앞의 수렴 인자가 아니라 전파 함수의 지수가 바뀐 정도를 나타내는 수다(문헌이 흔히 같은 글자를 쓴다). (다) \(a \to \tfrac d2\)에서 극이 나온다. \(d = 2\)에서 \(a = 1 - \kappa\)로 두고 \(\kappa \to 0^+\)으로 보내, 극을 뺀 나머지가 \(-\tfrac{1}{2\pi}\ln r\)에 상수를 더한 것임을 보여라. (→ 『양자장론』 19장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) <a class="ref" href="#thm-euclidean-propagator"></a>의 (2)와 같은 순서로 \(\tfrac{1}{\Gamma(a)}\int_0^\infty s^{a-1}(4\pi s)^{-d/2}e^{-r^2/4s}ds\)이다. \(0 &lt; a &lt; \tfrac d2\)이면 \(k^{-2a}\)이 원점에서 적분할 수 있어 완화 분포이고 \(s\)의 적분도 양 끝에서 수렴한다. \(v = r^2/(4s)\)로 치환하면</p>
+        <div class="formula">\[ \begin{aligned} &\frac{(4\pi)^{-d/2}}{\Gamma(a)}\Big(\frac{r^2}{4}\Big)^{a - \frac d2}\int_0^\infty v^{\frac d2 - a - 1}e^{-v}dv \\ &= \frac{\Gamma(\frac d2 - a)}{4^a\pi^{d/2}\,\Gamma(a)}\,r^{2a - d} \end{aligned} \]</div>
+        <p>이다. \(a = 1\)이면 식 <a class="ref" href="#eq-massless-propagator"></a>이다.</p>
+        <p>(나) \(r^{-(d - 2 + \eta)}\)이다. 양자 보정이 전파 함수의 지수를 \(\eta\)만큼 바꾸면 먼 거리의 거듭제곱도 \(\eta\)만큼 바뀐다. (다) \(\tfrac{\Gamma(\kappa)}{4^{1-\kappa}\pi\,\Gamma(1 - \kappa)}\,r^{-2\kappa} = \tfrac{1}{4\pi}\big(\tfrac1\kappa + O(1)\big)(1 - 2\kappa\ln r + \cdots)\)이므로 \(\tfrac{1}{4\pi\kappa} - \tfrac{1}{2\pi}\ln r + (\text{상수})\)이다. 극은 \(k = 0\)에서 \(k^{-2a}\)이 적분할 수 없게 되면서 생긴 것이고, 상수 하나만큼의 모호함은 \(\delta(k)\)의 계수에 해당한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-log-divergence-extension" data-level="3"><p>4차원 유클리드 공간에서 \(G_E = \tfrac{1}{4\pi^2r^2}\)의 제곱에는 \(1/r^4\)이 나온다. 원점에서 로그로 발산하므로 분포가 아니다. 길이의 역수인 상수 \(\mu > 0\)를 써서</p>
+      <div class="formula" id="eq-differential-renormalization">\[ \Big[\frac{1}{r^4}\Big]_\mu = -\frac14\,\nabla^2\,\frac{\ln(\mu^2r^2)}{r^2} \]</div>
+      <p>으로 분포를 정한다. (가) \(r \ne 0\)에서 오른쪽이 \(1/r^4\)임을 보여라. (나) 반지름 \(\varepsilon\)의 공을 뺀 적분과 비교하라. (다) \(\mu\tfrac{\partial}{\partial\mu}\)를 구하고 뜻을 말하라. (라) <a class="ref" href="#prob-power-law-propagator"></a>의 결과로 푸리에 변환을 구하라. (→ 『양자장론』 9장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(f = \ln(\mu^2r^2)/r^2\)에서 \(\ell = \ln\mu r\)로 쓰면 \(f' = \tfrac{2 - 4\ell}{r^3}\), \(f'' = \tfrac{-10 + 12\ell}{r^4}\)이고 \(\nabla^2f = f'' + \tfrac3rf' = -\tfrac{4}{r^4}\)이다.</p>
+        <p>(나) \(f\)는 원점에서 적분할 수 있으므로 \(-\tfrac14\langle f, \nabla^2\varphi\rangle\)를 \(r > \varepsilon\)에서 부분 적분한다. 구면의 넓이는 \(2\pi^2\varepsilon^3\)이고, 남는 경계 항은 \(-\tfrac14\cdot2\pi^2\varepsilon^3f'(\varepsilon)\varphi(0) = -\pi^2(1 - 2\ln\mu\varepsilon)\,\varphi(0)\)이다. 따라서</p>
+        <div class="formula">\[ \begin{aligned} \Big\langle\Big[\frac{1}{r^4}\Big]_\mu, \varphi\Big\rangle &= \lim_{\varepsilon\to0^+}\bigg\{\int_{r > \varepsilon}\frac{\varphi}{r^4}\,d^4x \\ &\quad - 2\pi^2\varphi(0)\Big(\ln\frac{1}{\mu\varepsilon} + \frac12\Big)\bigg\} \end{aligned} \]</div>
+        <p>이다. 자르기에서 발산하는 로그를 척도 \(\mu\)와 함께 뺀 유한 부분이고, \(\tfrac12\)은 \(\mu\)를 다시 정의하면 없앨 수 있다.</p>
+        <p>(다) \(\mu\tfrac{\partial}{\partial\mu}\ln(\mu^2r^2) = 2\)이고 식 <a class="ref" href="#eq-laplacian-power"></a>에서 \(\nabla^2\tfrac{1}{r^2} = -4\pi^2\delta^4\)이므로</p>
+        <div class="formula" id="eq-contact-running">\[ \mu\frac{\partial}{\partial\mu}\Big[\frac{1}{r^4}\Big]_\mu = 2\pi^2\,\delta^4(x) \]</div>
+        <p>이다. \(\mu\)를 바꾸는 것은 접촉 상호작용의 세기를 바꾸는 것과 같다. 물리량이 \(\mu\)에 기대지 않으려면 결합 상수가 \(\mu\)에 따라 움직여야 한다. 재규격화군이 분포 하나를 원점까지 넓히는 문제 안에 들어 있다.</p>
+        <p>(라) 식 <a class="ref" href="#eq-power-law-propagator"></a>을 \(d = 4\)에서 뒤집으면 \(r^{2a-4} \leftrightarrow 4^a\pi^2\tfrac{\Gamma(a)}{\Gamma(2 - a)}k^{-2a}\)이다. \(a = 1\)에서 \(a\)로 미분하면 왼쪽은 \(\tfrac{\ln r^2}{r^2}\), 오른쪽은 \(\tfrac{4\pi^2}{k^2}(\ln4 - 2\gamma_E - \ln k^2)\)이다. \(\ln\mu^2\) 항을 더하고 \(-\tfrac14\nabla^2 \to \tfrac{k^2}{4}\)을 곱하면</p>
+        <div class="formula">\[ \Big[\frac{1}{r^4}\Big]_\mu \longleftrightarrow -\pi^2\ln\frac{k^2}{\bar\mu^2} \]</div>
+        <p>이다. \(\bar\mu = 2\mu e^{-\gamma_E}\)이다. \((4\pi^2)^2 = 16\pi^4\)으로 나누면 \(G_E^2 \leftrightarrow -\tfrac{1}{16\pi^2}\ln\tfrac{k^2}{\bar\mu^2}\)이고, 이것이 \(\varphi^4\) 이론의 한 고리 4점 함수에 나오는 로그다. 원점의 특이점을 도함수로 묶어 재규격화하는 이 방법은 D. Z. Freedman, K. Johnson, J. I. Latorre, Nucl. Phys. B 371, 353 (1992)의 미분 재규격화다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-linear-potential-airy" data-level="2"><p>일정한 힘을 받는 입자 \(H = P^2 + X\)를 생각한다. (가) \(HF = EF\)를 푸리에 변환해 \(\mathcal S'\)의 해를 모두 구하라. (나) \(x\)-공간의 해가 <a href="ch15.html#eq-airy-integral">15장 식 (15.28)</a>의 에어리 적분이 됨을 보여라. (다) 규격화 \(\langle F_E|F_{E'}\rangle = \delta(E - E')\)를 확인하고 스펙트럼을 말하라. (→ 『양자역학 (대학원)』 2장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(P \to k\), \(X \to i\,d/dk\)이므로 \(i\tilde F' = (E - k^2)\tilde F\)이고 \(\tilde F_E(k) = c\,e^{-iEk + ik^3/3}\)이다. 적분 인자를 곱하면 <a class="ref" href="#thm-elementary-equations"></a>의 1에서 다른 해는 없다. \(E\)가 실수이면 크기가 1이라 완화 분포이고, 실수가 아니면 한쪽에서 지수로 커져 제외된다. 축퇴는 없다.</p>
+        <p>(나) \(c = 1\)로 두고 역변환하면</p>
+        <div class="formula">\[ \begin{aligned} F_E(x) &= \int\frac{dk}{2\pi}\,e^{i(k^3/3 + k(x - E))} \\ &= \operatorname{Ai}(x - E) \end{aligned} \]</div>
+        <p>이다. 이 적분은 절대 수렴하지 않지만 크기가 1인 함수의 \(\mathcal S'\)에서의 역변환이므로 뜻이 분명하다. 에너지를 바꾸는 것은 그래프를 옮기는 것이다. 힘이 일정해서 전환점이 \(x = E\)에 있기 때문이다.</p>
+        <p>(다) 플랑슈렐 정리로 \(\int\tfrac{dk}{2\pi}\tilde F_E^*\tilde F_{E'} = \int\tfrac{dk}{2\pi}e^{i(E - E')k} = \delta(E - E')\)이다. 정확히는 \(g \in \mathcal S\)로 겹친 \(\psi = \int g(E)F_E\,dE\)의 변환이 \(\tilde\psi(k) = e^{ik^3/3}\tilde g(k)\)이고 \(\lVert\psi\rVert^2 = \int\lvert g\rvert^2dE\)라는 뜻이다. \(g\)와 \(\psi\)는 위상 \(e^{ik^3/3}\)을 곱하는 것만큼 다르고, 이 곱셈은 유니타리다. 따라서 \(H\)는 \(E\)를 곱하는 연산자와 유니타리 동치이고 스펙트럼은 \(\mathbb R\) 전체다. 퍼텐셜이 \(x \to -\infty\)에서 끝없이 내려가므로 바닥 상태가 없다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-four-propagators" data-level="2"><p>[코드] \(\omega_0 = 1.5\), \(\varepsilon = 0.02\)로 <a class="ref" href="#ex-ieps-prescriptions"></a>의 네 분모를 수치로 거꾸로 변환해 \(t = \pm1\)의 값을 표의 식과 비교하라. 이어서 \(G_F - G_{\text{ret}}\)가 <a class="ref" href="#prob-propagator-differences"></a>의 동차해와 같은지 확인하고, 남는 오차가 어디서 오는지 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>분모가 \(\omega^2\)으로 커지므로 적분은 절대 수렴한다. 격자 간격은 봉우리의 폭 \(\varepsilon\)보다 훨씬 작아야 한다.</p>
+        <pre><code class="language-python">import numpy as np
+
+w0, eps = 1.5, 0.02
+w = np.linspace(-3000, 3000, 2_400_001)      # 간격 0.0025
+kernels = {
+    "ret": 1 / (w0**2 - (w + 1j * eps)**2),
+    "adv": 1 / (w0**2 - (w - 1j * eps)**2),
+    "F": 1 / (w0**2 - w**2 - 1j * eps),
+}
+kernels["P"] = (kernels["ret"] + kernels["adv"]) / 2
+
+def inverse(G, t):                           # ∫ dω/2π G(ω) e^{-iωt}
+    return np.trapezoid(G * np.exp(-1j * w * t), w) / (2 * np.pi)
+
+s = lambda t: np.sin(w0 * t) / w0
+exact = {
+    "ret": lambda t: s(t) * (t &gt; 0),
+    "adv": lambda t: -s(t) * (t &lt; 0),
+    "F": lambda t: 0.5j / w0 * np.exp(-1j * w0 * abs(t)),
+    "P": lambda t: s(abs(t)) / 2,
+}
+for name, G in kernels.items():
+    row = []
+    for t in (-1.0, 1.0):
+        val = inverse(G, t)
+        assert abs(val - exact[name](t)) &lt; 0.03
+        re, im = round(val.real, 4) + 0.0, round(val.imag, 4) + 0.0
+        row.append(f"{re:.4f} {im:.4f}")
+    print(f"{name:&gt;3} | " + " | ".join(row))
+for t in (-1.0, 1.0):                        # 동차해 (i/2ω0) e^{iω0 t}
+    d = inverse(kernels["F"] - kernels["ret"], t)
+    print(f"{t:4.1f} {abs(d - 0.5j / w0 * np.exp(1j * w0 * t)):.4f}")</code></pre>
+        <pre class="code-out"><code>ret | 0.0000 0.0000 | 0.6518 0.0000
+adv | 0.6518 0.0000 | 0.0000 0.0000
+  F | 0.3302 0.0249 | 0.3302 0.0249
+  P | 0.3259 0.0000 | 0.3259 0.0000
+-1.0 0.0027
+ 1.0 0.0109</code></pre>
+        <p>각 줄은 \(t = -1\)과 \(t = 1\)에서의 실수부와 허수부다. 지연은 \(t = -1\)에서, 선행은 \(t = 1\)에서 0이고, 0이 아닌 값은 \(\tfrac{\sin1.5}{1.5} = 0.6650\)에 가깝다. 파인만은 \(\tfrac{i}{3}e^{-1.5i} = 0.3325 + 0.0236i\)에 가깝고 두 시각의 값이 같다. 마지막 두 줄은 동차해와의 차이다. 오차는 \(\varepsilon\)이 0이 아니어서 생긴다. 지연은 정확히 \(e^{-\varepsilon t}\)배로 줄어 \(0.6650\,e^{-0.02} = 0.6518\)이고, 주값의 평균도 같은 비율로 줄었다. \(\varepsilon\)을 반으로 줄이면 오차도 반이 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-finite-part" data-level="2"><p>[코드] \(\varphi = e^{-x^2}\)에서 (가) 식 <a class="ref" href="#eq-homogeneous-continuation"></a>을 그대로 짜서 \(\lambda = -0.5, -1.5, -2.5, -3.5\)의 값을 \(\tfrac12\Gamma\big(\tfrac{\lambda+1}{2}\big)\)과 비교하라. (나) \(\lambda = -1, -2, -3\)의 유수를 수치로 구하라. (다) \(\lambda = -1, -2\)의 유한 부분을 자르기로 구해 (가)의 접속과 비교하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\([0, 1]\)에서 \(\varphi\)와 테일러 다항식의 차를 그대로 빼면 0 근처에서 자릿수를 잃는다. 급수의 나머지를 직접 더해 피한다.</p>
+        <pre><code class="language-python">from mpmath import mp, mpf, quad, gamma, exp, inf, euler, log, sqrt, pi
+
+mp.dps = 20
+phi = lambda x: exp(-x**2)
+# φ^(k)(0)/k!: 짝수 k = 2j에서 (-1)^j/j!, 홀수에서 0
+c = [mpf(-1)**(k // 2) / mp.factorial(k // 2) if k % 2 == 0 else mpf(0)
+     for k in range(50)]
+
+def x_plus(lam, n):                 # Re λ &gt; -n - 1
+    # φ - (n차 앞까지의 테일러 다항식)은 급수의 나머지로 센다
+    rest = lambda x: sum(c[k] * x**k for k in range(n, 50))
+    near = quad(lambda x: x**lam * rest(x), [0, 1])
+    far = quad(lambda x: x**lam * phi(x), [1, 3, inf])
+    return near + far + sum(c[k] / (lam + k + 1) for k in range(n))
+
+for lam, n in [("-0.5", 1), ("-1.5", 1), ("-2.5", 2), ("-3.5", 3)]:
+    lam = mpf(lam)
+    val = x_plus(lam, n)
+    assert abs(val - gamma((lam + 1) / 2) / 2) &lt; 1e-6
+    print(f"{float(lam):.1f} {float(val):.6f}")
+d = mpf("1e-6")
+for n in (1, 2, 3):                 # λ = -n의 유수
+    res = float(d * x_plus(-n + d, n))
+    print(n, f"{round(res, 5) + 0.0:.5f}")
+
+for e in ("0.1", "0.01"):           # 자르기로 얻은 유한 부분
+    e = mpf(e)
+    I = lambda p: quad(lambda x: phi(x) / x**p, [e, 1, 3, inf])
+    print(f"{float(e):.2f} {float(I(1) + log(e)):.5f} "
+          f"{float(I(2) - 1 / e):.5f}")
+print(f"{float(-euler / 2):.5f} {float(-sqrt(pi)):.5f}")</code></pre>
+        <pre class="code-out"><code>-0.5 1.812805
+-1.5 -2.450833
+-2.5 -2.417073
+-3.5 1.960667
+1 1.00000
+2 0.00000
+3 -1.00000
+0.10 -0.28362 -1.67262
+0.01 -0.28856 -1.76245
+-0.28861 -1.77245</code></pre>
+        <p>앞의 네 줄은 \(\lambda\)와 접속한 값이다. \(-1.5\)와 \(-2.5\)에서는 양의 함수의 "적분"이 음수다. 다음 세 줄은 유수이고 \(\varphi(0) = 1\), \(\varphi'(0) = 0\), \(\tfrac12\varphi''(0) = -1\)과 같다. 짝함수라서 \(\lambda = -2\)에는 극이 없다. 그 다음 두 줄은 \(\varepsilon = 0.1, 0.01\)에서 \(\int_\varepsilon^\infty\tfrac\varphi xdx + \ln\varepsilon\)과 \(\int_\varepsilon^\infty\tfrac{\varphi}{x^2}dx - \tfrac1\varepsilon\)이고, 마지막 줄의 \(-\tfrac{\gamma_E}{2}\)와 \(-\sqrt\pi\)로 간다.</p>
+      </details>
     </div>
   </section>
 </main>

@@ -222,6 +222,32 @@
     else addEventListener("load", run);
   }
 
+  /* ------------------------------------------------------------ 접은 곳으로 가는 링크 */
+  // 식이나 상자가 닫힌 증명·풀이(details) 안에 있으면 먼저 펼친 뒤 그 자리로 간다
+  function openFolds() {
+    const go = () => {
+      let id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (e) { /* 깨진 주소는 그대로 쓴다 */ }
+      const t = id && document.getElementById(id);
+      let closed = false;
+      for (let d = t && t.closest("details"); d; d = d.parentElement.closest("details")) if (!d.open) d.open = closed = true;
+      if (closed) requestAnimationFrame(() => t.scrollIntoView());
+    };
+    addEventListener("hashchange", go);
+    // 같은 곳을 다시 누르면 hashchange가 없다
+    document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href*="#"]'); if (a && a.href === location.href) go(); });
+    if (document.readyState === "complete") go(); else addEventListener("load", go);
+  }
+
+  /* ------------------------------------------------------------ 코드 상자의 실행 버튼 */
+  // data-run이 있는 코드 상자가 있을 때만 실행기를 불러온다. Python 자체는 버튼을 눌러야 받는다 (pyrun.js)
+  function codeRunner() {
+    if (!$(".box.code[data-run]")) return;
+    const s = document.createElement("script");
+    s.src = url("assets/js/pyrun.js");
+    body.append(s);
+  }
+
   /* ------------------------------------------------------------ 책 홈 */
   function bookHome() {
     $$("[data-chapter-grid]").forEach((grid) => {
@@ -315,6 +341,8 @@
     topbar();
     chapterLayout();
     textbook();
+    codeRunner();
+    openFolds();
     quizzes();
     math();
     bookHome();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>03 리 군과 리 대수 · 지식따개</title>
-<meta name="description" content="행렬 리 군 · 지수 사상과 리 대수 · 구조 상수, 수반 표현, 카시미르 연산자 · SU(2)와 SO(3) · su(2)의 기약 표현 · 텐서곱과 클렙시-고든 분해">
+<meta name="description" content="행렬 리 군의 접선 방향에서 리 대수를 세우고, SU(2) → SO(3) 이중 덮개와 su(2)의 기약 표현을 모두 증명한 뒤, 스핀 행렬과 클렙시-고든 계수를 손과 코드로 계산하고 위그너-에카르트 정리까지 간다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,859 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="math-phys-grad" data-field="phys" data-chapter="ch03">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">03</span></div>
+    <h1 data-fill="chapter-title">리 군과 리 대수</h1>
+    <p class="lead">1장과 2장의 군은 원소를 하나씩 늘어놓을 수 있었다. 회전처럼 매개변수로 이어진 군은 그럴 수 없지만, 대신 항등원에서 뻗어 나가는 방향들, 곧 유한 차원 벡터 공간인 리 대수가 군을 거의 다 결정한다. 이 장은 지수 사상과 교환자로 리 대수를 세우고, 스핀이 왜 \(4\pi\)를 돌아야 제자리인지를 \(SU(2) \to SO(3)\) 이중 덮개로 설명한다. 그 다음 사다리 연산자로 \(\mathfrak{su}(2)\)의 기약 표현을 모두 구하고, 2장의 지표 계산을 적분으로 옮겨 두 각운동량의 텐서곱을 분해하고, 클렙시-고든 계수를 손과 코드로 끝까지 계산한다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>행렬 리 군의 리 대수를 정의에서 구하고, 리 대수가 교환자에 닫힘을 증명하고, 베이커-캠벨-하우스도르프 공식을 3차까지 유도할 수 있다.</li>
+      <li>구조 상수에서 수반 표현, 킬링 형식, 카시미르 연산자를 만들고, \(\mathfrak{so}(4) \cong \mathfrak{su}(2) \oplus \mathfrak{su}(2)\)를 보일 수 있다.</li>
+      <li>\(SU(2)/\{\pm\mathbf 1\} \cong SO(3)\)를 증명하고, \(SU(2)\)의 하르 측도로 지표의 직교성을 확인할 수 있다.</li>
+      <li>\(\mathfrak{su}(2)\)의 유한 차원 기약 표현을 모두 구하고, 임의의 \(j\)의 스핀 행렬을 손과 코드로 만들 수 있다.</li>
+      <li>\(j_1 \otimes j_2\)를 분해해 클렙시-고든 계수를 계산하고, 위그너-에카르트 정리를 증명하고 쓸 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b><a href="ch01.html#thm-first-isomorphism">1장의 제1 동형 정리</a>, <a href="ch01.html#def-conjugacy-class">켤레류</a>, <a href="ch02.html#thm-schur-lemma">2장의 슈어 보조정리</a>, <a href="ch02.html#thm-compact-group-representations">콤팩트 군의 표현</a>, <a href="ch02.html#eq-multiplicity-formula">중복도 공식</a>, <a href="ch02.html#def-tensor-product-representation">텐서곱 표현</a>, <a href="../../math-phys/chapters/ch07.html#def-generator">학부 7장의 회전 생성자</a>, <a href="../../math-phys/chapters/ch08.html#def-matrix-exponential">학부 8장의 행렬 지수</a>, <a href="../../math-phys/chapters/ch08.html#eq-pauli-matrices">파울리 행렬</a>. 이 책은 \(\hbar = c = 1\)로 쓴다. 각운동량은 \(\hbar\)를 단위로 잰 수다.</p>
   </header>
 
+  <!-- ============================================================ 3.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>행렬 리 군</h2>
+    <p><a href="ch02.html#thm-compact-group-representations">2장의 정리 2.6</a>은 \(U(1)\), \(SU(2)\), \(SO(3)\)에서도 유한군의 표현론이 거의 그대로 성립한다고 했지만, "콤팩트한 행렬 리 군"이 무엇인지는 이 장으로 미뤘다. 『양자역학 (대학원)』 5장의 각운동량, 『양자장론』 2장의 장의 분류, 15장의 비가환 게이지 이론은 모두 이런 군의 표현에서 출발한다. 원소가 무한히 많은 군은 곱셈표로 적을 수 없다. 대신 행렬이 만족할 조건으로 군을 정하고, 원소가 얼마나 많은지는 매개변수의 수로 재고, "끝없이 뻗는가", "한 조각인가", "구멍이 있는가" 같은 모양을 묻는다. 이 절은 그 말들을 정의한다. 모양에 대한 물음은 3.4절에서 스핀의 부호를 설명할 때 결정적으로 쓰인다.</p>
+    <p>가역인 \(n \times n\) 복소 행렬 전체는 곱셈에 대해 군이고, <span class="term">일반 선형군</span> <span class="en">(general linear group)</span> \(GL(n, \mathbb C)\)라 한다. 행렬의 열 \(A_1, A_2, \ldots\)이 \(A\)로 수렴한다는 것은 모든 성분이 수렴한다는 뜻이다.</p>
+    <div class="box def" id="def-matrix-lie-group"><div class="box-h">행렬 리 군과 그 모양</div>
+      <p>\(GL(n, \mathbb C)\)의 부분군 \(G\)가 다음을 만족하면 <span class="term">행렬 리 군</span> <span class="en">(matrix Lie group)</span>이라 한다: \(G\)의 원소의 열 \(A_m\)이 행렬 \(A\)로 수렴하면, \(A \in G\)이거나 \(A\)가 가역이 아니다. 곧 \(G\)는 \(GL(n, \mathbb C)\)의 닫힌 부분군이다.</p>
+      <ul>
+        <li>\(G\)가 행렬 공간 \(\mathbb C^{n^2}\)의 유계이고 닫힌 부분집합이면 <span class="term">콤팩트</span> <span class="en">(compact)</span>하다. 성분의 크기에 공통된 한계가 있고, 수렴하는 열의 극한이 언제나 \(G\) 안에 있다는 뜻이다.</li>
+        <li>\(G\)의 어느 두 원소든 \(G\) 안의 연속 경로로 이을 수 있으면 <span class="term">연결</span> <span class="en">(connected)</span>되어 있다.</li>
+        <li>연결된 \(G\) 안의 모든 닫힌 경로를 \(G\) 안에서 연속적으로 줄여 한 점으로 만들 수 있으면 <span class="term">단순 연결</span> <span class="en">(simply connected)</span>이다. <a href="../../math-phys/chapters/ch05.html#def-simply-connected">학부 5장의 단순 연결 영역</a>과 같은 뜻이다.</li>
+        <li>\(G\)의 <span class="term">차원</span> \(\dim G\)는 항등원 근처의 원소를 정하는 데 드는 실수 매개변수의 수다. 3.2절에서 리 대수의 실수 차원으로 정확히 정한다.</li>
+      </ul>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>이 책에서 쓰는 군은 다음과 같다. \(S\)가 붙은 것은 행렬식이 1이라는 조건을 더한 것이다. 차원은 3.2절에서 센다.</p>
+    <div class="table-wrap"><table class="nowrap">
+      <thead><tr><th>군</th><th>조건</th><th>\(\dim G\)</th><th>콤팩트</th><th>연결</th></tr></thead>
+      <tbody>
+        <tr><td>\(GL(n, \mathbb C)\)</td><td>\(\det A \ne 0\)</td><td>\(2n^2\)</td><td>아니다</td><td>그렇다</td></tr>
+        <tr><td>\(SL(n, \mathbb C)\)</td><td>\(\det A = 1\)</td><td>\(2(n^2 - 1)\)</td><td>아니다 (\(n \ge 2\))</td><td>그렇다</td></tr>
+        <tr><td>\(SL(n, \mathbb R)\)</td><td>실수, \(\det A = 1\)</td><td>\(n^2 - 1\)</td><td>아니다 (\(n \ge 2\))</td><td>그렇다</td></tr>
+        <tr><td>\(U(n)\)</td><td>\(U^\dagger U = \mathbf 1\)</td><td>\(n^2\)</td><td>그렇다</td><td>그렇다</td></tr>
+        <tr><td>\(SU(n)\)</td><td>\(U^\dagger U = \mathbf 1\), \(\det U = 1\)</td><td>\(n^2 - 1\)</td><td>그렇다</td><td>그렇다</td></tr>
+        <tr><td>\(O(n)\)</td><td>실수, \(R^{\mathsf T}R = \mathbf 1\)</td><td>\(\tfrac12n(n - 1)\)</td><td>그렇다</td><td>두 조각</td></tr>
+        <tr><td>\(SO(n)\)</td><td>실수, \(R^{\mathsf T}R = \mathbf 1\), \(\det R = 1\)</td><td>\(\tfrac12n(n - 1)\)</td><td>그렇다</td><td>그렇다</td></tr>
+      </tbody>
+    </table></div>
+    <p>표의 몇 칸을 확인하자.</p>
+    <ul>
+      <li><b>닫힘.</b> 조건이 모두 행렬 성분의 연속 함수로 쓴 등식이다. \(A_m^\dagger A_m = \mathbf 1\)이고 \(A_m \to A\)이면 \(A^\dagger A = \mathbf 1\)이므로 극한도 조건을 만족한다.</li>
+      <li><b>콤팩트.</b> \(U^\dagger U = \mathbf 1\)이면 각 열의 길이가 1이라 모든 성분이 \(\lvert U_{ij}\rvert \le 1\)이다. \(SL(2, \mathbb R)\)에는 \(\operatorname{diag}(a, 1/a)\)가 모든 \(a > 0\)에 대해 들어 있으므로 유계가 아니다.</li>
+      <li><b>연결.</b> 유니타리 행렬은 \(UU^\dagger = U^\dagger U\)인 정규 행렬이라 <a href="../../math-phys/chapters/ch08.html#thm-spectral">학부 8장의 스펙트럼 정리</a>가 고유값이 복소수인 꼴로 성립하고, 고유값의 크기는 1이다. 따라서 \(U = W\operatorname{diag}(e^{i\varphi_1}, \ldots, e^{i\varphi_n})W^\dagger\)로 쓸 수 있다. 각 \(\varphi_k\)를 \(t\varphi_k\)로 바꾸고 \(t\)를 1에서 0으로 줄이면 \(U\)에서 \(\mathbf 1\)까지 \(U(n)\) 안의 경로가 된다. \(SU(n)\)에서는 \(\sum_k\varphi_k\)가 \(2\pi\)의 정수배이므로, \(\varphi_1\)에서 그만큼 빼서 합을 0으로 맞춰 두면 경로가 \(SU(n)\)을 벗어나지 않는다.</li>
+      <li><b>\(O(n)\)의 두 조각.</b> 행렬식은 연속 함수이고 \(O(n)\)에서 \(\pm1\)만 가지므로, \(\det R = 1\)인 원소에서 \(\det R = -1\)인 원소로 가는 경로는 없다. \(\det R = 1\)인 조각이 \(SO(n)\)이다. \(n = 3\)이면 <a href="../../math-phys/chapters/ch07.html#thm-euler-rotation">학부 7장의 오일러 정리</a>로 모든 원소가 \(R(\hat{\mathbf n}, \theta)\)이므로 \(\theta\)를 0으로 줄이는 경로가 항등원과 잇는다.</li>
+    </ul>
+    <p>1장이 남겨 둔 군도 여기에 들어온다. 이산화 탄소나 일산화 탄소 같은 선형 분자의 대칭 변환군은 원자를 하나도 옮기지 않는 회전을 무한히 많이 품어서 <a href="ch01.html#def-point-group">1장의 점군</a>에 들지 못했다. 분자축을 \(z\)축으로 두면 축 둘레의 모든 회전과 축을 품는 모든 거울면의 반사가 대칭이고, 이것들은 \((x, y)\) 평면에 \(2 \times 2\) 직교 행렬로 작용한다. 그래서 \(C_{\infty v} \cong O(2)\)이고, 가운데에 대해 대칭인 분자는 반전이 더해져 \(D_{\infty h} \cong O(2) \times \mathbb Z_2\)다. 콤팩트한 군이므로 2장의 도구로 기약 표현을 구할 수 있다(<a class="ref" href="#prob-linear-molecule-o2"></a>).</p>
+    <div class="callout warn"><strong>"닫힌"이라는 조건이 거르는 것</strong><p>대각 행렬 \(g(t) = \operatorname{diag}(e^{it}, e^{i\sqrt2\,t})\)(\(t \in \mathbb R\))의 모임은 \(U(2)\)의 부분군이지만 행렬 리 군이 아니다. \(t = 2\pi m\)(\(m\)은 정수)을 넣으면 \(\operatorname{diag}(1, e^{2\pi i\sqrt2\,m})\)이고, \(\sqrt2\)가 무리수라 둘째 성분은 단위원 위의 어느 점에나 얼마든지 가까이 간다. 예를 들어 \(\operatorname{diag}(1, -1)\)로 수렴하는 열이 있다. 그런데 \(\operatorname{diag}(1, -1)\)은 이 모임에 없다. 첫 성분이 1이려면 \(t = 2\pi m\)이어야 하고, 그때 둘째 성분이 \(-1\)이려면 \(\sqrt2\,m\)이 반정수여야 하기 때문이다. 매개변수는 하나인데 극한을 다 넣으면 매개변수 둘인 군 \(\{\operatorname{diag}(e^{i\varphi_1}, e^{i\varphi_2})\}\) 전체가 된다. 닫힌 부분군으로 제한하면 이런 일이 없고, 3.2절의 정리들이 깔끔하게 성립한다.</p></div>
+
+    <div class="box ex" id="ex-su2-three-sphere"><div class="box-h">\(SU(2)\)는 3차원 구면이다</div>
+      <p>(가) \(SU(2)\)의 원소의 일반 꼴을 구하고, 파울리 행렬로 써라. (나) \(SU(2)\)가 콤팩트하고 연결되어 있고 단순 연결임을 보여라.</p>
+      <p><b>풀이.</b> (가) \(U = \begin{pmatrix} \alpha & \gamma \\ \beta & \delta\end{pmatrix}\)이고 \(\det U = 1\)이면 \(U^{-1} = \begin{pmatrix} \delta & -\gamma \\ -\beta & \alpha\end{pmatrix}\)이다. 이것이 \(U^\dagger = \begin{pmatrix} \alpha^* & \beta^* \\ \gamma^* & \delta^*\end{pmatrix}\)와 같아야 하므로 \(\delta = \alpha^*\), \(\gamma = -\beta^*\)이다. 복소수 둘을 실수 넷 \(\alpha = x_0 - ix_3\), \(\beta = x_2 - ix_1\)로 쓰면</p>
+      <div class="formula" id="eq-su2-parametrization">\[ \begin{aligned} U &= \begin{pmatrix} \alpha & -\beta^* \\ \beta & \alpha^*\end{pmatrix} \\ &= x_0\mathbf 1 - i\,\mathbf x\cdot\boldsymbol\sigma \\ 1 &= \lvert\alpha\rvert^2 + \lvert\beta\rvert^2 \\ &= x_0^2 + \mathbf x\cdot\mathbf x \end{aligned} \]</div>
+      <p>이다. 둘째 줄은 \(-i\,\mathbf x\cdot\boldsymbol\sigma\)의 \((1, 1)\) 성분이 \(-ix_3\), \((2, 1)\) 성분이 \(-i(x_1 + ix_2) = x_2 - ix_1\)인 것에서 읽는다. <a href="../../math-phys/chapters/ch08.html#eq-pauli-exponential">학부 8장의 스핀 회전</a> \(U(\hat{\mathbf n}, \theta) = e^{-i\theta\,\hat{\mathbf n}\cdot\boldsymbol\sigma/2}\)는 \(x_0 = \cos\tfrac\theta2\), \(\mathbf x = \hat{\mathbf n}\sin\tfrac\theta2\)인 경우이고, 이 꼴이 식 <a class="ref" href="#eq-su2-parametrization"></a>의 모든 원소를 준다.</p>
+      <p>(나) 식 <a class="ref" href="#eq-su2-parametrization"></a>은 \(SU(2)\)의 원소와 \(\mathbb R^4\)의 단위 벡터 \((x_0, \mathbf x)\)를 하나씩 짝짓고, 양쪽으로 연속이다. 곧 \(SU(2)\)는 모양으로는 4차원 공간 속의 단위 구면 \(S^3\)이다. 구면은 유계이고 닫혔으며, 두 점을 대원으로 이을 수 있다. \(S^3\) 위의 닫힌 경로는 조금 흔들어 어느 한 점을 피하게 고칠 수 있다. 이것은 위상수학의 표준 사실이고 여기서는 증명 없이 쓴다. 한 점을 뺀 구면은 그 반대쪽 점으로 연속적으로 줄어들므로 고친 경로도 한 점으로 줄어든다. 따라서 단순 연결이다.</p>
+      <p><b>확인.</b> \(S^3\)의 매개변수는 셋이고 표의 \(n^2 - 1 = 3\)과 맞는다. 대각인 원소 \(\operatorname{diag}(e^{-i\theta/2}, e^{i\theta/2})\)는 \(x_0 = \cos\tfrac\theta2\), \(x_3 = \sin\tfrac\theta2\), \(x_1 = x_2 = 0\)이고 \(e^{-i\theta\sigma_3/2}\)와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 3.4절은 \(U\)와 \(-U\), 곧 \(S^3\)의 마주 보는 두 점이 같은 회전을 주는 것에서 이중 덮개를 얻고, \(S^3\)의 넓이로 하르 측도를 정한다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3.2 -->
+  <section id="s2">
+    <h2>지수 사상과 리 대수</h2>
+    <p>학부 7장은 회전 행렬을 \(\theta = 0\)에서 미분해 생성자 \(L_x, L_y, L_z\) 셋을 얻었고, 거꾸로 이 셋의 지수 \(e^{\theta\,\hat{\mathbf n}\cdot\mathbf L}\)로 모든 회전을 만들었다. 행렬 세 개가 무한히 많은 원소를 대신한 것이다. 이 절은 같은 일이 모든 행렬 리 군에서 일어남을 보인다. 군의 곡면을 항등원에서 접선으로 바꾸면 벡터 공간이 되고, 군의 곱은 그 벡터 공간의 교환자로 바뀐다. 비선형인 군을 선형대수로 다루게 되는 것이 이 장 전체의 요령이다. 『양자역학 (대학원)』 2장의 운동량과 5장의 각운동량이 "병진과 회전의 생성자"라고 불리는 까닭도 여기에 있다.</p>
+
+    <h3 id="s2-one-parameter">매개변수 하나짜리 부분군</h3>
+    <p>축을 고정한 회전 \(R(\hat{\mathbf n}, \theta)\)는 \(R(\hat{\mathbf n}, \theta)R(\hat{\mathbf n}, \theta') = R(\hat{\mathbf n}, \theta + \theta')\)를 만족한다. 이런 성질만 있으면 지수 함수일 수밖에 없다.</p>
+    <div class="box thm" id="thm-one-parameter-subgroup"><div class="box-h">매개변수 하나짜리 부분군은 지수 함수다</div>
+      <p>실수 \(t\)마다 \(A(t) \in GL(n, \mathbb C)\)가 정해져 있고, \(t\)에 대해 연속이며 \(A(s + t) = A(s)A(t)\)라 하자. 그러면 \(A(t)\)는 미분할 수 있고, \(X = A'(0)\)일 때 모든 \(t\)에서 \(A(t) = e^{tX}\)이다. 그런 \(X\)는 하나뿐이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>(1) \(A(0)A(0) = A(0)\)이고 \(A(0)\)이 가역이므로 \(A(0) = \mathbf 1\)이다.</p>
+        <p>(2) <i>미분할 수 있다.</i> \(B_\varepsilon = \int_0^\varepsilon A(s)\,ds\)로 두면, \(\varepsilon \to 0^+\)에서 \(B_\varepsilon/\varepsilon \to A(0) = \mathbf 1\)이므로 충분히 작은 \(\varepsilon\)에서 \(B_\varepsilon\)은 가역이다. 그런데</p>
+        <div class="formula">\[ \begin{aligned} A(t)B_\varepsilon &= \int_0^\varepsilon A(t + s)\,ds \\ &= \int_t^{t+\varepsilon}A(s)\,ds \end{aligned} \]</div>
+        <p>의 오른쪽은 연속 함수의 적분이라 \(t\)로 미분할 수 있다. \(A(t)\)는 여기에 상수 행렬 \(B_\varepsilon^{-1}\)을 곱한 것이다.</p>
+        <p>(3) \(A(t + h) = A(t)A(h)\)를 \(h = 0\)에서 미분하면 \(A'(t) = A(t)X\)이다. 그러면 \(\frac{d}{dt}\big(A(t)e^{-tX}\big) = A(t)Xe^{-tX} - A(t)Xe^{-tX} = 0\)이고, \(t = 0\)에서 값이 \(\mathbf 1\)이므로 \(A(t) = e^{tX}\)이다. \(e^{tX}\)를 \(t = 0\)에서 미분하면 \(X\)이므로 \(X\)는 하나로 정해진다.</p>
+      </details>
+    </div>
+    <p>그래서 군 안에 들어 있는 이런 지수 함수의 방향 \(X\)를 모두 모은 것이 군의 접선 방향 전체다.</p>
+    <div class="box def" id="def-lie-algebra"><div class="box-h">리 대수와 생성자</div>
+      <p>행렬 리 군 \(G\)의 <span class="term">리 대수</span> <span class="en">(Lie algebra)</span> \(\mathfrak g\)는 모든 실수 \(t\)에서 \(e^{tX} \in G\)인 행렬 \(X\)의 모임이다. 군 \(SU(n)\), \(SO(n)\)의 리 대수는 프락투어 소문자로 \(\mathfrak{su}(n)\), \(\mathfrak{so}(n)\)처럼 쓴다. \(\mathfrak g\)의 기저를 \(iT_1, \ldots, iT_{\dim G}\)로 쓸 때 \(T_a\)를 \(G\)의 <span class="term">생성자</span> <span class="en">(generator)</span>라 한다. 이때 \(\mathfrak g\)의 원소의 지수는 다음과 같고, \(\mathfrak g\)에서 \(G\)로 가는 이 사상을 <span class="term">지수 사상</span> <span class="en">(exponential map)</span>이라 한다.</p>
+      <div class="formula" id="eq-exponential-map">\[ U(\alpha) = e^{i\alpha_aT_a} \]<div class="where">\(\alpha_a\)는 실수. 되풀이된 \(a\)는 1부터 \(\dim G\)까지 더한다. 리 대수의 지수 \(a, b, c\)는 모두 아래에 쓴다.</div></div>
+      <p>일반적으로는 벡터 공간 \(\mathfrak g\)에 다음 세 성질을 가진 괄호 \([X, Y] \in \mathfrak g\)가 정해져 있으면 리 대수라 한다: 두 자리 모두에 선형이고, \([X, Y] = -[Y, X]\)이고, 야코비 항등식 \([[X, Y], Z] + [[Y, Z], X] + [[Z, X], Y] = 0\)을 만족한다. 행렬의 교환자 \(XY - YX\)는 세 성질을 모두 만족한다.</p>
+    </div>
+    <p>\(\mathfrak g\)는 항등원에서 \(G\)에 접하는 방향들의 공간이다. 군을 매끄러운 곡면으로 보고 <a href="ch06.html#def-tangent-vector">접벡터</a>를 정확히 정의하는 일은 6장에서 한다. 생성원(1장. 곱으로 유한군을 만드는 원소)과 생성자(미분해서 얻는 행렬)는 다른 말이다. \(i\)를 떼어 내는 이유는 유니타리 군에서 \(T_a\)가 에르미트 행렬이 되어 관측 가능량이 되기 때문이다. 두 정의가 이어지려면 \(\mathfrak g\)가 정말 벡터 공간이고 교환자에 닫혀 있어야 한다.</p>
+    <div class="box thm" id="thm-lie-algebra-closed"><div class="box-h">리 대수는 교환자에 닫힌 실수 벡터 공간이다</div>
+      <p>\(G\)가 행렬 리 군이고 \(X, Y \in \mathfrak g\), \(g \in G\), \(s\)가 실수이면 다음이 성립한다.</p>
+      <ol type="i">
+        <li>\(sX \in \mathfrak g\)이고 \(X + Y \in \mathfrak g\)이다.</li>
+        <li>\(gXg^{-1} \in \mathfrak g\)이다.</li>
+        <li>\([X, Y] = XY - YX \in \mathfrak g\)이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) <i>합.</i> \(e^{t(sX)} = e^{(ts)X} \in G\)이므로 \(sX \in \mathfrak g\)이다. 합은 조금 까다롭다. \(X\)와 \(Y\)가 교환하지 않으면 \(e^{X+Y} \ne e^Xe^Y\)이기 때문이다. 대신 잘게 쪼개서 곱하면 된다. \(m\)이 크면</p>
+    <div class="formula">\[ \begin{aligned} e^{X/m}e^{Y/m} &= \mathbf 1 + \frac{X + Y}{m} + O(m^{-2}) \\ &= \exp\Big(\frac{X + Y}{m} + O(m^{-2})\Big) \end{aligned} \]</div>
+    <p>이다. 둘째 등호는 \(\lVert B\rVert &lt; 1\)에서 수렴하는 급수 \(\ln(\mathbf 1 + B) = B - \tfrac12B^2 + \cdots\)를 쓴 것이다. \(m\)제곱하면 지수에 \(m\)이 곱해지므로</p>
+    <div class="formula" id="eq-lie-product-formula">\[ e^{X+Y} = \lim_{m\to\infty}\big(e^{X/m}e^{Y/m}\big)^m \]</div>
+    <p>을 얻는다. 이것을 <span class="term">리 곱 공식</span> <span class="en">(Lie product formula)</span>이라 한다. \(X, Y\)에 \(tX, tY\)를 넣으면 오른쪽의 각 항은 \(G\)의 원소이고, 극한 \(e^{t(X+Y)}\)는 가역이다. \(G\)가 닫힌 부분군이므로 극한이 \(G\)에 있고, \(X + Y \in \mathfrak g\)이다.</p>
+    <p>(2) <i>켤레.</i> \((gXg^{-1})^k = gX^kg^{-1}\)이므로 \(e^{t\,gXg^{-1}} = g\,e^{tX}g^{-1} \in G\)이다.</p>
+    <p>(3) <i>교환자.</i> \(e^{hX}Ye^{-hX}\)를 \(h = 0\)에서 미분하면 \(XY - YX\)이다. 곧</p>
+    <div class="formula" id="eq-commutator-limit">\[ [X, Y] = \lim_{h\to0}\frac{e^{hX}Ye^{-hX} - Y}{h} \]</div>
+    <p>이다. (2)에 따라 \(e^{hX}Ye^{-hX} \in \mathfrak g\)이고, (1)에 따라 오른쪽의 분수도 \(\mathfrak g\)의 원소다. \(\mathfrak g\)는 유한 차원 공간의 부분 벡터 공간이므로 닫혀 있고, 극한 \([X, Y]\)도 \(\mathfrak g\)에 있다. ∎</p>
+    <p>(1)이 정의의 "닫힌"을 쓴 곳이다. 교환자가 군에서 무엇을 뜻하는지는 식 <a class="ref" href="#eq-commutator-limit"></a>가 말해 준다. \(X\) 방향으로 조금 움직이면서 \(Y\) 방향을 돌려 놓았을 때 \(Y\)가 얼마나 변하는가이다. 생성자로 쓰면 \([iS, iT] = -[S, T] = i\big(i[S, T]\big)\)이므로, \(S\)와 \(T\)가 생성자의 일차 결합이면 \(i[S, T]\)도 그렇다. 그래서 물리학의 교환 관계 \([T_a, T_b] = i(\ldots)\)에는 언제나 \(i\)가 붙는다.</p>
+
+    <h3 id="s2-classical">주요 군의 리 대수</h3>
+    <p>군의 조건에 \(e^{itT}\)를 넣고 \(t = 0\)에서 미분하면 리 대수의 조건이 나온다. 거꾸로 그 조건이면 지수가 군에 들어감을 확인한다.</p>
+    <ul>
+      <li><b>\(U(n)\).</b> \((e^{itT})^\dagger = e^{-itT^\dagger}\)가 역행렬 \(e^{-itT}\)와 모든 \(t\)에서 같으려면, 미분해서 \(T^\dagger = T\)이다. \(T\)가 에르미트이면 물론 같다. \(n \times n\) 에르미트 행렬은 대각선의 실수 \(n\)개와 위쪽의 복소수 \(\tfrac12n(n-1)\)개로 정해지므로 차원은 \(n + n(n-1) = n^2\)이다.</li>
+      <li><b>\(SU(n)\).</b> <a href="../../math-phys/chapters/ch08.html#eq-det-exp-trace">학부 8장의 \(\det e^A = e^{\operatorname{tr}A}\)</a>에서 \(\det e^{itT} = e^{it\operatorname{tr}T}\)가 모든 \(t\)에서 1이어야 하므로 \(\operatorname{tr}T = 0\)이 더해진다. 조건이 하나 늘어 차원은 \(n^2 - 1\)이다.</li>
+      <li><b>\(SO(n)\)과 \(O(n)\).</b> \(e^{tX}\)가 실수 직교 행렬이려면 \(X\)는 실수이고 \(X^{\mathsf T} = -X\)이다. 차원은 대각선 위의 칸 수 \(\tfrac12n(n-1)\)이다. 이때 \(\operatorname{tr}X = 0\)이라 \(\det e^{tX} = 1\)은 저절로 성립하므로 두 군의 리 대수는 같다. 리 대수는 항등원이 있는 조각만 본다.</li>
+      <li><b>\(SL(n, \mathbb C)\).</b> 조건은 \(\operatorname{tr}X = 0\)뿐이다. 복소수 \(n^2 - 1\)개, 실수로 \(2(n^2 - 1)\)개다.</li>
+    </ul>
+    <p>\(\mathfrak{su}(2)\)는 대각합이 0인 \(2 \times 2\) 에르미트 행렬이고, 생성자로 \(T_a = \tfrac12\sigma_a\)를 고른다. \(\mathfrak{so}(3)\)의 생성자는 <a href="../../math-phys/chapters/ch07.html#eq-rotation-generators">학부 7장의 실수 반대칭 행렬</a> \(L_k\)에서 \(J_k = iL_k\)로 만든 에르미트 행렬이다(그래야 \(e^{-i\theta J_k} = e^{\theta L_k}\)이다). <a href="../../math-phys/chapters/ch08.html#eq-pauli-product">학부 8장의 \(\sigma_i\sigma_j = \delta_{ij}\mathbf 1 + i\varepsilon_{ijk}\sigma_k\)</a>와 <a href="../../math-phys/chapters/ch07.html#eq-so3-commutator">학부 7장의 \([L_i, L_j] = \varepsilon_{ijk}L_k\)</a>에서 두 경우 모두</p>
+    <div class="formula" id="eq-su2-commutator">\[ [J_i, J_j] = i\varepsilon_{ijk}J_k \]<div class="where">\(\mathfrak{su}(2)\)에서는 \(J_i = \tfrac12\sigma_i\), \(\mathfrak{so}(3)\)에서는 \(J_i = iL_i\)</div></div>
+    <p>이다. 크기가 다른 행렬인데 교환 관계가 같다. 두 리 대수는 같은 것이고(\(\mathfrak{su}(2) \cong \mathfrak{so}(3)\)), 군은 다르다. 이 차이가 3.4절의 주제다.</p>
+
+    <h3 id="s2-local">지수 사상이 덮는 범위</h3>
+    <div class="box thm" id="thm-exponential-local"><div class="box-h">항등원 근처와 연결된 군 전체</div>
+      <p>\(G\)가 행렬 리 군이면, \(\mathfrak g\)에서 0의 근방(0을 품는 열린 집합) \(\mathcal U\)와 \(G\)에서 \(\mathbf 1\)의 근방 \(\mathcal V\)가 있어서, 지수 사상은 \(\mathcal U\)를 \(\mathcal V\) 전체로 일대일로 보내고 그 역사상도 연속이다. \(G\)가 연결되어 있으면 \(G\)의 모든 원소는 \(e^{X_1}e^{X_2}\cdots e^{X_k}\)(\(X_i \in \mathfrak g\))처럼 지수 유한 개의 곱이다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p><i>첫째 주장.</i> 일대일이고 역사상이 연속인 것은 역사상이 \(\ln\)의 급수이기 때문이다. 요점은 \(\mathcal V\) <b>전체</b>, 곧 \(\mathbf 1\)에 가까운 \(G\)의 원소를 빠짐없이 얻는다는 것이다. \(g \in G\)가 \(\mathbf 1\)에 가까우면 \(\ln g\)의 급수가 수렴하고 \(g = e^{\ln g}\)이다. 남은 일은 \(\ln g \in \mathfrak g\)를 보이는 것이고, 여기서 \(G\)가 닫힌 부분군이라는 것을 쓴다. \(\mathfrak g\)에 수직인 방향으로 \(\mathbf 1\)에 다가가는 \(G\)의 원소의 열이 있다면, 그것을 거듭제곱한 극한이 \(\mathfrak g\)에 없는 방향의 \(e^{tX}\)를 \(G\) 안에 만들어 모순이 된다. 자세한 증명은 B. C. Hall의 강의록 arXiv:math-ph/0005032 정리 3.23에 있다.</p>
+        <p><i>둘째 주장.</i> \(\mathbf 1\)에서 \(g\)까지 가는 \(G\) 안의 경로 \(g(t)\)를 잘게 나눈다. \(g = \big[g(t_k)g(t_{k-1})^{-1}\big]\cdots\big[g(t_1)g(t_0)^{-1}\big]\)이고, 충분히 잘게 나누면 각 괄호가 \(\mathbf 1\)에 얼마든지 가까우므로 첫째 주장에 따라 \(e^{X_i}\)로 쓸 수 있다.</p>
+      </details>
+    </div>
+    <p>행렬 리 군의 정의가 요구한 것은 닫힌 부분군이라는 것뿐이었다. 첫째 주장은 그것만으로 \(G\)가 항등원 근처에서 \(\mathbb R^{\dim G}\)의 한 조각과 같은 모양, 곧 매끄러운 곡면이 됨을 말한다. 일반적인 리 군에서 "닫힌 부분군은 리 군이다"라고 하는 닫힌 부분군 정리의 \(GL(n, \mathbb C)\) 판이다. 그래서 항등원 근처의 원소는 식 <a class="ref" href="#eq-exponential-map"></a>의 실수 \(\alpha_a\)들로 정확히 한 번씩 매겨지고, 그 수가 \(\dim G\)다. 콤팩트하고 연결된 군에서는 지수 하나로 충분하다. \(U(n)\)과 \(SU(n)\)은 3.1절의 대각화가 바로 증명이다(\(U = We^{i\operatorname{diag}(\varphi)}W^\dagger = e^{iT}\), \(T = W\operatorname{diag}(\varphi)W^\dagger\)). 콤팩트하고 연결된 행렬 리 군 모두에서 참이지만, 일반적인 경우는 이 책에서 증명하지 않는다. 뒤에서 쓰는 것은 \(U(n)\), \(SU(n)\)과 \(SO(3)\)(오일러의 회전 정리)뿐이다.</p>
+    <div class="callout warn"><strong>지수 하나로는 모자란 군</strong><p>\(SL(2, \mathbb R)\)은 연결되어 있지만 \(g = \operatorname{diag}(-2, -\tfrac12)\)는 \(e^X\)(\(X\)는 실수, \(\operatorname{tr}X = 0\)) 꼴이 아니다. 대각합이 0인 실수 \(2 \times 2\) 행렬의 고유값은 \(\pm\lambda\)이거나 \(\pm i\mu\)(\(\lambda, \mu\)는 실수)이므로 \(\operatorname{tr}e^X\)는 \(2\cosh\lambda\)이거나 \(2\cos\mu\)이고, 어느 쪽이든 \(-2\) 이상이다. 그런데 \(\operatorname{tr}g = -\tfrac52\)이다. \(g = e^{X_1}e^{X_2}\)처럼 둘로는 쓸 수 있다(\(180^\circ\) 회전과 \(\operatorname{diag}(2, \tfrac12)\)의 곱). 5장의 \(SL(2, \mathbb C)\)에서도 \(\begin{pmatrix} -1 & -1 \\ 0 & -1\end{pmatrix}\) 같은 원소는 지수 하나로 쓸 수 없다. 고유값이 \(-1\)로 겹치려면 \(X\)의 고유값이 \(\pm i\pi\)처럼 서로 달라야 하는데, 그러면 \(X\)가 대각화되어 \(e^X = -\mathbf 1\)이기 때문이다.</p></div>
+
+    <h3 id="s2-bch">군의 곱을 교환자로: 베이커-캠벨-하우스도르프 공식</h3>
+    <p>리 대수가 군을 결정한다면, 두 원소의 곱 \(e^Xe^Y\)도 리 대수의 말로 쓸 수 있어야 한다. 먼저 자주 쓰는 식 하나를 준비한다. \([X, \cdot\,]\)를 \(\operatorname{ad}_X\)로 쓰면(\(\operatorname{ad}_XY = [X, Y]\)) 다음이 성립한다.</p>
+    <div class="formula" id="eq-hadamard-lemma">\[ \begin{aligned} e^XYe^{-X} &= e^{\operatorname{ad}_X}Y \\ &= Y + [X, Y] + \tfrac1{2!}[X, [X, Y]] + \cdots \end{aligned} \]</div>
+    <p>\(F(t) = e^{tX}Ye^{-tX}\)로 두면 \(F'(t) = XF - FX = \operatorname{ad}_XF(t)\)이고 \(F(0) = Y\)이다. 이 선형 미분방정식의 해가 \(F(t) = e^{t\operatorname{ad}_X}Y\)이고 \(t = 1\)을 넣으면 된다.</p>
+    <div class="box thm" id="thm-bch"><div class="box-h">베이커-캠벨-하우스도르프 공식 <span class="en">(Baker–Campbell–Hausdorff formula, BCH)</span></div>
+      <p>행렬 \(X, Y\)가 충분히 작으면 \(e^Xe^Y = e^Z\)이고, \(Z\)는 \(X\)와 \(Y\), 그리고 이 둘을 거듭 교환자에 넣은 것들의 합이다. 처음 몇 항은</p>
+      <div class="formula" id="eq-bch-formula">\[ \begin{aligned} &\ln(e^Xe^Y) \\ &= X + Y + \tfrac12[X, Y] \\ &\quad + \tfrac1{12}[X, [X, Y]] \\ &\quad + \tfrac1{12}[Y, [Y, X]] + \cdots \end{aligned} \]</div>
+      <p>이다. 생략한 항은 \(X\)와 \(Y\)를 합쳐서 네 번 이상 넣은 교환자다. 닫힌 꼴은 \(g(z) = \dfrac{z\ln z}{z - 1}\)일 때 다음과 같다.</p>
+      <div class="formula" id="eq-bch-integral">\[ \begin{aligned} &\ln(e^Xe^Y) \\ &= X + \int_0^1g\big(e^{\operatorname{ad}_X}e^{t\operatorname{ad}_Y}\big)Y\,dt \end{aligned} \]</div>
+      <details class="proof"><summary>계산의 세부</summary>
+        <p>3차까지 직접 계산한다. \(X \to tX\), \(Y \to tY\)로 두고 \(\ln(e^{tX}e^{tY}) = tZ_1 + t^2Z_2 + t^3Z_3 + \cdots\)라 하자. \(e^{tX}e^{tY} = \exp(tZ_1 + t^2Z_2 + \cdots)\)의 양변을 \(t\)의 차수로 비교한다.</p>
+        <p><i>1차.</i> \(Z_1 = X + Y\)이다.</p>
+        <p><i>2차.</i> \(Z_2 + \tfrac12Z_1^2 = \tfrac12X^2 + XY + \tfrac12Y^2\)에서 \(Z_2 = \tfrac12(XY - YX) = \tfrac12[X, Y]\)이다.</p>
+        <p><i>3차.</i> 왼쪽은 \(\tfrac16X^3 + \tfrac12X^2Y + \tfrac12XY^2 + \tfrac16Y^3\)이고, 오른쪽은 \(Z_3 + \tfrac12(Z_1Z_2 + Z_2Z_1) + \tfrac16Z_1^3\)이다. 가운데 항을 풀면</p>
+        <div class="formula">\[ \begin{aligned} &\tfrac12(Z_1Z_2 + Z_2Z_1) \\ &= \tfrac14(X^2Y + XY^2 \\ &\quad - YX^2 - Y^2X) \end{aligned} \]</div>
+        <p>이다(\(XYX\)와 \(YXY\)는 지워진다). \(\tfrac16Z_1^3\)은 길이 3인 낱말 여덟 개에 모두 \(\tfrac16\)이 붙은 것이다. \(Z_3\)에서 낱말마다 계수를 모으면 \(X^2Y\)와 \(XY^2\)는 \(\tfrac12 - \tfrac14 - \tfrac16 = \tfrac1{12}\), \(YX^2\)와 \(Y^2X\)는 \(0 + \tfrac14 - \tfrac16 = \tfrac1{12}\), \(XYX\)와 \(YXY\)는 \(-\tfrac16\), \(X^3\)과 \(Y^3\)은 0이다. 한편</p>
+        <div class="formula">\[ \begin{aligned} [X, [X, Y]] &= X^2Y - 2XYX + YX^2 \\ [Y, [Y, X]] &= Y^2X - 2YXY + XY^2 \end{aligned} \]</div>
+        <p>이므로 \(Z_3 = \tfrac1{12}\big([X, [X, Y]] + [Y, [Y, X]]\big)\)이다.</p>
+        <p>모든 차수에서 교환자만 나온다는 것은 이렇게 하나씩 세어서는 보일 수 없다. \(Z(t) = \ln(e^Xe^{tY})\)의 미분방정식을 세우고, \(e^{-Z}\frac{d}{dt}e^Z\)를 \(\operatorname{ad}_Z\)의 함수로 쓴 뒤 \(t\)를 0에서 1까지 적분하면 식 <a class="ref" href="#eq-bch-integral"></a>이 나온다. \(g(z)\)를 \(z = 1\)에서 전개하면 오른쪽은 \(\operatorname{ad}\)의 급수이므로 교환자뿐이다. 자세한 증명은 B. C. Hall의 강의록 arXiv:math-ph/0005032 정리 4.3에 있다.</p>
+      </details>
+    </div>
+    <p>식의 뜻은 계수보다 구조에 있다. 항등원 근처에서 군의 곱셈표는 교환자만으로 정해진다. 그래서 리 대수의 교환 관계가 같은 두 군은 항등원 근처에서 곱셈이 똑같다. \(X\)와 \(Y\)가 둘 다 \([X, Y]\)와 교환하면 3차 이상이 모두 사라져 \(e^Xe^Y = e^{X + Y + \frac12[X, Y]}\)가 정확한 식이 된다. 『양자역학 (대학원)』 3장의 결맞음 상태가 이 경우를 쓴다(<a class="ref" href="#prob-heisenberg-bch"></a>).</p>
+
+    <div class="box ex" id="ex-two-rotations-bch"><div class="box-h">두 회전의 합성: 정확한 식과 BCH 전개</div>
+      <p>\(y\)축 둘레로 \(\theta\)만큼 돌린 뒤 \(x\)축 둘레로 \(\theta\)만큼 돌린다. (가) \(2 \times 2\) 행렬로 합성 회전의 각 \(\Theta\)와 축 \(\hat{\mathbf n}\)을 정확히 구하라. (나) BCH 공식으로 \(\theta^3\)까지 구해 비교하라. (다) \(\theta = 90^\circ\)이면 어떤 회전인가.</p>
+      <p><b>풀이.</b> (가) \(c = \cos\tfrac\theta2\), \(s = \sin\tfrac\theta2\)라 하자. 나중 회전이 왼쪽에 온다.</p>
+      <div class="formula">\[ \begin{aligned} &(c - is\sigma_1)(c - is\sigma_2) \\ &= c^2 - isc(\sigma_1 + \sigma_2) - s^2\sigma_1\sigma_2 \\ &= c^2 - i\big(sc\,\sigma_1 + sc\,\sigma_2 + s^2\sigma_3\big) \end{aligned} \]</div>
+      <p>셋째 줄에서 \(\sigma_1\sigma_2 = i\sigma_3\)을 썼다. 식 <a class="ref" href="#eq-su2-parametrization"></a>과 비교하면 \(\cos\tfrac\Theta2 = c^2\)이고 \(\hat{\mathbf n}\sin\tfrac\Theta2 = (sc, sc, s^2)\)이다.</p>
+      <p>(나) \(X = \theta L_1\), \(Y = \theta L_2\)로 두면 \([L_1, L_2] = L_3\), \([L_1, L_3] = -L_2\), \([L_2, [L_2, L_1]] = -[L_2, L_3] = -L_1\)이므로 식 <a class="ref" href="#eq-bch-formula"></a>은</p>
+      <div class="formula" id="eq-two-rotations-bch">\[ \begin{aligned} \Theta\,\hat{\mathbf n}\cdot\mathbf L &= \Big(\theta - \frac{\theta^3}{12}\Big)(L_1 + L_2) \\ &\quad + \frac{\theta^2}{2}L_3 + O(\theta^4) \end{aligned} \]</div>
+      <p>이다. (가)를 전개해 비교하자. \(sc = \tfrac12\sin\theta\), \(s^2 = \tfrac12(1 - \cos\theta)\)이고, 작은 각에서 \(\Theta^2 \approx 2\theta^2\)이라 \(\Theta/\sin\tfrac\Theta2 = 2(1 + \tfrac1{24}\Theta^2 + \cdots) = 2(1 + \tfrac1{12}\theta^2 + \cdots)\)이다. 따라서 \(\Theta n_1 = (1 + \tfrac1{12}\theta^2)(\theta - \tfrac16\theta^3) + \cdots = \theta - \tfrac1{12}\theta^3 + \cdots\), \(\Theta n_3 = \tfrac12\theta^2 + \cdots\)으로 식 <a class="ref" href="#eq-two-rotations-bch"></a>와 같다.</p>
+      <p>(다) \(c^2 = s^2 = sc = \tfrac12\)이므로 \(\cos\tfrac\Theta2 = \tfrac12\), \(\Theta = 120^\circ\)이고 \(\hat{\mathbf n} = (1, 1, 1)/\sqrt3\)이다.</p>
+      <p><b>확인.</b> 정육면체의 면 축 둘레 \(90^\circ\) 회전 두 번이 대각선 축 둘레 \(120^\circ\) 회전이 되었다. <a href="ch01.html#ex-cube-rotations-s4">1장의 정육면체 회전군</a>에서 이런 원소들이 \(8C_3\)이고, 군이 닫혀 있다는 것과 맞는다. BCH의 2차 항 \(\tfrac12\theta^2L_3\)은 순서를 바꾸면 부호가 바뀐다. 두 회전이 교환하지 않는 정도가 바로 교환자다.</p>
+      <p><b>어디에 쓰이나.</b> 5장은 같은 계산을 부스트 둘에 하고, 교환자 \([K_1, K_2] = -iJ_3\)에서 <a href="ch05.html#calc-wigner-rotation">위그너 회전</a>이 나오는 것을 본다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3.3 -->
+  <section id="s3">
+    <h2>구조 상수, 수반 표현, 카시미르 연산자</h2>
+    <p>『양자장론』 15장의 비가환 게이지 이론에는 게이지장끼리의 상호작용이 있고, 그 세기에는 언제나 \(f_{abc}\)라는 수가 곱해진다. 17장의 β 함수에는 \(C_2\)라는 수가 나온다. 앞의 것은 리 대수의 교환 관계를 기저로 쓴 표이고, 뒤의 것은 표현마다 정해지는 수다. 이 절은 리 대수를 기저로 풀어 쓰고, 그 표에서 표현 하나(수반 표현)와 모든 생성자와 교환하는 연산자 하나(카시미르 연산자)를 만든다. 군이 콤팩트하다는 사실이 여기서 좋은 기저를 고르게 해 준다.</p>
+    <div class="box def" id="def-structure-constants"><div class="box-h">구조 상수</div>
+      <p>생성자 \(T_a\)의 교환자를 다시 생성자로 전개한 계수 \(f_{abc}\)를 <span class="term">구조 상수</span> <span class="en">(structure constants)</span>라 한다.</p>
+      <div class="formula" id="eq-structure-constants">\[ [T_a, T_b] = i f_{abc}T_c \]</div>
+      <p>이렇게 쓸 수 있는 것은 <a class="ref" href="#thm-lie-algebra-closed"></a> 때문이다. 교환자가 반대칭이므로 \(f_{abc} = -f_{bac}\)이고, 야코비 항등식 \([[T_a, T_b], T_c] + (\text{순환}) = 0\)에 식 <a class="ref" href="#eq-structure-constants"></a>을 두 번 넣으면 다음이 나온다.</p>
+      <div class="formula" id="eq-jacobi-structure">\[ f_{abd}f_{dce} + f_{bcd}f_{dae} + f_{cad}f_{dbe} = 0 \]</div>
+    </div>
+    <p>\(T_a\)가 에르미트이면 \(f_{abc}\)는 실수다. \([T_a, T_b]^\dagger = [T_b, T_a] = -if_{abc}T_c\)인데, 식 <a class="ref" href="#eq-structure-constants"></a>의 오른쪽에 바로 수반을 취하면 \(-if_{abc}^*T_c\)이기 때문이다. \(\mathfrak{su}(2)\)에서는 식 <a class="ref" href="#eq-su2-commutator"></a>에서 \(f_{abc} = \varepsilon_{abc}\)다.</p>
+    <p>기저를 바꾸면 구조 상수도 바뀌므로 규격화를 정해야 한다. \(G\)가 콤팩트하면 <a href="ch02.html#thm-compact-group-representations">2장의 정리 2.6</a>에 따라 \(G\)의 행렬을 유니타리로 고를 수 있고, 3.2절에서 본 대로 생성자는 에르미트가 된다. 그러면 \(\operatorname{tr}(T_aT_b)\)는 실수 대칭 행렬이고, \(c_ac_b\operatorname{tr}(T_aT_b) = \operatorname{tr}\big((c_aT_a)^2\big) > 0\)(\(c \ne 0\))이므로 양의 정부호다. 실수 기저를 바꿔 이것을 단위 행렬의 상수배로 만들 수 있다. 이 책은 \(SU(N)\)의 기본 표현, 곧 군을 정의한 \(N \times N\) 행렬에서 다음으로 고른다.</p>
+    <div class="formula" id="eq-generator-normalization">\[ \operatorname{tr}(T_aT_b) = \tfrac12\delta_{ab} \]</div>
+    <p>\(T_a = \tfrac12\sigma_a\)는 \(\operatorname{tr}(\sigma_a\sigma_b) = 2\delta_{ab}\)에서 이 규격화다. 식 <a class="ref" href="#eq-structure-constants"></a>에 \(T_c\)를 곱해 대각합을 취하면 구조 상수를 계산하는 식이 나온다.</p>
+    <div class="formula" id="eq-structure-constants-trace">\[ \begin{aligned} f_{abc} &= -2i\operatorname{tr}\big([T_a, T_b]T_c\big) \\ &= -2i\big[\operatorname{tr}(T_aT_bT_c) - \operatorname{tr}(T_bT_aT_c)\big] \end{aligned} \]</div>
+    <p>대각합은 순환해도 그대로이므로 \(f_{abc} = f_{bca} = f_{cab}\)이고, \(a \leftrightarrow b\)에 반대칭인 것과 합치면 \(f_{abc}\)는 <b>세 지수 모두에 완전 반대칭</b>이다. 이 성질은 규격화 \(\operatorname{tr}(T_aT_b) \propto \delta_{ab}\)를 골랐기 때문에 생긴다. 아무 기저에서나 성립하는 것은 처음 두 지수의 반대칭뿐이다. 4장은 식 <a class="ref" href="#eq-structure-constants-trace"></a>으로 <a href="ch04.html#eq-su3-structure-constants">\(\mathfrak{su}(3)\)의 구조 상수</a>를 계산한다.</p>
+    <div class="callout warn"><strong>물리학자의 생성자와 수학자의 생성자</strong><p>수학 교재는 \(i\)를 떼지 않은 반에르미트 행렬 \(X_a = -iT_a\)를 기저로 쓴다. 학부 7장의 실수 행렬 \(L_i\)가 이 꼴이다. 같은 내용을 두 언어로 적으면 아래 표와 같다. 규격화도 교재마다 달라서 \(\operatorname{tr}(T_aT_b) = \delta_{ab}\)나 \(2\delta_{ab}\)로 두는 곳이 있고, 그러면 \(f_{abc}\)와 카시미르 값이 함께 바뀐다. 공식을 옮겨 올 때는 식 <a class="ref" href="#eq-structure-constants"></a>과 규격화 두 가지를 먼저 맞춰 본다.</p></div>
+    <div class="table-wrap"><table class="nowrap">
+      <thead><tr><th></th><th>이 책 (물리학)</th><th>수학 교재</th></tr></thead>
+      <tbody>
+        <tr><td>기저</td><td>\(T_a^\dagger = T_a\)</td><td>\(X_a = -iT_a\), \(X_a^\dagger = -X_a\)</td></tr>
+        <tr><td>교환 관계</td><td>\([T_a, T_b] = if_{abc}T_c\)</td><td>\([X_a, X_b] = f_{abc}X_c\)</td></tr>
+        <tr><td>군의 원소</td><td>\(e^{i\alpha_aT_a}\)</td><td>\(e^{\alpha_aX_a} = e^{-i\alpha_aT_a}\)</td></tr>
+        <tr><td>\(SU(2)\)</td><td>\(\tfrac12\sigma_a\)</td><td>\(-\tfrac i2\sigma_a\)</td></tr>
+        <tr><td>\(SO(3)\)</td><td>\(J_a = iL_a\)</td><td>\(L_a\)</td></tr>
+        <tr><td>각 \(\theta\)의 회전</td><td>\(e^{-i\theta\,\hat{\mathbf n}\cdot\mathbf J}\)</td><td>\(e^{\theta\,\hat{\mathbf n}\cdot\mathbf L}\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>회전만 지수에 \(-i\)가 붙는 것은 능동 회전의 각을 양의 매개변수로 쓰는 관례이고, 식 <a class="ref" href="#eq-exponential-map"></a>에서 \(\alpha_a = -\theta n_a\)로 둔 것뿐이다.</p>
+
+    <h3 id="s3-differential">표현을 미분하기</h3>
+    <p>군의 표현 \(D\)는 군의 원소마다 행렬을 붙인다. 생성자마다 행렬을 붙이는 것으로 바꾸면 유한 개의 행렬만 찾으면 된다.</p>
+    <div class="box thm" id="thm-representation-differential"><div class="box-h">군의 표현과 리 대수의 표현</div>
+      <p>\(D\)가 행렬 리 군 \(G\)의 유한 차원 연속 표현이면, 표현 공간 위의 행렬 \(T_a^D\)가 하나씩 정해져서</p>
+      <div class="formula" id="eq-representation-generators">\[ \begin{gathered} D\big(e^{i\alpha_aT_a}\big) = e^{i\alpha_aT_a^D} \\ [T_a^D, T_b^D] = if_{abc}T_c^D \end{gathered} \]</div>
+      <p>를 만족한다. \(G\)가 연결되어 있으면 \(D\)는 \(T_a^D\)로 완전히 정해지고, 어떤 부분 공간이 모든 \(D(g)\)에 불변인 것과 모든 \(T_a^D\)에 불변인 것은 같다. 특히 \(D\)가 기약인 것과 \(T_a^D\)들이 기약인 것은 같다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>(1) \(X \in \mathfrak g\)이면 \(D(e^{tX})\)는 매개변수 하나짜리 부분군이므로, <a class="ref" href="#thm-one-parameter-subgroup"></a>에 따라 \(D(e^{tX}) = e^{t\,d(X)}\)인 행렬 \(d(X)\)가 하나 있다. \(t \to st\)로 바꾸면 \(d(sX) = s\,d(X)\)이다.</p>
+        <p>(2) <i>선형.</i> 리 곱 공식(식 <a class="ref" href="#eq-lie-product-formula"></a>)에 연속인 준동형 \(D\)를 씌우면</p>
+        <div class="formula">\[ \begin{aligned} &D\big(e^{t(X+Y)}\big) \\ &= \lim_m\big(e^{t\,d(X)/m}e^{t\,d(Y)/m}\big)^m \\ &= e^{t(d(X) + d(Y))} \end{aligned} \]</div>
+        <p>이므로 \(d(X + Y) = d(X) + d(Y)\)이다. \(T_a^D = -i\,d(iT_a)\)로 두면 첫째 식이다.</p>
+        <p>(3) <i>교환자.</i> \(D(g)e^{t\,d(Y)}D(g)^{-1} = D(e^{t\,gYg^{-1}})\)에서 \(D(g)\,d(Y)\,D(g)^{-1} = d(gYg^{-1})\)이다. \(g = e^{hX}\)를 넣고 \(h = 0\)에서 미분하면 식 <a class="ref" href="#eq-commutator-limit"></a>에 따라 \([d(X), d(Y)] = d([X, Y])\)이다. \(X = iT_a\), \(Y = iT_b\)를 넣으면 둘째 식이다.</p>
+        <p>(4) <i>불변 부분 공간.</i> \(W\)가 모든 \(D(e^{tX})\)에 불변이면 미분한 \(d(X)\)에도 불변이다. 거꾸로 모든 \(d(X)\)에 불변이면 그 멱급수 \(e^{d(X)}\)에도, 그 곱에도 불변이다. \(G\)가 연결되어 있으면 <a class="ref" href="#thm-exponential-local"></a>에 따라 그런 곱이 \(G\) 전체이고, 같은 이유로 \(D\)는 \(d\)로 정해진다.</p>
+      </details>
+    </div>
+    <p>식 <a class="ref" href="#eq-representation-generators"></a>의 둘째 줄을 만족하는 행렬의 모임을 <span class="term">리 대수의 표현</span>이라 한다. 거꾸로 리 대수의 표현이 언제 군의 표현에서 오는지는 3.4절에서 본다. \(D\)가 유니타리이면 \(T_a^D\)는 에르미트다.</p>
+
+    <h3 id="s3-adjoint">수반 표현</h3>
+    <p>어느 리 군에나 공짜로 주어지는 표현이 있다. 표현 공간은 리 대수 자신이다. <a class="ref" href="#thm-lie-algebra-closed"></a>의 ii에 따라 \(gXg^{-1}\)은 다시 \(\mathfrak g\)의 원소다.</p>
+    <div class="box def" id="def-adjoint-representation"><div class="box-h">수반 표현과 킬링 형식</div>
+      <p>\(G\)의 <span class="term">수반 표현</span> <span class="en">(adjoint representation)</span>은 \(\mathfrak g\) 위에 \(X \mapsto gXg^{-1}\)로 작용하는 \(\dim G\)차원 표현이다. 생성자를 기저로 쓰면 \(gT_bg^{-1} = T_cD^{\text{adj}}_{cb}(g)\)이고, 그 생성자는</p>
+      <div class="formula" id="eq-adjoint-generators">\[ (T_a^{\text{adj}})_{bc} = -if_{abc} \]</div>
+      <p>이다. 이것으로 만든 대칭 행렬</p>
+      <div class="formula" id="eq-killing-form">\[ \begin{aligned} \kappa_{ab} &= \operatorname{tr}\big(T_a^{\text{adj}}T_b^{\text{adj}}\big) \\ &= f_{acd}f_{bcd} \end{aligned} \]</div>
+      <p>를 <span class="term">킬링 형식</span> <span class="en">(Killing form)</span>이라 한다. 둘째 줄은 \(f_{abc}\)가 완전 반대칭인 기저에서의 꼴이다. \(\mathfrak g\)의 원소 \(X, Y\)에 대해서는 \(\kappa(X, Y) = -\operatorname{tr}(\operatorname{ad}_X\operatorname{ad}_Y)\)로 쓴다. \(\kappa(iT_a, iT_b) = \kappa_{ab}\)이다.</p>
+    </div>
+    <p>식 <a class="ref" href="#eq-adjoint-generators"></a>를 유도하자. \(g = \mathbf 1 + i\varepsilon T_a + O(\varepsilon^2)\)(\(a\)는 고정)이면</p>
+    <div class="formula" id="eq-adjoint-derivation">\[ \begin{aligned} gT_bg^{-1} &= T_b + i\varepsilon[T_a, T_b] + O(\varepsilon^2) \\ &= T_b - \varepsilon f_{abc}T_c + O(\varepsilon^2) \end{aligned} \]</div>
+    <p>이다. 한편 \(D^{\text{adj}}_{cb} = \delta_{cb} + i\varepsilon(T_a^{\text{adj}})_{cb} + O(\varepsilon^2)\)이어야 하므로 \(i(T_a^{\text{adj}})_{cb} = -f_{abc}\), 곧 \((T_a^{\text{adj}})_{cb} = if_{abc} = -if_{acb}\)이다. \(b\)와 \(c\)의 이름을 바꾸면 식 <a class="ref" href="#eq-adjoint-generators"></a>이다(이름을 바꾸기 전의 꼴 \((T_a^{\text{adj}})_{cb} = if_{abc}\)는 아무 기저에서나 성립하고, 마지막 등호에서 완전 반대칭을 썼다). 이 행렬들이 식 <a class="ref" href="#eq-structure-constants"></a>을 만족한다는 것은 야코비 항등식(식 <a class="ref" href="#eq-jacobi-structure"></a>)을 다시 쓴 것이다. 킬링 형식의 둘째 줄은 \((-i)^2f_{acd}f_{bdc} = f_{acd}f_{bcd}\)이다.</p>
+    <p>\(\mathfrak{su}(2)\)에서 보면 \((T_a^{\text{adj}})_{bc} = -i\varepsilon_{abc}\)이고, 이것은 \(J_a = iL_a\)(<a href="../../math-phys/chapters/ch07.html#eq-generator-components">학부 7장의 \((L_a)_{bc} = -\varepsilon_{abc}\)</a>) 그대로다. <b>\(SU(2)\)의 수반 표현은 3차원 회전이다.</b> 3.4절의 이중 덮개는 이 사실을 군의 말로 쓴 것이다. 킬링 형식은 \(\kappa_{ab} = \varepsilon_{acd}\varepsilon_{bcd} = 2\delta_{ab}\)로 양의 정부호다. 에르미트 생성자를 쓰는 콤팩트 군에서는 실수 \(c_a\)에 대해 \(c_ac_b\kappa_{ab} = \sum_{d,e}(c_af_{ade})^2 \ge 0\)이므로 킬링 형식이 음의 값을 갖지 않는다. 콤팩트하지 않은 \(SL(2, \mathbb R)\)이나 로런츠 군에서는 부호가 섞이고, 이것이 자명하지 않은 유한 차원 유니타리 표현이 없는 것과 이어진다(<a class="ref" href="#prob-sl2r-no-unitary"></a>). 수학 교재는 음의 부호 없이 \(\operatorname{tr}(\operatorname{ad}_X\operatorname{ad}_Y)\)를 킬링 형식이라 하므로, 같은 기저 \(X_a = -iT_a\)에서 부호가 반대다(콤팩트 군에서 음의 값). 이 책에서 \(\kappa\)는 언제나 식 <a class="ref" href="#eq-killing-form"></a>의 부호다. "수반"은 이 책에서 \(A^\dagger\)와 수반 표현 두 곳에 쓰인다. 영어로도 둘 다 adjoint지만 다른 것이다.</p>
+
+    <h3 id="s3-casimir">카시미르 연산자</h3>
+    <p>학부 양자역학에서 \(\mathbf J^2\)은 \(J_x, J_y, J_z\) 모두와 교환해서 상태의 이름표가 되었다. 같은 일을 하는 연산자가 콤팩트 군마다 있다.</p>
+    <div class="box def" id="def-casimir-operator"><div class="box-h">카시미르 연산자</div>
+      <p>\(\operatorname{tr}(T_aT_b) \propto \delta_{ab}\)로 고른 생성자의 표현 \(R\)에서, 생성자의 제곱의 합 \(T_a^RT_a^R\)를 (2차) <span class="term">카시미르 연산자</span> <span class="en">(Casimir operator)</span>라 한다. 이것은 모든 생성자와 교환하고, \(R\)이 기약이면 단위 행렬의 상수배다.</p>
+      <div class="formula" id="eq-casimir-value">\[ T_a^RT_a^R = C_2(R)\,\mathbf 1 \]</div>
+    </div>
+    <p>교환함은 \(f_{abc}\)의 완전 반대칭에서 나온다. 표현의 표시 \(R\)을 줄여 쓰면</p>
+    <div class="formula" id="eq-casimir-commutes">\[ \begin{aligned} [T_aT_a, T_b] &= T_a[T_a, T_b] + [T_a, T_b]T_a \\ &= if_{abc}(T_aT_c + T_cT_a) = 0 \end{aligned} \]</div>
+    <p>이다. 괄호 안은 \(a \leftrightarrow c\)에 대칭이고 \(f_{abc}\)는 반대칭이라 합이 0이다. 생성자와 교환하면 \(e^{i\alpha_aT_a}\)와도, 그 곱과도 교환하므로, 연결된 \(G\)의 모든 \(D(g)\)와 교환한다. \(R\)이 기약이면 <a href="ch02.html#thm-schur-lemma">2장의 슈어 보조정리</a>로 상수배다. 이 상수 \(C_2(R)\)은 표현의 이름표이고, \(\mathfrak{su}(2)\)에서는 3.5절에서 \(j(j+1)\)로 구한다. 킬링 벡터를 생성자로 쓰면 카시미르 연산자는 미분 연산자가 된다. 구 \(S^2\)에서는 <a href="ch06.html#eq-s2-killing-vectors">6장의 킬링 벡터</a> 셋의 제곱합이 구 위의 라플라시안이고, 그 고유값 \(-l(l+1)\)이 \(-C_2\)다(6장의 <a href="ch06.html#prob-casimir-laplacian">문제 6.5</a>). \(SU(N)\)의 값은 <a href="ch04.html#eq-sun-casimir-values">4장</a>에서 구한다.</p>
+
+    <div class="box ex" id="ex-so4-su2-su2"><div class="box-h">\(\mathfrak{so}(4) \cong \mathfrak{su}(2) \oplus \mathfrak{su}(2)\)</div>
+      <p>4차원 회전군 \(SO(4)\)의 생성자 여섯을 다시 묶어 서로 교환하는 \(\mathfrak{su}(2)\) 둘로 나눠라.</p>
+      <p><b>풀이.</b> (1) <i>생성자.</i> \(m, n\)이 1부터 4까지일 때 \(mn\) 평면의 회전의 생성자를 \((M_{mn})_{ab} = -i(\delta_{ma}\delta_{nb} - \delta_{mb}\delta_{na})\)로 둔다. \(M_{12}\)의 왼쪽 위 \(3 \times 3\) 부분은 \(iL_3 = J_3\)이다. \(M_{mn} = -M_{nm}\)이므로 독립인 것은 \(\tfrac12\cdot4\cdot3 = 6\)개다. 행렬을 곱하면(\(\delta\)의 축약) 교환 관계는</p>
+      <div class="formula" id="eq-so4-commutator">\[ \begin{aligned} [M_{mn}, M_{pq}] = i\big(&\delta_{mp}M_{nq} - \delta_{np}M_{mq} \\ &- \delta_{mq}M_{np} + \delta_{nq}M_{mp}\big) \end{aligned} \]</div>
+      <p>이다. 지수가 하나 겹치면 남은 두 지수의 회전이 나오고, 겹치지 않으면 교환한다.</p>
+      <p>(2) <i>셋씩 나누기.</i> 처음 세 방향의 회전 \(J_i = \tfrac12\varepsilon_{ijk}M_{jk}\)와 넷째 방향이 낀 회전 \(K_i = M_{i4}\)로 나누면(\(i = 1, 2, 3\)) 식 <a class="ref" href="#eq-so4-commutator"></a>에서</p>
+      <div class="formula" id="eq-so4-jk">\[ \begin{aligned} [J_i, J_j] &= i\varepsilon_{ijk}J_k \\ [J_i, K_j] &= i\varepsilon_{ijk}K_k \\ [K_i, K_j] &= i\varepsilon_{ijk}J_k \end{aligned} \]</div>
+      <p>이다. 예를 들어 \([K_1, K_2] = [M_{14}, M_{24}] = iM_{12} = iJ_3\)이고 \([J_1, K_2] = [M_{23}, M_{24}] = iM_{34} = iK_3\)이다.</p>
+      <p>(3) <i>합과 차.</i> \(A_i = \tfrac12(J_i + K_i)\), \(B_i = \tfrac12(J_i - K_i)\)로 두면</p>
+      <div class="formula" id="eq-so4-ab">\[ \begin{aligned} [A_i, A_j] &= \tfrac i4\varepsilon_{ijk}(2J_k + 2K_k) \\ &= i\varepsilon_{ijk}A_k \\ [B_i, B_j] &= i\varepsilon_{ijk}B_k \\ [A_i, B_j] &= \tfrac i4\varepsilon_{ijk}(J_k - K_k \\ &\quad + K_k - J_k) = 0 \end{aligned} \]</div>
+      <p>이다. 구조 상수가 \(\varepsilon_{ijk}\) 두 벌로 갈라졌고 서로 교환한다. 이것이 \(\mathfrak{su}(2) \oplus \mathfrak{su}(2)\)다.</p>
+      <p>(4) <i>표현의 이름표.</i> 기약 표현은 \(\mathbf A^2 = j_A(j_A+1)\), \(\mathbf B^2 = j_B(j_B+1)\)의 두 수로 이름 붙는다(3.5절). 4차원 벡터 표현에서 \(M_{mn}\)을 넣어 계산하면 \(\mathbf A^2 = \mathbf B^2 = \tfrac34\mathbf 1\)이므로 벡터는 \((j_A, j_B) = (\tfrac12, \tfrac12)\)이다.</p>
+      <p><b>확인.</b> \((\tfrac12, \tfrac12)\)의 차원은 \(2 \times 2 = 4\)로 벡터의 성분 수와 맞는다. 또 \(\mathbf A^2 - \mathbf B^2 = \tfrac12(\mathbf J\cdot\mathbf K + \mathbf K\cdot\mathbf J) = \mathbf J\cdot\mathbf K\)(\([J_i, K_i] = 0\))이고, 4차원 벡터 표현에서 \(\mathbf J\cdot\mathbf K = 0\)이다. \(K_i\)는 넷째 축을 \(i\)축의 상수배로, \(i\)축을 넷째 축의 상수배로, 나머지 축을 0으로 보내는데, \(J_i\)는 \(i\)축과 넷째 축을 모두 0으로 보내므로 \(J_iK_i = 0\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자역학 (대학원)』 8장의 수소 원자에서는 각운동량과, 에너지로 규격화한 룽게-렌츠 벡터가 식 <a class="ref" href="#eq-so4-jk"></a>을 만족하고 \(\mathbf J\cdot\mathbf K = 0\)이다. 그래서 \(j_A = j_B\)이고 축퇴는 \((2j_A + 1)^2 = n^2\)이다. 5장의 <a href="ch05.html#eq-lorentz-su2-su2">로런츠 대수</a>는 셋째 식의 부호만 반대라서 \(K_i\)에 \(i\)를 곱해 같은 방법으로 나눈다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3.4 -->
+  <section id="s4">
+    <h2>SU(2)와 SO(3)</h2>
+    <p><a href="../../math-phys/chapters/ch08.html#eq-spin-2pi">학부 8장</a>은 스핀 ½을 \(2\pi\) 돌리면 \(-\mathbf 1\)이 되고 \(4\pi\)를 돌려야 제자리라는 것을 식으로 보았다. 그런데 스핀이 만드는 벡터 \(\langle\boldsymbol\sigma\rangle\)는 \(2\pi\)에 돌아온다. 3.2절에서 \(\mathfrak{su}(2)\)와 \(\mathfrak{so}(3)\)는 교환 관계가 같은 한 리 대수였으므로, 차이는 리 대수가 아니라 군 전체의 모양에 있다. 이 절은 \(SU(2)\)에서 \(SO(3)\)로 가는 2대 1 준동형을 만들고, 그 2가 \(SO(3)\)에 "줄여서 없앨 수 없는 닫힌 경로"가 있다는 뜻임을 본다. 『양자역학 (대학원)』 5장의 반정수 스핀과 이 책 5장의 스피너가 모두 여기서 나온다. 절의 끝에서는 \(SU(2) = S^3\)의 모양을 써서 2장이 미뤄 둔 하르 측도를 구한다.</p>
+
+    <h3 id="s4-double-cover">이중 덮개</h3>
+    <p>3차원 벡터 \(\mathbf v\)를 대각합이 0인 에르미트 행렬 \(\mathbf v\cdot\boldsymbol\sigma\)로 적는다. \(\tfrac12\sigma_i\)는 \(SU(2)\)의 생성자이므로, 여기에 \(U(\cdot)U^\dagger\)로 작용하는 것은 3.3절의 수반 표현이다.</p>
+    <div class="box thm" id="thm-su2-so3-double-cover"><div class="box-h">\(SU(2) \to SO(3)\) 이중 덮개</div>
+      <p>\(U \in SU(2)\)에 대해 다음 식은 3×3 실수 행렬 \(R(U)\)를 정한다.</p>
+      <div class="formula" id="eq-su2-to-so3">\[ \begin{gathered} U(\mathbf v\cdot\boldsymbol\sigma)U^\dagger = \big(R(U)\mathbf v\big)\cdot\boldsymbol\sigma \\ R_{ij}(U) = \tfrac12\operatorname{tr}\big(\sigma_iU\sigma_jU^\dagger\big) \end{gathered} \]</div>
+      <ol type="i">
+        <li>\(R(U) \in SO(3)\)이고, \(R(UV) = R(U)R(V)\)이다.</li>
+        <li>\(R\)의 핵은 \(\{\mathbf 1, -\mathbf 1\}\)이다.</li>
+        <li>\(R\)은 전사이다. 구체적으로 \(U = e^{-i\theta\,\hat{\mathbf n}\cdot\boldsymbol\sigma/2}\)이면 \(R(U)\)는 \(\hat{\mathbf n}\) 둘레 각 \(\theta\)의 회전 \(R(\hat{\mathbf n}, \theta)\)이다.</li>
+      </ol>
+      <p>따라서 \(SU(2)/\{\pm\mathbf 1\} \cong SO(3)\)이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>\(R(U)\)가 정해진다.</i> \(M = U(\mathbf v\cdot\boldsymbol\sigma)U^\dagger\)는 에르미트이고 대각합이 0이므로 \(M = \mathbf v'\cdot\boldsymbol\sigma\)인 실수 벡터 \(\mathbf v'\)가 하나 있고, \(\mathbf v'\)는 \(\mathbf v\)에 선형이다. \(\operatorname{tr}(\sigma_i\sigma_k) = 2\delta_{ik}\)로 성분을 읽으면 식 <a class="ref" href="#eq-su2-to-so3"></a>의 둘째 줄이다.</p>
+    <p>(2) <i>직교 행렬이다.</i> 직접 계산하면 \(\det(\mathbf v\cdot\boldsymbol\sigma) = -v_3^2 - (v_1 - iv_2)(v_1 + iv_2) = -\mathbf v\cdot\mathbf v\)이다. \(U(\cdot)U^\dagger\)는 행렬식을 바꾸지 않으므로 \(R(U)\)는 길이를 보존한다.</p>
+    <p>(3) <i>행렬식이 \(+1\)이다.</i> \(\sigma_1\sigma_2\sigma_3 = i\mathbf 1\)이므로 \(U\sigma_1\sigma_2\sigma_3U^\dagger = i\mathbf 1\)이다. 왼쪽을 \((U\sigma_1U^\dagger)(U\sigma_2U^\dagger)(U\sigma_3U^\dagger)\)로 끊고 \(U\sigma_jU^\dagger = R_{aj}\sigma_a\)를 넣은 뒤 대각합을 취한다. \(\operatorname{tr}(\sigma_a\sigma_b\sigma_c) = 2i\varepsilon_{abc}\)이므로</p>
+    <div class="formula">\[ \begin{aligned} 2i &= R_{a1}R_{b2}R_{c3}\operatorname{tr}(\sigma_a\sigma_b\sigma_c) \\ &= 2i\,\varepsilon_{abc}R_{a1}R_{b2}R_{c3} \\ &= 2i\det R \end{aligned} \]</div>
+    <p>이다. 따라서 \(R(U) \in SO(3)\)이다.</p>
+    <p>(4) <i>준동형.</i> \(UV(\mathbf v\cdot\boldsymbol\sigma)V^\dagger U^\dagger = U\big(R(V)\mathbf v\cdot\boldsymbol\sigma\big)U^\dagger = \big(R(U)R(V)\mathbf v\big)\cdot\boldsymbol\sigma\)이다. 이것으로 i이 끝났다.</p>
+    <p>(5) <i>핵.</i> \(R(U) = \mathbf 1\)이면 \(U\)는 \(\sigma_1, \sigma_2, \sigma_3\) 모두와 교환한다. \(\sigma_3\)과 교환하면 \(U\)는 대각이고, 대각 행렬이 \(\sigma_1\)과도 교환하면 두 대각 성분이 같다. 곧 \(U = \lambda\mathbf 1\)이고 \(\det U = \lambda^2 = 1\)에서 \(\lambda = \pm1\)이다. 거꾸로 \(\pm\mathbf 1\)은 분명히 핵에 있다.</p>
+    <p>(6) <i>전사.</i> \(U(\theta) = e^{-i\theta\,\hat{\mathbf n}\cdot\boldsymbol\sigma/2}\)로 두고 \(\mathbf v(\theta) = R(U(\theta))\mathbf v\)를 미분하자. \([\sigma_i, \sigma_j] = 2i\varepsilon_{ijk}\sigma_k\)이므로</p>
+    <div class="formula" id="eq-spinor-rotation-derivative">\[ \begin{aligned} \frac{d\mathbf v}{d\theta}\cdot\boldsymbol\sigma &= -\tfrac i2\big[\hat{\mathbf n}\cdot\boldsymbol\sigma,\ \mathbf v\cdot\boldsymbol\sigma\big] \\ &= \varepsilon_{ijk}n_iv_j\sigma_k \\ &= (\hat{\mathbf n}\times\mathbf v)\cdot\boldsymbol\sigma \end{aligned} \]</div>
+    <p>이다. \(\mathbf v' = \hat{\mathbf n}\times\mathbf v = (\hat{\mathbf n}\cdot\mathbf L)\mathbf v\)의 해는 <a href="../../math-phys/chapters/ch07.html#eq-rotation-exponential">학부 7장의 \(e^{\theta\,\hat{\mathbf n}\cdot\mathbf L}\mathbf v = R(\hat{\mathbf n}, \theta)\mathbf v\)</a>이다. <a href="../../math-phys/chapters/ch07.html#thm-euler-rotation">오일러의 회전 정리</a>로 \(SO(3)\)의 원소는 모두 이 꼴이므로 \(R\)은 전사다. 마지막 주장은 <a href="ch01.html#thm-first-isomorphism">1장의 제1 동형 정리</a>다. ∎</p>
+    <p>모든 회전에 \(SU(2)\)의 원소가 정확히 둘, \(U\)와 \(-U\)가 대응한다. 회전각 \(\theta\)를 0에서 \(2\pi\)까지 키우면 \(R\)은 제자리로 돌아오지만 \(U\)는 \(\mathbf 1\)에서 \(-\mathbf 1\)로 간다. 그래서 "회전 \(R\)에 \(U\)를 하나씩 정하기"는 부호를 어떻게 골라도 전체에서 연속일 수 없다.</p>
+
+    <div class="box ex" id="ex-su2-rotation-matrix"><div class="box-h">\(SU(2)\)의 원소가 만드는 3×3 회전 행렬</div>
+      <p>(가) 식 <a class="ref" href="#eq-su2-parametrization"></a>의 \(U = x_0\mathbf 1 - i\,\mathbf x\cdot\boldsymbol\sigma\)에서 \(R(U)\)를 \(x_0\)과 \(\mathbf x\)의 다항식으로 구하라. (나) \(x_0 = x_1 = x_2 = x_3 = \tfrac12\)일 때 \(R\)을 쓰고 축과 각을 읽어라.</p>
+      <p><b>풀이.</b> (가) \(\hat{\mathbf n}\sin\tfrac\theta2 = \mathbf x\), \(\cos\tfrac\theta2 = x_0\)을 <a href="../../math-phys/chapters/ch07.html#eq-rotation-axis">학부 7장의 축-각 공식</a> \(R\mathbf v = \mathbf v\cos\theta + (\hat{\mathbf n}\times\mathbf v)\sin\theta + \hat{\mathbf n}(\hat{\mathbf n}\cdot\mathbf v)(1 - \cos\theta)\)에 넣는다. \(\cos\theta = x_0^2 - \mathbf x^2\), \(\hat{\mathbf n}\sin\theta = 2x_0\mathbf x\), \(\hat n_i\hat n_j(1 - \cos\theta) = 2x_ix_j\)이고 \((\hat{\mathbf n}\times\mathbf v)_i = -\varepsilon_{ijk}v_jn_k\)이므로</p>
+      <div class="formula" id="eq-quaternion-rotation">\[ \begin{aligned} R_{ij} &= (x_0^2 - \mathbf x^2)\,\delta_{ij} + 2x_ix_j \\ &\quad - 2x_0\,\varepsilon_{ijk}x_k \end{aligned} \]</div>
+      <p>이다. 삼각함수가 사라지고 2차 다항식이 되었다. \((x_0, \mathbf x) \to -(x_0, \mathbf x)\)에서 그대로인 것이 바로 2대 1이다.</p>
+      <p>(나) \(x_0^2 - \mathbf x^2 = -\tfrac12\), \(2x_ix_j = \tfrac12\), \(2x_0x_k = \tfrac12\)이므로 \(R_{ij} = \tfrac12(1 - \delta_{ij} - \sum_k\varepsilon_{ijk})\)이다. 대각선은 0이고, \((i, j) = (1, 2), (2, 3), (3, 1)\)은 \(\tfrac12(1 - 1) = 0\), 나머지는 \(\tfrac12(1 + 1) = 1\)이다.</p>
+      <div class="formula">\[ R = \begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0\end{pmatrix} \]</div>
+      <p>\(\hat{\mathbf x} \to \hat{\mathbf y} \to \hat{\mathbf z} \to \hat{\mathbf x}\)로 돌리는 회전이다. \(\cos\tfrac\theta2 = \tfrac12\)에서 \(\theta = 120^\circ\), 축은 \((1, 1, 1)/\sqrt3\)이다.</p>
+      <p><b>확인.</b> \(\operatorname{tr}R = 0 = 1 + 2\cos120^\circ\)이다. 이 \(U\)는 <a class="ref" href="#ex-two-rotations-bch"></a>의 (다)에서 \(c = s = \tfrac1{\sqrt2}\)일 때 나온 행렬이고, 두 예제가 같은 회전을 준다. 일반식의 대각합은 \(3(x_0^2 - \mathbf x^2) + 2\mathbf x^2 = 4x_0^2 - 1 = (\operatorname{tr}U)^2 - 1\)이다. 3.6절의 \(\tfrac12 \otimes \tfrac12 = 1 \oplus 0\)을 지표로 쓴 것이다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자역학 (대학원)』 5장은 스핀 ½ 상태의 회전과 블로흐 벡터의 회전을 이 식으로 잇는다. 5장의 <a href="ch05.html#thm-sl2c-double-cover">\(SL(2, \mathbb C) \to SO^+(1, 3)\)</a>은 같은 증명에서 \(\mathbf v\cdot\boldsymbol\sigma\)를 \(x^\mu\sigma_\mu\)로 바꾼 것이다.</p>
+    </div>
+
+    <h3 id="s4-topology">줄일 수 없는 경로</h3>
+    <p>두 군의 모양을 그려 보자. \(SU(2)\)는 \(S^3\)이고(<a class="ref" href="#ex-su2-three-sphere"></a>), 마주 보는 점 \(U\)와 \(-U\)를 하나로 붙인 것이 \(SO(3)\)이다. \(SO(3)\)를 직접 그리려면, 회전 \(R(\hat{\mathbf n}, \theta)\)(\(0 \le \theta \le \pi\))를 원점에서 \(\hat{\mathbf n}\) 방향으로 \(\theta\)만큼 간 점으로 찍는다. 반지름 \(\pi\)인 공이 되는데, 표면에서는 \(R(\hat{\mathbf n}, \pi) = R(-\hat{\mathbf n}, \pi)\)이므로 마주 보는 두 점이 같은 회전이다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 296" role="img" aria-label="SU(2)의 단면인 원. 맨 위가 항등원 1, 맨 아래가 −1이고, 회전각 θ가 0에서 2π까지 커지면 위에서 아래까지 반원을 지난다. U와 −U는 마주 보는 두 점이다"><defs><marker id="f0301-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><text x="12" y="20" class="t">(가) <tspan font-style="italic">SU</tspan>(2): 원점에서 마주 보는 두 점</text><circle cx="190" cy="150" r="92" class="s-line"/><line x1="190" y1="264" x2="190" y2="34" class="s-line" style="stroke-width:1;stroke-dasharray:4 4"/><line x1="68" y1="150" x2="316" y2="150" class="s-line" style="stroke-width:1;stroke-dasharray:4 4"/><path d="M194.6,58.1 A92,92 0 0 1 198.3,241.6" class="s-acc" style="stroke-width:3.5" marker-end="url(#f0301-arr)"/><line x1="260.5" y1="90.9" x2="119.5" y2="209.1" class="s-acc2" style="stroke-width:1.6"/><circle cx="260.5" cy="90.9" r="5" class="f-acc2"/><circle cx="119.5" cy="209.1" r="5" class="f-acc2"/><circle cx="190.0" cy="58.0" r="5" class="f-acc"/><circle cx="190.0" cy="242.0" r="5" class="f-acc"/><circle cx="282.0" cy="150.0" r="5" class="f-acc"/><text x="178" y="50" class="t-math" text-anchor="end"><tspan font-weight="700">1</tspan></text><text x="202" y="50" class="t-dim"><tspan font-style="italic">θ</tspan> = 0</text><text x="178" y="262" class="t-math" text-anchor="end">−<tspan font-weight="700">1</tspan></text><text x="202" y="262" class="t-dim"><tspan font-style="italic">θ</tspan> = 2π</text><text x="292" y="142" class="t-dim"><tspan font-style="italic">θ</tspan> = π</text><text x="269.5" y="85.9" class="t-math acc2"><tspan font-style="italic">U</tspan></text><text x="110.5" y="224.1" class="t-math acc2" text-anchor="end">−<tspan font-style="italic">U</tspan></text><text x="12" y="288" class="t-dim">세로 <tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan> = cos(<tspan font-style="italic">θ</tspan>/2), 가로 <tspan font-weight="700">x</tspan>·<tspan font-weight="700">n</tspan> = sin(<tspan font-style="italic">θ</tspan>/2)</text></svg><svg viewBox="0 0 380 296" role="img" aria-label="SO(3)를 반지름 π인 공으로 그린 단면. 중심이 항등원이고, 표면에서 마주 보는 두 점은 같은 회전이다. 중심에서 위로 나간 경로가 표면 위쪽 점에 닿으면 아래쪽 점에서 이어져 중심으로 돌아온다"><defs><marker id="f0301-arr2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><text x="12" y="20" class="t">(나) <tspan font-style="italic">SO</tspan>(3): 반지름 π인 공</text><circle cx="190" cy="146" r="100" class="f-acc-soft" style="stroke-width:1.5" fill-opacity="0.5"/><line x1="190" y1="140" x2="190" y2="53" class="s-acc" style="stroke-width:3.5" marker-end="url(#f0301-arr2)"/><line x1="190" y1="240" x2="190" y2="155" class="s-acc" style="stroke-width:3.5" marker-end="url(#f0301-arr2)"/><path d="M200,40 C355,24 355,268 200,252" class="s-line" style="stroke-width:1.2;stroke-dasharray:5 4"/><circle cx="190" cy="146" r="5" class="f-acc"/><circle cx="190" cy="46" r="5" class="f-acc"/><circle cx="190" cy="246" r="5" class="f-acc"/><text x="178" y="151" class="t-math" text-anchor="end"><tspan font-weight="700">1</tspan></text><text x="202" y="104" class="t-dim"><tspan font-style="italic">θ</tspan>: 0 → π</text><text x="202" y="198" class="t-dim"><tspan font-style="italic">θ</tspan>: π → 2π</text><text x="178" y="40" class="t-math" text-anchor="end"><tspan font-style="italic">R</tspan>(<tspan font-weight="700">n</tspan>, π)</text><text x="178" y="262" class="t-math" text-anchor="end"><tspan font-style="italic">R</tspan>(−<tspan font-weight="700">n</tspan>, π)</text><text x="368" y="150" class="t-dim" text-anchor="end">같은 회전</text><text x="12" y="288" class="t-dim">점의 방향이 회전축, 중심까지의 거리가 회전각</text></svg></div>
+      <figcaption><b>그림 3-1.</b> 축 \(\hat{\mathbf n}\) 둘레로 \(\theta\)를 0에서 \(2\pi\)까지 돌리는 경로. (가) \(SU(2) = S^3\)를 \(x_0\)축과 \(\hat{\mathbf n}\) 방향이 만드는 평면으로 자른 원. 경로는 \(\mathbf 1\)에서 \(-\mathbf 1\)까지 반원이고 닫히지 않는다. \(U\)와 \(-U\)는 같은 회전이다. (나) \(SO(3)\)를 반지름 \(\pi\)인 공으로 그린 단면. 경로는 표면에 닿는 순간 마주 보는 점에서 이어져 중심으로 돌아오므로 닫힌 경로다.</figcaption>
+    </figure>
+    <!-- sim: su2-double-cover -->
+    <p>그림 3-1의 (나)에서 닫힌 경로는 표면의 마주 보는 두 점을 한 번 건너뛴다. 경로를 조금씩 움직이면 두 점도 함께 움직이지만 언제나 마주 보고 있어야 하므로, 두 점을 만나게 해서 없앨 수 없다. (가)로 옮기면 더 분명하다. \(SO(3)\)에서 항등원을 떠나 항등원으로 돌아오는 닫힌 경로를 \(SU(2)\)에서 \(\mathbf 1\)부터 연속으로 따라가면, 끝점은 \(\mathbf 1\)이거나 \(-\mathbf 1\)이다. 이렇게 따라가는 경로가 언제나 정확히 하나 있고 처음 경로를 연속으로 움직이면 함께 연속으로 움직인다는 것(경로 올림)은 증명 없이 쓴다. 두 값은 떨어져 있으므로 경로를 연속으로 움직이는 동안 끝점은 바뀔 수 없다. 한 점으로 줄어든 경로의 끝점은 \(\mathbf 1\)인데 \(2\pi\) 회전의 끝점은 \(-\mathbf 1\)이므로, \(2\pi\) 회전의 경로는 줄일 수 없다. \(4\pi\) 회전의 경로는 \(S^3\)에서 닫힌 대원이므로 줄일 수 있다. <b>\(SO(3)\)는 단순 연결이 아니고, \(SU(2)\)는 단순 연결이다.</b> 일반적으로 연결된 군 \(G\)에 대해, 단순 연결인 군 \(\tilde G\)와 항등원 근처에서 일대일인 전사 준동형 \(\tilde G \to G\)가 있으면 \(\tilde G\)를 \(G\)의 <span class="term">덮개군</span> <span class="en">(covering group)</span>이라 한다. 핵의 원소가 둘이면 <span class="term">이중 덮개</span> <span class="en">(double cover)</span>다.</p>
+    <p>단순 연결이 중요한 이유는 다음 정리다.</p>
+    <div class="box thm" id="thm-simply-connected-representation"><div class="box-h">단순 연결인 군에서는 리 대수의 표현이 군의 표현이 된다</div>
+      <p>행렬 리 군 \(G\)가 연결되어 있고 단순 연결이라 하자. 행렬 \(T_a^D\)(\(d \times d\))가 \([T_a^D, T_b^D] = if_{abc}T_c^D\)를 만족하면, \(D(e^{i\alpha_aT_a}) = e^{i\alpha_aT_a^D}\)인 \(G\)의 \(d\)차원 연속 표현 \(D\)가 정확히 하나 있다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>항등원 근처에서는 \(D(e^X) = e^{d(X)}\)로 정할 수밖에 없다. BCH 공식에서 \(\ln(e^Xe^Y)\)는 교환자만으로 쓰이고 \(d\)는 교환자를 보존하므로, 작은 \(X, Y\)에서 \(D(e^Xe^Y) = D(e^X)D(e^Y)\)이다. 멀리 있는 \(g\)는 \(\mathbf 1\)에서 \(g\)까지의 경로를 잘게 나눠 \(D(g) = \prod_kD\big(g(t_k)g(t_{k-1})^{-1}\big)\)로 정한다. 더 잘게 나누거나 끝점을 고정하고 경로를 조금 움직여도 값이 그대로임은 항등원 근처의 곱셈 규칙에서 나온다. 남는 걱정은 서로 멀리 떨어진 두 경로가 다른 값을 주는 것인데, 단순 연결이면 한 경로를 다른 경로로 연속으로 옮길 수 있어서 그런 일이 없다. 자세한 증명은 B. C. Hall의 강의록 arXiv:math-ph/0005032 정리 5.33에 있다.</p>
+      </details>
+    </div>
+    <p>따라서 \(SU(2)\)의 표현을 찾는 일은 식 <a class="ref" href="#eq-su2-commutator"></a>를 만족하는 행렬 셋을 찾는 일과 같다. \(SO(3)\)에서는 그렇지 않다. 교환 관계를 만족하는 행렬에서 \(SU(2)\)의 표현 \(D\)를 만들었을 때, \(D(-\mathbf 1) = \mathbf 1\)인 것만 \(SO(3)\)의 표현이 된다. \(-\mathbf 1 = e^{-2\pi iJ_3}\)이므로 조건은 \(e^{-2\pi iJ_3^D} = \mathbf 1\), 곧 \(J_3\)의 고유값이 모두 정수라는 것이다.</p>
+    <div class="callout deep" data-later="qm-grad"><strong>자연은 왜 \(SU(2)\)를 쓰는가</strong><p>공간의 회전은 \(SO(3)\)인데 전자는 \(SO(3)\)의 표현이 아닌 스핀 ½로 변환한다. 모순이 아닌 까닭은 양자 상태가 위상까지만 정해지기 때문이다. 회전 \(R_1R_2\)에 대한 연산자가 \(U(R_1)U(R_2)\)와 위상만큼 달라도 된다. 이런 표현을 사영 표현(projective representation)이라 하고, \(SO(3)\)에서는 위상을 \(\pm1\)까지 줄일 수 있어서 \(SU(2)\)의 보통 표현과 같은 것이 된다. 부호 \(-1\)은 혼자서는 보이지 않지만, 돌린 빔과 돌리지 않은 빔을 간섭시키면 보인다. 물리는 『양자역학 (대학원)』 5장에서 다룬다.</p></div>
+
+    <h3 id="s4-haar">하르 측도</h3>
+    <p>2장의 정리 2.6은 콤팩트 군에서 \(\frac1{\lvert G\rvert}\sum_g\)를 대신할 적분, 곧 왼쪽과 오른쪽 곱셈에 불변이고 전체가 1인 측도가 있다고 했다(식 <a href="ch02.html#eq-haar-invariance">(2.26)</a>). \(SU(2)\)에서는 모양이 답을 준다. \(V \in SU(2)\)를 왼쪽에서 곱하는 것 \(U \mapsto VU\)를 \(\mathbb R^4\)의 벡터 \((x_0, \mathbf x)\)에 대한 변환으로 보자. 행렬 \(x_0\mathbf 1 - i\,\mathbf x\cdot\boldsymbol\sigma\)(길이는 1이 아니어도 된다)는 \(SU(2)\)의 원소에 음이 아닌 수를 곱한 것이고, 왼쪽에 \(V\)를 곱해도 같은 꼴이므로 이 변환은 \(\mathbb R^4\)의 선형 변환이다. 게다가 \(\det(x_0\mathbf 1 - i\,\mathbf x\cdot\boldsymbol\sigma) = x_0^2 + \mathbf x^2\)이 보존되므로 길이를 보존하는 변환, 곧 \(\mathbb R^4\)의 직교 변환이다. 오른쪽 곱도 같다. 직교 변환은 구면의 넓이를 보존한다. 따라서 \(S^3\)의 넓이 \(d\Omega_3\)를 전체 넓이 \(2\pi^2\)(<a href="../../math-phys/chapters/ch11.html#thm-sphere-volume">학부 11장</a>)으로 나눈 것이 하르 측도다.</p>
+    <p>축과 각으로 쓰자. \(x_0 = \cos\psi\), \(\mathbf x = \hat{\mathbf n}\sin\psi\)(\(0 \le \psi \le \pi\))이면 \(\psi\)가 일정한 곳은 반지름 \(\sin\psi\)인 2차원 구면이므로 \(d\Omega_3 = \sin^2\psi\,d\psi\,d\Omega\)이다(\(d\Omega\)는 \(\hat{\mathbf n}\)의 입체각). \(\psi = \theta/2\)를 넣으면 \(d\Omega_3 = \tfrac12\sin^2\tfrac\theta2\,d\theta\,d\Omega\)이고, \(2\pi^2\)으로 나누면 다음을 얻는다.</p>
+    <div class="formula" id="eq-haar-measure-su2">\[ \begin{aligned} &\int_{SU(2)}dg\,f(g) \\ &= \frac1{4\pi^2}\int_0^{2\pi}d\theta\,\sin^2\frac\theta2\int d\Omega\,f(\hat{\mathbf n}, \theta) \end{aligned} \]<div class="where">\(f(\hat{\mathbf n}, \theta)\)는 \(f\big(e^{-i\theta\,\hat{\mathbf n}\cdot\boldsymbol\sigma/2}\big)\)</div></div>
+    <p>\(f = 1\)이면 \(\frac1{4\pi^2}\cdot\pi\cdot4\pi = 1\)로 규격화가 맞는다. \(\theta\)의 범위가 \(2\pi\)까지인 것은 \(SU(2)\)이기 때문이다. \(SU(2)\)에서도 각이 같은 원소들은 켤레다. \(U(\hat{\mathbf n}, \theta)\)를 \(V\)로 켤레하면 \(U(R(V)\hat{\mathbf n}, \theta)\)이고(식 <a class="ref" href="#eq-su2-to-so3"></a>을 지수에 넣은 것), \(R(V)\)로 축을 어느 방향으로든 돌릴 수 있기 때문이다. 그래서 지표 같은 류 함수는 \(\theta\)만의 함수이고, 입체각 적분이 \(4\pi\)가 되어</p>
+    <div class="formula" id="eq-haar-class-function">\[ \int_{SU(2)}dg\,f(\theta) = \frac1\pi\int_0^{2\pi}d\theta\,\sin^2\frac\theta2\,f(\theta) \]</div>
+    <p>이다. 무게 \(\sin^2\tfrac\theta2\)는 작은 회전이 드물다는 뜻이다. \(\theta\)가 작으면 \(\tfrac14\theta^2\)에 비례하는데, 이것은 3차원 공간에서 원점으로부터 거리 \(\theta\)인 구면의 넓이가 \(\theta^2\)에 비례하는 것과 같다. 항등원 근처의 \(SU(2)\)는 평평한 3차원 공간처럼 보인다.</p>
+    <div class="box ex" id="ex-random-rotation-angle"><div class="box-h">무작위로 고른 회전의 평균 회전각</div>
+      <p>\(SO(3)\)에서 하르 측도로 회전을 무작위로 고른다. 회전각 \(\theta\)(\(0 \le \theta \le \pi\))의 평균을 구하라. 각이 \(0\)과 \(\pi\) 사이에서 고르게 분포한다고 잘못 생각했을 때와 비교하라.</p>
+      <p><b>풀이.</b> \(SU(2)\)에서 \((\hat{\mathbf n}, \theta)\)와 \((-\hat{\mathbf n}, 2\pi - \theta)\)는 부호만 다른 원소이고 같은 회전을 준다. 따라서 \(\pi &lt; \theta \le 2\pi\)인 부분을 접어 넣으면 \(SO(3)\)의 회전각의 분포는 \([0, \pi]\)에서 식 <a class="ref" href="#eq-haar-class-function"></a>의 밀도를 두 배한 \(\tfrac2\pi\sin^2\tfrac\theta2 = \tfrac1\pi(1 - \cos\theta)\)이다. 평균은</p>
+      <div class="formula" id="eq-mean-rotation-angle">\[ \begin{aligned} \langle\theta\rangle &= \frac1\pi\int_0^\pi\theta(1 - \cos\theta)\,d\theta \\ &= \frac1\pi\Big(\frac{\pi^2}2 + 2\Big) = \frac\pi2 + \frac2\pi \end{aligned} \]</div>
+      <p>이다. \(\int_0^\pi\theta\cos\theta\,d\theta = \big[\theta\sin\theta + \cos\theta\big]_0^\pi = -2\)를 썼다. 값은 \(2.2074\) rad, 곧 약 \(126.5^\circ\)로 \(90^\circ\)보다 크다.</p>
+      <p><b>확인.</b> 같은 분포로 \(\langle\operatorname{tr}R\rangle\)을 구하면 \(\tfrac1\pi\int_0^\pi(1 - \cos\theta)(1 + 2\cos\theta)\,d\theta = \tfrac1\pi(\pi - \pi) = 0\)이다. 무작위 회전의 평균 행렬 \(\langle R\rangle\)은 어떤 회전을 곱해도 그대로여야 하므로 0이고, 대각합도 0이어야 한다.</p>
+      <p><b>어디에 쓰이나.</b> 이 책의 <a class="ref" href="#prob-isotropic-tensors"></a>은 같은 적분으로 등방 텐서의 수를 센다. 『양자장론』의 고리 적분에서 \(p_\mu p_\nu\)를 방향에 대해 평균하는 것이 유클리드 공간의 회전군에 대한 같은 종류의 평균이다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3.5 -->
+  <section id="s5">
+    <h2>su(2)의 기약 표현</h2>
+    <p>교환 관계 \([J_i, J_j] = i\varepsilon_{ijk}J_k\)를 만족하는 행렬 셋은 지금까지 둘을 보았다. \(\tfrac12\sigma_i\)(2차원)와 \(iL_i\)(3차원)다. 이 밖에 무엇이 있는가. 『양자역학 (대학원)』 5장의 각운동량 고유상태 \(\lvert j, m\rangle\)은 이 물음의 답이고, 4장에서 \(SU(3)\)의 표현을 찾을 때도, 5장에서 로런츠 군의 표현에 이름을 붙일 때도 이 답을 되풀이해 쓴다. 이 절은 교환 관계만으로 유한 차원 기약 표현을 모두 구한다. 미분방정식도 좌표도 쓰지 않는다.</p>
+
+    <h3 id="s5-ladder">사다리 연산자</h3>
+    <p>\(J_3\)을 대각화하고, 나머지 둘을 \(J_3\)의 고유값을 옮기는 조합으로 묶는다.</p>
+    <div class="formula" id="eq-ladder-operators">\[ \begin{gathered} J_\pm = J_1 \pm iJ_2 \\ [J_3, J_\pm] = \pm J_\pm \\ [J_+, J_-] = 2J_3 \end{gathered} \]</div>
+    <p>확인하면 \([J_3, J_1 \pm iJ_2] = iJ_2 \pm i(-iJ_1) = \pm(J_1 \pm iJ_2)\)이고, \([J_1 + iJ_2, J_1 - iJ_2] = -2i[J_1, J_2] = 2J_3\)이다. 둘째 줄의 뜻은 이렇다. \(J_3v = \mu v\)이면 \(J_3J_\pm v = J_\pm J_3v \pm J_\pm v = (\mu \pm 1)J_\pm v\)이다. \(J_\pm v\)는 0이거나, 고유값이 \(\mu \pm 1\)인 고유벡터다. 그래서 \(J_\pm\)를 <span class="term">사다리 연산자</span> <span class="en">(ladder operator)</span>라 한다. 카시미르 연산자는 \(J_\mp J_\pm = J_1^2 + J_2^2 \pm i[J_1, J_2] = J_1^2 + J_2^2 \mp J_3\)에서</p>
+    <div class="formula" id="eq-casimir-ladder">\[ \mathbf J^2 = J_\mp J_\pm + J_3^2 \pm J_3 \]</div>
+    <p>로 쓸 수 있다. 여기까지는 \(J_i\)가 에르미트라는 것을 쓰지 않았다.</p>
+    <div class="box thm" id="thm-su2-irreps"><div class="box-h">\(\mathfrak{su}(2)\)의 기약 표현</div>
+      <p>\(\mathfrak{su}(2)\)의 유한 차원 복소 기약 표현은 동치를 빼면 \(j = 0, \tfrac12, 1, \tfrac32, \ldots\)마다 정확히 하나씩이다. 그 차원은 \(2j + 1\)이고, \(J_3\)의 고유값은 \(m = j, j - 1, \ldots, -j\)가 한 번씩이며, \(\mathbf J^2 = j(j + 1)\mathbf 1\)이다. \(J_i\)가 에르미트가 되게 내적을 고르면 정규 직교 기저 \(\lvert j, m\rangle\)에서 다음과 같다.</p>
+      <div class="formula" id="eq-spin-j-matrices">\[ \begin{aligned} &J_3\lvert j, m\rangle = m\lvert j, m\rangle \\ &J_\pm\lvert j, m\rangle \\ &\quad= \sqrt{j(j{+}1) - m(m{\pm}1)}\,\lvert j, m{\pm}1\rangle \end{aligned} \]</div>
+    </div>
+    <p>이 표현을 스핀 \(j\) 표현이라 하고, 차원 대신 \(j\)로 부른다. \(m\)을 <span class="term">가중치</span> <span class="en">(weight)</span>, 가장 큰 가중치 \(j\)를 <span class="term">최고 가중치</span> <span class="en">(highest weight)</span>라 한다.</p>
+    <p><b>증명.</b> (1) <i>맨 위의 벡터.</i> 유한 차원 복소 공간이므로 \(J_3\)에 고유벡터가 있다. 여기에 \(J_+\)를 거듭 작용하면 고유값이 1씩 커지는 고유벡터들이 나오고, 고유값이 서로 다른 고유벡터는 일차 독립이므로 유한 번 만에 0이 된다. 0이 되기 바로 전의 벡터를 \(v_0\)이라 하면</p>
+    <div class="formula" id="eq-highest-weight-condition">\[ \begin{gathered} J_+v_0 = 0 \\ J_3v_0 = \lambda v_0 \end{gathered} \]</div>
+    <p>이다. \(\lambda\)는 아직 아무 복소수다.</p>
+    <p>(2) <i>내려가기.</i> \(v_k = J_-^kv_0\)으로 두면 \(J_3v_k = (\lambda - k)v_k\)이다. 다시 올리면</p>
+    <div class="formula" id="eq-raise-lowered">\[ J_+v_k = k(2\lambda - k + 1)\,v_{k-1} \]</div>
+    <p>이다. 귀납법으로 보인다. \(k = 0\)이면 양변이 0이다. \(k - 1\)에서 성립하면 \(J_+v_k = J_+J_-v_{k-1} = (J_-J_+ + 2J_3)v_{k-1}\)이고, 계수는 \((k - 1)(2\lambda - k + 2) + 2(\lambda - k + 1) = 2\lambda k - k^2 + k\)이므로 성립한다.</p>
+    <p>(3) <i>사다리는 끝난다.</i> \(v_0, v_1, \ldots\)도 \(J_3\)의 고유값이 모두 다르므로 언젠가 0이 된다. \(v_n \ne 0\)이고 \(v_{n+1} = 0\)인 \(n \ge 0\)이 있다. 식 <a class="ref" href="#eq-raise-lowered"></a>에 \(k = n + 1\)을 넣으면 \(0 = J_+v_{n+1} = (n + 1)(2\lambda - n)v_n\)이므로</p>
+    <div class="formula" id="eq-weight-quantization">\[ \lambda = \frac n2 \equiv j \]</div>
+    <p>이다. 최고 가중치가 정수나 반정수일 수밖에 없다는 것이 여기서 나온다.</p>
+    <p>(4) <i>이것이 전부다.</i> \(v_0, \ldots, v_n\)이 펼치는 공간은 \(J_3, J_+, J_-\)에 불변이고 0이 아니므로, 기약이면 표현 공간 전체다. 차원은 \(n + 1 = 2j + 1\)이고 가중치는 \(j, j - 1, \ldots, j - n = -j\)이다. 이 기저에서 \(J_3, J_\pm\)의 행렬 성분은 \(j\)만으로 정해지므로 \(j\)가 같은 두 기약 표현은 동치다. \(\mathbf J^2\)은 식 <a class="ref" href="#eq-casimir-ladder"></a>의 위쪽 부호를 \(v_0\)에 쓰면 \(j^2 + j\)다.</p>
+    <p>(5) <i>\(j\)마다 정말 있다.</i> \(2j + 1\)차원 공간의 정규 직교 기저 \(\lvert j, m\rangle\)에 식 <a class="ref" href="#eq-spin-j-matrices"></a>로 행렬을 정의하고 교환 관계를 확인하면 된다. \(j(j + 1) - m(m + 1) = (j - m)(j + m + 1)\)이므로</p>
+    <div class="formula">\[ \begin{aligned} [J_+, J_-]\lvert j, m\rangle &= \big[(j + m)(j - m + 1) \\ &\quad - (j - m)(j + m + 1)\big]\lvert j, m\rangle \\ &= 2m\lvert j, m\rangle \end{aligned} \]</div>
+    <p>이고, \([J_3, J_\pm] = \pm J_\pm\)는 \(m\)이 1 바뀌는 것에서 바로 나온다. \(m = \pm j\)에서 제곱근이 0이라 사다리가 저절로 끝난다. 기약인 것은, 0이 아닌 어느 벡터에든 \(J_+\)를 알맞은 횟수만큼 작용하면 \(\lvert j, j\rangle\)의 상수배가 남고, 거기서 \(J_-\)로 모든 기저를 얻기 때문이다.</p>
+    <p>(6) <i>에르미트와 규격화.</i> \(J_i\)가 에르미트가 되는 내적이 있다는 것은 (5)의 행렬이 보여 준다(\(J_+^\dagger = J_-\)). 그런 내적에서 \(\lVert J_\pm\lvert j, m\rangle\rVert^2 = \langle j, m\vert J_\mp J_\pm\vert j, m\rangle = j(j + 1) - m(m \pm 1)\)이므로 계수의 크기는 식 <a class="ref" href="#eq-spin-j-matrices"></a>일 수밖에 없다. 위상은 \(\lvert j, m\rangle\)의 정의를 바꿔 모두 양수로 고른다. ∎</p>
+    <p>마지막에 고른 위상을 <span class="term">콘던-쇼틀리 위상</span> <span class="en">(Condon–Shortley phase)</span>이라 한다. 한 \(j\) 안에서 위상 하나(전체 위상)만 남고 나머지는 모두 정해진다. <a href="../../math-phys/chapters/ch12.html#def-spherical-harmonics">학부 12장의 구면 조화 함수</a> \(Y_l^m\)도 이 위상이다.</p>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 310" role="img" aria-label="스핀 1/2, 1, 3/2, 2의 J3 고유값 사다리. 이웃한 칸 사이의 수는 올림·내림 연산자의 행렬 원소로, j = 1/2은 √1, j = 1은 √2 √2, j = 3/2은 √3 √4 √3, j = 2는 √4 √6 √6 √4이다"><line x1="44" y1="272" x2="44" y2="22" class="s-line" style="stroke-width:1.2"/><text x="30" y="18" class="t-math"><tspan font-style="italic">m</tspan></text><line x1="40" y1="252" x2="48" y2="252" class="s-line" style="stroke-width:1.2"/><text x="34" y="256" class="t-dim" text-anchor="end">−2</text><line x1="40" y1="200" x2="48" y2="200" class="s-line" style="stroke-width:1.2"/><text x="34" y="204" class="t-dim" text-anchor="end">−1</text><line x1="40" y1="148" x2="48" y2="148" class="s-line" style="stroke-width:1.2"/><text x="34" y="152" class="t-dim" text-anchor="end">0</text><line x1="40" y1="96" x2="48" y2="96" class="s-line" style="stroke-width:1.2"/><text x="34" y="100" class="t-dim" text-anchor="end">1</text><line x1="40" y1="44" x2="48" y2="44" class="s-line" style="stroke-width:1.2"/><text x="34" y="48" class="t-dim" text-anchor="end">2</text><line x1="70" y1="122" x2="114" y2="122" class="s-acc" style="stroke-width:3"/><line x1="84" y1="128" x2="84" y2="168" class="s-line" style="stroke-width:1.4"/><text x="94" y="153" class="t">√1</text><line x1="70" y1="174" x2="114" y2="174" class="s-acc" style="stroke-width:3"/><text x="92" y="300" class="t-math" text-anchor="middle"><tspan font-style="italic">j</tspan> = 1/2</text><line x1="158" y1="96" x2="202" y2="96" class="s-acc" style="stroke-width:3"/><line x1="172" y1="102" x2="172" y2="142" class="s-line" style="stroke-width:1.4"/><text x="182" y="127" class="t">√2</text><line x1="158" y1="148" x2="202" y2="148" class="s-acc" style="stroke-width:3"/><line x1="172" y1="154" x2="172" y2="194" class="s-line" style="stroke-width:1.4"/><text x="182" y="179" class="t">√2</text><line x1="158" y1="200" x2="202" y2="200" class="s-acc" style="stroke-width:3"/><text x="180" y="300" class="t-math" text-anchor="middle"><tspan font-style="italic">j</tspan> = 1</text><line x1="246" y1="70" x2="290" y2="70" class="s-acc" style="stroke-width:3"/><line x1="260" y1="76" x2="260" y2="116" class="s-line" style="stroke-width:1.4"/><text x="270" y="101" class="t">√3</text><line x1="246" y1="122" x2="290" y2="122" class="s-acc" style="stroke-width:3"/><line x1="260" y1="128" x2="260" y2="168" class="s-line" style="stroke-width:1.4"/><text x="270" y="153" class="t">√4</text><line x1="246" y1="174" x2="290" y2="174" class="s-acc" style="stroke-width:3"/><line x1="260" y1="180" x2="260" y2="220" class="s-line" style="stroke-width:1.4"/><text x="270" y="205" class="t">√3</text><line x1="246" y1="226" x2="290" y2="226" class="s-acc" style="stroke-width:3"/><text x="268" y="300" class="t-math" text-anchor="middle"><tspan font-style="italic">j</tspan> = 3/2</text><line x1="334" y1="44" x2="378" y2="44" class="s-acc" style="stroke-width:3"/><line x1="348" y1="50" x2="348" y2="90" class="s-line" style="stroke-width:1.4"/><text x="358" y="75" class="t">√4</text><line x1="334" y1="96" x2="378" y2="96" class="s-acc" style="stroke-width:3"/><line x1="348" y1="102" x2="348" y2="142" class="s-line" style="stroke-width:1.4"/><text x="358" y="127" class="t">√6</text><line x1="334" y1="148" x2="378" y2="148" class="s-acc" style="stroke-width:3"/><line x1="348" y1="154" x2="348" y2="194" class="s-line" style="stroke-width:1.4"/><text x="358" y="179" class="t">√6</text><line x1="334" y1="200" x2="378" y2="200" class="s-acc" style="stroke-width:3"/><line x1="348" y1="206" x2="348" y2="246" class="s-line" style="stroke-width:1.4"/><text x="358" y="231" class="t">√4</text><line x1="334" y1="252" x2="378" y2="252" class="s-acc" style="stroke-width:3"/><text x="356" y="300" class="t-math" text-anchor="middle"><tspan font-style="italic">j</tspan> = 2</text></svg></div>
+      <figcaption><b>그림 3-2.</b> 스핀 \(j\) 표현의 가중치 사다리. 가로 막대 하나가 상태 \(\lvert j, m\rangle\)이고, 이웃한 두 막대 사이의 수는 그 둘을 잇는 \(J_\pm\)의 행렬 원소 \(\sqrt{j(j+1) - m(m\pm1)}\)이다. 가운데로 갈수록 크고 위아래로 대칭이다. 정수 \(j\)에는 \(m = 0\)이 있고 반정수 \(j\)에는 없다.</figcaption>
+    </figure>
+
+    <div class="box calc" id="calc-spin-one-matrices"><div class="box-h">\(j = 1\)의 스핀 행렬: 사다리에서 3×3 행렬로</div>
+      <p>식 <a class="ref" href="#eq-spin-j-matrices"></a>로 \(j = 1\)의 \(J_1, J_2, J_3\)을 만들고, 기저를 바꿔 학부 7장의 회전 생성자 \(iL_k\)와 같음을 보인다. 기저의 순서는 \(\lvert1, 1\rangle, \lvert1, 0\rangle, \lvert1, -1\rangle\)이다.</p>
+      <p><b>계산.</b> (1) <i>올림 연산자.</i> \(J_+\lvert1, 0\rangle = \sqrt{2 - 0}\,\lvert1, 1\rangle\), \(J_+\lvert1, -1\rangle = \sqrt{2 - 0}\,\lvert1, 0\rangle\), \(J_+\lvert1, 1\rangle = 0\)이다. 열마다 상을 적으면</p>
+      <div class="formula">\[ J_+ = \sqrt2\begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0\end{pmatrix} \]</div>
+      <p>이고 \(J_- = J_+^\dagger\)이다.</p>
+      <p>(2) <i>\(J_1\)과 \(J_2\).</i> \(J_1 = \tfrac12(J_+ + J_-)\), \(J_2 = \tfrac1{2i}(J_+ - J_-)\)이므로</p>
+      <div class="formula" id="eq-spin-one-matrices">\[ \begin{aligned} J_1 &= \frac1{\sqrt2}\begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0\end{pmatrix} \\ J_2 &= \frac1{\sqrt2}\begin{pmatrix} 0 & -i & 0 \\ i & 0 & -i \\ 0 & i & 0\end{pmatrix} \\ J_3 &= \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & -1\end{pmatrix} \end{aligned} \]</div>
+      <p>이다.</p>
+      <p>(3) <i>제곱의 합.</i> \(J_1^2 = \tfrac12\begin{pmatrix} 1 & 0 & 1 \\ 0 & 2 & 0 \\ 1 & 0 & 1\end{pmatrix}\), \(J_2^2 = \tfrac12\begin{pmatrix} 1 & 0 & -1 \\ 0 & 2 & 0 \\ -1 & 0 & 1\end{pmatrix}\), \(J_3^2 = \operatorname{diag}(1, 0, 1)\)이고, 더하면 \(\operatorname{diag}(2, 2, 2)\)이다.</p>
+      <p>(4) <i>벡터 표현으로.</i> \(iL_3\)의 고유값 \(1, 0, -1\)의 고유벡터는 \(\hat{\mathbf x} + i\hat{\mathbf y}\), \(\hat{\mathbf z}\), \(\hat{\mathbf x} - i\hat{\mathbf y}\)에 비례한다. 위상을 맞추자. \((iL_1 - i\cdot iL_2)\mathbf v = i(\hat{\mathbf x} - i\hat{\mathbf y})\times\mathbf v\)(학부 7장의 \(L_k\mathbf v = \hat{\mathbf e}_k\times\mathbf v\))가 \(J_-\)이고, \((\hat{\mathbf x} - i\hat{\mathbf y})\times(\hat{\mathbf x} + i\hat{\mathbf y}) = 2i\hat{\mathbf z}\)이므로 \(J_-(\hat{\mathbf x} + i\hat{\mathbf y}) = -2\hat{\mathbf z}\)이다. \(\lvert1, 0\rangle = \hat{\mathbf z}\)로 두고 \(J_-\lvert1, 1\rangle = \sqrt2\,\lvert1, 0\rangle\)이 되게 하려면 부호가 \(-\)여야 한다. 같은 방법으로 \(\lvert1, -1\rangle\)을 구하면</p>
+      <div class="formula" id="eq-spherical-basis">\[ \begin{aligned} \lvert1, \pm1\rangle &= \mp\frac{\hat{\mathbf x} \pm i\hat{\mathbf y}}{\sqrt2} \\ \lvert1, 0\rangle &= \hat{\mathbf z} \end{aligned} \]</div>
+      <p>이다. 이 셋을 열로 세운 유니타리 행렬 \(S\)가 두 표현을 잇는다.</p>
+      <p class="calc-result"><b>결과.</b> \(J_1, J_2, J_3\)은 식 <a class="ref" href="#eq-spin-one-matrices"></a>이고, \([J_1, J_2] = iJ_3\), \(\mathbf J^2 = 2\cdot\mathbf 1\)이다. \(S = \dfrac1{\sqrt2}\begin{pmatrix} -1 & 0 & 1 \\ -i & 0 & -i \\ 0 & \sqrt2 & 0\end{pmatrix}\)이면 \(SJ_kS^\dagger = iL_k\)이다.</p>
+      <p><b>확인.</b> \(J_1\)의 특성 다항식은 \(-\lambda^3 + \lambda = -\lambda(\lambda^2 - 1)\)이라 고유값이 \(1, 0, -1\)로 \(J_3\)과 같다. 축을 바꿔도 고유값은 같아야 하기 때문이다. 식 <a class="ref" href="#eq-spherical-basis"></a>의 부호는 \(Y_1^{\pm1} \propto \mp(x \pm iy)/\sqrt2\), \(Y_1^0 \propto z\)인 구면 조화 함수의 부호와 같다. 수반 표현의 카시미르 값 \(f_{acd}f_{bcd} = 2\delta_{ab}\)(3.3절의 킬링 형식)도 \(1\cdot2\)와 맞는다.</p>
+    </div>
+
+    <div class="box code" id="code-spin-matrices" data-run="python" data-packages="numpy" data-check="calc-spin-one-matrices">
+      <div class="box-h">임의의 \(j\)의 스핀 행렬과 \(2\pi\) 회전의 부호</div>
+      <p>식 <a class="ref" href="#eq-spin-j-matrices"></a>을 그대로 행렬로 옮긴다. 반정수를 피하려고 \(n = 2j\)를 인수로 받는다. 먼저 <a class="ref" href="#calc-spin-one-matrices"></a>의 행렬, 교환 관계, 카시미르 값, \(SJ_kS^\dagger = iL_k\)를 확인한다. 그 다음 \(j = 0\)부터 3까지 교환 관계를 검사하고, 비스듬한 축 \(\hat{\mathbf n} = (1, 2, 2)/3\) 둘레의 \(2\pi\) 회전 행렬과 \(\theta = 1\) 회전의 대각합을 계산한다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def spin_matrices(n):        # n = 2j. 기저는 m = j, j-1, ..., -j
+    j, m = n / 2, n / 2 - np.arange(n + 1)
+    # &lt;m+1|J_+|m&gt; = √(j(j+1) - m(m+1)): 대각선 바로 위의 칸
+    Jp = np.diag(np.sqrt(j * (j + 1) - m[1:] * (m[1:] + 1)), 1)
+    return [(Jp + Jp.T) / 2, (Jp - Jp.T) / (2 * 1j), np.diag(m) + 0j]
+
+def comm(A, B):
+    return A @ B - B @ A
+
+def rotation(J, axis, theta):    # e^{-iθ n·J}. n·J를 대각화해서 만든다
+    w, V = np.linalg.eigh(sum(a * M for a, M in zip(axis, J)))
+    return (V * np.exp(-1j * theta * w)) @ V.conj().T
+
+def close(A, B):
+    return np.allclose(A, B, atol=1e-10)
+
+# 1) 손 계산 3.1: j = 1
+J = spin_matrices(2)
+r = np.sqrt(2)
+assert close(J[0] * r, [[0, 1, 0], [1, 0, 1], [0, 1, 0]])
+assert close(J[1] * r, [[0, -1j, 0], [1j, 0, -1j], [0, 1j, 0]])
+assert close(J[2], np.diag([1, 0, -1]))
+assert close(comm(J[0], J[1]), 1j * J[2])
+assert close(sum(M @ M for M in J), 2 * np.eye(3))
+# 학부 7장의 회전 생성자 (L_k)_ab = -ε_kab (지수는 0부터)
+eps = np.zeros((3, 3, 3))
+for a, b, c in [(0, 1, 2), (1, 2, 0), (2, 0, 1)]:
+    eps[a, b, c], eps[a, c, b] = 1, -1
+S = np.array([[-1, 0, 1], [-1j, 0, -1j], [0, r, 0]]) / r
+for k in range(3):           # S의 열이 |1,1&gt;, |1,0&gt;, |1,-1&gt;
+    assert close(S @ J[k] @ S.conj().T, -1j * eps[k])
+
+# 2) 넓히기: j = 0, 1/2, ..., 3
+axis, theta = np.array([1, 2, 2]) / 3, 1.0
+for n in range(7):
+    J = spin_matrices(n)
+    for a, b, c in [(0, 1, 2), (1, 2, 0), (2, 0, 1)]:
+        assert close(comm(J[a], J[b]), 1j * J[c])
+    J2 = sum(M @ M for M in J)
+    assert close(J2, J2[0, 0] * np.eye(n + 1))
+    full = rotation(J, axis, 2 * np.pi)
+    sign = round(full[0, 0].real)
+    assert close(full, sign * np.eye(n + 1))
+    chi = np.trace(rotation(J, axis, theta)).real
+    formula = np.sin((n + 1) * theta / 2) / np.sin(theta / 2)
+    assert abs(chi - formula) &lt; 1e-10
+    print(f"{n / 2} {n + 1} {J2[0, 0].real:5.2f} {sign:+d} {chi:9.6f}")
+
+# 3) 넓히기: j = 50 (101차원). 교환 관계의 가장 큰 오차
+J = spin_matrices(100)
+err = np.abs(comm(J[0], J[1]) - 1j * J[2]).max()
+print(err &lt; 1e-11, f"{np.trace(J[2] @ J[2]).real:.1f}")</code></pre>
+      <pre class="code-out"><code>0.0 1  0.00 +1  1.000000
+0.5 2  0.75 -1  1.755165
+1.0 3  2.00 +1  2.080605
+1.5 4  3.75 -1  1.896640
+2.0 5  6.00 +1  1.248311
+2.5 6  8.75 -1  0.294352
+3.0 7 12.00 +1 -0.731674
+True 85850.0</code></pre>
+      <p class="code-note">앞의 일곱 줄에는 \(j\), 차원, \(\mathbf J^2\)의 값, \(2\pi\) 회전 행렬 \(\pm\mathbf 1\)의 부호, \(\theta = 1\)에서의 지표가 차례로 적혀 있다. 셋째 줄이 <a class="ref" href="#calc-spin-one-matrices"></a>이고, 카시미르 값은 \(j(j + 1)\)이다. 부호는 정수 \(j\)에서 \(+1\), 반정수 \(j\)에서 \(-1\)로, 축을 \(z\)축이 아닌 방향으로 골라도 같다. 지표는 아래 식 <a class="ref" href="#eq-su2-character"></a>과 <code>assert</code>로 비교했다. \(j = 1\)의 값은 \(1 + 2\cos1 = 2.080605\)이다. 마지막 줄은 101차원에서도 교환 관계가 반올림 오차 안에서 맞는다는 것과 \(\operatorname{tr}J_3^2 = \tfrac13j(j + 1)(2j + 1) = 85850\)이다.</p>
+    </div>
+
+    <h3 id="s5-characters">지표와 직교성</h3>
+    <p><a class="ref" href="#thm-simply-connected-representation"></a>에 따라 스핀 \(j\) 행렬은 모두 \(SU(2)\)의 표현 \(D^{(j)}\)를 준다. 각이 같은 원소는 켤레이므로(3.4절) 지표는 각만의 함수이고, \(z\)축 둘레 회전에서 계산하면 된다. \(e^{-i\theta J_3}\)은 대각 성분이 \(e^{-im\theta}\)인 대각 행렬이고, 등비급수를 더하면 다음과 같다.</p>
+    <div class="formula" id="eq-su2-character">\[ \begin{aligned} \chi_j(\theta) &= \sum_{m=-j}^{j}e^{-im\theta} \\ &= \frac{\sin\big((j + \tfrac12)\theta\big)}{\sin(\theta/2)} \end{aligned} \]</div>
+    <p>정수 \(j = l\)이면 구면 조화 함수에서 얻은 <a href="ch02.html#eq-rotation-character-l">2장 식 (2.27)</a>과 같다. 새로운 것은 반정수다. \(\chi_{1/2}(\theta) = 2\cos\tfrac\theta2\)이고, \(\chi_j(\theta + 2\pi) = (-1)^{2j}\chi_j(\theta)\)이므로 반정수의 지표는 \(SU(2)\) 위에서만 한 값으로 정해진다. 실제로</p>
+    <div class="formula" id="eq-two-pi-sign">\[ D^{(j)}(-\mathbf 1) = e^{-2\pi iJ_3} = (-1)^{2j}\,\mathbf 1 \]</div>
+    <p>이다. 3.4절의 조건에 따라 <b>\(SO(3)\)의 기약 표현은 정수 \(j\)뿐이고, \(SU(2)\)의 기약 표현은 반정수까지 모두다.</b> 지표가 같은 표현은 동치이므로, 구면 조화 함수 \(Y_l^m\)이 펼치는 공간 \(\mathcal H_l\)은 스핀 \(l\) 표현이고 \(SO(3)\)의 표현으로 기약이다. 2장이 증명 없이 쓴 "\(l\) 준위의 상태는 회전군의 기약 표현을 이룬다"는 말이 이것으로 증명되었다.</p>
+    <p>하르 측도로 직교성을 확인하자. 식 <a class="ref" href="#eq-haar-class-function"></a>에서 \(\sin^2\tfrac\theta2\)가 두 지표의 분모를 정확히 지우고, \(u = \theta/2\)로 바꾸면</p>
+    <div class="formula" id="eq-su2-character-orthogonality">\[ \begin{aligned} &\int_{SU(2)}dg\,\chi_j(g)^*\chi_{j'}(g) \\ &= \frac2\pi\int_0^\pi du\,\sin\big((2j{+}1)u\big) \\ &\quad\times\sin\big((2j'{+}1)u\big) = \delta_{jj'} \end{aligned} \]</div>
+    <p>이다. 2장의 지표의 직교성이 구간 \([0, \pi]\)의 사인 함수의 직교성이 되었다. 이것으로 <a class="ref" href="#thm-su2-irreps"></a>을 다른 길로 점검할 수 있다. 목록에 없는 기약 표현이 있다면 그 지표 \(\chi\)는 모든 \(\chi_j\)와 직교해야 하고, 그러면 \(\chi\sin u\)가 모든 \(\sin(nu)\)(\(n = 1, 2, \ldots\))와 직교한다. 사인 함수들은 완비이므로 연속 함수 \(\chi\)는 0이어야 하는데, \(\chi(\mathbf 1)\)은 차원이라 0이 아니다. 따라서 빠진 것이 없다.</p>
+    <p>유한 차원이지만 기약이 아닌 표현은 어떤가. \(SU(2)\)는 콤팩트하므로 2장의 정리 2.6에 따라 스핀 \(j\)들의 직합으로 쪼개지고, 중복도는 \(m_j = \int dg\,\chi_j^*\chi\)다. 가중치만 세어도 된다. 스핀 \(j\)는 가중치 \(m\)(\(\lvert m\rvert \le j\), \(j - m\)은 정수)을 한 번씩 주므로, 가중치 \(m\)의 개수를 \(n(m)\)이라 하면</p>
+    <div class="formula" id="eq-weight-counting">\[ m_j = n(j) - n(j + 1) \]</div>
+    <p>이다. 다음 절에서 이 식으로 텐서곱을 분해한다.</p>
+    <div class="callout deep"><strong>합 \(\sum_rd_r^2 = \lvert G\rvert\)의 자리: 페터-바일 정리</strong><p>유한군에서는 기약 표현의 행렬 성분 \(\sum_rd_r^2\)개가 군 위의 함수 전체의 직교 기저였다. 콤팩트 군 \(G\)에서는 \(\sqrt{d_r}\,D^{(r)}_{ij}(g)\)들이 하르 측도로 제곱 적분할 수 있는 함수의 공간 \(L^2(G)\)의 완비 정규 직교 기저가 된다. 이것이 페터-바일 정리(Peter–Weyl theorem)다. \(U(1)\)에서는 푸리에 급수의 완비성이고, \(SU(2)\)에서는 구면 조화 함수 전개를 \(S^3\)로 넓힌 것이다. 이 책은 이 정리를 증명하지 않고 진술만 쓴다. 알려진 증명은 11장의 <a href="ch11.html#def-compact-operator">콤팩트 연산자</a>의 스펙트럼 정리에 기댄다.</p></div>
+  </section>
+
+  <!-- ============================================================ 3.6 -->
+  <section id="s6">
+    <h2>텐서곱과 클렙시-고든 분해</h2>
+    <p>수소 원자의 \(p\) 전자는 궤도 각운동량 \(l = 1\)과 스핀 \(\tfrac12\)을 함께 가진다. 상태는 \(3 \times 2 = 6\)개이고, 스핀-궤도 결합 \(\mathbf L\cdot\mathbf S\)는 이 여섯을 넷과 둘로 가른다. 어느 상태가 넷에 속하는지를 정하는 수가 클렙시-고든 계수이고, 『양자역학 (대학원)』 6장과 10장(미세 구조)이 이 표를 쓴다. 2장의 말로는 두 기약 표현의 <a href="ch02.html#def-tensor-product-representation">텐서곱</a>을 분해하는 일이다. 이 절은 먼저 지표로 무엇이 몇 번 나오는지 정하고, 그 다음 사다리 연산자로 기저를 직접 만든다. 글자 하나의 뜻이 바뀐다. 3.5절까지 \(L_k\)는 학부 7장의 실수 반대칭 행렬이었지만, 이 절부터 \(\mathbf L\)은 에르미트인 궤도 각운동량이다(\(l = 1\)이면 앞의 기호로 \(iL_k\)이다).</p>
+    <p>텐서곱 표현 \(D^{(j_1)} \otimes D^{(j_2)}\)의 생성자부터 구하자. \(e^{-i\varepsilon J^{(1)}_k} \otimes e^{-i\varepsilon J^{(2)}_k}\)을 \(\varepsilon\)의 1차까지 전개하면</p>
+    <div class="formula" id="eq-total-angular-momentum">\[ J_k = J^{(1)}_k \otimes \mathbf 1 + \mathbf 1 \otimes J^{(2)}_k \]</div>
+    <p>이다. 군의 원소는 곱해지고 생성자는 더해진다. 흔히 \(\mathbf J = \mathbf J_1 + \mathbf J_2\)로 줄여 쓴다. 특히 \(\lvert j_1, m_1\rangle \otimes \lvert j_2, m_2\rangle\)(앞으로 \(\lvert m_1; m_2\rangle\))는 \(J_3\)의 고유벡터이고 가중치는 \(m_1 + m_2\)다.</p>
+    <div class="box thm" id="thm-clebsch-gordan-series"><div class="box-h">클렙시-고든 급수 <span class="en">(Clebsch–Gordan series)</span></div>
+      <p>\(SU(2)\)의 스핀 \(j_1\) 표현과 스핀 \(j_2\) 표현의 텐서곱은 다음과 같이 분해되고, 각 \(j\)는 한 번씩만 나온다.</p>
+      <div class="formula" id="eq-clebsch-gordan-series">\[ \begin{aligned} j_1 \otimes j_2 &= \bigoplus_{j=\lvert j_1 - j_2\rvert}^{j_1 + j_2}j \\ &= (j_1 + j_2) \oplus (j_1 + j_2 - 1) \\ &\quad \oplus \cdots \oplus \lvert j_1 - j_2\rvert \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> \(j_1 \ge j_2\)라 하자. 텐서곱의 지표는 곱이므로(<a href="ch02.html#eq-product-character">2장 식 (2.33)</a>), 식 <a class="ref" href="#eq-su2-character"></a>에서 앞의 지표는 분수로, 뒤의 지표는 합으로 쓴다.</p>
+    <div class="formula" id="eq-character-product-su2">\[ \begin{aligned} &\sin\tfrac\theta2\;\chi_{j_1}(\theta)\,\chi_{j_2}(\theta) \\ &= \sum_{m=-j_2}^{j_2}\sin\big((j_1 + \tfrac12)\theta\big)\cos m\theta \\ &= \sum_{m=-j_2}^{j_2}\sin\big((j_1 + m + \tfrac12)\theta\big) \end{aligned} \]</div>
+    <p>첫 등호에서 \(e^{-im\theta}\)와 \(e^{im\theta}\)를 짝지어 \(\cos m\theta\)로, 둘째 등호에서 \(\sin a\cos b = \tfrac12[\sin(a + b) + \sin(a - b)]\)와 \(m \to -m\)을 썼다. 양변을 \(\sin\tfrac\theta2\)로 나누면 오른쪽은 \(j = j_1 + m\)이 \(j_1 - j_2\)부터 \(j_1 + j_2\)까지 하나씩 커질 때의 \(\sum_j\chi_j(\theta)\)이다. 지표의 직교성(식 <a class="ref" href="#eq-su2-character-orthogonality"></a>)에 따라 지표의 이런 전개는 하나뿐이고, 계수가 중복도다. ∎</p>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 306" role="img" aria-label="3/2 ⊗ 1의 열두 상태를 (m1, m2) 격자에 놓은 그림. 점선은 m1 + m2가 같은 상태를 잇고, ㄱ자 모양의 세 고리가 점을 6개, 4개, 2개씩 묶는다. 각각 j = 5/2, 3/2, 1/2이다"><line x1="308.0" y1="46.8" x2="352.8" y2="89.4" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><text x="355.8" y="100.4" class="t-dim"><tspan font-style="italic">m</tspan> = 5/2</text><line x1="228.0" y1="46.8" x2="352.8" y2="165.4" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><text x="355.8" y="176.4" class="t-dim">3/2</text><line x1="148.0" y1="46.8" x2="352.8" y2="241.4" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><text x="355.8" y="252.4" class="t-dim">1/2</text><line x1="68.0" y1="46.8" x2="272.8" y2="241.4" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><text x="275.8" y="252.4" class="t-dim">−1/2</text><line x1="68.0" y1="122.8" x2="192.8" y2="241.4" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><text x="195.8" y="252.4" class="t-dim">−3/2</text><line x1="68.0" y1="198.8" x2="112.8" y2="241.4" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><text x="115.8" y="252.4" class="t-dim">−5/2</text><path d="M324.0,62.0 L84.0,62.0 L84.0,214.0" class="s-acc" style="stroke-width:4;stroke-linejoin:round;stroke-opacity:0.75"/><path d="M324.0,138.0 L164.0,138.0 L164.0,214.0" class="s-acc2" style="stroke-width:4;stroke-linejoin:round;stroke-opacity:0.75"/><path d="M324.0,214.0 L244.0,214.0" class="s-line" style="stroke-width:4;stroke-linejoin:round;stroke-opacity:0.75"/><circle cx="324.0" cy="62.0" r="5.5" class="f-dim"/><circle cx="324.0" cy="138.0" r="5.5" class="f-dim"/><circle cx="324.0" cy="214.0" r="5.5" class="f-dim"/><text x="324.0" y="270" class="t-dim" text-anchor="middle">3/2</text><circle cx="244.0" cy="62.0" r="5.5" class="f-dim"/><circle cx="244.0" cy="138.0" r="5.5" class="f-dim"/><circle cx="244.0" cy="214.0" r="5.5" class="f-dim"/><text x="244.0" y="270" class="t-dim" text-anchor="middle">1/2</text><circle cx="164.0" cy="62.0" r="5.5" class="f-dim"/><circle cx="164.0" cy="138.0" r="5.5" class="f-dim"/><circle cx="164.0" cy="214.0" r="5.5" class="f-dim"/><text x="164.0" y="270" class="t-dim" text-anchor="middle">−1/2</text><circle cx="84.0" cy="62.0" r="5.5" class="f-dim"/><circle cx="84.0" cy="138.0" r="5.5" class="f-dim"/><circle cx="84.0" cy="214.0" r="5.5" class="f-dim"/><text x="84.0" y="270" class="t-dim" text-anchor="middle">−3/2</text><text x="42" y="66.0" class="t-dim" text-anchor="end">1</text><text x="42" y="142.0" class="t-dim" text-anchor="end">0</text><text x="42" y="218.0" class="t-dim" text-anchor="end">−1</text><text x="204" y="292" class="t-math" text-anchor="middle"><tspan font-style="italic">m</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="22" y="38" class="t-math"><tspan font-style="italic">m</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><text x="204" y="48" class="t" text-anchor="middle"><tspan font-style="italic">j</tspan> = 5/2</text><text x="284" y="128" class="t" text-anchor="middle"><tspan font-style="italic">j</tspan> = 3/2</text><text x="284" y="204" class="t" text-anchor="middle"><tspan font-style="italic">j</tspan> = 1/2</text></svg></div>
+      <figcaption><b>그림 3-3.</b> \(\tfrac32 \otimes 1\)의 열두 상태 \(\lvert m_1; m_2\rangle\). 점선은 \(m = m_1 + m_2\)가 같은 상태를 잇는다. 꺾인 고리 하나는 가중치 \(j, j - 1, \ldots, -j\)를 한 번씩 지나므로 스핀 \(j\) 표현 하나만큼의 상태를 센다. 고리는 개수를 세는 장치이고, \(\lvert j, m\rangle\)은 점선 위의 여러 상태가 섞인 것이다.</figcaption>
+    </figure>
+    <p>그림 3-3은 같은 정리를 식 <a class="ref" href="#eq-weight-counting"></a>으로 센 것이다. 가중치 \(m\)의 상태 수는 \(m = j_1 + j_2\)에서 1이고, 1씩 내려갈 때마다 하나씩 늘다가 \(m = j_1 - j_2\)에서 \(2j_2 + 1\)에 이르러 멈춘다. 하나 늘어난 자리마다 새 스핀 \(j\)가 시작한다. 차원도 맞는다. \(\sum_j(2j + 1) = (j_1 + j_2 + 1)^2 - (j_1 - j_2)^2 = (2j_1 + 1)(2j_2 + 1)\)이다.</p>
+
+    <h3 id="s6-coefficients">클렙시-고든 계수</h3>
+    <div class="box def" id="def-clebsch-gordan-coefficient"><div class="box-h">클렙시-고든 계수</div>
+      <p>\(j_1 \otimes j_2\) 안의 스핀 \(j\) 표현의 표준 기저를 곱 기저로 전개한 계수를 <span class="term">클렙시-고든 계수</span> <span class="en">(Clebsch–Gordan coefficient)</span>라 한다.</p>
+      <div class="formula" id="eq-clebsch-gordan-definition">\[ \begin{aligned} \lvert j, m\rangle = \sum_{m_1, m_2}&\lvert j_1, m_1\rangle \otimes \lvert j_2, m_2\rangle \\ &\times\langle j_1m_1; j_2m_2\vert j\,m\rangle \end{aligned} \]</div>
+      <p>각 \(j\)의 전체 위상은 콘던-쇼틀리 관례로 정한다: \(\langle j_1j_1; j_2\,(j - j_1)\vert j\,j\rangle > 0\).</p>
+    </div>
+    <p>계수의 성질은 다음과 같다.</p>
+    <ul>
+      <li><b>선택 규칙.</b> \(m = m_1 + m_2\)이고 \(\lvert j_1 - j_2\rvert \le j \le j_1 + j_2\)가 아니면 0이다.</li>
+      <li><b>실수이고 유니타리.</b> \(J_\pm\)의 행렬 원소가 모두 실수라 계수도 실수로 정해진다. 두 정규 직교 기저를 잇는 행렬이므로 행과 열이 모두 정규 직교다.
+        <div class="formula" id="eq-clebsch-gordan-orthonormality">\[ \begin{aligned} &\sum_{m_1, m_2}\langle m_1; m_2\vert j\,m\rangle\langle m_1; m_2\vert j'm'\rangle \\ &\quad= \delta_{jj'}\delta_{mm'} \\ &\sum_{j, m}\langle m_1; m_2\vert j\,m\rangle\langle m_1'; m_2'\vert j\,m\rangle \\ &\quad= \delta_{m_1m_1'}\delta_{m_2m_2'} \end{aligned} \]<div class="where">\(\langle m_1; m_2\vert j\,m\rangle\)은 \(\langle j_1m_1; j_2m_2\vert j\,m\rangle\)을 줄인 것</div></div></li>
+      <li><b>순서를 바꾸면 부호가 붙을 수 있다.</b> \(\langle j_1m_1; j_2m_2\vert j\,m\rangle = (-1)^{j_1 + j_2 - j}\langle j_2m_2; j_1m_1\vert j\,m\rangle\)이다. 맨 위 상태의 조건 \(J_+\lvert j, j\rangle = 0\)에서 이웃한 계수(\(m_1\)이 1 다른 것)는 부호가 반대다. 왼쪽의 관례는 \(m_1 = j_1\)인 계수를, 오른쪽의 관례는 \(m_2 = j_2\)인 계수를 양수로 놓는데, 둘 사이는 \(j_1 + j_2 - j\)칸이다.</li>
+    </ul>
+
+    <div class="box ex" id="ex-two-spin-half"><div class="box-h">두 스핀 ½의 단일항과 삼중항</div>
+      <p>(가) \(\tfrac12 \otimes \tfrac12\)의 기저 \(\lvert j, m\rangle\)을 모두 구하라. (나) \(\mathbf S_1\cdot\mathbf S_2\)의 고유값을 구하라.</p>
+      <p><b>풀이.</b> (가) 급수는 \(\tfrac12 \otimes \tfrac12 = 1 \oplus 0\)이다. \(\lvert\uparrow\uparrow\rangle\)은 가중치 1인 유일한 상태이므로 \(\lvert1, 1\rangle\)이다. \(J_-\)를 작용하면 왼쪽은 \(\sqrt2\,\lvert1, 0\rangle\), 오른쪽은 \(\lvert\downarrow\uparrow\rangle + \lvert\uparrow\downarrow\rangle\)이다. 한 번 더 내리면 \(\lvert\downarrow\downarrow\rangle\)이다. \(\lvert0, 0\rangle\)은 \(\lvert1, 0\rangle\)에 수직이고, 관례에 따라 \(\lvert\uparrow\downarrow\rangle\)의 계수가 양수다.</p>
+      <div class="formula" id="eq-singlet-triplet">\[ \begin{aligned} \lvert1, 1\rangle &= \lvert\uparrow\uparrow\rangle \\ \lvert1, 0\rangle &= \tfrac1{\sqrt2}\big(\lvert\uparrow\downarrow\rangle + \lvert\downarrow\uparrow\rangle\big) \\ \lvert1, -1\rangle &= \lvert\downarrow\downarrow\rangle \\ \lvert0, 0\rangle &= \tfrac1{\sqrt2}\big(\lvert\uparrow\downarrow\rangle - \lvert\downarrow\uparrow\rangle\big) \end{aligned} \]</div>
+      <p>앞의 셋을 <span class="term">삼중항</span> <span class="en">(triplet)</span>, 뒤의 하나를 <span class="term">단일항</span> <span class="en">(singlet)</span>이라 한다.</p>
+      <p>(나) \(\mathbf J^2 = \mathbf S_1^2 + \mathbf S_2^2 + 2\,\mathbf S_1\cdot\mathbf S_2\)이고 \(\mathbf S_i^2 = \tfrac34\)이므로</p>
+      <div class="formula" id="eq-spin-spin-eigenvalues">\[ \begin{aligned} \mathbf S_1\cdot\mathbf S_2 &= \tfrac12\big[j(j + 1) - \tfrac32\big] \\ &= \begin{cases} +\tfrac14 & (j = 1) \\ -\tfrac34 & (j = 0) \end{cases} \end{aligned} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> \(\operatorname{tr}(\mathbf S_1\cdot\mathbf S_2) = \sum_i\operatorname{tr}S_i\operatorname{tr}S_i = 0\)이고, \(3\cdot\tfrac14 - \tfrac34 = 0\)이다. 삼중항은 두 스핀의 맞바꿈에 대칭, 단일항은 반대칭이다. <a href="ch02.html#eq-symmetric-square">2장의 대칭 곱의 지표</a>로도 \(\tfrac12[\chi_{1/2}(\theta)^2 + \chi_{1/2}(2\theta)] = \tfrac12[4\cos^2\tfrac\theta2 + 2\cos\theta] = 1 + 2\cos\theta = \chi_1(\theta)\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자역학 (대학원)』 15장은 이 대칭을 두 전자의 공간 상태와 짝지어 교환 상호작용을 설명한다. 단일항이 모든 \(U \otimes U\)에 불변이라는 것은 5장에서 <a href="ch05.html#eq-spinor-epsilon-invariant">스피너의 지수를 올리고 내리는 \(\varepsilon_{ab}\)</a>가 된다.</p>
+    </div>
+
+    <div class="box calc" id="calc-clebsch-gordan-one-half"><div class="box-h">\(1 \otimes \tfrac12 = \tfrac32 \oplus \tfrac12\): 클렙시-고든 계수 전부</div>
+      <p>\(p\) 전자의 \(l = 1\)과 스핀 \(\tfrac12\)을 합성한다. \(\lvert m_1; \uparrow\rangle\), \(\lvert m_1; \downarrow\rangle\)로 쓰고, <a class="ref" href="#def-clebsch-gordan-coefficient"></a>의 위상을 따른다. \(J_- = L_- + S_-\)이고, \(L_-\)의 계수는 \(\sqrt2\)(\(1 \to 0\), \(0 \to -1\)), \(S_-\)의 계수는 1이다.</p>
+      <p><b>계산.</b> (1) <i>맨 위.</i> \(\lvert\tfrac32, \tfrac32\rangle = \lvert1; \uparrow\rangle\)이다.</p>
+      <p>(2) <i>한 칸 내리기.</i> 왼쪽에서 \(J_-\lvert\tfrac32, \tfrac32\rangle = \sqrt3\,\lvert\tfrac32, \tfrac12\rangle\), 오른쪽에서 \(\sqrt2\,\lvert0; \uparrow\rangle + \lvert1; \downarrow\rangle\)이므로</p>
+      <div class="formula">\[ \lvert\tfrac32, \tfrac12\rangle = \sqrt{\tfrac23}\,\lvert0; \uparrow\rangle + \sqrt{\tfrac13}\,\lvert1; \downarrow\rangle \]</div>
+      <p>이다.</p>
+      <p>(3) <i>또 한 칸.</i> 왼쪽 계수는 \(\sqrt{\tfrac{15}4 + \tfrac14} = 2\)이다. 오른쪽은 \(\sqrt{\tfrac23}\big(\sqrt2\lvert{-1}; \uparrow\rangle + \lvert0; \downarrow\rangle\big) + \sqrt{\tfrac13}\sqrt2\,\lvert0; \downarrow\rangle = \tfrac2{\sqrt3}\lvert{-1}; \uparrow\rangle + 2\sqrt{\tfrac23}\,\lvert0; \downarrow\rangle\)이므로</p>
+      <div class="formula">\[ \lvert\tfrac32, -\tfrac12\rangle = \sqrt{\tfrac13}\,\lvert{-1}; \uparrow\rangle + \sqrt{\tfrac23}\,\lvert0; \downarrow\rangle \]</div>
+      <p>이다. 마지막은 \(\lvert\tfrac32, -\tfrac32\rangle = \lvert{-1}; \downarrow\rangle\)이다.</p>
+      <p>(4) <i>\(j = \tfrac12\).</i> \(\lvert\tfrac12, \tfrac12\rangle\)은 가중치 \(\tfrac12\)인 상태 가운데 \(\lvert\tfrac32, \tfrac12\rangle\)에 수직인 것이고, \(\lvert1; \downarrow\rangle\)의 계수가 양수다. 한 칸 내리면(왼쪽 계수 1) \(\lvert0; \downarrow\rangle\)의 계수는 \(\sqrt{\tfrac23}\sqrt2 - \sqrt{\tfrac13} = \sqrt{\tfrac13}\), \(\lvert{-1}; \uparrow\rangle\)의 계수는 \(-\sqrt{\tfrac13}\sqrt2 = -\sqrt{\tfrac23}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 계수의 표다(빈칸은 0). 열은 \(\lvert j, m\rangle\), 행은 \(\lvert m_1; m_2\rangle\)이다.</p>
+      <div class="table-wrap"><table class="cayley">
+        <thead><tr><th></th><th>\(\tfrac32, \tfrac32\)</th><th>\(\tfrac32, \tfrac12\)</th><th>\(\tfrac12, \tfrac12\)</th><th>\(\tfrac32, -\tfrac12\)</th><th>\(\tfrac12, -\tfrac12\)</th><th>\(\tfrac32, -\tfrac32\)</th></tr></thead>
+        <tbody>
+          <tr><th>\(1; \uparrow\)</th><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><th>\(1; \downarrow\)</th><td></td><td>\(\sqrt{1/3}\)</td><td>\(\sqrt{2/3}\)</td><td></td><td></td><td></td></tr>
+          <tr><th>\(0; \uparrow\)</th><td></td><td>\(\sqrt{2/3}\)</td><td>\(-\sqrt{1/3}\)</td><td></td><td></td><td></td></tr>
+          <tr><th>\(0; \downarrow\)</th><td></td><td></td><td></td><td>\(\sqrt{2/3}\)</td><td>\(\sqrt{1/3}\)</td><td></td></tr>
+          <tr><th>\(-1; \uparrow\)</th><td></td><td></td><td></td><td>\(\sqrt{1/3}\)</td><td>\(-\sqrt{2/3}\)</td><td></td></tr>
+          <tr><th>\(-1; \downarrow\)</th><td></td><td></td><td></td><td></td><td></td><td>1</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>확인.</b> 스핀-궤도 결합으로 점검한다. \(\mathbf J^2 = \mathbf L^2 + \mathbf S^2 + 2\,\mathbf L\cdot\mathbf S\)에서 \(\mathbf L\cdot\mathbf S = \tfrac12[j(j + 1) - 2 - \tfrac34]\)이므로 \(j = \tfrac32\)에서 \(\tfrac12\), \(j = \tfrac12\)에서 \(-1\)이다. 대각합은 \(4\cdot\tfrac12 - 2\cdot1 = 0\)이다. 직접 하면 \(\mathbf L\cdot\mathbf S = L_3S_3 + \tfrac12(L_+S_- + L_-S_+)\)는 \(\lvert1; \downarrow\rangle, \lvert0; \uparrow\rangle\)에서 \(\begin{pmatrix} -\tfrac12 & \tfrac1{\sqrt2} \\ \tfrac1{\sqrt2} & 0\end{pmatrix}\)이고, 셋째 열의 벡터 \((\sqrt{\tfrac23}, -\sqrt{\tfrac13})\)에 곱하면 \((-\sqrt{\tfrac23}, \sqrt{\tfrac13})\), 곧 고유값 \(-1\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-clebsch-gordan" data-run="python" data-packages="numpy sympy" data-check="calc-clebsch-gordan-one-half">
+      <div class="box-h">\(\mathbf J^2\)의 대각화로 만드는 클렙시-고든 계수</div>
+      <p>식 <a class="ref" href="#eq-total-angular-momentum"></a>의 행렬을 만들고, \(j\)마다 가중치 \(m = j\)인 블록에서 \(\mathbf J^2\)의 고유값 \(j(j + 1)\)의 고유벡터를 찾는다. 부호를 콘던-쇼틀리 관례로 고정한 뒤 \(J_-\)로 내려간다. <a class="ref" href="#calc-clebsch-gordan-one-half"></a>의 표를 확인하고 \(1 \otimes 1\)과 \(\tfrac32 \otimes 1\)로 넓힌다. 반정수를 피하려고 \(n = 2j\)를 인수로 쓴다.</p>
+      <pre><code class="language-python">import numpy as np
+from fractions import Fraction
+
+def spin_matrices(n):        # 코드 3.1과 같다. n = 2j
+    j, m = n / 2, n / 2 - np.arange(n + 1)
+    Jp = np.diag(np.sqrt(j * (j + 1) - m[1:] * (m[1:] + 1)), 1)
+    return [(Jp + Jp.T) / 2, (Jp - Jp.T) / (2 * 1j), np.diag(m) + 0j]
+
+def total_J(n1, n2):         # J_i = J1_i ⊗ 1 + 1 ⊗ J2_i
+    return [np.kron(A, np.eye(n2 + 1)) + np.kron(np.eye(n1 + 1), B)
+            for A, B in zip(spin_matrices(n1), spin_matrices(n2))]
+
+def clebsch_gordan(n1, n2):
+    """{(j, m): |j m&gt;의 성분}. 성분의 순서는 basis와 같다"""
+    basis = [(n1 / 2 - a, n2 / 2 - b) for a in range(n1 + 1)
+             for b in range(n2 + 1)]
+    J = total_J(n1, n2)
+    J2 = sum(A @ A for A in J).real
+    Jm = (J[0] - 1j * J[1]).real
+    states = {}
+    for n in range(n1 + n2, abs(n1 - n2) - 1, -2):
+        j = n / 2
+        # m = j인 블록에서 J²의 고유값 j(j+1)의 고유벡터를 찾는다
+        idx = [i for i, (a, b) in enumerate(basis) if a + b == j]
+        w, V = np.linalg.eigh(J2[np.ix_(idx, idx)])
+        v = np.zeros(len(basis))
+        v[idx] = V[:, np.argmin(abs(w - j * (j + 1)))]
+        v *= np.sign(v[idx[0]])     # idx[0]은 m1 = j1: 콘던-쇼틀리
+        states[j, j] = v
+        for k in range(n):          # J_-로 한 칸씩 내린다 (m = j - k)
+            v = Jm @ v / np.sqrt((n - k) * (k + 1))
+            states[j, j - k - 1] = v
+    return basis, states
+
+def show(n1, n2):            # m &gt; 0(또는 j = 0)인 상태만 찍는다
+    basis, states = clebsch_gordan(n1, n2)
+    for (j, m), v in states.items():
+        if m &gt; 0 or j == 0:
+            c = [f"{'-' if x &lt; 0 else '+'}√({q}) [{a:g},{b:g}]"
+                 for (a, b), x in zip(basis, v)
+                 if (q := Fraction(x * x).limit_denominator(999))]
+            print(f"|{j:g},{m:g}&gt; =", *c)
+
+# 1) 손 계산 3.2: 1 ⊗ 1/2
+basis, states = clebsch_gordan(2, 1)
+a, b = np.sqrt(2 / 3), np.sqrt(1 / 3)
+hand = {(1.5, 1.5): {(1, .5): 1}, (1.5, -1.5): {(-1, -.5): 1},
+        (1.5, .5): {(1, -.5): b, (0, .5): a},
+        (1.5, -.5): {(0, -.5): a, (-1, .5): b},
+        (.5, .5): {(1, -.5): a, (0, .5): -b},
+        (.5, -.5): {(0, -.5): b, (-1, .5): -a}}
+assert states.keys() == hand.keys() and all(np.allclose(
+    v, [hand[k].get(p, 0) for p in basis]) for k, v in states.items())
+
+# 2) 넓히기: 1 ⊗ 1과 3/2 ⊗ 1. [m1,m2]가 |m1&gt;|m2&gt;이다
+show(2, 2)
+show(3, 2)
+
+# 검산: sympy의 완성품과 3/2 ⊗ 1의 모든 계수를 비교한다
+from sympy import Rational
+from sympy.physics.quantum.cg import CG
+basis, states = clebsch_gordan(3, 2)
+Q = lambda x: Rational(int(2 * x), 2)
+err = max(abs(CG(*map(Q, (1.5, p, 1, q, j, m))).doit() - x)
+          for (j, m), v in states.items()
+          for (p, q), x in zip(basis, v))
+print(len(states), err &lt; 1e-12)</code></pre>
+      <pre class="code-out"><code>|2,2&gt; = +√(1) [1,1]
+|2,1&gt; = +√(1/2) [1,0] +√(1/2) [0,1]
+|1,1&gt; = +√(1/2) [1,0] -√(1/2) [0,1]
+|0,0&gt; = +√(1/3) [1,-1] -√(1/3) [0,0] +√(1/3) [-1,1]
+|2.5,2.5&gt; = +√(1) [1.5,1]
+|2.5,1.5&gt; = +√(2/5) [1.5,0] +√(3/5) [0.5,1]
+|2.5,0.5&gt; = +√(1/10) [1.5,-1] +√(3/5) [0.5,0] +√(3/10) [-0.5,1]
+|1.5,1.5&gt; = +√(3/5) [1.5,0] -√(2/5) [0.5,1]
+|1.5,0.5&gt; = +√(2/5) [1.5,-1] +√(1/15) [0.5,0] -√(8/15) [-0.5,1]
+|0.5,0.5&gt; = +√(1/2) [1.5,-1] -√(1/3) [0.5,0] +√(1/6) [-0.5,1]
+12 True</code></pre>
+      <p class="code-note">앞의 네 줄은 \(1 \otimes 1 = 2 \oplus 1 \oplus 0\)이다. \(j = 2\)와 0은 맞바꿈에 대칭, \(j = 1\)은 반대칭이다. \(\lvert0, 0\rangle\)은 두 벡터의 내적에 해당하는 \(\sum_i\hat{\mathbf e}_i \otimes \hat{\mathbf e}_i\)를 식 <a class="ref" href="#eq-spherical-basis"></a>의 기저로 쓰고 \(-\tfrac1{\sqrt3}\)을 곱한 것이고, \(j = 1\)은 외적에 해당한다. 다음 여섯 줄은 \(\tfrac32 \otimes 1 = \tfrac52 \oplus \tfrac32 \oplus \tfrac12\)이고, 줄마다 제곱의 합이 1이다. \(m &lt; 0\)인 상태는 찍지 않았다. 마지막 줄은 \(\tfrac32 \otimes 1\)의 상태 수 12와, 곱 기저 12개와의 계수 \(12 \times 12 = 144\)개(0이 아닌 것은 28개)가 모두 SymPy의 값과 같다는 확인이다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3.7 -->
+  <section id="s7">
+    <h2>위그너-에카르트 정리</h2>
+    <p>『양자역학 (대학원)』 6장은 원자가 빛을 낼 때 어느 전이가 허용되고 그 세기의 비가 얼마인지를 묻고, 10장은 자기장 속에서 준위가 어떻게 갈라지는지를 묻는다. 답은 모두 \(\langle j'm'\vert\mathbf r\vert j\,m\rangle\) 같은 행렬 원소에 있다. \(j = 2\)에서 \(j' = 1\)로 가는 것만 세어도 \(3 \times 3 \times 5 = 45\)개다. 그런데 위치나 자기 모멘트처럼 회전에서 묶음으로 변환하는 연산자는, 상태에 작용할 때 각운동량을 하나 더 보태는 것처럼 행동한다. 그래서 45개의 수가 3.6절의 클렙시-고든 계수와 수 하나로 모두 정해진다. 이 절은 그런 연산자를 정의하고, 2장의 슈어 보조정리로 이 사실을 증명한다.</p>
+
+    <h3 id="s7-tensor-operator">기약 텐서 연산자</h3>
+    <div class="box def" id="def-irreducible-tensor-operator"><div class="box-h">기약 텐서 연산자</div>
+      <p>\(SU(2)\)가 유니타리 표현 \(U\)로 상태 공간에 작용할 때, 연산자 \(2k + 1\)개의 묶음 \(T^{(k)}_q\)(\(q = -k, \ldots, k\))가</p>
+      <div class="formula" id="eq-tensor-operator-su2">\[ U(g)\,T^{(k)}_q\,U(g)^{-1} = \sum_{q'}T^{(k)}_{q'}D^{(k)}_{q'q}(g) \]</div>
+      <p>를 만족하면 \(k\)차 <span class="term">기약 텐서 연산자</span> <span class="en">(irreducible tensor operator)</span>라 한다. 미분하면 다음과 같다.</p>
+      <div class="formula" id="eq-tensor-operator-commutators">\[ \begin{aligned} &[J_3, T^{(k)}_q] = q\,T^{(k)}_q \\ &[J_\pm, T^{(k)}_q] \\ &\quad= \sqrt{k(k{+}1) - q(q{\pm}1)}\;T^{(k)}_{q\pm1} \end{aligned} \]</div>
+    </div>
+    <p>2장 2.7절의 "\(D^{(s)}\)처럼 변환하는 연산자"를 \(SU(2)\)로 옮긴 것이다. \(k = 0\)은 회전에 불변인 스칼라이고, \(k = 1\)은 벡터 연산자 \(\mathbf V\)를 식 <a class="ref" href="#eq-spherical-basis"></a>처럼 묶은 \(V_0 = V_3\), \(V_{\pm1} = \mp(V_1 \pm iV_2)/\sqrt2\)이다.</p>
+
+    <h3 id="s7-theorem">정리와 증명</h3>
+    <div class="box thm" id="thm-wigner-eckart"><div class="box-h">위그너-에카르트 정리 <span class="en">(Wigner–Eckart theorem)</span></div>
+      <p>\(\lvert\alpha j m\rangle\)과 \(\lvert\alpha'j'm'\rangle\)이 각각 스핀 \(j\)와 \(j'\)의 표준 기저로 변환하는 상태(\(\alpha, \alpha'\)은 나머지 양자수)이고 \(T^{(k)}_q\)가 기약 텐서 연산자이면</p>
+      <div class="formula" id="eq-wigner-eckart">\[ \begin{aligned} &\langle\alpha'j'm'\vert T^{(k)}_q\vert\alpha j m\rangle \\ &= \langle j\,m; k\,q\vert j'm'\rangle\,\langle\alpha'j'\Vert T^{(k)}\Vert\alpha j\rangle \end{aligned} \]</div>
+      <p>이다. 오른쪽의 둘째 인수는 \(m, m', q\)와 무관한 수이고 <span class="term">환산 행렬 원소</span> <span class="en">(reduced matrix element)</span>라 한다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>연산자를 작용한 벡터는 텐서곱처럼 변환한다.</i> \(w_{mq} = T^{(k)}_q\lvert\alpha j m\rangle\)이면 \(U w_{mq} = (UT^{(k)}_qU^{-1})\,U\lvert\alpha j m\rangle = \sum_{n, p}w_{np}\,D^{(j)}_{nm}D^{(k)}_{pq}\)이다. 따라서 \(\lvert j, m\rangle \otimes \lvert k, q\rangle \mapsto w_{mq}\)로 정한 선형 사상 \(\Phi\)는 \(U(g)\Phi = \Phi\,(D^{(j)} \otimes D^{(k)})(g)\)를 만족한다.</p>
+    <p>(2) <i>슈어 보조정리.</i> 텐서곱 안의 스핀 \(j''\)의 기저 \(\lvert j'', m''\rangle\)을 \(\Phi\)로 보낸 것도 \(D^{(j'')}\)로 변환한다. \(A_{m'm''} = \langle\alpha'j'm'\vert\Phi\vert j'', m''\rangle\)로 두고 가운데에 \(U(g)\)를 넣어 왼쪽과 오른쪽으로 작용시키면 \(D^{(j')}(g)A = AD^{(j'')}(g)\)이다. <a href="ch02.html#thm-schur-lemma">2장의 슈어 보조정리</a>에 따라 \(j'' \ne j'\)이면 \(A = 0\)이고 \(j'' = j'\)이면 \(A = c\,\mathbf 1\)이다. 곧 \(A_{m'm''} = c\,\delta_{j'j''}\delta_{m'm''}\)이고 \(c\)는 \(m', m''\)과 무관하다.</p>
+    <p>(3) <i>되돌리기.</i> 식 <a class="ref" href="#eq-clebsch-gordan-orthonormality"></a>의 완비성으로 \(w_{mq} = \sum_{j'', m''}\Phi\lvert j'', m''\rangle\,\langle j\,m; k\,q\vert j''m''\rangle\)이다. \(\langle\alpha'j'm'\vert\)을 곱하면 \(j'' = j'\), \(m'' = m'\)인 항만 남아 \(\langle j\,m; k\,q\vert j'm'\rangle\,c\)이고, \(c\)가 환산 행렬 원소다. ∎</p>
+    <p>기하는 클렙시-고든 계수에, 물리는 수 하나에 들어간다. \((2j' + 1)(2k + 1)(2j + 1)\)개의 행렬 원소가 적분 하나로 정해지고, \(m' = m + q\)와 \(\lvert j - k\rvert \le j' \le j + k\)가 아니면 모두 0이라는 선택 규칙이 나온다. 2장의 선택 규칙(<a href="ch02.html#thm-finite-group-selection-rule">정리 2.9</a>)을 회전군에서 완성한 것이다.</p>
+    <div class="callout warn"><strong>환산 행렬 원소의 규격화는 교재마다 다르다</strong><p>오른쪽에 \(1/\sqrt{2j + 1}\)이나 \(1/\sqrt{2j' + 1}\)을 떼어 놓는 교재가 많고, 클렙시-고든 계수의 순서를 \(\langle k\,q; j\,m\vert j'm'\rangle\)으로 쓰면 부호 \((-1)^{j + k - j'}\)이 달라진다. 이 책은 식 <a class="ref" href="#eq-wigner-eckart"></a>처럼 아무 인수도 떼지 않는다. 환산 행렬 원소의 표를 가져다 쓸 때는 정의부터 확인한다.</p></div>
+    <div class="box ex" id="ex-reduced-angular-momentum"><div class="box-h">각운동량 자신의 환산 행렬 원소와 사중극 모멘트</div>
+      <p>(가) \(j \ge \tfrac12\)일 때 벡터 연산자 \(\mathbf J\)의 환산 행렬 원소 \(\langle j\Vert J\Vert j\rangle\)을 구하고, \(\langle j\,m; 1\,0\vert j\,m\rangle\)의 닫힌 식을 얻어라. (나) 스핀 ½인 원자핵이 전기 사중극 모멘트(\(k = 2\))를 가질 수 없음을 보여라.</p>
+      <p><b>풀이.</b> (가) \(c = \langle j\Vert J\Vert j\rangle\)이라 하자. \(q = 0\)에서 \(m = c\,\langle j\,m; 1\,0\vert j\,m\rangle\)이다. \(c\)는 \(\lvert j, j\rangle\)의 규격화에서 정한다. \(\langle j, j\vert J_{+1}\vert j, j{-}1\rangle = -\sqrt{2j}/\sqrt2 = -\sqrt j\)이므로 0이 아닌 계수는 \(\langle j\,j; 1\,0\vert j\,j\rangle = j/c\)와 \(\langle j\,(j{-}1); 1\,1\vert j\,j\rangle = -\sqrt j/c\) 둘이다. 제곱의 합이 1이므로 \(c^2 = j^2 + j\)이고, 콘던-쇼틀리 관례에서 앞의 것이 양수라 \(c > 0\)이다.</p>
+      <div class="formula" id="eq-reduced-angular-momentum">\[ \begin{gathered} \langle j\Vert J\Vert j\rangle = \sqrt{j(j + 1)} \\ \langle j\,m; 1\,0\vert j\,m\rangle = \frac m{\sqrt{j(j + 1)}} \end{gathered} \]</div>
+      <p>(나) \(\tfrac12 \otimes 2 = \tfrac52 \oplus \tfrac32\)에는 \(\tfrac12\)이 없으므로 계수 \(\langle\tfrac12\,m; 2\,q\vert\tfrac12\,m'\rangle\)이 모두 0이고, 스핀 ½ 상태 사이의 사중극 행렬 원소도 모두 0이다.</p>
+      <p><b>확인.</b> \(j = 1\)이면 \(\langle1\,1; 1\,0\vert1\,1\rangle = \tfrac1{\sqrt2}\), \(\langle1\,0; 1\,0\vert1\,0\rangle = 0\)이다. <a class="ref" href="#code-clebsch-gordan"></a>의 셋째 줄에서 \(\lvert1, 1\rangle\)의 \([1, 0]\) 계수가 \(\sqrt{1/2}\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 \(j\) 안에서는 모든 벡터 연산자가 \(\mathbf J\)의 상수배라는 것(사영 정리)이 여기서 나온다. 『양자역학 (대학원)』 6장과 10장의 제이만 효과가 이것으로 \(g\) 인자를 구한다(<a class="ref" href="#prob-code-wigner-eckart"></a>).</p>
+    </div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>행렬 리 군은 \(GL(n, \mathbb C)\)의 닫힌 부분군이고, 리 대수 \(\mathfrak g\)는 모든 실수 \(t\)에서 \(e^{tX} \in G\)인 \(X\)의 모임이다. \(\mathfrak g\)는 교환자에 닫힌 실수 벡터 공간이고 그 차원이 \(\dim G\)다. \(\dim U(n) = n^2\), \(\dim SU(n) = n^2 - 1\), \(\dim SO(n) = \tfrac12n(n-1)\).</li>
+      <li>이 책의 생성자는 에르미트이고 원소는 \(e^{i\alpha_aT_a}\), \([T_a, T_b] = if_{abc}T_c\), \(\operatorname{tr}(T_aT_b) = \tfrac12\delta_{ab}\)(\(SU(N)\)의 기본 표현)다. 이 규격화에서 \(f_{abc}\)는 실수이고 완전 반대칭이다. 회전은 \(e^{-i\theta\,\hat{\mathbf n}\cdot\mathbf J}\)다.</li>
+      <li>BCH: \(\ln(e^Xe^Y) = X + Y + \tfrac12[X, Y] + \tfrac1{12}[X, [X, Y]] + \tfrac1{12}[Y, [Y, X]] + \cdots\). 군의 곱은 항등원 근처에서 교환자만으로 정해진다.</li>
+      <li>수반 표현은 \((T_a^{\text{adj}})_{bc} = -if_{abc}\), 카시미르 연산자는 \(T_aT_a = C_2(R)\,\mathbf 1\)이다. \(SU(2)\)의 수반 표현은 3차원 벡터다. \(\mathfrak{so}(4) \cong \mathfrak{su}(2) \oplus \mathfrak{su}(2)\)이고 벡터는 \((\tfrac12, \tfrac12)\)이다.</li>
+      <li>\(U(\mathbf v\cdot\boldsymbol\sigma)U^\dagger = (R\mathbf v)\cdot\boldsymbol\sigma\)가 핵이 \(\{\pm\mathbf 1\}\)인 전사 준동형 \(SU(2) \to SO(3)\)이다. \(SU(2) = S^3\)는 단순 연결이라 리 대수의 표현이 모두 군의 표현이 되고, \(SO(3)\)에서는 정수 스핀만 그렇다.</li>
+      <li>\(SU(2)\)의 류 함수의 적분은 \(\int dg\,f = \tfrac1\pi\int_0^{2\pi}\sin^2\tfrac\theta2\,f(\theta)\,d\theta\)이고, \(\chi_j(\theta) = \dfrac{\sin((j + \frac12)\theta)}{\sin(\theta/2)}\)는 정규 직교다.</li>
+      <li>\(\mathfrak{su}(2)\)의 기약 표현은 \(j = 0, \tfrac12, 1, \ldots\)마다 하나이고 \(2j + 1\)차원이다. \(J_\pm\lvert j, m\rangle = \sqrt{j(j+1) - m(m\pm1)}\,\lvert j, m\pm1\rangle\), \(\mathbf J^2 = j(j + 1)\), \(e^{-2\pi iJ_3} = (-1)^{2j}\).</li>
+      <li>\(j_1 \otimes j_2 = \bigoplus_{j=\lvert j_1 - j_2\rvert}^{j_1 + j_2}j\). 클렙시-고든 계수는 맨 위 상태에서 \(J_-\)로 내려가며 구하고 실수다. 위그너-에카르트: \(\langle\alpha'j'm'\vert T^{(k)}_q\vert\alpha jm\rangle = \langle j\,m; k\,q\vert j'm'\rangle\,\langle\alpha'j'\Vert T^{(k)}\Vert\alpha j\rangle\).</li>
     </ol>
+    <div class="callout deep" data-later="qm-grad"><strong>다음에 쓰이는 곳: 『양자역학 (대학원)』</strong><p>5장(회전과 각운동량)은 <a class="ref" href="#thm-su2-irreps"></a>의 표준 기저에서 회전 행렬 \(D^{(j)}\)를 오일러 각으로 쓴다. 6장(각운동량 합성)은 <a class="ref" href="#def-clebsch-gordan-coefficient"></a>을 3j 기호로 바꾸고 <a class="ref" href="#thm-wigner-eckart"></a>을 응용한다. 8장(수소 원자)은 <a class="ref" href="#ex-so4-su2-su2"></a>으로 \(n^2\) 축퇴를 설명하고, 10장(섭동론)의 미세 구조는 <a class="ref" href="#calc-clebsch-gordan-one-half"></a>의 표와 \(\mathbf L\cdot\mathbf S\)의 고유값을 쓴다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>2장(로런츠 군의 표현과 장)은 이 책 5장을 거쳐 \(\mathfrak{su}(2) \oplus \mathfrak{su}(2)\)의 이름표 \((j_1, j_2)\)로 장을 분류한다. 15장(비가환 게이지 이론)에서 게이지장은 수반 표현의 장이고, 공변 미분에 \((T_a^{\text{adj}})_{bc} = -if_{abc}\)가 들어간다. 파인만 규칙의 꼭짓점마다 붙는 \(f_{abc}\)와 색 인자는 이 장의 규격화를 그대로 따른다.</p></div>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>15장의 \(O(N)\) 모형에서 장 \(\phi\)는 \(O(N)\)의 벡터 표현이다. 0이 아닌 벡터 하나를 그대로 두는 부분군은 \(O(N - 1)\)이고, 생성자의 수의 차 \(\tfrac12N(N-1) - \tfrac12(N-1)(N-2) = N - 1\)이 퍼텐셜이 평평한 방향, 곧 골드스톤 모드의 수다. 1장의 궤도-안정자 정리를 차원으로 센 것이다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. \(SU(3)\)와 \(SO(5)\)의 생성자의 수는?</p><div class="opts">
+        <button class="opt">9와 10</button>
+        <button class="opt" data-correct>8과 10</button>
+        <button class="opt">8과 25</button>
+        <button class="opt">3과 5</button>
+      </div><div class="quiz-exp">\(\mathfrak{su}(n)\)은 대각합이 0인 에르미트 행렬이라 \(n^2 - 1 = 8\)개, \(\mathfrak{so}(n)\)은 반대칭 행렬이라 \(\tfrac12n(n-1) = 10\)개다. 9는 \(U(3)\)의 수다. 생성자의 수는 행렬의 크기가 아니라 군의 차원이다.</div></div>
+      <div class="quiz-q"><p>2. \(\mathfrak{su}(2)\)와 \(\mathfrak{so}(3)\)는 교환 관계가 같다. 그런데 \(SU(2)\)와 \(SO(3)\)가 다른 군인 까닭은?</p><div class="opts">
+        <button class="opt">BCH 공식이 3차부터 달라서</button>
+        <button class="opt">\(SU(2)\)는 복소 행렬이고 \(SO(3)\)는 실수 행렬이라서</button>
+        <button class="opt" data-correct>항등원 근처에서는 같지만 군 전체의 모양이 달라서</button>
+        <button class="opt">\(SO(3)\)가 콤팩트하지 않아서</button>
+      </div><div class="quiz-exp">BCH 공식은 교환자만 쓰므로 항등원 근처의 곱셈은 똑같다. 차이는 \(SU(2) = S^3\)가 단순 연결이고 \(SO(3) \cong SU(2)/\{\pm\mathbf 1\}\)은 아니라는 데 있다. 행렬이 실수인지는 상관없다. \(SU(2)\)도 4×4 실수 행렬로 쓸 수 있다. 두 군은 모두 콤팩트하다.</div></div>
+      <div class="quiz-q"><p>3. 스핀 \(\tfrac32\) 상태를 \(x\)축 둘레로 \(2\pi\) 돌리면?</p><div class="opts">
+        <button class="opt">그대로다</button>
+        <button class="opt" data-correct>\(-1\)배가 된다</button>
+        <button class="opt">\(m\)마다 다른 위상이 붙는다</button>
+        <button class="opt">\(x\)축에 대해 뒤집힌다</button>
+      </div><div class="quiz-exp">\(e^{-2\pi iJ_1}\)은 \(J_1\)의 고유값 \(\pm\tfrac12, \pm\tfrac32\)에서 모두 \(e^{\mp i\pi} = e^{\mp3i\pi} = -1\)이므로 \(-\mathbf 1\)이다. 어느 축이든 같다. 이 행렬은 \(D^{(j)}(-\mathbf 1) = (-1)^{2j}\mathbf 1\)이고, \(-\mathbf 1\)은 \(SU(2)\)의 모든 원소와 교환하므로 슈어 보조정리로도 상수배여야 한다.</div></div>
+      <div class="quiz-q"><p>4. \(\operatorname{tr}(T_aT_b) = \tfrac12\delta_{ab}\) 규격화에서 \(SU(2)\)의 수반 표현의 카시미르 값 \(C_2\)는?</p><div class="opts">
+        <button class="opt">\(\tfrac34\)</button>
+        <button class="opt">1</button>
+        <button class="opt" data-correct>2</button>
+        <button class="opt">3</button>
+      </div><div class="quiz-exp">수반 표현은 \(j = 1\)이므로 \(j(j + 1) = 2\)다. \(\tfrac34\)은 \(j = \tfrac12\)인 기본 표현의 값이고 3은 수반 표현의 차원이다. \((T_aT_a)_{bc} = f_{abd}f_{acd} = 2\delta_{bc}\)로도 같다. 4장에서 \(SU(N)\)의 값은 \(N\)이 된다.</div></div>
+      <div class="quiz-q"><p>5. \(2 \otimes \tfrac32\)를 분해하면 기약 표현이 몇 개이고, 가중치 \(m = \tfrac12\)인 상태는 몇 개인가?</p><div class="opts">
+        <button class="opt">5개, 4개</button>
+        <button class="opt" data-correct>4개, 4개</button>
+        <button class="opt">4개, 1개</button>
+        <button class="opt">2개, 2개</button>
+      </div><div class="quiz-exp">\(j\)는 \(\tfrac12, \tfrac32, \tfrac52, \tfrac72\)의 넷이고 차원의 합은 \(2 + 4 + 6 + 8 = 20 = 5 \times 4\)다. 반정수 스핀은 모두 \(m = \tfrac12\)인 상태를 하나씩 가지므로 상태도 넷이다. 기약 표현의 수는 \(2\min(j_1, j_2) + 1\)이고, 큰 쪽의 차원 5가 아니다.</div></div>
+      <div class="quiz-q"><p>6. 어떤 1차 기약 텐서 연산자에서 \(\langle2\,2\vert T^{(1)}_0\vert2\,2\rangle = 6\)임을 알았다(상태는 \(\lvert j\,m\rangle\)). \(\langle2\,1\vert T^{(1)}_0\vert2\,1\rangle\)의 값은?</p><div class="opts">
+        <button class="opt">6</button>
+        <button class="opt" data-correct>3</button>
+        <button class="opt">0</button>
+        <button class="opt">환산 행렬 원소를 따로 알아야 한다</button>
+      </div><div class="quiz-exp">위그너-에카르트 정리에서 \(m\) 의존성은 \(\langle2\,m; 1\,0\vert2\,m\rangle = m/\sqrt6\)에만 있으므로 값은 \(m\)에 비례한다(\(m' = m\)일 때만 0이 아니다). 값 하나를 알면 환산 행렬 원소 \(6\cdot\sqrt6/2 = 3\sqrt6\)이 정해지고 나머지가 모두 나온다. 연산자가 무엇인지는 몰라도 된다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+
+    <div class="prob" id="prob-heisenberg-bch" data-level="1"><p>\(3 \times 3\) 행렬 \(X, Y, Z\)를 각각 \((1, 2)\), \((2, 3)\), \((1, 3)\) 성분만 1이고 나머지가 0인 행렬이라 하자. (가) \([X, Y] = Z\)이고 \(Z\)가 \(X, Y\)와 교환함을 보이고, \(e^{aX}e^{bY}\)를 직접 곱해 BCH 공식과 비교하라. (나) \(e^{aX}e^{bY} = e^{abZ}e^{bY}e^{aX}\)를 보여라. (다) \([x, p] = i\)일 때 병진 \(e^{-iap}\)와 위상 곱하기 \(e^{ibx}\)를 바꾸면 어떤 위상이 붙는가. (→ 『양자역학 (대학원)』 2·9장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(XY = Z\), \(YX = 0\)이므로 \([X, Y] = Z\)이고, \(Z\)와 \(X\) 또는 \(Y\)의 곱은 어느 순서로든 0이다. \(X^2 = Y^2 = 0\)이므로 \(e^{aX}e^{bY} = (\mathbf 1 + aX)(\mathbf 1 + bY) = \mathbf 1 + aX + bY + abZ\)이다. BCH 공식에서는 3차 이상이 사라지므로 지수가 \(W = aX + bY + \tfrac12abZ\)여야 한다. \(W^2 = abXY = abZ\), \(W^3 = 0\)이므로 \(e^W = \mathbf 1 + W + \tfrac12W^2 = \mathbf 1 + aX + bY + abZ\)로 같다.</p>
+        <p>(나) 같은 방법으로 \(e^{bY}e^{aX} = \exp(aX + bY - \tfrac12abZ)\)이고, \(Z\)가 모두와 교환하므로 \(e^{abZ}\)를 곱하면 \(e^{aX}e^{bY}\)가 된다.</p>
+        <p>(다) 증명은 교환자가 \(X, Y\)와 교환한다는 것만 썼으므로 \([-iap, ibx] = ab[p, x] = -iab\)에 그대로 쓴다. \(e^{-iap}e^{ibx} = e^{-iab}\,e^{ibx}e^{-iap}\)이다. 병진과 위상 곱하기는 \(ab\)가 \(2\pi\)의 정수배일 때만 교환한다. 자기장 속의 병진이 교환하지 않는 것도 같은 꼴이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-linear-molecule-o2" data-level="2"><p>선형 분자의 대칭 변환군 \(C_{\infty v} \cong O(2)\)는 회전 \(R_\varphi\)와 거울 반사 \(\sigma_\varphi\)(거울면의 방향이 \(\varphi\))로 이루어진다. (가) 켤레류를 구하라. (나) 하르 측도로 하는 평균은 \(\frac12\int\frac{d\varphi}{2\pi}f(R_\varphi) + \frac12\int\frac{d\varphi}{2\pi}f(\sigma_\varphi)\)이다. 1차원 표현 \(\Sigma^+\)(자명)와 \(\Sigma^-\)(\(\det\)), 그리고 \(\lvert m\rvert = 1, 2, 3, \ldots\)의 상태 \(e^{\pm im\phi}\)가 이루는 2차원 표현(차례로 \(\Pi, \Delta, \Phi, \ldots\))이 기약이고 서로 동치가 아님을 보여라. (다) \(\Pi \otimes \Pi\)를 대칭 곱과 반대칭 곱으로 나누어 분해하고, 반결합 \(\pi\) 궤도에 전자 둘이 있는 산소 분자에서 가능한 스핀과 \(\Sigma, \Delta\)의 짝을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 반사로 켤레하면 \(\sigma R_\varphi\sigma^{-1} = R_{-\varphi}\)이므로 \(\{R_\varphi, R_{-\varphi}\}\)가 켤레류다(\(\varphi = 0, \pi\)는 혼자). 회전으로 켤레하면 거울면이 돌아가므로 모든 반사가 한 켤레류다.</p>
+        <p>(나) \(R_\varphi\)는 \(e^{\pm im\phi}\)에 \(e^{\mp im\varphi}\)를 곱하고 반사는 둘을 맞바꾸므로, 지표는 \(\chi_m(R_\varphi) = 2\cos m\varphi\), \(\chi_m(\sigma) = 0\)이다. \(\langle\chi_m\vert\chi_{m'}\rangle = \tfrac12\langle4\cos m\varphi\cos m'\varphi\rangle = \delta_{mm'}\)이고(\(\langle\cos^2\rangle = \tfrac12\)), \(\Sigma^\pm\)의 지표 \((1, \pm1)\)과는 \(\tfrac12\langle2\cos m\varphi\rangle = 0\)이다. \(\langle\Sigma^+\vert\Sigma^-\rangle = \tfrac12 - \tfrac12 = 0\)이다. 노름이 모두 1이므로 기약이다.</p>
+        <p>(다) <a href="ch02.html#eq-symmetric-square">2장 식 (2.36)</a>에서 회전은 \(\chi_\pm = \tfrac12[4\cos^2\varphi \pm 2\cos2\varphi]\)이므로 \(\chi_+ = 1 + 2\cos2\varphi\), \(\chi_- = 1\)이다. 반사는 \(\sigma^2 = \mathbf 1\)이라 \(\chi_\pm = \tfrac12[0 \pm 2] = \pm1\)이다. 따라서 대칭 곱은 \(\Sigma^+ \oplus \Delta\), 반대칭 곱은 \(\Sigma^-\)다. 전자 둘의 전체 상태는 반대칭이어야 하므로 스핀 삼중항(대칭)은 \(\Sigma^-\)와, 단일항(반대칭)은 \(\Sigma^+\), \(\Delta\)와 짝이 된다. 상태 수는 \(3\cdot1 + 1\cdot3 = 6 = \binom42\)로 맞는다. 산소 분자의 바닥 상태는 이 가운데 \({}^3\Sigma^-\)이고, 그래서 액체 산소가 자석에 붙는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-isotropic-tensors" data-level="2"><p>모든 회전에서 성분이 그대로인 텐서를 등방 텐서라 한다. (가) 3차원에서 \(n\)차 등방 텐서의 공간의 차원이 \(\int dg\,\chi_1(g)^n\)임을 설명하고, \(n = 2, 3, 4\)에서 계산하라. (나) 단위 벡터의 방향 평균 \(\langle\hat n_i\hat n_j\hat n_k\hat n_l\rangle\)을 구하라. (→ 『양자장론』 9장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(n\)차 텐서의 공간은 벡터 표현(\(j = 1\)) \(n\)개의 텐서곱이고 지표는 \(\chi_1^n\)이다. 등방 텐서는 자명 표현 \(j = 0\) 성분이므로 그 수는 중복도 \(m_0 = \int dg\,\chi_0^*\chi_1^n\)이다. 식 <a class="ref" href="#eq-haar-class-function"></a>에서 \(\sin^2\tfrac\theta2 = \tfrac12(1 - \cos\theta)\)이므로, 한 바퀴 평균 \(\langle\cdot\rangle\)으로 \(m_0 = \langle(1 - c)(1 + 2c)^n\rangle\)(\(c = \cos\theta\))이다. \(\langle c^2\rangle = \tfrac12\), \(\langle c^4\rangle = \tfrac38\)이고 홀수 거듭제곱의 평균은 0이다.</p>
+        <div class="formula">\[ \begin{aligned} n = 2&:\ \langle1 + 3c - 4c^3\rangle = 1 \\ n = 3&:\ \langle1 + 6c^2 - 8c^4\rangle = 1 \\ n = 4&:\ \langle1 + 16c^2 - 16c^4\rangle = 3 \end{aligned} \]</div>
+        <p>(둘째와 셋째 줄에서는 홀수 차를 뺐다.) \(\delta_{ij}\) 하나, \(\varepsilon_{ijk}\) 하나, 그리고 \(\delta_{ij}\delta_{kl}, \delta_{ik}\delta_{jl}, \delta_{il}\delta_{jk}\) 셋이다. 클렙시-고든 급수로도 \(1 \otimes 1 = 2 \oplus 1 \oplus 0\)에 \(j\)가 셋이고, \((1 \otimes 1) \otimes (1 \otimes 1)\)에서 \(j = 0\)은 같은 \(j\)끼리 곱할 때 한 번씩 나오므로 3이다.</p>
+        <p>(나) 평균은 등방 텐서이고 네 지수에 대칭이므로 \(a(\delta_{ij}\delta_{kl} + \delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})\)이다. \(i = j\)로 축약하면 왼쪽은 \(\langle\hat n_k\hat n_l\rangle = \tfrac13\delta_{kl}\)(같은 논법), 오른쪽은 \(a(3 + 1 + 1)\delta_{kl}\)이므로 \(a = \tfrac1{15}\)이다. \(d\)차원에서는 \(\frac1{d(d + 2)}\)이고, 고리 적분의 \(p_\mu p_\nu p_\rho p_\sigma\)를 바꿀 때 쓴다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-sl2r-no-unitary" data-level="2"><p>\(SL(2, \mathbb R)\)의 리 대수의 기저를 \(H = \begin{pmatrix} 1 & 0 \\ 0 & -1\end{pmatrix}\), \(E = \begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}\), \(F = \begin{pmatrix} 0 & 0 \\ 1 & 0\end{pmatrix}\)로 둔다. (가) 교환 관계를 구하고, 킬링 형식 \(\kappa(X, Y) = -\operatorname{tr}(\operatorname{ad}_X\operatorname{ad}_Y)\)(<a class="ref" href="#def-adjoint-representation"></a>)의 부호를 구해 \(\mathfrak{su}(2)\)와 비교하라. (나) \(SL(2, \mathbb R)\)의 유한 차원 연속 유니타리 표현은 모든 원소를 \(\mathbf 1\)로 보내는 것뿐임을 증명하라. (→ 이 책 5장의 로런츠 군)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \([H, E] = 2E\), \([H, F] = -2F\), \([E, F] = H\)이다. 기저 \((H, E, F)\)에서 \(\operatorname{ad}_H = \operatorname{diag}(0, 2, -2)\)이므로 \(\kappa(H, H) = -8\)이다. \(\operatorname{ad}_E\operatorname{ad}_F\)는 \(H \to 2F \to 2H\), \(E \to -H \to 2E\), \(F \to 0\)이므로 \(\kappa(E, F) = -4\)이고 나머지는 0이다. \(E \pm F\)로 바꾸면 \(\kappa(E \pm F, E \pm F) = \mp8\)이다. 음수가 둘(\(H\), \(E + F\)), 양수가 하나(\(E - F\))다. \(\mathfrak{su}(2)\)는 \(\kappa_{ab} = 2\delta_{ab}\)로 모두 양수다. 양의 방향 \(E - F\)는 회전 \(SO(2)\)의 방향이고, 지수가 유계다. 음의 방향 \(H\)의 지수 \(\operatorname{diag}(e^t, e^{-t})\)는 유계가 아니다.</p>
+        <p>(나) \(D\)가 유니타리이고 \(d\)가 그 미분이라 하자(<a class="ref" href="#thm-representation-differential"></a>). \(e^{tH}Ee^{-tH} = e^{2t}E\)이므로 \(D(e^{tH})\,d(E)\,D(e^{tH})^{-1} = e^{2t}d(E)\)이다. 유니타리 행렬로 켤레해도 행렬의 노름은 그대로이므로 모든 \(t\)에서 \(\lVert d(E)\rVert = e^{2t}\lVert d(E)\rVert\)이고, \(d(E) = 0\)이다. 같은 방법으로 \(d(F) = 0\)이고, \(d(H) = [d(E), d(F)] = 0\)이다. \(SL(2, \mathbb R)\)은 연결되어 있으므로 \(D\)는 자명하다. 무한 차원에서는 \(d(E)\)가 비유계 연산자라 노름을 비교할 수 없고, 실제로 유니타리 표현이 있다. 로런츠 군의 부스트에도 같은 논법이 통한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-spin-orbit-general-l" data-level="2"><p>궤도 각운동량 \(l \ge 1\)과 스핀 \(\tfrac12\)을 합성한다. 가중치 \(m\)(\(\lvert m\rvert \le l - \tfrac12\))인 상태는 \(\lvert m{-}\tfrac12; \uparrow\rangle\), \(\lvert m{+}\tfrac12; \downarrow\rangle\) 둘이다. 이 2차원 공간에서 \(\mathbf L\cdot\mathbf S\)의 행렬을 대각화해 고유값과 클렙시-고든 계수를 구하고, \(l = 1\)에서 <a class="ref" href="#calc-clebsch-gordan-one-half"></a>와 맞춰라. (→ 『양자역학 (대학원)』 10장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\mathbf L\cdot\mathbf S = L_3S_3 + \tfrac12(L_+S_- + L_-S_+)\)이다. 대각 성분은 \(\tfrac12(m - \tfrac12)\)과 \(-\tfrac12(m + \tfrac12)\)이고, 대각선 밖은 \(\tfrac12\sqrt{l(l+1) - (m - \tfrac12)(m + \tfrac12)} = \tfrac12\sqrt{(l + \tfrac12)^2 - m^2}\)이다. 대각합은 \(-\tfrac12\), 행렬식은 \(-\tfrac14(m^2 - \tfrac14) - \tfrac14[(l + \tfrac12)^2 - m^2] = -\tfrac14l(l + 1)\)이므로 고유값은 \(\lambda^2 + \tfrac12\lambda - \tfrac14l(l+1) = 0\)에서</p>
+        <div class="formula">\[ \lambda = \begin{cases} \tfrac12l & (j = l + \tfrac12) \\ -\tfrac12(l + 1) & (j = l - \tfrac12) \end{cases} \]</div>
+        <p>이다. \(m\)이 사라진 것이 회전 대칭이다. \(\lambda = \tfrac12l\)의 고유벡터 \((a, b)\)는 \((l + \tfrac12 - m)\,a = \sqrt{(l + \tfrac12)^2 - m^2}\,b\)를 만족하므로</p>
+        <div class="formula">\[ \begin{aligned} a &= \sqrt{\frac{l + \frac12 + m}{2l + 1}} \\ b &= \sqrt{\frac{l + \frac12 - m}{2l + 1}} \end{aligned} \]</div>
+        <p>이다. 맨 위 상태 \(\lvert l; \uparrow\rangle\)에서 계수가 양수인 \(J_-\)로 내려가므로 \(a, b\)는 모두 양수다. \(j = l - \tfrac12\)은 이것에 수직인 \(\pm(-b, a)\)이다. 맨 위 \(m = l - \tfrac12\)에서는 콘던-쇼틀리 관례가 \(m_1 = l\)인 둘째 성분을 양수로 정하므로 부호는 \(+\)다. \(J_-\)로 한 칸 내린 상태의 둘째 성분은 \(\sqrt{(l + \tfrac12)^2 - m^2}\,a - b = (l - \tfrac12 + m)\,b > 0\)에 비례하므로, 아래의 \(m\)에서도 부호는 \(+\)이고 답은 \((-b, a)\)이다. \(l = 1\), \(m = \tfrac12\)이면 \(a = \sqrt{2/3}\), \(b = \sqrt{1/3}\)로 표의 둘째 열이고, \((-\sqrt{1/3}, \sqrt{2/3})\)이 셋째 열이다. 대각합도 맞는다: \((2l + 2)\tfrac l2 - 2l\cdot\tfrac{l+1}2 = 0\).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-symmetric-spinor-polynomials" data-level="3"><p>스핀 \(j\)를 스핀 ½ \(2j\)개의 대칭 상태로 만든다. 스핀 ½의 기저를 문자 \(u, d\)로 적고, \(2j\)차 동차 다항식의 공간에 \(U = \begin{pmatrix} \alpha & -\beta^* \\ \beta & \alpha^*\end{pmatrix}\)가 \(u \to \alpha u + \beta d\), \(d \to -\beta^*u + \alpha^*d\)로 작용한다. (가) \(J_3, J_\pm\)를 \(u, d\)의 미분 연산자로 쓰고, \(\lvert j, m\rangle = \dfrac{u^{j+m}d^{\,j-m}}{\sqrt{(j+m)!\,(j-m)!}}\)이 식 <a class="ref" href="#eq-spin-j-matrices"></a>을 만족함을 보여라. (나) \(\lvert j, j\rangle\)을 \(U\)로 돌린 상태에서 \(J_3 = m\)이 나올 확률을 구하고, \(z\)축에서 각 \(\theta\)만큼 기운 축을 향한 스핀의 경우로 쓰라. (→ 『양자역학 (대학원)』 5장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 스핀 ½에서 \(J_+d = u\), \(J_+u = 0\)이고, 곱에는 생성자가 라이프니츠 규칙으로 작용하므로(식 <a class="ref" href="#eq-total-angular-momentum"></a>) \(J_+ = u\,\partial_d\), \(J_- = d\,\partial_u\), \(J_3 = \tfrac12(u\,\partial_u - d\,\partial_d)\)이다. \(J_3\)의 고유값은 \(\tfrac12[(j + m) - (j - m)] = m\)이다. \(J_+\)는</p>
+        <div class="formula">\[ \begin{aligned} &J_+\lvert j, m\rangle \\ &= \frac{(j - m)\,u^{j+m+1}d^{\,j-m-1}}{\sqrt{(j+m)!\,(j-m)!}} \\ &= \sqrt{(j - m)(j + m + 1)} \\ &\quad\times\lvert j, m{+}1\rangle \end{aligned} \]</div>
+        <p>이고 \((j - m)(j + m + 1) = j(j + 1) - m(m + 1)\)이다. \(J_-\)도 같다.</p>
+        <p>(나) \(\lvert j, j\rangle = u^{2j}/\sqrt{(2j)!}\)은 \((\alpha u + \beta d)^{2j}/\sqrt{(2j)!}\)이 된다. 이항 정리로 펼치고 \(\lvert j, m\rangle\)의 규격화를 맞추면 계수는 \(\sqrt{\binom{2j}{j+m}}\,\alpha^{j+m}\beta^{\,j-m}\)이다. 기운 각이 \(\theta\)이면 \(\lvert\alpha\rvert^2 = \cos^2\tfrac\theta2\), \(\lvert\beta\rvert^2 = \sin^2\tfrac\theta2\)이므로 확률은</p>
+        <div class="formula">\[ \begin{aligned} P(m) = \binom{2j}{j + m}&\Big(\cos^2\frac\theta2\Big)^{j+m} \\ &\times\Big(\sin^2\frac\theta2\Big)^{j-m} \end{aligned} \]</div>
+        <p>이다. 스핀 ½ \(2j\)개를 따로 재서 위를 향한 것이 \(j + m\)개일 이항 분포와 같다. 합은 1이고 \(\langle J_3\rangle = 2j\cos^2\tfrac\theta2 - j = j\cos\theta\)로 고전 벡터의 성분과 맞는다. 이 상태의 계수는 회전 행렬 \(D^{(j)}\)의 첫 열이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-many-spins" data-level="2"><p>[코드] <a class="ref" href="#code-spin-matrices"></a>에 덧붙여, 스핀 ½ \(n\)개의 텐서곱(\(n = 2, \ldots, 8\))을 세 방법으로 분해하라: 전체 \(\mathbf J^2\)의 대각화, 클렙시-고든 급수의 반복, 하르 측도의 적분. 전체 스핀이 0인 상태의 수에서 규칙을 찾아라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p><a class="ref" href="#code-spin-matrices"></a> 끝에 덧붙인다. \(\mathbf J^2\)의 고유값 \(w = j(j + 1)\)에서 \(2j = \sqrt{1 + 4w} - 1\)로 \(j\)를 읽고, 나온 횟수를 \(2j + 1\)로 나누면 중복도다. 하르 적분은 피적분 함수가 삼각 다항식이라 같은 간격의 점에서 더한 값이 정확하다.</p>
+        <pre><code class="language-python">from collections import Counter
+from math import sin, pi
+
+# 코드 3.1 끝에 덧붙인다: 1/2을 n번 곱한 공간의 전체 J²을 대각화
+def total(n):                # J_i = Σ_a 1 ⊗ ... ⊗ σ_i/2 ⊗ ... ⊗ 1
+    half = spin_matrices(1)
+    return [sum(np.kron(np.kron(np.eye(2**a), s), np.eye(2**(n-a-1)))
+                for a in range(n)) for s in half]
+
+def by_eigenvalues(n):       # J²의 고유값 j(j+1)이 나온 횟수 ÷ (2j+1)
+    w = np.linalg.eigvalsh(sum(M @ M for M in total(n)))
+    twoj = np.rint(np.sqrt(1 + 4 * w) - 1).astype(int)
+    return {k: c // (k + 1) for k, c in Counter(twoj.tolist()).items()}
+
+def by_series(n):            # 클렙시-고든 급수를 n-1번 쓴다
+    m = Counter({1: 1})
+    for _ in range(n - 1):
+        new = Counter()
+        for k, c in m.items():
+            new[k + 1] += c
+            if k &gt; 0:
+                new[k - 1] += c
+        m = new
+    return dict(m)
+
+def by_haar(n, k, N=64):     # (1/π)∫sin²(θ/2) χ_{1/2}^n χ_j dθ, k = 2j
+    th = [2 * pi * (i + 0.5) / N for i in range(N)]
+    return 2 / N * sum(sin(t / 2) * sin((k + 1) * t / 2)
+                       * (sin(t) / sin(t / 2))**n for t in th)
+
+for n in range(2, 9):
+    m = by_series(n)
+    assert by_eigenvalues(n) == m
+    assert all(abs(by_haar(n, k) - c) &lt; 1e-10 for k, c in m.items())
+    print(n, {f"{k / 2:g}": m[k] for k in sorted(m)})</code></pre>
+        <pre class="code-out"><code>2 {'0': 1, '1': 1}
+3 {'0.5': 2, '1.5': 1}
+4 {'0': 2, '1': 3, '2': 1}
+5 {'0.5': 5, '1.5': 4, '2.5': 1}
+6 {'0': 5, '1': 9, '2': 5, '3': 1}
+7 {'0.5': 14, '1.5': 14, '2.5': 6, '3.5': 1}
+8 {'0': 14, '1': 28, '2': 20, '3': 7, '4': 1}</code></pre>
+        <p>각 줄은 \(n\)과 \(\{j: \text{중복도}\}\)이다(덧붙인 부분의 출력만 적었다). \(j = 0\)의 중복도는 \(n = 2, 4, 6, 8\)에서 \(1, 2, 5, 14\)로 카탈랑 수 \(\frac1{k+1}\binom{2k}k\)(\(n = 2k\))이다. 식 <a class="ref" href="#eq-weight-counting"></a>으로 보면 \(n(0) - n(1) = \binom{2k}k - \binom{2k}{k+1}\)이라 그렇다. \(\tfrac12 \otimes \tfrac12 \otimes \tfrac12 = \tfrac32 \oplus 2\cdot\tfrac12\)의 2는 <a href="ch02.html#ex-three-particle-decomposition">2장의 동일 입자 세 개</a>에서 나온 \(S_3\)의 2차원 표현이고, 이 짝짓기를 4장이 영 도표로 넓힌다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-wigner-eckart" data-level="3"><p>[코드] <a class="ref" href="#code-clebsch-gordan"></a>에 덧붙여, \(1 \otimes \tfrac12\)의 상태 \(\lvert j, m\rangle\) 사이에서 스핀 연산자 \(\mathbf S\)의 구면 성분 \(S_q\)의 행렬 원소를 모두 계산하고, 클렙시-고든 계수로 나눈 비가 \((j, j')\)마다 하나의 수인지 확인하라. 그 수에서 \(\mathbf L + 2\mathbf S = g\,\mathbf J\)(같은 \(j\) 안에서)의 \(g\)를 구하라. (→ 『양자역학 (대학원)』 10장의 제이만 효과)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p><a class="ref" href="#code-clebsch-gordan"></a> 끝에 덧붙인다. 오른쪽 상태의 \(j\)와 \(k = 1\)을 합성한 계수 \(\langle j\,m; 1\,q\vert j'm'\rangle\)도 같은 함수로 만든다.</p>
+        <pre><code class="language-python"># 코드 3.2 끝에 덧붙인다. 1 ⊗ 1/2의 S_i = 1 ⊗ σ_i/2로 S_q를 만든다
+basis, states = clebsch_gordan(2, 1)
+Sx, Sy, Sz = [np.kron(np.eye(3), s) for s in spin_matrices(1)]
+T = {1: -(Sx + 1j * Sy) / np.sqrt(2), 0: Sz,
+     -1: (Sx - 1j * Sy) / np.sqrt(2)}          # 구면 성분
+
+for j1 in (1.5, .5):         # 오른쪽 상태의 j
+    cg_basis, cg = clebsch_gordan(int(2 * j1), 2)    # j1 ⊗ (k = 1)
+    for j2 in (1.5, .5):     # 왼쪽 상태의 j'
+        ratios = []
+        for (j, m), v in states.items():
+            for (jp, mp), u in states.items():
+                if (j, jp) != (j1, j2):
+                    continue
+                for q in T:
+                    x = (u @ T[q] @ v).real
+                    c = cg[jp, mp][cg_basis.index((m, q))]
+                    if abs(c) &gt; 1e-12:
+                        ratios.append(x / c)
+                    else:
+                        assert abs(x) &lt; 1e-12  # 계수가 0이면 0
+        assert np.ptp(ratios) &lt; 1e-12          # 비가 모두 같다
+        print(f"j={j1} -&gt; j'={j2}: {len(ratios):2d} {ratios[0]:+.6f}")</code></pre>
+        <pre class="code-out"><code>j=1.5 -&gt; j'=1.5: 10 +0.645497
+j=1.5 -&gt; j'=0.5:  6 +0.816497
+j=0.5 -&gt; j'=1.5:  6 -0.577350
+j=0.5 -&gt; j'=0.5:  4 -0.288675</code></pre>
+        <p>둘째 수는 0이 아닌 계수의 개수, 마지막 수가 환산 행렬 원소다(덧붙인 부분의 출력만 적었다). <a class="ref" href="#thm-wigner-eckart"></a>대로 비가 하나이고, 계수가 0인 곳에서는 행렬 원소도 0이었다. \(j = \tfrac32\)에서 \(0.645497 = \tfrac{\sqrt{15}}6\)을 \(\langle j\Vert J\Vert j\rangle = \tfrac{\sqrt{15}}2\)로 나누면 \(\tfrac13\)이므로 같은 \(j\) 안에서 \(\mathbf S = \tfrac13\mathbf J\)이고, \(\mathbf L + 2\mathbf S = \mathbf J + \mathbf S\)에서 \(g = \tfrac43\)이다. \(j = \tfrac12\)에서는 \(-\tfrac{\sqrt3}6 \div \tfrac{\sqrt3}2 = -\tfrac13\)이라 \(g = \tfrac23\)이다. \(j\)가 바뀌는 두 원소는 크기가 다르지만 \(\sqrt{2j' + 1}\)을 곱하면 \(\pm\tfrac2{\sqrt3}\)으로 크기가 같다. 이 대칭 때문에 \(1/\sqrt{2j' + 1}\)을 떼어 내는 교재가 많다.</p>
+      </details>
     </div>
   </section>
 </main>
