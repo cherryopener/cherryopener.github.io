@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 움직이는 전하의 복사 · 지식따개</title>
+<meta name="description" content="점전하를 지연 퍼텐셜에 넣어 리에나르-비헤르트 장과 리에나르 공식을 유도하고, 복사의 빔 모임, 3 GeV 고리의 싱크로트론 복사와 스펙트럼, 낮은 진동수 극한, 체렌코프 복사를 계산한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="em-grad" data-field="phys" data-chapter="ch14">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">14</span></div>
+    <h1 data-fill="chapter-title">움직이는 전하의 복사</h1>
+    <p class="lead">9장의 라머 공식은 광속보다 훨씬 느린 전하에만 맞고, 12장의 움직이는 전하의 장은 등속일 때만 맞는다. 이 장은 지연 퍼텐셜에 점전하 하나를 넣어 임의로 움직이는 전하의 장을 구하고, 멀리까지 가는 장이 가속도에서만 나온다는 것을 보인다. 그 식에서 가속기의 복사 손실, 앞으로 모이는 빛, 싱크로트론 복사의 스펙트럼, 물속의 푸른 체렌코프 빛을 차례로 계산한다.</p>
+    <ul class="objectives">
+      <li>지연 그린 함수에 점전하를 넣어 리에나르-비헤르트 퍼텐셜의 \(1/\kappa\)가 어디서 오는지 유도할 수 있다.</li>
+      <li>지연 시각을 거쳐 미분해 속도 장과 가속도 장을 얻고, 등속 전하와 느린 전하의 극한을 확인할 수 있다.</li>
+      <li>원천의 시계로 잰 일률과 관측자의 시계로 잰 일률을 구별하고, 리에나르 공식으로 가속기의 복사 손실을 계산할 수 있다.</li>
+      <li>복사의 각분포에서 빔 모임을 읽고, 싱크로트론 복사의 임계 광자 에너지와 스펙트럼을 구할 수 있다.</li>
+      <li>자취에서 진동수 분포를 계산하고, 낮은 진동수 극한과 체렌코프 복사에 적용할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch09.html#thm-retarded-potentials">9장의 지연 풀이</a>, <a href="ch09.html#eq-larmor-formula">라머 공식</a>, <a href="ch11.html#eq-four-acceleration-norm">11장의 4-가속도</a>, <a href="ch11.html#eq-aberration">광행차</a>, <a href="ch12.html#eq-uniform-charge-field">12장의 등속 전하의 장</a>, <a href="../../math-phys/chapters/ch06.html#eq-delta-composition">학부 6장의 델타 함수의 합성</a>, <a href="../../math-phys/chapters/ch15.html#thm-plancherel">학부 15장의 플랑슈렐 정리</a>, <a href="../../math-phys/chapters/ch13.html#def-modified-bessel">학부 13장의 변형 베셀 함수</a>(14.5절과 14.6절). '학부'는 『수리물리학』, '대학원 수리'는 『수리물리학 (대학원)』이다. 전하의 자취는 \(\mathbf r_q(t)\), 속도는 \(\mathbf v = c\boldsymbol\beta\), 가속도는 \(\dot{\mathbf v} = c\dot{\boldsymbol\beta}\)로 적는다.</p>
+  </header>
+
+  <!-- ============================================================ 14.1 -->
+  <section id="s1">
+    <h2>리에나르-비헤르트 퍼텐셜</h2>
+    <p>9장의 지연 퍼텐셜은 유한한 영역에 퍼진 전하의 식이다. 원천이 점전하 하나라면 적분할 것도 없이 지연 시각의 거리 \(R\)로 나눈 \(q/(4\pi\varepsilon_0R)\)이 답일 것 같다. 그런데 등속으로 지나가는 전하에 이 식을 쓰면 12장이 쿨롱 장을 부스트해 얻은 답과 어긋난다. 이 장의 첫 손 계산처럼 \(0.6c\)로 지나가는 전하를 옆에서 보면 값이 36%나 모자란다. 전하가 불변인데 무엇이 빠졌는가? 이 절은 점전하의 지연 퍼텐셜을 정확히 구하고, 빠진 인수가 전하를 세는 방법에서 온다는 것을 밝힌다.</p>
+
+    <h3 id="s1-time">지연 시각은 하나뿐이다</h3>
+    <p>전하 \(q\)가 자취 \(\mathbf r_q(t)\)를 따라 움직이고, 그 속력은 언제나 \(c\)보다 작은 어떤 값 \(v_{\max}\)를 넘지 않는다고 하자. 관측점 \(\mathbf r\)에 시각 \(t\)에 닿는 신호가 떠난 시각이 <a href="ch09.html#math-retarded-green-function">9장의 지연 시각</a>이다. 원천이 움직이므로 이 시각은 방정식의 풀이로 정해진다.</p>
+    <div class="formula" id="eq-retarded-time-condition">\[ c\,(t - t_r) = \lvert\mathbf r - \mathbf r_q(t_r)\rvert \]</div>
+    <p>풀이가 하나뿐인지 보자. \(\mathbf R(t') = \mathbf r - \mathbf r_q(t')\), \(R = \lvert\mathbf R\rvert\)이라 하고 \(g(t') = t' - t + R(t')/c\)의 근을 찾는다. \(R^2 = \mathbf R\cdot\mathbf R\)을 미분하면 \(R\,dR/dt' = -\mathbf R\cdot\mathbf v\)이므로, 전하에서 관측점으로 가는 단위 벡터 \(\hat{\mathbf n} = \mathbf R/R\)로 적으면</p>
+    <div class="formula" id="eq-kappa-definition">\[ \frac{dg}{dt'} = 1 - \hat{\mathbf n}\cdot\boldsymbol\beta \equiv \kappa \]</div>
+    <p>이다. \(\kappa \ge 1 - v_{\max}/c > 0\)이므로 \(g\)는 늘 커진다. \(t' = t\)에서 \(g = R/c \ge 0\)이고 \(t' \to -\infty\)에서 \(g \to -\infty\)이므로 근은 정확히 하나다. 시공간의 말로는 관측 사건에서 과거로 뻗은 빛원뿔을 전하의 세계선이 한 번만 지난다. 이제부터 \(\hat{\mathbf n}\), \(R\), \(\boldsymbol\beta\), \(\kappa\)는 이 시각의 값이고, 식이 길어지면 \([\;\cdot\;]_{\mathrm{ret}}\)으로 표시한다.</p>
+
+    <h3 id="s1-potential">점전하를 넣는다</h3>
+    <div class="box thm" id="thm-lienard-wiechert"><div class="box-h">리에나르-비헤르트 퍼텐셜</div>
+      <p>속력이 \(v_{\max} &lt; c\)를 넘지 않는 점전하 \(q\)의 로렌츠 게이지 지연 퍼텐셜은 자취 밖의 점에서 다음과 같다. 이것을 <span class="term">리에나르-비헤르트 퍼텐셜</span> <span class="en">(Liénard–Wiechert potentials)</span>이라 한다.</p>
+      <div class="formula" id="eq-lienard-wiechert-potentials">\[ \begin{aligned} \phi(\mathbf r, t) &= \frac q{4\pi\varepsilon_0}\bigg[\frac1{\kappa R}\bigg]_{\mathrm{ret}} \\ \mathbf A(\mathbf r, t) &= \frac{\mu_0q}{4\pi}\bigg[\frac{c\boldsymbol\beta}{\kappa R}\bigg]_{\mathrm{ret}} \end{aligned} \]<div class="where">\(\mathbf R = \mathbf r - \mathbf r_q(t_r)\), \(\hat{\mathbf n} = \mathbf R/R\), \(\kappa = 1 - \hat{\mathbf n}\cdot\boldsymbol\beta\)(식 <a class="ref" href="#eq-kappa-definition"></a>). \([\;\cdot\;]_{\mathrm{ret}}\)은 식 <a class="ref" href="#eq-retarded-time-condition"></a>의 지연 시각 \(t_r\)의 값</div></div>
+    </div>
+    <p><b>유도.</b> (1) <i>시간 적분을 남긴다.</i> <a href="ch09.html#eq-retarded-potentials-lorenz">9장의 지연 퍼텐셜</a>은 \(\delta(t' - t + \lvert\mathbf r - \mathbf r'\rvert/c)\)를 곱해 \(t'\)과 \(\mathbf r'\)으로 적분한 꼴로 되돌릴 수 있다. 여기에 <a href="ch01.html#eq-point-charge-sources">1장 식 (1.1)</a>의 \(\rho = q\,\delta^3(\mathbf r' - \mathbf r_q(t'))\)을 넣고 공간 적분을 먼저 한다.</p>
+    <div class="formula">\[ \phi = \frac q{4\pi\varepsilon_0}\int\frac{\delta\big(t' - t + R(t')/c\big)}{R(t')}\,dt' \]</div>
+    <p>(2) <i>델타 함수의 합성.</i> 괄호 안이 \(g(t')\)이다. <a href="../../math-phys/chapters/ch06.html#eq-delta-composition">학부 6장의 합성 공식</a>에서 \(\delta(g(t')) = \delta(t' - t_r)/\lvert g'(t_r)\rvert\)이고, 근은 하나이며 \(g' = \kappa > 0\)이다. 적분하면 첫 식이다. (3) <i>벡터 퍼텐셜.</i> \(\mathbf J = q\mathbf v\,\delta^3\)이므로 \(\boldsymbol\beta(t')\)이 따라붙을 뿐 계산이 같다. ∎</p>
+    <p><a href="../../math-phys/chapters/ch20.html#eq-retarded-potential">학부 20장의 지연 퍼텐셜</a> 뒤의 콜아웃이 예고한 \(1/(1 - \hat{\mathbf n}\cdot\boldsymbol\beta)\)가 이것이다. 공간 적분을 나중에 했다면 이 인수는 \(\int[\rho]_{\mathrm{ret}}\,d^3r' = q/\kappa\)로 나타난다. 한 시각에 전하를 세면 \(q\)인데, 자리마다 다른 지연 시각에 세면 \(q\)가 아니다.</p>
+
+    <div class="box ex" id="ex-moving-rod-charge-count"><div class="box-h">다가오는 막대의 전하를 지연 시각에 세기</div>
+      <p>실험실에서 잰 길이가 \(L\)이고 전하 \(q\)가 고르게 퍼진 막대가 길이 방향으로 속력 \(\beta c\)로 움직인다. 관측점은 막대의 앞쪽 연장선 위 아주 먼 곳에 있다. (가) \(\int[\rho]_{\mathrm{ret}}\,d^3r'\)을 구하라. (나) \(\beta = 0.6\)일 때 다가오는 막대와 멀어지는 막대에서 값을 구하라. (다) \(L\)을 0으로 줄이면 어떻게 되는가?</p>
+      <p><b>풀이.</b> (가) 관측점에 시각 \(t\)에 함께 닿는 신호들은 관측점으로 오므라드는 구면을 이루고, 막대 근처에서는 속력 \(c\)로 나아가는 평면이다. 이 평면이 막대의 뒤끝을 지나 앞끝을 따라잡는 데 걸리는 시간은 \(L/(c - \beta c)\)이다. 그동안 평면이 쓸고 간 길이는 \(L/(1 - \beta)\)이고, 그 길이 모두에서 밀도 \(q/L\)이 세어진다.</p>
+      <div class="formula" id="eq-swept-charge">\[ \int[\rho]_{\mathrm{ret}}\,d^3r' = \frac qL\cdot\frac L{1 - \beta} = \frac q{1 - \beta} \]</div>
+      <p>(나) 다가오면 \(q/0.4 = 2.5\,q\), 멀어지면 부호가 바뀌어 \(q/1.6 = 0.625\,q\)이다.</p>
+      <p>(다) 비율은 \(L\)에 의존하지 않는다. 점전하로 줄여도 \(1/(1 - \beta)\)가 그대로 남는다.</p>
+      <p><b>확인.</b> 비스듬히 보면 \(\beta\) 대신 \(\hat{\mathbf n}\cdot\boldsymbol\beta\)가 들어가 \(q/\kappa\)이다. 로런츠 인자 \(\gamma\)는 어디에도 나오지 않는다. 길이 수축은 \(L\)에 이미 들어 있다. 이 인수는 상대론의 효과가 아니라 유한한 속력의 신호로 움직이는 것을 셀 때 생긴다.</p>
+      <p><b>어디에 쓰이나.</b> \(\kappa\)는 이 장의 거의 모든 식에 나온다. 퍼텐셜의 분모에 한 번, 장의 분모에 세 번, 일률의 분모에 다섯 번이나 여섯 번 들어간다.</p>
+    </div>
+
+    <h3 id="s1-covariant">4-벡터로 다시 적기</h3>
+    <p>관측 사건 \(x^\mu = (ct, \mathbf r)\)에서 전하의 사건을 뺀 4-벡터를 \(R^\mu = x^\mu - r_q^\mu(\tau)\)라 하자. 지연 시각에서는 \(R^\mu = (R, \mathbf R)\)이고 \(R_\mu R^\mu = 0\)이다. 4-속도 \(U^\mu = \gamma(c, \mathbf v)\)와 축약하면 이 책의 계량에서</p>
+    <div class="formula" id="eq-velocity-null-contraction">\[ U_\nu R^\nu = \gamma\,(-cR + \mathbf v\cdot\mathbf R) = -\gamma c\,\kappa R \]</div>
+    <p>이고 언제나 음수다. \(A^\mu = (\phi/c, \mathbf A)\)는 \(\mu_0qc/(4\pi)\cdot(1, \boldsymbol\beta)/(\kappa R)\)이고 \((1, \boldsymbol\beta) = U^\mu/(\gamma c)\)이므로 다음과 같다.</p>
+    <div class="formula" id="eq-lienard-wiechert-covariant">\[ A^\mu(x) = -\frac{\mu_0qc}{4\pi}\bigg[\frac{U^\mu}{U_\nu R^\nu}\bigg]_{\mathrm{ret}} \]<div class="where">\(R_\mu R^\mu = 0\), \(R^0 > 0\). 계량이 \((+,-,-,-)\)인 책에서는 \(U_\nu R^\nu\)의 부호가 바뀌어 앞의 부호가 \(+\)이다</div></div>
+    <p>분모의 스칼라는 전하의 순간 정지틀에서 \(-c^2(t - t_r)\), 곧 \(-c\)와 거리의 곱이므로, 그 틀에서 이 식은 쿨롱 퍼텐셜이다. 4-벡터는 한 관성계의 성분이 정해지면 모두 정해지므로, 등속 전하라면 쿨롱 퍼텐셜을 부스트하기만 해도 같은 식을 얻는다(<a class="ref" href="#calc-uniform-motion-retarded"></a>의 (4)). 가속하는 전하에서는 퍼텐셜에 가속도가 들어가지 않는다는 것까지 미리 알아야 하므로, 이것은 유도가 아니라 확인이다.</p>
+    <p>점전하는 9장 정리의 가정(매끄럽고 유한한 영역에 갇힌 원천) 밖에 있으므로 로렌츠 조건을 따로 확인한다. 식 <a class="ref" href="#eq-lienard-wiechert-covariant"></a>은 고유 시간의 적분으로도 쓸 수 있다.</p>
+    <div class="formula" id="eq-light-cone-integral">\[ A^\mu(x) = \frac{\mu_0qc}{2\pi}\int U^\mu\,\Theta(R^0)\,\delta(R_\nu R^\nu)\,d\tau \]</div>
+    <p>\(d(R_\nu R^\nu)/d\tau = -2U_\nu R^\nu\)이므로 델타 함수의 합성 공식이 \(1/(-2U_\nu R^\nu)\)을 만들고 앞의 식으로 돌아간다. 여기서 발산을 취하면, 세계선 밖에서 \(U^\mu\partial_\mu\delta(R_\nu R^\nu) = -\tfrac{d}{d\tau}\delta(R_\nu R^\nu)\)이다. 피적분 함수가 고유 시간의 전체 도함수가 되고 양 끝에서 0이므로 \(\partial_\mu A^\mu = 0\)이다. \(q\)가 \(\tau\)에 따라 변했다면 남는 항이 있었을 것이다. 여기서도 로렌츠 조건은 전하 보존이다.</p>
+
+    <div class="box calc" id="calc-uniform-motion-retarded"><div class="box-h">등속으로 지나가는 전하: 지연 시각, 퍼텐셜, 부스트한 쿨롱 퍼텐셜</div>
+      <p>전하가 \(x\)축을 \(\beta = \tfrac35\)로 지나고 \(t = 0\)에 원점에 있다. 관측점은 \((0, 4a, 0)\), 관측 시각은 \(t = 0\)이다. 길이는 \(a\), 퍼텐셜은 \(q/(4\pi\varepsilon_0a)\)로 나누어 적는다.</p>
+      <p><b>계산.</b> (1) <i>지연 시각.</i> \(\mathbf r_q(t_r) = \beta ct_r\,\hat{\mathbf x}\)이고 \(R = -ct_r\)이므로 지연 시각의 전하는 \(x = -\tfrac35R\)에 있다. 식 <a class="ref" href="#eq-retarded-time-condition"></a>의 양변을 제곱하면</p>
+      <div class="formula">\[ \begin{aligned} R^2 &= \Big(\frac35R\Big)^2 + 4^2 \\ R &= \frac4{\sqrt{1 - 9/25}} = 5 \end{aligned} \]</div>
+      <p>이다. \(ct_r = -5\)이고 그때 전하는 \((-3, 0)\)에 있었다. 변의 길이가 3, 4, 5인 직각삼각형이다(그림 14-1).</p>
+      <p>(2) <i>\(\kappa\).</i> \(\hat{\mathbf n} = (\tfrac35, \tfrac45, 0)\)이므로 \(\hat{\mathbf n}\cdot\boldsymbol\beta = \tfrac9{25}\)이고 \(\kappa = \tfrac{16}{25}\), \(\kappa R = \tfrac{16}5 = 3.2\)이다.</p>
+      <p>(3) <i>퍼텐셜.</i> \(\phi = 1/3.2 = 0.3125\)이다. \(\kappa\)를 빠뜨리면 \(\tfrac15 = 0.2\)로 36% 작다.</p>
+      <p>(4) <i>부스트로 얻은 값.</i> 전하와 함께 가는 관성계 S′에서 같은 사건은 \((0, 4, 0)\)에 있고 \(\phi' = \tfrac14\), \(\mathbf A' = 0\)이다. \(\phi/c = \gamma\phi'/c\)이고 \(\gamma = \tfrac54\)이므로 \(\phi = \tfrac5{16} = 0.3125\)이다.</p>
+      <p>(5) <i>일반적인 자리.</i> 전하의 현재 위치에서 잰 관측점의 좌표를 \((X, s)\)라 하면(\(s\)는 \(x\)축까지의 거리) 같은 2차 방정식에서</p>
+      <div class="formula" id="eq-uniform-kappa-r">\[ \begin{aligned} R &= \gamma^2\Big(\beta X + \sqrt{X^2 + s^2/\gamma^2}\Big) \\ \kappa R &= \sqrt{X^2 + s^2/\gamma^2} \end{aligned} \]</div>
+      <p>이다. 둘째 식은 \(\kappa R = R - \beta(X + \beta R) = R/\gamma^2 - \beta X\)에 첫 식을 넣은 것이다.</p>
+      <p class="calc-result"><b>결과.</b> \(ct_r = -5a\), \(R = 5a\), \(\kappa = \tfrac{16}{25}\), \(\kappa R = 3.2a\). 퍼텐셜은 \(\phi = 0.3125\,q/(4\pi\varepsilon_0a)\)이고 부스트한 쿨롱 퍼텐셜과 같다. 이 점의 전기장은 14.2절의 식으로 \(E_y = \tfrac5{64} = 0.078125\)(단위 \(q/(4\pi\varepsilon_0a^2)\))이다.</p>
+      <p><b>확인.</b> S′에서 거리는 \(r' = \sqrt{\gamma^2X^2 + s^2} = \gamma\,\kappa R\)이다. \(\phi = \gamma\phi' = \gamma/r' = 1/(\kappa R)\)이므로 어느 자리에서나 두 방법이 같다. \(\beta \to 0\)이면 \(\kappa R\)은 보통의 거리다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 310" role="img" style="max-width:620px;margin:0 auto" aria-label="등속으로 오른쪽으로 가는 전하. 관측점에 지금 닿은 신호는 전하가 왼쪽으로 3만큼 떨어진 자리에 있을 때 떠난 것이고, 그 거리는 5다. 현재 자리까지의 거리는 4다"><defs><marker id="f1401-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f1401-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f1401-p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><line x1="60.8" y1="262" x2="435.2" y2="262" class="s-line" marker-end="url(#f1401-a)"/><line x1="144" y1="262" x2="300" y2="54" class="s-acc" style="stroke-width:2.4" marker-end="url(#f1401-r)"/><line x1="300" y1="262" x2="300" y2="54" class="s-acc2" stroke-dasharray="6 4" marker-end="url(#f1401-p)"/><path d="M373.6,139.9 C370.5,134.7 367.7,129.3 364.5,124.2 361.3,119.1 357.9,114.1 354.3,109.2 350.8,104.3 347.1,99.5 343.2,94.9 339.3,90.2 335.2,85.7 331,81.4 326.8,77 322.5,72.8 318,68.8 313.5,64.7 308.8,60.8 304.1,57.1 299.3,53.4 294.4,49.8 289.4,46.5 284.4,43.1 279.2,39.9 274,36.8 268.8,33.8 263.4,31 258,28.3 252.5,25.7 247,23.2 241.4,20.9 235.8,18.7 230,16.8 224.3,14.7" class="s-line" style="stroke-width:1.4" stroke-dasharray="3 4"/><circle cx="144" cy="262" r="5" class="f-acc"/><circle cx="300" cy="262" r="5" class="f-acc2"/><circle cx="300" cy="54" r="3.6" class="f-dim"/><text x="144" y="284" class="t" text-anchor="middle">지연 시각의 자리</text><text x="144" y="300" class="t-dim" text-anchor="middle"><tspan font-style="italic">ct</tspan><tspan dy="4" font-size="11">r</tspan><tspan dy="-4"> = −5</tspan></text><text x="300" y="284" class="t" text-anchor="middle">현재의 자리</text><text x="300" y="300" class="t-dim" text-anchor="middle"><tspan font-style="italic">t</tspan> = 0</text><text x="312" y="55" class="t">관측점</text><text x="202" y="150" class="t-acc" text-anchor="end"><tspan font-style="italic">R</tspan> = 5</text><text x="312" y="170" class="t-dim">4</text><text x="222" y="253" class="t-dim" text-anchor="middle">3</text><text x="435.2" y="282" class="t-dim" text-anchor="end"><tspan font-style="italic">β</tspan> = 0.6</text><text x="418" y="96" class="t-dim" text-anchor="middle">그때 떠난 신호의</text><text x="418" y="111" class="t-dim" text-anchor="middle">지금 파면</text></svg>
+      <figcaption><b>그림 14-1.</b> 손 계산의 배치(길이의 단위는 \(a\)). 관측점이 \(t = 0\)에 받는 신호는 전하가 왼쪽으로 3만큼 떨어진 자리에 있던 \(ct_r = -5\)에 떠났다. 퍼텐셜에 드는 거리는 5도 4도 아니고 \(\kappa R = 3.2\)이다. 파선의 화살표는 장의 방향이다(14.2절).</figcaption>
+    </figure>
+    <div class="callout warn"><strong>지연 시각이 없는 관측점도 있다</strong><p>근이 있다는 논증은 속력이 \(v_{\max} &lt; c\)를 넘지 않는다는 가정을 썼다. 영원한 <a href="ch11.html#ex-hyperbolic-motion">11장의 쌍곡선 운동</a>은 먼 과거로 갈수록 속력이 \(c\)에 다가가서 이 가정을 어긴다. 그때는 전하의 신호가 한 번도 닿지 않는 영역이 시공간의 절반을 차지한다(<a class="ref" href="#prob-hyperbolic-charge"></a>). 반대로 매질 속에서 빛보다 빠른 전하는 \(1 - n\hat{\mathbf n}\cdot\boldsymbol\beta\)의 부호가 바뀌어 근이 둘일 수 있다(14.7절).</p></div>
+  </section>
+
+  <!-- ============================================================ 14.2 -->
+  <section id="s2">
+    <h2>움직이는 전하의 장</h2>
+    <p>X선관에서는 등속으로 날아온 전자가 금속 과녁에 부딪쳐 멈추면서 X선을 낸다. 날아오는 동안의 장도, 멈춘 뒤의 장도 전하에서 멀어지면 거리의 제곱에 반비례해 준다. 그런 장의 에너지 흐름은 거리의 네제곱에 반비례하므로, 구면 전체를 지나는 양이 멀리서 0이 된다. 그런데도 X선은 방 건너편의 필름까지 간다. 멈추는 짧은 순간에 다른 종류의 장이 생긴 것이다. 앞 절의 퍼텐셜을 미분하면 그 장이 나온다. 다만 지연 시각이 관측점과 관측 시각에 따라 바뀌므로 미분하는 순서를 조심해야 한다.</p>
+
+    <h3 id="s2-derivatives">지연 시각의 미분</h3>
+    <p>식 <a class="ref" href="#eq-retarded-time-condition"></a>을 \(t\)로 미분한다. 오른쪽은 \(t_r\)을 거쳐서만 변하고 \(\partial R/\partial t_r = -c\,\hat{\mathbf n}\cdot\boldsymbol\beta\)이다. \(\nabla\)를 취하면 오른쪽은 \(\mathbf r\)로 직접, 그리고 \(t_r\)을 거쳐 두 길로 변한다.</p>
+    <div class="formula">\[ \begin{aligned} c\Big(1 - \frac{\partial t_r}{\partial t}\Big) &= -c\,\hat{\mathbf n}\cdot\boldsymbol\beta\,\frac{\partial t_r}{\partial t} \\ -c\,\nabla t_r &= \hat{\mathbf n} - c\,\hat{\mathbf n}\cdot\boldsymbol\beta\,\nabla t_r \end{aligned} \]</div>
+    <p>각각 풀면 이 장의 모든 미분에 쓰이는 두 식이 된다.</p>
+    <div class="formula" id="eq-retarded-time-derivatives">\[ \begin{aligned} \frac{\partial t_r}{\partial t} &= \frac1\kappa \\ \nabla t_r &= -\frac{\hat{\mathbf n}}{c\,\kappa} \end{aligned} \]</div>
+    <p>첫 식은 두 시계의 비율이다. 전하의 시계(실험실 시각으로 적은 \(t_r\))로 \(dt_r\) 동안 낸 신호를 관측자는 \(dt = \kappa\,dt_r\) 동안 받는다. 다가오는 전하의 신호는 줄어든 시간에 몰려 닿는다. 이제 지연 시각의 양으로 적힌 함수 \(f(\mathbf r, t_r)\)의 미분은 다음 규칙으로 계산한다. \(\nabla\vert_{t_r}\)은 \(t_r\)을 고정한 기울기다.</p>
+    <div class="formula" id="eq-retarded-chain-rule">\[ \begin{aligned} \frac{\partial f}{\partial t} &= \frac1\kappa\,\frac{\partial f}{\partial t_r} \\ \nabla f &= \nabla\big\vert_{t_r}f - \frac{\hat{\mathbf n}}{c\,\kappa}\,\frac{\partial f}{\partial t_r} \end{aligned} \]</div>
+
+    <h3 id="s2-fields">퍼텐셜에서 장으로</h3>
+    <div class="box thm" id="thm-lienard-wiechert-fields"><div class="box-h">속도 장과 가속도 장</div>
+      <p>자취를 두 번 미분할 수 있고 속력이 \(v_{\max} &lt; c\)를 넘지 않는 점전하의 장은 자취 밖의 점에서 \(\mathbf E = \mathbf E_v + \mathbf E_a\)이다. 기호는 <a class="ref" href="#thm-lienard-wiechert"></a>과 같다. 앞의 것을 <span class="term">속도 장</span> <span class="en">(velocity field)</span>, 뒤의 것을 <span class="term">가속도 장</span> <span class="en">(acceleration field)</span>이라 한다.</p>
+      <div class="formula" id="eq-velocity-field">\[ \mathbf E_v = \frac q{4\pi\varepsilon_0}\bigg[\frac{\hat{\mathbf n} - \boldsymbol\beta}{\gamma^2\kappa^3R^2}\bigg]_{\mathrm{ret}} \]</div>
+      <div class="formula" id="eq-acceleration-field">\[ \mathbf E_a = \frac q{4\pi\varepsilon_0}\bigg[\frac{\hat{\mathbf n}\times\big((\hat{\mathbf n} - \boldsymbol\beta)\times\dot{\boldsymbol\beta}\big)}{c\,\kappa^3R}\bigg]_{\mathrm{ret}} \]</div>
+      <p>자기장은 어디에서나 전기장에 수직이다.</p>
+      <div class="formula" id="eq-moving-charge-magnetic-field">\[ \mathbf B = \frac1c\,\big[\hat{\mathbf n}\big]_{\mathrm{ret}}\times\mathbf E \]</div>
+    </div>
+    <p><b>유도.</b> (1) <i>분모의 미분.</i> \(D = \kappa R = R - \boldsymbol\beta\cdot\mathbf R\)이라 하면 \(\phi = \tfrac q{4\pi\varepsilon_0}\tfrac1D\), \(\mathbf A = \boldsymbol\beta\phi/c\)이다. \(t_r\)을 고정하면 \(\nabla\vert_{t_r}D = \hat{\mathbf n} - \boldsymbol\beta\)이고, \(\partial\mathbf R/\partial t_r = -c\boldsymbol\beta\)이므로</p>
+    <div class="formula" id="eq-kappa-r-derivative">\[ \frac{\partial D}{\partial t_r} = -c\,\hat{\mathbf n}\cdot\boldsymbol\beta + c\beta^2 - \mathbf R\cdot\dot{\boldsymbol\beta} \]</div>
+    <p>이다. (2) <i>두 항을 더한다.</i> \(\mathbf E = -\nabla\phi - \partial_t\mathbf A\)에 식 <a class="ref" href="#eq-retarded-chain-rule"></a>을 쓴다. \(\tfrac q{4\pi\varepsilon_0}\)을 빼고 적으면</p>
+    <div class="formula">\[ \begin{aligned} -\nabla\frac1D &= \frac1{D^2}\Big[\hat{\mathbf n} - \boldsymbol\beta - \frac{\hat{\mathbf n}}{c\,\kappa}\frac{\partial D}{\partial t_r}\Big] \\ -\frac1c\frac\partial{\partial t}\frac{\boldsymbol\beta}D &= \frac1{D^2}\Big[\frac{\boldsymbol\beta}{c\,\kappa}\frac{\partial D}{\partial t_r} - \frac{D\,\dot{\boldsymbol\beta}}{c\,\kappa}\Big] \end{aligned} \]</div>
+    <p>이다. 더하고 \(D = \kappa R\)을 넣어 \(1/(\kappa^3R^2)\)을 앞으로 뺀다.</p>
+    <div class="formula">\[ \frac1{\kappa^3R^2}\Big[(\hat{\mathbf n} - \boldsymbol\beta)\Big(\kappa - \frac1c\frac{\partial D}{\partial t_r}\Big) - \frac{\kappa R}c\,\dot{\boldsymbol\beta}\Big] \]</div>
+    <p>(3) <i>가속도가 든 항을 가른다.</i> 식 <a class="ref" href="#eq-kappa-r-derivative"></a>에서 작은 괄호는 \(1 - \beta^2 + \tfrac Rc\,\hat{\mathbf n}\cdot\dot{\boldsymbol\beta}\)이다. \(1 - \beta^2 = 1/\gamma^2\)이 붙은 항이 속도 장이고, 나머지는 \(R/c\)에 다음을 곱한 것이다.</p>
+    <div class="formula" id="eq-acceleration-numerator">\[ \begin{aligned} &(\hat{\mathbf n}\cdot\dot{\boldsymbol\beta})(\hat{\mathbf n} - \boldsymbol\beta) - \kappa\,\dot{\boldsymbol\beta} \\ &\quad = \hat{\mathbf n}\times\big((\hat{\mathbf n} - \boldsymbol\beta)\times\dot{\boldsymbol\beta}\big) \end{aligned} \]</div>
+    <p>등호는 <a href="../../math-phys/chapters/ch04.html#thm-bac-cab">학부 4장의 BAC-CAB 공식</a>이고 \(\hat{\mathbf n}\cdot(\hat{\mathbf n} - \boldsymbol\beta) = \kappa\)를 썼다. (4) <i>자기장.</i> \(\nabla\times\mathbf A\)에 같은 규칙을 쓰면 \(\nabla\vert_{t_r}\times\mathbf A - \tfrac1c\hat{\mathbf n}\times\partial_t\mathbf A\)이다. 첫 항은 \(\nabla\vert_{t_r}\phi\times\boldsymbol\beta/c\)이고 \(\nabla\vert_{t_r}\phi \propto \hat{\mathbf n} - \boldsymbol\beta\)이므로 \(\nabla\vert_{t_r}\phi\times\boldsymbol\beta = -\hat{\mathbf n}\times\nabla\vert_{t_r}\phi = -\hat{\mathbf n}\times\nabla\phi\)이다. 합은 \(\tfrac1c\hat{\mathbf n}\times(-\nabla\phi - \partial_t\mathbf A)\)이다. ∎</p>
+    <p>두 장은 성질이 다르다. 속도 장은 \(1/R^2\)로 주고 가속도와 무관하다. 가속도 장은 \(1/R\)로 주고 \(\dot{\boldsymbol\beta}\)에 비례하며, \(\hat{\mathbf n}\)에 수직이다. 멀리서는 가속도 장만 남아 \(\mathbf E \perp \mathbf B \perp \hat{\mathbf n}\), \(\lvert\mathbf E\rvert = c\lvert\mathbf B\rvert\)인 빛이 된다. 느린 극한 \(\beta \to 0\)에서 \(\kappa \to 1\)이고</p>
+    <div class="formula">\[ \mathbf E_a \to \frac{\mu_0q}{4\pi R}\,\hat{\mathbf n}\times\big(\hat{\mathbf n}\times\dot{\mathbf v}\big) \]</div>
+    <p>이다. <a href="ch09.html#eq-dipole-field-time-domain">9장의 쌍극자 복사의 장</a>에 \(\ddot{\mathbf p} = q\dot{\mathbf v}\)를 넣은 것과 같다.</p>
+
+    <div class="box ex" id="ex-velocity-field-present-position"><div class="box-h">등속 전하의 속도 장과 현재 위치</div>
+      <p>(가) 등속으로 움직이는 전하에서 식 <a class="ref" href="#eq-velocity-field"></a>이 12장의 등속 전하의 장과 같음을 보여라. (나) 손 계산의 점에서 값을 구하라. (다) 가속하는 전하의 속도 장은 무엇을 가리키는가?</p>
+      <p><b>풀이.</b> (가) 신호가 거리 \(R\)을 가는 동안 전하는 \(\boldsymbol\beta R\)만큼 간다. 현재 위치에서 관측점으로 가는 벡터는 \(\mathbf R_0 = \mathbf R - \boldsymbol\beta R = R(\hat{\mathbf n} - \boldsymbol\beta)\)이다. 분자가 바로 이 벡터이므로</p>
+      <div class="formula" id="eq-velocity-field-present">\[ \mathbf E_v = \frac q{4\pi\varepsilon_0}\,\frac{\mathbf R_0}{\gamma^2(\kappa R)^3} \]</div>
+      <p>이다. \(\mathbf R_0\)와 \(\boldsymbol\beta\)의 각을 \(\psi\)라 하자. \(\boldsymbol\beta\times\mathbf R = \boldsymbol\beta\times\mathbf R_0\)를 쓰면</p>
+      <div class="formula">\[ \begin{aligned} (\kappa R)^2 &= (R - \boldsymbol\beta\cdot\mathbf R)^2 \\ &= R_0^2 - (\boldsymbol\beta\times\mathbf R)^2 \\ &= R_0^2\,(1 - \beta^2\sin^2\psi) \end{aligned} \]</div>
+      <p>이다. 넣으면 <a href="ch12.html#eq-uniform-charge-field">12장의 등속 전하의 장</a>이다. 12장은 정지한 전하의 장을 부스트해서 얻었고, 여기서는 지연 시각에서 출발해 얻었다.</p>
+      <p>(나) \(\hat{\mathbf n} - \boldsymbol\beta = (0, \tfrac45, 0)\)이다. 화살표는 전하가 있던 곳이 아니라 지금 있는 원점에서 뻗는다. 크기는 \(\tfrac45\cdot\tfrac{16}{25}\big/\big[(\tfrac{16}{25})^3\cdot25\big] = \tfrac5{64}\)이고, 정지한 전하의 \(\tfrac1{16}\)의 \(\gamma = \tfrac54\)배다.</p>
+      <p>(다) 전하가 지연 시각의 속도로 계속 갔다면 지금 있을 자리를 가리킨다. 그 뒤에 멈추거나 휘었더라도 관측점은 아직 그 사실을 모른다.</p>
+      <p><b>확인.</b> (나)의 값은 <a class="ref" href="#calc-uniform-motion-retarded"></a>의 결과와 같다. 둘째 등호는 \(R_0^2 = R^2 - 2R\,\boldsymbol\beta\cdot\mathbf R + \beta^2R^2\)과 \(\beta^2R^2 - (\boldsymbol\beta\cdot\mathbf R)^2 = (\boldsymbol\beta\times\mathbf R)^2\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 가속하지 않는 전하의 장은 언제나 어떤 관성계의 쿨롱 장이므로 먼 곳에 에너지를 나르지 않는다. 복사를 계산할 때는 식 <a class="ref" href="#eq-acceleration-field"></a>만 쓰면 된다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 320" role="img" style="max-width:620px;margin:0 auto" aria-label="움직이다 멈춘 전하의 장선. 안쪽은 멈춘 자리에서, 바깥쪽은 계속 갔다면 있었을 자리에서 곧게 뻗고, 두 파선 원 사이의 얇은 껍질에서 가파르게 꺾인다"><defs><clipPath id="f1402-c"><rect x="6" y="6" width="468" height="308"/></clipPath></defs><circle cx="200" cy="160" r="118" class="s-line" stroke-dasharray="3 4"/><circle cx="194.3" cy="160" r="136.9" class="s-line" stroke-dasharray="3 4"/><g clip-path="url(#f1402-c)"><path d="M207.3,156.2 L303.4,106.7 308.2,108 312.4,111 316.8,114.6 320.9,118.6 324.2,122.6 327.3,127.2 L436,57.1M207.3,163.8 L303.4,213.3 308.2,212 312.4,209 316.8,205.4 320.9,201.4 324.2,197.4 327.3,192.8 L436,262.9M205.5,153.8 L277.6,73.3 284.9,74.6 292.8,78.8 300,83.4 306.6,88.7 313,95 318.2,101 L397.9,-11.4M205.5,166.2 L277.6,246.7 284.9,245.4 292.8,241.2 300,236.6 306.6,231.3 313,225 318.2,219 L397.9,331.4M203.7,152.6 L251.7,55.8 261.4,56.2 271.8,59.4 281.4,63.5 290.8,68.8 299.5,75.2 307.3,82.1 L344.2,-11.4M203.7,167.4 L251.7,264.2 261.4,263.8 271.8,260.6 281.4,256.5 290.8,251.2 299.5,244.8 307.3,237.9 L344.2,331.4M201.8,151.9 L225.9,46.6 236.8,45 249,46.2 261,48.9 273,53.2 283.9,58.9 293.6,65.3 L307.5,-11.3M201.8,168.1 L225.9,273.4 236.8,275 249,273.8 261,271.1 273,266.8 283.9,261.1 293.6,254.7 L307.5,331.3M200,151.7 L200,43.7 211.3,39.6 224.9,38.2 238.6,38.6 251.6,40.7 264.2,44.7 276.5,50.4 L276.5,-11.4M200,168.3 L200,276.3 211.3,280.4 224.9,281.8 238.6,281.4 251.6,279.3 264.2,275.3 276.5,269.6 L276.5,331.4M198.2,151.9 L174.1,46.6 185.1,39.6 198.5,35.2 212.4,32.6 226.6,32 240.6,33.4 253.9,36.4 L245.2,-11.4M198.2,168.1 L174.1,273.4 185.1,280.4 198.5,284.8 212.4,287.4 226.6,288 240.6,286.6 253.9,283.6 L245.2,331.4M196.3,152.6 L148.3,55.8 157.1,46.3 169,38.5 181.8,32.5 195.3,28.4 209.3,26.3 223.3,26.2 L208.5,-11.1M196.3,167.4 L148.3,264.2 157.1,273.7 169,281.5 181.8,287.5 195.3,291.6 209.3,293.7 223.3,293.8 L208.5,331.1M194.5,153.8 L122.4,73.3 127.1,62.2 135.2,51.7 144.6,42.4 154.8,34.8 166.4,28.5 178.2,23.7 L153.1,-11.1M194.5,166.2 L122.4,246.7 127.1,257.8 135.2,268.3 144.6,277.6 154.8,285.2 166.4,291.5 178.2,296.3 L153.1,331.1M192.7,156.2 L96.6,106.7 94.8,98.2 95.4,88.4 97.2,78.6 100.1,69.6 104,61.1 109.2,52.7 L9.5,-11.3M192.7,163.8 L96.6,213.3 94.8,221.8 95.4,231.6 97.2,241.4 100.1,250.4 104,258.9 109.2,267.3 L9.5,331.3" class="s-acc" style="stroke-width:1.6"/></g><circle cx="200" cy="160" r="5" class="f-acc2"/><circle cx="276.5" cy="160" r="5" class="s-line" stroke-dasharray="2 2"/><text x="278.5" y="182" class="t-dim" text-anchor="middle">갔을 자리</text></svg>
+      <figcaption><b>그림 14-2.</b> \(0.6c\)로 오른쪽으로 가다가 멈춘 전하의 전기장선. 전하를 품은 평면에서 식 <a class="ref" href="#eq-velocity-field"></a>과 식 <a class="ref" href="#eq-acceleration-field"></a>의 합을 따라 그렸다. 안쪽 원 안에서는 멈춘 자리에서, 바깥 원 밖에서는 계속 갔다면 있었을 자리(점선 원)에서 곧게 뻗는다. 멈추는 동안 떠난 신호는 두 원 사이에만 있고, 그곳의 장선은 거의 옆으로 눕는다. 이 껍질이 \(c\)로 퍼지며 멀리 간다. 선의 간격은 세기를 나타내지 않는다.</figcaption>
+    </figure>
+
+    <div class="box code" id="code-lienard-wiechert" data-run="python" data-packages="numpy scipy" data-check="calc-uniform-motion-retarded eq-lienard-power">
+      <div class="box-h">지연 시각을 풀어 얻은 장과 구면의 플럭스</div>
+      <p><a class="ref" href="#calc-uniform-motion-retarded"></a>(14.1절)의 지연 시각, 퍼텐셜, 전기장을 다시 얻는다. 다음에 \(\beta = 0.9\)인 원운동으로 넓혀, 닫힌 식의 장을 퍼텐셜의 차분으로 만든 \(-\nabla\phi - \partial_t\mathbf A\), \(\nabla\times\mathbf A\)와 견준다. 끝으로 지연 시각을 고정한 구면에서 포인팅 플럭스를 적분해, 14.3절에서 유도할 리에나르 공식의 \(\gamma^4\)를 미리 확인한다.</p>
+      <pre><code class="language-python">import numpy as np
+from scipy.optimize import brentq
+
+# c = 1, q/(4πε0) = 1. 길이는 1)에서 a, 2)와 3)에서 궤도 반지름
+def line(t):                 # x축 위의 등속 운동. 자취, β, dβ/dt
+    return np.array([0.6 * t, 0, 0]), np.array([0.6, 0, 0]), np.zeros(3)
+
+def circle(t, b=0.9):        # 반지름 1인 원 위의 등속 원운동
+    co, si = np.cos(b * t), np.sin(b * t)
+    return (np.array([co, si, 0]), b * np.array([-si, co, 0]),
+            -b**2 * np.array([co, si, 0]))
+
+def retarded(path, r, t):    # t - tr = |r - rq(tr)|의 하나뿐인 근
+    return brentq(lambda s: t - s - np.linalg.norm(r - path(s)[0]),
+                  t - 100, t, xtol=1e-14, rtol=1e-15)
+
+def potentials(path, r, t):  # (φ, cA)
+    rq, beta, _ = path(retarded(path, r, t))
+    kR = np.linalg.norm(r - rq) - beta @ (r - rq)
+    return np.array([1, *beta]) / kR
+
+def fields(R, beta, bdot):   # 지연 시각의 값으로 E와 cB. R은 3×N
+    d = np.linalg.norm(R, axis=0)
+    n = R / d
+    k = 1 - beta @ n
+    u = n - beta[:, None]
+    acc = (bdot @ n) * u - k * bdot[:, None]
+    E = u * (1 - beta @ beta) / (k**3 * d**2) + acc / (k**3 * d)
+    return E, np.cross(n, E, axis=0), n, k
+
+def at(path, r, t):          # 관측점 하나의 장
+    rq, beta, bdot = path(retarded(path, r, t))
+    return [f[:, 0] for f in fields((r - rq)[:, None], beta, bdot)[:2]]
+
+# 1) 손 계산 14.1: 관측점 (0, 4a), t = 0
+r = np.array([0, 4.0, 0])
+E, phi = at(line, r, 0)[0], potentials(line, r, 0)[0]
+tr = retarded(line, r, 0)
+print(f"지연 시각 {tr:.6f}, 퍼텐셜 {phi:.6f}, Ey {E[1]:.6f}")
+assert np.allclose([tr, phi, *E], [-5, 1 / 3.2, 0, 1.25 / 16, 0])
+
+# 2) 넓히기: 원운동 β = 0.9. 닫힌 식과 퍼텐셜의 중심 차분
+r, t, h = np.array([1.5, 0.8, 0.6]), 0.2, 1e-4
+def slope(e, s):             # (φ, cA)를 r은 e, t는 s 쪽으로 민 기울기
+    return (potentials(circle, r + h * e, t + h * s)
+            - potentials(circle, r - h * e, t - h * s)) / (2 * h)
+grad = np.array([slope(e, 0) for e in np.eye(3)])  # 첫 지수가 ∂_i
+diff = [-grad[:, 0] - slope(np.zeros(3), 1)[1:],
+        np.cross(np.eye(3), grad[:, 1:]).sum(axis=0)]  # Σ e_i × ∂_i
+for name, a, b in zip(("E ", "cB"), at(circle, r, t), diff):
+    print(name, *(f"{x:.5f}" for x in a),
+          "| 차분", *(f"{x:.5f}" for x in b))
+    assert np.allclose(a, b, atol=1e-6)          # 검산: 차분
+
+# 3) 지연 시각을 고정한 구면의 플럭스를 라머 공식의 값으로 나눈다
+xi, w = np.polynomial.legendre.leggauss(400)
+ph = np.pi * (np.arange(64) + 0.5) / 32
+s = np.sqrt(1 - xi**2)[:, None]              # 극축은 t = 0의 β인 y축
+n = np.array([s * np.cos(ph), xi[:, None] + 0 * ph, s * np.sin(ph)])
+W = np.repeat(w, 64) / 128                   # dΩ/(4π)
+for b in 0.5, 0.9, 0.99:
+    P = []
+    for d in 10, 1000:
+        E, cB, nn, k = fields(d * n.reshape(3, -1), *circle(0, b)[1:])
+        Sn = (np.cross(E, cB, axis=0) * nn).sum(axis=0)
+        P.append(1.5 / b**4 * d**2 * W @ (k * Sn))
+    print(f"beta {b}: R = 10에서 {P[0]:.4f}, 1000에서 {P[1]:.4f}, "
+          f"gamma^4 = {(1 - b * b)**-2:.4f}")
+    assert abs(P[1] * (1 - b * b)**2 - 1) &lt; 1e-4   # 검산: γ^4</code></pre>
+      <pre class="code-out"><code>지연 시각 -5.000000, 퍼텐셜 0.312500, Ey 0.078125
+E  -0.24541 0.35453 0.13755 | 차분 -0.24541 0.35453 0.13755
+cB 0.00099 -0.16243 0.42043 | 차분 0.00099 -0.16243 0.42043
+beta 0.5: R = 10에서 1.8311, 1000에서 1.7778, gamma^4 = 1.7778
+beta 0.9: R = 10에서 27.7658, 1000에서 27.7008, gamma^4 = 27.7008
+beta 0.99: R = 10에서 2525.7015, 1000에서 2525.1888, gamma^4 = 2525.1888</code></pre>
+      <p class="code-note">첫 줄은 손 계산의 \(-5\), 0.3125, \(\tfrac5{64}\)다. 다음 두 줄에서 닫힌 식과 차분이 다섯 자리까지 같으므로 \(\kappa\)의 거듭제곱과 부호가 맞다. 마지막 세 줄은 원천의 시간으로 잰 복사 일률을 라머 공식의 값 \(q^2\dot{\mathbf v}^2/(6\pi\varepsilon_0c^3)\)으로 나눈 것이다. 가까운 구면(\(R = 10\), 궤도 반지름의 열 배)에서는 속도 장의 몫이 조금 섞이고, 그 차이는 \(1/R^2\)로 준다. 멀리서는 \(\gamma^4\)만 남는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 14.3 -->
+  <section id="s3">
+    <h2>라머 공식과 리에나르의 일반화</h2>
+    <p>유럽입자물리연구소의 대형 전자-양전자 충돌기(LEP)에서 100 GeV로 도는 전자는 한 바퀴마다 약 2.9 GeV를 빛으로 잃는다(LEP 에너지 작업반, Eur. Phys. J. C 39, 253 (2005), arXiv:hep-ex/0410026 (v1)의 2.1절). 9장의 라머 공식에 이 원운동의 가속도를 그대로 넣으면 한 바퀴의 손실은 \(2 \times 10^{-12}\) eV이다. 스물한 자릿수가 모자란다. 한편 같은 터널에 들어선 대형 강입자 충돌기(LHC)의 7 TeV 양성자는 에너지가 70배나 되는데도 한 바퀴에 7 keV도 잃지 않는다. 그러니까 빠진 것은 속력이 아니라 \(\gamma\)에 민감한 인수다. 이 절은 임의의 속도에서 복사 일률을 구하고, 왜 전자는 직선으로 가속하고 양성자는 고리에서 돌리는지 숫자로 본다.</p>
+
+    <h3 id="s3-clocks">일률을 재는 두 시계</h3>
+    <p>전하가 시각 \(t_r\)에 있던 자리를 중심으로 반지름 \(R\)인 큰 구면을 놓는다. 방향 \(\hat{\mathbf n}\)의 입체각 \(d\Omega\)를 지나는 에너지는 관측 시간 \(dt\) 동안 \(\mathbf S\cdot\hat{\mathbf n}\,R^2d\Omega\,dt\)이다. 관측 시간당 일률은 우리가 검출기로 재는 양이지만, 방향마다 \(dt = \kappa\,dt_r\)의 비율이 달라 전하가 잃는 에너지와 바로 견줄 수 없다. 전하가 \(dt_r\) 동안 낸 에너지를 세려면 \(dt\)를 \(\kappa\,dt_r\)로 바꾸어야 한다.</p>
+    <div class="formula" id="eq-power-two-clocks">\[ \frac{dP}{d\Omega} \equiv \frac{d\mathcal E}{dt_r\,d\Omega} = \lim_{R\to\infty}\kappa R^2\,\mathbf S\cdot\hat{\mathbf n} \]</div>
+    <p>이제부터 \(P\)는 이렇게 <b>원천의 시간</b> \(t_r\)로 잰 복사 일률이다. 큰 구면에서는 \(\mathbf E_a\)만 남는다. \(\mathbf E_v\)가 끼는 항은 \(R^2\)을 곱해도 \(1/R\) 이하로 준다. \(\mathbf B = \hat{\mathbf n}\times\mathbf E/c\)이므로 \(\mathbf S\cdot\hat{\mathbf n} = \varepsilon_0c\,\mathbf E_a^2\)이다. 느린 전하에서는 \(\kappa \approx 1\)이라 두 시계의 구별이 없었다.</p>
+
+    <h3 id="s3-lienard">리에나르 공식</h3>
+    <div class="box thm" id="thm-lienard-formula"><div class="box-h">리에나르 공식</div>
+      <p>속력이 \(v_{\max} &lt; c\)를 넘지 않는 점전하 \(q\)가 식 <a class="ref" href="#eq-power-two-clocks"></a>의 뜻으로 내는 전체 복사 일률은 다음과 같다. 오른쪽은 모두 그 순간 \(t_r\)의 값이다.</p>
+      <div class="formula" id="eq-lienard-power">\[ \begin{aligned} P &= \frac{q^2}{6\pi\varepsilon_0c^3}\,w^\mu w_\mu \\ &= \frac{q^2\gamma^6}{6\pi\varepsilon_0c}\Big[\dot{\boldsymbol\beta}^2 - (\boldsymbol\beta\times\dot{\boldsymbol\beta})^2\Big] \end{aligned} \]</div>
+      <p>\(w^\mu\)는 4-가속도이고, \(P\)는 모든 관성계에서 같은 값이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>순간 정지틀에서.</i> 전하의 순간 정지틀 S′에서는 그 순간 \(\boldsymbol\beta' = 0\)이므로 식 <a class="ref" href="#eq-acceleration-field"></a>는 근사가 아니라 정확히 \(\hat{\mathbf n}'\times(\hat{\mathbf n}'\times\dot{\boldsymbol\beta}')\) 꼴이다. 고유 시간 \(d\tau\) 동안 낸 에너지는 라머 공식 그대로 다음과 같다.</p>
+    <div class="formula">\[ d\mathcal E' = \frac{q^2\dot{\mathbf v}'^2}{6\pi\varepsilon_0c^3}\,d\tau \]</div>
+    <p>(2) <i>운동량.</i> 이 무늬는 \(\hat{\mathbf n}' \to -\hat{\mathbf n}'\)에서 변하지 않는다. 마주 보는 방향으로 같은 에너지가 나가므로 복사가 가져간 운동량은 \(d\mathbf p' = 0\)이다. (3) <i>실험실로.</i> 가속이 \(d\tau\) 동안만 있었다고 하면 그때 나온 빛은 두 구면 사이의 얇은 껍질에 담겨 원천이 없는 곳을 날아간다. 껍질에서 속도 장과 겹치는 몫은 멀리 가면 \(1/R\)로 사라진다. 남는 것은 어디에서나 발산이 0인 빛 묶음이고, 묶음은 두 관성계의 동시면 사이에서 유계인 영역 안에 있다. 그러므로 <a href="ch13.html#thm-closed-system-four-momentum">13장의 닫힌 계의 4-운동량</a>에서 그 에너지와 운동량은 4-벡터 \((\mathcal E/c, \mathbf p)\)이고, \(d\mathcal E = \gamma\,(d\mathcal E' + \mathbf v\cdot d\mathbf p') = \gamma\,d\mathcal E'\)이다. 시간도 \(dt_r = \gamma\,d\tau\)이다. 두 인수가 지워져 \(P = P'\)이다. (4) <i>공변으로 쓴다.</i> 순간 정지틀에서 \(w'^\mu = (0, \dot{\mathbf v}')\)이므로 \(\dot{\mathbf v}'^2 = w^\mu w_\mu\)이다. 이것을 실험실의 속도와 가속도로 적은 것이 <a href="ch11.html#eq-four-acceleration-norm">11장의 4-가속도의 크기</a>이고, \(\dot{\mathbf v} = c\dot{\boldsymbol\beta}\)를 넣으면 둘째 줄이다. ∎</p>
+    <p>(3)에서 먼 장을 닫힌 계로 본 것이 미덥지 않으면 14.4절에서 실험실의 각분포를 직접 적분해 같은 식을 다시 얻을 것이다. <a class="ref" href="#code-lienard-wiechert"></a>의 마지막 세 줄은 이미 수치로 확인했다. 계량이 \((+,-,-,-)\)인 책은 \(-w^\mu w_\mu\)로 적는다.</p>
+    <p>가속도가 속도에 나란하면 외적이 0이어서 \(P \propto \gamma^6\dot{\boldsymbol\beta}^2\)이고, 수직이면 대괄호가 \(\dot{\boldsymbol\beta}^2(1 - \beta^2)\)이라 \(P \propto \gamma^4\dot{\boldsymbol\beta}^2\)이다. 나란한 쪽이 더 커 보이지만, 같은 힘을 줄 때를 견주면 순서가 바뀐다. <a href="ch11.html#eq-force-acceleration">11장의 힘과 가속도의 관계</a>에서 \(F_\parallel = \gamma^3m\dot v\), \(F_\perp = \gamma m\dot v\)이므로</p>
+    <div class="formula" id="eq-power-from-force">\[ \begin{aligned} P_\parallel &= \frac{q^2}{6\pi\varepsilon_0m^2c^3}\,F_\parallel^2 \\ P_\perp &= \frac{q^2}{6\pi\varepsilon_0m^2c^3}\,\gamma^2F_\perp^2 \end{aligned} \]</div>
+    <p>이다. <b>같은 크기의 힘이면 휘는 전하가 \(\gamma^2\)배 더 복사한다.</b> 그리고 어느 쪽이든 \(1/m^2\)이 붙어 가벼운 입자가 훨씬 많이 낸다.</p>
+
+    <div class="box ex" id="ex-linear-vs-circular-accelerator"><div class="box-h">직선 가속기와 원형 가속기의 복사 손실</div>
+      <p>(가) 전자를 1 m에 100 MeV씩 올리는 직선 가속기에서 복사로 잃는 일률과 가속 일률의 비를 구하라. (나) 굽은 반지름이 \(R_{\mathrm b}\)인 고리를 한 바퀴 도는 동안 잃는 에너지를 구하라. (다) LEP의 전자(100 GeV, \(R_{\mathrm b} = 3026\) m)와 LHC의 양성자(7 TeV, 2804 m)에서 계산하라.</p>
+      <p><b>풀이.</b> (가) 단위 길이의 에너지 증가는 힘과 같다. \(F_\parallel = d\mathcal E/dx\)이고 가속 일률은 \(vF_\parallel\)이므로, 고전 전자 반지름 \(r_e = e^2/(4\pi\varepsilon_0m_ec^2)\)으로 적으면</p>
+      <div class="formula" id="eq-linac-radiation-ratio">\[ \frac{P_\parallel}{vF_\parallel} = \frac2{3\beta}\,\frac{r_e}{m_ec^2}\,\frac{d\mathcal E}{dx} \]</div>
+      <p>이다. \(\beta \to 1\)에서 \(\tfrac23 \times 2.818 \times 10^{-15} \times 100/0.511 = 3.7 \times 10^{-13}\)이다. 이 비는 에너지에 의존하지 않는다.</p>
+      <p>(나) \(\dot{\boldsymbol\beta}\)는 속도에 수직이고 크기가 \(c\beta^2/R_{\mathrm b}\)이므로 \(P = q^2c\beta^4\gamma^4/(6\pi\varepsilon_0R_{\mathrm b}^2)\)이다. 한 바퀴의 시간 \(2\pi R_{\mathrm b}/(\beta c)\)를 곱한다.</p>
+      <div class="formula" id="eq-synchrotron-energy-loss">\[ \Delta\mathcal E = \frac{q^2}{3\varepsilon_0}\,\frac{\beta^3\gamma^4}{R_{\mathrm b}} \]</div>
+      <p>(다) 전자는 \(\gamma = 1.957 \times 10^5\)이고 \(\Delta\mathcal E = 2.92\) GeV, 에너지의 2.9%다. 양성자는 \(\gamma = 7461\)이고 6.66 keV, 에너지의 \(10^{-9}\)배다.</p>
+      <p><b>확인.</b> 차원은 (C²)/(F/m · m) = J이다. LEP의 유효 굽은 반지름 3026 m와 손실 2.9 GeV는 위에 인용한 문헌의 값과 같다. LHC 설계 보고서 1권(CERN-2004-003-V-1)의 표 2.4와 2.2에는 굽은 반지름 2803.95 m와 손실 6.71 keV가 적혀 있어 0.7% 안에서 맞는다. 이 절의 첫머리에서 라머 공식이 빠뜨린 것은 \(\gamma^4 = 1.47 \times 10^{21}\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 손실은 \((\mathcal E/m)^4\)으로 커지므로 전자 고리의 에너지는 반지름을 늘려도 곧 한계에 부딪힌다. 양성자는 같은 에너지에서 \((m_p/m_e)^4 = 1.1 \times 10^{13}\)배 덜 낸다. 전자를 더 높은 에너지로 올리려면 직선으로 가속해야 한다.</p>
+    </div>
+    <div class="callout tip"><strong>라머 공식에서 바로 짐작하기</strong><p>고유 가속도만 알면 된다. 직선 운동에서는 \(\gamma^3\dot v\), 원운동에서는 \(\gamma^2v^2/R_{\mathrm b}\)이다(11장). 라머 공식의 \(\dot v\) 자리에 넣으면 \(\gamma^6\)과 \(\gamma^4\)이 나온다. 복사 일률이 관성계에 의존하지 않으니 전하와 함께 가는 관측자의 라머 공식을 그대로 읽으면 된다.</p></div>
+    <p>리에나르 공식은 에너지를 얼마나 잃는지 말하지만, 그 에너지가 어떤 힘으로 전하에서 빠져나가는지는 말하지 않는다. 그 힘은 <a href="ch15.html#thm-abraham-lorentz">15장의 아브라함-로런츠 방정식</a>에서 다룬다. 가속이 일정해도 \(P \ne 0\)인 것이 거기서 문제가 된다(<a class="ref" href="#prob-hyperbolic-charge"></a>).</p>
+  </section>
+
+  <!-- ============================================================ 14.4 -->
+  <section id="s4">
+    <h2>복사의 각분포와 빔 모임</h2>
+    <p>전자의 에너지가 3 GeV인 <span class="term">저장 고리</span> <span class="en">(storage ring)</span>에서 나온 X선 빔은 30 m를 날아가도 위아래로 1 cm 정도밖에 벌어지지 않는다(전자 하나의 복사만 센 이상적인 값). 느린 전하의 복사는 \(\sin^2\theta\)로 사방에 퍼진다. 리에나르 공식은 전체 일률만 알려 줄 뿐 이 차이를 말하지 않는다. 11장은 고르게 빛나는 광원의 빛도 빨리 움직이면 앞으로 모인다는 것을 광행차로 보였다. 그러나 거기서 센 것은 광자의 수였고, 가속하는 전하는 정지틀에서도 고르게 빛나지 않는다. 이 절은 각분포를 직접 구하고, 두 결과가 어떤 인수만큼 다른지 맞추어 본다.</p>
+
+    <h3 id="s4-distribution">각분포와 그 적분</h3>
+    <p>식 <a class="ref" href="#eq-power-two-clocks"></a>에 가속도 장을 넣으면 \(\kappa R^2\varepsilon_0c\,\mathbf E_a^2\)에서 \(\kappa^{-6}\)에 \(\kappa\)가 하나 곱해진다.</p>
+    <div class="formula" id="eq-radiation-angular-distribution">\[ \frac{dP}{d\Omega} = \frac{q^2}{16\pi^2\varepsilon_0c}\,\frac{\big\lvert\hat{\mathbf n}\times\big((\hat{\mathbf n} - \boldsymbol\beta)\times\dot{\boldsymbol\beta}\big)\big\rvert^2}{(1 - \hat{\mathbf n}\cdot\boldsymbol\beta)^5} \]<div class="where">원천의 시간당 일률. 관측자의 시간당 일률이면 분모가 \(\kappa^6\)이다</div></div>
+    <p>모든 방향으로 적분해 리에나르 공식을 다시 얻자. 식 <a class="ref" href="#eq-acceleration-numerator"></a>의 왼쪽을 제곱하고 \((\hat{\mathbf n} - \boldsymbol\beta)^2 = 2\kappa - 1/\gamma^2\)을 쓰면 분자가 정리된다.</p>
+    <div class="formula" id="eq-pattern-numerator-expanded">\[ \begin{aligned} &\big\lvert\hat{\mathbf n}\times\big((\hat{\mathbf n} - \boldsymbol\beta)\times\dot{\boldsymbol\beta}\big)\big\rvert^2 \\ &\quad = \kappa^2\dot{\boldsymbol\beta}^2 + 2\kappa\,(\hat{\mathbf n}\cdot\dot{\boldsymbol\beta})(\boldsymbol\beta\cdot\dot{\boldsymbol\beta}) \\ &\quad - \frac1{\gamma^2}(\hat{\mathbf n}\cdot\dot{\boldsymbol\beta})^2 \end{aligned} \]</div>
+    <p>필요한 각 적분 셋은 하나에서 나온다. \(\boldsymbol\beta\)를 극축으로 잡으면</p>
+    <div class="formula" id="eq-kappa-angular-integral">\[ \int\frac{d\Omega}{\kappa^3} = 2\pi\int_{-1}^1\frac{d\xi}{(1 - \beta\xi)^3} = 4\pi\gamma^4 \]</div>
+    <p>이다. 양변을 \(\boldsymbol\beta\)의 성분으로 미분한다. \(\partial\kappa/\partial\beta_i = -n_i\), \(\partial\gamma/\partial\beta_i = \gamma^3\beta_i\)이므로</p>
+    <div class="formula" id="eq-kappa-tensor-integrals">\[ \begin{aligned} \int\frac{n_i}{\kappa^4}\,d\Omega &= \frac{16\pi}3\gamma^6\beta_i \\ \int\frac{n_in_j}{\kappa^5}\,d\Omega &= \frac{4\pi}3\big(\gamma^6\delta_{ij} + 6\gamma^8\beta_i\beta_j\big) \end{aligned} \]</div>
+    <p>이다. 식 <a class="ref" href="#eq-pattern-numerator-expanded"></a>을 \(\kappa^5\)으로 나누어 적분하면 \(\dot{\boldsymbol\beta}^2\)의 계수는 \(4\pi\gamma^4 - \tfrac{4\pi}3\gamma^4 = \tfrac{8\pi}3\gamma^4\), \((\boldsymbol\beta\cdot\dot{\boldsymbol\beta})^2\)의 계수는 \(\tfrac{32\pi}3\gamma^6 - 8\pi\gamma^6 = \tfrac{8\pi}3\gamma^6\)이다. 따라서</p>
+    <div class="formula" id="eq-lienard-from-pattern">\[ P = \frac{q^2}{6\pi\varepsilon_0c}\Big[\gamma^4\dot{\boldsymbol\beta}^2 + \gamma^6(\boldsymbol\beta\cdot\dot{\boldsymbol\beta})^2\Big] \]</div>
+    <p>이다. \((\boldsymbol\beta\times\dot{\boldsymbol\beta})^2 = \beta^2\dot{\boldsymbol\beta}^2 - (\boldsymbol\beta\cdot\dot{\boldsymbol\beta})^2\)을 쓰면 <a class="ref" href="#thm-lienard-formula"></a>과 같다. 이번에는 관성계를 바꾸지 않았고, 빛 묶음의 4-운동량도 쓰지 않았다.</p>
+
+    <h3 id="s4-counting">\(\kappa\)로 몇 번 나누는가</h3>
+    <p><a href="ch11.html#prob-beamed-photon-density">11장의 광자 수의 각분포</a>는 \(1/(\gamma^2\kappa^2)\)에 비례했다. 여기서는 \(\kappa^{-5}\)이다. 둘을 이어 보자. 정지틀의 양에 프라임을 붙이고, 실험실의 진동수가 정지틀의 몇 배인지를 \(\mathcal D = 1/(\gamma\kappa)\)로 적는다(<a href="ch11.html#eq-doppler-shift">11장의 도플러 효과</a>). (1) 입체각은 \(d\Omega' = \mathcal D^2d\Omega\)이므로 광자의 수에는 \(\mathcal D^2\)이 붙는다. (2) 광자 하나의 에너지가 \(\mathcal D\)배이므로 에너지에는 \(\mathcal D^3\)이 붙는다. (3) 원천의 시간은 \(dt_r = \gamma\,d\tau\)이므로 원천의 시간당 일률은 \(\mathcal D^3/\gamma\)배다. (4) 관측 시간은 \(dt = \kappa\,dt_r = d\tau/\mathcal D\)이므로 관측 시간당 일률은 \(\mathcal D^4\)배다. 여기까지가 고르게 빛나는 광원의 이야기다. 가속하는 전하의 정지틀 무늬는 가속도와 이루는 각의 \(\sin^2\)이다. 직선 운동이면 그 각이 \(\theta'\)이고, 광행차에서 \(\sin\theta' = \sin\theta/(\gamma\kappa)\)이므로 \(\kappa^{-2}\)이 더 붙는다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>단위 입체각에 드는 것</th><th>정지틀에서 고른 광원</th><th>직선으로 가속하는 전하</th></tr></thead>
+      <tbody>
+        <tr><td>광자의 수(\(d\tau\) 동안 낸 것)</td><td>\(\kappa^{-2}\)</td><td>\(\kappa^{-4}\sin^2\theta\)</td></tr>
+        <tr><td>에너지, 원천의 시간당 일률</td><td>\(\kappa^{-3}\)</td><td>\(\kappa^{-5}\sin^2\theta\)</td></tr>
+        <tr><td>관측자의 시간당 일률</td><td>\(\kappa^{-4}\)</td><td>\(\kappa^{-6}\sin^2\theta\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>인수까지 맞는지 확인하자. 정지틀의 라머 무늬는 \(\tfrac3{8\pi}P\sin^2\theta'\)이고 \(P\)는 직선 운동의 리에나르 공식이다. \(\mathcal D^3/\gamma\)를 곱하면</p>
+    <div class="formula" id="eq-linear-acceleration-pattern">\[ \begin{aligned} \frac{dP}{d\Omega} &= \frac{\mathcal D^3}\gamma\cdot\frac{3P}{8\pi}\cdot\frac{\sin^2\theta}{\gamma^2\kappa^2} \\ &= \frac{q^2\dot v^2}{16\pi^2\varepsilon_0c^3}\,\frac{\sin^2\theta}{(1 - \beta\cos\theta)^5} \end{aligned} \]</div>
+    <p>이다. 식 <a class="ref" href="#eq-radiation-angular-distribution"></a>에 \(\boldsymbol\beta \parallel \dot{\boldsymbol\beta}\)를 넣은 것과 같다.</p>
+
+    <h3 id="s4-beaming">빔의 폭</h3>
+    <p>\(\gamma \gg 1\)이면 분모가 작아지는 앞쪽만 중요하다. \(\cos\theta \approx 1 - \theta^2/2\), \(\beta \approx 1 - 1/(2\gamma^2)\)을 넣으면 \(\theta\)는 언제나 \(\gamma\theta\)로만 나타난다. 각의 제곱을 복사 일률로 평균한 값을 \(\langle\theta^2\rangle\)이라 하면 다음과 같다.</p>
+    <div class="formula" id="eq-beaming-angle">\[ \begin{aligned} \kappa &\approx \frac{1 + \gamma^2\theta^2}{2\gamma^2} \\ \langle\theta^2\rangle^{1/2} &\sim \frac1\gamma \end{aligned} \]<div class="where">첫 식은 \(\theta \ll 1\), 둘째 식은 \(\gamma \to \infty\). 가속도가 속도에 나란하든 수직이든 같다</div></div>
+    <p>둘째 식은 \(w = \gamma\theta\)로 놓고 적분한 것이다. 입체각은 \(d(w^2)\)에 비례한다. 나란한 경우의 무늬는 \(w^2/(1 + w^2)^5\)에 비례하고, \(\int_0^\infty w^4(1 + w^2)^{-5}d(w^2)\)과 \(\int_0^\infty w^2(1 + w^2)^{-5}d(w^2)\)이 모두 \(\tfrac1{12}\)이므로 \(\gamma^2\langle\theta^2\rangle = 1\)이다. 수직인 경우는 식 <a class="ref" href="#eq-pattern-numerator-expanded"></a>에서 \(\boldsymbol\beta\cdot\dot{\boldsymbol\beta} = 0\)으로 놓고 방위각으로 평균하면 \((1 + w^2)^{-3} - 2w^2(1 + w^2)^{-5}\)에 비례하고, 두 적분이 모두 \(\tfrac13\)이라 같은 값이 나온다. \(\gamma = 5\)에서 정확한 무늬로 계산해도 \(\gamma\langle\theta^2\rangle^{1/2}\)은 1.010과 1.024다.</p>
+
+    <div class="box ex" id="ex-linear-pattern-maximum"><div class="box-h">직선으로 가속하는 전하의 가장 밝은 방향</div>
+      <p>(가) 식 <a class="ref" href="#eq-linear-acceleration-pattern"></a>이 최대가 되는 각 \(\theta_{\max}\)를 구하라. (나) \(\beta = 0.5\), \(0.9\), \(0.99\)에서 값을 구하고 \(\gamma \gg 1\)의 어림과 견주어라. (다) 진행 방향의 바로 앞은 왜 어두운가?</p>
+      <p><b>풀이.</b> (가) \(\xi = \cos\theta\)로 놓고 \((1 - \xi^2)(1 - \beta\xi)^{-5}\)을 미분하면 \(3\beta\xi^2 + 2\xi - 5\beta = 0\)이다. 구간 안의 근은</p>
+      <div class="formula" id="eq-linear-pattern-maximum">\[ \cos\theta_{\max} = \frac{\sqrt{1 + 15\beta^2} - 1}{3\beta} \]</div>
+      <p>이다. \(\gamma \gg 1\)이면 \(w^2/(1 + w^2)^5\)의 최대가 \(w^2 = \tfrac14\)이므로 \(\theta_{\max} \approx 1/(2\gamma)\)이다.</p>
+      <p>(나) 38.16°, 13.42°, 4.07°이다. 어림은 24.81°, 12.49°, 4.04°로, \(\beta = 0.99\)에서야 1% 안으로 맞는다.</p>
+      <p>(다) \(\hat{\mathbf n} \parallel \dot{\mathbf v}\)이면 정지틀에서도 \(\sin\theta' = 0\)이다. 앞쪽은 어느 관성계에서나 앞쪽이므로 정지틀의 어두운 방향이 그대로 남는다.</p>
+      <p><b>확인.</b> \(\beta \to 0\)이면 근의 분자가 \(\tfrac{15}2\beta^2\)이라 \(\cos\theta_{\max} \to 0\)이고, 라머 공식의 90°다.</p>
+      <p><b>어디에 쓰이나.</b> 과녁에 부딪혀 멈추는 빠른 전자의 X선이 속이 빈 원뿔 모양인 까닭이다. 다만 과녁 속에서는 전자가 여러 번 휘므로 실제 무늬는 앞쪽도 밝게 메워진다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 236" role="img" aria-label="직선으로 가속하는 전하의 복사 무늬. 정지했을 때는 좌우 대칭인 두 잎이고, 빨라질수록 두 잎이 앞으로 기울며 커진다. 진행 방향 바로 앞에는 복사가 없다"><defs><marker id="f1403a-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f1403a-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(가) 가속도가 속도와 나란함</text><line x1="20" y1="120" x2="364" y2="120" class="s-line" marker-end="url(#f1403a-a)"/><path d="M100,120 C100,120 101.8,119.9 104.3,118.2 106.8,116.5 109.8,113.1 111.3,108.7 112.8,104.2 112.6,98.9 110.5,94.8 108.3,90.7 104.2,88 100,88 95.8,88 91.7,90.7 89.5,94.8 87.4,98.9 87.2,104.2 88.7,108.7 90.2,113.1 93.2,116.5 95.7,118.2 98.2,119.9 100,120 100,120 100,120 98.2,120.1 95.7,121.8 93.2,123.5 90.2,126.9 88.7,131.3 87.2,135.8 87.4,141.1 89.5,145.2 91.7,149.3 95.8,152 100,152 104.2,152 108.3,149.3 110.5,145.2 112.6,141.1 112.8,135.8 111.3,131.3 109.8,126.9 106.8,123.5 104.3,121.8 101.8,120.1 100,120 100,120Z" class="s-line" style="stroke-width:1.6" stroke-dasharray="4 3"/><path d="M100,120 C100,120 106,119.6 113.6,115.9 121.6,112.1 130.4,104.7 134.5,96.9 139,88.5 138.1,80.4 133.8,76.4 129,71.9 120.8,72.2 114,75.5 106.3,79.2 100.5,86.2 97.4,92.5 93.9,99.6 93.5,106 94.1,110.2 94.8,115 96.5,117.5 97.8,118.7 99.1,120 100,120 100,120 100,120 99.1,120 97.8,121.3 96.5,122.5 94.8,125 94.1,129.8 93.5,134 93.9,140.4 97.4,147.5 100.5,153.8 106.3,160.8 114,164.5 120.8,167.8 129,168.1 133.8,163.6 138.1,159.6 139,151.5 134.5,143.1 130.4,135.3 121.6,127.9 113.6,124.1 106,120.4 100,120 100,120Z" class="s-acc2" style="stroke-width:2.2"/><path d="M100,120 C100,120 112.4,119.6 130.5,114.4 149.2,108.9 172.9,98.2 190.2,84.9 208.7,70.7 219.5,54.5 220.5,42.4 221.7,29 211.8,21.1 198.6,19.6 183.7,17.9 165.3,23.9 150.6,32.4 133.3,42.4 120.6,55.3 112.5,66.1 102.8,79.1 98.9,89.5 97.1,96.9 94.9,105.7 95.5,110.6 96.2,113.7 97,117.3 98.1,118.6 98.8,119.3 99.6,120 100,120 100,120 100,120 99.6,120 98.8,120.7 98.1,121.4 97,122.7 96.2,126.3 95.5,129.4 94.9,134.3 97.1,143.1 98.9,150.5 102.8,160.9 112.5,173.9 120.6,184.7 133.3,197.6 150.6,207.6 165.3,216.1 183.7,222.1 198.6,220.4 211.8,218.9 221.7,211 220.5,197.6 219.5,185.5 208.7,169.3 190.2,155.1 172.9,141.8 149.2,131.1 130.5,125.6 112.4,120.4 100,120 100,120Z" class="s-acc" style="stroke-width:2.2"/><circle cx="100" cy="120" r="3.5" class="f-dim"/><text x="236" y="34" class="t-acc"><tspan font-style="italic">β</tspan> = 0.5</text><text x="142" y="160" class="t">0.3</text><text x="70" y="84" class="t-dim">0</text><text x="356" y="138" class="t-math" text-anchor="end"><tspan font-style="italic">β</tspan></text></svg><svg viewBox="0 0 380 236" role="img" aria-label="원운동하는 전하의 궤도면 안 복사 무늬. 빨라질수록 앞쪽 잎이 길어지고 뒤쪽 잎은 작아진다"><defs><marker id="f1403b-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f1403b-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(나) 가속도가 속도에 수직</text><line x1="20" y1="120" x2="364" y2="120" class="s-line" marker-end="url(#f1403b-a)"/><path d="M104,120 C104,115.8 101.3,111.7 97.2,109.5 93.1,107.4 87.8,107.2 83.3,108.7 78.9,110.2 75.5,113.2 73.8,115.7 72.1,118.2 72,120 72,120 72,120 71.9,118.2 70.2,115.7 68.5,113.2 65.1,110.2 60.7,108.7 56.2,107.2 50.9,107.4 46.8,109.5 42.7,111.7 40,115.8 40,120 40,124.2 42.7,128.3 46.8,130.5 50.9,132.6 56.2,132.8 60.7,131.3 65.1,129.8 68.5,126.8 70.2,124.3 71.9,121.8 72,120 72,120 72,120 72.1,121.8 73.8,124.3 75.5,126.8 78.9,129.8 83.3,131.3 87.8,132.8 93.1,132.6 97.2,130.5 101.3,128.3 104,124.2 104,120Z" class="s-line" style="stroke-width:1.6" stroke-dasharray="4 3"/><path d="M165.3,120 C165.3,111 156.7,102.3 144.4,98.4 131.6,94.4 115.6,95.3 103.4,99 90.4,102.8 81.7,109 77.3,113.2 72.4,117.8 72,120 72,120 72,120 72.4,117.7 71.6,115.7 70.7,113.4 68.8,111.6 66.6,111.1 64.3,110.5 61.9,111.4 60.2,113.1 58.4,114.8 57.4,117.4 57.4,120 57.4,122.6 58.4,125.2 60.2,126.9 61.9,128.6 64.3,129.5 66.6,128.9 68.8,128.4 70.7,126.6 71.6,124.3 72.4,122.3 72,120 72,120 72,120 72.4,122.2 77.3,126.8 81.7,131 90.4,137.2 103.4,141 115.6,144.7 131.6,145.6 144.4,141.6 156.7,137.7 165.3,129 165.3,120Z" class="s-acc2" style="stroke-width:2.2"/><path d="M328,120 C328,104.4 312.8,89.2 288.7,80 263.9,70.5 230.5,67.6 200.2,70.1 167.8,72.8 139.4,81.1 119.7,89.3 98,98.3 86.1,106.8 79.8,112 72.7,118 72,120 72,120 72,120 73,117.7 73,115.7 73,113.4 72,111.6 70.9,110.8 69.4,109.9 67.8,110.3 66.6,111 65.1,112 64.1,113.4 63.5,114.9 62.8,116.6 62.5,118.3 62.5,120 62.5,121.7 62.8,123.4 63.5,125.1 64.1,126.6 65.1,128 66.6,129 67.8,129.7 69.4,130.1 70.9,129.2 72,128.4 73,126.6 73,124.3 73,122.3 72,120 72,120 72,120 72.7,122 79.8,128 86.1,133.2 98,141.7 119.7,150.7 139.4,158.9 167.8,167.2 200.2,169.9 230.5,172.4 263.9,169.5 288.7,160 312.8,150.8 328,135.6 328,120Z" class="s-acc" style="stroke-width:2.2"/><circle cx="72" cy="120" r="3.5" class="f-dim"/><text x="228" y="62" class="t-acc"><tspan font-style="italic">β</tspan> = 0.5</text><text x="112" y="113" class="t">0.3</text><text x="32" y="98" class="t-dim">0</text><text x="356" y="138" class="t-math" text-anchor="end"><tspan font-style="italic">β</tspan></text></svg></div>
+      <figcaption><b>그림 14-3.</b> 원천의 시간당 복사 일률의 각분포(원점에서 곡선까지의 거리가 \(dP/d\Omega\)). 가속도의 크기가 같은 \(\beta = 0\), 0.3, 0.5의 세 경우를 같은 눈금으로 그렸다. (가) 진행 방향을 축으로 돌린 모양이고, 바로 앞은 어둡다. (나) 원운동의 궤도면. \(\cos\theta = \beta\)인 방향이 어둡다. 정지틀에서 가속도의 방향이 광행차로 옮겨 간 자리다.</figcaption>
+    </figure>
+    <p>원운동에서는 바로 앞이 가장 밝다. 궤도면에서 식 <a class="ref" href="#eq-radiation-angular-distribution"></a>의 분자는 \((\cos\theta - \beta)^2\dot{\boldsymbol\beta}^2\)이고 \(\theta = 0\)에서 분모와 만나 \((1 - \beta)^{-3}\)이 된다. \(\gamma \gg 1\)이면 \(8\gamma^6\)이다. 3 GeV의 전자에서 \(1/\gamma = 1.7 \times 10^{-4}\) rad이므로 30 m 앞에서 폭은 \(2 \times 30/\gamma \approx 1\) cm이다. 이런 빛줄기가 전자와 함께 돌면서 고리 밖의 한 점을 순간마다 훑는다.</p>
+  </section>
+
+  <!-- ============================================================ 14.5 -->
+  <section id="s5">
+    <h2>싱크로트론 복사</h2>
+    <p>1947년 미국 제너럴 일렉트릭 연구소의 70 MeV 전자 싱크로트론에서 밝은 빛이 새어 나왔다(F. R. Elder, A. M. Gurewitsch, R. V. Langmuir, H. C. Pollock, Phys. Rev. 71, 829 (1947)). 자기장 속을 도는 빠른 전자가 내는 이 빛을 <span class="term">싱크로트론 복사</span> <span class="en">(synchrotron radiation)</span>라 한다. 9장의 쌍극자 복사라면 도는 진동수의 전파만 나와야 하는데, 가시광선의 진동수는 그런 전자가 도는 진동수(1 T에서 1초에 약 2억 번)의 백만 배가 넘는다. 그 까닭은 앞 절의 가는 빛줄기에 있다. 관측자는 한 바퀴 가운데 아주 짧은 순간만 빛을 받고, 그 순간의 길이가 복사의 진동수를 정한다.</p>
+
+    <h3 id="s5-pulse">관측자가 받는 펄스</h3>
+    <p>\(\gamma \gg 1\)인 전하가 반지름 \(R_{\mathrm b}\)의 원을 돌고, 관측자는 궤도면의 먼 곳에 있다. 전하가 관측자 쪽으로 똑바로 향하는 순간을 \(t_r = 0\)으로 잡는다. 그 근처에서 전하의 방향은 \(\psi = \beta ct_r/R_{\mathrm b}\)만큼 틀어져 있고, 관측 방향으로 나아간 거리는 \(R_{\mathrm b}\sin\psi\)이다. 관측 시각은 상수를 빼면 \(t = t_r - (R_{\mathrm b}/c)\sin\psi\)이다. \(\sin\psi \approx \psi - \psi^3/6\)과 \(1 - \beta \approx 1/(2\gamma^2)\)을 쓰고 \(u = \gamma ct_r/R_{\mathrm b}\)로 적으면</p>
+    <div class="formula" id="eq-synchrotron-time-map">\[ t \approx \frac{R_{\mathrm b}}{2\gamma^3c}\Big(u + \frac{u^3}3\Big) \]</div>
+    <p>이다. 전하가 각 \(1/\gamma\)만큼 도는 시간(\(u = 1\))이 관측자에게는 \(\gamma^2\)배 넘게 짧아져 닿는다. 장은 식 <a class="ref" href="#eq-acceleration-field"></a>에 \(\kappa \approx (1 + u^2)/(2\gamma^2)\)을 넣어 얻는다. 분자는 궤도면 안에서 안쪽(굽는 쪽)을 향하는 성분 \(\tfrac c{R_{\mathrm b}}(u^2 - 1)/(2\gamma^2)\)이다.</p>
+    <div class="formula" id="eq-synchrotron-pulse">\[ \mathbf E_a \approx -\frac{q\gamma^4}{\pi\varepsilon_0RR_{\mathrm b}}\,\frac{1 - u^2}{(1 + u^2)^3}\,\hat{\mathbf y} \]<div class="where">\(\hat{\mathbf y}\)는 \(t_r = 0\)에서 궤도의 중심을 향하는 단위 벡터</div></div>
+    <p>그림 14-4 (나)가 이 식이다. 높은 봉우리 하나가 있고 \(u = \pm1\)에서 부호가 바뀐다. 두 영점은 전하의 방향과 관측 방향의 각이 \(1/\gamma\)인 순간이다. 정지틀에서 보면 관측 방향이 가속도의 방향과 겹치는 순간이라 복사가 없다. 두 영점 사이의 시간은 식 <a class="ref" href="#eq-synchrotron-time-map"></a>에서 \(\Delta t = 2\cdot\tfrac43\cdot R_{\mathrm b}/(2\gamma^3c) = 4R_{\mathrm b}/(3\gamma^3c)\)이다. 길이 \(\Delta t\)의 펄스에는 \(1/\Delta t\) 정도까지의 진동수가 들어 있다(<a href="../../math-phys/chapters/ch15.html#thm-width-bandwidth">학부 15장의 폭과 대역폭</a>). 그 눈금을 다음과 같이 정한다.</p>
+    <div class="box def" id="def-critical-frequency"><div class="box-h">임계 진동수</div>
+      <p>굽은 반지름이 \(R_{\mathrm b}\)인 자취를 로런츠 인자 \(\gamma\)로 지나는 전하의 <span class="term">임계 진동수</span> <span class="en">(critical frequency)</span>를</p>
+      <div class="formula" id="eq-critical-frequency">\[ \omega_c = \frac32\,\frac{\gamma^3c}{R_{\mathrm b}} \]</div>
+      <p>로 정한다. 관측자가 받는 펄스의 두 영점 사이의 시간은 \(\Delta t = 2/\omega_c\)이다. \(\hbar\omega_c\)를 <span class="term">임계 광자 에너지</span> <span class="en">(critical photon energy)</span>라 한다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 216" role="img" aria-label="굽은 궤도 위의 두 점. 반각 1/γ인 빛의 원뿔이 관측자 쪽을 지나가는 것은 두 점 사이의 짧은 호뿐이다"><defs><marker id="f1404a-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f1404a-o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(가) 궤도에서 보이는 토막</text><path d="M16.1,133 C23.6,127.7 30.9,122 38.8,117.2 46.6,112.4 54.7,108 63,104 71.3,100.1 79.9,96.6 88.6,93.6 97.3,90.6 106.2,88.1 115.2,86.1 124.1,84.1 133.3,82.5 142.4,81.5 151.6,80.5 160.8,80 170,80 179.2,80 188.4,80.5 197.6,81.5 206.7,82.5 215.9,84.1 224.8,86.1 233.8,88.1 242.7,90.6 251.4,93.6 260.1,96.6 268.7,100.1 277,104 285.3,108 293.4,112.4 301.2,117.2 309.1,122 316.4,127.7 323.9,133" class="s-line" style="stroke-width:1.6"/><line x1="113.8" y1="86.4" x2="221.6" y2="33.8" class="s-line" stroke-dasharray="3 3"/><line x1="113.8" y1="86.4" x2="233.8" y2="86.4" class="s-line" stroke-dasharray="3 3"/><line x1="113.8" y1="86.4" x2="174.2" y2="72.5" class="s-acc" marker-end="url(#f1404a-r)" style="stroke-width:2.2"/><circle cx="113.8" cy="86.4" r="4" class="f-acc"/><line x1="226.2" y1="86.4" x2="331.2" y2="86.4" class="s-line" stroke-dasharray="3 3"/><line x1="226.2" y1="86.4" x2="320.6" y2="132.4" class="s-line" stroke-dasharray="3 3"/><line x1="226.2" y1="86.4" x2="286.6" y2="100.4" class="s-acc" marker-end="url(#f1404a-r)" style="stroke-width:2.2"/><circle cx="226.2" cy="86.4" r="4" class="f-acc"/><text x="109.8" y="74.4" class="t" text-anchor="middle">1</text><text x="224.2" y="110.4" class="t" text-anchor="middle">2</text><line x1="226.2" y1="86.4" x2="372" y2="86.4" class="s-acc2" marker-end="url(#f1404a-o)" style="stroke-width:1.4"/><text x="372" y="78.4" class="t" text-anchor="end">관측자</text><text x="170" y="196" class="t" text-anchor="middle">호의 길이 ≈ 2<tspan font-style="italic">R</tspan><tspan dy="4" font-size="11">b</tspan><tspan dy="-4">/<tspan font-style="italic">γ</tspan></tspan></text></svg><svg viewBox="0 0 380 216" role="img" aria-label="관측자가 받는 전기장의 시간 변화. 가운데 높은 봉우리 하나와 양옆의 얕은 반대 부호 꼬리가 있다"><defs><marker id="f1404b-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f1404b-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(나) 관측자가 받는 펄스</text><line x1="16" y1="150" x2="366" y2="150" class="s-line" marker-end="url(#f1404b-a)"/><line x1="190" y1="196" x2="190" y2="30" class="s-line" marker-end="url(#f1404b-a)"/><path d="M39.6,152.2 C73.6,152.8 99,153.7 118.5,153.8 132,153.9 142.6,153.9 151.3,150 158.7,146.7 164.6,140.2 169.7,125.9 174,113.8 177.7,94.9 181,76.9 184.2,60 187.1,46 190,46 192.9,46 195.8,60 199,76.9 202.3,94.9 206,113.8 210.3,125.9 215.4,140.2 221.3,146.7 228.7,150 237.4,153.9 248,153.9 261.5,153.8 281,153.7 306.4,152.8 340.4,152.2" class="s-acc" style="stroke-width:2.4"/><line x1="74" y1="147" x2="74" y2="153" class="s-line"/><text x="74" y="168" class="t-dim" text-anchor="middle">−2</text><line x1="132" y1="147" x2="132" y2="153" class="s-line"/><text x="132" y="168" class="t-dim" text-anchor="middle">−1</text><line x1="248" y1="147" x2="248" y2="153" class="s-line"/><text x="248" y="168" class="t-dim" text-anchor="middle">1</text><line x1="306" y1="147" x2="306" y2="153" class="s-line"/><text x="306" y="168" class="t-dim" text-anchor="middle">2</text><line x1="151.3" y1="186" x2="228.7" y2="186" class="s-acc2" marker-start="url(#f1404b-w)" marker-end="url(#f1404b-w)" style="stroke-width:1.4"/><line x1="151.3" y1="150" x2="151.3" y2="190" class="s-line" stroke-dasharray="2 3"/><line x1="228.7" y1="150" x2="228.7" y2="190" class="s-line" stroke-dasharray="2 3"/><text x="236.7" y="190" class="t">Δ<tspan font-style="italic">t</tspan> = 2/<tspan font-style="italic">ω</tspan><tspan dy="4" font-size="11">c</tspan></text><text x="200" y="40" class="t">전기장</text><text x="368" y="140" class="t-dim" text-anchor="end"><tspan font-style="italic">t</tspan> (<tspan font-style="italic">R</tspan><tspan dy="4" font-size="11">b</tspan><tspan dy="-4">/(<tspan font-style="italic">γ</tspan></tspan><tspan dy="-5" font-size="10">3</tspan><tspan dy="5"><tspan font-style="italic">c</tspan>))</tspan></text></svg></div>
+      <figcaption><b>그림 14-4.</b> (가) 위에서 본 궤도. 반각이 \(1/\gamma\)인 빛의 원뿔(점선)이 관측자를 훑는 것은 전하가 1에서 2까지 가는 짧은 동안뿐이다. (나) 관측자가 받는 전기장(식 <a class="ref" href="#eq-synchrotron-time-map"></a>과 식 <a class="ref" href="#eq-synchrotron-pulse"></a>). 봉우리의 높이를 1로 맞추었다. 전하는 1에서 2까지 \(2R_{\mathrm b}/(\gamma c)\) 동안 가지만 관측자에게는 \(4R_{\mathrm b}/(3\gamma^3c)\) 만에 지나간다.</figcaption>
+    </figure>
+    <div class="callout warn"><strong>임계 진동수의 인수 2</strong><p>임계 진동수를 이 책의 두 배인 \(3\gamma^3c/R_{\mathrm b}\)로 정한 책이 있다. 입자 데이터 그룹(PDG)의 2005년 전자기 관계식 표는 잭슨의 3판을 가리키면서 그 앞의 판은 \(\omega_c\)가 두 배라고 적어 두었다. 두 배로 정하면 보편 함수의 인수도 \(2\omega/\omega_c\)로 바뀐다. 이 책의 정의에서는 일률의 거의 절반(50.0005%)이 \(\omega_c\) 아래에 있다.</p></div>
+
+    <div class="box calc" id="calc-synchrotron-numbers"><div class="box-h">3 GeV 저장 고리: 굽은 반지름, 임계 광자 에너지, 한 바퀴의 손실</div>
+      <p>에너지 3 GeV의 전자가 1.2 T의 <span class="term">휨 자석</span> <span class="en">(bending magnet)</span>을 지난다. 정지 에너지는 \(0.510\,999\) MeV이다. 고리의 휨 자석이 모두 같은 자기장이라고 놓고 한 바퀴의 손실을 구한다.</p>
+      <p><b>계산.</b> (1) <i>로런츠 인자.</i> \(\gamma = 3000/0.510999 = 5870.85\), \(1/\gamma = 1.70 \times 10^{-4}\) rad이다.</p>
+      <p>(2) <i>굽은 반지름.</i> <a href="ch12.html#eq-relativistic-cyclotron">12장의 \(R_{\mathrm b} = p/(eB)\)</a>에서 \(pc = 3.000 \times 10^9\) eV이므로 \(R_{\mathrm b} = 3.000 \times 10^9/(2.998 \times 10^8 \times 1.2) = 8.339\) m이다.</p>
+      <p>(3) <i>임계 광자 에너지.</i> \(\hbar c = 197.327\) eV·nm이므로</p>
+      <div class="formula">\[ \begin{aligned} \hbar\omega_c &= \frac32\cdot\frac{(5870.85)^3 \times 197.327}{8.339 \times 10^9}\ \text{eV} \\ &= 7.182\ \text{keV} \end{aligned} \]</div>
+      <p>이다. 파장으로 0.173 nm, 원자 사이의 거리 정도다. 도는 진동수의 광자(\(\hbar c/R_{\mathrm b} = 2.4 \times 10^{-8}\) eV)보다 \(3 \times 10^{11}\)배 크다.</p>
+      <p>(4) <i>한 바퀴의 손실.</i> 식 <a class="ref" href="#eq-synchrotron-energy-loss"></a>은 \(\Delta\mathcal E = \tfrac{4\pi}3\,\tfrac{e^2}{4\pi\varepsilon_0}\,\tfrac{\gamma^4}{R_{\mathrm b}}\)이고 \(e^2/(4\pi\varepsilon_0) = 1.439965\) eV·nm이므로 다음과 같다.</p>
+      <div class="formula">\[ \begin{aligned} \Delta\mathcal E &= \frac{4\pi}3\cdot\frac{1.439965 \times (5870.85)^4}{8.339 \times 10^9}\ \text{eV} \\ &= 859.3\ \text{keV} \end{aligned} \]</div>
+      <p>(5) <i>실용 식.</i> 전자의 에너지를 GeV, 길이를 m, 자기장을 T로 재면 다음과 같다.</p>
+      <div class="formula" id="eq-synchrotron-practical">\[ \begin{aligned} \Delta\mathcal E\,[\text{keV}] &= 88.46\,\frac{\mathcal E^4}{R_{\mathrm b}} \\ \hbar\omega_c\,[\text{keV}] &= 0.6650\,\mathcal E^2B \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> \(\gamma = 5870.9\), \(R_{\mathrm b} = 8.339\) m, \(\hbar\omega_c = 7.182\) keV, 한 바퀴의 손실 859.3 keV, 빛줄기의 반각 \(1/\gamma = 1.70 \times 10^{-4}\) rad.</p>
+      <p><b>확인.</b> PDG의 표에 있는 어림식 \(\Delta\mathcal E\,[\text{MeV}] \approx 0.0885\,\mathcal E^4/R_{\mathrm b}\)와 (5)의 첫 식이 같다. 포항의 PLS-II도 3 GeV 고리이고, 휨 자석에서 한 바퀴에 1042 keV를 잃는다(I. Yu 외, arXiv:1910.01861 (v1)). 첫 식에서 거꾸로 구하면 \(R_{\mathrm b} = 6.88\) m, \(B = 1.46\) T이고 임계 광자 에너지는 8.7 keV다.</p>
+    </div>
+    <p>한 바퀴의 손실은 전자가 가진 에너지의 0.03%다. 고리에는 이만큼을 채워 주는 고주파 공진기가 있어야 한다. 전류가 100 mA인 고리가 X선으로 내는 일률은 \(859.3\ \text{kV} \times 0.1\ \text{A} = 86\) kW이다.</p>
+
+    <h3 id="s5-spectrum">스펙트럼의 꼴</h3>
+    <div class="box thm" id="thm-synchrotron-spectrum"><div class="box-h">싱크로트론 복사의 스펙트럼</div>
+      <p>\(\gamma \gg 1\)인 점전하가 반지름 \(R_{\mathrm b}\)의 원을 돌 때, 모든 방향으로 나가는 복사 일률의 진동수 분포는 전체 일률 \(P = q^2c\gamma^4/(6\pi\varepsilon_0R_{\mathrm b}^2)\)과 임계 진동수 \(\omega_c\)로 정해진다. 도는 진동수보다 훨씬 높은 \(\omega\)에서</p>
+      <div class="formula" id="eq-synchrotron-spectrum">\[ \frac{dP}{d\omega} = \frac{9\sqrt3}{8\pi}\,\frac P{\omega_c}\,F\Big(\frac\omega{\omega_c}\Big) \]</div>
+      <p>이고, 보편 함수 \(F\)는 입자와 고리의 종류에 의존하지 않는다.</p>
+      <div class="formula" id="eq-synchrotron-universal-function">\[ F(x) = x\int_x^\infty K_{5/3}(\xi)\,d\xi \]</div>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>펄스 하나의 푸리에 변환을 구한다. 위상은 식 <a class="ref" href="#eq-synchrotron-time-map"></a>의 3차식이므로 에어리 함수가 되고, 변형 베셀 함수 \(K_{1/3}\)과 \(K_{2/3}\)으로 적힌다. 방향마다의 결과는 14.6절에서 유도한다. 그것을 궤도면에서 잰 각으로 적분해 \(K_{5/3}\) 하나로 모으는 마지막 단계는 증명 없이 쓰고, <a class="ref" href="#code-synchrotron-spectrum"></a>에서 수치로 확인한다. 같은 식이 입자 데이터 그룹의 전자기 관계식(2024년판 7.3절)에 있다. 그 표의 \(F\)에는 \(9\sqrt3/(8\pi)\)이 미리 곱해져 있다.</p>
+      </details>
+    </div>
+    <p>\(K_{5/3}\)은 <a href="../../math-phys/chapters/ch13.html#def-modified-bessel">학부 13장의 변형 베셀 함수</a>다. 여기서 \(F\)는 12장의 장 세기 텐서와 무관한 함수다. 계수는 전체 적분이 \(P\)가 되도록 정해진다. 적분의 순서를 바꾸면 \(\int_0^\infty F\,dx = \tfrac12\int_0^\infty\xi^2K_{5/3}\,d\xi\)이고, 그 값은 \(\Gamma(\tfrac23)\Gamma(\tfrac73) = 8\pi/(9\sqrt3)\)이다(이 공식은 증명 없이 쓴다. <a class="ref" href="#code-synchrotron-spectrum"></a>가 확인한다). 양 끝의 거동은 \(K_\nu\)의 양 끝 꼴에서 나온다. 작은 \(\xi\)의 \(K_{5/3} \approx \tfrac12\Gamma(\tfrac53)(2/\xi)^{5/3}\)을 \(x\)부터 적분하면 \(\tfrac34\Gamma(\tfrac53)2^{5/3}x^{-2/3}\)이고, 큰 \(\xi\)의 \(K_{5/3} \approx \sqrt{\pi/(2\xi)}\,e^{-\xi}\)을 적분하면 \(\sqrt{\pi/(2x)}\,e^{-x}\)이다. \(x\)를 곱하고 \(\Gamma(\tfrac53) = 4\pi/(3\sqrt3\,\Gamma(\tfrac13))\)을 넣으면 다음과 같다.</p>
+    <div class="formula" id="eq-synchrotron-function-limits">\[ \begin{aligned} F(x) &\sim \frac{4\pi}{\sqrt3\,\Gamma(1/3)}\Big(\frac x2\Big)^{1/3} \\ F(x) &\sim \sqrt{\frac{\pi x}2}\,e^{-x} \end{aligned} \]<div class="where">첫 식은 \(x \to 0^+\), 둘째 식은 \(x \to \infty\). 첫 식의 오른쪽은 \(2.1495\,x^{1/3}\)이다</div></div>
+    <p>\(\omega_c\)보다 훨씬 낮은 쪽은 \(\omega^{1/3}\)으로 천천히 오른다. \(P/\omega_c \propto \gamma\)이고 \(\omega_c^{-1/3} \propto \gamma^{-1}\)이므로 그 영역의 \(dP/d\omega\)에는 \(\gamma\)가 남지 않는다. 짧은 펄스의 낮은 진동수 성분은 펄스가 얼마나 짧은지 구별하지 못하기 때문이다. \(\omega_c\)를 넘으면 지수적으로 줄어든다. 3 GeV 고리의 휨 자석은 적외선부터 수십 keV의 X선까지 끊김 없이 이어진 빛을 낸다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 278" role="img" style="max-width:620px;margin:0 auto" aria-label="싱크로트론 복사의 보편 함수. 작은 x에서 x의 1/3제곱으로 오르고 x가 0.29일 때 최대 0.918이며 x가 1을 넘으면 지수적으로 줄어든다. x가 1인 세로선 양쪽의 일률이 같다"><defs><marker id="f1405-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="62" y1="232" x2="466" y2="232" class="s-line" marker-end="url(#f1405-a)"/><line x1="62" y1="232" x2="62" y2="18" class="s-line" marker-end="url(#f1405-a)"/><path d="M62,190.2 C84.7,182.9 107.3,173.8 130,162 150,151.6 170,139 190,124.4 206.7,112.2 223.3,98.5 240,85.3 251.7,76.1 263.3,67.1 275,60.7 284.2,55.6 293.5,52.1 302.7,52.1 310.1,52.1 317.6,54.4 325,60.1 335.3,68.1 345.7,83.1 356,104.3 365.7,124.2 375.3,149.5 385,171.7 393.3,190.9 401.7,207 410,216.6 417.3,225 424.7,228.7 432,230.3 439.3,231.9 446.7,231.9 454,232" class="s-acc" style="stroke-width:2.5"/><path d="M62,189.9 C84.7,182.4 107.3,173 130,160.2 151.7,148.1 173.3,132.9 195,112.6 216,93 237,68.6 258,36.4" class="s-acc2" style="stroke-width:1.8" stroke-dasharray="6 4"/><path d="M330.6,126.9 C339.1,128 347.5,132.6 356,141.6 364.7,150.8 373.3,164.7 382,179.2 390.7,193.6 399.3,207.8 408,216.8 415.3,224.4 422.7,228.2 430,230 438,232 446,231.9 454,232" class="s-acc2" style="stroke-width:1.8" stroke-dasharray="6 4"/><line x1="62" y1="229" x2="62" y2="235" class="s-line"/><text x="62" y="250" class="t-dim" text-anchor="middle">0.001</text><line x1="160" y1="229" x2="160" y2="235" class="s-line"/><text x="160" y="250" class="t-dim" text-anchor="middle">0.01</text><line x1="258" y1="229" x2="258" y2="235" class="s-line"/><text x="258" y="250" class="t-dim" text-anchor="middle">0.1</text><line x1="356" y1="229" x2="356" y2="235" class="s-line"/><text x="356" y="250" class="t-dim" text-anchor="middle">1</text><line x1="454" y1="229" x2="454" y2="235" class="s-line"/><text x="454" y="250" class="t-dim" text-anchor="middle">10</text><line x1="59" y1="192.8" x2="65" y2="192.8" class="s-line"/><text x="54" y="196.8" class="t-dim" text-anchor="end">0.2</text><line x1="59" y1="153.6" x2="65" y2="153.6" class="s-line"/><text x="54" y="157.6" class="t-dim" text-anchor="end">0.4</text><line x1="59" y1="114.4" x2="65" y2="114.4" class="s-line"/><text x="54" y="118.4" class="t-dim" text-anchor="end">0.6</text><line x1="59" y1="75.2" x2="65" y2="75.2" class="s-line"/><text x="54" y="79.2" class="t-dim" text-anchor="end">0.8</text><line x1="59" y1="36" x2="65" y2="36" class="s-line"/><text x="54" y="40" class="t-dim" text-anchor="end">1</text><line x1="356" y1="232" x2="356" y2="40" class="s-line" stroke-dasharray="3 3"/><text x="70" y="26" class="t-math"><tspan font-style="italic">F</tspan></text><text x="464" y="268" class="t" text-anchor="end"><tspan font-style="italic">x</tspan> = <tspan font-style="italic">ω</tspan>/<tspan font-style="italic">ω</tspan><tspan dy="4" font-size="11">c</tspan></text><text x="348" y="34" class="t" text-anchor="end">일률의 절반</text><text x="364" y="34" class="t">나머지 절반</text><text x="111.5" y="110.5" class="t">2.15 <tspan font-style="italic">x</tspan><tspan dy="-5" font-size="10">1/3</tspan></text><text x="389.6" y="110.5" class="t">(π<tspan font-style="italic">x</tspan>/2)<tspan dy="-5" font-size="10">1/2</tspan><tspan dy="5"> </tspan><tspan font-style="italic">e</tspan><tspan dy="-5" font-size="10">−<tspan font-style="italic">x</tspan></tspan></text></svg>
+      <figcaption><b>그림 14-5.</b> 싱크로트론 복사의 보편 함수 \(F(x)\). 최댓값은 \(x = 0.286\)에서 0.918이다. 파선은 식 <a class="ref" href="#eq-synchrotron-function-limits"></a>의 두 극한이다. 세로 점선의 양쪽에 일률이 절반씩 있다. 가로축이 로그 눈금이라 곡선 아래의 넓이로 일률을 견줄 수는 없다.</figcaption>
+    </figure>
+
+    <div class="box code" id="code-synchrotron-spectrum" data-run="python" data-packages="numpy scipy" data-check="calc-synchrotron-numbers eq-synchrotron-universal-function eq-synchrotron-amplitudes">
+      <div class="box-h">보편 함수의 적분, 극한, 그리고 펄스에서 다시 얻은 스펙트럼</div>
+      <p><a class="ref" href="#calc-synchrotron-numbers"></a>의 네 값을 다시 얻고 \(F(x)\)를 수치 적분으로 만들어 규격화, 최댓값, 일률의 절반, 작은 \(x\)의 계수를 확인한다. 다음에 14.6절의 진동수 적분을 펄스에서 직접 계산해, 증명 없이 쓴 단계(각으로 적분하면 \(F\)가 된다)를 확인한다. <code>w</code>는 궤도면에서 잰 각에 \(\gamma\)를 곱한 것이다.</p>
+      <pre><code class="language-python">import numpy as np
+from scipy.integrate import quad
+from scipy.optimize import minimize_scalar
+from scipy.special import gamma, kv
+
+c, e, eps0, hbar = 299792458, 1.602177e-19, 8.854188e-12, 1.054572e-34
+mc2 = 0.510999e6             # 전자의 정지 에너지 (eV)
+
+# 1) 손 계산 14.2: 3 GeV 전자, 1.2 T. 에너지는 eV, 길이는 m
+g = 3e9 / mc2
+Rb = 3e9 * np.sqrt(1 - g**-2) / (c * 1.2)
+Ec = 1.5 * g**3 * hbar * c / Rb / e
+loss = e * g**4 / (3 * eps0 * Rb)
+print(f"gamma {g:.1f}, Rb {Rb:.3f} m, 임계 {Ec / 1e3:.3f} keV, "
+      f"한 바퀴 {loss / 1e3:.1f} keV")
+assert abs(g - 5870.85) &lt; 0.01 and abs(Rb - 8.339) &lt; 1e-3
+assert abs(Ec - 7182) &lt; 1 and abs(loss - 859.3e3) &lt; 100
+
+# 2) F(x) = x ∫_x^∞ K_{5/3}. ξ = x e^s로 놓고 ξ = x + 40에서 끊는다
+def F(x):
+    return x * quad(lambda s: kv(5 / 3, x * np.exp(s)) * x * np.exp(s),
+                    0, np.log(1 + 40 / x), epsrel=1e-10, limit=200)[0]
+
+low, high = quad(F, 0, 1)[0], quad(F, 1, 30)[0]
+top = minimize_scalar(lambda x: -F(x), bounds=(0.1, 0.6),
+                      method="bounded", options={"xatol": 1e-8})
+lead = 4 * np.pi / (3**0.5 * gamma(1 / 3) * 2**(1 / 3))
+print(f"전체 적분 {low + high:.6f}, 임계 진동수 아래 {low / (low + high):.6f}")
+print(f"최댓값 {-top.fun:.6f} (x = {top.x:.4f}), F(1) = {F(1):.6f}")
+print(f"작은 x: F/x^(1/3) = {F(1e-9) * 1000:.4f}, 계수 {lead:.4f}")
+assert abs(low + high - 8 * np.pi / (9 * 3**0.5)) &lt; 1e-6
+assert abs(low / (low + high) - 0.500005) &lt; 1e-6
+assert abs(top.fun + 0.918012) &lt; 1e-6 and abs(top.x - 0.2858) &lt; 1e-4
+assert abs(F(1e-9) * 1000 / lead - 1) &lt; 1e-5
+
+# 3) 넓히기: 펄스의 푸리에 적분. 경로를 허수 쪽으로 0.5 올린다
+u = np.linspace(-14, 14, 4001) + 0.5j
+def pulse(x, w):             # w = γ × (궤도면에서 잰 각)
+    phase = np.exp(0.75j * x * ((1 + w * w) * u + u**3 / 3))
+    den = (1 + w * w + u**2)**2
+    return (abs(np.trapezoid((u**2 - 1 - w * w) / den * phase, u)),
+            abs(np.trapezoid(2 * w * u / den * phase, u)))
+
+def bessel(x, w):            # 같은 두 적분의 닫힌 꼴
+    zeta = x / 2 * (1 + w * w)**1.5
+    f = 3**0.5 / 2 * x * (1 + w * w)**0.5
+    return (f * (1 + w * w)**0.5 * kv(2 / 3, zeta),
+            f * w * kv(1 / 3, zeta))
+
+for x in 0.3, 1, 3:
+    for w in 0, 0.7, 1.5:    # 검산: 적분과 변형 베셀 함수
+        assert np.allclose(pulse(x, w), bessel(x, w), atol=1e-9)
+    # 각으로 적분하면 F(x)
+    A = quad(lambda w: sum(a * a for a in pulse(x, w)), 0, 8)[0]
+    print(f"x = {x}: 펄스에서 {4 / (3**0.5 * np.pi) * A:.6f}, "
+          f"F(x) = {F(x):.6f}")
+    assert abs(4 / (3**0.5 * np.pi) * A - F(x)) &lt; 1e-6</code></pre>
+      <pre class="code-out"><code>gamma 5870.9, Rb 8.339 m, 임계 7.182 keV, 한 바퀴 859.3 keV
+전체 적분 1.612266, 임계 진동수 아래 0.500005
+최댓값 0.918012 (x = 0.2858), F(1) = 0.651423
+작은 x: F/x^(1/3) = 2.1495, 계수 2.1495
+x = 0.3: 펄스에서 0.917705, F(x) = 0.917705
+x = 1: 펄스에서 0.651423, F(x) = 0.651423
+x = 3: 펄스에서 0.128566, F(x) = 0.128566</code></pre>
+      <p class="code-note">첫 줄은 손 계산의 값이다. 둘째 줄의 전체 적분은 \(8\pi/(9\sqrt3)\)이고 일률의 거의 절반이 \(\omega_c\) 아래에 있다. 셋째 줄은 \(F\)의 최댓값과 그 자리, 넷째 줄은 식 <a class="ref" href="#eq-synchrotron-function-limits"></a>의 첫 극한이다. 마지막 세 줄의 왼쪽은 \(K_{5/3}\)을 쓰지 않고 펄스의 푸리에 적분을 제곱해 각으로 더한 것이고, 여섯 자리까지 \(F(x)\)와 같다. 적분 경로를 허수 쪽으로 올리면 피적분 함수가 빨리 줄고, 특이점 \(u = \pm i\sqrt{1 + w^2}\)에 닿지 않으므로 값은 변하지 않는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 14.6 -->
+  <section id="s6">
+    <h2>진동수 분포와 낮은 진동수 극한</h2>
+    <p>『양자장론』에서 전자의 산란에 광자 하나를 더 붙여 계산하면, 광자의 에너지가 0으로 갈 때 확률이 발산한다. 적외선 발산이라 부르는 이 문제는 새로운 물리가 아니라 고전 복사의 성질에서 온다. 전하의 속도가 갑자기 바뀌면 그 짧은 순간의 복사에는 아주 낮은 진동수까지 고르게 들어 있고, 정해진 에너지를 작은 광자로 나누면 광자의 수가 끝없이 늘기 때문이다. 이것을 확인하려면 시간에 따른 일률이 아니라 진동수마다의 에너지가 필요하다. 앞 절에서 결과만 적은 싱크로트론 스펙트럼도 같은 식에서 나온다.</p>
+
+    <h3 id="s6-general">자취에서 스펙트럼으로</h3>
+    <div class="box thm" id="thm-radiation-spectrum"><div class="box-h">복사의 진동수 분포</div>
+      <p>점전하의 가속이 유한한 시간 동안만 일어나고 그 앞뒤에서는 등속이라고 하자. 방향 \(\hat{\mathbf n}\)의 단위 입체각과 단위 각진동수(\(\omega > 0\))에 드는 전체 복사 에너지는 다음과 같다.</p>
+      <div class="formula" id="eq-radiation-spectrum-integral">\[ \begin{aligned} \frac{d^2I}{d\omega\,d\Omega} &= \frac{q^2}{16\pi^3\varepsilon_0c}\,\bigg\lvert\int_{-\infty}^\infty\boldsymbol{\mathcal A}(t)\,e^{i\omega(t - \hat{\mathbf n}\cdot\mathbf r_q(t)/c)}\,dt\bigg\rvert^2 \\ \boldsymbol{\mathcal A} &= \frac{\hat{\mathbf n}\times\big((\hat{\mathbf n} - \boldsymbol\beta)\times\dot{\boldsymbol\beta}\big)}{(1 - \hat{\mathbf n}\cdot\boldsymbol\beta)^2} \end{aligned} \]</div>
+    </div>
+    <p><b>유도.</b> (1) <i>관측 시간으로 더한다.</i> 단위 입체각에 드는 에너지는 \(\int\varepsilon_0c\,R^2\mathbf E_a^2\,dt\)이다. \(\mathbf G(t) = \sqrt{\varepsilon_0c}\,R\mathbf E_a\)라 하고 <a href="../../math-phys/chapters/ch15.html#thm-plancherel">학부 15장의 플랑슈렐 정리</a>를 쓴다. \(\mathbf G\)가 실수라 \(\pm\omega\)의 몫이 같으므로 양의 진동수로 모으면 \(2\)가 붙는다.</p>
+    <div class="formula">\[ \int_{-\infty}^\infty\mathbf G^2\,dt = \int_0^\infty\frac{d\omega}\pi\,\lvert\tilde{\mathbf G}(\omega)\rvert^2 \]</div>
+    <p>(2) <i>원천의 시간으로 바꾼다.</i> \(\tilde{\mathbf G} = \int\mathbf G\,e^{i\omega t}dt\)에서 \(dt = \kappa\,dt_r\)이므로 \(\kappa^{-3}\)이 \(\kappa^{-2}\)으로 바뀐다. 관측점이 아주 멀면 \(R \approx r - \hat{\mathbf n}\cdot\mathbf r_q\)이고 \(t = t_r + r/c - \hat{\mathbf n}\cdot\mathbf r_q(t_r)/c\)이다. \(r/c\)는 전체 위상이라 절댓값에서 사라진다. 적분 변수 \(t_r\)을 \(t\)로 다시 적었다. (3) <i>계수.</i> \(\tfrac1\pi\cdot\varepsilon_0c\cdot\big(\tfrac q{4\pi\varepsilon_0c}\big)^2\)이다. ∎</p>
+    <p>이 식은 적분을 풀어 쓴 꼴이라 푸리에 변환의 \(2\pi\)를 어디에 두는지와 무관하다. \(\boldsymbol{\mathcal A}\)는 완전한 도함수다. 직접 미분해 보면</p>
+    <div class="formula" id="eq-amplitude-total-derivative">\[ \boldsymbol{\mathcal A} = \frac d{dt}\bigg[\frac{\hat{\mathbf n}\times(\hat{\mathbf n}\times\boldsymbol\beta)}{1 - \hat{\mathbf n}\cdot\boldsymbol\beta}\bigg] \]</div>
+    <p>이다. 부분 적분하면 지수에서 나오는 \(i\omega\kappa\)가 분모를 지운다. 앞뒤의 등속 구간에서는 \(e^{-\eta\lvert t\rvert}\)을 곱하고 \(\eta \to 0^+\)으로 보내 경계 항을 없앤다.</p>
+    <div class="formula" id="eq-spectrum-velocity-form">\[ \frac{d^2I}{d\omega\,d\Omega} = \frac{q^2\omega^2}{16\pi^3\varepsilon_0c}\,\bigg\lvert\int\hat{\mathbf n}\times(\hat{\mathbf n}\times\boldsymbol\beta)\,e^{i\omega(t - \hat{\mathbf n}\cdot\mathbf r_q/c)}\,dt\bigg\rvert^2 \]</div>
+    <p>가속도가 사라지고 속도만 남았다. 등속이면 진공에서 이 적분은 0이다. 매질에서는 그렇지 않다(14.7절).</p>
+
+    <h3 id="s6-soft">낮은 진동수 극한</h3>
+    <p>가속이 시간 \(T\) 동안 일어나고 속도가 \(c\boldsymbol\beta_1\)에서 \(c\boldsymbol\beta_2\)로 바뀐다고 하자. 그동안 위상이 거의 변하지 않는 낮은 진동수, 곧 \(\omega\) 곱하기 관측자가 받는 펄스의 길이가 1보다 훨씬 작은 곳에서는 지수를 상수로 놓을 수 있다. 식 <a class="ref" href="#eq-amplitude-total-derivative"></a>의 적분은 양 끝의 차가 된다.</p>
+    <div class="formula" id="eq-soft-radiation-limit">\[ \begin{aligned} \lim_{\omega\to0}\frac{d^2I}{d\omega\,d\Omega} &= \frac{q^2}{16\pi^3\varepsilon_0c}\,\big\lvert\hat{\mathbf n}\times(\hat{\mathbf n}\times\boldsymbol\Delta)\big\rvert^2 \\ \boldsymbol\Delta &= \frac{\boldsymbol\beta_2}{1 - \hat{\mathbf n}\cdot\boldsymbol\beta_2} - \frac{\boldsymbol\beta_1}{1 - \hat{\mathbf n}\cdot\boldsymbol\beta_1} \end{aligned} \]</div>
+    <p>오른쪽에는 처음과 나중의 속도만 있다. <b>낮은 진동수의 복사는 가속이 어떻게 일어났는지 기억하지 못한다.</b> 그리고 \(\omega\)에 의존하지 않는다. 에너지는 유한하지만 광자의 수는 \(dI/(\hbar\omega)\)이므로 \(d\omega/\omega\)로 쌓여 \(\omega \to 0\)에서 로그로 발산한다.</p>
+
+    <div class="box ex" id="ex-sudden-start-spectrum"><div class="box-h">갑자기 출발하는 전하와 살짝 휘는 전하</div>
+      <p>(가) 멈춰 있던 전하가 아주 짧은 시간에 속도 \(\beta c\)를 얻는다. 낮은 진동수의 \(dI/d\omega\)를 구하라. (나) 원자핵의 베타 붕괴에서 \(\beta = 0.9\)인 전자가 나올 때, 진동수의 로그가 1만큼 넓은 구간마다 평균 몇 개의 광자가 함께 나오는가? (다) 느린 전하의 속도가 \(\Delta\mathbf v\)만큼 바뀔 때의 식을 구하고, 12장의 스쳐 지나가는 전하에 써라.</p>
+      <p><b>풀이.</b> (가) \(\boldsymbol\beta_1 = 0\)이고 \(\boldsymbol\beta\)를 극축으로 잡으면 \(\lvert\hat{\mathbf n}\times(\hat{\mathbf n}\times\boldsymbol\Delta)\rvert^2 = \beta^2\sin^2\theta/(1 - \beta\cos\theta)^2\)이다. 모든 방향으로 적분하면</p>
+      <div class="formula" id="eq-sudden-start-spectrum">\[ \frac{dI}{d\omega} = \frac{q^2}{4\pi^2\varepsilon_0c}\bigg[\frac1\beta\ln\frac{1 + \beta}{1 - \beta} - 2\bigg] \]</div>
+      <p>이다. (나) \(\hbar\omega\)로 나누고 \(e^2/(4\pi\varepsilon_0\hbar c) = \alpha = 1/137.036\)(미세 구조 상수)을 쓰면 \(dN = \tfrac\alpha\pi[\cdots]\,d\omega/\omega\)이다. \(\beta = 0.9\)에서 대괄호는 1.272이고 구간마다 \(2.95 \times 10^{-3}\)개다.</p>
+      <p>(다) \(\beta \ll 1\)이면 \(\boldsymbol\Delta \approx \Delta\mathbf v/c\)이고 \(\int\lvert\hat{\mathbf n}\times(\hat{\mathbf n}\times\boldsymbol\Delta)\rvert^2d\Omega = \tfrac{8\pi}3\boldsymbol\Delta^2\)이다.</p>
+      <div class="formula" id="eq-soft-slow-limit">\[ \frac{dI}{d\omega} = \frac{q^2\,\lvert\Delta\mathbf v\rvert^2}{6\pi^2\varepsilon_0c^3} \]</div>
+      <p>느린 전하 \(q\)(질량 \(m\))가 멈춰 있는 무거운 전하 \(q_0\)에서 거리 \(b\)를 속력 \(v\)로 지나가면 받는 충격량은 <a href="ch12.html#eq-passing-charge-impulse">12장의 충격량</a>과 같은 \(2qq_0/(4\pi\varepsilon_0bv)\)이고, \(\Delta v\)는 이것을 \(m\)으로 나눈 값이다. 충돌 시간이 \(b/v\) 정도이므로 이 식은 \(\omega \ll v/b\)에서 통한다.</p>
+      <p><b>확인.</b> 작은 \(\beta\)에서 (가)의 대괄호는 \(\tfrac23\beta^2\)이고 (다)의 식이 된다. 차원은 (C²)/(F/m · m/s) = J·s로 단위 진동수의 에너지다.</p>
+      <p><b>어디에 쓰이나.</b> \(\alpha/\pi\)가 붙은 이 로그가 『양자장론』의 적외선 발산과 같은 것이다. 거기서는 검출기가 가장 작은 광자를 놓친다는 사실을 함께 넣어야 답이 유한해진다(<a class="ref" href="#prob-soft-photon-current"></a>).</p>
+    </div>
+
+    <h3 id="s6-synchrotron">싱크로트론 스펙트럼으로 돌아가기</h3>
+    <p>14.5절의 펄스에 식 <a class="ref" href="#eq-radiation-spectrum-integral"></a>을 쓴다. 원운동은 가속이 끝나지 않으므로 정리의 가정 밖에 있다. 그러나 펄스와 펄스 사이의 장은 거의 0이므로 펄스 하나의 에너지를 계산하면 된다. 이어지는 펄스들의 간섭은 도는 진동수의 배수마다 촘촘한 선을 만들 뿐이고, 그보다 넓은 구간으로 평균하면 사라진다. 관측자가 궤도면에서 각 \(\vartheta\)만큼 벗어나 있다고 하고 \(w = \gamma\vartheta\)로 적는다(14.4절의 \(w\)처럼 각에 \(\gamma\)를 곱한 것이지만, 여기서는 궤도면에서 잰 각이다). \(\hat{\mathbf y}\)를 궤도의 중심 쪽, \(\hat{\mathbf z}\)를 궤도면에 수직으로 잡으면 전하의 방향이 \(\psi \approx u/\gamma\)만큼 틀어진 순간에</p>
+    <div class="formula">\[ \begin{aligned} \hat{\mathbf n} &= (\cos\vartheta, 0, \sin\vartheta) \\ \boldsymbol\beta &= \beta\,(\cos\psi, \sin\psi, 0) \\ \dot{\boldsymbol\beta} &= \frac{c\beta^2}{R_{\mathrm b}}\,(-\sin\psi, \cos\psi, 0) \end{aligned} \]</div>
+    <p>이다. 앞에서와 같은 전개에서 \(\kappa \approx (1 + w^2 + u^2)/(2\gamma^2)\)이고, 관측 시각의 \(u\)에는 \(1 + w^2\)이 곱해진다. 식 <a class="ref" href="#eq-acceleration-numerator"></a>의 왼쪽에 \(\hat{\mathbf n}\cdot\dot{\boldsymbol\beta} \approx -c\psi/R_{\mathrm b}\)를 넣으면 \(\hat{\mathbf y}\) 성분은 \(\tfrac c{R_{\mathrm b}}(\psi^2 - \kappa)\), \(\hat{\mathbf z}\) 성분은 \(-\tfrac c{R_{\mathrm b}}\psi\vartheta\)이고, 나머지 성분의 크기는 이것의 \(1/\gamma\)배 정도다. \(\kappa^2\)으로 나누면 두 성분은</p>
+    <div class="formula">\[ (\mathcal A_y, \mathcal A_z) \approx \frac{2\gamma^2c}{R_{\mathrm b}}\,\frac{(u^2 - 1 - w^2,\ -2uw)}{(1 + w^2 + u^2)^2} \]</div>
+    <p>이다. \(x = \omega/\omega_c\)라 하면 위상은</p>
+    <div class="formula" id="eq-synchrotron-phase">\[ \Phi(u) = \frac{3x}4\Big[(1 + w^2)\,u + \frac{u^3}3\Big] \]</div>
+    <p>이다. 위상을 3차까지만 편 것은 \(\lvert u\rvert \ll \gamma\)에서 맞다. \(x\)가 작으면 적분에 드는 \(u\)가 \(x^{-1/3}\) 정도까지 늘어나므로 \(x \gg \gamma^{-3}\), 곧 \(\omega\)가 도는 진동수 \(c/R_{\mathrm b}\)보다 훨씬 높아야 한다. <a class="ref" href="#thm-synchrotron-spectrum"></a>의 조건이 여기서 나온다. 궤도면 안의 편광과 그에 수직인 편광의 적분을 각각 \(A_\parallel\), \(A_\perp\)이라 하면, \(dt_r = R_{\mathrm b}\,du/(\gamma c)\)를 넣어 \(\int\boldsymbol{\mathcal A}\,e^{i\cdots}dt = 2\gamma\,(A_\parallel, A_\perp)\)이고</p>
+    <div class="formula">\[ \begin{aligned} A_\parallel &= \int_{-\infty}^\infty\frac{u^2 - 1 - w^2}{(1 + w^2 + u^2)^2}\,e^{i\Phi}\,du \\ A_\perp &= -\int_{-\infty}^\infty\frac{2uw}{(1 + w^2 + u^2)^2}\,e^{i\Phi}\,du \end{aligned} \]</div>
+    <p>이다. 첫 분수는 \(-u/(1 + w^2 + u^2)\)의, 둘째 분수는 \(-w/(1 + w^2 + u^2)\)의 도함수이므로 부분 적분하면 분모가 지워지고, \(\int e^{i\Phi}du\)와 \(\int u\,e^{i\Phi}du\)가 남는다. 위상이 3차식인 이 적분은 에어리 함수다.</p>
+    <div class="box math" id="math-airy-modified-bessel"><div class="box-h">에어리 함수와 변형 베셀 함수</div>
+      <p><a href="../../math-phys-grad/chapters/ch15.html#def-airy-function">대학원 수리 15장의 에어리 함수</a>는 \(\operatorname{Ai}(z) = \tfrac1{2\pi}\int_{-\infty}^\infty e^{i(s^3/3 + zs)}ds\)이다. \(z > 0\)이고 \(\zeta = \tfrac23z^{3/2}\)이면 다음이 성립한다. 첫 식은 <a href="../../math-phys-grad/chapters/ch17.html#eq-airy-tricomi">대학원 수리 17장의 \(\operatorname{Ai}\)와 \(K_{1/3}\)의 관계</a>이고, 둘째 식은 그것을 미분한 것이다. <a href="../../math-phys/chapters/ch13.html#eq-modified-bessel">학부 13장의 \(K_\nu\)의 정의</a>에 든 급수를 항마다 미분하면 \((\zeta^\nu K_\nu)' = -\zeta^\nu K_{\nu-1}\)이고, \(\nu = \tfrac13\)에서 \(K_{-2/3} = K_{2/3}\)이다.</p>
+      <div class="formula" id="eq-airy-modified-bessel">\[ \begin{aligned} \operatorname{Ai}(z) &= \frac1\pi\sqrt{\frac z3}\,K_{1/3}(\zeta) \\ \operatorname{Ai}'(z) &= -\frac z{\pi\sqrt3}\,K_{2/3}(\zeta) \end{aligned} \]</div>
+    </div>
+    <p>\(s = (3x/4)^{1/3}u\)로 놓으면 \(z = (3x/4)^{2/3}(1 + w^2)\)이고 \(\zeta = \tfrac x2(1 + w^2)^{3/2}\)이다. \(u\)가 곱해진 적분은 \(\operatorname{Ai}'\)이 된다. 넣어 정리하면 다음을 얻는다.</p>
+    <div class="formula" id="eq-synchrotron-amplitudes">\[ \begin{aligned} \frac{d^2I}{d\omega\,d\Omega} &= \frac{q^2\gamma^2}{4\pi^3\varepsilon_0c}\big(\lvert A_\parallel\rvert^2 + \lvert A_\perp\rvert^2\big) \\ \lvert A_\parallel\rvert &= \frac{\sqrt3}2\,x\,(1 + w^2)\,K_{2/3}(\zeta) \\ \lvert A_\perp\rvert &= \frac{\sqrt3}2\,x\,w\sqrt{1 + w^2}\,K_{1/3}(\zeta) \end{aligned} \]<div class="where">\(\zeta = \tfrac x2(1 + w^2)^{3/2}\), \(w = \gamma\vartheta\). 한 바퀴에 한 번 받는 펄스의 에너지. \(\lvert A_\perp\rvert\)의 \(w\)는 절댓값</div></div>
+    <p>여기까지가 유도다. \(\vartheta\)로 적분하는 마지막 단계는 증명 없이 쓴다.</p>
+    <div class="formula" id="eq-synchrotron-angle-integral">\[ \int_{-\infty}^\infty\big(\lvert A_\parallel\rvert^2 + \lvert A_\perp\rvert^2\big)\,dw = \frac{\sqrt3\,\pi}2\,F(x) \]</div>
+    <p>한 바퀴 동안 모든 방위각이 펄스를 하나씩 받으므로 \(d\Omega\)의 적분은 \(\tfrac{2\pi}\gamma\int dw\)이고, 도는 주기 \(2\pi R_{\mathrm b}/c\)로 나누면 식 <a class="ref" href="#eq-synchrotron-spectrum"></a>가 된다. 이 식은 <a class="ref" href="#code-synchrotron-spectrum"></a>가 세 값에서 여섯 자리까지 확인했다. 궤도면(\(w = 0\))에서는 \(A_\perp = 0\)이라 빛이 궤도면 안으로 완전히 선 편광되어 있다. 모든 방향과 진동수를 더하면 일률의 \(\tfrac78\)이 이 편광이다(수치 적분으로 확인한 값). 별과 성운의 빛이 싱크로트론 복사인지 가릴 때 편광을 보는 까닭이다.</p>
+  </section>
+
+  <!-- ============================================================ 14.7 -->
+  <section id="s7">
+    <h2>체렌코프 복사</h2>
+    <p>1934년 체렌코프는 라듐의 감마선을 쬔 물과 여러 액체에서 희미한 푸른 빛을 보았고, 1937년 프랑크와 탐이 그것을 설명했다(세 사람은 1958년 노벨 물리학상을 받았다). 빛을 내는 것은 물속을 거의 곧게, 거의 일정한 속도로 지나가는 빠른 전자였다. 이 장은 지금까지 등속으로 움직이는 전하는 복사하지 않는다고 했다. 그 결론은 \(\kappa = 1 - \hat{\mathbf n}\cdot\boldsymbol\beta\)가 0이 되지 않는다는 데 기대고 있다. 물속에서 빛은 \(c/n\)으로 느리게 가므로 전하가 빛을 앞지를 수 있다. 그때는 무엇이 달라지는가?</p>
+
+    <h3 id="s7-angle">파면이 겹치는 각</h3>
+    <p>굴절률 \(n(\omega)\)이 실수인(투명한) 매질을 생각한다(<a href="ch07.html#def-complex-refractive-index">7장의 복소 굴절률</a>에서 허수부가 0인 경우). 이 절에서 굵지 않은 \(n\)은 굴절률이고 \(\hat{\mathbf n}\)은 방향이다. 진동수 \(\omega\)의 성분만 보면 신호의 속력은 \(c/n\)이므로, 전하가 \(dt\) 동안 낸 신호를 방향 \(\theta\)의 관측자는 \((1 - n\beta\cos\theta)\,dt\) 동안 받는다. \(n\beta > 1\)이면 이 시간이 0이 되는 방향이 있다.</p>
+    <div class="formula" id="eq-cherenkov-angle">\[ \cos\theta_{\mathrm C} = \frac1{n\beta} \]</div>
+    <p>이 각으로 가는 관측자에게는 긴 경로에서 낸 신호가 모두 한꺼번에 닿는다. 작은 토막들의 장이 같은 위상으로 더해지므로, 토막 하나의 몫이 아무리 작아도 합은 경로의 길이에 비례해 커진다. 그림 14-6 (나)에서 파면들이 함께 접하는 원뿔이 이것이고, 빛은 원뿔의 면에 수직으로 나간다. \(n\beta &lt; 1\)이면 파면이 서로 접하지 않고 합은 지워진다. 진공은 \(n = 1\)이라 언제나 이쪽이다. 이 빛을 <span class="term">체렌코프 복사</span> <span class="en">(Cherenkov radiation)</span>라 한다. 11장의 광속의 상한은 진공의 \(c\)이므로 어긋나는 것은 없다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 226" role="img" aria-label="빛보다 느린 전하가 낸 파면들. 서로 겹치지 않고 앞쪽이 촘촘하다"><defs><marker id="f1406a-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f1406a-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(가) <tspan font-style="italic">nβ</tspan> = 0.7</text><line x1="14" y1="118" x2="366" y2="118" class="s-line" stroke-dasharray="2 4"/><circle cx="237.4" cy="118" r="18" class="s-acc" style="stroke-width:1.5"/><circle cx="237.4" cy="118" r="2.2" class="f-dim"/><circle cx="224.8" cy="118" r="36" class="s-acc" style="stroke-width:1.5"/><circle cx="224.8" cy="118" r="2.2" class="f-dim"/><circle cx="212.2" cy="118" r="54" class="s-acc" style="stroke-width:1.5"/><circle cx="212.2" cy="118" r="2.2" class="f-dim"/><circle cx="199.6" cy="118" r="72" class="s-acc" style="stroke-width:1.5"/><circle cx="199.6" cy="118" r="2.2" class="f-dim"/><circle cx="250" cy="118" r="4.5" class="f-acc2"/><line x1="256" y1="118" x2="294" y2="118" class="s-acc2" marker-end="url(#f1406a-v)"/></svg><svg viewBox="0 0 380 226" role="img" aria-label="빛보다 빠른 전하가 낸 파면들. 모두 하나의 원뿔에 접하고, 빛은 그 원뿔에 수직으로 나간다"><defs><marker id="f1406b-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f1406b-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(나) <tspan font-style="italic">nβ</tspan> = 1.5</text><line x1="14" y1="118" x2="366" y2="118" class="s-line" stroke-dasharray="2 4"/><circle cx="268" cy="118" r="28" class="s-acc" style="stroke-width:1.5"/><circle cx="268" cy="118" r="2.2" class="f-dim"/><circle cx="226" cy="118" r="56" class="s-acc" style="stroke-width:1.5"/><circle cx="226" cy="118" r="2.2" class="f-dim"/><circle cx="184" cy="118" r="84" class="s-acc" style="stroke-width:1.5"/><circle cx="184" cy="118" r="2.2" class="f-dim"/><line x1="310" y1="118" x2="211.6" y2="30" class="s-acc2" style="stroke-width:2.6"/><line x1="310" y1="118" x2="211.6" y2="206" class="s-acc2" style="stroke-width:2.6"/><line x1="184" y1="118" x2="240" y2="55.4" class="s-line" marker-end="url(#f1406b-a)" style="stroke-width:2"/><text x="210" y="109" class="t"><tspan font-style="italic">θ</tspan><tspan dy="4" font-size="11">C</tspan></text><circle cx="310" cy="118" r="4.5" class="f-acc2"/><line x1="316" y1="118" x2="354" y2="118" class="s-acc2" marker-end="url(#f1406b-v)"/></svg></div>
+      <figcaption><b>그림 14-6.</b> 매질 속을 등속으로 가는 전하가 같은 시간 간격으로 낸 파면(작은 점은 그때의 전하의 자리). (가) 빛보다 느리면 파면이 서로 품고 만나지 않는다. (나) 빛보다 빠르면 모든 파면이 한 원뿔에 접한다. 화살표는 빛이 나가는 방향이고 \(\cos\theta_{\mathrm C} = 1/1.5\), \(\theta_{\mathrm C} = 48.2°\)이다.</figcaption>
+    </figure>
+
+    <h3 id="s7-frank-tamm">프랑크-탐 식</h3>
+    <div class="box thm" id="thm-frank-tamm"><div class="box-h">프랑크-탐 식</div>
+      <p>균일하고 등방적이며 자성이 없는(\(\mu_r = 1\)) 선형 매질을 점전하 \(q\)가 일정한 속력 \(\beta c\)로 지난다. 굴절률 \(n(\omega)\)이 실수이고 \(n(\omega)\beta > 1\)인 진동수에서, 단위 길이와 단위 각진동수마다 나가는 복사 에너지는 다음과 같다(\(I\)는 14.6절처럼 복사 에너지이고 전류가 아니다).</p>
+      <div class="formula" id="eq-frank-tamm">\[ \frac{d^2I}{d\omega\,dL} = \frac{\mu_0q^2}{4\pi}\,\omega\,\bigg[1 - \frac1{\beta^2n(\omega)^2}\bigg] \]</div>
+      <p>이 복사는 모두 식 <a class="ref" href="#eq-cherenkov-angle"></a>의 각으로 나간다. 경로의 길이는 매질 속의 파장보다 훨씬 길다고 놓는다.</p>
+    </div>
+    <p><b>유도.</b> (1) <i>매질 속의 먼 장.</i> 진동수 \(\omega\)의 성분마다 앙페르 법칙의 변위 전류가 \(n^2\)배가 되므로 파수는 \(k = n\omega/c\)이고, <a href="ch09.html#eq-harmonic-vector-potential">9장의 벡터 퍼텐셜</a>에서 \(k\)만 바꾸면 된다. 먼 곳에서 \(\mathbf B = ik\hat{\mathbf n}\times\mathbf A\), \(E = cB/n\)이고, 단위 넓이를 지나는 에너지는 진동수마다 \(EB/(\pi\mu_0)\)이다. 식 <a class="ref" href="#eq-spectrum-velocity-form"></a>와 견주면 위상의 \(\hat{\mathbf n}\)이 \(n\hat{\mathbf n}\)으로 바뀌고, \(k^2/n\)에서 \(n\)이 하나 남는다.</p>
+    <div class="formula" id="eq-medium-spectrum">\[ \frac{d^2I}{d\omega\,d\Omega} = \frac{q^2\omega^2n}{16\pi^3\varepsilon_0c}\,\bigg\lvert\int\hat{\mathbf n}\times\boldsymbol\beta\,e^{i\omega(t - n\hat{\mathbf n}\cdot\mathbf r_q/c)}\,dt\bigg\rvert^2 \]</div>
+    <p>(2) <i>곧은 경로.</i> 매질 속의 경로가 길이 \(L\), 시간 \(T = L/(\beta c)\)이면 \(\hat{\mathbf n}\cdot\mathbf r_q = \beta ct\cos\theta\)이고, 적분은 \(\nu = \omega(1 - n\beta\cos\theta)\)로 적어 \(\beta\sin\theta\cdot\sin(\nu T/2)/(\nu/2)\)이다. (3) <i>긴 경로.</i> \(T\)가 크면 \(\sin^2(\nu T/2)/(\nu/2)^2\)은 \(\nu = 0\)에 몰리고 \(\nu\)로 적분하면 \(2\pi T\)이므로 \(2\pi T\delta(\nu)\)로 바꿀 수 있다. 각으로 적분할 때 \(d(\cos\theta) = d\nu/(\omega n\beta)\)이다.</p>
+    <div class="formula">\[ \begin{aligned} \frac{dI}{d\omega} &= \frac{q^2\omega^2n}{16\pi^3\varepsilon_0c}\cdot\beta^2\sin^2\theta_{\mathrm C}\cdot2\pi\cdot\frac{2\pi T}{\omega n\beta} \\ &= \frac{q^2\omega\,L}{4\pi\varepsilon_0c^2}\sin^2\theta_{\mathrm C} \end{aligned} \]</div>
+    <p>\(\sin^2\theta_{\mathrm C} = 1 - 1/(n\beta)^2\)이고 \(1/(\varepsilon_0c^2) = \mu_0\)이다. \(\nu = 0\)이 되는 각이 없으면(\(n\beta &lt; 1\)) \(L\)에 비례하는 항이 없다. ∎</p>
+    <p>(1)에서 분산은 진동수마다 다른 \(n(\omega)\)를 넣는 것으로 처리했다. 매질이 선형이고 투명하면 먼 구면을 지나는 에너지를 진동수마다 따로 셀 수 있으므로 이것으로 충분하다. 흡수가 있는 진동수에서는 복사가 먼 곳에 닿기 전에 사라지고, 전하가 잃는 에너지에는 매질을 들뜨게 하는 몫이 섞인다. 그 일반적인 식은 이 책의 범위 밖이다. 오른쪽은 \(\omega\)에 비례해 커지지만 실제 매질에서는 진동수가 아주 높으면 \(n &lt; 1\)이 되므로(<a href="ch07.html#eq-lorentz-dielectric-function">7장의 로런츠 진동자의 유전 함수</a>) 전체 에너지는 유한하다.</p>
+    <p>전자(\(q = -e\))의 광자 수는 \(\hbar\omega\)로 나누어 얻는다. \(\mu_0e^2/(4\pi\hbar) = \alpha/c\)이고 진공 파장 \(\lambda\)로 적으면 굴절률이 거의 일정한 구간에서 다음과 같다.</p>
+    <div class="formula" id="eq-cherenkov-photon-yield">\[ N = 2\pi\alpha L\sin^2\theta_{\mathrm C}\Big(\frac1{\lambda_1} - \frac1{\lambda_2}\Big) \]</div>
+
+    <div class="box ex" id="ex-water-cherenkov"><div class="box-h">물속의 푸른 빛</div>
+      <p>물의 굴절률을 가시광선에서 \(n = 1.33\)으로 놓는다. (가) 체렌코프 복사가 시작되는 속력과 전자의 운동 에너지를 구하라. (나) \(\beta \to 1\)인 전자의 \(\theta_{\mathrm C}\)와, 1 cm를 가는 동안 파장 400~700 nm에서 내는 광자의 수를 구하라. (다) 그 에너지를 구하고, 왜 푸르게 보이는지 설명하라.</p>
+      <p><b>풀이.</b> (가) \(\beta = 1/n = 0.7519\)이고 \(\gamma = 1/\sqrt{1 - 1/n^2} = 1.517\)이므로 운동 에너지는 \(0.517 \times 0.511 = 0.264\) MeV이다. 베타 붕괴의 전자와 감마선이 튕겨 낸 전자가 쉽게 넘는 값이다.</p>
+      <p>(나) \(\cos\theta_{\mathrm C} = 1/1.33\)에서 \(\theta_{\mathrm C} = 41.25°\), \(\sin^2\theta_{\mathrm C} = 0.4347\)이다. 광자의 수는 \(2\pi \times 0.01 \times 0.4347 \times (2.500 - 1.429) \times 10^6/137.04 = 213.5\)개다.</p>
+      <p>(다) 식 <a class="ref" href="#eq-frank-tamm"></a>을 두 진동수 사이에서 적분하면 1 cm에 520 eV로, 광자 하나에 평균 2.4 eV다. 광자의 수가 \(d\lambda/\lambda^2\)에 비례하므로 같은 폭의 파장 구간에서 400 nm의 광자는 700 nm의 세 배다(에너지로는 \(d\lambda/\lambda^3\)이라 5.4배). 1 cm에서는 물의 흡수가 색에 아무 구실을 하지 않지만, 깊은 수조에서는 흡수도 거든다. 순수한 물의 흡수 계수는 700 nm에서 0.62 m⁻¹, 418 nm에서 0.0044 m⁻¹이다(R. M. Pope, E. S. Fry, Appl. Opt. 36, 8710 (1997)). 흡수만 따지면 붉은 빛은 몇 m 안에 사라지고 푸른 빛은 100 m를 넘게 간다.</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-cherenkov-photon-yield"></a>의 차원은 (m)(1/m)으로 수다. \(\beta \to 1/n\)이면 \(\sin^2\theta_{\mathrm C} \to 0\)이라 빛이 문턱에서 연속으로 꺼진다.</p>
+      <p><b>어디에 쓰이나.</b> 물을 채운 중성미자 검출기는 이 원뿔이 벽에 그리는 고리를 광전관으로 받아, 고리의 자리에서 입자의 방향을, 빛의 양에서 에너지를 읽는다. 같은 운동량의 입자들은 질량에 따라 \(\theta_{\mathrm C}\)가 다르므로 입자를 구별하는 데에도 쓴다(<a class="ref" href="#prob-air-cherenkov-threshold"></a>).</p>
+    </div>
+    <div class="callout deep"><strong>이 장의 범위 밖</strong><p>등속 전하도 굴절률이 다른 두 매질의 경계를 지나면 복사한다. 이것을 <span class="term">전이 복사</span> <span class="en">(transition radiation)</span>라 한다. 자석의 방향을 주기적으로 바꾸면 펄스들이 간섭해 좁은 선이 되고(<a class="ref" href="#prob-undulator-wavelength"></a>), 전자들이 그 파장의 간격으로 저절로 줄을 서면 세기가 전자 수의 제곱으로 커진다. 이것이 <span class="term">자유 전자 레이저</span> <span class="en">(free-electron laser)</span>다. 임계 광자 에너지 \(\hbar\omega_c\)가 전자의 에너지 \(\gamma mc^2\)과 비슷해지면 광자 하나의 반동을 무시할 수 없고 고전 계산은 깨진다. 3 GeV 고리에서는 그 비가 \(2.4 \times 10^{-6}\)이다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>리에나르-비헤르트 퍼텐셜</b>은 \(\phi = \tfrac q{4\pi\varepsilon_0}[1/(\kappa R)]_{\mathrm{ret}}\), \(\mathbf A = \boldsymbol\beta\phi/c\)이고 \(\kappa = 1 - \hat{\mathbf n}\cdot\boldsymbol\beta\)이다. \(1/\kappa\)는 움직이는 전하를 지연 시각에 세기 때문에 생긴다. 공변 꼴은 \(A^\mu = -\tfrac{\mu_0qc}{4\pi}[U^\mu/(U_\nu R^\nu)]_{\mathrm{ret}}\)이다.</li>
+      <li><b>두 장</b>: 속도 장은 \(1/R^2\)로 주고 등속으로 계속 갔을 때의 현재 위치를 가리킨다. 가속도 장 \(\tfrac q{4\pi\varepsilon_0c}[\hat{\mathbf n}\times((\hat{\mathbf n} - \boldsymbol\beta)\times\dot{\boldsymbol\beta})/(\kappa^3R)]_{\mathrm{ret}}\)는 \(1/R\)로 주고, 이것만 멀리 에너지를 나른다.</li>
+      <li><b>두 시계</b>: 관측 시간은 \(dt = \kappa\,dt_r\)이다. 각분포의 분모는 원천의 시간당이면 \(\kappa^5\), 관측자의 시간당이면 \(\kappa^6\)이다.</li>
+      <li><b>리에나르 공식</b>: \(P = \tfrac{q^2}{6\pi\varepsilon_0c^3}w^\mu w_\mu\)는 순간 정지틀의 라머 공식이고 관성계에 의존하지 않는다. 같은 힘이면 휘는 전하가 나란히 가속하는 전하의 \(\gamma^2\)배를 낸다. 원형 고리의 손실은 한 바퀴에 \(\Delta\mathcal E = q^2\beta^3\gamma^4/(3\varepsilon_0R_{\mathrm b})\)이고, 3 GeV 전자, 1.2 T에서 859.3 keV다.</li>
+      <li><b>빔 모임</b>: \(\gamma \gg 1\)이면 \(\kappa \approx (1 + \gamma^2\theta^2)/(2\gamma^2)\)이고 복사는 반각 \(1/\gamma\) 정도의 원뿔에 모인다.</li>
+      <li><b>싱크로트론 복사</b>: 관측자는 길이 \(2/\omega_c\)의 펄스를 받는다. \(\omega_c = \tfrac32\gamma^3c/R_{\mathrm b}\)이고 \(\tfrac{dP}{d\omega} = \tfrac{9\sqrt3}{8\pi}\tfrac P{\omega_c}F(\omega/\omega_c)\)이며, 일률의 거의 절반이 \(\omega_c\) 아래에 있다.</li>
+      <li><b>낮은 진동수 극한</b>의 스펙트럼은 처음과 나중의 속도만으로 정해지고 \(\omega\)에 의존하지 않는다. 그래서 광자의 수는 \(\int d\omega/\omega\)로 발산한다.</li>
+      <li><b>체렌코프 복사</b>: \(n\beta > 1\)이면 등속 전하도 각 \(\cos\theta_{\mathrm C} = 1/(n\beta)\)로 복사하고, 단위 길이의 에너지는 \(\tfrac{\mu_0q^2}{4\pi}\omega\sin^2\theta_{\mathrm C}\,d\omega\)이다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>13장(양자 전기역학)에서 산란 과정에 낮은 에너지의 광자를 하나 더 붙이면, 원래의 진폭에 식 <a class="ref" href="#eq-soft-radiation-limit"></a>의 \(\boldsymbol\Delta\)를 공변으로 쓴 인수가 곱해진다. 확률의 적외선 발산은 여기서 본 \(d\omega/\omega\)이고, 14장의 1고리 보정에 든 같은 크기의 발산과 더해야 지워진다.</p></div>
+    <div class="callout deep" data-later="relativity"><strong>다음에 쓰이는 곳: 『상대성이론』</strong><p>14.6절의 낮은 진동수 극한과 비슷한 극한이 13장이 다루는 중력파에서도 나온다. 흩어지는 물체들이 내는 낮은 진동수의 중력파는 처음과 나중의 4-운동량만으로 정해진다. 다만 전하의 자리에 에너지와 운동량이 들어가므로 보존 법칙이 쌍극자 몫을 지운다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>5장(운루 효과)의 관측자는 <a class="ref" href="#prob-hyperbolic-charge"></a>의 전하와 같은 쌍곡선 운동을 한다. 그 전하의 신호가 영영 닿지 않는 영역의 경계가 그 장에서 가속하는 관측자의 지평선으로 다시 나온다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 관측자 쪽으로 똑바로 다가오는 점전하의 퍼텐셜에 \(1/(1 - \beta)\)가 붙는 까닭은?</p><div class="opts">
+        <button class="opt">전하가 움직이면 커지기 때문이다</button>
+        <button class="opt">길이 수축으로 전하 밀도가 커지기 때문이다</button>
+        <button class="opt" data-correct>자리마다 다른 지연 시각에 전하를 세면 움직이는 전하가 더 긴 구간에서 세어지기 때문이다</button>
+        <button class="opt">로렌츠 게이지에서만 나타나는 게이지 효과다</button>
+      </div><div class="quiz-exp"><a class="ref" href="#ex-moving-rod-charge-count"></a>의 막대에서 보았듯이 신호의 파면이 다가오는 막대를 따라잡는 데 시간이 더 걸린다. 전하는 불변이고, 길이 수축의 인수 \(\gamma\)는 이 계산에 나오지 않는다. \(\kappa\)는 게이지와 무관한 장에도 \(\kappa^{-3}\)으로 들어간다.</div></div>
+      <div class="quiz-q"><p>2. 등속으로 가던 전하가 \(t = 0\)에 갑자기 멈췄다. \(t = 1\) μs에 전하에서 1 km 떨어진 점의 전기장은 어디를 향하는가(전하는 양)?</p><div class="opts">
+        <button class="opt">전하가 멈춘 자리에서 멀어지는 쪽</button>
+        <button class="opt" data-correct>전하가 멈추지 않았다면 지금 있을 자리에서 멀어지는 쪽</button>
+        <button class="opt">지연 시각에 전하가 있던 자리에서 멀어지는 쪽</button>
+        <button class="opt">장이 없다. 신호가 아직 닿지 않았다</button>
+      </div><div class="quiz-exp">1 μs 동안 신호는 300 m를 간다. 1 km 밖은 멈춘 사실을 모르므로 속도 장이 그대로 있고, 그것은 식 <a class="ref" href="#eq-velocity-field-present"></a>대로 등속으로 갔을 현재 위치를 가리킨다. 지연 시각의 자리에서 세기를 계산하지만 방향은 그 자리를 가리키지 않는다.</div></div>
+      <div class="quiz-q"><p>3. 검출기가 1초에 받는 에너지의 각분포를 알고 싶다. 식 <a class="ref" href="#eq-radiation-angular-distribution"></a>를 어떻게 고쳐야 하는가?</p><div class="opts">
+        <button class="opt">그대로 쓴다</button>
+        <button class="opt" data-correct>\(\kappa\)로 나누어 분모를 \(\kappa^6\)으로 한다</button>
+        <button class="opt">\(\kappa\)를 곱해 분모를 \(\kappa^4\)으로 한다</button>
+        <button class="opt">\(\gamma\)로 나눈다</button>
+      </div><div class="quiz-exp">같은 에너지를 \(dt = \kappa\,dt_r\) 동안 받으므로 관측자의 시간당 일률은 \(1/\kappa\)배다. 전하가 잃는 에너지를 셀 때는 \(\kappa^5\)을 써야 한다. 앞쪽에서 \(1/\kappa\)는 \(2\gamma^2\)까지 커지므로 둘을 섞으면 크게 틀린다.</div></div>
+      <div class="quiz-q"><p>4. 휨 자석의 자기장은 그대로 두고 전자의 에너지를 두 배로 올렸다(\(\gamma \gg 1\)). 임계 광자 에너지와 (원 궤도) 한 바퀴의 손실은 각각 몇 배인가?</p><div class="opts">
+        <button class="opt">8배, 16배</button>
+        <button class="opt">4배, 16배</button>
+        <button class="opt" data-correct>4배, 8배</button>
+        <button class="opt">8배, 8배</button>
+      </div><div class="quiz-exp">자기장이 같으면 \(R_{\mathrm b} \propto \gamma\)도 두 배가 된다. \(\hbar\omega_c \propto \gamma^3/R_{\mathrm b} \propto \gamma^2\), \(\Delta\mathcal E \propto \gamma^4/R_{\mathrm b} \propto \gamma^3\)이다. 8배와 16배는 반지름을 그대로 두었을 때의 답이다.</div></div>
+      <div class="quiz-q"><p>5. 두 전자가 같은 \(\boldsymbol\beta_1\)에서 같은 \(\boldsymbol\beta_2\)로 바뀌었다. 하나는 다른 하나보다 열 배 천천히 휘었다. 충분히 낮은 진동수에서 \(dI/d\omega\)는?</p><div class="opts">
+        <button class="opt">천천히 휜 쪽이 100분의 1이다</button>
+        <button class="opt">천천히 휜 쪽이 10분의 1이다</button>
+        <button class="opt" data-correct>같다</button>
+        <button class="opt">둘 다 0이다</button>
+      </div><div class="quiz-exp">식 <a class="ref" href="#eq-soft-radiation-limit"></a>에는 처음과 나중의 속도만 있다. 전체 에너지는 급하게 휜 쪽이 크지만(가속도의 제곱에 시간을 곱해 열 배), 그 차이는 스펙트럼이 더 높은 진동수까지 뻗는 데서 온다.</div></div>
+      <div class="quiz-q"><p>6. 물속을 지나는 전자가 느려지면서 체렌코프 문턱에 다가간다. 빛의 원뿔은 어떻게 되는가?</p><div class="opts">
+        <button class="opt">각이 90°로 벌어지며 밝아진다</button>
+        <button class="opt">각은 그대로이고 어두워진다</button>
+        <button class="opt" data-correct>각이 0으로 줄어들며 어두워진다</button>
+        <button class="opt">각이 0으로 줄어들며 밝아진다</button>
+      </div><div class="quiz-exp">\(\cos\theta_{\mathrm C} = 1/(n\beta)\)가 1로 다가가므로 빛은 진행 방향으로 모이고, 세기는 \(\sin^2\theta_{\mathrm C}\)에 비례해 0으로 간다. 충격파의 원뿔(파면)은 반대로 벌어진다. 파면의 반각은 \(90° - \theta_{\mathrm C}\)이다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-apparent-superluminal" data-level="1"><p>은하 중심에서 뿜어 나온 밝은 덩어리가 시선과 각 \(\theta\)를 이루며 속력 \(\beta c\)로 움직인다. (가) 하늘에서 옆으로 움직이는 것처럼 보이는 겉보기 속력이 \(v_{\text{겉}} = \beta c\sin\theta/(1 - \beta\cos\theta)\)임을 보여라. (나) \(\beta\)를 고정할 때 최댓값과 그때의 각을 구하라. (다) M87 은하의 제트에서는 겉보기 속력이 \(6c\)인 덩어리가 보인다. 가능한 가장 작은 \(\gamma\)와 가장 큰 \(\theta\)를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 덩어리가 \(dt_r\) 동안 옆으로 간 거리는 \(\beta c\sin\theta\,dt_r\)이다. 그동안 낸 빛을 관측자는 식 <a class="ref" href="#eq-retarded-time-derivatives"></a>의 \(dt = \kappa\,dt_r\) 동안 받는다. 나누면 된다.</p>
+        <p>(나) \(\theta\)로 미분하면 \(\cos\theta = \beta\)이고, 이때 \(\sin\theta = 1/\gamma\), \(\kappa = 1/\gamma^2\)이므로 최댓값은 \(\gamma\beta c\)이다. \(\gamma\)가 크면 얼마든지 \(c\)를 넘는다. 실제 속력이 아니라 신호가 몰려 닿은 결과다.</p>
+        <p>(다) \(\gamma\beta \ge 6\)에서 \(\gamma \ge \sqrt{37} = 6.08\)이다. 각이 가장 큰 것은 \(\beta \to 1\)일 때이고, \(\sin\theta/(1 - \cos\theta) = \cot(\theta/2) = 6\)에서 \(\theta = 18.9°\)이다. 이 제트를 허블 우주 망원경으로 잰 논문(J. A. Biretta, W. B. Sparks, F. Macchetto, Astrophys. J. 520, 621 (1999))의 초록도 \(\gamma \ge 6\), 시선에서 19° 이내라고 적었다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-ring-particle-choice" data-level="1"><p>LHC의 터널에 지금과 같은 굽은 반지름 2804 m의 고리를 다시 놓는다고 하자. (가) 7 TeV 양성자의 임계 광자 에너지를 구하라. (나) 5 TeV 뮤온(\(m_\mu c^2 = 105.658\) MeV)이라면 한 바퀴의 손실과 임계 광자 에너지는 얼마인가? (다) 전자가 7 TeV 양성자와 같은 손실을 내는 에너지를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\gamma = 7461\)이므로 \(\hbar\omega_c = \tfrac32\gamma^3\hbar c/R_{\mathrm b} = 43.8\) eV이다. 양성자도 자외선을 낸다. LHC 설계 보고서 1권 표 2.2의 값은 44.14 eV다.</p>
+        <p>(나) \(\gamma = 4.732 \times 10^4\)이다. 손실은 10.8 MeV로 에너지의 \(2 \times 10^{-6}\)배, 임계 광자 에너지는 11.2 keV다. 전자보다 207배 무거워 손실이 거의 문제되지 않는다. 대신 뮤온은 붕괴한다.</p>
+        <p>(다) 손실은 전하와 \(\gamma\)와 \(R_{\mathrm b}\)만으로 정해진다. 같은 \(\gamma\)이면 되므로 \(7461 \times 0.511\) MeV \(= 3.81\) GeV이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-air-cherenkov-threshold" data-level="1"><p>공기의 굴절률은 15 ℃, 1기압, 550 nm에서 \(n - 1 = 2.78 \times 10^{-4}\)이다. (가) 체렌코프 문턱의 \(\gamma\)를 구하고, 전자, 뮤온(105.658 MeV), 양성자의 운동 에너지로 바꾸어라. (나) \(\beta \to 1\)에서 원뿔의 각과 1 m당 광자의 수(400~700 nm)를 구하라. (다) 운동량이 같은 전자와 양성자를 기체의 체렌코프 빛으로 어떻게 가려내는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\gamma = 1/\sqrt{1 - 1/n^2} \approx 1/\sqrt{2(n - 1)} = 42.4\)이다. 운동 에너지는 \((\gamma - 1)mc^2\)으로 전자 21.2 MeV, 뮤온 4.38 GeV, 양성자 38.9 GeV이다.</p>
+        <p>(나) \(\theta_{\mathrm C} \approx \sqrt{2(n - 1)} = 1.35°\)이고 식 <a class="ref" href="#eq-cherenkov-photon-yield"></a>에서 27개다. 물에서의 약 800분의 1이지만, 우주선이 대기에서 만드는 전자는 수가 많고 길게 달린다.</p>
+        <p>(다) 운동량이 같으면 가벼운 입자가 빠르다. 기체의 압력을 맞추어 전자만 문턱을 넘게 하면 빛이 난 입자가 전자다. 10 GeV/\(c\)의 전자는 \(\gamma = 2 \times 10^4\)이고 양성자는 10.7이어서 공기에서는 전자만 빛을 낸다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-kinked-field-larmor" data-level="2"><p>그림 14-2에서 라머 공식을 읽어 보자. 속력 \(v \ll c\)로 가던 전하가 짧은 시간 \(T\) 동안 고르게 감속해 원점에서 멈췄다. 시각 \(t \gg T\)에 멈추는 동안 떠난 신호는 반지름 \(r = ct\), 두께 \(cT\)인 껍질에 있다. (가) 껍질 안의 장선이 이어지려면 \(E_\theta/E_r = vt\sin\theta/(cT)\)여야 함을 보여라. (나) \(E_\theta\)를 \(\dot v = v/T\)와 \(r\)로 적어라. (다) 껍질 속의 전기장과 자기장의 에너지를 구하고 라머 공식을 얻어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\beta \ll 1\)이면 안팎의 장선은 모두 고르게 뻗는다. 바깥의 중심은 전하가 계속 갔을 자리 \(vt\)에 있다. 각 \(\theta\)의 장선은 껍질을 지나는 동안 옆으로 \(vt\sin\theta\)만큼 옮겨 가야 하고, 지름 방향으로는 \(cT\)를 간다. 장선의 기울기가 두 성분의 비다.</p>
+        <p>(나) 작은 상자에 가우스 법칙을 쓰면 \(E_r\)은 껍질을 지나며 변하지 않아 \(q/(4\pi\varepsilon_0r^2)\)이다. \(t = r/c\)를 넣으면</p>
+        <div class="formula">\[ E_\theta = \frac q{4\pi\varepsilon_0r^2}\cdot\frac{v\,r\sin\theta}{c^2T} = \frac{q\,\dot v\sin\theta}{4\pi\varepsilon_0c^2r} \]</div>
+        <p>이다. 거리의 제곱이 하나 줄어든 것은 옆으로 옮겨 가는 거리가 \(r\)에 비례해 커지기 때문이다. 가속도 장의 느린 극한과 같다.</p>
+        <p>(다) \(E_r\)의 에너지는 밀도가 \(r^{-4}\), 껍질의 부피가 \(r^2\)에 비례해 \(r^{-2}\)으로 줄어든다. 멀리 가지 않으므로 뺀다. \(B = E_\theta/c\)이므로 나머지의 에너지 밀도는 \(\varepsilon_0E_\theta^2\)이다. \(\int\sin^2\theta\,d\Omega = \tfrac{8\pi}3\)을 쓰면 껍질의 에너지는 \(\varepsilon_0\big(\tfrac{q\dot v}{4\pi\varepsilon_0c^2}\big)^2\tfrac{8\pi}3cT = \tfrac{q^2\dot v^2}{6\pi\varepsilon_0c^3}T\)이다. 시간 \(T\)로 나누면 라머 공식이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-photons-per-turn" data-level="2"><p>(가) \(\int_0^\infty\tfrac{F(x)}x\,dx = \int_0^\infty\xi K_{5/3}(\xi)\,d\xi\)임을 보이고, 공식 \(\int_0^\infty\xi K_\nu(\xi)\,d\xi = \Gamma(1 - \tfrac\nu2)\,\Gamma(1 + \tfrac\nu2)\)(\(\lvert\nu\rvert &lt; 2\))로 값을 구하라. (나) 전자가 한 바퀴에 내는 광자의 평균 수가 \(N = \tfrac{5\pi}{\sqrt3}\alpha\gamma\)임을 보여라. (다) <a class="ref" href="#calc-synchrotron-numbers"></a>의 고리에서 \(N\)과 광자의 평균 에너지를 구하라. 전자는 각 \(1/\gamma\)를 도는 동안 광자를 몇 개 내는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\int_0^\infty dx\int_x^\infty K_{5/3}(\xi)\,d\xi\)에서 적분의 순서를 바꾸면 \(\int_0^\infty\xi K_{5/3}\,d\xi\)이다. 값은 \(\Gamma(\tfrac16)\Gamma(\tfrac{11}6) = \tfrac56\Gamma(\tfrac16)\Gamma(\tfrac56) = \tfrac56\cdot\tfrac\pi{\sin(\pi/6)} = \tfrac{5\pi}3\)이다(<a href="../../math-phys/chapters/ch11.html#eq-gamma-reflection">학부 11장의 반사 공식</a>).</p>
+        <p>(나) 식 <a class="ref" href="#eq-synchrotron-spectrum"></a>를 \(\hbar\omega\)로 나누어 적분하면 단위 시간의 수는 \(\tfrac{9\sqrt3}{8\pi}\tfrac P{\hbar\omega_c}\tfrac{5\pi}3 = \tfrac{15\sqrt3}8\tfrac P{\hbar\omega_c}\)이다. 한 바퀴에서 \(P\)는 \(\Delta\mathcal E = \tfrac{4\pi}3\alpha\hbar c\,\gamma^4/R_{\mathrm b}\)로 바뀌고 \(\Delta\mathcal E/(\hbar\omega_c) = \tfrac{8\pi}9\alpha\gamma\)이므로 곱하면 \(\tfrac{5\pi}{\sqrt3}\alpha\gamma\)이다. 고리의 크기가 들어 있지 않다.</p>
+        <p>(다) \(N = 9.069 \times 5870.9/137.04 = 389\)개이고 평균 에너지는 \(859.3/388.5 = 2.21\) keV, 곧 \(\hbar\omega_c\)의 \(\tfrac8{15\sqrt3} = 0.308\)배다. 1 rad에 \(\tfrac5{2\sqrt3}\alpha\gamma\)개이므로 각 \(1/\gamma\)에는 \(1.44\,\alpha = 0.011\)개다. 궤도면을 따라 각 \(1/\gamma\)를 덮고 위아래를 모두 받는 검출기라면 펄스 백 번에 한 번쯤 광자 하나를 받는다. 고전 스펙트럼은 여러 전자, 여러 바퀴의 평균이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-crab-synchrotron-electrons" data-level="2"><p>게 성운의 빛은 자기장 속을 도는 전자의 싱크로트론 복사다. 스펙트럼 전체를 맞춘 자기장의 값 125 μG(\(1.25 \times 10^{-8}\) T)를 쓰고(S. S. Komissarov, arXiv:1207.3192 (v3)가 인용한 값), 전자의 속도는 자기장에 수직이라고 놓는다. (가) \(\omega_c\)를 \(\gamma\)와 \(B\)로 적고, \(\omega_c\)가 파장 500 nm의 빛에 해당하는 전자의 에너지를 구하라. (나) 전자가 에너지를 잃는 시간 \(\gamma m_ec^2/P\)를 구하라. (다) 1 keV의 X선에서 (가)와 (나)를 되풀이하고, 1054년에 폭발한 초신성의 잔해에서 X선이 보인다는 사실에서 무엇을 알 수 있는지 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(R_{\mathrm b} = \gamma m_ec/(eB)\)이므로 \(\omega_c = \tfrac32\gamma^2eB/m_e\)이다. \(\hbar\omega_c = 2.48\) eV에서 \(\gamma = 1.07 \times 10^6\), 에너지는 546 GeV이다.</p>
+        <p>(나) \(P = e^4B^2\gamma^2/(6\pi\varepsilon_0m_e^2c)\)이므로</p>
+        <div class="formula">\[ \frac{\gamma m_ec^2}P = \frac{6\pi\varepsilon_0m_e^3c^3}{e^4B^2\gamma} \]</div>
+        <p>이고 979년이다.</p>
+        <p>(다) \(\gamma \propto \sqrt\omega\)이므로 \(\gamma = 2.15 \times 10^7\), 11 TeV이고 잃는 시간은 49년이다. 폭발한 지 천 년 가까이 지났으므로 처음에 가속된 전자는 X선을 낼 에너지를 오래전에 잃었다. 전자는 지금도 공급되고 있어야 하고, 그 에너지의 원천은 <a href="ch09.html#prob-pulsar-braking">9장 문제 9.7</a>의 펄서다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-hyperbolic-charge" data-level="2"><p>전하 \(q\)가 영원히 쌍곡선 운동 \(x_q(t) = \sqrt{b^2 + c^2t^2}\), \(b = c^2/g\)를 한다(\(g\)는 고유 가속도). (가) \(x + ct \le 0\)인 사건에는 전하의 신호가 닿지 않음을 보여라. (나) 복사 일률이 일정함을 보이고, 1 m에 100 MeV로 가속하는 전자에서 값을 구해 가속 일률과 견주어라. (다) 복사하는 동안 전하의 순간 정지틀에서 힘과 가속도는 변하지 않는다. 무엇이 이상한가? (→ <a href="ch15.html#eq-abraham-lorentz">15장의 아브라함-로런츠 방정식</a>)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 전하의 사건 \((ct', x_q)\)에서 떠난 신호가 사건 \((ct, x, s)\)에 닿으려면 \(c(t - t') = R \ge x_q - x\)여야 한다. 곧 \(x + ct \ge x_q + ct'\)이다. 그런데 \(x_q + ct' = b^2/(x_q - ct') > 0\)이므로 \(x + ct > 0\)이어야 한다. 이 전하의 속력은 \(t' \to -\infty\)에서 \(c\)로 다가가 14.1절의 \(v_{\max}\)가 없다.</p>
+        <p>(나) \(w^\mu w_\mu = g^2\)이 일정하므로 리에나르 공식에서 \(P = q^2g^2/(6\pi\varepsilon_0c^3)\)이다. \(g = eE/m_e = 1.76 \times 10^{19}\) m/s²에서 \(1.77 \times 10^{-15}\) W이고, 가속 일률은 \(\beta \to 1\)에서 \(4.8 \times 10^{-3}\) W이다. 비는 14.3절의 \(3.7 \times 10^{-13}\)이다.</p>
+        <p>(다) 전하는 에너지를 계속 내보내는데 운동은 복사가 없을 때와 똑같이 힘 \(mg\)만으로 이어진다. 15장에서 보듯 복사 반작용의 힘은 가속도의 변화율에 비례해서, 가속도가 일정하면 0이다. 내보낸 에너지가 어디서 왔는지는 전하 가까이 묶인 장까지 함께 세어야 답할 수 있다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-undulator-wavelength" data-level="2"><p>자기장의 방향이 길이 \(\lambda_u\)마다 되풀이되는 자석 열을 <span class="term">언듈레이터</span> <span class="en">(undulator)</span>라 한다. 전자가 이것을 지난다. 전자는 \(z\)로 가면서 옆으로 흔들리고 기울기는 \(dx/dz = (K/\gamma)\cos(2\pi z/\lambda_u)\)이다(\(K\)는 1 정도, \(\gamma \gg 1\)). (가) \(z\) 방향의 평균 속도 \(\bar\beta c\)를 \(1/\gamma^2\)의 차수까지 구하라. (나) 각 \(\theta \ll 1\)에서 받는 빛의 기본 파장이 \(\lambda = \tfrac{\lambda_u}{2\gamma^2}\big(1 + \tfrac{K^2}2 + \gamma^2\theta^2\big)\)임을 보여라. (다) 3 GeV, \(\lambda_u = 20\) mm, \(K = 1.5\), \(\theta = 0\)에서 파장과 광자 에너지를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 속력은 변하지 않고 기울기가 작으므로 \(\beta_z \approx \beta - \tfrac12(dx/dz)^2\)이다. \(\beta \approx 1 - 1/(2\gamma^2)\)과 \(\langle(dx/dz)^2\rangle = K^2/(2\gamma^2)\)에서 \(\bar\beta = 1 - \tfrac1{2\gamma^2}\big(1 + \tfrac{K^2}2\big)\)이다.</p>
+        <p>(나) 한 주기를 지나는 시간은 \(\lambda_u/(\bar\beta c)\)이고, 그동안 전자는 관측자 쪽으로 \(\lambda_u\cos\theta\)만큼 다가간다. 관측자가 받는 주기에 \(c\)를 곱하면 \(\lambda = \lambda_u\big(1/\bar\beta - \cos\theta\big)\)이고, 전개하면 답이다. 평균 운동의 \(\kappa\)가 파장을 줄인다.</p>
+        <p>(다) \(\lambda = \tfrac{0.02}{2 \times (5870.9)^2} \times 2.125 = 6.17 \times 10^{-10}\) m, 광자 에너지는 2.01 keV이다. 2 cm의 주기가 0.6 nm로 줄었다. 앞의 \(\gamma\) 하나는 전자의 틀에서 본 길이 수축, 다른 \(2\gamma\)는 실험실로 돌아올 때의 도플러 인자다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-linear-deceleration" data-level="2"><p><b>[코드]</b> 직선으로 감속하는 전하의 각분포(식 <a class="ref" href="#eq-linear-acceleration-pattern"></a>)를 수치로 적분하라. (가) \(\beta = 0.5\), 0.9, 0.99, 0.999에서 전체 일률이 라머 공식의 \(\gamma^6\)배임을 확인하라. (나) 원뿔 \(\cos\theta > \beta\) 안에 드는 비율을 구하고, <a href="ch11.html#prob-beamed-photon-density">11장 문제 11.5</a>에서 구한 광자 수의 비율 \(\tfrac12\)과 다른 까닭을 설명하라. (다) 관측자의 시간당 일률을 모든 방향으로 더한 값을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>분포가 앞쪽에 뾰족하므로 \(\tan(\theta/2) = \sqrt{(1 - \beta)/(1 + \beta)}\,\tan(\chi/2)\)로 바꾸어 적분한다. 이 \(\chi\)는 <a href="ch11.html#eq-aberration">11장의 광행차</a>로 옮긴 정지틀의 각이다.</p>
+        <pre><code class="language-python">import numpy as np
+
+# 일률의 단위는 q²(dv/dt)²/(6πε0c³). 치환 tan(θ/2) = s tan(χ/2)는
+# 앞쪽에 구적점을 모은다. χ = π/2가 cosθ = β인 원뿔이다
+node, wt = np.polynomial.legendre.leggauss(60)
+
+def power(b, top, m):        # 0 &lt; χ &lt; top에서 sin²θ/κ^m을 적분
+    s = np.sqrt((1 - b) / (1 + b))
+    chi = top / 2 * (node + 1)
+    th = 2 * np.arctan(s * np.tan(chi / 2))
+    dth = s / (np.cos(chi / 2)**2 + (s * np.sin(chi / 2))**2)
+    f = np.sin(th)**3 / (1 - b * np.cos(th))**m
+    return 3 / 4 * top / 2 * wt @ (f * dth)
+
+for b in 0.5, 0.9, 0.99, 0.999:
+    g = (1 - b * b)**-0.5
+    P, cone = power(b, np.pi, 5), power(b, np.pi / 2, 5)
+    seen = power(b, np.pi, 6)
+    print(f"beta {b}: P/gamma^6 {P / g**6:.6f}, 원뿔 안 {cone / P:.7f}, "
+          f"관측 시간당/gamma^8 {seen / g**8:.4f}")
+    assert abs(P / g**6 - 1) &lt; 1e-10
+    assert abs(cone / P - (1 / 2 + 3 * b / 16)) &lt; 1e-10
+    assert abs(seen / g**8 - (1 + b * b / 5)) &lt; 1e-10</code></pre>
+        <pre class="code-out"><code>beta 0.5: P/gamma^6 1.000000, 원뿔 안 0.5937500, 관측 시간당/gamma^8 1.0500
+beta 0.9: P/gamma^6 1.000000, 원뿔 안 0.6687500, 관측 시간당/gamma^8 1.1620
+beta 0.99: P/gamma^6 1.000000, 원뿔 안 0.6856250, 관측 시간당/gamma^8 1.1960
+beta 0.999: P/gamma^6 1.000000, 원뿔 안 0.6873125, 관측 시간당/gamma^8 1.1996</code></pre>
+        <p>(나) 정지틀에서 앞쪽 반구로 나간 광자는 어느 관성계에서나 이 원뿔 안에 있고, 라머 무늬는 앞뒤가 같으므로 광자의 수로는 꼭 절반이다. 에너지로 세면 앞으로 나간 광자의 도플러 인자가 더 커서 \(\tfrac12 + \tfrac3{16}\beta\)가 된다.</p>
+        <p>(다) \(\gamma^8(1 + \beta^2/5)\)이다. 이 값은 전하가 잃는 일률이 아니다. 방향마다 다른 시계로 잰 값을 더한 것이어서 전체 에너지에 곱할 시간이 따로 없다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-soft-photon-current" data-level="3"><p>전하 \(q\), 질량 \(m\)인 입자가 4-운동량 \(p_1\)에서 \(p_2\)로 산란한다. 복사의 파동 4-벡터는 \(k^\mu = \tfrac\omega c(1, \hat{\mathbf n})\)이다. (가) \(\mathcal J^\mu = \dfrac{p_2^\mu}{p_2\cdot k} - \dfrac{p_1^\mu}{p_1\cdot k}\)이라 하면 \(k_\mu \mathcal J^\mu = 0\)이고 식 <a class="ref" href="#eq-soft-radiation-limit"></a>이 \(\dfrac{q^2\omega^2}{16\pi^3\varepsilon_0c^3}\mathcal J_\mu \mathcal J^\mu\)임을 보여라. (나) 느린 전자에서 \(\omega_{\min}\)과 \(\omega_{\max}\) 사이의 광자 수를 구하라. (다) \(\lvert\Delta\mathbf v\rvert = 0.1c\)일 때 이 수가 1이 되는 \(\omega_{\max}/\omega_{\min}\)을 구하고, 고전 에너지가 유한한데 광자 수는 발산하는 것이 왜 모순이 아닌지 설명하라. (→ 『양자장론』 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(k\cdot\mathcal J = 1 - 1 = 0\)이다. \(p\cdot k = -\gamma m\omega\kappa\)이고 \(p^\mu = \gamma mc(1, \boldsymbol\beta)\)이므로 \(p^\mu/(p\cdot k) = -\tfrac c\omega(1, \boldsymbol\beta)/\kappa\)이다. 따라서 \(\boldsymbol{\mathcal J} = -\tfrac c\omega\boldsymbol\Delta\)이다. \(k\cdot\mathcal J = 0\)은 \(\mathcal J^0 = \hat{\mathbf n}\cdot\boldsymbol{\mathcal J}\)라는 뜻이므로</p>
+        <div class="formula">\[ \begin{aligned} \mathcal J_\mu \mathcal J^\mu &= \boldsymbol{\mathcal J}^2 - (\hat{\mathbf n}\cdot\boldsymbol{\mathcal J})^2 \\ &= \frac{c^2}{\omega^2}\big\lvert\hat{\mathbf n}\times(\hat{\mathbf n}\times\boldsymbol\Delta)\big\rvert^2 \end{aligned} \]</div>
+        <p>이다. 이 \(\mathcal J^\mu\)가 양자 전기역학에서 낮은 에너지의 광자를 붙일 때 나오는 인수다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-soft-slow-limit"></a>를 \(\hbar\omega\)로 나누면 \(N = \tfrac{2\alpha}{3\pi}\tfrac{\lvert\Delta\mathbf v\rvert^2}{c^2}\ln\tfrac{\omega_{\max}}{\omega_{\min}}\)이다.</p>
+        <p>(다) \(\ln(\omega_{\max}/\omega_{\min}) = \tfrac{3\pi}{2\alpha \times 0.01} = 6.5 \times 10^4\)이다. \(10^{28000}\)배의 진동수 범위라, 현실의 검출기가 놓치는 범위에서는 수가 아주 작다. \(\omega\) 아래의 전체 에너지는 \(\omega\)에 비례해 0으로 가므로 에너지로는 아무 문제가 없다. 발산하는 것은 "광자를 하나도 내지 않을 확률" 같은 물음이고, 에너지가 분해능보다 작은 광자는 몇 개든 구별할 수 없다고 고쳐 물으면 유한한 답이 나온다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

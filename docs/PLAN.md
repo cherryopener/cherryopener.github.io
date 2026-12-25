@@ -138,7 +138,12 @@ window.ALBUMS = [
   - [x] 기획: GUIDE.md, 절 목록, 참고서 판 확인 (2026-12-24)
   - [x] 1장(기준 장) → 사용자 확인 (2026-12-25)
   - [x] 묶음 1~5: 20장 모두 `draft` (2026-12-25)
-- [ ] `em-grad` (L4): 같은 절차. `qm-grad`와 병렬로 진행해도 됩니다
+- [ ] `em-grad` (L4): 같은 절차. 장별 진행은 [books/em-grad/PROGRESS.md](../books/em-grad/PROGRESS.md)
+  - [x] 기획: GUIDE.md, 절 목록, 참고서 판 확인 (2026-12-25)
+  - [x] 1장(기준 장) → 사용자 확인 (2026-12-25)
+  - [x] 묶음 1~4: 16장 모두 초안 (2026-12-25)
+  - [x] 7·8·13·14·15·16장의 검토와 반영, 앞 책의 예고에 링크 걸기 (2026-12-26)
+  - [ ] 사용자가 읽고 `done`으로 올리기
 - [ ] `relativity` (L4)
 - [ ] `qft` (L4)
 - [ ] `frg` (L5): 기획 fable/xhigh, 집필 fable/high(최근 연구 장은 fable/xhigh), 검토 fable/xhigh

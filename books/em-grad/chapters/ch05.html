@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 정자기 · 지식따개</title>
+<meta name="description" content="고리와 헬름홀츠 코일, 벡터 퍼텐셜, 접촉 항까지 든 자기 쌍극자의 장을 계산하고, 자화와 H로 자성체의 경계값 문제를 세워 자화된 구, 영구 자석, 자기 차폐, 완전 반자성 구를 푼다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="em-grad" data-field="phys" data-chapter="ch05">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">05</span></div>
+    <h1 data-fill="chapter-title">정자기</h1>
+    <p class="lead">1장은 정상 전류가 만드는 자기장의 방정식을 세우고 대칭이 높은 세 배치를 풀었다. 이 장은 크기가 유한한 전류에서 다시 출발해 벡터 퍼텐셜과 자기 쌍극자를 계산하고, 하나하나 셀 수 없는 원자 속의 전류를 자화 \(\mathbf M\)과 \(\mathbf H\)로 모은다. 이 말로 자화된 구와 영구 자석, 자기장을 막는 껍질, 자기장을 밀어내는 완전 반자성체를 끝까지 푼다.</p>
+    <ul class="objectives">
+      <li>전류 고리와 헬름홀츠 코일의 자기장을 축 위에서는 손으로, 축 밖에서는 타원 적분과 수치 구적으로 계산할 수 있다.</li>
+      <li>벡터 퍼텐셜의 적분에서 자기 쌍극자의 장을 원점의 접촉 항까지 유도하고, 쌍극자가 받는 힘과 토크를 구할 수 있다.</li>
+      <li>자화를 속박 전류로 바꾸고, \(\mathbf B\)와 \(\mathbf H\)의 원천과 경계 조건을 구별해 쓸 수 있다.</li>
+      <li>자유 전류가 없는 자성체의 문제를 스칼라 퍼텐셜의 경계값 문제로 바꾸어 자화된 구와 투자율이 있는 구를 풀 수 있다.</li>
+      <li>영구 자석 안에서 \(\mathbf B\)와 \(\mathbf H\)가 반대로 향하는 까닭을 설명하고, 구 껍질의 차폐 인자와 완전 반자성 구의 표면 전류를 계산할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch01.html#thm-ampere-law">1장 정리 1.2</a>의 앙페르 법칙, <a href="ch01.html#eq-steady-current-potential">식 (1.12)</a>의 벡터 퍼텐셜, <a href="ch01.html#eq-jump-conditions-vacuum">식 (1.20)</a>의 건너뜀 조건. <a href="../../math-phys/chapters/ch04.html#thm-epsilon-delta">학부 4장의 레비치비타 기호의 항등식</a>, <a href="../../math-phys/chapters/ch11.html#def-elliptic-integral">학부 11장의 완전 타원 적분</a>, <a href="../../math-phys/chapters/ch12.html#eq-multipole-expansion">학부 12장의 \(1/\lvert\mathbf r - \mathbf r'\rvert\)의 전개</a>. '학부'는 『수리물리학』이다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')의 7, 9, 12장은 이어지는 곳에서 가리키기만 한다. 2~4장을 건너뛰고 읽어도 된다. 4장의 유전체와 같은 순서로 쓰되 필요한 것은 이 장 안에서 세우고, 맞대응은 5.5절의 표에 모은다.</p>
+  </header>
+
+  <!-- ============================================================ 5.1 -->
+  <section id="s1">
+    <h2>정상 전류와 비오-사바르 법칙</h2>
+    <p>지구 자기장은 지표 어디에서나 수십 μT이다. 자력계를 시험하려면 이 장을 지우고, 세기를 정확히 아는 고른 장을 대신 걸어야 한다. 1장의 무한 솔레노이드는 완전히 고른 장을 만들지만 실험대 위에 놓을 수 없다. 실제 코일은 유한하고, 유한한 코일에는 앙페르 고리 하나로 답이 나올 만큼의 대칭이 없다. 그러면 비오-사바르 적분을 직접 해야 한다. 이 절은 유한한 정상 전류가 언제나 만족하는 적분 둘과 전류 사이의 힘을 먼저 얻고, 고리 두 개로 얼마나 고른 장을 만들 수 있는지 계산한다.</p>
+    <p>출발점은 <a href="ch01.html#eq-biot-savart-law">1장 식 (1.10)</a>의 비오-사바르 적분과, 그 적분이 만족하는 \(\nabla\cdot\mathbf B = 0\), \(\nabla\times\mathbf B = \mu_0\mathbf J\)이다. 이 장의 전류는 모두 정상 전류다.</p>
+    <div class="formula" id="eq-steady-current">\[ \begin{aligned} \nabla\cdot\mathbf J &= 0 \\ \frac{\partial\mathbf J}{\partial t} &= 0 \end{aligned} \]<div class="where">전하 보존에서 첫 줄은 \(\partial_t\rho = 0\)과 같다. 두 줄이 모두 성립해야 비오-사바르 적분이 정확하다(<a href="ch01.html#prob-finite-wire-displacement-current">1장 문제 1.4</a>).</div></div>
+    <p>첫 줄은 "어디에서도 전하가 쌓이지 않는다"는 말이다. 갈라지는 도선을 작은 곡면으로 싸면 들어온 전류와 나간 전류가 같다. 회로 이론의 전류 법칙이 이것이다.</p>
+
+    <h3 id="s1-moments">정상 전류의 두 적분</h3>
+    <div class="box thm" id="thm-steady-current-integrals"><div class="box-h">갇힌 정상 전류의 두 적분</div>
+      <p>유계인 영역 밖에서 0인 정상 전류 \(\mathbf J\)는 모든 \(i, j\)에 대해 다음을 만족한다. 적분은 공간 전체에 대한 것이다.</p>
+      <div class="formula" id="eq-steady-current-integrals">\[ \begin{aligned} \int J_i\,d^3r &= 0 \\ \int(x_iJ_j + x_jJ_i)\,d^3r &= 0 \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> \(f\)가 매끄러운 함수이면 \(\nabla\cdot(f\mathbf J) = f\,\nabla\cdot\mathbf J + \mathbf J\cdot\nabla f = \mathbf J\cdot\nabla f\)이다. 전류를 모두 품는 공에서 적분하면 왼쪽은 발산 정리로 표면의 적분이 되고, 표면에는 전류가 없으므로 0이다. 따라서 \(\int\mathbf J\cdot\nabla f\,d^3r = 0\)이다. \(f = x_i\)로 두면 첫 줄, \(f = x_ix_j\)로 두면 둘째 줄이다. ∎</p>
+    <p>첫 줄에서 바로 나오는 결과가 있다. 균일한 자기장이 닫힌 회로에 주는 힘은 \(\int\mathbf J\,d^3r\times\mathbf B = 0\)이다. 회로를 움직이려면 자기장이 고르지 않아야 한다. 둘째 줄은 5.3절에서 자기 쌍극자를 세울 때 쓴다.</p>
+
+    <h3 id="s1-force">전류와 전류의 힘</h3>
+    <p>닫힌 회로 \(C_1\), \(C_2\)에 전류 \(I_1\), \(I_2\)가 흐른다. 도선의 한 조각이 받는 힘은 \(I\,d\mathbf l\times\mathbf B\)이고(<a href="ch01.html#eq-lorentz-force-density">1장 식 (1.4)</a>), \(\mathbf B_2\)에 비오-사바르 적분을 넣으면 두 회로에 대한 이중 적분이 된다. \(\mathbf R = \mathbf r_1 - \mathbf r_2\)라 하자. <a href="../../math-phys/chapters/ch04.html#thm-bac-cab">학부 4장의 벡터 삼중곱</a>으로</p>
+    <div class="formula">\[ \begin{aligned} d\mathbf l_1\times(d\mathbf l_2\times\hat{\mathbf R}) &= d\mathbf l_2\,(d\mathbf l_1\cdot\hat{\mathbf R}) \\ &\quad - \hat{\mathbf R}\,(d\mathbf l_1\cdot d\mathbf l_2) \end{aligned} \]</div>
+    <p>이고, \(\hat{\mathbf R}/R^2 = -\nabla_1(1/R)\)이므로 첫 항은 \(C_1\)을 한 바퀴 돌면 0이다. 남는 것은 둘째 항이다.</p>
+    <div class="formula" id="eq-force-between-currents">\[ \begin{aligned} \mathbf F_{12} &= I_1\oint_{C_1}d\mathbf l_1\times\mathbf B_2 \\ &= -\frac{\mu_0I_1I_2}{4\pi}\oint_{C_1}\oint_{C_2}\frac{\hat{\mathbf R}}{R^2}\,d\mathbf l_1\cdot d\mathbf l_2 \end{aligned} \]<div class="where">\(\mathbf F_{12}\)는 회로 2가 회로 1에 주는 힘. \(\hat{\mathbf R}\)은 2에서 1을 향한다.</div></div>
+    <p>둘째 꼴에서 1과 2를 바꾸면 \(\hat{\mathbf R}\)만 뒤집힌다. 두 회로의 힘은 크기가 같고 방향이 반대다. 첫째 꼴의 조각끼리는 그렇지 않다. \(d\mathbf l_1\)이 \(\hat{\mathbf R}\)에 나란하고 \(d\mathbf l_2\)가 수직이면 1만 힘을 받는다. 모순은 아니다. 조각 하나는 정상 전류가 아니고, 식 <a class="ref" href="#eq-force-between-currents"></a>은 닫힌 회로에 대한 식이다. 나란한 전류는 서로 당기고, 반대로 흐르는 전류는 서로 민다.</p>
+    <div class="box ex" id="ex-parallel-busbars"><div class="box-h">나란한 두 도체 막대의 단락 전류</div>
+      <p>간격 \(d = 10\) cm로 나란한 두 도체 막대에 단락 사고로 \(I = 50\) kA가 같은 방향으로 흐른다. (가) 막대가 아주 길 때 1 m가 받는 힘을 구하라. (나) 막대의 길이가 \(L = 1.0\) m뿐이면 두 막대 사이의 힘은 얼마인가? (다) \(I = 1\) A, \(d = 1\) m이면 (가)는 얼마인가?</p>
+      <p><b>풀이.</b> (가) <a href="ch01.html#eq-symmetric-current-fields">1장 식 (1.13)</a>의 \(B = \mu_0I/(2\pi d)\)에서</p>
+      <div class="formula">\[ \frac Fl = IB = \frac{\mu_0I^2}{2\pi d} \]</div>
+      <p>이다. \((2.000 \times 10^{-7})(5.0 \times 10^4)^2/0.10 = 5.0 \times 10^3\) N/m로 당긴다. 사람 여러 명의 무게가 1 m마다 걸린다.</p>
+      <p>(나) 식 <a class="ref" href="#eq-force-between-currents"></a>의 둘째 꼴에서 \(d\mathbf l_1\cdot d\mathbf l_2 = dz\,dz'\)이고 당기는 쪽 성분은 \(d/R\)배이다.</p>
+      <div class="formula">\[ \begin{aligned} F &= \frac{\mu_0I^2}{4\pi}\int_0^L\!\!\int_0^L\frac{d\;dz\,dz'}{[d^2 + (z - z')^2]^{3/2}} \\ &= \frac{\mu_0I^2}{2\pi d}\big(\sqrt{L^2 + d^2} - d\big) \end{aligned} \]</div>
+      <p>\(L\)이 있던 자리에 \(\sqrt{L^2 + d^2} - d = 0.905\) m가 들어가 \(4.5 \times 10^3\) N이다. 두 막대 사이의 몫만 센 것이고, 회로를 닫는 나머지 도선도 힘을 준다.</p>
+      <p>(다) \(2.0 \times 10^{-7}\) N/m이다. 1948년부터 2019년까지 1 A를 정하던 바로 그 배치다(<a href="ch01.html#s8">1장 8절</a>).</p>
+      <p><b>확인.</b> \(L \gg d\)이면 (나)는 (가)의 \(L\)배로 간다. 차원은 (N/A²)(A²)/(m) = N/m이다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 힘을 에너지에서 얻는 길이 있다. 전류를 일정하게 둘 때와 플럭스를 일정하게 둘 때 부호가 어떻게 달라지는지는 <a href="ch06.html#eq-magnetic-force-energy">6장의 자기 에너지와 힘</a>이 다룬다.</p>
+    </div>
+
+    <h3 id="s1-axis">고리의 축 위와 헬름홀츠 코일</h3>
+    <p>반지름 \(a\)인 원형 고리가 \(z = 0\) 평면에 놓여 있고, 전류 \(I\)가 \(+z\) 쪽에서 볼 때 시계 반대 방향으로 흐른다. 축 위의 점 \(z\)에서 고리의 모든 조각은 거리 \(R = \sqrt{a^2 + z^2}\)에 있고 \(d\mathbf l'\perp\hat{\mathbf R}\)이다. 조각마다 크기 \(\mu_0I\,dl'/(4\pi R^2)\)인 장을 만들고, 그 방향은 축과 코사인이 \(a/R\)인 각을 이룬다. 축에 수직인 성분은 마주 보는 조각끼리 지워진다. 둘레 \(2\pi a\)를 더하면 다음을 얻는다.</p>
+    <div class="formula" id="eq-loop-axis-field">\[ B_z(0, z) = \frac{\mu_0I}2\,\frac{a^2}{(a^2 + z^2)^{3/2}} \]</div>
+    <p>가운데에서 \(\mu_0I/(2a)\)이고 멀리서 \(1/\lvert z\rvert^3\)으로 준다. 전기 쌍극자의 장과 같은 빠르기다. 고리 하나의 장은 \(z = 0.1a\)만 벗어나도 1.5% 준다. 고리를 둘 쓰면 훨씬 나아진다.</p>
+    <div class="box calc" id="calc-helmholtz-coil"><div class="box-h">헬름홀츠 코일: 간격, 가운데의 장, 고른 정도</div>
+      <p>반지름 \(a\)인 고리 둘을 축을 맞추어 \(z = \pm\Delta/2\)에 놓고 같은 방향으로 전류 \(I\)를 흘린다. 가운데가 가장 평평해지는 간격 \(\Delta\)와 그때의 장을 구한다. 길이는 \(a\), 자기장은 \(\mu_0I/a\)로 나누어 적는다. 식 <a class="ref" href="#eq-loop-axis-field"></a>에서 고리 하나의 장은 \(\tfrac12f(z)\), \(f(z) = (1 + z^2)^{-3/2}\)이다.</p>
+      <p><b>계산.</b> (1) <i>간격.</i> \(B(z) = \tfrac12[f(z - \tfrac\Delta2) + f(z + \tfrac\Delta2)]\)는 \(z\)의 짝함수라 홀수 계 도함수가 가운데에서 0이다. 2계 도함수는 \(B''(0) = f''(\tfrac\Delta2)\)이고</p>
+      <div class="formula">\[ f''(z) = \frac{3(4z^2 - 1)}{(1 + z^2)^{7/2}} \]</div>
+      <p>이므로 \(z = \tfrac12\)에서 0이다. 따라서 \(\Delta = 1\), 곧 간격이 반지름과 같다.</p>
+      <p>(2) <i>가운데의 장.</i> \(B(0) = f(\tfrac12) = (\tfrac54)^{-3/2} = (\tfrac45)^{3/2} = 0.715542\)이다.</p>
+      <p>(3) <i>남는 휨.</i> \(g(z) = (1 + z^2)^{-7/2}\)라 하면 \(f'' = 3(4z^2 - 1)g\)이고, 두 번 더 미분해 \(z = \tfrac12\)를 넣으면 \(f'''' = 24(g + g')\)이다. \(g'/g = -7z/(1 + z^2) = -\tfrac{14}5\), \(g/f = (1 + z^2)^{-2} = \tfrac{16}{25}\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \frac{B(z)}{B(0)} &= 1 + \frac1{4!}\,\frac{f''''}f\,z^4 + \cdots \\ &= 1 - \frac{144}{125}\,z^4 + \cdots \end{aligned} \]</div>
+      <p>이다. (4) <i>숫자.</i> 곧바로 계산하면 \(z = 0.1\)에서 \(\tfrac12[f(-0.4) + f(0.6)]/B(0) = 0.999886\), \(z = 0.2\)에서 \(\tfrac12[f(-0.3) + f(0.7)]/B(0) = 0.998237\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\Delta = a\)일 때 \(B''(0) = 0\)이고 \(B(0) = (4/5)^{3/2}\,\mu_0I/a = 0.715542\,\mu_0I/a\)이다. \(B(z)/B(0) = 1 - \tfrac{144}{125}(z/a)^4 + \cdots\)이고, \(z = 0.1a\)에서 0.999886, \(z = 0.2a\)에서 0.998237이다.</p>
+      <p><b>확인.</b> 전개의 두 항은 0.999885와 0.998157을 준다. 정확한 값과의 차이 \(10^{-6}\)과 \(8 \times 10^{-5}\)은 다음 항이 \((z/a)^6\)에 비례하는 것과 맞는다(두 배 멀면 64배).</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 286" role="img" style="max-width:640px;margin:0 auto" aria-label="반지름 a인 두 고리의 축 위 자기장을 간격 0.6a, a, 1.5a에 대해 그린 곡선. 간격이 a이면 가운데가 평평하고, 더 좁으면 봉우리 하나, 더 넓으면 봉우리 둘이 된다"><path d="M52,204.8H456M52,159.6H456M52,114.4H456M52,69.2H456M52,24H456M127.8,24V250M254,24V250M380.2,24V250" class="s-grid"/><path d="M52,24 L52,250 L456,250" class="s-line"/><path d="M52,241C89,238 127.8,233 163.1,221.2C202.9,207.9 227.3,189.5 260.1,164.5C299,134.8 319.4,125.2 362.1,155.5C377.5,166.4 391.9,178.6 407.5,189.3C422.9,199.8 438.7,208.6 456,215.6" class="s-line" style="stroke-width:1.2" stroke-dasharray="3 3"/><path d="M52,215.6C70.1,208.2 86.5,199 102.5,187.9C118,177.1 132.5,164.8 147.9,154.1C190.3,124.7 211.2,136.4 248.9,165.3C281.6,190.2 306.2,208.4 345.9,221.5C380.9,233.1 419.3,238 456,241" class="s-line" style="stroke-width:1.2" stroke-dasharray="3 3"/><path d="M52,213C96,195.1 124.7,168.2 155,132.4C169.3,115.5 183,97.4 198.4,81.5C213.2,66.4 231.7,51.4 254,51.4C277.2,51.4 296.4,67.7 311.6,83.6C326.5,99.4 339.9,117 354,133.6C384,168.9 412.6,195.3 456,213" class="s-acc2" stroke-dasharray="7 4"/><path d="M52,193.2C68.7,182.5 83.5,170 98.5,157.1C112.1,145.3 127.7,131.1 143.9,123.1C184,103.5 213.9,134.7 255,134.3C296.3,133.8 325,102.7 366.1,124.2C382.2,132.6 397.8,146.9 411.6,158.8C425.8,171.2 440.1,183 456,193.2" class="s-acc2" stroke-dasharray="2 4"/><path d="M52,206.6C91.7,187.2 115.9,161.1 146.9,130.9C161.1,117.1 176.9,102.5 195.4,95.1C214.2,87.5 234.1,88.3 254,88.3C274.8,88.3 295.1,87.4 314.6,95.9C332.6,103.7 348.2,118.3 362.1,131.9C392.6,161.7 416.9,187.5 456,206.6" class="s-acc" style="stroke-width:3"/><text x="45" y="254" class="t-dim" text-anchor="end">0</text><text x="45" y="208.8" class="t-dim" text-anchor="end">0.2</text><text x="45" y="163.6" class="t-dim" text-anchor="end">0.4</text><text x="45" y="118.4" class="t-dim" text-anchor="end">0.6</text><text x="45" y="73.2" class="t-dim" text-anchor="end">0.8</text><text x="45" y="28" class="t-dim" text-anchor="end">1</text><text x="127.8" y="266" class="t-dim" text-anchor="middle">−1</text><text x="254" y="266" class="t-dim" text-anchor="middle">0</text><text x="380.2" y="266" class="t-dim" text-anchor="middle">1</text><text x="456" y="281" class="t-math" text-anchor="end"><tspan font-style="italic">z</tspan>/<tspan font-style="italic">a</tspan></text><text x="60" y="16" class="t-math"><tspan font-style="italic">B</tspan> / (<tspan font-style="italic">μ</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4" font-style="italic">I</tspan>/<tspan font-style="italic">a</tspan>)</text><text x="299.4" y="52.2" class="t">간격 0.6<tspan class="t-math" font-style="italic">a</tspan></text><text x="254" y="83.9" class="t acc" text-anchor="middle">간격 <tspan class="t-math" font-style="italic">a</tspan></text><text x="254" y="147.2" class="t" text-anchor="middle">간격 1.5<tspan class="t-math" font-style="italic">a</tspan></text><text x="254" y="211.6" class="t-dim" text-anchor="middle">고리 하나의 몫</text></svg>
+      <figcaption><b>그림 5-1.</b> 두 고리의 축 위 자기장. 굵은 실선은 간격이 \(a\)인 헬름홀츠 코일이고, 가는 점선 둘은 그 고리 하나하나의 몫이다. 간격이 \(0.6a\)이면 봉우리 하나로 뾰족하고, \(1.5a\)이면 가운데가 꺼진다.</figcaption>
+    </figure>
+    <p>반지름 15 cm인 고리마다 100번 감아 1 A를 흘리면 가운데는 \(0.7155 \times 1.2566 \times 10^{-6} \times 100/0.15 = 6.0 \times 10^{-4}\) T, 0.60 mT이다. 지구 자기장의 열 배가 넘고, 가운데에서 1.5 cm까지는 축을 따라 어긋남이 1만분의 1쯤이다. 축을 벗어난 곳은 어떨까? 거기서는 조각까지의 거리가 저마다 달라 적분이 초등 함수로 끝나지 않고, 성분도 둘이 된다. 다음 절의 벡터 퍼텐셜이 이 일을 적분 하나로 줄인다.</p>
+  </section>
+
+  <!-- ============================================================ 5.2 -->
+  <section id="s2">
+    <h2>벡터 퍼텐셜</h2>
+    <p>고리 모양의 작은 자석을 초전도체로 싸서 자기장이 새지 않게 하고, 전자의 파동 한 갈래는 고리의 구멍으로, 다른 갈래는 고리 바깥으로 보낸다. 두 갈래를 다시 겹치면, 전자가 지난 자리에 자기장이 없는데도 고리 속의 플럭스에 따라 위상이 어긋난다(A. Tonomura 외, Phys. Rev. Lett. 56, 792 (1986)). 자기장이 닿지 않은 전자가 무엇을 느낀 것일까? 고전론에서 계산을 돕는 함수로 들여온 벡터 퍼텐셜이 양자론에서는 뺄 수 없는 양이 된다. 그러려면 자기장이 없는 곳에서 \(\mathbf A\)가 어떤 모양인지부터 알아야 한다. 고전론의 계산에도 이득이 있다. 원형 전류에서는 0이 아닌 성분이 하나뿐이라, 앞 절에서 막힌 적분이 하나로 준다. 이 절은 두 경우를 끝까지 계산한다.</p>
+    <p>유계인 영역에 갇힌 정상 전류의 벡터 퍼텐셜은 <a href="ch01.html#eq-steady-current-potential">1장 식 (1.12)</a>에서 얻었다. 다시 적어 두자.</p>
+    <div class="formula" id="eq-vector-potential-integral">\[ \mathbf A(\mathbf r) = \frac{\mu_0}{4\pi}\int\frac{\mathbf J(\mathbf r')}R\,d^3r' \]<div class="where">면전류이면 \(\mathbf J\,d^3r'\)을 \(\mathbf K\,da'\)으로, 가는 도선이면 \(I\,d\mathbf l'\)으로 바꾼다. \(\nabla\cdot\mathbf A = 0\)이고 멀리서 0이다.</div></div>
+    <p>이 \(\mathbf A\)는 \(\nabla^2\mathbf A = -\mu_0\mathbf J\)를 만족한다. 데카르트 성분마다 푸아송 방정식이므로, 전하 자리에 전류의 한 성분을 넣은 쿨롱 퍼텐셜이 셋 있는 셈이다. "성분마다"는 데카르트 성분에서만 옳다. 원통 좌표의 \(A_\varphi\)는 \(\nabla^2A_\varphi = -\mu_0J_\varphi\)를 만족하지 않는다(<a href="../../math-phys/chapters/ch06.html#eq-vector-laplacian">학부 6장의 벡터 라플라시안</a>. 학부는 방위각을 \(\phi\)로 적었다. 이 책은 퍼텐셜과 겹치지 않게 \(\varphi\)로 적는다).</p>
+    <p>스토크스 정리에서 닫힌 곡선 \(C\)를 지나는 플럭스는 \(\mathbf A\)의 순환이다.</p>
+    <div class="formula" id="eq-flux-circulation">\[ \Phi = \int_S\mathbf B\cdot d\mathbf a = \oint_C\mathbf A\cdot d\mathbf l \]</div>
+    <p>게이지 변환이 더하는 \(\nabla\chi\)의 순환은 0이다. \(\mathbf A\)의 값은 게이지마다 달라도 순환은 같고, 재어지는 것은 이쪽이다.</p>
+    <p><b>무한 직선 전류.</b> 식 <a class="ref" href="#eq-vector-potential-integral"></a>를 길이 \(2L\)인 직선에 쓰면 \(L \gg s\)일 때 \(A_z \approx \tfrac{\mu_0I}{2\pi}\ln(2L/s)\)로, \(L \to \infty\)에서 발산한다. 갇힌 전류라는 조건이 깨진 탓이다. 그러나 발산하는 것은 위치에 무관한 상수다. 기준 길이 \(s_0\)을 골라 상수를 빼면(\(\chi = C_0z\), \(C_0\)은 상수인 게이지 변환이다) 유한한 답이 남는다.</p>
+    <div class="formula" id="eq-wire-vector-potential">\[ \mathbf A = -\frac{\mu_0I}{2\pi}\ln\frac s{s_0}\;\hat{\mathbf z} \]</div>
+    <p>\(B_\varphi = -\partial_sA_z = \mu_0I/(2\pi s)\)이므로 1장의 장이 돌아온다. \(\mathbf A\)는 전류와 나란하고, 등고선은 도선을 감는 원이다. 왕복하는 두 도선처럼 전류의 합이 0이면 상수를 뺄 필요가 없다(<a class="ref" href="#prob-two-wire-potential"></a>). 무한 직선이나 무한 솔레노이드에서는 "멀리서 0"이라는 조건으로 답을 고를 수 없다. 답을 정하는 것은 배치의 대칭이고, 길이가 유한한 배치를 늘여 간 극한도 (상수를 빼면) 같은 답을 준다.</p>
+
+    <h3 id="s2-solenoid">자기장이 없는 곳의 벡터 퍼텐셜</h3>
+    <div class="box ex" id="ex-solenoid-vector-potential"><div class="box-h">솔레노이드 안과 밖의 벡터 퍼텐셜</div>
+      <p>반지름 \(b\), 단위 길이의 감은 수 \(n\)인 무한 솔레노이드에 전류 \(I\)가 흐른다. 자기장은 안에서 \(\mu_0nI\,\hat{\mathbf z}\), 밖에서 0이다(<a href="ch01.html#ex-symmetric-current-fields">1장 예제 1.3</a>). (가) \(\mathbf A\)를 구하라. (나) 바깥의 \(\mathbf A\)를 게이지 변환으로 없앨 수 있는가? (다) \(n = 1000\) m⁻¹, \(I = 1.00\) A, \(b = 1.0\) cm일 때 플럭스와, 축에서 10 cm 떨어진 곳의 \(A\)를 구하라.</p>
+      <p><b>풀이.</b> (가) 전류가 \(\hat{\boldsymbol\varphi}\) 방향으로 돌므로 \(\mathbf A = A(s)\hat{\boldsymbol\varphi}\)로 놓는다. 반지름 \(s\)인 원에 식 <a class="ref" href="#eq-flux-circulation"></a>을 쓰면 \(2\pi sA\)는 원을 지나는 플럭스다.</p>
+      <div class="formula" id="eq-solenoid-vector-potential">\[ A_\varphi = \begin{cases} \dfrac{\mu_0nI}2\,s & (s &lt; b) \\ \dfrac{\mu_0nI}2\,\dfrac{b^2}s & (s > b) \end{cases} \]</div>
+      <p>(나) 플럭스를 \(\Phi = \pi b^2\mu_0nI\)라 하면 바깥에서 \(\mathbf A = \tfrac{\Phi}{2\pi s}\hat{\boldsymbol\varphi} = \nabla\big(\tfrac{\Phi\varphi}{2\pi}\big)\)이다. 기울기의 꼴이라 \(\chi = -\Phi\varphi/(2\pi)\)로 지울 수 있을 것 같지만, \(\varphi\)는 한 바퀴 돌면 \(2\pi\)만큼 늘어나 공간의 한 값 함수가 아니다. 솔레노이드를 감는 원에서 \(\oint\mathbf A\cdot d\mathbf l = \Phi\)이고 이 값은 게이지를 바꾸어도 그대로이므로, <b>\(\Phi \ne 0\)이면 없앨 수 없다.</b> <a href="ch01.html#thm-gauge-freedom">1장 정리 1.7</a>은 단순 연결인 영역의 정리였다. 솔레노이드를 뺀 바깥에는 구멍이 있다.</p>
+      <p>(다) \(B = 1.257 \times 10^{-3}\) T, \(\Phi = 3.95 \times 10^{-7}\) Wb이고, \(s = 0.10\) m에서 \(A = \Phi/(2\pi s) = 6.3 \times 10^{-7}\) T·m이다.</p>
+      <p><b>확인.</b> \(s = b\)에서 두 식이 이어진다. 안에서 \(\tfrac1s\partial_s(sA_\varphi) = \mu_0nI\), 밖에서 0이다. \(A_\varphi\)가 \(\varphi\)에 의존하지 않으므로 \(\nabla\cdot\mathbf A = 0\)이다. 차원은 (N/A²)(m⁻¹)(A)(m) = T·m이다.</p>
+      <p><b>어디에 쓰이나.</b> 이 모양은 <a href="../../math-phys-grad/chapters/ch07.html#ex-punctured-plane-dtheta">대학원 수리 7장의 구멍 뚫린 평면</a>에서 닫혀 있지만 완전하지 않은 형식의 예였다. 전하 \(q\)의 파동이 솔레노이드의 양옆을 지나면 위상차 \(q\Phi/\hbar\)가 생기고(<a href="../../qm-grad/chapters/ch09.html#eq-aharonov-bohm-phase-shift">『양자역학 (대학원)』 9장의 아하로노프-봄 위상</a>), 전자의 무늬는 플럭스가 \(h/e = 4.14 \times 10^{-15}\) Wb 변할 때마다 한 칸 옮겨진다. (다)의 플럭스는 그 \(9.5 \times 10^7\)배다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 260" role="img" aria-label="솔레노이드의 단면. 안에는 지면에서 나오는 자기장이 있고, 벡터 퍼텐셜은 축을 감는 방향이며 안에서는 반지름에 비례해 길어지고 밖에서는 짧아진다"><text x="10" y="20" class="t">(가) 단면</text><g transform="translate(190,140)"><circle r="48" class="f-surface" style="stroke:var(--text-dim);stroke-width:3"/><g class="f-dim"><circle cx="0" cy="0" r="2"/><circle cx="24" cy="0" r="2"/><circle cx="-24" cy="0" r="2"/><circle cx="0" cy="24" r="2"/><circle cx="0" cy="-24" r="2"/><circle cx="17" cy="17" r="2"/><circle cx="-17" cy="17" r="2"/><circle cx="17" cy="-17" r="2"/><circle cx="-17" cy="-17" r="2"/></g><g style="stroke:var(--accent);stroke-width:1.6;fill:var(--accent)"><path id="f0502-0" d="M26.4,9.4V-5.4M23.7,-2.9h5.4L26.4,-9.4z"/><use href="#f0502-0" transform="rotate(60)"/><use href="#f0502-0" transform="rotate(120)"/><use href="#f0502-0" transform="rotate(180)"/><use href="#f0502-0" transform="rotate(240)"/><use href="#f0502-0" transform="rotate(300)"/><path id="f0502-1" d="M48,17V-13M45.3,-10.5h5.4L48,-17z"/><use href="#f0502-1" transform="rotate(45)"/><use href="#f0502-1" transform="rotate(90)"/><use href="#f0502-1" transform="rotate(135)"/><use href="#f0502-1" transform="rotate(180)"/><use href="#f0502-1" transform="rotate(225)"/><use href="#f0502-1" transform="rotate(270)"/><use href="#f0502-1" transform="rotate(315)"/><path id="f0502-2" d="M76.8,10.6V-6.6M74.1,-4.1h5.4L76.8,-10.6z"/><use href="#f0502-2" transform="rotate(45)"/><use href="#f0502-2" transform="rotate(90)"/><use href="#f0502-2" transform="rotate(135)"/><use href="#f0502-2" transform="rotate(180)"/><use href="#f0502-2" transform="rotate(225)"/><use href="#f0502-2" transform="rotate(270)"/><use href="#f0502-2" transform="rotate(315)"/><path id="f0502-3" d="M105.6,7.7V-3.7M102.9,-1.2h5.4L105.6,-7.7z"/><use href="#f0502-3" transform="rotate(45)"/><use href="#f0502-3" transform="rotate(90)"/><use href="#f0502-3" transform="rotate(135)"/><use href="#f0502-3" transform="rotate(180)"/><use href="#f0502-3" transform="rotate(225)"/><use href="#f0502-3" transform="rotate(270)"/><use href="#f0502-3" transform="rotate(315)"/></g></g><text x="312" y="56" class="t-math acc"><tspan font-weight="700">A</tspan></text><text x="318" y="230" class="t"><tspan class="t-math" font-weight="700">B</tspan> = 0</text></svg><svg viewBox="0 0 380 260" role="img" aria-label="축에서 떨어진 거리에 대한 그래프. 자기장은 반지름 b 안에서 일정하고 밖에서 0이다. 벡터 퍼텐셜은 b까지 곧게 늘고 밖에서 거리에 반비례해 준다"><text x="10" y="20" class="t">(나) 크기</text><path d="M46,58.5H362M46,140.3H362M144.8,34V222M243.5,34V222M342.2,34V222" class="s-grid"/><path d="M46,34 L46,222 L362,222" class="s-line"/><path d="M46,58.5H144.8V222H362" class="s-acc2" stroke-dasharray="7 4"/><path d="M46,222L144.8,58.5" class="s-acc" style="stroke-width:3"/><path d="M144.8,58.5C168.1,97.3 199.7,121.6 240.8,139.1C278.6,155.2 321.5,164.4 362,170.9" class="s-acc" style="stroke-width:3"/><text x="144.8" y="238" class="t-dim" text-anchor="middle">1</text><text x="243.5" y="238" class="t-dim" text-anchor="middle">2</text><text x="342.2" y="238" class="t-dim" text-anchor="middle">3</text><text x="39" y="226" class="t-dim" text-anchor="end">0</text><text x="39" y="62.5" class="t-dim" text-anchor="end">1</text><text x="362" y="253" class="t-math" text-anchor="end"><tspan font-style="italic">s</tspan>/<tspan font-style="italic">b</tspan></text><text x="218.8" y="110.8" class="t-math acc"><tspan font-style="italic">A</tspan><tspan dy="4" font-size="11" font-style="italic">φ</tspan><tspan dy="-4"> / (</tspan><tspan font-style="italic">Bb</tspan>/2)</text><text x="152.7" y="53.6" class="t-math acc2"><tspan font-style="italic">B</tspan><tspan dy="4" font-size="11" font-style="italic">z</tspan><tspan dy="-4"> / (</tspan><tspan font-style="italic">μ</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4" font-style="italic">nI</tspan>)</text></svg></div>
+      <figcaption><b>그림 5-2.</b> (가) 솔레노이드의 단면. 자기장은 안에서만 지면 밖으로 나오고(점), \(\mathbf A\)는 안팎에서 축을 감는다. 화살표의 길이는 \(\mathbf A\)의 크기에 비례한다. (나) 자기장(파선)은 \(s = b\)에서 끊기지만 \(A_\varphi\)(실선)는 이어지고, 밖에서 \(1/s\)로 남는다.</figcaption>
+    </figure>
+
+    <h3 id="s2-loop">전류 고리의 장: 타원 적분</h3>
+    <p><b>유도.</b> 5.1절의 고리로 돌아가 축 밖의 점 \((s, z)\)를 보자. 축대칭이므로 관측점을 \(\varphi = 0\)에 놓는다. \(d\mathbf l'\)의 \(\hat{\boldsymbol\varphi}\) 성분은 \(a\cos\varphi'\,d\varphi'\)이고, 지름 방향 성분은 \(\varphi' \to -\varphi'\)에서 지워진다.</p>
+    <div class="formula">\[ A_\varphi = \frac{\mu_0Ia}{4\pi}\int_0^{2\pi}\frac{\cos\varphi'\,d\varphi'}{\sqrt{a^2 + s^2 + z^2 - 2as\cos\varphi'}} \]</div>
+    <p>\(\varphi' = \pi - 2\psi\)로 바꾸면 \(\cos\varphi' = 2\sin^2\psi - 1\)이고, 근호 안은 \(D^2(1 - k^2\sin^2\psi)\)가 된다. 여기서 \(D^2 = (a + s)^2 + z^2\), \(k^2 = 4as/D^2\)이다. \(\psi\)의 적분은 0에서 \(\pi/2\)까지의 네 배이므로</p>
+    <div class="formula">\[ A_\varphi = \frac{\mu_0Ia}{\pi D}\int_0^{\pi/2}\frac{2\sin^2\psi - 1}{\sqrt{1 - k^2\sin^2\psi}}\,d\psi \]</div>
+    <p>이다. <a href="../../math-phys/chapters/ch11.html#eq-elliptic-k">학부 11장의 완전 타원 적분</a> \(K(k)\)와 \(E(k)\)에서 \(\int_0^{\pi/2}\sin^2\psi\,(1 - k^2\sin^2\psi)^{-1/2}d\psi = (K - E)/k^2\)이다(분자를 \([1 - (1 - k^2\sin^2\psi)]/k^2\)으로 적으면 된다). \(a/D = \tfrac k2\sqrt{a/s}\)를 넣고 정리한다.</p>
+    <div class="formula" id="eq-loop-vector-potential">\[ \begin{aligned} A_\varphi(s, z) &= \frac{\mu_0I}{\pi k}\sqrt{\frac as}\;\Big[\Big(1 - \frac{k^2}2\Big)K - E\Big] \\ k^2 &= \frac{4as}{(a + s)^2 + z^2} \end{aligned} \]<div class="where">\(K = K(k)\), \(E = E(k)\)는 모듈러스가 \(k\)인 제1종, 제2종 완전 타원 적분이고, 전기장이나 표면 전류가 아니다. SciPy와 mpmath의 함수는 \(m = k^2\)을 받는다.</div></div>
+    <p>자기장은 \(B_s = -\partial_zA_\varphi\), \(B_z = \tfrac1s\partial_s(sA_\varphi)\)이다.</p>
+    <div class="formula" id="eq-loop-field-elliptic">\[ \begin{aligned} B_s &= \frac{\mu_0I}{2\pi D}\,\frac zs\Big[\frac{a^2 + s^2 + z^2}{(a - s)^2 + z^2}\,E - K\Big] \\ B_z &= \frac{\mu_0I}{2\pi D}\Big[\frac{a^2 - s^2 - z^2}{(a - s)^2 + z^2}\,E + K\Big] \end{aligned} \]<div class="where">\(D = \sqrt{(a + s)^2 + z^2}\).</div></div>
+    <details class="proof"><summary>계산의 세부</summary>
+      <p>\(sA_\varphi = \tfrac{\mu_0I}{2\pi}\sqrt{as}\,F(k)\), \(F = (\tfrac2k - k)K - \tfrac2kE\)로 적는다. 타원 적분의 정의를 미분하면</p>
+      <div class="formula">\[ \begin{aligned} \frac{dK}{dk} &= \frac E{k(1 - k^2)} - \frac Kk \\ \frac{dE}{dk} &= \frac{E - K}k \end{aligned} \]</div>
+      <p>이다. 이것을 넣으면</p>
+      <div class="formula">\[ \frac{dF}{dk} = \frac1{k^2}\Big[\frac{2 - k^2}{1 - k^2}\,E - 2K\Big] \]</div>
+      <p>로 모인다. \(k^2 = 4as/D^2\)을 미분하면 \(\partial_zk = -kz/D^2\), \(\partial_sk = k(a^2 + z^2 - s^2)/(2sD^2)\)이다. \(\sqrt{as}/k = D/2\)이므로</p>
+      <div class="formula">\[ \begin{aligned} B_s &= -\frac1s\,\partial_z(sA_\varphi) \\ &= \frac{\mu_0I}{2\pi D}\,\frac zs\Big[\frac{1 - k^2/2}{1 - k^2}\,E - K\Big] \end{aligned} \]</div>
+      <p>이다. \(1 - k^2 = [(a - s)^2 + z^2]/D^2\)과 \(1 - \tfrac{k^2}2 = (a^2 + s^2 + z^2)/D^2\)을 넣으면 첫 줄이다. \(B_z\)는 \(\tfrac{\mu_0I}{2\pi s}\)에 두 항의 합을 곱한 것이다. \(\sqrt{as}\)를 미분한 항 \(\tfrac D{4s}[(2 - k^2)K - 2E]\)와 \(F\)를 미분한 항 \(\tfrac{a^2 + z^2 - s^2}{4sD}\big[\tfrac{2 - k^2}{1 - k^2}E - 2K\big]\)이다. \(K\)의 계수는 \(\tfrac1{2sD}(a^2 + s^2 + z^2 - a^2 - z^2 + s^2) = \tfrac sD\)이다. \(E\)의 계수는 \(d^2 = (a - s)^2 + z^2\)이라 하면 \(\tfrac1{2sDd^2}[(a^2 + z^2)^2 - s^4 - D^2d^2]\)이고, \(D^2d^2 = (a^2 + s^2 + z^2)^2 - 4a^2s^2\)이므로 \(\tfrac s{Dd^2}(a^2 - s^2 - z^2)\)이다. 앞의 인수를 곱하면 둘째 줄이다.</p>
+    </details>
+    <p>축 위에서는 \(s \to 0\), \(k \to 0\)이고 \(K = E = \tfrac\pi2\)이므로 \(B_z = \tfrac{\mu_0I}{4D}\cdot\tfrac{2a^2}{D^2}\)이 되어 식 <a class="ref" href="#eq-loop-axis-field"></a>로 돌아간다. 축대칭인 장에서는 \(sA_\varphi\)가 또 하나의 일을 한다. \(\mathbf B\cdot\nabla(sA_\varphi) = -\tfrac1s\partial_z(sA_\varphi)\,\partial_s(sA_\varphi) + \tfrac1s\partial_s(sA_\varphi)\,\partial_z(sA_\varphi) = 0\)이므로 <b>자기장선은 \(sA_\varphi\)의 등고선</b>이고, \(2\pi sA_\varphi\)는 그 선을 축 둘레로 돌린 면이 감싸는 플럭스다. 5.3절의 그림 5-3은 이 플럭스가 같은 선끼리 견준 것이다.</p>
+    <div class="box code" id="code-biot-savart-loop" data-run="python" data-packages="numpy mpmath" data-check="calc-helmholtz-coil eq-loop-field-elliptic">
+      <div class="box-h">비오-사바르 구적: 헬름홀츠 코일, 축 밖의 장, 먼 곳의 쌍극자 장</div>
+      <p><a class="ref" href="#calc-helmholtz-coil"></a>의 값을 식 <a class="ref" href="#eq-loop-axis-field"></a>가 아니라 비오-사바르 적분을 직접 더해 얻는다. 고리를 400조각으로 나누고 조각마다 \(d\mathbf l'\times\mathbf R/R^3\)을 더한다. 같은 함수로 축 밖의 장을 구해 식 <a class="ref" href="#eq-loop-field-elliptic"></a>의 닫힌 꼴과 맞추고, 헬름홀츠 코일이 고른 범위와 먼 곳에서 쌍극자 장으로 다가가는 빠르기를 잰다.</p>
+      <pre><code class="language-python">import numpy as np
+from mpmath import ellipe, ellipk
+
+# 길이는 고리의 반지름 a, 자기장은 μ0 I/a로 나눈다
+def loop_quad(s, z, n=400):       # 고리 하나: (B_s, B_z)
+    u = 2 * np.pi * (np.arange(n) + 0.5) / n
+    src = np.stack([np.cos(u), np.sin(u), 0 * u], axis=1)
+    dl = np.stack([-np.sin(u), np.cos(u), 0 * u], axis=1)
+    R = np.array([s, 0, z]) - src
+    dist = np.linalg.norm(R, axis=1)[:, None]
+    B = np.sum(np.cross(dl, R) / dist**3, axis=0) / (2 * n)
+    return B[[0, 2]]
+
+def coils(s, z, gap=1.0):         # z = ±gap/2에 놓은 한 쌍
+    return loop_quad(s, z - gap / 2) + loop_quad(s, z + gap / 2)
+
+# 1) 손 계산 5.1: 헬름홀츠 코일
+B0 = coils(0, 0)[1]
+ratio = {z: coils(0, z)[1] / B0 for z in (0.1, 0.2)}
+print(f"B(0) = {B0:.6f}", f"비: {ratio[0.1]:.4f} {ratio[0.2]:.4f}")
+assert abs(B0 - 0.8**1.5) &lt; 1e-12
+assert abs(ratio[0.1] - 0.999886) &lt; 1e-6
+assert abs(ratio[0.2] - 0.998237) &lt; 1e-6
+h = 0.001                         # B''(0)/B(0): 간격을 바꿔 본다
+for gap in (0.9, 1.0, 1.1):
+    b = [coils(0, z, gap)[1] for z in (-h, 0, h)]
+    curve = round((b[0] - 2 * b[1] + b[2]) / h**2 / b[1], 3) + 0
+    print(f"간격 {gap}a: B''/B = {curve:+.3f}")
+    assert np.sign(curve) == np.sign(gap - 1.0)
+
+# 2) 넓히기: 축 밖. 구적과 타원 적분의 닫힌 꼴
+def loop_elliptic(s, z):
+    D2, d2 = (1 + s)**2 + z**2, (1 - s)**2 + z**2
+    K, E = (float(f(4 * s / D2)) for f in (ellipk, ellipe))
+    front = 1 / (2 * np.pi * np.sqrt(D2))
+    Bs = front * z / s * ((1 + s**2 + z**2) / d2 * E - K)
+    Bz = front * ((1 - s**2 - z**2) / d2 * E + K)
+    return np.array([Bs, Bz])
+for s, z in [(0.5, 0.3), (0.8, 0.3), (2.0, 1.0)]:
+    q, c = loop_quad(s, z), loop_elliptic(s, z)
+    print(f"({s}, {z}): Bs = {q[0]:.6f}, Bz = {q[1]:.6f}")
+    assert np.max(np.abs(q - c)) &lt; 1e-10       # 검산
+
+# 3) 넓히기: 반지름 0.2a인 공 안에서 헬름홀츠 쌍의 어긋남
+t = np.linspace(0, np.pi, 37)
+dev = [np.linalg.norm(coils(0.2 * np.sin(v), 0.2 * np.cos(v))
+                      - [0, B0]) / B0 for v in t]
+print(f"공 안의 가장 큰 어긋남: {max(dev):.5f}")
+assert abs(max(dev) - (1 - ratio[0.2])) &lt; 1e-9   # 검산: 축 위
+
+# 4) 넓히기: 먼 곳에서 쌍극자 장으로 (m = π, θ = 45도)
+for r in (2, 5, 10):
+    x = r / np.sqrt(2)
+    dip = np.array([1.5, 0.5]) / (4 * r**3)
+    B = loop_quad(x, x)
+    err = np.linalg.norm(B - dip) / np.linalg.norm(B)
+    print(f"r = {r}a: 상대 차이 {err:.4f}, r²배 {err * r**2:.3f}")
+    assert abs(err * r**2 - 0.826) &lt; 0.03          # 검산: (a/r)²</code></pre>
+      <pre class="code-out"><code>B(0) = 0.715542 비: 0.9999 0.9982
+간격 0.9a: B''/B = -0.394
+간격 1.0a: B''/B = +0.000
+간격 1.1a: B''/B = +0.371
+(0.5, 0.3): Bs = 0.130405, Bz = 0.480319
+(0.8, 0.3): Bs = 0.357764, Bz = 0.454193
+(2.0, 1.0): Bs = 0.032167, Bz = -0.005022
+공 안의 가장 큰 어긋남: 0.00176
+r = 2a: 상대 차이 0.2114, r²배 0.846
+r = 5a: 상대 차이 0.0331, r²배 0.827
+r = 10a: 상대 차이 0.0083, r²배 0.826</code></pre>
+      <p class="code-note">첫 줄은 손 계산의 세 값이다. 다음 세 줄은 간격에 따른 가운데의 휨으로, 간격이 \(a\)일 때만 0이다. 그 아래 세 점에서 구적과 타원 적분은 \(10^{-10}\)보다 가깝게 맞는다. 적분하는 함수가 주기적이고 매끄러워 등간격으로 더하기만 해도 빨리 수렴한다(도선에 가까이 가면 조각을 늘려야 한다). 반지름 \(0.2a\)인 공 안에서 어긋남은 많아야 0.18%이고, 가장 큰 곳은 축 위다(<code>assert</code>가 손 계산의 \(1 - 0.998237\)과 견준다). 장의 성분은 조화 함수라 어긋남이 겉면에서 가장 크므로 겉면만 훑었다. 마지막 세 줄에서 쌍극자 장과의 차이는 \((a/r)^2\)에 비례한다(다음 절의 식 <a class="ref" href="#eq-magnetic-dipole-field"></a>, \(m = I\pi a^2\)).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 5.3 -->
+  <section id="s3">
+    <h2>자기 쌍극자</h2>
+    <p>원자핵, 전자, 냉장고 자석, 지구의 자기장은 멀리서 모두 같은 모양이다. 전류가 안에서 어떻게 흐르는지 몰라도 벡터 하나만 재면 멀리 있는 나침반의 움직임을 알 수 있다. 1930년대에 분자선 실험이 양성자의 속을 전혀 모르는 채로 그 벡터를 잴 수 있었던 것도 이 때문이다. 그런데 "멀리서"라는 말을 뗄 수 있을까? 수소 원자의 전자는 핵이 있는 자리에도 0이 아닌 확률로 있고, 21 cm 전파는 바로 그 자리의 자기장이 만든다. 이 절은 벡터 퍼텐셜을 멀리서 전개해 쌍극자 모멘트를 정의하고, 원점까지 포함한 장과 바깥 장에서 받는 힘을 구한다.</p>
+    <div class="box def" id="def-magnetic-dipole-moment"><div class="box-h">자기 쌍극자 모멘트</div>
+      <p>유계인 영역에 갇힌 정상 전류의 <span class="term">자기 쌍극자 모멘트</span> <span class="en">(magnetic dipole moment)</span>는 다음 벡터다. 단위는 A·m² = J/T이다.</p>
+      <div class="formula" id="eq-magnetic-moment-integral">\[ \mathbf m = \frac12\int\mathbf r\times\mathbf J\,d^3r \]</div>
+      <p>가는 도선이면 \(\mathbf m = \tfrac12I\oint\mathbf r\times d\mathbf l\)이다. 평면 고리에서 \(\tfrac12\mathbf r\times d\mathbf l\)은 원점과 \(d\mathbf l\)이 만드는 삼각형의 넓이이므로 \(\mathbf m = I\mathbf a\)이다. 방향은 전류를 오른손으로 감을 때 엄지 쪽이다.</p>
+    </div>
+    <p>원점을 \(\mathbf c\)만큼 옮기면 \(\mathbf m\)은 \(-\tfrac12\mathbf c\times\int\mathbf J\,d^3r\)만큼 변하는데, 식 <a class="ref" href="#eq-steady-current-integrals"></a>에서 이것은 0이다. 자기 쌍극자 모멘트는 원점에 의존하지 않는다. 전기 쌍극자 모멘트는 전체 전하가 0일 때만 그렇다(<a href="ch04.html#thm-multipole-origin">4장의 모멘트의 원점 의존성</a>).</p>
+    <p>전개에 쓸 관계를 하나 만들어 두자. 식 <a class="ref" href="#eq-steady-current-integrals"></a>의 둘째 줄은 \(\int x_jJ_i\,d^3r\)이 \(i\)와 \(j\)에 대해 반대칭이라는 말이다. 반대칭인 아홉 개의 수는 벡터 하나로 적힌다.</p>
+    <div class="formula" id="eq-current-first-moment">\[ \begin{aligned} \int x_jJ_i\,d^3r &= \frac12\int(x_jJ_i - x_iJ_j)\,d^3r \\ &= \varepsilon_{jik}\,m_k \end{aligned} \]</div>
+
+    <h3 id="s3-far">멀리서 본 정상 전류</h3>
+    <div class="box thm" id="thm-magnetic-dipole-potential"><div class="box-h">갇힌 정상 전류의 먼 벡터 퍼텐셜</div>
+      <p>정상 전류가 원점을 중심으로 하는 유계인 영역에 갇혀 있으면 \(r \to \infty\)에서 다음이 성립한다.</p>
+      <div class="formula" id="eq-magnetic-dipole-potential">\[ \mathbf A(\mathbf r) = \frac{\mu_0}{4\pi}\,\frac{\mathbf m\times\mathbf r}{r^3} + O\Big(\frac1{r^3}\Big) \]</div>
+    </div>
+    <p><b>증명.</b> \(r \gg r'\)에서 \(1/R = 1/r + \mathbf r\cdot\mathbf r'/r^3 + O(r'^2/r^3)\)이다. 식 <a class="ref" href="#eq-vector-potential-integral"></a>에 넣으면 첫 항은 \(\int\mathbf J\,d^3r' = 0\)이라 사라진다. 둘째 항의 \(i\) 성분은 \(\tfrac{\mu_0}{4\pi r^3}\,x_j\int x'_jJ_i\,d^3r'\)이고, 식 <a class="ref" href="#eq-current-first-moment"></a>에서 \(x_j\varepsilon_{jik}m_k = \varepsilon_{ikj}m_kx_j = (\mathbf m\times\mathbf r)_i\)이다. ∎</p>
+    <p>전하의 퍼텐셜은 \(1/r\)에서 시작하는데 전류의 퍼텐셜은 \(1/r^2\)에서 시작한다. 자기 전하가 없다는 사실의 다른 표현이다.</p>
+
+    <h3 id="s3-contact">원점까지 포함한 장</h3>
+    <p>크기를 0으로 줄이고 \(\mathbf m\)만 남긴 이상적인 <span class="term">점 쌍극자</span> <span class="en">(point dipole)</span>를 생각하자. \(r \ne 0\)에서는 식 <a class="ref" href="#eq-magnetic-dipole-potential"></a>의 첫 항을 회전시키면 된다(<a href="../../math-phys/chapters/ch04.html#prob-magnetic-dipole-field">학부 4장의 자기 쌍극자의 장</a>). 원점에서는 미분할 수 없으므로, 원점을 품은 공에서 장을 적분해 무엇이 빠졌는지 본다.</p>
+    <div class="box thm" id="thm-ball-average-field"><div class="box-h">공에서 적분한 자기장</div>
+      <p>원점이 중심이고 반지름이 \(b\)인 공을 \(V\)라 하자. 갇힌 정상 전류가 모두 공 안에 있으면 첫 줄이, 모두 공 밖에 있으면 둘째 줄이 성립한다.</p>
+      <div class="formula" id="eq-ball-average-field">\[ \begin{aligned} \text{안: }\ \int_V\mathbf B\,d^3r &= \frac{2\mu_0}3\,\mathbf m \\ \text{밖: }\ \int_V\mathbf B\,d^3r &= \frac{4\pi b^3}3\,\mathbf B(0) \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) 회전의 적분은 표면의 적분이 된다. \(\int_V\nabla\times\mathbf A\,d^3r = \oint\hat{\mathbf n}\times\mathbf A\,da\). 식 <a class="ref" href="#eq-vector-potential-integral"></a>를 넣고 적분의 순서를 바꾸면</p>
+    <div class="formula">\[ \int_V\mathbf B\,d^3r = \frac{\mu_0}{4\pi}\int\Big[\oint\frac{\hat{\mathbf n}\,da}{\lvert\mathbf r - \mathbf r'\rvert}\Big]\times\mathbf J(\mathbf r')\,d^3r' \]</div>
+    <p>이다. (2) 대괄호는 대칭에서 \(\hat{\mathbf r}'\) 방향이고 그 성분은 \(\oint\cos\theta\,da/\lvert\mathbf r - \mathbf r'\rvert\)이다. <a href="../../math-phys/chapters/ch12.html#eq-multipole-expansion">학부 12장의 르장드르 전개</a>에서 \(l = 1\)인 항만 남아 \(\tfrac{4\pi}3b^2\,r_&lt;/r_>^2\)이다(\(r_&lt;\), \(r_>\)은 \(r'\)과 \(b\) 가운데 작은 것과 큰 것). \(r' &lt; b\)이면 대괄호는 \(\tfrac{4\pi}3\mathbf r'\), \(r' > b\)이면 \(\tfrac{4\pi}3b^3\,\mathbf r'/r'^3\)이다. (3) 앞의 경우는 \(\tfrac{\mu_0}3\int\mathbf r'\times\mathbf J\,d^3r' = \tfrac{2\mu_0}3\mathbf m\)이다. 뒤의 경우는 비오-사바르 적분 \(\mathbf B(0) = \tfrac{\mu_0}{4\pi}\int\mathbf r'\times\mathbf J/r'^3\,d^3r'\)의 \(\tfrac{4\pi}3b^3\)배다. ∎</p>
+    <p>첫 줄은 전류가 공 안에서 얼마나 작게 뭉쳐 있어도 성립한다. 그런데 \(r \ne 0\)에서 구한 쌍극자의 장은 각도로 평균하면 0이라(\(\hat r_i\hat r_j\)의 평균이 \(\tfrac13\delta_{ij}\)이다) 공의 적분에 아무것도 주지 못한다. 빠진 \(\tfrac{2\mu_0}3\mathbf m\)은 모두 원점에 있어야 한다.</p>
+    <div class="formula" id="eq-magnetic-dipole-field">\[ \begin{aligned} \mathbf B(\mathbf r) &= \frac{\mu_0}{4\pi}\,\frac{3(\mathbf m\cdot\hat{\mathbf r})\hat{\mathbf r} - \mathbf m}{r^3} \\ &\quad + \frac{2\mu_0}3\,\mathbf m\,\delta^3(\mathbf r) \end{aligned} \]<div class="where">첫 항이 든 적분은 원점을 중심으로 하는 작은 공을 빼고 한 뒤 그 반지름을 0으로 보낸다.</div></div>
+    <p>둘째 항을 <span class="term">접촉 항</span> <span class="en">(contact term)</span>이라 한다. <a href="../../math-phys-grad/chapters/ch12.html#eq-second-derivative-coulomb">대학원 수리 12장의 \(\partial_i\partial_j(1/r)\)의 식</a>으로도 같은 계수가 나온다. \(\nabla\times\nabla\times(\mathbf m/r) = \nabla(\mathbf m\cdot\nabla\tfrac1r) - \mathbf m\nabla^2\tfrac1r\)에서 델타 함수의 계수가 \(-\tfrac{4\pi}3 + 4\pi = \tfrac{8\pi}3\)이다. 전기 쌍극자의 접촉 항은 \(-\mathbf p\,\delta^3(\mathbf r)/(3\varepsilon_0)\)으로 부호가 반대다(<a href="ch04.html#eq-electric-dipole-field-contact">4장의 쌍극자의 장</a>).</p>
+    <p>이 차이는 바깥에서는 보이지 않는 속사정을 드러낸다. 자기 쌍극자가 아주 가까운 N극과 S극 한 쌍이었다면 접촉 항은 전기와 같은 꼴인 \(-\tfrac{\mu_0}3\mathbf m\,\delta^3(\mathbf r)\)이었을 것이다. 수소의 바닥 상태에서 전자가 핵의 접촉 항을 느껴 생기는 준위의 갈라짐은 전류 고리의 계수 \(+\tfrac{2\mu_0}3\)로 계산할 때 부호와 크기가 21 cm 선과 맞는다(D. J. Griffiths, Am. J. Phys. 50, 698 (1982)). <b>스핀이 만드는 자기장도 극 한 쌍이 아니라 전류 고리의 장이다</b>(<a class="ref" href="#prob-hyperfine-contact-models"></a>).</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 296" role="img" aria-label="전류 고리의 자기장선. 고리를 뚫고 위로 올라가 밖에서 내려온다"><text x="10" y="20" class="t">(가) 전류 고리</text><g transform="translate(190,161)"><g class="s-acc" style="stroke-width:1.6"><g id="f0503-a"><path d="M185,-102.1C149.1,-109.2 110.9,-102.7 78.9,-85.1C48.9,-68.6 17.3,-37 17,-0.5M143.4,0C143.4,-31.7 112.9,-51.1 83.6,-50.3C56.3,-49.7 23.8,-30.6 23.4,-0.5M99.8,0C99.8,-19.2 81.8,-31.7 63.8,-31.5C46.5,-31.2 28.1,-19.1 27.7,-0.5M79.1,0C79.1,-28.5 32,-28.6 31,-0.6M67.5,0C67.5,-20.3 34.6,-20.9 33.6,-0.7M60.4,0C60.4,-14.9 36.7,-15.6 35.7,-0.8M55.7,0C55.7,-11.3 38.1,-11.8 37.3,-0.6M52.5,0C52.5,-8.4 39.7,-9.1 38.7,-0.8"/></g><use href="#f0503-a" transform="scale(-1,1)"/><use href="#f0503-a" transform="scale(1,-1)"/><use href="#f0503-a" transform="scale(-1,-1)"/><path d="M0,-131V131"/></g><path d="M0,-74.6 L3.3,-66.2 L-3.3,-66.2 z" class="f-acc"/><path d="M143.4,4.6 L140.1,-3.8 L146.7,-3.8 z" class="f-acc"/><path d="M-143.4,4.6 L-146.7,-3.8 L-140.1,-3.8 z" class="f-acc"/><path d="M99.8,4.6 L96.5,-3.8 L103.1,-3.8 z" class="f-acc"/><path d="M-99.8,4.6 L-103.1,-3.8 L-96.5,-3.8 z" class="f-acc"/><circle cx="44" cy="0" r="7" class="f-elev" style="stroke:var(--text)"/><circle cx="-44" cy="0" r="7" class="f-elev" style="stroke:var(--text)"/><circle cx="-44" cy="0" r="2.4" class="f-dim"/><path d="M40,-4l8,8m0,-8l-8,8" class="s-line"/></g></svg><svg viewBox="0 0 380 296" role="img" aria-label="점 자기 쌍극자의 자기장선. 원점에서 나와 원점으로 돌아간다"><text x="10" y="20" class="t">(나) 모멘트가 같은 점 쌍극자</text><g transform="translate(190,161)"><g class="s-acc" style="stroke-width:1.6"><g id="f0503-b"><path d="M185.5,-102.4C149.5,-110.9 110.8,-105.6 77.5,-89.5C46.3,-74.5 14.5,-46.4 2.9,-12.9M138.2,0C138.2,-32.7 107.2,-52.5 77.1,-53.2C48.8,-53.8 17.8,-38.5 4.4,-13.1M92.2,0C92.2,-20.5 73.5,-33.7 54.5,-35.3C36,-36.8 16.1,-28.2 5.4,-12.9M69.1,0C69.1,-14.7 56.2,-24.6 42.5,-26.3C29.2,-28 14.9,-22.6 6.2,-12.3M55.3,0C55.3,-11.2 45.9,-19 35.5,-20.8C25.4,-22.6 14.5,-19.2 7.1,-12.1M46.1,0C46.1,-18.5 21.1,-22.3 7.7,-11.7M39.5,0C39.5,-15.1 19.8,-18.7 8.4,-11.3M34.6,0C34.6,-12.7 18.5,-16.1 8.7,-10.7"/></g><use href="#f0503-b" transform="scale(-1,1)"/><use href="#f0503-b" transform="scale(1,-1)"/><use href="#f0503-b" transform="scale(-1,-1)"/><path d="M0,-131V-14M0,14V131"/></g><path d="M0,-74.6 L3.3,-66.2 L-3.3,-66.2 z" class="f-acc"/><path d="M138.2,4.6 L135,-3.8 L141.5,-3.8 z" class="f-acc"/><path d="M-138.2,4.6 L-141.5,-3.8 L-135,-3.8 z" class="f-acc"/><path d="M92.2,4.6 L88.9,-3.8 L95.4,-3.8 z" class="f-acc"/><path d="M-92.2,4.6 L-95.4,-3.8 L-88.9,-3.8 z" class="f-acc"/><circle cx="0" cy="0" r="13" class="f-elev" style="stroke:none"/><path d="M0,10V-4" class="s-acc2" style="stroke-width:3"/><path d="M0,-11.9 L3.5,-3 L-3.5,-3 z" class="f-acc2"/></g></svg></div>
+      <figcaption><b>그림 5-3.</b> (가) 전류 고리와 (나) 같은 모멘트의 점 쌍극자. 두 그림에서 같은 플럭스 값의 선을 골라 그렸다(원점 가까이는 생략했다. 축을 지나는 단면이라 선의 간격은 세기를 나타내지 않는다). 고리에서 멀어질수록 두 그림이 같아진다. <a class="ref" href="#code-biot-savart-loop"></a>에서 차이는 \((a/r)^2\)에 비례한다.</figcaption>
+    </figure>
+
+    <h3 id="s3-force">바깥 장이 주는 힘과 토크</h3>
+    <div class="box thm" id="thm-magnetic-dipole-force"><div class="box-h">자기 쌍극자가 받는 힘, 토크, 에너지</div>
+      <p>갇힌 정상 전류가 다른 원천이 만든 자기장 \(\mathbf B\) 속에 있고, \(\mathbf B\)가 전류의 크기 안에서 거의 변하지 않아 1차 전개로 충분하다고 하자. 힘 \(\mathbf F\)와 모멘트 자리에 대한 토크 \(\boldsymbol\tau\)는 다음과 같다. \(\mathbf m\)을 고정하고 옮기거나 돌릴 때 이 둘을 주는 퍼텐셜 에너지가 \(W\)다.</p>
+      <div class="formula" id="eq-magnetic-dipole-force">\[ \begin{aligned} \mathbf F &= \nabla(\mathbf m\cdot\mathbf B) \\ \boldsymbol\tau &= \mathbf m\times\mathbf B \\ W &= -\mathbf m\cdot\mathbf B \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) <i>힘.</i> \(\mathbf F = \int\mathbf J\times\mathbf B\,d^3r\)에 \(B_k(\mathbf r) = B_k(0) + x_l\partial_lB_k\)를 넣는다. 상수항의 몫은 \(\int\mathbf J\,d^3r = 0\)이라 없고, 남은 항에 식 <a class="ref" href="#eq-current-first-moment"></a>를 쓴다.</p>
+    <div class="formula">\[ \begin{aligned} F_i &= \varepsilon_{ijk}\,\partial_lB_k\int x_lJ_j\,d^3r \\ &= \varepsilon_{ijk}\,\varepsilon_{ljn}\,m_n\,\partial_lB_k \\ &= (\delta_{kn}\delta_{il} - \delta_{kl}\delta_{in})\,m_n\,\partial_lB_k \\ &= m_k\partial_iB_k - m_i\,\partial_kB_k \end{aligned} \]</div>
+    <p>\(\nabla\cdot\mathbf B = 0\)이므로 첫 항만 남는다. (2) <i>토크.</i> 가장 낮은 차수에서 \(\boldsymbol\tau = \int\mathbf r\times(\mathbf J\times\mathbf B)\,d^3r = \int[\mathbf J(\mathbf r\cdot\mathbf B) - \mathbf B(\mathbf r\cdot\mathbf J)]\,d^3r\)이다. 식 <a class="ref" href="#eq-steady-current-integrals"></a>의 둘째 줄에서 \(i = j\)로 놓고 더하면 뒤의 적분은 0이다. 앞의 것은 \(B_l\,\varepsilon_{lin}m_n = (\mathbf m\times\mathbf B)_i\)이다. (3) <i>에너지.</i> \(-\nabla W = \mathbf F\)이고, \(\mathbf m\)과 \(\mathbf B\)의 사잇각 \(\vartheta\)에 대해 \(-\partial W/\partial\vartheta = -mB\sin\vartheta\)는 각을 줄이는 토크다. ∎</p>
+    <p>극 한 쌍으로 된 쌍극자라면 힘은 전기 쌍극자처럼 \((\mathbf m\cdot\nabla)\mathbf B\)다. 둘의 차는 \(\mathbf m\times(\nabla\times\mathbf B)\)이므로, 쌍극자 자리에 바깥 전류가 흐르지 않으면 같다. 여기서도 두 모형은 원천과 겹칠 때만 갈린다.</p>
+    <div class="callout warn"><strong>\(W\)에 들어 있지 않은 것</strong><p>\(W = -\mathbf m\cdot\mathbf B\)는 모멘트의 크기가 변하지 않을 때 자리와 방향에 대한 에너지이고, 장에 저장된 에너지 \(U\)가 아니다. 고리를 움직이면 유도 기전력이 생기고, 전류를 일정하게 지키는 전원이 하는 일은 여기에 없다. 이 일까지 세는 것은 6장이다. 모멘트가 장에 비례해 유도된 것이면(\(\mathbf m = \alpha_{\mathrm m}\mathbf B/\mu_0\)) 힘은 \(\mathbf m\)을 고정하고 미분한 뒤 넣어야 하므로 \(\mathbf F = \tfrac{\alpha_{\mathrm m}}{2\mu_0}\nabla B^2\)이고, 이것을 주는 에너지는 \(-\tfrac12\mathbf m\cdot\mathbf B\)다.</p></div>
+    <div class="box ex" id="ex-earth-magnetic-moment"><div class="box-h">지구의 자기 쌍극자 모멘트</div>
+      <p>지구 자기장을 구면 조화 함수로 전개한 모형 IGRF-14의 2025년 값에서 쌍극자(\(l = 1\)) 항의 세 계수는 \(-29350.0\), \(-1410.3\), \(4545.5\) nT이다. 차례로 자전축, 경도 0°, 경도 90° 방향의 몫이고, 제곱해 더한 값의 제곱근이 반지름 \(R_\oplus = 6371.2\) km인 구면의 자기 적도에서 쌍극자 장의 세기 \(B_0\)이다. (가) 모멘트의 크기와 자전축에 대한 기울기를 구하라. (나) 이 모멘트를 외핵의 겉면(반지름 3480 km)을 도는 고리 전류 하나로 만들려면 몇 A가 필요한가? (다) 지구 반지름의 열 배 되는 적도 위에서 장의 세기는?</p>
+      <p><b>풀이.</b> (가) \(B_0 = 29733\) nT이다. 적도에서 \(\mathbf m\cdot\hat{\mathbf r} = 0\)이므로 식 <a class="ref" href="#eq-magnetic-dipole-field"></a>에서 \(B_0 = \mu_0m/(4\pi R_\oplus^3)\)이고</p>
+      <div class="formula">\[ \begin{aligned} m &= \frac{4\pi}{\mu_0}\,R_\oplus^3B_0 \\ &= 10^7 \times (6.3712 \times 10^6)^3 \\ &\quad \times 2.9733 \times 10^{-5} \\ &= 7.69 \times 10^{22}\ \text{A m}^2 \end{aligned} \]</div>
+      <p>이다. 기울기는 \(\arccos(29350/29733) = 9.2°\)이고, 첫 계수가 음수이므로 모멘트는 남쪽을 향한다. 나침반의 N극이 북쪽으로 끌리는 까닭이다.</p>
+      <p>(나) \(I = m/(\pi a^2) = 7.69 \times 10^{22}/(3.80 \times 10^{13}) = 2.0 \times 10^9\) A이다. (다) \(1/r^3\)이므로 천분의 일인 30 nT이다.</p>
+      <p><b>확인.</b> <a href="../../math-phys/chapters/ch06.html#ex-earth-dipole-field">학부 6장의 지구 쌍극자 자기장</a>에서 거꾸로 쓴 값 \(7.7 \times 10^{22}\) A·m²와 맞다. 자기 극에서는 두 배인 59 μT이다. \(m\)의 차원은 (A²/N)(m³)(T) = A·m²이다. 실제로 재는 지표의 장에는 \(l \ge 2\)인 항이 더해진다. 계수는 IAGA의 계수 파일(igrf14coeffs.txt)에서 가져왔다.</p>
+      <p><b>어디에 쓰이나.</b> 기울어진 쌍극자가 돌면 모멘트가 시간에 따라 변하고 전자기파가 나온다. 지구에서는 아주 약하지만 빠르게 도는 중성자별에서는 주된 물음이 된다(<a href="ch09.html#eq-magnetic-dipole-radiation">9장의 자기 쌍극자 복사</a>).</p>
+    </div>
+
+    <h3 id="s3-gyro">각운동량과 자기 모멘트</h3>
+    <p>전류는 전하를 나르는 입자의 흐름이고, 입자에는 질량도 있다. 전하 \(q\), 질량 \(m_q\)인 같은 입자들이 갇힌 채 움직이고 시간 평균한 전류가 정상 전류라 하자. <a href="ch01.html#eq-point-charge-sources">1장 식 (1.1)</a>의 \(\mathbf J = \sum_kq\,\mathbf v_k\,\delta^3(\mathbf r - \mathbf r_k)\)를 식 <a class="ref" href="#eq-magnetic-moment-integral"></a>에 넣으면 \(\mathbf m = \tfrac q2\sum_k\mathbf r_k\times\mathbf v_k\)이다. 각운동량 \(\mathbf L = \sum_k\mathbf r_k\times m_q\mathbf v_k\)와 비례한다.</p>
+    <div class="formula" id="eq-gyromagnetic-ratio">\[ \mathbf m = \frac q{2m_q}\,\mathbf L \]</div>
+    <p>비례 상수를 <span class="term">자기 회전 비</span> <span class="en">(gyromagnetic ratio)</span>라 한다. 궤도의 모양과 속도에 무관하고 전하와 질량의 비만 들어 있다. 토크는 \(d\mathbf L/dt = \mathbf m\times\mathbf B = -\tfrac q{2m_q}\mathbf B\times\mathbf L\)이므로 \(\mathbf L\)은 길이를 바꾸지 않고 각속도 \(-q\mathbf B/(2m_q)\)로 자기장 둘레를 돈다. 1 T에서 전자의 궤도 운동은 14.0 GHz이다.</p>
+    <p>전자의 스핀은 이 식을 따르지 않는다. 같은 각운동량에 대해 모멘트가 두 배에 가깝고, 이 배수를 \(g\) 인자라 한다. \(\mathbf m = g\,\tfrac q{2m_q}\mathbf S\)에서 \(g \approx 2\)이고(<a href="../../qm-grad/chapters/ch09.html#eq-spin-magnetic-moment">『양자역학 (대학원)』 9장의 스핀의 자기 모멘트</a>), 크기는 거의 \(\mu_B = e\hbar/(2m_e) = 9.274 \times 10^{-24}\) J/T이다. 전하와 질량이 같은 모양으로 퍼진 고전적인 물체는 어떻게 돌려도 \(g = 1\)이다(<a class="ref" href="#prob-rotating-charged-shell"></a>).</p>
+  </section>
+
+  <!-- ============================================================ 5.4 -->
+  <section id="s4">
+    <h2>자화와 \(\mathbf H\)</h2>
+    <p>토로이드에 전류를 흘려 놓고 속을 철로 채우면, 도선의 전류는 그대로인데 자기장이 수천 배로 커진다. 맥스웰 방정식에는 철이라는 말이 없다. 원천은 전류뿐이므로 늘어난 장은 철 속의 전류가 만든 것이어야 한다. 그런데 그 전류는 원자마다 묶여 있어서 전류계로 잴 수 없고, 고리의 수는 1 cm³에 \(10^{23}\)개에 가깝다. 하나하나 셀 수 없는 전류를 어떻게 원천에 넣을까? 이 절은 원자의 모멘트를 부피로 평균한 양 하나로 이 전류를 모으고, 도선의 전류만 원천으로 남는 장을 만든다.</p>
+    <div class="box def" id="def-magnetization"><div class="box-h">자화</div>
+      <p>단위 부피의 자기 쌍극자 모멘트 \(\mathbf M(\mathbf r)\)을 <span class="term">자화</span> <span class="en">(magnetization)</span>라 한다. 단위는 A/m이다. 평균하는 부피는 원자보다 훨씬 크고 장이 변하는 길이보다 훨씬 작게 잡는다. 전기에서 <a href="ch04.html#def-polarization">4장의 편극</a> \(\mathbf P\)가 하는 일을 자기에서 한다.</p>
+    </div>
+
+    <h3 id="s4-bound">자화와 같은 장을 만드는 전류</h3>
+    <div class="box thm" id="thm-bound-current"><div class="box-h">속박 전류</div>
+      <p>조각마다 매끄러운 겉면으로 싸인 유계인 물체가 안에서 연속 미분 가능한 자화 \(\mathbf M\)을 가진다고 하자. 모멘트들이 만드는 거시적인 자기장은 진공에 놓인 다음 전류의 자기장과 같다. \(\hat{\mathbf n}\)은 겉면의 바깥 법선이다.</p>
+      <div class="formula" id="eq-bound-current">\[ \begin{aligned} \mathbf J_b &= \nabla\times\mathbf M \\ \mathbf K_b &= \mathbf M\times\hat{\mathbf n} \end{aligned} \]</div>
+      <p>\(\mathbf J_b\)와 \(\mathbf K_b\)를 <span class="term">속박 전류</span> <span class="en">(bound current)</span>라 한다. 도선에 흘린 전류는 <span class="term">자유 전류</span> <span class="en">(free current)</span> \(\mathbf J_f\)라 부른다.</p>
+    </div>
+    <p><b>증명.</b> 작은 부피 \(d^3r'\)의 모멘트 \(\mathbf M\,d^3r'\)마다 식 <a class="ref" href="#eq-magnetic-dipole-potential"></a>의 퍼텐셜을 더한다. \(\mathbf R/R^3 = \nabla'(1/R)\)이고 \(\nabla'\times(\mathbf M/R) = (\nabla'\times\mathbf M)/R + \nabla'(1/R)\times\mathbf M\)이므로</p>
+    <div class="formula">\[ \begin{aligned} \mathbf A &= \frac{\mu_0}{4\pi}\int\mathbf M\times\nabla'\frac1R\,d^3r' \\ &= \frac{\mu_0}{4\pi}\int\frac{\nabla'\times\mathbf M}R\,d^3r' \\ &\quad - \frac{\mu_0}{4\pi}\int\nabla'\times\frac{\mathbf M}R\,d^3r' \end{aligned} \]</div>
+    <p>이다. 마지막 적분은 표면의 적분 \(\oint\hat{\mathbf n}\times\mathbf M/R\,da'\)이 되고, 빼기 부호를 넣으면 \(\oint(\mathbf M\times\hat{\mathbf n})/R\,da'\)이다. 식 <a class="ref" href="#eq-vector-potential-integral"></a>와 견주면 두 항은 \(\mathbf J_b\)와 \(\mathbf K_b\)의 퍼텐셜이다. 물체 안에서도 피적분 함수는 \(1/R^2\)으로만 커져 적분이 있고, 쌍극자마다의 접촉 항까지 이 적분에 들어 있다. 이것을 거시 평균한 퍼텐셜로 쓰는 근거는 <a href="ch04.html#thm-macroscopic-average">4장의 평균한 전하 밀도</a>다. 가중 함수로 평균하는 같은 전개를 전류 밀도에 쓴다. ∎</p>
+    <p>그림으로 보면 거의 당연하다. 원자의 고리들이 나란하고 세기가 같으면 이웃한 고리의 전류는 맞닿은 곳에서 서로 지워지고, 가장자리만 남는다. 세기가 자리마다 다르면 지우고 남은 몫이 안에도 흐른다. 길이 방향으로 균일하게 자화된 긴 막대는 \(\mathbf K_b = M\hat{\mathbf z}\times\hat{\mathbf s} = M\hat{\boldsymbol\varphi}\)이므로 \(nI = M\)인 솔레노이드와 같고, 끝에서 먼 안쪽의 장은 \(\mu_0\mathbf M\)이다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 236" role="img" aria-label="지면에서 나오는 균일한 자화. 이웃한 원자 고리의 전류는 안에서 서로 지워지고, 가장자리를 도는 전류만 남는다"><defs><g id="f0504-r"><circle r="15.5" style="fill:none;stroke:var(--text-dim);stroke-width:1.3"/><path d="M-3.5,-15.5 L2.8,-17.9 L2.8,-13.1 z" style="fill:var(--text-dim)"/><path d="M3.5,15.5 L-2.8,17.9 L-2.8,13.1 z" style="fill:var(--text-dim)"/></g></defs><text x="10" y="20" class="t">(가) 균일한 자화</text><rect x="96" y="44" width="188" height="152" class="f-surface"/><use href="#f0504-r" x="114.8" y="63"/><use href="#f0504-r" x="114.8" y="101"/><use href="#f0504-r" x="114.8" y="139"/><use href="#f0504-r" x="114.8" y="177"/><use href="#f0504-r" x="152.4" y="63"/><use href="#f0504-r" x="152.4" y="101"/><use href="#f0504-r" x="152.4" y="139"/><use href="#f0504-r" x="152.4" y="177"/><use href="#f0504-r" x="190" y="63"/><use href="#f0504-r" x="190" y="101"/><use href="#f0504-r" x="190" y="139"/><use href="#f0504-r" x="190" y="177"/><use href="#f0504-r" x="227.6" y="63"/><use href="#f0504-r" x="227.6" y="101"/><use href="#f0504-r" x="227.6" y="139"/><use href="#f0504-r" x="227.6" y="177"/><use href="#f0504-r" x="265.2" y="63"/><use href="#f0504-r" x="265.2" y="101"/><use href="#f0504-r" x="265.2" y="139"/><use href="#f0504-r" x="265.2" y="177"/><path d="M284,32H100 M84,44V192 M96,208H280 M296,196V48" class="s-acc2" style="stroke-width:3"/><path d="M92,32 L103,27.7 L103,36.3 z" class="f-acc2"/><path d="M84,200.1 L79.7,189.1 L88.3,189.1 z" class="f-acc2"/><path d="M288.1,208 L277.1,212.3 L277.1,203.7 z" class="f-acc2"/><path d="M296,40 L300.3,51 L291.7,51 z" class="f-acc2"/><text x="308" y="124" class="t-math acc2"><tspan font-weight="700">K</tspan><tspan dy="4" font-size="11" font-style="italic">b</tspan></text><circle cx="42" cy="120" r="7" class="f-elev" style="stroke:var(--accent)"/><circle cx="42" cy="120" r="2.4" class="f-acc"/><text x="42" y="106" class="t-math acc" text-anchor="middle"><tspan font-weight="700">M</tspan></text></svg><svg viewBox="0 0 380 236" role="img" aria-label="오른쪽으로 갈수록 세지는 자화. 이웃한 고리의 전류가 다 지워지지 않아 안에도 아래쪽으로 흐르는 전류가 남는다"><text x="10" y="20" class="t">(나) 오른쪽으로 갈수록 센 자화</text><rect x="66" y="44" width="248" height="124" class="f-surface"/><circle cx="97" cy="106" r="26" class="s-line" style="stroke-width:0.7"/><path d="M94.1,80 L99.4,77.9 L99.4,82.1 z" class="f-dim"/><path d="M99.9,132 L94.6,134.1 L94.6,129.9 z" class="f-dim"/><circle cx="159" cy="106" r="26" class="s-line" style="stroke-width:1.5"/><path d="M155.4,80 L162,77.4 L162,82.6 z" class="f-dim"/><path d="M162.6,132 L156,134.6 L156,129.4 z" class="f-dim"/><circle cx="221" cy="106" r="26" class="s-line" style="stroke-width:2.4"/><path d="M216.6,80 L224.6,76.9 L224.6,83.1 z" class="f-dim"/><path d="M225.4,132 L217.4,135.1 L217.4,128.9 z" class="f-dim"/><circle cx="283" cy="106" r="26" class="s-line" style="stroke-width:3.4"/><path d="M277.7,80 L287.3,76.2 L287.3,83.8 z" class="f-dim"/><path d="M288.3,132 L278.7,135.8 L278.7,128.2 z" class="f-dim"/><path d="M128,74V130" class="s-acc2" style="stroke-width:3"/><path d="M128,140.1 L123.7,129.1 L132.3,129.1 z" class="f-acc2"/><path d="M190,74V130" class="s-acc2" style="stroke-width:3"/><path d="M190,140.1 L185.7,129.1 L194.3,129.1 z" class="f-acc2"/><path d="M252,74V130" class="s-acc2" style="stroke-width:3"/><path d="M252,140.1 L247.7,129.1 L256.3,129.1 z" class="f-acc2"/><text x="190" y="190" class="t-math acc2" text-anchor="middle"><tspan font-weight="700">J</tspan><tspan dy="4" font-size="11" font-style="italic">b</tspan><tspan dy="-4"> = ∇ × </tspan><tspan font-weight="700">M</tspan></text><path d="M70,216H112" class="s-line"/><path d="M118.4,216 L110.4,219.1 L110.4,212.9 z" class="f-dim"/><text x="122" y="221" class="t-math dim"><tspan font-style="italic">x</tspan></text><path d="M70,216V190" class="s-line"/><path d="M70,183.6 L73.1,191.6 L66.9,191.6 z" class="f-dim"/><text x="54" y="192" class="t-math dim"><tspan font-style="italic">y</tspan></text></svg></div>
+      <figcaption><b>그림 5-4.</b> 지면에서 나오는 자화와 원자 고리의 전류. (가) 세기가 같으면 안에서는 지워지고 겉면에 \(\mathbf K_b\)만 남는다. (나) \(M_z\)가 \(x\) 방향으로 커지면 왼쪽 고리의 오르는 전류보다 오른쪽 고리의 내려오는 전류가 세서 \(J_{b,y} = -\partial_xM_z\)가 남는다. 선의 굵기가 고리의 세기다.</figcaption>
+    </figure>
+
+    <h3 id="s4-h">자유 전류만 남기는 장</h3>
+    <p>정자기의 앙페르 법칙에 전류를 나누어 넣으면 \(\nabla\times\mathbf B = \mu_0(\mathbf J_f + \nabla\times\mathbf M)\)이다. 회전끼리 왼쪽으로 모은다.</p>
+    <div class="box def" id="def-h-field"><div class="box-h"><span>\(\mathbf H\) 장</span></div>
+      <p>다음 벡터장을 <span class="term">\(\mathbf H\) 장</span>이라 한다. 단위는 A/m이다. '자기장 세기' <span class="en">(magnetic field strength)</span>라고도 부른다.</p>
+      <div class="formula" id="eq-h-field">\[ \mathbf H = \frac{\mathbf B}{\mu_0} - \mathbf M \]</div>
+    </div>
+    <p>정적인 장에서 \(\mathbf H\)가 만족하는 식은 다음 둘이다.</p>
+    <div class="formula" id="eq-h-field-sources">\[ \begin{aligned} \nabla\times\mathbf H &= \mathbf J_f \\ \nabla\cdot\mathbf H &= -\nabla\cdot\mathbf M \end{aligned} \]</div>
+    <p>첫 줄을 적분하면 \(\oint_C\mathbf H\cdot d\mathbf l\)은 \(C\)에 걸친 곡면을 지나는 자유 전류다. 물질이 있어도 도선의 전류만 세면 된다. 전기에서는 \(\nabla\cdot\mathbf D = \rho_f\)였다. <b>\(\mathbf D\)는 발산에서, \(\mathbf H\)는 회전에서 물질의 몫을 걷어 낸 장이다</b>(<a href="ch04.html#def-electric-displacement">4장의 전기 변위</a>).</p>
+    <div class="callout warn"><strong>\(\mathbf H\)는 "자유 전류가 만드는 장"이 아니다</strong><p>회전만으로는 벡터장이 정해지지 않는다. 자유 전류가 하나도 없는 막대자석에도 \(\mathbf H\)가 있고, 그 원천은 식 <a class="ref" href="#eq-h-field-sources"></a>의 둘째 줄이다. 이름도 책마다 다르다. \(\mathbf H\)를 '자기장'이라 부르고 \(\mathbf B\)를 '자기 선속 밀도'라 하는 책이 있지만, 이 책에서 "자기장"은 늘 \(\mathbf B\)다. 시험 전하가 받는 힘에 들어가는 것도, 접촉 항까지 평균해 얻은 것도 \(\mathbf B\)이기 때문이다.</p></div>
+    <p>두 매질의 경계에서는 <a href="ch01.html#thm-jump-conditions-vacuum">1장 정리 1.6</a>의 납작한 상자와 좁은 고리를 \(\nabla\cdot\mathbf B = 0\)과 \(\nabla\times\mathbf H = \mathbf J_f\)에 쓴다. 자유 면전류를 \(\mathbf K_f\), 매질 1에서 2로 가는 법선을 \(\hat{\mathbf n}\)이라 하면 다음과 같다.</p>
+    <div class="formula" id="eq-magnetic-boundary-conditions">\[ \begin{aligned} \hat{\mathbf n}\cdot(\mathbf B_2 - \mathbf B_1) &= 0 \\ \hat{\mathbf n}\times(\mathbf H_2 - \mathbf H_1) &= \mathbf K_f \end{aligned} \]</div>
+    <p>자유 면전류가 없으면 \(\mathbf B\)의 법선 성분과 \(\mathbf H\)의 접선 성분이 이어진다. <a href="ch01.html#eq-jump-conditions-vacuum">1장 식 (1.20)</a>으로 보면 \(\mathbf B\)의 접선 성분은 속박 면전류 때문에 뛴다.</p>
+
+    <h3 id="s4-linear">선형 자성체와 강자성체</h3>
+    <div class="box def" id="def-linear-magnetic-material"><div class="box-h">선형 자성체</div>
+      <p>자화가 그 자리의 \(\mathbf H\)에 비례하고 방향이 같다고 놓는 물질의 모형이다.</p>
+      <div class="formula" id="eq-linear-magnetic-material">\[ \begin{aligned} \mathbf M &= \chi_m\mathbf H \\ \mathbf B &= \mu\mathbf H = \mu_r\mu_0\mathbf H \\ \mu_r &= 1 + \chi_m \end{aligned} \]</div>
+      <p>\(\chi_m\)을 자기 <span class="term">감수율</span> <span class="en">(magnetic susceptibility)</span>, \(\mu\)를 <span class="term">투자율</span> <span class="en">(permeability)</span>이라 한다. \(\mu_r\)은 진공에 대한 비다. 장이 세거나 빨리 변하면, 또 강자성체처럼 지난 이력을 기억하는 물질에서는 성립하지 않는다.</p>
+    </div>
+    <p>\(\chi_m &lt; 0\)인 물질을 <span class="term">반자성체</span> <span class="en">(diamagnet)</span>, \(\chi_m > 0\)이고 작은 물질을 <span class="term">상자성체</span> <span class="en">(paramagnet)</span>라 한다. 철처럼 바깥 장이 없어도 자화가 남는 물질은 <span class="term">강자성체</span> <span class="en">(ferromagnet)</span>다. 아래는 HyperPhysics(조지아 주립대학)의 표에 있는 20 °C의 값이다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>물질</th><th>비스무트</th><th>구리</th><th>물</th><th>알루미늄</th><th>백금</th></tr></thead>
+      <tbody><tr><td>\(\chi_m\)</td><td>\(-1.66 \times 10^{-4}\)</td><td>\(-1.0 \times 10^{-5}\)</td><td>\(-9.1 \times 10^{-6}\)</td><td>\(+2.2 \times 10^{-5}\)</td><td>\(+2.6 \times 10^{-4}\)</td></tr></tbody>
+    </table></div>
+    <p>보통 물질의 자기 응답은 1만분의 1 안팎이거나 더 작다. 유전율이 두 배, 열 배로 변하는 전기와 달리 대부분의 물질을 진공으로 보아도 된다. 예외가 강자성체다. 자기 차폐에 쓰는 니켈-철 합금은 얇은 띠를 열처리해 \(\mu_r\)이 \(10^5\)을 넘는다(VDM Metals의 Magnifer 7904 자료. 두께 0.065 mm의 띠를 감은 철심에서 50 Hz의 초기 투자율이 160000~380000까지 오른다).</p>
+    <div class="box ex" id="ex-electromagnet-gap"><div class="box-h">틈이 있는 전자석</div>
+      <p>둘레가 \(l = 40\) cm인 철심 고리에 폭 \(w = 1.0\) mm의 틈을 내고 코일을 감아 \(N_{\mathrm t}I = 1000\) A를 흘린다. 철은 \(\mu_r = 2000\)인 선형 자성체로 놓고, 틈에서 장이 옆으로 퍼지는 것은 무시한다. (가) 틈의 자기장을 구하라. (나) 철과 틈에서 \(\mathbf H\)를 견주어라. (다) 철이 없으면 자기장은 얼마인가?</p>
+      <p><b>풀이.</b> (가) 철심을 따라 도는 고리에 \(\oint\mathbf H\cdot d\mathbf l = N_{\mathrm t}I\)를 쓴다. 틈의 면에서 \(\mathbf B\)의 법선 성분이 이어지므로 \(B\)는 철과 틈에서 같다.</p>
+      <div class="formula">\[ \begin{aligned} \frac B{\mu_r\mu_0}\,l + \frac B{\mu_0}\,w &= N_{\mathrm t}I \\ B &= \frac{\mu_0N_{\mathrm t}I}{l/\mu_r + w} \end{aligned} \]</div>
+      <p>\(l/\mu_r = 0.20\) mm이므로 \(B = 1.2566 \times 10^{-3}/(1.20 \times 10^{-3}) = 1.05\) T이다.</p>
+      <p>(나) 철에서 \(H = 417\) A/m, 틈에서 \(8.33 \times 10^5\) A/m로 2000배다. 1000 A 가운데 167 A를 길이 40 cm의 철이, 833 A를 1 mm의 틈이 쓴다. (다) \(\mu_0N_{\mathrm t}I/l = 3.1\) mT이다.</p>
+      <p><b>확인.</b> \(\mu_r \to \infty\)이면 \(B \to \mu_0N_{\mathrm t}I/w = 1.26\) T로, 철의 성질과 무관하게 틈만으로 정해진다. 투자율이 정확하지 않은 철로도 자석을 설계할 수 있는 까닭이다. 차원은 (N/A²)(A)/(m) = T이다.</p>
+      <p><b>어디에 쓰이나.</b> \(B/\mu_0\)이 \(N_{\mathrm t}I\)를 길이로 나눈 꼴이라 회로의 저항처럼 다룰 수 있다. 같은 구조가 <a href="ch06.html#def-inductance">6장의 인덕턴스</a>에서 다시 나온다.</p>
+    </div>
+    <div class="callout deep"><strong>자성의 뿌리는 고전론에 없다</strong><p>고전역학을 따르는 전하들이 열 평형(『함수적 재규격화군』 1장에서 세운다)에 있으면 자기장을 걸어도 평균 자화가 0이다. N. Bohr(1911)와 H.-J. van Leeuwen(1919)이 따로 보인 보어-판레이우언 정리로, 여기서는 증명하지 않는다(정리의 가정이 어디까지 통하는지에는 이견이 있다. H. Essén, M. C. N. Fiolhais, Am. J. Phys. 80, 164 (2012), arXiv:1109.1968 (v2)). 자기장이 일을 하지 않아 에너지 분포를 바꾸지 못하기 때문이다. 실제 물질의 \(\chi_m\)과 강자성은 스핀과 양자역학에서 온다. 이 책은 \(\chi_m\)과 \(\mathbf M\)을 주어진 값으로 쓴다.</p></div>
+  </section>
+
+  <!-- ============================================================ 5.5 -->
+  <section id="s5">
+    <h2>자성체의 경계값 문제</h2>
+    <p>공 모양 자석의 자기장을 속박 전류로 구하려면 겉면의 전류를 비오-사바르 적분에 넣고 벡터 세 성분을 다루어야 한다. 철로 만든 공을 자기장 속에 넣은 문제는 더 어렵다. 자화가 장을 바꾸고, 바뀐 장이 다시 자화를 바꾸므로 원천부터 모른다. 그런데 두 문제에는 자유 전류가 없다. 그러면 \(\nabla\times\mathbf H = 0\)이고, 회전이 0인 장은 정전기장처럼 스칼라 함수 하나로 적힌다. 정전기에서 쓰던 경계값 문제의 도구를 자기에 그대로 옮길 수 있는지가 이 절의 물음이다.</p>
+
+    <h3 id="s5-potential">자기 스칼라 퍼텐셜</h3>
+    <div class="box def" id="def-magnetic-scalar-potential"><div class="box-h">자기 스칼라 퍼텐셜</div>
+      <p>자유 전류가 없는 단순 연결인 영역의 정적인 장에서 다음을 만족하는 함수 \(\phi_{\mathrm m}\)을 <span class="term">자기 스칼라 퍼텐셜</span> <span class="en">(magnetic scalar potential)</span>이라 한다. 단위는 A이다.</p>
+      <div class="formula" id="eq-magnetic-scalar-potential">\[ \mathbf H = -\nabla\phi_{\mathrm m} \]</div>
+    </div>
+    <p>단순 연결이라는 조건을 빼면 안 된다. 직선 전류의 바깥에서 \(\mathbf H = \tfrac I{2\pi s}\hat{\boldsymbol\varphi}\)는 회전이 0이지만 \(\phi_{\mathrm m} = -I\varphi/(2\pi)\)는 도선을 한 바퀴 돌 때마다 \(I\)만큼 줄어든다. 도선에서 뻗은 반평면을 잘라 내면 한 값이 된다.</p>
+    <p>식 <a class="ref" href="#eq-h-field-sources"></a>의 둘째 줄에 넣으면 푸아송 방정식이다. 오른쪽을 정전기의 전하처럼 부르기로 한다.</p>
+    <div class="formula" id="eq-effective-magnetic-charge">\[ \begin{aligned} \nabla^2\phi_{\mathrm m} &= -\frac{\rho_M}{\mu_0} \\ \rho_M &= -\mu_0\nabla\cdot\mathbf M \\ \sigma_M &= \mu_0\mathbf M\cdot\hat{\mathbf n} \end{aligned} \]<div class="where">\(\rho_M\)(Wb/m³)과 겉면의 \(\sigma_M\)(Wb/m²)을 <span class="term">유효 자기 전하</span> <span class="en">(effective magnetic charge)</span>라 한다. \(\hat{\mathbf n}\)은 물체의 바깥 법선이다.</div></div>
+    <p>\(\rho_b = -\nabla\cdot\mathbf P\), \(\sigma_b = \mathbf P\cdot\hat{\mathbf n}\)에 \(\mu_0\)를 붙인 꼴이다. 멀리서 0인 풀이는 쿨롱 퍼텐셜에서 \(\varepsilon_0\)을 \(\mu_0\)로 바꾼 것이다.</p>
+    <div class="formula" id="eq-magnetic-charge-potential">\[ \phi_{\mathrm m}(\mathbf r) = \frac1{4\pi\mu_0}\Big[\int\frac{\rho_M}R\,d^3r' + \oint\frac{\sigma_M}R\,da'\Big] \]</div>
+    <div class="callout warn"><strong>진짜 자기 전하가 아니다</strong><p>\(\rho_M\)은 자화의 모양을 전하처럼 적은 이름일 뿐이고, 물체 전체의 합은 언제나 0이다. 1장의 진짜 단극 \(\rho_{\mathrm m}\)이 있다면 \(\nabla\cdot\mathbf B\)가 0이 아니게 되지만, 여기서는 \(\nabla\cdot\mathbf B = 0\)이 그대로다. 단위도 책마다 다르다. 이 책은 진짜 단극과 같은 Wb로 재므로 극 \(g\)가 받는 힘이 \(g\mathbf H\)이고, \(-\nabla\cdot\mathbf M\)을 그대로 자기 전하라 부르는 책에서는 단위가 A·m다.</p></div>
+    <p>풀이가 하나뿐이라는 것을 확인해 두면, 어떻게든 찾은 답을 믿을 수 있다.</p>
+    <div class="box thm" id="thm-magnetostatic-uniqueness"><div class="box-h">자성체 문제의 유일성</div>
+      <p>공간이 조각마다 상수인 \(\mu_r > 0\)의 선형 자성체들과 자화 \(\mathbf M\)이 고정된 물체들로 채워져 있고, 이들이 유계인 영역 밖에서는 진공이라 하자. 자유 전류가 없고 \(r \to \infty\)에서 \(\mathbf H\)가 주어진 균일한 \(\mathbf H_0\)으로 가면, 방정식과 경계 조건을 만족하는 \(\mathbf H\)는 하나뿐이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>두 풀이의 차를 \(\psi\)라 하자. 고정된 \(\mathbf M\)은 빼면 없어지므로, 조각마다 \(\nabla^2\psi = 0\)이고 경계에서 \(\psi\)와 \(\mu\,\partial_n\psi\)가 이어진다(고정된 자화가 있는 물체 안에서는 \(\mu = \mu_0\)). 멀리서 \(\nabla\psi \to 0\)이고, 바깥의 전체 플럭스가 0이므로 상수를 맞추면 \(\psi = O(1/r^2)\)이다. <a href="../../math-phys/chapters/ch05.html#eq-green-first-identity">학부 5장의 그린의 제1 항등식</a>을 조각마다 쓰고 더하면</p>
+        <div class="formula">\[ \int\mu\,\lvert\nabla\psi\rvert^2\,d^3r = \oint_{r \to \infty}\mu_0\,\psi\,\nabla\psi\cdot d\mathbf a = 0 \]</div>
+        <p>이다. 안쪽 경계의 몫은 양쪽에서 부호가 반대라 지워진다. \(\mu > 0\)이므로 \(\nabla\psi = 0\)이다.</p>
+      </details>
+    </div>
+
+    <p>무한히 긴 원기둥이나 끝없는 평면은 "유계"라는 가정 밖에 있다. 그런 물체에서는 단위 길이나 단위 넓이로 같은 증명을 다시 하거나 유한한 물체를 늘인 극한으로 본다(<a class="ref" href="#prob-cylindrical-shell-shielding"></a>, <a class="ref" href="#prob-dipole-over-superconductor"></a>). \(\mu_r = 0\)인 극한도 이 정리 밖이고, 5.7절에서 따로 다룬다.</p>
+
+    <h3 id="s5-spheres">자화된 구와 투자율이 있는 구</h3>
+    <div class="box ex" id="ex-magnetized-sphere"><div class="box-h">균일하게 자화된 구</div>
+      <p>반지름 \(a\)인 구가 균일한 \(\mathbf M = M\hat{\mathbf z}\)로 자화되어 있고 자유 전류와 바깥 장은 없다. 안과 밖의 \(\mathbf H\)와 \(\mathbf B\)를 구하라.</p>
+      <p><b>풀이.</b> 안에서 \(\nabla\cdot\mathbf M = 0\)이므로 유효 자기 전하는 겉면의 \(\sigma_M = \mu_0M\cos\theta\)뿐이다. 안팎에서 \(\nabla^2\phi_{\mathrm m} = 0\)이고 원천이 \(\cos\theta\)에 비례하므로, 안에서 \(\phi_{\mathrm m} = c_1r\cos\theta\), 밖에서 \(\phi_{\mathrm m} = c_2\cos\theta/r^2\)으로 놓는다. 겉면에서 \(\phi_{\mathrm m}\)이 이어지는 조건은 \(c_1a = c_2/a^2\)이다. \(B_r = \mu_0(H_r + M_r)\)이 이어지는 조건은 \(-c_1 + M = 2c_2/a^3\)이다. 풀면 \(c_1 = \tfrac13M\), \(c_2 = \tfrac13Ma^3\)이고 <a class="ref" href="#thm-magnetostatic-uniqueness"></a>에 따라 이것이 답이다.</p>
+      <div class="formula" id="eq-magnetized-sphere-field">\[ \begin{aligned} \mathbf H_{\text{안}} &= -\frac13\,\mathbf M \\ \mathbf B_{\text{안}} &= \frac23\,\mu_0\mathbf M \\ \mathbf m &= \frac{4\pi}3a^3\,\mathbf M \end{aligned} \]<div class="where">밖의 장은 중심에 놓인 점 쌍극자 \(\mathbf m\)의 장과 정확히 같다.</div></div>
+      <p>바깥 퍼텐셜 \(\tfrac13Ma^3\cos\theta/r^2 = \mathbf m\cdot\hat{\mathbf r}/(4\pi r^2)\)이 쌍극자의 것이기 때문이다. 안의 장은 균일하고, \(\mathbf B\)와 \(\mathbf H\)는 방향이 반대다.</p>
+      <p><b>확인.</b> 안의 \(\mathbf B\)를 구에서 적분하면 \(\tfrac23\mu_0\mathbf M\cdot\tfrac{4\pi}3a^3 = \tfrac{2\mu_0}3\mathbf m\)으로 식 <a class="ref" href="#eq-ball-average-field"></a>의 첫 줄이다. \(\mathbf m\)을 고정하고 \(a \to 0\)으로 보내면 이 균일한 장이 접촉 항이 된다. 속박 전류로 보면 \(\mathbf K_b = M\sin\theta\,\hat{\boldsymbol\varphi}\)이고, 이것은 돌고 있는 대전된 구 껍질의 전류다(<a class="ref" href="#prob-rotating-charged-shell"></a>).</p>
+      <p><b>어디에 쓰이나.</b> 원자핵이나 전자처럼 속을 모르는 모멘트를 유한한 크기로 바꾸는 가장 간단한 모형이고, 바로 다음의 투자율이 있는 구를 푸는 열쇠다.</p>
+    </div>
+    <p>자화가 만든 \(\mathbf H\)가 자석 안에서 자화를 거스르므로 <span class="term">감자장</span> <span class="en">(demagnetizing field)</span>이라 부른다. 크기는 모양이 정한다. 주축 방향으로 자화한 물체에서 \(\mathbf H = -\mathcal N\mathbf M\)으로 적을 때 \(\mathcal N\)을 그 방향의 <span class="term">감자 인자</span> <span class="en">(demagnetizing factor)</span>라 한다. <a href="ch04.html#def-depolarization-factor">4장의 감극 인자</a>와 같은 수이고, 세 방향의 합이 1인 것도 같다. 구는 \(\tfrac13\), 길이 방향으로 자화한 긴 바늘은 0, 면에 수직으로 자화한 얇은 판은 1이다. 타원체 안에서는 자리마다 같다는 것을 4장처럼 증명 없이 쓴다.</p>
+    <p><b>투자율이 있는 구.</b> 이제 선형 자성체인 구를 균일한 \(\mathbf B_0 = \mu_0\mathbf H_0\) 속에 놓는다. 구가 균일하게 자화된다고 <b>추측</b>하면 안의 장은 바깥 장과 감자장의 합이다. \(\mathbf H_{\text{안}} = \mathbf H_0 - \tfrac13\mathbf M\). 여기에 물질의 식 \(\mathbf M = (\mu_r - 1)\mathbf H_{\text{안}}\)을 넣으면 \(\mathbf H_{\text{안}}\big[1 + \tfrac13(\mu_r - 1)\big] = \mathbf H_0\)이다. 추측이 스스로 들어맞았고, 방정식과 경계 조건을 모두 만족하므로 유일성에 따라 답이다.</p>
+    <div class="formula" id="eq-permeable-sphere-field">\[ \begin{aligned} \mathbf H_{\text{안}} &= \frac3{\mu_r + 2}\,\mathbf H_0 \\ \mathbf B_{\text{안}} &= \frac{3\mu_r}{\mu_r + 2}\,\mathbf B_0 \\ \mathbf m &= 4\pi a^3\,\frac{\mu_r - 1}{\mu_r + 2}\,\mathbf H_0 \end{aligned} \]<div class="where">밖의 장은 \(\mathbf B_0\)과 중심의 점 쌍극자 \(\mathbf m\)의 합.</div></div>
+    <p>마지막 줄의 계수가 자기 <span class="term">편극률</span> <span class="en">(polarizability)</span> \(\alpha_{\mathrm m}\)이다. 철이 아무리 좋아도 안의 자기장은 바깥의 세 배를 넘지 못한다. 자화가 커지면 감자장도 함께 커져 안의 \(\mathbf H\)를 거의 0으로 만들기 때문이다. 유전체 구의 식과 나란히 놓으면 같은 문제라는 것이 보인다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>유전체 구 (<a href="ch04.html#ex-dielectric-sphere">4장</a>)</th><th>자성체 구</th></tr></thead>
+      <tbody>
+        <tr><td>회전이 0인 장</td><td>\(\mathbf E_{\text{안}} = \dfrac3{\varepsilon_r + 2}\mathbf E_0\)</td><td>\(\mathbf H_{\text{안}} = \dfrac3{\mu_r + 2}\mathbf H_0\)</td></tr>
+        <tr><td>발산이 0인 장</td><td>\(\mathbf D_{\text{안}} = \dfrac{3\varepsilon_r}{\varepsilon_r + 2}\varepsilon_0\mathbf E_0\)</td><td>\(\mathbf B_{\text{안}} = \dfrac{3\mu_r}{\mu_r + 2}\mathbf B_0\)</td></tr>
+        <tr><td>모멘트</td><td>\(\mathbf p = 4\pi\varepsilon_0a^3\dfrac{\varepsilon_r - 1}{\varepsilon_r + 2}\mathbf E_0\)</td><td>\(\mathbf m = 4\pi a^3\dfrac{\mu_r - 1}{\mu_r + 2}\mathbf H_0\)</td></tr>
+        <tr><td>고정된 편극, 자화</td><td>\(\mathbf E_{\text{안}} = -\mathbf P/(3\varepsilon_0)\)</td><td>\(\mathbf H_{\text{안}} = -\mathbf M/3\)</td></tr>
+        <tr><td>비가 무한히 큰 극한</td><td>도체 구: \(\alpha_{\mathrm e} = 4\pi\varepsilon_0a^3\)</td><td>\(\alpha_{\mathrm m} = 4\pi a^3\)</td></tr>
+        <tr><td>비가 0인 극한</td><td>보통의 유전체는 \(\varepsilon_r > 1\)이라 없음</td><td>완전 반자성 구: \(\alpha_{\mathrm m} = -2\pi a^3\) (5.7절)</td></tr>
+      </tbody>
+    </table></div>
+    <p>짝은 \(\mathbf E \leftrightarrow \mathbf H\), \(\mathbf D \leftrightarrow \mathbf B\), \(\mathbf P \leftrightarrow \mu_0\mathbf M\), \(\varepsilon_0 \leftrightarrow \mu_0\)이다. 힘을 주는 장끼리(\(\mathbf E\)와 \(\mathbf B\))가 아니라 <b>같은 방정식을 만족하는 장끼리</b> 짝을 짓는다.</p>
+    <div class="box calc" id="calc-magnetized-sphere-fields"><div class="box-h">공 모양 자석과 철 구슬: 안의 장, 겉면의 장, 모멘트</div>
+      <p>두 구를 숫자로 푼다. 첫째는 \(\mu_0M = 1.30\) T인 반지름 5.0 mm의 네오디뮴 자석, 둘째는 균일한 \(\mathbf B_0\) 속의 \(\mu_r = 100\)인 구다. 둘째는 본문의 추측을 쓰지 않고 식 <a class="ref" href="#eq-magnetic-boundary-conditions"></a>의 경계 조건으로 곧바로 푼다.</p>
+      <p><b>계산.</b> (1) <i>자석의 안.</i> 식 <a class="ref" href="#eq-magnetized-sphere-field"></a>에서 \(B = \tfrac23(1.30) = 0.867\) T이다. \(M = 1.30/\mu_0 = 1.0345 \times 10^6\) A/m이므로 \(H = -\tfrac13M = -3.45 \times 10^5\) A/m이다.</p>
+      <p>(2) <i>자석의 겉면.</i> 극에서는 법선 성분이 이어져 바로 밖도 0.867 T이다. 적도에서는 \(\mathbf H\)의 접선 성분이 이어지므로 바로 밖의 자기장은 \(\mu_0H = -0.433\) T, 자화와 반대 방향이다.</p>
+      <p>(3) <i>자석의 모멘트.</i> 부피가 \(5.236 \times 10^{-7}\) m³이므로 \(m = 0.542\) A·m²이다.</p>
+      <p>(4) <i>철 구슬.</i> \(\phi_{\mathrm m} = -H_0u(r)\cos\theta\)로 놓고 길이를 \(a\)로 나눈다. 안에서 \(u = \beta r\), 밖에서 \(u = r - p/r^2\)이다. \(\phi_{\mathrm m}\)과 \(\mu_r\,\partial_r\phi_{\mathrm m}\)이 이어지는 조건은</p>
+      <div class="formula">\[ \begin{aligned} \beta &= 1 - p \\ \mu_r\beta &= 1 + 2p \end{aligned} \]</div>
+      <p>이다. 첫 식의 두 배를 둘째 식에 더하면 \((\mu_r + 2)\beta = 3\)이고, \(\beta = \tfrac3{102} = 0.029412\), \(p = \tfrac{99}{102} = 0.970588\)이다. 안의 자기장은 \(\mu_r\beta B_0 = 2.941176\,B_0\), 모멘트는 \(m = 4\pi a^3pH_0\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 자화된 구는 \(H_{\text{안}} = -\tfrac13M\), \(B_{\text{안}} = \tfrac23\mu_0M\)이다. \(\mu_0M = 1.30\) T, \(a = 5.0\) mm이면 안에서 0.867 T, \(-3.45 \times 10^5\) A/m, 모멘트 0.542 A·m²이다. \(\mu_r = 100\)인 구는 \(B_{\text{안}}/B_0 = 2.941176\), \(H_{\text{안}}/H_0 = 0.029412\), \(m/(4\pi a^3H_0) = 0.970588\)이다.</p>
+      <p><b>확인.</b> 극의 바로 밖에서 \(B_r = (1 + 2p)B_0 = 2.941176\,B_0\)으로 안과 같다. \(\mu_r = 1\)이면 \(\beta = 1\), \(p = 0\)으로 구가 없는 것과 같다.</p>
+    </div>
+    <p>이 두 값은 5.7절의 <a class="ref" href="#code-magnetic-shell-shielding"></a>에서 연립방정식으로 다시 얻고, 껍질로 넓힌다.</p>
+  </section>
+
+  <!-- ============================================================ 5.6 -->
+  <section id="s6">
+    <h2>영구 자석</h2>
+    <p>막대자석을 반으로 자르면 N극만 있는 조각이 나오지 않는다. 자른 자리에 새 극이 생겨 짧은 자석이 둘 된다. 그런데 자석의 힘을 어림할 때 우리는 두 끝에 극이 있다고 놓고, 그 계산은 잘 맞는다. 극은 있는 것인가, 없는 것인가? 자석 안으로 들어가면 더 이상한 일이 있다. 도선이 하나도 없는데 \(\mathbf H\)가 0이 아니고, 방향은 \(\mathbf B\)와 반대다. 이 절은 자화가 고정된 물체의 두 장을 끝까지 계산해 두 물음에 답하고, 자석끼리의 힘을 구한다.</p>
+    <div class="box def" id="def-permanent-magnet"><div class="box-h">영구 자석의 모형</div>
+      <p>바깥 장이나 자기 자신의 감자장이 있어도 자화 \(\mathbf M\)이 변하지 않는다고 놓은 물체다. \(B_{\mathrm r} = \mu_0M\)을 <span class="term">잔류 자기장</span> <span class="en">(remanence)</span>이라 한다. 자화를 거스르는 \(\mathbf H\)가 물질마다 정해진 값, 곧 <span class="term">보자력</span> <span class="en">(coercivity)</span>에 가까워지면 이 모형은 깨진다.</p>
+    </div>
+    <p>흔한 네오디뮴 자석(등급 N42)의 잔류 자기장은 제조사들의 등급표에 1.28~1.32 T로 올라 있고, 여기서는 1.30 T를 쓴다. 모형 안에서 일반적으로 성립하는 정리를 먼저 보자.</p>
+    <div class="box thm" id="thm-magnet-bh-integral"><div class="box-h"><span>자석의 \(\mathbf B\)와 \(\mathbf H\)</span></div>
+      <p>자유 전류가 없고 자화한 물체가 유계인 영역에 있으며 바깥에서 건 장이 없으면 다음이 성립한다. 적분은 공간 전체에 대한 것이다.</p>
+      <div class="formula" id="eq-magnet-bh-integral">\[ \int\mathbf B\cdot\mathbf H\,d^3r = 0 \]</div>
+    </div>
+    <p><b>증명.</b> \(\mathbf H = -\nabla\phi_{\mathrm m}\)이고 \(\nabla\cdot\mathbf B = 0\)이므로 \(\mathbf B\cdot\mathbf H = -\nabla\cdot(\phi_{\mathrm m}\mathbf B)\)이다. 겉면에서 \(\phi_{\mathrm m}\)과 \(\mathbf B\)의 법선 성분이 이어지므로, 적분은 먼 곡면의 \(-\oint\phi_{\mathrm m}\mathbf B\cdot d\mathbf a\)만 남는다. 멀리서 \(\phi_{\mathrm m} = O(1/r^2)\), \(B = O(1/r^3)\)이고 곡면의 넓이는 \(r^2\)에 비례하므로 0으로 간다. ∎</p>
+    <p>자석 밖에서는 \(\mathbf B\cdot\mathbf H = B^2/\mu_0 > 0\)이다. 합이 0이려면 자석 안에서 \(\mathbf B\cdot\mathbf H\)의 적분이 음수여야 한다. <b>밖에 장을 만드는 자석의 안에는 \(\mathbf B\)와 \(\mathbf H\)가 90°보다 큰 각을 이루는 곳이 반드시 있다.</b> 구에서 본 반대 방향은 우연이 아니었다.</p>
+    <div class="box ex" id="ex-cylinder-magnet-axis"><div class="box-h">원기둥 자석의 축 위의 장</div>
+      <p>반지름 \(b\), 길이 \(l\)인 원기둥이 축 방향으로 균일하게 자화되어 있다. 중심이 원점이다. (가) 축 위의 \(\mathbf B\)를 속박 전류로 구하라. (나) 같은 것을 유효 자기 전하로 구하라. (다) 지름 10 mm, 길이 5 mm, \(B_{\mathrm r} = 1.30\) T인 자석에서 중심의 \(B\)와 \(\mu_0H\), 끝면 가운데와 그 위 10 mm의 \(B\)를 구하라.</p>
+      <p><b>풀이.</b> (가) 옆면의 \(\mathbf K_b = M\hat{\boldsymbol\varphi}\)는 고리 전류 \(M\,dz'\)을 쌓은 것이다. 식 <a class="ref" href="#eq-loop-axis-field"></a>를 \(z'\)에 대해 적분하고 \(\zeta_\pm = z \pm \tfrac l2\)라 하면</p>
+      <div class="formula" id="eq-cylinder-magnet-axis">\[ \begin{aligned} B_z(z) &= \frac{\mu_0M}2\int_{-l/2}^{l/2}\frac{b^2\,dz'}{[b^2 + (z - z')^2]^{3/2}} \\ &= \frac{B_{\mathrm r}}2\bigg[\frac{\zeta_+}{\sqrt{b^2 + \zeta_+^2}} - \frac{\zeta_-}{\sqrt{b^2 + \zeta_-^2}}\bigg] \end{aligned} \]</div>
+      <p>이다. 유한한 솔레노이드의 식이기도 하다(\(M \to nI\)).</p>
+      <p>(나) 전하는 위쪽 끝면에 \(+\mu_0M\), 아래쪽 끝면에 \(-\mu_0M\)이 고르게 있다. 면전하 밀도 \(\sigma\), 반지름 \(b\)인 원판에서 축을 따라 \(\zeta\)만큼 떨어진 곳의 퍼텐셜은 \(\tfrac\sigma{2\varepsilon_0}\big(\sqrt{b^2 + \zeta^2} - \lvert\zeta\rvert\big)\)이다(<a href="../../math-phys/chapters/ch12.html#prob-disk-potential">학부 12장의 원판의 퍼텐셜 문제</a>. 고리를 0에서 \(b\)까지 더한 것이다). \(\zeta\)로 미분하고 \(\sigma/\varepsilon_0\)을 \(\sigma_M/\mu_0 = M\)으로 바꾸면, 위쪽 원판의 몫은 \(H_z = \tfrac M2\big[\operatorname{sgn}\zeta_- - \zeta_-/\sqrt{b^2 + \zeta_-^2}\big]\)이고 아래쪽은 \(\zeta_+\)로 바꾸고 부호를 뒤집은 것이다. 더하면 밖에서는 \(\operatorname{sgn}\)의 몫이 지워져 \(\mu_0H_z\)가 (가)와 같다. 안에서는 그 몫이 \(-M\)이라 \(\mu_0H_z = B_z - \mu_0M\)이다.</p>
+      <p>(다) \(b = l = 5\) mm이다. 중심에서 \(B = 1.30 \times 2.5/\sqrt{5^2 + 2.5^2} = 0.581\) T이고 \(\mu_0H = 0.581 - 1.30 = -0.719\) T이다. 끝면 가운데는 \(0.65 \times 5/\sqrt{50} = 0.460\) T, 그 위 10 mm는 35 mT이다.</p>
+      <p><b>확인.</b> \(l \gg b\)이면 중심에서 \(B \to B_{\mathrm r}\), \(H \to 0\)이고, 끝면 가운데는 \(\tfrac12B_{\mathrm r}\)이다. \(l \ll b\)이면 중심에서 \(B \to 0\), \(H \to -M\)이다. 감자 인자 0과 1의 두 극한이다. 대괄호 안은 차원이 없어 \(B\)의 단위는 \(B_{\mathrm r}\)의 T이다.</p>
+      <p><b>어디에 쓰이나.</b> 얇은 자석은 감자장이 커서 자화를 잃기 쉽다. 말굽자석에 쇠막대를 붙여 보관하는 것은 자기장선의 길을 닫아 이 감자장을 줄이는 일이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 330" role="img" aria-label="위쪽으로 자화된 원기둥 자석의 B의 선. 안에서는 위로, 밖에서는 아래로 흐르는 닫힌 선이다"><text x="10" y="20" class="t">(가) <tspan class="t-math" font-weight="700">B</tspan>의 선</text><g transform="translate(190,178)"><rect x="-31" y="-46.5" width="62" height="93" class="f-acc2-soft" style="stroke:var(--text-dim)"/><g class="s-acc" style="stroke-width:1.6"><g id="f0505-a"><path d="M7.9,0C7.9,-15 7.8,-32.3 10.5,-47C16.6,-80.1 46,-121.8 67.3,-147.6M13.6,0C13.6,-13.7 13.6,-33.9 18.1,-46.7C27.2,-72.6 67.8,-94.1 92.4,-102.6C122.2,-112.9 154.9,-115.8 185.9,-109.3M17.5,0C17.5,-12.7 17.5,-36 23.5,-47C30.2,-59.3 52,-65.6 65,-67.9C80.4,-70.7 96.5,-70.3 111.7,-66.3C142.4,-58 169,-33.6 169,0M20.7,0C20.7,-11.3 20.7,-37.9 27.6,-46.6C32.5,-52.7 49.3,-53.1 56.6,-52.7C66.5,-52.2 76.4,-49.9 85.3,-45.8C103.5,-37.3 117.5,-20.7 117.5,0M23.4,0C23.4,-8 23.6,-16.2 24.3,-24.2C24.6,-27 27.3,-47.4 31.5,-46.4C57.3,-44.3 88.4,-30 88.1,0M25.8,0C25.8,-7.4 26,-14.9 26.6,-22.3C26.8,-24.1 29.2,-44.4 31.4,-42.7C40.7,-36.7 47.6,-34.5 55.7,-25.8C62.3,-18.7 66.6,-9.8 66.6,0M28,0C28,-6.2 28.7,-32.5 31.1,-36.8C41.8,-26.3 51.9,-16.3 51.9,0M30,0C30,-4.1 30.1,-8.3 30.3,-12.4C30.4,-14.5 30.5,-16.5 30.6,-18.6C30.7,-19.6 30.7,-20.7 30.8,-21.7C30.9,-22.2 30.7,-24.2 31.2,-23.2C35.1,-15.9 37.7,-8.4 37.7,0"/></g><use href="#f0505-a" transform="scale(-1,1)"/><use href="#f0505-a" transform="scale(1,-1)"/><use href="#f0505-a" transform="scale(-1,-1)"/><path d="M0,-148V148"/></g><path d="M0,-4.6 L3.3,3.8 L-3.3,3.8 z" class="f-acc"/><path d="M0,-122.6 L3.3,-114.2 L-3.3,-114.2 z" class="f-acc"/><path d="M169,4.6 L165.8,-3.8 L172.3,-3.8 z" class="f-acc"/><path d="M-169,4.6 L-172.3,-3.8 L-165.8,-3.8 z" class="f-acc"/><path d="M117.5,4.6 L114.2,-3.8 L120.7,-3.8 z" class="f-acc"/><path d="M-117.5,4.6 L-120.7,-3.8 L-114.2,-3.8 z" class="f-acc"/><path d="M88.1,4.6 L84.9,-3.8 L91.4,-3.8 z" class="f-acc"/><path d="M-88.1,4.6 L-91.4,-3.8 L-84.9,-3.8 z" class="f-acc"/><path d="M66.6,4.6 L63.3,-3.8 L69.9,-3.8 z" class="f-acc"/><path d="M-66.6,4.6 L-69.9,-3.8 L-63.3,-3.8 z" class="f-acc"/><path d="M51.9,4.6 L48.6,-3.8 L55.2,-3.8 z" class="f-acc"/><path d="M-51.9,4.6 L-55.2,-3.8 L-48.6,-3.8 z" class="f-acc"/><path d="M37.7,4.6 L34.5,-3.8 L41,-3.8 z" class="f-acc"/><path d="M-37.7,4.6 L-41,-3.8 L-34.5,-3.8 z" class="f-acc"/></g></svg><svg viewBox="0 0 380 330" role="img" aria-label="같은 자석의 H의 선. 윗면에서 나와 밖으로도 안으로도 아랫면을 향한다"><text x="10" y="20" class="t">(나) <tspan class="t-math" font-weight="700">H</tspan>의 선</text><g transform="translate(190,178)"><rect x="-31" y="-46.5" width="62" height="93" class="f-acc2-soft" style="stroke:var(--text-dim)"/><g class="s-acc2" style="stroke-width:1.6"><g id="f0505-b"><path d="M10.5,-47C16.6,-80.1 46,-121.8 67.3,-147.6M18.1,-46.7C27.2,-72.6 67.8,-94.1 92.4,-102.6C122.2,-112.9 154.9,-115.8 185.9,-109.3M23.5,-47C30.2,-59.3 52,-65.6 65,-67.9C80.4,-70.7 96.5,-70.3 111.7,-66.3C142.4,-58 169,-33.6 169,0M27.6,-46.6C32.5,-52.7 49.3,-53.1 56.6,-52.7C66.5,-52.2 76.4,-49.9 85.3,-45.8C103.5,-37.3 117.5,-20.7 117.5,0M30.8,-46.5C38,-45 43.2,-45.2 51,-42.8C57.5,-40.8 63.8,-37.9 69.3,-33.9C80.3,-26 88.2,-13.9 88.1,0M27.4,-46.5C28.4,-45.1 29.5,-44.1 31,-43.1C31.4,-42.4 42.4,-36.4 44.2,-35.2C48.2,-32.6 52,-29.7 55.3,-26.3C62.2,-19.1 66.6,-10 66.6,0M23.5,-46.5C25.4,-42.7 27.8,-39.9 30.8,-36.9C32.7,-36.7 43.9,-23.1 45.5,-20.6C49.5,-14.4 51.9,-7.4 51.9,0M18.9,-46.5C21.7,-38.1 26.8,-31.5 31,-23.8C34.6,-14.4 37.7,-11.2 37.7,0M9.9,-46.5C12.4,-30.5 18.1,-16 18,0.4"/></g><use href="#f0505-b" transform="scale(-1,1)"/><use href="#f0505-b" transform="scale(1,-1)"/><use href="#f0505-b" transform="scale(-1,-1)"/><path d="M0,-148V148"/></g><path d="M0,26.6 L-3.3,18.2 L3.3,18.2 z" class="f-acc2"/><path d="M0,-122.6 L3.3,-114.2 L-3.3,-114.2 z" class="f-acc2"/><path d="M169,4.6 L165.8,-3.8 L172.3,-3.8 z" class="f-acc2"/><path d="M-169,4.6 L-172.3,-3.8 L-165.8,-3.8 z" class="f-acc2"/><path d="M117.5,4.6 L114.2,-3.8 L120.7,-3.8 z" class="f-acc2"/><path d="M-117.5,4.6 L-120.7,-3.8 L-114.2,-3.8 z" class="f-acc2"/><path d="M88.1,4.6 L84.9,-3.8 L91.4,-3.8 z" class="f-acc2"/><path d="M-88.1,4.6 L-91.4,-3.8 L-84.9,-3.8 z" class="f-acc2"/><path d="M66.6,4.6 L63.3,-3.8 L69.9,-3.8 z" class="f-acc2"/><path d="M-66.6,4.6 L-69.9,-3.8 L-63.3,-3.8 z" class="f-acc2"/><path d="M51.9,4.6 L48.6,-3.8 L55.2,-3.8 z" class="f-acc2"/><path d="M-51.9,4.6 L-55.2,-3.8 L-48.6,-3.8 z" class="f-acc2"/><path d="M37.7,4.6 L34.5,-3.8 L41,-3.8 z" class="f-acc2"/><path d="M-37.7,4.6 L-41,-3.8 L-34.5,-3.8 z" class="f-acc2"/><rect x="34" y="-68.5" width="36" height="20" rx="4" class="f-elev" style="stroke:none"/><rect x="34" y="48.5" width="36" height="20" rx="4" class="f-elev" style="stroke:none"/><text x="52" y="-54.5" class="t-math" text-anchor="middle">+<tspan font-style="italic">σ</tspan><tspan dy="4" font-size="11" font-style="italic">M</tspan></text><text x="52" y="62.5" class="t-math" text-anchor="middle">−<tspan font-style="italic">σ</tspan><tspan dy="4" font-size="11" font-style="italic">M</tspan></text></g></svg></div>
+      <figcaption><b>그림 5-5.</b> 위쪽으로 자화된 원기둥 자석(길이는 반지름의 세 배)을 축을 지나는 평면으로 자른 모습. (가) \(\mathbf B\)의 선은 끊기지 않고, 옆면에서 속박 전류 때문에 꺾인다. (나) \(\mathbf H\)의 선은 윗면의 \(+\sigma_M\)에서 나와 안팎으로 갈라져 아랫면의 \(-\sigma_M\)으로 간다. 자석 밖에서 두 그림은 같다. 가운데 단면에서 플럭스를 여덟으로 나누어 선을 골랐고, 선의 간격은 세기를 나타내지 않는다.</figcaption>
+    </figure>
+    <p>그림이 첫 물음에 답한다. 극은 자화가 끝나는 자리를 전하처럼 적은 이름이고, 자석 밖의 장과 자석끼리의 힘을 계산할 때는 진짜 전하처럼 써도 된다. 자석을 자르면 자른 면에서도 자화가 끝나므로 \(\pm\sigma_M\)이 새로 생긴다. 따로 떼어 낼 수 있는 것은 처음부터 없었다. 그래도 아주 길고 가는 자석의 한쪽 끝 근처만 보면 극 하나가 있는 것과 구별되지 않는다. 이 생각을 끝까지 밀면 자기 단극과 그 양자화 조건이 나온다(<a class="ref" href="#prob-solenoid-end-monopole"></a>).</p>
+    <div class="box ex" id="ex-magnet-forces"><div class="box-h">두 자석의 힘과 철판에 붙는 힘</div>
+      <p><a class="ref" href="#ex-cylinder-magnet-axis"></a> (다)의 자석 두 개를 축을 맞추어 같은 방향으로 놓는다. 중심 사이의 거리는 \(d\)다. (가) 멀리 있을 때의 힘을 쌍극자로 어림하라. (나) 정확한 값과 견주어라. (다) 자석 하나를 두꺼운 철판에 붙이면 떼는 데 얼마의 힘이 드는가?</p>
+      <p><b>풀이.</b> (가) 축 위에서 쌍극자의 장은 \(B_z = \mu_0m/(2\pi z^3)\)이다. 식 <a class="ref" href="#eq-magnetic-dipole-force"></a>에서 \(F_z = m\,\partial_zB_z\)이므로</p>
+      <div class="formula" id="eq-coaxial-dipole-force">\[ F = \frac{3\mu_0m^2}{2\pi d^4} \]</div>
+      <p>으로 당긴다. \(m = MV = 1.0345 \times 10^6 \times 3.927 \times 10^{-7} = 0.406\) A·m²이다.</p>
+      <p>(나) 정확한 힘은 끝면의 전하 원판 네 쌍이 주고받는 힘의 합이다. 원판 하나가 거리 \(\zeta\)에 만드는 장은 \(H_z = \tfrac{\sigma_Mb}{2\mu_0}\int_0^\infty J_0(ks)J_1(kb)e^{-k\zeta}dk\)이다(증명 없이 쓴다. \(\zeta \to 0^+\)에서 적분은 원판 위에서 \(1/b\), 밖에서 0이다). 이것을 마주 보는 원판에서 적분해 네 쌍을 더하면</p>
+      <div class="formula">\[ \begin{aligned} F &= \frac{\pi b^2B_{\mathrm r}^2}{\mu_0}\Big[\mathcal J\Big(\frac{d - l}b\Big) \\ &\quad - 2\mathcal J\Big(\frac db\Big) + \mathcal J\Big(\frac{d + l}b\Big)\Big] \\ \mathcal J(t) &= \int_0^\infty J_1(x)^2\,e^{-xt}\,\frac{dx}x \end{aligned} \]</div>
+      <p>이다. \(\mathcal J(0) = \tfrac12\)이다. 표의 "정확한 값"은 이 적분을 수치로 구한 것이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(d\)</th><th>5 mm (맞닿음)</th><th>10 mm</th><th>20 mm</th><th>50 mm</th><th>100 mm</th></tr></thead>
+        <tbody>
+          <tr><td>정확한 값</td><td>33.2 N</td><td>4.92 N</td><td>0.506 N</td><td>15.3 mN</td><td>0.982 mN</td></tr>
+          <tr><td>쌍극자 어림</td><td>158 N</td><td>9.90 N</td><td>0.619 N</td><td>15.8 mN</td><td>0.990 mN</td></tr>
+          <tr><td>어림의 넘침</td><td>377%</td><td>101%</td><td>22%</td><td>3.4%</td><td>0.8%</td></tr>
+        </tbody>
+      </table></div>
+      <p>(다) 두껍고 넓으며 \(\mu_r\)이 아주 큰 철판의 바로 밖에서는 \(\mathbf H\)의 접선 성분이 0에 가깝다. 도체 표면의 전기장과 같은 조건이므로 영상으로 바꿀 수 있고, 철판은 거울 자리에 같은 방향으로 놓인 똑같은 자석과 같다. 붙어 있으면 맞닿은 두 자석이므로 33 N이다. 3 g짜리 자석이 제 무게의 천 배가 넘는 힘으로 붙는다. 틈이 1 mm만 벌어져도 영상은 2 mm 멀어져 12.8 N으로 준다.</p>
+      <p><b>확인.</b> 표의 넘침은 \(d\)가 두 배가 될 때 약 \(\tfrac14\)로 준다. 버린 항이 \((b/d)^2\)과 \((l/d)^2\)에 비례하는 것과 맞다. 식 <a class="ref" href="#eq-coaxial-dipole-force"></a>의 차원은 (N/A²)(A·m²)²/(m⁴) = N이다. 붙는 힘은 <a href="ch01.html#prob-sheet-force-average-field">1장 문제 1.5</a>의 압력 \(B^2/(2\mu_0)\)에 끝면의 장을 \(B_{\mathrm r}\)로 넣은 한계 53 N보다 작다. 실제 자석은 겉의 도금과 철의 포화 때문에 이보다 약하다.</p>
+      <p><b>어디에 쓰이나.</b> 원자의 모멘트 둘도 \(1/d^4\)의 힘을 주고받는다. 이 힘은 철의 원자 모멘트를 나란히 세우기에는 너무 약하고, 강자성에는 다른 원인이 필요하다.</p>
+    </div>
+    <div class="callout deep"><strong>자화는 어떻게 남는가</strong><p>강자성체에 장을 걸었다가 없애도 자화가 0으로 돌아가지 않고, 같은 \(\mathbf H\)에서도 지난 이력에 따라 \(\mathbf M\)이 다르다. 이것을 <span class="term">이력</span> <span class="en">(hysteresis)</span>이라 한다. 원자의 모멘트를 나란히 세우는 것은 자기력이 아니라 전자들의 전기적 반발과 파울리 원리에서 나오는 양자 효과이고, 자화된 구역들의 벽이 결함에 걸리는 것이 기억을 만든다. 이 책은 이 결과를 유도하지 않고, 주어진 \(\mathbf M\)이나 \(\mu_r\)에서 출발한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 5.7 -->
+  <section id="s7">
+    <h2>자기 차폐와 완전 반자성체</h2>
+    <p>중성자의 전기 쌍극자 모멘트를 찾는 실험에는 자기장의 기울기가 5분 동안 3 pT/m도 변하지 않는 방이 필요하다. 바깥의 자연 자기장은 100 nT쯤 천천히 흔들린다. 뮌헨 공과대학의 차폐실은 이 흔들림을 약 100 fT로, 백만분의 일로 줄인다(I. Altarev 외, J. Appl. Phys. 117, 183903 (2015), arXiv:1501.07861 (v4)). 전기장이라면 도체 상자면 충분하다. 자유 전하가 겉면으로 움직여 안의 장을 정확히 0으로 만든다. 자기에는 자유로운 자기 전하가 없으니 같은 방법은 통하지 않는다. 그러면 정적인 자기장을 무엇으로, 얼마나 막을 수 있을까?</p>
+
+    <h3 id="s7-shell">투자율이 큰 구 껍질</h3>
+    <p><b>유도.</b> 안 반지름 \(a\), 바깥 반지름 \(b\), 투자율 \(\mu_r\)인 구 껍질을 균일한 \(\mathbf B_0 = \mu_0\mathbf H_0\) 속에 놓는다. 세 영역 모두에서 \(\nabla^2\phi_{\mathrm m} = 0\)이고 멀리서 \(\phi_{\mathrm m} \to -H_0r\cos\theta\)이다. \(\phi_{\mathrm m} = -H_0\,u(r)\cos\theta\)로 놓으면 \(l = 1\)인 두 해 \(r\)과 \(1/r^2\)만 필요하다.</p>
+    <div class="formula" id="eq-shell-potential-ansatz">\[ u(r) = \begin{cases} \kappa r & (r &lt; a) \\ \beta r + \gamma/r^2 & (a &lt; r &lt; b) \\ r - p/r^2 & (r > b) \end{cases} \]<div class="where">구하려는 것은 안쪽 빈 곳의 \(B_{\text{안}}/B_0 = \kappa\). 껍질의 모멘트는 \(m = 4\pi pH_0\)이고, 여기서 \(p\)는 길이의 세제곱이다(<a class="ref" href="#calc-magnetized-sphere-fields"></a>에서는 길이를 \(a\)로 나누어 차원이 없었다).</div></div>
+    <p>경계마다 \(\phi_{\mathrm m}\)과, 그 영역의 투자율을 곱한 \(\partial_r\phi_{\mathrm m}\)이 이어진다. (1) <i>안쪽 경계.</i> \(G = \gamma/a^3\)이라 하면 \(\kappa = \beta + G\), \(\kappa = \mu_r(\beta - 2G)\)이다. 둘을 풀면</p>
+    <div class="formula">\[ \begin{aligned} \beta &= \frac{2\mu_r + 1}{3\mu_r}\,\kappa \\ G &= \frac{\mu_r - 1}{3\mu_r}\,\kappa \end{aligned} \]</div>
+    <p>이다. (2) <i>바깥 경계.</i> \(\nu = a^3/b^3\)이라 하면 \(\beta + G\nu = 1 - p/b^3\), \(\mu_r(\beta - 2G\nu) = 1 + 2p/b^3\)이다. 첫 식의 두 배를 둘째 식에 더해 \(p\)를 지우면</p>
+    <div class="formula">\[ (\mu_r + 2)\,\beta - 2(\mu_r - 1)\,\nu G = 3 \]</div>
+    <p>이다. (3) (1)의 \(\beta\)와 \(G\)를 넣으면 \(\kappa\)가 나온다.</p>
+    <div class="formula" id="eq-shell-shielding-factor">\[ \begin{aligned} \frac{B_{\text{안}}}{B_0} &= \frac{9\mu_r}{(2\mu_r + 1)(\mu_r + 2) - 2\nu(\mu_r - 1)^2} \\ &\approx \frac9{2\mu_r(1 - a^3/b^3)} \end{aligned} \]<div class="where">\(\nu = a^3/b^3\). 둘째 줄은 \(\mu_r(1 - \nu) \gg 1\)일 때의 어림이고, 약 \((5 + 4\nu)/[2\mu_r(1 - \nu)]\)의 비율만큼 크다.</div></div>
+    <p>안쪽의 장은 균일하고, 도체와 달리 0이 아니다. 두께가 \(t = b - a \ll b\)이면 \(1 - \nu \approx 3t/b\)이므로, \(\mu_rt/b \gg 1\)일 때 비는 \(3b/(2\mu_rt)\)이다. <b>차폐를 정하는 것은 투자율과 두께의 곱을 크기로 나눈 값이고, 같은 두께라면 방이 클수록 나쁘다.</b> \(\mu_r = 2 \times 10^4\), \(b = 10\) cm, \(t = 1\) mm이면 \(7.5 \times 10^{-3}\)이라 50 μT의 지구 자기장이 0.38 μT로 준다. 도체는 장선을 겉면에서 끝내지만, 자성체는 장선이 지나기 쉬운 길을 내주어 돌아가게 할 뿐이다(그림 5-6 (가)).</p>
+    <div class="box code" id="code-magnetic-shell-shielding" data-run="python" data-packages="numpy" data-check="calc-magnetized-sphere-fields eq-shell-shielding-factor">
+      <div class="box-h">경계 조건의 연립방정식: 구, 껍질, 겹친 껍질의 차폐</div>
+      <p>5.5절의 <a class="ref" href="#calc-magnetized-sphere-fields"></a>의 두 구를 경계 조건의 연립방정식으로 다시 풀고, 미지수가 넷인 껍질로 넓혀 식 <a class="ref" href="#eq-shell-shielding-factor"></a>와 맞춘다. 이어서 껍질을 여러 겹 겹친다. 안쪽에서 \((\kappa, \gamma) = (1, 0)\)으로 시작해 경계를 지날 때마다 두 조건으로 다음 영역의 \((\kappa, \gamma)\)를 정하면, 맨 바깥의 \(\kappa\)가 \(B_0/B_{\text{안}}\)이다. 두 겹에 쓴 철의 부피는 한 겹과 같다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# φ_m = -(βr + γ/r²) cosθ 꼴을 경계마다 잇는다
+# 길이는 b, 장은 B0(자화된 구는 M)로 나눈다
+
+# 1) 손 계산 5.2: 자화된 구. 안 c1 r cosθ, 밖 c2 cosθ/r²
+c1, c2 = np.linalg.solve([[1, -1],     # φ_m이 이어진다
+                          [-1, -2]],   # -c1 + M = 2 c2 (B의 법선)
+                         [0, -1])
+print(f"자화된 구: H/M = {-c1:.6f}, B/(μ0 M) = {1 - c1:.6f}")
+assert abs(c1 - 1 / 3) &lt; 1e-12 and abs(c2 - 1 / 3) &lt; 1e-12
+
+# 2) 안 반지름 a인 껍질: 미지수 κ, β, γ, p의 연립방정식
+def shell(mur, a, b=1.0):
+    A = [[a, -a, -1 / a**2, 0],
+         [1, -mur, 2 * mur / a**3, 0],
+         [0, b, 1 / b**2, 1 / b**2],
+         [0, mur, -2 * mur / b**3, -2 / b**3]]
+    kappa, beta, gamma, p = np.linalg.solve(A, [0, 0, b, 1])
+    return kappa, beta, p              # B안/B0, 껍질의 β, m/(4πH0)
+
+_, beta, p = shell(100, 1e-4)          # 속이 거의 찬 구 (a = 1e-4)
+print(f"μr = 100인 구: B안/B0 = {100 * beta:.6f}, p = {p:.6f}")
+assert abs(100 * beta - 300 / 102) &lt; 1e-9
+assert abs(p - 99 / 102) &lt; 1e-9
+mur, a = 5000, 0.9
+kappa = shell(mur, a)[0]
+exact = 9 * mur / ((2 * mur + 1) * (mur + 2)
+                   - 2 * a**3 * (mur - 1)**2)
+rough = 9 / (2 * mur * (1 - a**3))
+print(f"껍질: {kappa:.5e}, 큰 μr의 어림 {rough:.5e}")
+assert abs(kappa / exact - 1) &lt; 1e-9
+
+# 3) μr → 0: 완전 반자성체
+kappa, _, p = shell(1e-9, a)
+print(f"μr → 0: B안/B0 = {kappa:.1e}, p = {p:.6f}")
+assert abs(p + 1 / 2) &lt; 1e-6
+
+# 4) 넓히기: 겹친 껍질. 경계마다 (κ, γ)를 밖으로 옮긴다
+def nested(shells, mur):
+    ka, ga = 1.0, 0.0
+    for a, b in shells:
+        for r, m1, m2 in ((a, 1, mur), (b, mur, 1)):
+            pot = ka + ga / r**3
+            flux = m1 * (ka - 2 * ga / r**3) / m2
+            ka, ga = (2 * pot + flux) / 3, (pot - flux) * r**3 / 3
+    return 1 / ka
+assert abs(nested([(0.9, 1)], mur) / exact - 1) &lt; 1e-9   # 검산
+half = (1 - 0.9**3) / 2                # 철의 부피를 반씩 나눈다
+inner = (0.9, np.cbrt(0.9**3 + half))
+for gap in (0.0, 0.05, 0.1, 0.2):
+    c = inner[1] + gap
+    two = nested([inner, (c, np.cbrt(c**3 + half))], mur)
+    print(f"두 겹, 틈 {gap:.2f}: {two:.3e} (한 겹의 {two / exact:.4f}배)")</code></pre>
+      <pre class="code-out"><code>자화된 구: H/M = -0.333333, B/(μ0 M) = 0.666667
+μr = 100인 구: B안/B0 = 2.941176, p = 0.970588
+껍질: 3.31136e-03, 큰 μr의 어림 3.32103e-03
+μr → 0: B안/B0 = 1.7e-08, p = -0.500000
+두 겹, 틈 0.00: 3.311e-03 (한 겹의 1.0000배)
+두 겹, 틈 0.05: 2.818e-04 (한 겹의 0.0851배)
+두 겹, 틈 0.10: 1.823e-04 (한 겹의 0.0551배)
+두 겹, 틈 0.20: 1.408e-04 (한 겹의 0.0425배)</code></pre>
+      <p class="code-note">첫 두 줄이 손 계산의 값이다. 셋째 줄의 어림은 0.29% 크고, 버린 항의 크기 \((5 + 4\nu)/[2\mu_r(1 - \nu)]\)와 맞다. 넷째 줄은 \(\mu_r \to 0\)에서 안의 장이 0이 되고 \(p \to -\tfrac12\), 곧 \(m \to -2\pi b^3H_0\)이 됨을 보인다(이 절 뒤쪽의 완전 반자성 구). 마지막 네 줄이 겹침의 효과다. 틈이 없으면 한 겹과 같지만, 바깥 반지름의 5%만 벌려도 안의 장이 12분의 1, 10%이면 18분의 1로 준다. 바깥 껍질이 줄인 장을 안쪽 껍질이 다시 줄이는데, 둘이 붙어 있으면 자기장선이 한 껍질처럼 함께 돌아가 버리기 때문이다. 실제 차폐실이 얇은 껍질을 띄워 여러 겹 두는 까닭이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 300" role="img" aria-label="투자율이 큰 구 껍질 둘레의 자기장선. 선이 껍질로 모여들어 껍질 속을 돌아가고 안쪽 빈 곳에는 드물다"><text x="10" y="20" class="t">(가) 투자율이 큰 껍질</text><g transform="translate(190,164)"><path d="M-68,0a68,68 0 1 0 136,0a68,68 0 1 0 -136,0z M-49,0a49,49 0 1 0 97.9,0a49,49 0 1 0 -97.9,0z" class="f-acc2-soft" fill-rule="evenodd"/><g class="s-acc" style="stroke-width:1.6"><g id="f0506-a"><path d="M9.8,-132C9.6,-121.3 9.3,-110.5 8.8,-99.8C8.3,-89 7.2,-78.3 6.7,-67.6C7.1,-62.6 7.7,-55.7 10.9,-51.7C14.5,-47.1 21.4,-45.4 24.2,-42.5C24.2,-28.3 24.2,-14.2 24.2,0M29.6,-132C29,-120.6 28.1,-109.2 26.6,-97.9C25.9,-92.2 25,-86.6 23.8,-81C23.3,-78.4 20,-64.9 20,-64.7C25.5,-40.1 50.4,-32.3 49.9,0M49.9,-132C48.9,-119.4 47.5,-106.7 45,-94.4C43.8,-88.3 42.3,-82.2 40.3,-76.2C39.3,-73.3 38.3,-70.3 37.1,-67.4C36.6,-66.4 33.2,-59.3 33.4,-58.9C39.9,-37.1 53.1,-25.6 53.1,0M70.8,-132C69.5,-117.6 67.7,-102.9 64.4,-88.9C62.7,-81.7 60.6,-74.6 57.7,-67.9C56.2,-64.5 54.6,-61.3 52.7,-58.1C51.1,-55.6 47.5,-51.3 46.6,-49.5C51.7,-32.1 57.7,-18.7 57.7,0M92.3,-132C90.8,-114.3 88.7,-96 84.5,-78.8C82.5,-70.1 79.8,-61.3 76,-53.2C74.2,-49.2 71.9,-45.2 69.3,-41.6C67.9,-39.8 66.4,-38 64.8,-36.4C63.5,-35.1 60.6,-33 59.9,-32.1C62.1,-21.4 63.7,-11 63.7,0M114.2,-132C112.6,-109.6 110.2,-87.3 106.1,-65.2C104,-54.2 101.5,-43.4 98.8,-32.6C96.2,-22.3 93,-10.6 93.1,0M136.3,-132C135,-109.8 133.2,-87.8 130.9,-65.7C128.6,-43.9 125.8,-21.9 125.8,0M158.5,-132C156.6,-88.3 152.2,-43.6 152.2,0M180.8,-132C179.3,-88.1 176.7,-43.9 176.7,0"/></g><use href="#f0506-a" transform="scale(-1,1)"/><use href="#f0506-a" transform="scale(1,-1)"/><use href="#f0506-a" transform="scale(-1,-1)"/></g><path d="M49.9,-4.6 L53.2,3.8 L46.6,3.8 z" class="f-acc"/><path d="M-49.9,-4.6 L-46.6,3.8 L-53.2,3.8 z" class="f-acc"/><path d="M57.7,-4.6 L61,3.8 L54.4,3.8 z" class="f-acc"/><path d="M-57.7,-4.6 L-54.4,3.8 L-61,3.8 z" class="f-acc"/><path d="M93.1,-4.6 L96.4,3.8 L89.8,3.8 z" class="f-acc"/><path d="M-93.1,-4.6 L-89.8,3.8 L-96.4,3.8 z" class="f-acc"/><path d="M152.2,-4.6 L155.5,3.8 L149,3.8 z" class="f-acc"/><path d="M-152.2,-4.6 L-149,3.8 L-155.5,3.8 z" class="f-acc"/></g></svg><svg viewBox="0 0 380 300" role="img" aria-label="완전 반자성 구 둘레의 자기장선. 선이 구를 비켜 가고 옆에서 촘촘해진다"><text x="10" y="20" class="t">(나) 완전 반자성 구</text><g transform="translate(190,164)"><circle cx="0" cy="0" r="68" class="f-acc2-soft"/><g class="s-acc" style="stroke-width:1.6"><g id="f0506-b"><path d="M11.7,-132C12,-119.6 12.2,-106.4 13.7,-94.1C15.7,-77.1 18.6,-72.9 32.3,-63C54,-47.3 68.6,-28 68.6,0M34.9,-132C36.1,-107.2 37.7,-86.8 50.1,-64.7C62.5,-42.4 73.2,-26.9 73.2,0M57.5,-132C59,-108.4 61.7,-88.1 68.5,-65.4C75.3,-42.8 82.4,-24.2 82.3,0M79.7,-132C81,-109.3 83.5,-87.9 87.4,-65.6C91.3,-43.6 95.5,-22.4 95.4,0M101.4,-132C102.6,-109.8 104.5,-87.9 106.8,-65.7C109.1,-43.7 111.4,-22.2 111.4,0M123,-132C124.8,-88.2 129.4,-43.7 129.4,0M144.5,-132C145.9,-88.1 148.7,-43.9 148.7,0M166,-132C167,-88 168.8,-44 168.8,0"/></g><use href="#f0506-b" transform="scale(-1,1)"/><use href="#f0506-b" transform="scale(1,-1)"/><use href="#f0506-b" transform="scale(-1,-1)"/></g><path d="M73.2,-4.6 L76.5,3.8 L69.9,3.8 z" class="f-acc"/><path d="M-73.2,-4.6 L-69.9,3.8 L-76.5,3.8 z" class="f-acc"/><path d="M95.4,-4.6 L98.7,3.8 L92.1,3.8 z" class="f-acc"/><path d="M-95.4,-4.6 L-92.1,3.8 L-98.7,3.8 z" class="f-acc"/><path d="M129.4,-4.6 L132.7,3.8 L126.2,3.8 z" class="f-acc"/><path d="M-129.4,-4.6 L-126.2,3.8 L-132.7,3.8 z" class="f-acc"/><path d="M168.8,-4.6 L172.1,3.8 L165.5,3.8 z" class="f-acc"/><path d="M-168.8,-4.6 L-165.5,3.8 L-172.1,3.8 z" class="f-acc"/></g></svg></div>
+      <figcaption><b>그림 5-6.</b> 균일한 자기장(위쪽)에 놓은 두 물체의 자기장선. (가) \(\mu_r = 30\), \(a/b = 0.72\)인 껍질. 선이 껍질로 모여 돌아가고, 안에는 \(0.20B_0\)이 남는다. (나) 완전 반자성 구. 선이 들어가지 못하고 옆으로 밀려 적도에서 \(\tfrac32B_0\)이 된다. 두 그림 모두 멀리서 간격이 같은 선을 골랐고, 선의 간격은 세기를 나타내지 않는다.</figcaption>
+    </figure>
+
+    <h3 id="s7-diamagnet">자기장을 밀어내는 물체</h3>
+    <p>결함이 적은 납이나 주석을 충분히 식히면 안에 있던 자기장까지 밀려난다. 약한 정적인 장에서 이런 초전도체는 다음 모형으로 잘 그려진다.</p>
+    <div class="box def" id="def-perfect-diamagnet"><div class="box-h">완전 반자성체</div>
+      <p>안에서 \(\mathbf B = 0\)인 물체의 모형이고 <span class="term">완전 반자성체</span> <span class="en">(perfect diamagnet)</span>라 한다. 바깥 장은 겉면에서 다음을 만족하고, 겉면에는 전류 \(\mathbf K\)가 흐른다. \(\hat{\mathbf n}\)은 바깥 법선이다.</p>
+      <div class="formula" id="eq-perfect-diamagnet-boundary">\[ \begin{aligned} \hat{\mathbf n}\cdot\mathbf B &= 0 \\ \mathbf K &= \frac1{\mu_0}\,\hat{\mathbf n}\times\mathbf B \end{aligned} \]</div>
+      <p>실제 초전도체에서 장은 겉에서 얇은 층까지 스며든다. 물체가 그 층보다 크지 않거나 장이 세면 이 모형은 깨진다.</p>
+    </div>
+    <p>도체 겉면의 전기장은 법선 방향이고, 완전 반자성체 겉면의 자기장은 접선 방향이다. 구에서 풀어 보자. 바깥에서 \(\nabla^2\phi_{\mathrm m} = 0\), 겉면에서 \(\partial_r\phi_{\mathrm m} = 0\), 멀리서 \(\phi_{\mathrm m} \to -H_0r\cos\theta\)인 노이만 문제다. <a class="ref" href="#thm-magnetostatic-uniqueness"></a>은 \(\mu_r > 0\)을 가정하므로 쓸 수 없고, 풀이가 하나뿐이라는 근거는 <a href="../../math-phys/chapters/ch17.html#thm-uniqueness-laplace">학부 17장의 유일성 정리</a>의 노이만 경우다. 바깥의 \(u = r - p/r^2\)에서 \(B_r \propto u' = 1 + 2p/r^3\)이 \(r = a\)에서 0이므로 \(p = -\tfrac12a^3\)이다.</p>
+    <div class="formula" id="eq-perfect-diamagnet-sphere">\[ \begin{aligned} B_r &= B_0\Big(1 - \frac{a^3}{r^3}\Big)\cos\theta \\ B_\theta &= -B_0\Big(1 + \frac{a^3}{2r^3}\Big)\sin\theta \\ \mathbf K &= -\frac{3B_0}{2\mu_0}\sin\theta\,\hat{\boldsymbol\varphi} \\ \mathbf m &= -2\pi a^3\,\mathbf H_0 \end{aligned} \]</div>
+    <p>식 <a class="ref" href="#eq-permeable-sphere-field"></a>에서 \(\mu_r \to 0\)으로 보낸 것과 같다. 적도에서 자기장은 \(\tfrac32B_0\)이다. 바깥 장을 올리면 적도가 가장 먼저 초전도를 깨는 세기에 이른다.</p>
+    <div class="callout warn"><strong>안의 \(\mathbf H\)는 얼마인가</strong><p>\(\mu_r = 0\)인 자성체로 보면 겉면의 전류는 속박 전류이고 안에서 \(\mathbf H = \tfrac32\mathbf H_0\), \(\mathbf M = -\mathbf H\)이다. 겉면의 전류를 실제로 흐르는 자유 전류로 보면 안에서 \(\mathbf M = 0\), \(\mathbf H = 0\)이다. 두 말은 같은 \(\mathbf B\)를 주고, 재는 것은 \(\mathbf B\)다. 어느 쪽을 쓰든 섞지만 않으면 된다.</p></div>
+    <div class="box ex" id="ex-superconducting-sphere-currents"><div class="box-h">초전도 구의 겉면을 도는 전류</div>
+      <p>반지름 1.0 cm인 초전도 구를 10 mT의 균일한 자기장에 놓는다. 완전 반자성체로 보고 (가) 적도의 자기장과 표면 전류 밀도, (나) 구를 도는 전체 전류, (다) 모멘트를 구하라. (라) 표면 전류에서 모멘트를 직접 구해 (다)를 확인하라.</p>
+      <p><b>풀이.</b> (가) 적도의 자기장은 15 mT이고, \(K = 0.015/\mu_0 = 1.19 \times 10^4\) A/m이다. (나) 자오선을 가로지르는 전류를 더한다. \(I = \int_0^\pi Ka\,d\theta = \tfrac{3B_0a}{2\mu_0}\int_0^\pi\sin\theta\,d\theta = 3B_0a/\mu_0 = 239\) A이다. (다) \(m = -2\pi a^3B_0/\mu_0 = -0.0500\) A·m²이다.</p>
+      <p>(라) 극각 \(\theta\)의 띠는 넓이 \(\pi a^2\sin^2\theta\)인 고리에 전류 \(Ka\,d\theta\)를 흘린 것이다.</p>
+      <div class="formula">\[ \begin{aligned} m &= -\frac{3B_0}{2\mu_0}\,\pi a^3\int_0^\pi\sin^3\theta\,d\theta \\ &= -\frac{3B_0}{2\mu_0}\,\pi a^3\cdot\frac43 = -\frac{2\pi a^3B_0}{\mu_0} \end{aligned} \]</div>
+      <p><b>확인.</b> 전류가 구 안에 만드는 장은 식 <a class="ref" href="#eq-magnetized-sphere-field"></a>에서 \(M\)을 \(-\tfrac{3B_0}{2\mu_0}\)으로 놓은 \(\tfrac23\mu_0M = -B_0\)이다. 바깥 장을 정확히 지운다. \(K\)의 차원은 (T)/(N/A²) = A/m이다.</p>
+      <p><b>어디에 쓰이나.</b> 빨리 진동하는 자기장 속에서는 보통의 금속도 이렇게 된다. 유도된 전류가 겉면에 몰려 장을 막고, \(\alpha_{\mathrm m}\)이 \(-2\pi a^3\)으로 다가간다(<a href="ch06.html#eq-sphere-magnetic-polarizability">6장의 도체 구의 자기 편극률</a>).</p>
+    </div>
+    <div class="callout deep"><strong>초전도체의 겉면</strong><p>이 절은 경계 조건까지만 다룬다. F. London과 H. London의 식 \(\nabla\times\mathbf J = -\mathbf B/(\mu_0\lambda_{\mathrm L}^2)\)을 앙페르 법칙에 넣으면 \(\nabla^2\mathbf B = \mathbf B/\lambda_{\mathrm L}^2\)이고, 장은 겉에서 \(e^{-x/\lambda_{\mathrm L}}\)로 준다. 이 식의 근거는 양자역학에 있고 여기서는 진술만 한다. 깨끗한 나이오븀의 고유한 값으로 \(\lambda_{\mathrm L} = 29.1(10)\) nm가 보고되었다(R. M. L. McFadden 외, Phys. Rev. B 113, L060508 (2026), arXiv:2511.02913 (v2). 산소를 넣어 불순물의 양을 바꾼 시료들의 차폐 곡선을 뮤온으로 재고, 런던 식보다 넓은 비국소 모형으로 맞춘 값이다). 불순물이 있는 시료에서는 장이 더 깊이 스며들고, 곡선도 꼭 지수 함수는 아니다. 장이 안에서 0이라는 것은 전도도가 무한하다는 것과 다르다. 전도도만 무한하면 자기장이 변하지 못할 뿐이고, 식히기 전에 있던 장은 안에 남는다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>고리의 장</b>: 축 위에서 \(B_z = \tfrac12\mu_0Ia^2/(a^2 + z^2)^{3/2}\)이고, 축 밖은 완전 타원 적분으로 닫힌다(식 <a class="ref" href="#eq-loop-vector-potential"></a>). 간격이 반지름과 같은 헬름홀츠 코일은 가운데에서 2계 도함수가 0이고 \(B(0) = (4/5)^{3/2}\mu_0I/a\)이다.</li>
+      <li><b>벡터 퍼텐셜</b> \(\mathbf A = \tfrac{\mu_0}{4\pi}\int\mathbf J/R\,d^3r'\)에서 게이지에 무관한 것은 순환 \(\oint\mathbf A\cdot d\mathbf l = \Phi\)다. 솔레노이드 밖에서는 \(\mathbf B = 0\)이지만 \(A_\varphi = \Phi/(2\pi s)\)이고 없앨 수 없다.</li>
+      <li><b>자기 쌍극자</b> \(\mathbf m = \tfrac12\int\mathbf r\times\mathbf J\,d^3r\)은 원점에 무관하고, 장은 식 <a class="ref" href="#eq-magnetic-dipole-field"></a>다. 원점의 접촉 항 \(+\tfrac{2\mu_0}3\mathbf m\,\delta^3(\mathbf r)\)의 부호와 크기는 쌍극자의 정체가 자기 전하 한 쌍이 아니라 전류 고리임을 말해 준다.</li>
+      <li><b>힘과 토크</b>: \(\mathbf F = \nabla(\mathbf m\cdot\mathbf B)\), \(\boldsymbol\tau = \mathbf m\times\mathbf B\), \(W = -\mathbf m\cdot\mathbf B\). 전하와 질량이 함께 움직이면 \(\mathbf m = \tfrac q{2m_q}\mathbf L\)이고, 전자의 스핀은 그 두 배(\(g \approx 2\))다.</li>
+      <li><b>자성체</b>는 속박 전류 \(\mathbf J_b = \nabla\times\mathbf M\), \(\mathbf K_b = \mathbf M\times\hat{\mathbf n}\)과 같다. \(\mathbf H = \mathbf B/\mu_0 - \mathbf M\)이면 \(\nabla\times\mathbf H = \mathbf J_f\)이고, 경계에서 \(\mathbf B\)의 법선 성분과 (자유 면전류가 없으면) \(\mathbf H\)의 접선 성분이 이어진다.</li>
+      <li><b>자유 전류가 없으면</b> \(\mathbf H = -\nabla\phi_{\mathrm m}\)인 경계값 문제다. 자화된 구 안에서 \(\mathbf H = -\tfrac13\mathbf M\), \(\mathbf B = \tfrac23\mu_0\mathbf M\)이고, 투자율이 있는 구 안에서 \(\mathbf B = \tfrac{3\mu_r}{\mu_r + 2}\mathbf B_0\)이다. \(\mathbf E \leftrightarrow \mathbf H\), \(\mathbf D \leftrightarrow \mathbf B\)로 바꾸면 유전체 구다.</li>
+      <li><b>영구 자석</b>에서는 \(\int\mathbf B\cdot\mathbf H\,d^3r = 0\)이라 안에 \(\mathbf B\)와 \(\mathbf H\)가 거스르는 곳이 있다. 극은 자화가 끝나는 자리의 이름 \(\sigma_M = \mu_0\mathbf M\cdot\hat{\mathbf n}\)이다.</li>
+      <li><b>차폐</b>: 구 껍질 안의 장은 \(\mu_r(1 - a^3/b^3) \gg 1\)일 때 \(\tfrac9{2\mu_r(1 - a^3/b^3)}B_0\)로 줄 뿐 0이 되지 않고, 같은 철이라면 틈을 두고 겹으로 나누는 편이 낫다. 완전 반자성 구는 \(\mathbf m = -2\pi a^3\mathbf H_0\)이고 적도의 자기장이 \(\tfrac32B_0\)이다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>13장(양자 전기역학)의 전자는 전하뿐 아니라 자기 모멘트로도 광자와 결합한다. 식 <a class="ref" href="#eq-gyromagnetic-ratio"></a>의 \(q/(2m_q)\)가 그 모멘트를 재는 단위이고, 배수 \(g\)가 2가 되는 것과 2에서 조금 벗어나는 것(14장)을 고전론의 1과 견주게 된다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>1장(커 해와 커-뉴먼 해)의 도는 대전 블랙홀은 멀리서 보면 자기 쌍극자다. 그 모멘트와 각운동량의 비는 전하와 질량의 비 그대로여서 \(g = 2\)로, 식 <a class="ref" href="#eq-gyromagnetic-ratio"></a>의 고전적인 물체가 아니라 전자와 같다. 이 비교에는 이 장의 \(\mathbf m\)과 자기 회전 비가 그대로 쓰인다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 헬름홀츠 코일에서 두 고리의 간격을 반지름과 같게 하는 까닭은?</p><div class="opts">
+        <button class="opt">가운데의 자기장이 가장 세진다</button>
+        <button class="opt" data-correct>가운데에서 축 방향의 2계 도함수가 0이 된다</button>
+        <button class="opt">가운데에서 축 방향의 모든 도함수가 0이 된다</button>
+        <button class="opt">두 고리가 서로 힘을 주지 않는다</button>
+      </div><div class="quiz-exp">홀수 계 도함수는 간격과 무관하게 대칭 때문에 0이고, 간격은 2계 도함수를 없애는 데 쓴다. 4계 도함수는 남아 \(-\tfrac{144}{125}(z/a)^4\)을 준다. 간격을 줄이면 가운데의 장은 더 세지지만 덜 고르다. 나란한 두 전류이므로 고리는 서로 당긴다.</div></div>
+      <div class="quiz-q"><p>2. 무한 솔레노이드의 바깥에서 \(\nabla\times\mathbf A = 0\)인데도 \(\mathbf A\)를 게이지 변환으로 0으로 만들 수 없는 까닭은?</p><div class="opts">
+        <button class="opt">바깥에도 약한 자기장이 남아 있기 때문이다</button>
+        <button class="opt">쿨롱 게이지에서는 게이지 변환을 할 수 없기 때문이다</button>
+        <button class="opt" data-correct>솔레노이드를 감는 순환 \(\oint\mathbf A\cdot d\mathbf l\)이 플럭스와 같고, 게이지 변환이 이것을 바꾸지 못하기 때문이다</button>
+        <button class="opt">\(\mathbf A\)가 멀리서 0으로 가지 않기 때문이다</button>
+      </div><div class="quiz-exp">바깥은 단순 연결이 아니라서 회전이 0이어도 한 값 함수의 기울기가 아닐 수 있다. 지우려면 \(\chi \propto \varphi\)가 필요한데 한 바퀴 돌면 값이 달라진다. \(A_\varphi \propto 1/s\)이므로 멀리서는 0으로 간다.</div></div>
+      <div class="quiz-q"><p>3. 작은 전류 고리와, 모멘트가 같은 아주 가까운 N극과 S극 한 쌍이 있다. 둘을 구별할 수 있는 측정은?</p><div class="opts">
+        <button class="opt">먼 곳에서 자기장의 방향을 잰다</button>
+        <button class="opt">먼 곳에서 자기장이 거리에 따라 주는 빠르기를 잰다</button>
+        <button class="opt" data-correct>쌍극자를 품은 공에서 \(\mathbf B\)를 평균한다</button>
+        <button class="opt">균일한 자기장 속에서 토크를 잰다</button>
+      </div><div class="quiz-exp">바깥의 장과 균일한 장에서의 토크는 \(\mathbf m\)만으로 정해져 같다. 다른 것은 원점의 접촉 항이고, 공에서 적분하면 고리는 \(+\tfrac{2\mu_0}3\mathbf m\), 극 한 쌍은 \(-\tfrac{\mu_0}3\mathbf m\)이다. 수소의 21 cm 선이 이 측정을 대신한다.</div></div>
+      <div class="quiz-q"><p>4. 자유 전류가 없는 막대자석의 안쪽 가운데에서 옳은 것은? 자화는 위쪽이다.</p><div class="opts">
+        <button class="opt">\(\mathbf B\)도 \(\mathbf H\)도 위쪽이다</button>
+        <button class="opt" data-correct>\(\mathbf B\)는 위쪽, \(\mathbf H\)는 아래쪽이다</button>
+        <button class="opt">\(\mathbf B\)는 아래쪽, \(\mathbf H\)는 위쪽이다</button>
+        <button class="opt">자유 전류가 없으므로 \(\mathbf H = 0\)이다</button>
+      </div><div class="quiz-exp">\(\mathbf B\)는 옆면을 도는 속박 전류의 장이라 위쪽이다. \(\mathbf H\)는 윗면의 \(+\sigma_M\)에서 나와 아랫면으로 향한다. 마지막 답은 \(\nabla\times\mathbf H = 0\)을 \(\mathbf H = 0\)으로 잘못 읽은 것이다. \(\nabla\cdot\mathbf H = -\nabla\cdot\mathbf M\)이 끝면에서 0이 아니다.</div></div>
+      <div class="quiz-q"><p>5. 균일한 \(\mathbf B_0\) 속에 놓은 철 구의 \(\mu_r\)을 1000에서 10000으로 올리면 안의 자기장은?</p><div class="opts">
+        <button class="opt">약 10배가 된다</button>
+        <button class="opt">약 \(\tfrac1{10}\)이 된다</button>
+        <button class="opt" data-correct>0.3%도 늘지 않는다</button>
+        <button class="opt">안에서 0이 된다</button>
+      </div><div class="quiz-exp">\(3\mu_r/(\mu_r + 2)\)는 2.9940에서 2.9994로 바뀐다. 자화가 커지면 감자장이 함께 커져 \(\mathbf H_{\text{안}}\)을 줄이므로 \(\mathbf B_{\text{안}}\)은 \(3\mathbf B_0\)에서 멈춘다. \(1/\mu_r\)로 주는 것은 안의 \(\mathbf H\)다. 구로는 투자율이 큰 물질의 \(\mu_r\)을 재기 어렵다(<a class="ref" href="#prob-iron-ball-susceptibility"></a>).</div></div>
+      <div class="quiz-q"><p>6. 투자율이 큰 구 껍질 하나로 막던 방에서 안의 장을 가장 크게 줄이는 방법은? \(a/b = 0.9\)이고 \(\mu_r = 5000\)이다.</p><div class="opts">
+        <button class="opt">\(\mu_r\)이 두 배인 재료로 바꾼다</button>
+        <button class="opt">껍질의 안팎 반지름을 모두 두 배로 키운다</button>
+        <button class="opt">철을 두 배로 써서 껍질을 두껍게 한다</button>
+        <button class="opt" data-correct>철의 부피를 그대로 두고, 바깥 반지름의 10%쯤 틈을 둔 두 겹으로 나눈다</button>
+      </div><div class="quiz-exp">\(\mu_r\)을 두 배로 하면 안의 장은 절반이 된다. 반지름을 함께 키우면 \(a/b\)가 같아 그대로다. 철의 부피를 두 배로 하면 \(b^3\)이 1.271배가 되어 비는 \(2.1 \times 10^{-3}\)이다. 두 겹으로 나누면 <a class="ref" href="#code-magnetic-shell-shielding"></a>에서 한 겹의 0.055배다. 바깥 껍질이 줄여 놓은 장을 안쪽 껍질이 다시 줄이기 때문이다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-two-wire-potential" data-level="1"><p>반지름 \(w\)인 긴 두 도선이 간격 \(d \gg w\)로 나란하고 전류 \(I\)가 갔다가 돌아온다. (가) 도선 밖의 \(\mathbf A\)를 구하고, 멀리서 0으로 가는지 보라. (나) 두 도선 사이를 지나는 플럭스를 단위 길이마다 구하라. (다) \(d = 10\) mm, \(w = 0.50\) mm, \(I = 1.0\) A에서 값을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 두 도선의 축까지의 거리를 \(s_+\), \(s_-\)라 하자. 식 <a class="ref" href="#eq-wire-vector-potential"></a>을 전류 \(+I\), \(-I\)에 대해 더하면 기준 길이가 지워진다.</p>
+        <div class="formula">\[ A_z = \frac{\mu_0I}{2\pi}\ln\frac{s_-}{s_+} \]</div>
+        <p>멀리서 \(s_-/s_+ \to 1\)이므로 0으로 간다.</p>
+        <p>(나) 두 도선의 마주 보는 겉면을 따라 가는 직사각형 고리에 식 <a class="ref" href="#eq-flux-circulation"></a>을 쓴다. \(+I\)의 겉면은 \(s_+ = w\), \(s_- = d - w\)이고 \(-I\)의 겉면은 그 반대다.</p>
+        <div class="formula">\[ \frac\Phi l = \frac{\mu_0I}\pi\ln\frac{d - w}w \]</div>
+        <p>(다) \(4.0 \times 10^{-7} \times \ln19 = 1.18 \times 10^{-6}\) Wb/m이다. 전류로 나눈 1.18 μH/m는 두 줄 도선의 인덕턴스에서 도선 속의 몫을 뺀 것이다(<a href="ch06.html#def-inductance">6장</a>).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-field-line-refraction" data-level="1"><p>자유 면전류가 없는 두 선형 자성체의 경계에서 자기장선이 법선과 이루는 각을 \(\vartheta_1\), \(\vartheta_2\)라 하자. (가) 두 각의 관계를 구하라. (나) \(\mu_r = 1000\)인 철 안에서 자기장선이 법선과 80°를 이루면 공기 쪽에서는 몇 도인가? (다) 이것으로 철의 겉면이 자기장에 대해 도체의 겉면처럼 행동한다고 말하는 까닭을 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-magnetic-boundary-conditions"></a>에서 \(B_1\cos\vartheta_1 = B_2\cos\vartheta_2\)이고 \(\tfrac{B_1}{\mu_1}\sin\vartheta_1 = \tfrac{B_2}{\mu_2}\sin\vartheta_2\)이다. 나누면 \(\tan\vartheta_1/\tan\vartheta_2 = \mu_1/\mu_2\)이다.</p>
+        <p>(나) \(\tan\vartheta_2 = \tan80°/1000 = 5.67 \times 10^{-3}\)이므로 0.32°이다.</p>
+        <p>(다) 철 안에서 거의 겉면을 따라 가는 선도 공기로는 거의 수직으로 나온다. 바깥에서 보면 \(\mathbf H\)의 접선 성분이 0이고 \(\phi_{\mathrm m}\)이 겉면에서 일정하다. 도체의 겉면에서 \(\mathbf E\)가 만족하는 조건과 같아서, 정전기의 영상법과 전기 용량 계산이 그대로 통한다. 다만 철 안의 선이 겉면과 정확히 나란하면(\(\vartheta_1 = 90°\)) 이 논법은 통하지 않는다. 닫힌 철심에 감은 코일이 그런 경우다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-iron-ball-susceptibility" data-level="1"><p>작은 구 모양 시료를 균일한 \(\mathbf H_0\) 속에 놓고 모멘트를 재어 \(\chi_{\text{겉}} = m/(VH_0)\)를 얻었다(\(V\)는 부피). (가) \(\chi_{\text{겉}}\)를 \(\mu_r\)로 나타내라. (나) \(\mu_r = 100, 1000, 10^4\)에서 값을 구하라. (다) 모멘트를 0.1%의 정밀도로 잴 수 있을 때 구로 \(\mu_r = 10^4\)을 잴 수 있는가? 시료의 모양을 어떻게 바꾸면 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-permeable-sphere-field"></a>에서 \(m/V = 3\tfrac{\mu_r - 1}{\mu_r + 2}H_0\)이므로 \(\chi_{\text{겉}} = 3(\mu_r - 1)/(\mu_r + 2)\)이다. (나) 2.912, 2.991, 2.9991이다.</p>
+        <p>(다) 잴 수 없다. \(\mu_r = \infty\)의 값 3과 0.03%밖에 다르지 않다. 감자 인자가 \(\mathcal N\)이면 \(\mathbf H_{\text{안}} = \mathbf H_0 - \mathcal N\mathbf M\)에서 \(\chi_{\text{겉}} = \chi_m/(1 + \mathcal N\chi_m)\)이고, \(\mathcal N\chi_m \gg 1\)이면 \(1/\mathcal N\)만 재게 된다. 자화 방향으로 긴 바늘이나, 끝이 없는 토로이드로 만들어 \(\mathcal N\)을 \(1/\chi_m\)보다 훨씬 작게 해야 한다. 거꾸로 \(\lvert\chi_m\rvert \ll 1\)인 보통 물질에서는 모양이 거의 문제 되지 않는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-rotating-charged-shell" data-level="2"><p>전하 \(Q\)와 질량 \(m_q\)가 고르게 퍼진 반지름 \(a\)의 단단한 구 껍질이 각속도 \(\omega\hat{\mathbf z}\)로 돈다. (가) 안의 자기장과 모멘트를 구하라. (나) 각운동량과의 비를 구해 식 <a class="ref" href="#eq-gyromagnetic-ratio"></a>과 견주어라. (다) 전자가 반지름 \(r_e = 2.818 \times 10^{-15}\) m인 이런 껍질이고 각운동량이 \(\tfrac12\hbar\)라면 적도의 속력은 얼마인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 표면 전류는 \(\mathbf K = \sigma\,\boldsymbol\omega\times\mathbf r = \sigma\omega a\sin\theta\,\hat{\boldsymbol\varphi}\)이다. 균일하게 자화된 구의 \(\mathbf K_b = M\sin\theta\,\hat{\boldsymbol\varphi}\)에서 \(M = \sigma\omega a\)인 경우와 같으므로, 식 <a class="ref" href="#eq-magnetized-sphere-field"></a>에서</p>
+        <div class="formula">\[ \begin{aligned} \mathbf B_{\text{안}} &= \frac23\,\mu_0\sigma\omega a\,\hat{\mathbf z} \\ \mathbf m &= \frac{4\pi}3\sigma\omega a^4\,\hat{\mathbf z} = \frac13Q\omega a^2\,\hat{\mathbf z} \end{aligned} \]</div>
+        <p>이다. (나) 껍질의 각운동량은 \(L = \tfrac23m_qa^2\omega\)이므로 \(m/L = Q/(2m_q)\)로 같다. 전하와 질량이 같은 모양으로 퍼져 있으면 언제나 이렇고, \(g = 1\)이다.</p>
+        <p>(다) \(\tfrac23m_ea\,(a\omega) = \tfrac12\hbar\)에서 \(a\omega = \tfrac34\,\hbar/(m_ea)\)이다. \(\hbar/(m_ec) = 3.862 \times 10^{-13}\) m이므로 \(a\omega = \tfrac34 \times 137.0\,c = 103\,c\)이다. 게다가 모멘트는 측정값의 절반밖에 되지 않는다. 스핀은 무엇이 도는 것이 아니다. 껍질 모형이 어디까지 쓸모 있는지는 <a href="ch15.html#eq-bare-mass-cutoff">15장의 맨 질량</a>에서 다시 만난다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-cylindrical-shell-shielding" data-level="2"><p>안 반지름 \(a\), 바깥 반지름 \(b\), 투자율 \(\mu_r\)인 무한히 긴 원통 껍질을 축에 수직인 균일한 자기장 \(\mathbf B_0\) 속에 놓는다. (가) 안의 자기장이 다음과 같음을 보여라.</p>
+      <div class="formula" id="eq-cylindrical-shielding-factor">\[ \frac{B_{\text{안}}}{B_0} = \frac{4\mu_r}{(\mu_r + 1)^2 - \dfrac{a^2}{b^2}(\mu_r - 1)^2} \]</div>
+      <p>(나) \(\mu_r = 5000\), \(a/b = 0.9\)에서 구 껍질의 값 \(3.31 \times 10^{-3}\)과 견주어라. (다) 자기장이 축에 나란하면 이 껍질은 얼마나 막는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\phi_{\mathrm m} = -H_0u(s)\cos\varphi\)로 놓으면 두 해는 \(s\)와 \(1/s\)이다. 안에서 \(\kappa s\), 껍질에서 \(\beta s + \gamma/s\), 밖에서 \(s - p/s\)라 하고 \(G = \gamma/a^2\), \(\nu = a^2/b^2\)이라 하자. 안쪽 경계에서 \(\beta + G = \kappa\), \(\mu_r(\beta - G) = \kappa\)이므로 \(\beta = \tfrac{\mu_r + 1}{2\mu_r}\kappa\), \(G = \tfrac{\mu_r - 1}{2\mu_r}\kappa\)이다. 바깥 경계의 두 식을 더해 \(p\)를 지우면</p>
+        <div class="formula">\[ (\mu_r + 1)\,\beta - (\mu_r - 1)\,\nu G = 2 \]</div>
+        <p>이고, \(\beta\)와 \(G\)를 넣으면 주어진 식이다. 무한한 원통은 <a class="ref" href="#thm-magnetostatic-uniqueness"></a>의 가정 밖이지만, 단위 길이마다 같은 증명을 하면 된다. 두 풀이의 차는 멀리서 \(1/s\), 기울기는 \(1/s^2\)로 줄어 먼 원통면의 몫 \((1/s)(1/s^2)\,2\pi s\)가 0으로 간다.</p>
+        <p>(나) \(4.19 \times 10^{-3}\)으로 구보다 조금 나쁘다. 큰 \(\mu_r\)의 어림 \(4/[\mu_r(1 - a^2/b^2)]\)은 \(4.21 \times 10^{-3}\)이다.</p>
+        <p>(다) 전혀 막지 못한다. \(\mathbf H\)의 접선 성분이 이어지므로 균일한 \(\mathbf H = \mathbf H_0\)이 안팎에서 그대로 풀이다. 무한한 관에는 자기장선을 껍질로 끌어들일 끝이 없다. 유한한 관은 끝에서 선을 조금 모으지만, 막으려면 뚜껑이 있어야 한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-dipole-over-superconductor" data-level="2"><p>완전 반자성체의 평평한 겉면(\(z = 0\)) 위 높이 \(h\)에 점 쌍극자 \(\mathbf m\)이 있다. (가) \(\mathbf m\)이 겉면에 수직일 때와 나란할 때의 영상 쌍극자를 구하라. (나) 두 경우의 힘을 구하라. (다) <a class="ref" href="#ex-magnet-forces"></a>의 자석(\(m = 0.406\) A·m², 밀도 7.5 g/cm³)이 초전도체 위에 떠 있는 높이를 어림하라. (라) 겉면이 \(\mu_r\)이 아주 큰 철이면 힘은 어떻게 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 겉면에서 \(B_z = 0\)이 되어야 한다. 높이 \(h\)의 쌍극자가 \(z = 0\)에 만드는 \(B_z\)는 \(m_z\)의 몫이 \(h\)의 짝함수, 나란한 성분의 몫이 \(h\)의 홀함수다. 그래서 \(-h\)에 놓는 영상은 \(m_z\)는 뒤집고 나란한 성분은 그대로 둔 것이다. 겉면이 끝없어 <a class="ref" href="#thm-magnetostatic-uniqueness"></a>은 쓸 수 없다. 대신 두 풀이의 차는 겉면에서 \(\partial_z\)가 0이라 거울로 이어 붙이면 온 공간의 조화 함수가 되고, 멀리서 0이므로 <a href="../../math-phys/chapters/ch17.html#thm-maximum-principle">학부 17장의 최대 원리</a>에 따라 0이다.</p>
+        <p>(나) 영상까지의 거리를 \(\zeta\)라 하자. 수직이면 영상의 장이 \(-\mu_0m/(2\pi\zeta^3)\)이므로 \(\mathbf m\cdot\mathbf B = -\mu_0m^2/(2\pi\zeta^3)\)이다. 나란하면 \(-\mu_0m^2/(4\pi\zeta^3)\)이다. 영상을 고정하고 \(\zeta\)로 미분한 뒤 \(\zeta = 2h\)를 넣는다.</p>
+        <div class="formula">\[ \begin{aligned} F_{\text{수직}} &= \frac{3\mu_0m^2}{32\pi h^4} \\ F_{\text{나란}} &= \frac{3\mu_0m^2}{64\pi h^4} \end{aligned} \]</div>
+        <p>둘 다 밀어낸다. (다) 자석의 질량은 2.95 g, 무게는 0.0289 N이다. 수직이면 \(h = 2.2\) cm, 나란하면 1.8 cm이다. 5 mm짜리 자석에서 영상까지 4 cm쯤이므로 쌍극자로 보아도 힘의 오차는 5% 안팎이다. 같은 높이에서 에너지 \(-\tfrac12\mathbf m\cdot\mathbf B_{\text{영상}}\)은 나란한 쪽이 절반이므로 자석은 눕는다. 끝없는 평면 위에서는 옆으로 되돌리는 힘이 없다. 실제 고온 초전도체 위에서 자석이 제자리에 붙잡히는 것은 스며든 플럭스가 결함에 걸리기 때문이고, 이 모형 밖의 일이다.</p>
+        <p>(라) 철에서는 \(\mathbf H\)의 접선 성분이 0이어야 하므로 영상의 두 성분이 모두 위의 것에 음의 부호를 붙인 것이다. 힘은 크기가 같고 끌어당긴다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-diamagnetic-levitation" data-level="2"><p>감수율 \(\chi_m\), \(\lvert\chi_m\rvert \ll 1\)이고 밀도 \(\rho_w\)인 작은 물체가 수직 방향의 자기장 \(B(z)\) 속에 있다. \(g\)는 중력 가속도다. (가) 물체를 띄우는 조건이 \(B\,dB/dz = \mu_0\rho_wg/\chi_m\)임을 보여라. (나) 물(\(\chi_m = -9.1 \times 10^{-6}\))에서 필요한 값을 구하고, 10 T에서 필요한 기울기를 구하라. (다) 전류가 없는 곳에서 \(\nabla^2B^2 \ge 0\)임을 보이고, 상자성체는 안정하게 띄울 수 없음을 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\lvert\chi_m\rvert \ll 1\)이면 감자장을 무시할 수 있고 \(\mathbf m = V\chi_m\mathbf B/\mu_0\)이다. \(\mathbf m\)을 고정하고 미분하면 \(\mathbf F = \tfrac{V\chi_m}{2\mu_0}\nabla B^2\)이고, 수직 성분 \(V\chi_mB\,B'/\mu_0\)이 무게 \(\rho_wVg\)와 같아야 한다. 부피가 지워진다.</p>
+        <p>(나) \(1.2566 \times 10^{-6} \times 1000 \times 9.81/(-9.1 \times 10^{-6}) = -1.35 \times 10^3\) T²/m이다. 위로 갈수록 장이 약해야 한다. 10 T이면 기울기는 135 T/m이다. 물이 대부분인 생물도 같은 조건으로 뜬다. 16 T의 자석 위쪽에서 살아 있는 개구리를 띄운 실험이 있다(M. V. Berry, A. K. Geim, Eur. J. Phys. 18, 307 (1997). 이 글은 \(\chi_m = -8.8 \times 10^{-6}\)으로 \(-1401\) T²/m을 썼다).</p>
+        <p>(다) 전류가 없으면 \(\nabla^2B_i = 0\)이므로 \(\nabla^2(B_iB_i) = 2\,\partial_jB_i\,\partial_jB_i \ge 0\)이다. 안정한 평형은 에너지 \(-\tfrac{V\chi_m}{2\mu_0}B^2 + \rho_wVgz\)의 최소이고, 최소에서 라플라시안은 음수일 수 없다. \(\chi_m > 0\)이면 라플라시안이 \(-\tfrac{V\chi_m}{2\mu_0}\nabla^2B^2 \le 0\)이고, 0이 되는 것은 \(\mathbf B\)의 기울기가 모두 0이어서 뜨는 힘도 없을 때뿐이다. <a href="../../math-phys/chapters/ch17.html#ex-earnshaw">학부 17장의 언쇼 정리</a>를 반자성체가 피하는 것은 모멘트가 고정되어 있지 않고 장을 따라 변하기 때문이다. 반자성체도 \(B^2\)의 곡률이 수직과 수평 방향에서 모두 맞는 좁은 구간에서만 안정하게 뜬다(위의 Berry와 Geim의 글이 그 구간을 계산한다).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-solenoid-end-monopole" data-level="3"><p>아주 가늘고 반지름이 \(b\)인 솔레노이드가 \(z = -\infty\)에서 와서 원점에서 끝난다. 안의 플럭스는 \(\Phi\)이고 위쪽을 향한다. (가) 솔레노이드 밖, \(r \gg b\)인 곳의 자기장이 원점에 놓인 자기 전하 \(\Phi\)의 장과 같음을 보여라. (나) 이 장의 \(\mathbf A\)를 \(A_\varphi\) 하나로 적고, 어디에서 특이한지 말하라. (다) 반지름 0.50 mm이고 \(B_{\mathrm r} = 1.30\) T인 긴 바늘 자석의 끝은 \(h/e\)의 몇 배인 자기 전하처럼 보이는가? 이런 끝 둘이 1.0 cm 떨어져 있으면 힘은 얼마인가? (→ 12장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 솔레노이드는 \(M = nI\)로 자화된 막대와 같은 장을 만들고, 반무한이라는 것은 막대의 아래쪽 끝을 한없이 멀리 보낸 극한이다. 그 끝의 전하 \(-\Phi\)가 만드는 장은 0으로 간다. 막대 속에서 \(\nabla\cdot\mathbf M = 0\)이므로 유효 자기 전하는 끝면의 \(\sigma_M = \mu_0M\)뿐이고, 합은 \(\pi b^2\mu_0nI = \Phi\)이다. \(r \gg b\)이면 식 <a class="ref" href="#eq-magnetic-charge-potential"></a>에서 \(\phi_{\mathrm m} = \Phi/(4\pi\mu_0r)\)이고, 막대 밖에서 \(\mathbf B = \mu_0\mathbf H = \Phi\,\hat{\mathbf r}/(4\pi r^2)\)이다.</p>
+        <p>(나) 극각 \(\theta\)인 원에 원점 위쪽으로 덮개를 씌우면 솔레노이드와 만나지 않는다. 덮개를 지나는 플럭스는 \(\tfrac12\Phi(1 - \cos\theta)\)이고, 이것이 \(2\pi r\sin\theta\,A_\varphi\)와 같다.</p>
+        <div class="formula">\[ A_\varphi = \frac\Phi{4\pi}\,\frac{1 - \cos\theta}{r\sin\theta} \]</div>
+        <p>\(\theta \to 0\)에서는 유한하고 \(\theta \to \pi\)에서 \(\Phi/(2\pi s)\)로 커진다. 음의 \(z\)축, 곧 솔레노이드가 있는 자리다. 식 <a class="ref" href="#eq-solenoid-vector-potential"></a>의 바깥과 같다. 이것은 <a href="../../math-phys-grad/chapters/ch09.html#eq-monopole-potentials">대학원 수리 9장의 단극 퍼텐셜</a> \(A_+\)다. 특이한 실은 단극이 아니라 \(\mathbf A\)를 한 벌로 적으려고 끌어들인 솔레노이드이고, 양자론에서 이 실이 보이지 않으려면 \(q\Phi\)가 \(2\pi\hbar\)의 정수배여야 한다(<a href="../../qm-grad/chapters/ch09.html#eq-dirac-quantization-si">『양자역학 (대학원)』 9장의 디랙 양자화 조건</a>).</p>
+        <p>(다) \(\Phi = \pi(5.0 \times 10^{-4})^2(1.30) = 1.02 \times 10^{-6}\) Wb이고 \(h/e = 4.136 \times 10^{-15}\) Wb의 \(2.5 \times 10^8\)배다. 힘은 \(\Phi H = \Phi^2/(4\pi\mu_0r^2) = 6.6 \times 10^{-4}\) N이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-hyperfine-contact-models" data-level="3"><p>수소의 바닥 상태에서 전자의 확률 밀도는 핵의 자리에서 \(1/(\pi a_0^3)\)이고 구 대칭이다. 양성자와 전자의 모멘트는 \(\mathbf m_1 = g_p\tfrac e{2m_p}\mathbf S_p\), \(\mathbf m_2 = -g_e\tfrac e{2m_e}\mathbf S_e\)이고 \(g_e = 2\), \(g_p = 5.5857\)이다. (가) 에너지 \(-\mathbf m_2\cdot\mathbf B\)(\(\mathbf B\)는 양성자의 장)의 평균에서 접촉 항만 남는 까닭을 말하고, \(\mathbf S_e\cdot\mathbf S_p\)로 적어라. (나) 두 스핀을 합한 상태에서 \(\mathbf S_e\cdot\mathbf S_p\)는 삼중항이 \(\tfrac14\hbar^2\), 단일항이 \(-\tfrac34\hbar^2\)이다. 준위의 간격과 파장을 구하라. (다) 양성자의 모멘트가 자기 전하 한 쌍이라면 무엇이 달라지는가? (→ 『양자역학 (대학원)』 10장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-magnetic-dipole-field"></a>의 첫 항은 구 대칭인 밀도로 평균하면 각도 적분에서 0이다. 남는 것은 \(-\tfrac{2\mu_0}3\mathbf m_1\cdot\mathbf m_2/(\pi a_0^3)\)이므로</p>
+        <div class="formula">\[ W = \frac{2\mu_0}{3\pi a_0^3}\,\frac{g_eg_pe^2}{4m_em_p}\,\mathbf S_e\cdot\mathbf S_p \]</div>
+        <p>이다. 두 모멘트의 부호가 달라 앞의 부호가 양이 되었다.</p>
+        <p>(나) 간격은 \(\mathbf S_e\cdot\mathbf S_p\)를 \(\hbar^2\)으로 바꾼 값이고, 삼중항이 위에 있다. 숫자를 넣으면 \(5.88 \times 10^{-6}\) eV, 진동수 1421 MHz, 파장 21.1 cm이다. 측정값 1420.4 MHz와 0.1% 안에서 맞고, 나머지는 <a href="../../qm-grad/chapters/ch10.html#ex-hydrogen-21cm">『양자역학 (대학원)』 10장의 21 cm 선</a>이 줄인다.</p>
+        <p>(다) 접촉 항의 계수가 \(\tfrac{2\mu_0}3\)에서 \(-\tfrac{\mu_0}3\)으로 바뀐다. 간격은 절반이 되어 파장이 42 cm이고, 삼중항이 아래로 간다. 차가운 수소에서 21 cm 전파가 나온다는 것은 양성자의 모멘트가 전류 고리의 장을 만든다는 뜻이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-finite-solenoid" data-level="2"><p>[코드] <a class="ref" href="#code-biot-savart-loop"></a>의 <code>loop_quad</code>를 길이 방향으로 적분해 길이 \(L = 20b\)인 솔레노이드의 장을 구하라. (가) 가운데와 끝면의 축 위 값을 식 <a class="ref" href="#eq-cylinder-magnet-axis"></a>와 견주어라. (나) 끝면의 축 밖에서 \(B_z\)를 구하고, 왜 자리에 거의 무관한지 설명하라. (다) 옆으로 나온 곳의 장을 두 끝의 극 \(\pm\Phi\)가 만드는 장과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>코드 5.1 끝에 덧붙인다. 고리 하나의 구적에 가우스-르장드르 구적을 곱한다.</p>
+        <pre><code class="language-python"># 길이는 반지름 b, 자기장은 μ0 n I로 나눈다
+x, w = np.polynomial.legendre.leggauss(400)
+
+def solenoid(s, z, L):            # 고리의 장을 길이 방향으로 적분
+    zp, dz = L / 2 * x, L / 2 * w
+    return sum(d * loop_quad(s, z - q) for q, d in zip(zp, dz))
+
+L = 20
+mid, end = solenoid(0, 0, L)[1], solenoid(0, L / 2, L)[1]
+print(f"가운데 {mid:.5f}, 끝 {end:.5f}, 비 {end / mid:.4f}")
+assert abs(mid - L / 2 / np.hypot(1, L / 2)) &lt; 1e-9
+assert abs(end - L / 2 / np.hypot(1, L)) &lt; 1e-9
+for s in (0.4, 0.8, 1.2):
+    Bs, Bz = solenoid(s, L / 2, L)
+    print(f"끝면 s = {s}: Bs = {Bs:.4f}, Bz = {Bz:.4f}")
+for s in (3, 10, 30):
+    Bz = solenoid(s, 0, L)[1]
+    poles = -(L / 4) / ((L / 2)**2 + s**2)**1.5   # 극 둘의 장
+    print(f"옆 s = {s}: Bz = {Bz:.3e}, 극 둘 {poles:.3e}")</code></pre>
+        <pre class="code-out"><code>가운데 0.99504, 끝 0.49938, 비 0.5019
+끝면 s = 0.4: Bs = 0.1067, Bz = 0.4994
+끝면 s = 0.8: Bs = 0.2860, Bz = 0.4994
+끝면 s = 1.2: Bs = 0.2617, Bz = -0.0006
+옆 s = 3: Bz = -4.370e-03, 극 둘 -4.394e-03
+옆 s = 10: Bz = -1.769e-03, 극 둘 -1.768e-03
+옆 s = 30: Bz = -1.583e-04, 극 둘 -1.581e-04</code></pre>
+        <p>(가) 가운데는 \(1/\sqrt{1 + (2b/L)^2}\)배로 0.5% 모자라고, 끝에서는 거의 절반이다.</p>
+        <p>(나) 반무한 솔레노이드 둘을 끝끼리 맞대면 무한 솔레노이드가 된다. 끝면을 거울면으로 보면 두 조각의 \(B_z\)는 같으므로 끝면의 \(B_z\)는 안쪽(\(s &lt; b\)) 어디에서나 정확히 절반이고, 바깥쪽에서는 0이다. 0.4994와 \(-0.0006\)의 어긋남은 반대쪽 끝에서 온다. 옆 성분 \(B_s\)는 이 논법으로 지워지지 않고, 가장자리로 갈수록 커진다. 플럭스의 절반은 끝에 이르기 전에 옆면으로 새어 나간다.</p>
+        <p>(다) \(\Phi = \pi b^2\mu_0nI\)인 극 둘의 장은 옆에서 \(B_z = -\Phi L/[4\pi(L^2/4 + s^2)^{3/2}]\)이다. \(s = 3b\)에서 0.6%, \(s = 10b\)와 \(30b\)에서 0.1% 안에서 맞는다. 솔레노이드의 바깥은 막대자석의 바깥이다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>
