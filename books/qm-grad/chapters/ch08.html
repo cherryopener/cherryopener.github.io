@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 중심력과 수소 원자 · 지식따개</title>
+<meta name="description" content="중심력 문제를 지름 방정식으로 줄여 구형 우물과 수소 원자의 준위, 파동함수, 기댓값을 계산하고, 룽게-렌츠 벡터가 만드는 SO(4) 대칭에서 준위와 n² 축퇴를 대수만으로 다시 얻는다. 3차원 조화 진동자와 쿨롱 연속 상태까지 다룬다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch08">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">08</span></div>
+    <h1 data-fill="chapter-title">중심력과 수소 원자</h1>
+    <p class="lead">5장에서 구면 조화 함수는 회전 대칭만으로 정해졌지만, 입자가 힘의 중심에서 얼마나 떨어져 있고 에너지가 얼마인지는 정하지 못했다. 이 장은 중심력 문제를 거리 하나의 방정식으로 줄여 구형 우물과 수소 원자의 준위, 파동함수, 기댓값을 계산한다. 그리고 회전 대칭으로는 설명되지 않는 수소의 \(n^2\)겹 축퇴가 룽게-렌츠 벡터가 만드는 \(SO(4)\) 대칭에서 나온다는 것을 보인다.</p>
+    <ul class="objectives">
+      <li>두 입자의 중심력 문제를 지름 방정식으로 줄이고, 원점의 경계 조건이 어디서 오는지 설명할 수 있다.</li>
+      <li>구형 우물의 속박 조건을 구면 베셀 함수로 쓰고, 속박 상태가 생기는 깊이를 구할 수 있다.</li>
+      <li>수소꼴 원자의 준위를 보어 반지름과 리드베리로 적고, 환산 질량과 전하에 따라 고쳐 쓸 수 있다.</li>
+      <li>비리얼 정리, 크라머스 점화식, 매개변수에 대한 미분으로 \(\langle r^k\rangle\)를 계산할 수 있다.</li>
+      <li>룽게-렌츠 벡터의 교환 관계를 유도하고, 대수만으로 준위 \(E_n = -\mathrm{Ry}/n^2\)과 축퇴도 \(n^2\)을 얻을 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch05.html#eq-orbital-spherical">5장 식 (5.18)</a>의 궤도 각운동량과 <a href="ch05.html#eq-vector-operator-commutator">식 (5.7)</a>의 벡터 연산자의 교환 관계, <a href="ch02.html#thm-one-dim-bound-states">2장 정리 2.3</a>의 1차원 속박 상태와 <a href="ch02.html#eq-canonical-commutation-3d">식 (2.29)</a>의 3차원 정준 교환 관계, <a href="../../math-phys/chapters/ch13.html#def-spherical-bessel">학부 13장의 구면 베셀 함수</a>와 <a href="../../math-phys/chapters/ch13.html#def-associated-laguerre">연관 라게르 다항식</a>. '학부'는 『수리물리학』이다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')에서는 <a href="../../math-phys-grad/chapters/ch03.html#ex-so4-su2-su2">3장의 \(\mathfrak{so}(4)\)</a>, <a href="../../math-phys-grad/chapters/ch10.html#ex-hydrogen-kato-rellich">10장의 수소 원자의 자기수반성</a>, <a href="../../math-phys-grad/chapters/ch17.html#calc-hydrogen-kummer">17장의 수소 지름 방정식</a>을 결과만 가져다 쓴다.</p>
+  </header>
+
+  <!-- ============================================================ 8.1 -->
+  <section id="s1">
+    <h2>중심력 문제와 지름 방정식</h2>
+    <p>수소 원자에는 전자와 양성자가 있어서 슈뢰딩거 방정식의 변수가 여섯이다. 그런데 스펙트럼선의 진동수는 정수 두 개로 모두 적힌다. 변수가 여섯인 문제가 이렇게 간단해지는 것은 힘이 두 입자 사이의 거리에만 기대기 때문이다. 이 절은 병진 대칭으로 변수 셋을, 회전 대칭으로 둘을 덜어 내고 거리 하나의 방정식을 얻는다. 남은 방정식은 1차원 문제와 닮았지만 \(r = 0\)에서 끝난다. 거기서 파동함수가 어떤 조건을 만족해야 하는지가 새로운 질문이다.</p>
+
+    <h3 id="s1-two-body">두 입자에서 한 입자로</h3>
+    <p>질량이 \(m_1\), \(m_2\)인 두 입자가 거리에만 기대는 퍼텐셜로 상호작용한다. 전체 질량을 \(M_t = m_1 + m_2\)라 하고, 질량 중심과 상대 운동의 변수를 다음과 같이 정한다.</p>
+    <div class="formula" id="eq-relative-coordinates">\[ \begin{aligned} \mathbf R &= \frac{m_1\mathbf r_1 + m_2\mathbf r_2}{M_t} \\ \mathbf P &= \mathbf p_1 + \mathbf p_2 \\ \mathbf r &= \mathbf r_1 - \mathbf r_2 \\ \mathbf p &= \frac{m_2\mathbf p_1 - m_1\mathbf p_2}{M_t} \end{aligned} \]</div>
+    <p>\([r_i, p_j] = i\hbar\delta_{ij}(m_2 + m_1)/M_t = i\hbar\delta_{ij}\)이고 \([R_i, P_j] = i\hbar\delta_{ij}\)이다. 섞인 것은 \([r_i, P_j] = i\hbar\delta_{ij}(1 - 1) = 0\), \([R_i, p_j] = i\hbar\delta_{ij}(m_1m_2 - m_2m_1)/M_t^2 = 0\)이다. 그러므로 두 벌의 변수는 서로 독립인 두 입자의 위치와 운동량처럼 다룰 수 있다. \(\mathbf p_1 = \tfrac{m_1}{M_t}\mathbf P + \mathbf p\), \(\mathbf p_2 = \tfrac{m_2}{M_t}\mathbf P - \mathbf p\)를 운동 에너지에 넣으면 \(\mathbf P\cdot\mathbf p\)의 항이 상쇄하고</p>
+    <div class="formula" id="eq-two-body-separation">\[ \begin{aligned} H &= \frac{\mathbf P^2}{2M_t} + \frac{\mathbf p^2}{2m_r} + V(\lvert\mathbf r\rvert) \\ \frac1{m_r} &= \frac1{m_1} + \frac1{m_2} \end{aligned} \]</div>
+    <p>이 된다. \(m_r\)이 <span class="term">환산 질량</span> <span class="en">(reduced mass)</span>이다. \(\mathbf P\)는 \(H\)와 교환하므로 질량 중심은 평면파로 움직이고 에너지 \(\mathbf P^2/(2M_t)\)를 보탤 뿐이다. 남는 것은 질량 \(m_r\)인 입자 하나가 고정된 중심의 퍼텐셜 \(V(r)\) 속에서 움직이는 문제다. 이 장의 일반론에서는 이 질량을 \(M\)으로 쓴다(\(m\)은 자기 양자수다).</p>
+
+    <h3 id="s1-radial">각을 떼어 내기</h3>
+    <p>\(H = \mathbf p^2/(2M) + V(r)\)에서 \(\mathbf p^2\)과 \(r^2 = \mathbf r\cdot\mathbf r\)은 벡터 연산자의 내적이므로 스칼라 연산자다. <a href="ch05.html#thm-vector-operator-criterion">5장 정리 5.1</a>에서 \([L_i, H] = 0\)이고, \(H\), \(\mathbf L^2\), \(L_z\)는 서로 교환한다. 그래서 세 연산자의 공통 고유 상태를 찾으면 된다. 각에 대한 부분은 이미 풀려 있다. \(\mathbf L^2\)과 \(L_z\)의 고유함수는 \(Y_l^m\)이다. 필요한 것은 \(\mathbf p^2\)을 \(\mathbf L^2\)과 지름 부분으로 나누는 식이다.</p>
+    <div class="formula" id="eq-p-squared-decomposition">\[ \begin{aligned} \mathbf L^2 &= r^2\mathbf p^2 - (\mathbf r\cdot\mathbf p)^2 + i\hbar\,\mathbf r\cdot\mathbf p \\ \mathbf p^2\psi &= -\frac{\hbar^2}r\frac{\partial^2(r\psi)}{\partial r^2} + \frac{\mathbf L^2\psi}{r^2} \end{aligned} \]</div>
+    <details class="proof"><summary>계산의 세부</summary>
+      <p>\(L_i = \varepsilon_{ijk}x_jp_k\)이고 \(\varepsilon_{ijk}\varepsilon_{ilm} = \delta_{jl}\delta_{km} - \delta_{jm}\delta_{kl}\)이므로 \(\mathbf L^2 = x_jp_kx_jp_k - x_jp_kx_kp_j\)이다. \(p_k\)를 오른쪽으로 옮기면 다음과 같다.</p>
+      <div class="formula">\[ \begin{aligned} x_jp_kx_jp_k &= r^2\mathbf p^2 - i\hbar\,\mathbf r\cdot\mathbf p \\ x_jp_kx_kp_j &= x_jx_kp_kp_j - 3i\hbar\,\mathbf r\cdot\mathbf p \\ (\mathbf r\cdot\mathbf p)^2 &= x_jx_kp_jp_k - i\hbar\,\mathbf r\cdot\mathbf p \end{aligned} \]</div>
+      <p>셋째 줄로 둘째 줄의 \(x_jx_kp_kp_j\)를 바꾸면 \((\mathbf r\cdot\mathbf p)^2 - 2i\hbar\,\mathbf r\cdot\mathbf p\)이고, 첫 줄에서 빼면 첫 식이다. 위치 표현에서 \(\mathbf r\cdot\mathbf p = -i\hbar r\partial_r\)이므로 \((\mathbf r\cdot\mathbf p)^2 - i\hbar\,\mathbf r\cdot\mathbf p = -\hbar^2(r^2\partial_r^2 + 2r\partial_r)\)이다. \(r^2\)으로 나누고 \(\partial_r^2\psi + \tfrac2r\partial_r\psi = \tfrac1r\partial_r^2(r\psi)\)를 쓰면 둘째 식이다.</p>
+    </details>
+    <p>\(\psi(\mathbf r) = \dfrac{u(r)}r\,Y_l^m(\theta, \phi)\)로 두면 \(\mathbf L^2\)이 \(\hbar^2l(l + 1)\)로 바뀌고, 각에 대한 함수가 양변에서 떨어져 나간다. 남는 것이 <span class="term">지름 방정식</span> <span class="en">(radial equation)</span>이다.</p>
+    <div class="formula" id="eq-radial-equation">\[ \begin{aligned} -\frac{\hbar^2}{2M}\,u'' &+ W_l(r)\,u = E\,u \\ W_l(r) &= V(r) + \frac{\hbar^2l(l + 1)}{2Mr^2} \end{aligned} \]</div>
+    <p>\(\int\lvert\psi\rvert^2d^3r = \int_0^\infty\lvert u\rvert^2dr\)이므로 \(\lvert u(r)\rvert^2\)이 거리 \(r\)의 확률 밀도이고, \(R(r) = u(r)/r\)을 지름 함수라 한다. 반직선 위의 1차원 문제와 같은 꼴이다. 새로 붙은 항 \(\hbar^2l(l + 1)/(2Mr^2)\)은 각운동량을 지닌 입자를 중심에서 밀어내는 <span class="term">원심 장벽</span> <span class="en">(centrifugal barrier)</span>이다. \(m\)은 방정식에 나오지 않으므로 준위마다 적어도 \(2l + 1\)겹의 축퇴가 있다. 이것은 회전 대칭이 강제하는 축퇴다. 대칭이 있으면 축퇴도가 기약 표현의 차원의 합이라는 <a href="../../math-phys-grad/chapters/ch02.html#thm-degeneracy-irrep">대학원 수리 2장의 축퇴와 기약 표현</a>은 유한군의 정리이지만, 증명에 쓴 완전 가약성과 슈어 보조정리가 <a href="../../math-phys-grad/chapters/ch02.html#thm-compact-group-representations">콤팩트 군</a>에서도 성립하므로 유한 차원인 고유 공간에서는 회전군에도 그대로 통한다. 회전군의 기약 표현의 차원이 \(2l + 1\)이다.</p>
+
+    <h3 id="s1-boundary">원점의 경계 조건</h3>
+    <p>이 장의 퍼텐셜은 원점에서 \(1/r^2\)보다 덜 특이하다고 하자. \(r \to 0\)에서 \(r^2V(r) \to 0\)이다. 그러면 원점 근처에서 방정식은 \(u'' = l(l + 1)u/r^2\)이고 해는 \(r^{l+1}\)과 \(r^{-l}\)이다. \(l \ge 1\)이면 \(r^{-l}\)은 \(\int_0\lvert u\rvert^2dr\)이 발산해 버려진다. \(l = 0\)에서는 \(u \to\) 상수인 해도 제곱 적분할 수 있어서 다른 이유가 필요하다. 이때 \(r \to 0\)에서 \(\psi \sim c/r\)이고 <a href="../../math-phys/chapters/ch06.html#eq-laplacian-inverse-r">학부 6장의 \(\nabla^2(1/r) = -4\pi\delta^3(\mathbf r)\)</a>에서 \(H\psi\)에 \(\delta^3(\mathbf r)\)이 생긴다. \(V\)에 이것을 지울 항이 없으므로 원점까지 포함한 슈뢰딩거 방정식의 해가 아니다. 두 경우를 한 식으로 쓴다.</p>
+    <div class="formula" id="eq-radial-boundary-condition">\[ \begin{aligned} u(0) &= 0 \\ u(r) &\sim C\,r^{l+1} \\ &\quad (r \to 0) \end{aligned} \]</div>
+    <p>수학의 말로는, \(l = 0\)의 지름 연산자는 반직선 위에서 자기수반 확장이 한 가족 있고 \(u(0) = 0\)은 그 가운데 하나다. 다른 것들은 원점에 접촉 상호작용이 있는 계다(<a href="../../math-phys-grad/chapters/ch10.html#ex-laplacian-half-line-robin">대학원 수리 10장의 로빈 조건</a>). 쿨롱 퍼텐셜에서는 3차원의 \(H\)가 자기수반이 되는 정의역이 하나로 정해지고(<a href="../../math-phys-grad/chapters/ch10.html#ex-hydrogen-kato-rellich">대학원 수리 10장의 수소 원자의 해밀토니안</a>), 그 정의역에는 \(1/r\)처럼 커지는 함수가 없다.</p>
+    <div class="box thm" id="thm-radial-bound-states"><div class="box-h">지름 방정식의 속박 상태</div>
+      <p>실수 퍼텐셜 \(V(r)\)이 \(r > 0\)에서 조각마다 연속이고, 원점 근처에서 어떤 \(\varepsilon > 0\)으로 \(\lvert V\rvert \le C\,r^{-2+\varepsilon}\)이며, 어떤 반지름 밖에서 0이라 하자. 식 <a class="ref" href="#eq-radial-equation"></a>와 식 <a class="ref" href="#eq-radial-boundary-condition"></a>의 음의 고유값에 대해 다음이 성립한다.</p>
+      <ol>
+        <li>\(l\)을 고정하면 축퇴가 없고, \(u\)를 실수로 고를 수 있다.</li>
+        <li>\(l\)마다 작은 것부터 \(n_r = 0, 1, 2, \ldots\)로 번호를 붙이면 \(E_{n_r,l}\)의 \(u\)는 \(r > 0\)에 마디가 정확히 \(n_r\)개다.</li>
+        <li>\(E_{n_r,l+1}\)이 있으면 \(E_{n_r,l}\)도 있고 \(E_{n_r,l} &lt; E_{n_r,l+1}\)이다.</li>
+      </ol>
+      <details class="proof"><summary>증명</summary>
+        <p>\(\hbar = 2M = 1\)로 쓴다. (1) 원점에서 \(r^{l+1}\)로 시작하는 해 \(u(r, E)\)는 상수배를 빼면 하나뿐이고 실수로 고를 수 있다.</p>
+        <p>(2) <a href="ch02.html#thm-one-dim-bound-states">2장 정리 2.3</a>의 증명처럼 \(u = \rho\sin\vartheta\), \(u' = \rho\cos\vartheta\)로 둔다. \(r \to 0\)에서 \(u'/u \sim (l + 1)/r \to +\infty\)이므로 \(\vartheta\)는 0에서 출발하고</p>
+        <div class="formula">\[ \begin{aligned} \frac{\partial\vartheta}{\partial r} &= \cos^2\vartheta + (E - W_l)\sin^2\vartheta \\ \frac{\partial\vartheta}{\partial E} &= \frac1{\rho^2}\int_0^ru^2\,dr' > 0 \end{aligned} \]</div>
+        <p>이다. \(V = 0\)인 바깥 \(r \ge b\)에서 줄어드는 해 \(v\)는 \(v'' = (W_l - E)v\)의 오른쪽이 \(v\)와 부호가 같으므로 마디가 없다. \(\cot\alpha_l(E) = -v'(b)/v(b)\)로 \(0 &lt; \alpha_l &lt; \tfrac\pi2\)를 정하면 \(\alpha_l\)도 \(E\)의 증가 함수다(같은 적분을 \(b\)에서 \(\infty\)까지 한 것). 고유값의 조건은 \(F_l(E) = \vartheta(b, E) + \alpha_l(E) = (n_r + 1)\pi\)이다. 원점의 특이성이 \(r^{-2}\)보다 약하므로 \(H\)는 아래로 유계다(<a href="../../math-phys-grad/chapters/ch10.html#thm-hardy-inequality">대학원 수리 10장의 하디 부등식</a>). \(E\)가 그 하한보다 낮은데 \(F_l \ge \pi\)라고 하자. 그러면 \(u\)는 \(b\) 안에서 0이 되거나, \(b\)에서 줄어드는 비율이 \(v\)보다 작지 않아 바깥에서 0이 되거나 \(v\)와 같다. 그 영점까지만 남긴 함수(\(v\)와 같으면 \(u\) 자신)는 \(\langle H\rangle = E\)인 시험 함수라 하한에 어긋난다. 그러므로 낮은 \(E\)에서 \(F_l &lt; \pi\)이고, 나머지는 2장의 증명과 같다.</p>
+        <p>(3) 같은 \(E\)에서 \(l\)을 하나 올리면 \(W_l\)이 커지고 출발할 때의 \(\cot\vartheta\)도 커지므로 \(\vartheta\)가 작아진다. 바깥 해는 더 빨리 줄어 \(\cot\alpha_l\)이 커지고 \(\alpha_l\)이 작아진다. 따라서 \(F_{l+1}(E) &lt; F_l(E)\)이다. \(E = E_{n_r,l+1}\)에서 \(F_l > (n_r + 1)\pi\)이고 \(F_l\)은 증가 함수이므로 \(F_l = (n_r + 1)\pi\)인 점이 그 아래에 있다.</p>
+      </details>
+    </div>
+    <p>쿨롱 퍼텐셜처럼 먼 곳에서 천천히 0으로 가거나 조화 퍼텐셜처럼 끝없이 커지는 경우에도 이 결론을 쓴다. 2장에서와 같이 그 확장은 증명 없이 쓴다. 셋째 결론에서 <b>중심력 문제의 바닥 상태는 언제나 \(l = 0\)이고</b>, 스핀을 빼면 축퇴가 없다. 정리가 말하지 않는 것도 있다. \(l\)이 다르고 \(n_r\)도 다른 두 준위, 예컨대 \(E_{1,0}\)과 \(E_{0,1}\)의 순서는 퍼텐셜마다 다르다. 이 둘이 정확히 같은 퍼텐셜이 있다면 그것이 특별한 것이고, 8.3절의 수소가 그렇다.</p>
+    <div class="box ex" id="ex-centrifugal-barrier"><div class="box-h">원자핵에 다가가는 느린 중성자</div>
+      <p>반지름 \(R = 5.0\) fm인 원자핵에 중성자가 다가간다. 핵이 훨씬 무거워 환산 질량을 중성자의 질량으로 둔다(\(\hbar^2/(2M) = 20.72\) MeV·fm²). (가) 핵의 표면에서 \(l = 1, 2\)의 원심 장벽의 높이를 구하라. (나) 에너지가 \(E = 0.0253\) eV인 열중성자는 \(l = 1\)일 때 고전적으로 어디까지 다가가는가? (다) 핵의 표면에서 \(l = 1\)인 파동의 확률 밀도는 \(l = 0\)의 몇 배인가?</p>
+      <p><b>풀이.</b> (가) \(\hbar^2l(l + 1)/(2MR^2) = 0.829\,l(l + 1)\) MeV이므로 \(l = 1\)에서 1.66 MeV, \(l = 2\)에서 4.97 MeV이다.</p>
+      <p>(나) \(k = \sqrt{2ME}/\hbar = \sqrt{2.53 \times 10^{-8}/20.72} = 3.49 \times 10^{-5}\) fm⁻¹이다. 전환점은 \(\hbar^2l(l + 1)/(2Mr^2) = E\)에서 \(r = \sqrt{l(l + 1)}/k\)이고, \(l = 1\)이면 \(4.05 \times 10^4\) fm \(= 0.405\) Å이다.</p>
+      <p>(다) 핵 밖의 자유로운 파동은 다음 절에서 보듯 \(j_l(kr)\)이고 작은 \(kr\)에서 \(j_0 \approx 1\), \(j_1 \approx kr/3\)이다. \(kR = 1.75 \times 10^{-4}\)이므로 비는 \((kR/3)^2 = 3.4 \times 10^{-9}\)이다.</p>
+      <p><b>확인.</b> \(kR\)은 (가)의 장벽과 에너지의 비로도 적힌다. \(kR = \sqrt{2E/(1.66\ \text{MeV})}\)이고 같은 값이다. \(E = 1\) MeV이면 \(kR = 1.10\)이라 두 파동이 비슷하게 핵에 닿는다. 핵의 힘이 1 fm 남짓 밖에서는 0이라고 본 어림이다.</p>
+      <p><b>어디에 쓰이나.</b> 에너지가 낮으면 \(l = 0\)만 표적을 느낀다. <a href="ch14.html#def-scattering-length">14장의 산란 길이</a>는 이 사실 위에서 낮은 에너지의 산란을 수 하나로 적는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 8.2 -->
+  <section id="s2">
+    <h2>자유 입자와 구형 우물</h2>
+    <p>중성자와 양성자는 결합 에너지 2.22 MeV의 중양성자 하나로만 묶인다. 들뜬 속박 상태도, 중성자 둘이 묶인 원자핵도 없다. 핵력의 세기는 수십 MeV인데 결합 에너지는 그 10분의 1도 되지 않는다. 2장의 1차원 우물은 아무리 얕아도 속박 상태가 하나는 있었다. 3차원에서는 왜 이렇게 겨우 묶이는가? 이 절은 퍼텐셜이 없는 해를 먼저 구하고, 그것을 우물의 벽에서 이어 붙여 속박 상태가 생기는 깊이를 찾는다.</p>
+
+    <h3 id="s2-free">자유 입자</h3>
+    <p>\(V = 0\)이고 \(E = \hbar^2k^2/(2M)\)이면 식 <a class="ref" href="#eq-radial-equation"></a>는 \(u'' = \big[l(l + 1)/r^2 - k^2\big]u\)이다.</p>
+    <div class="box math" id="math-spherical-bessel-recap"><div class="box-h">구면 베셀 함수</div>
+      <p>\(f(x)\)가 \(x^2f'' + 2xf' + [x^2 - l(l + 1)]f = 0\)을 만족하는 것과 \(xf(x)\)가 \(k = 1\)인 자유 지름 방정식을 만족하는 것은 같다. 해는 <a href="../../math-phys/chapters/ch13.html#def-spherical-bessel">학부 13장의 구면 베셀 함수</a> \(j_l\), \(y_l\)과 \(h_l^{(1)} = j_l + iy_l\)이다. \(x \to 0\)에서 \(j_l \sim x^l/(2l + 1)!!\), \(y_l \sim -(2l - 1)!!/x^{l+1}\)이고, \(x \to \infty\)에서 \(j_l \sim \sin(x - \tfrac{l\pi}2)/x\)이다(<a href="../../math-phys/chapters/ch13.html#eq-spherical-bessel-limits">학부 13장의 두 극한</a>). 세 함수 모두 다음 점화식을 만족한다(\(l \ge 1\)). <a href="../../math-phys/chapters/ch13.html#eq-bessel-power-derivatives">학부 13장의 베셀 함수의 점화식</a> 가운데 \((x^\nu J_\nu)' = x^\nu J_{\nu-1}\)에 \(\nu = l + \tfrac12\)을 넣은 것이다.</p>
+      <div class="formula" id="eq-spherical-bessel-derivative">\[ f_l'(x) = f_{l-1}(x) - \frac{l + 1}x\,f_l(x) \]</div>
+      <p>\(f_{-1}\)을 \(j_{-1} = \cos x/x\), \(h^{(1)}_{-1} = e^{ix}/x\)로 정하면 \(l = 0\)에서도 성립한다. 이 책에서 쓰는 뜻: \(j_l\)은 원점에서 받아들일 수 있는 해이고, \(h_l^{(1)}(kr)\)은 나가는 구면파다.</p>
+    </div>
+    <div class="formula" id="eq-free-radial-solutions">\[ \begin{aligned} u(r) &= kr\,j_l(kr) \\ &\sim \sin\big(kr - \tfrac{l\pi}2\big) \\ &\quad (r \to \infty) \end{aligned} \]</div>
+    <p>다른 해 \(kr\,y_l(kr)\)은 원점의 경계 조건을 어긴다. \(k > 0\)이면 무엇이든 해가 되므로 에너지는 \(E \ge 0\)의 연속 스펙트럼이고, 해는 규격화되지 않는다. 대신 \(k\)에 대한 델타 함수로 규격화한다.</p>
+    <div class="formula" id="eq-free-radial-orthogonality">\[ \int_0^\infty j_l(kr)\,j_l(k'r)\,r^2dr = \frac\pi{2k^2}\,\delta(k - k') \]</div>
+    <p><b>유도.</b> (1) \(u_k = kr\,j_l(kr)\)라 하자. 지름 방정식에서 \(u_ku_{k'}'' - u_k''u_{k'} = (k^2 - k'^2)u_ku_{k'}\)이고 왼쪽은 \((u_ku_{k'}' - u_k'u_{k'})'\)이다. 0에서 \(b\)까지 적분하면 원점의 항은 0이다. (2) 큰 \(b\)에서 점근 꼴을 넣고 삼각함수의 곱을 합으로 바꾸면</p>
+    <div class="formula">\[ \begin{aligned} \int_0^bu_ku_{k'}dr &= \frac{\sin(k - k')b}{2(k - k')} \\ &\quad - \frac{\sin\big((k + k')b - l\pi\big)}{2(k + k')} \end{aligned} \]</div>
+    <p>가 남는다. (3) \(b \to \infty\)에서 첫 항은 \(\tfrac\pi2\delta(k - k')\)가 되고(<a href="../../math-phys/chapters/ch15.html#thm-delta-fourier">학부 15장의 델타 함수의 푸리에 표현</a>), 둘째 항은 \(k + k' > 0\)이라 빠르게 진동할 뿐이어서 분포로 0이다. \(u_ku_{k'} = kk'r^2j_lj_l\)이므로 \(k^2\)으로 나눈 것이 식 <a class="ref" href="#eq-free-radial-orthogonality"></a>이다.</p>
+    <p>그러므로 자유 입자의 상태에는 두 가지 이름이 있다. 운동량이 정해진 \(\lvert\mathbf k\rangle\)와, 에너지와 각운동량이 정해진 \(j_l(kr)Y_l^m\)이다. 둘을 잇는 식은 <a href="ch14.html#eq-plane-wave-expansion">14장의 평면파의 부분파 전개</a>다.</p>
+
+    <h3 id="s2-well">구형 우물의 속박 상태</h3>
+    <p>\(r &lt; a\)에서 \(V = -V_0\), 밖에서 0인 우물을 풀자. 이 절에서 \(a\)는 우물의 반지름이다. \(-V_0 &lt; E &lt; 0\)에서 우물 안의 파수를 \(q\), 밖의 감쇠 상수를 \(\gamma\)라 한다.</p>
+    <div class="formula" id="eq-spherical-well-parameters">\[ \begin{aligned} E &= -\frac{\hbar^2\gamma^2}{2M} \\ q^2 + \gamma^2 &= \frac{2MV_0}{\hbar^2} = \frac{z_0^2}{a^2} \end{aligned} \]</div>
+    <p>\(z_0\)은 우물의 깊이를 재는 무차원 수다. 안에서는 \(u = r\,j_l(qr)\)이고, 밖에서 줄어드는 해는 \(k\)를 \(i\gamma\)로 바꾼 \(u = r\,h_l^{(1)}(i\gamma r)\)이다(\(e^{ikr} \to e^{-\gamma r}\)). \(V\)가 유한하게 도약하므로 \(u\)와 \(u'\)은 연속이고, 따라서 \(u'/u\)가 연속이다. 식 <a class="ref" href="#eq-spherical-bessel-derivative"></a>을 쓰면 안쪽은 \(q\,j_{l-1}(qa)/j_l(qa) - l/a\)이고 바깥쪽도 같은 꼴이라 \(-l/a\)가 상쇄한다.</p>
+    <div class="formula" id="eq-spherical-well-condition">\[ q\,\frac{j_{l-1}(qa)}{j_l(qa)} = i\gamma\,\frac{h_{l-1}^{(1)}(i\gamma a)}{h_l^{(1)}(i\gamma a)} \]</div>
+    <p>오른쪽은 실수다. \(l = 0, 1\)에서 \(h_0^{(1)}(x) = -ie^{ix}/x\)와 \(h_1^{(1)}(x) = -\tfrac{e^{ix}}x\big(1 + \tfrac ix\big)\)를 넣으면</p>
+    <div class="formula" id="eq-spherical-well-s-p">\[ \begin{aligned} l = 0:\quad q\cot qa &= -\gamma \\ l = 1:\quad q\,\frac{j_0(qa)}{j_1(qa)} &= -\frac{\gamma^2a}{1 + \gamma a} \end{aligned} \]</div>
+    <p>이다. \(l = 0\)의 조건은 <a href="ch02.html#eq-finite-well-quantization">2장 식 (2.39)</a>의 홀함수의 조건과 같다. \(u(0) = 0\)이어서 반폭 \(a\)인 1차원 우물의 홀함수만 남기 때문이다. <b>1차원에서 언제나 있던 바닥 상태는 짝함수였고, 3차원에서는 그것이 원점의 경계 조건에 걸려 사라진다.</b></p>
+    <p><b>속박 상태가 생기는 깊이.</b> 우물을 점점 깊게 하면 새 속박 상태는 \(\gamma = 0\)에서 나타난다. \(\gamma \to 0\)에서 \(l \ge 1\)이면 \(h_{l-1}^{(1)}(x)/h_l^{(1)}(x) \sim x/(2l - 1)\)이고 \(l = 0\)이면 \(i\)이므로, 어느 쪽이든 식 <a class="ref" href="#eq-spherical-well-condition"></a>의 오른쪽은 0으로 간다. 이때 \(qa = z_0\)이므로 조건은 다음과 같다.</p>
+    <div class="formula" id="eq-spherical-well-threshold">\[ j_{l-1}(z_0) = 0 \]</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>\(l\)</th><th>첫 속박 상태가 생기는 \(z_0\)</th><th>그때의 \(V_0\) (\(\hbar^2/(2Ma^2)\) 단위)</th><th>\(V_0 \to \infty\)에서 첫 준위의 \(qa\)</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>\(\pi/2 = 1.571\)</td><td>2.467</td><td>\(\pi = 3.142\)</td></tr>
+        <tr><td>1</td><td>\(\pi = 3.142\)</td><td>9.870</td><td>4.493</td></tr>
+        <tr><td>2</td><td>4.493</td><td>20.19</td><td>5.763</td></tr>
+        <tr><td>3</td><td>5.763</td><td>33.22</td><td>6.988</td></tr>
+      </tbody>
+    </table></div>
+    <p>벽이 무한히 높으면 조건은 \(j_l(qa) = 0\)이고 <a href="../../math-phys/chapters/ch13.html#ex-spherical-well">학부 13장의 구형 무한 우물</a>로 돌아간다. 표의 마지막 열이 한 줄 아래의 둘째 열과 같은 것은 두 조건이 이웃한 \(l\)의 영점이기 때문이다. \(l\)이 클수록 더 깊어야 하는 것은 원심 장벽 때문이다.</p>
+    <div class="box ex" id="ex-deuteron-square-well"><div class="box-h">중양성자를 묶는 우물의 깊이</div>
+      <p>중양성자를 반지름 \(a = 2.1\) fm인 구형 우물에 \(l = 0\)으로 묶인 중성자와 양성자로 본다. 결합 에너지는 \(B = 2.2246\) MeV, \(m_nc^2 = 939.57\) MeV, \(m_pc^2 = 938.27\) MeV이다. (가) \(\gamma\)를 구하라. (나) 우물의 깊이 \(V_0\)를 구하라. (다) 두 입자의 거리가 \(a\)보다 클 확률을 구하라. (라) \(l = 1\)이나 \(n_r = 1\)인 속박 상태가 있는가?</p>
+      <p><b>풀이.</b> (가) 환산 질량은 \(m_rc^2 = 469.46\) MeV이고 \(\hbar^2/(2m_r) = (197.327)^2/(2 \times 469.46) = 41.47\) MeV·fm²이다. \(\gamma = \sqrt{2.2246/41.47} = 0.2316\) fm⁻¹이고, 바깥 파동이 줄어드는 길이는 \(1/\gamma = 4.32\) fm으로 우물보다 두 배 길다.</p>
+      <p>(나) \(x = qa\)로 쓰면 \(x\cot x = -\gamma a = -0.4864\)이다. 오른쪽이 작으므로 \(x\)는 \(\pi/2\)를 조금 넘는다. 수치로 풀면 \(x = 1.8305\)이고</p>
+      <div class="formula">\[ \begin{aligned} V_0 &= \frac{\hbar^2}{2m_r}\Big(\frac xa\Big)^2 + B \\ &= 31.51 + 2.22 = 33.7\ \text{MeV} \end{aligned} \]</div>
+      <p>이다. (다) 안에서 \(u = \sin qr\), 밖에서 \(u = \sin x\,e^{-\gamma(r - a)}\)이다. 적분은 안이 \(\tfrac a2 - \tfrac{\sin2x}{4q} = 1.192\) fm, 밖이 \(\tfrac{\sin^2x}{2\gamma} = 2.016\) fm이므로 밖에 있을 확률은 \(2.016/3.208 = 0.63\)이다(그림 8-1).</p>
+      <p>(라) \(z_0 = a\sqrt{2m_rV_0}/\hbar = 1.894\)이다. \(l = 1\)에는 \(\pi\), \(l = 0\)의 둘째 상태에는 \(3\pi/2\)가 필요하므로 둘 다 없다.</p>
+      <p><b>확인.</b> 첫 속박 상태에 필요한 깊이는 \(41.47 \times (\pi/2)^2/2.1^2 = 23.2\) MeV이다. 실제 깊이는 이보다 10 MeV쯤 깊을 뿐이고, 그래서 겨우 묶인다. 이 모형이 뺀 것은 핵력이 스핀에 따라 다르다는 것과 \(l = 2\)가 조금 섞인다는 것이다. 깊이는 고른 반지름에 따라 바뀌지만(\(a = 2.0\) fm이면 36.6 MeV) 우물 밖의 꼬리는 결합 에너지만으로 정해진다.</p>
+      <p><b>어디에 쓰이나.</b> 꼬리가 우물보다 길면 우물의 모양이 중요하지 않다. <a href="ch14.html#eq-bound-state-scattering-length">14장의 얕은 속박 상태와 산란 길이</a>는 \(\gamma\) 하나로 낮은 에너지의 산란까지 맞히고, 『양자장론』 12장의 유효 장론은 이것을 가장 작은 예로 쓴다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 268" role="img" aria-label="중양성자의 구형 우물 모형에서 u(r)의 제곱. r = 2.1 fm까지 우물 안에서는 사인의 제곱이고 꼭대기를 막 지난 뒤, 밖에서는 지수로 천천히 준다. 우물 밖의 넓이가 0.63이다"><path d="M113.8,216 L113.8,56.3 L119.0,68.7 L124.8,81.8 L130.0,92.2 L135.9,103.2 L141.8,113.2 L147.6,122.3 L154.3,131.5 L160.9,139.9 L167.5,147.4 L174.9,154.9 L182.2,161.6 L189.6,167.6 L197.7,173.3 L205.8,178.5 L213.9,182.9 L222.7,187.2 L231.5,191.0 L241.1,194.5 L250.6,197.5 L260.9,200.2 L272.0,202.8 L283.0,204.9 L295.5,206.9 L308.8,208.6 L322.7,210.0 L337.5,211.3 L371.3,213.2 L411.8,214.5 L464.0,215.4 L464,216 Z" class="f-acc-soft" style="stroke:none"/><line x1="52" y1="161.1" x2="464" y2="161.1" class="s-grid"/><text x="44" y="166.1" class="t-math" text-anchor="end" style="font-size:14px">0.1</text><line x1="52" y1="106.3" x2="464" y2="106.3" class="s-grid"/><text x="44" y="111.3" class="t-math" text-anchor="end" style="font-size:14px">0.2</text><line x1="52" y1="51.4" x2="464" y2="51.4" class="s-grid"/><text x="44" y="56.4" class="t-math" text-anchor="end" style="font-size:14px">0.3</text><text x="44" y="221" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="110.9" y1="216" x2="110.9" y2="221" class="s-line"/><text x="110.9" y="237" class="t-math" text-anchor="middle" style="font-size:14px">2</text><line x1="169.7" y1="216" x2="169.7" y2="221" class="s-line"/><text x="169.7" y="237" class="t-math" text-anchor="middle" style="font-size:14px">4</text><line x1="228.6" y1="216" x2="228.6" y2="221" class="s-line"/><text x="228.6" y="237" class="t-math" text-anchor="middle" style="font-size:14px">6</text><line x1="287.4" y1="216" x2="287.4" y2="221" class="s-line"/><text x="287.4" y="237" class="t-math" text-anchor="middle" style="font-size:14px">8</text><line x1="346.3" y1="216" x2="346.3" y2="221" class="s-line"/><text x="346.3" y="237" class="t-math" text-anchor="middle" style="font-size:14px">10</text><line x1="405.1" y1="216" x2="405.1" y2="221" class="s-line"/><text x="405.1" y="237" class="t-math" text-anchor="middle" style="font-size:14px">12</text><line x1="52" y1="216" x2="464" y2="216" class="s-line"/><line x1="52" y1="216" x2="52" y2="16" class="s-line"/><line x1="113.8" y1="216" x2="113.8" y2="24" class="s-line" style="stroke-dasharray:4 4"/><path d="M52.0,216.0 L53.5,215.7 L54.9,214.7 L56.4,213.1 L57.9,210.9 L60.8,204.6 L63.8,196.0 L66.7,185.5 L70.4,170.1 L85.1,98.0 L88.8,81.7 L91.7,70.2 L95.4,58.6 L98.4,51.7 L100.6,48.0 L102.0,46.4 L103.5,45.4 L105.0,45.0 L106.4,45.3 L107.9,46.3 L109.4,47.9 L111.6,51.4 L119.7,70.4 L125.6,83.3 L131.5,95.1 L138.1,107.0 L143.2,115.5 L148.4,123.3 L153.5,130.6 L159.4,138.1 L166.0,145.8 L172.7,152.8 L180.0,159.7 L187.4,165.8 L194.7,171.3 L202.8,176.7 L210.9,181.4 L219.7,185.9 L228.6,189.8 L238.1,193.4 L247.7,196.6 L258.0,199.5 L269.0,202.1 L280.8,204.5 L293.3,206.5 L306.6,208.3 L320.5,209.8 L335.2,211.1 L369.8,213.2 L411.0,214.5 L464.0,215.4" class="s-acc" style="stroke-width:3"/><text x="107.8" y="204" class="t-dim" text-anchor="end">우물 안</text><text x="121.8" y="38" class="t-math"><tspan font-style="italic">r</tspan> = <tspan font-style="italic">a</tspan></text><text x="128.5" y="204" class="t">넓이 0.63</text><text x="216.8" y="128.2" class="t-math"><tspan font-style="italic">u</tspan><tspan baseline-shift="super" font-size="75%">2</tspan> ∝ <tspan font-style="italic">e</tspan><tspan baseline-shift="super" font-size="75%">−2<tspan font-style="italic">γr</tspan></tspan></text><text x="58" y="16" class="t-math" style="font-size:14px"><tspan font-style="italic">u</tspan>(<tspan font-style="italic">r</tspan>)<tspan baseline-shift="super" font-size="70%">2</tspan> (fm<tspan baseline-shift="super" font-size="70%">−1</tspan>)</text><text x="258.0" y="260" class="t" text-anchor="middle"><tspan font-style="italic">r</tspan> (fm)</text></svg>
+      <figcaption><b>그림 8-1.</b> \(a = 2.1\) fm, \(V_0 = 33.7\) MeV인 우물에 묶인 중양성자의 확률 밀도 \(u(r)^2\). 우물 안의 \(\sin^2qr\)이 꼭대기를 막 지난 자리에서 벽을 만나고, 밖에서는 \(e^{-2\gamma r}\)로 천천히 준다. 칠한 넓이가 우물 밖에 있을 확률 0.63이다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 8.3 -->
+  <section id="s3">
+    <h2>쿨롱 문제의 속박 상태</h2>
+    <p>수소 방전관의 빛을 프리즘에 통과시키면 눈에 보이는 선이 넷 나온다. 파장의 역수는 모두 \(\tfrac14 - \tfrac1{n^2}\)(\(n = 3, 4, 5, 6\))에 같은 상수를 곱한 값이다. 앞 절의 우물에서는 준위가 베셀 함수의 영점이었고 \(l\)마다 값이 달랐다. 수소의 준위는 정수 하나의 제곱으로 적히고 \(l\)에는 기대지 않는다. 그 상수는 얼마이고, 왜 정수의 제곱인가? 이 절은 지름 방정식의 눈금을 정해 풀이를 앞 책의 결과로 돌리고, 준위를 물리의 단위로 적는다.</p>
+
+    <h3 id="s3-scale">길이와 에너지의 눈금</h3>
+    <p>전하 \(-e\)인 전자와 전하 \(+e\)인 고정된 양성자를 생각하자. 쿨롱 퍼텐셜의 세기를 \(\kappa\)라 쓰면</p>
+    <div class="formula" id="eq-coulomb-strength">\[ \begin{aligned} V(r) &= -\frac\kappa r \\ \kappa &= \frac{e^2}{4\pi\varepsilon_0} = 1.4400\ \text{eV}\cdot\text{nm} \end{aligned} \]</div>
+    <p>이다. \(\hbar\), \(m_e\), \(\kappa\)로 만들 수 있는 길이와 에너지는 숫자 인수를 빼면 하나씩이다. 크기 \(r\)인 곳에 전자를 가두면 운동 에너지가 \(\hbar^2/(2m_er^2)\)쯤 들고 퍼텐셜 에너지는 \(-\kappa/r\)이다. 합 \(\hbar^2/(2m_er^2) - \kappa/r\)이 가장 작은 \(r\)을 <span class="term">보어 반지름</span> <span class="en">(Bohr radius)</span>, 그때의 값의 크기를 <span class="term">리드베리 에너지</span> <span class="en">(Rydberg energy)</span>라 한다.</p>
+    <div class="formula" id="eq-bohr-radius-rydberg">\[ \begin{aligned} a_0 &= \frac{\hbar^2}{m_e\kappa} = 0.529\,177\ \text{Å} \\ \mathrm{Ry} &= \frac\kappa{2a_0} = \frac{\hbar^2}{2m_ea_0^2} = \frac{m_e\kappa^2}{2\hbar^2} \\ &= 13.605\,693\ \text{eV} \end{aligned} \]</div>
+    <p>미세 구조 상수 \(\alpha = \kappa/(\hbar c)\)로 쓰면 \(a_0 = \hbar/(\alpha m_ec)\)이고 \(\mathrm{Ry} = \tfrac12\alpha^2m_ec^2\)이다. 전자의 속력은 \(\alpha c\)쯤이고 \(\alpha^2 \approx 5 \times 10^{-5}\)이므로, 상대론은 작은 보정으로 미룰 수 있다(<a href="ch10.html#eq-fine-structure-hamiltonian">10장의 미세 구조</a>).</p>
+    <div class="callout warn"><strong>글자 \(\kappa\)와 단위</strong><p>이 장에서 \(\kappa\)는 쿨롱 퍼텐셜의 세기뿐이다. 2장과 13·14장이 감쇠 상수로 쓰는 \(\kappa\)는 이 장의 \(\gamma\)다. 손 계산과 코드는 <b>원자 단위</b> \(\hbar = m_e = \kappa = 1\)을 쓴다. 길이의 단위는 \(a_0\), 에너지의 단위는 하트리 \(E_h = 2\,\mathrm{Ry}\)이고 바닥 에너지는 \(-\tfrac12\)이다. 리드베리를 단위로 쓰는 책에서는 같은 값이 \(-1\)이고 퍼텐셜은 \(-2/r\)이다.</p></div>
+
+    <h3 id="s3-levels">준위</h3>
+    <p>\(E = -\mathrm{Ry}/\nu^2\)(\(\nu > 0\))으로 두고 \(x = r/a_0\)으로 쓰자. 식 <a class="ref" href="#eq-radial-equation"></a>의 양변을 \(-\mathrm{Ry}\)로 나누면 계수에 남는 것은 \(\nu\)와 \(l\)뿐이다.</p>
+    <div class="formula" id="eq-hydrogen-dimensionless">\[ \frac{d^2u}{dx^2} = \Big[\frac1{\nu^2} - \frac2x + \frac{l(l + 1)}{x^2}\Big]u \]</div>
+    <div class="box math" id="math-hydrogen-solution-recap"><div class="box-h">쿨롱 지름 방정식의 해</div>
+      <p>식 <a class="ref" href="#eq-hydrogen-dimensionless"></a>의 해 가운데 \(u(0) = 0\)인 것은 상수배를 빼고 다음 하나다. \(M(a, b, w)\)는 <a href="../../math-phys-grad/chapters/ch17.html#def-confluent-hypergeometric">대학원 수리 17장의 쿠머 함수</a>다.</p>
+      <div class="formula" id="eq-hydrogen-regular-solution">\[ \begin{aligned} u &= x^{l+1}e^{-x/\nu} \\ &\quad \times M\big(l + 1 - \nu,\ 2l + 2,\ \tfrac{2x}\nu\big) \end{aligned} \]</div>
+      <p>\(x \to \infty\)에서 \(u\)에는 \(e^{+x/\nu}\)로 자라는 항이 있고 그 계수는 \(1/\Gamma(l + 1 - \nu)\)에 비례한다. 계수가 0이 되는 것은 \(\nu - l - 1 = n_r\)(\(n_r = 0, 1, 2, \ldots\))일 때뿐이고, 이때 \(M\)은 \(n_r\)차 다항식이며 연관 라게르 다항식 \(L_{n_r}^{(2l+1)}\)에 비례한다. 풀이는 <a href="../../math-phys/chapters/ch13.html#ex-hydrogen-laguerre">학부 13장의 수소 원자의 에너지 준위</a>(급수)와 <a href="../../math-phys-grad/chapters/ch17.html#calc-hydrogen-kummer">대학원 수리 17장의 수소 원자의 지름 방정식</a>(점근 꼴)에 있다.</p>
+    </div>
+    <p>규격화되려면 \(\nu\)가 정수여야 한다. 그 정수 \(n = n_r + l + 1\)을 <span class="term">주양자수</span> <span class="en">(principal quantum number)</span>라 한다.</p>
+    <div class="formula" id="eq-hydrogen-levels">\[ \begin{aligned} E_n &= -\frac{\mathrm{Ry}}{n^2} = -\frac{m_e\kappa^2}{2\hbar^2n^2} \\ n &= n_r + l + 1 = 1, 2, 3, \ldots \end{aligned} \]</div>
+    <p>\(n\)을 고정하면 \(l = 0, 1, \ldots, n - 1\)이 모두 같은 에너지다. \(l\)마다 \(m\)이 \(2l + 1\)개이므로 축퇴도는</p>
+    <div class="formula" id="eq-hydrogen-degeneracy">\[ \sum_{l=0}^{n-1}(2l + 1) = n^2 \]</div>
+    <p>이고, 전자의 스핀까지 세면 \(2n^2\)이다. 상태의 이름은 \(\lvert n, l, m\rangle\)이고, \(l = 0, 1, 2, 3\)을 \(s, p, d, f\)로 써서 \(2p\), \(3d\)처럼 부른다. \(H, \mathbf L^2, L_z\)는 스핀 없는 전자의 완전한 가환 관측량 집합(<a href="ch01.html#def-csco">1장 정의 1.4</a>)이다. \(n\)은 한없이 커질 수 있으므로 속박 상태는 무한히 많고 준위는 0에 쌓인다. 깊이가 유한하고 끝이 있는 우물과 다른 점이고, \(-1/r\)이 원심 장벽 \(1/r^2\)보다 천천히 줄어서 먼 곳에 언제나 끌어당기는 자리가 남기 때문이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" aria-label="원심력 항을 더한 쿨롱 퍼텐셜. l = 0은 원점에서 아래로 떨어지고 l = 1은 2 a0에서 최솟값 −0.5 Ry, l = 2는 6 a0에서 −0.167 Ry이다. 준위 n = 2, 3, 4가 수평선이다"><defs><clipPath id="f0802-clip"><rect x="56" y="20" width="408" height="230"/></clipPath></defs><line x1="56" y1="245.0" x2="464" y2="245.0" class="s-grid"/><text x="48" y="250.0" class="t-math" text-anchor="end" style="font-size:14px">−0.6</text><line x1="56" y1="195.0" x2="464" y2="195.0" class="s-grid"/><text x="48" y="200.0" class="t-math" text-anchor="end" style="font-size:14px">−0.4</text><line x1="56" y1="145.0" x2="464" y2="145.0" class="s-grid"/><text x="48" y="150.0" class="t-math" text-anchor="end" style="font-size:14px">−0.2</text><line x1="56" y1="95.0" x2="464" y2="95.0" class="s-line"/><text x="48" y="100.0" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="56" y1="45.0" x2="464" y2="45.0" class="s-grid"/><text x="48" y="50.0" class="t-math" text-anchor="end" style="font-size:14px">0.2</text><line x1="56.0" y1="250" x2="56.0" y2="255" class="s-line"/><text x="56.0" y="270" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="158.0" y1="250" x2="158.0" y2="255" class="s-line"/><text x="158.0" y="270" class="t-math" text-anchor="middle" style="font-size:14px">5</text><line x1="260.0" y1="250" x2="260.0" y2="255" class="s-line"/><text x="260.0" y="270" class="t-math" text-anchor="middle" style="font-size:14px">10</text><line x1="362.0" y1="250" x2="362.0" y2="255" class="s-line"/><text x="362.0" y="270" class="t-math" text-anchor="middle" style="font-size:14px">15</text><line x1="464.0" y1="250" x2="464.0" y2="255" class="s-line"/><text x="464.0" y="270" class="t-math" text-anchor="middle" style="font-size:14px">20</text><line x1="56" y1="250" x2="464" y2="250" class="s-line"/><line x1="56" y1="250" x2="56" y2="20" class="s-line"/><g clip-path="url(#f0802-clip)"><path d="M101.4,319.6 L104.5,305.4 L108.0,291.2 L111.5,278.8 L115.5,266.3 L119.9,254.7 L124.5,243.9 L129.5,233.8 L134.4,225.1 L139.7,216.8 L145.8,208.6 L152.3,200.9 L159.3,193.7 L166.8,187.0 L174.3,181.2 L182.9,175.4 L192.1,169.9 L202.0,164.9 L211.9,160.4 L223.2,156.0 L235.3,151.9 L248.3,148.0 L262.3,144.4 L276.2,141.3 L292.2,138.2 L309.3,135.3 L327.7,132.5 L347.5,130.0 L367.2,127.8 L412.3,123.6 L464.0,120.0" class="s-line" style="stroke-width:2.5;stroke-dasharray:6 5"/><path d="M72.9,-27.7 L74.5,39.0 L76.2,90.9 L78.2,132.6 L80.5,164.8 L81.8,177.8 L83.2,188.5 L84.6,197.2 L86.2,204.8 L88.0,210.5 L90.0,215.0 L92.3,218.1 L93.5,219.0 L94.7,219.6 L96.8,220.0 L99.1,219.6 L101.6,218.6 L104.7,216.7 L110.7,211.9 L128.4,196.2 L137.8,188.6 L150.1,179.9 L162.8,172.3 L176.5,165.3 L190.8,159.2 L206.8,153.5 L224.0,148.4 L244.8,143.2 L267.2,138.6 L292.2,134.5 L320.2,130.6 L351.6,127.1 L385.1,124.1 L422.4,121.3 L464.0,118.8" class="s-acc" style="stroke-width:3"/><path d="M97.0,-27.9 L100.8,11.4 L102.7,27.2 L104.9,42.7 L107.3,56.5 L109.7,68.6 L112.3,79.2 L115.3,89.4 L118.4,98.1 L121.7,105.6 L125.1,111.9 L129.1,117.7 L133.3,122.5 L137.8,126.4 L142.9,129.7 L148.4,132.3 L152.3,133.6 L156.5,134.7 L165.8,136.1 L176.5,136.7 L190.2,136.3 L213.3,134.6 L291.1,127.1 L335.5,123.5 L396.0,119.6 L464.0,116.2" class="s-acc2" style="stroke-width:3"/></g><line x1="56" y1="157.5" x2="219.2" y2="157.5" class="s-line" style="stroke-width:1.2"/><line x1="56" y1="122.8" x2="423.2" y2="122.8" class="s-line" style="stroke-width:1.2"/><line x1="56" y1="110.6" x2="464.0" y2="110.6" class="s-line" style="stroke-width:1.2"/><text x="227.4" y="172.5" class="t-math"><tspan font-style="italic">n</tspan> = 2</text><text x="427.2" y="136.8" class="t-math"><tspan font-style="italic">n</tspan> = 3</text><text x="402.8" y="105.6" class="t-math"><tspan font-style="italic">n</tspan> = 4</text><text x="147.8" y="230.0" class="t-math"><tspan font-style="italic">l</tspan> = 0</text><text x="82.5" y="241.2" class="t-math acc"><tspan font-style="italic">l</tspan> = 1</text><text x="119.2" y="65.0" class="t-math acc2"><tspan font-style="italic">l</tspan> = 2</text><text x="64" y="15" class="t-dim">에너지 (Ry)</text><text x="260.0" y="292" class="t" text-anchor="middle"><tspan font-style="italic">r</tspan> / <tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="70%">0</tspan></text></svg>
+      <figcaption><b>그림 8-2.</b> 원심력 항을 더한 쿨롱 퍼텐셜 \(W_l(r)\)과 준위. \(l \ge 1\)이면 \(r = l(l + 1)a_0\)에서 바닥이 \(-\mathrm{Ry}/[l(l + 1)]\)이다. \(l = 1\) 곡선의 가장 낮은 준위와 \(l = 0\) 곡선의 둘째 준위가 모두 \(n = 2\)에 있다. \(l = 0\)의 첫 준위 \(n = 1\)(\(-1\) Ry)은 그림 아래에 있다. 준위의 오른쪽 끝은 \(l = 0\)의 고전 전환점 \(2n^2a_0\)이다.</figcaption>
+    </figure>
+
+    <h3 id="s3-ions">핵의 질량과 전하</h3>
+    <p>핵이 움직이면 \(m_e\)를 환산 질량 \(m_r\)로, 핵의 전하가 \(Ze\)이면 \(\kappa\)를 \(Z\kappa\)로 바꾼다. 식 <a class="ref" href="#eq-bohr-radius-rydberg"></a>에서 바뀌는 것은 두 눈금뿐이다.</p>
+    <div class="formula" id="eq-hydrogenic-scaling">\[ \begin{aligned} a_0 &\to \frac{m_e}{Zm_r}\,a_0 \\ \mathrm{Ry} &\to \frac{Z^2m_r}{m_e}\,\mathrm{Ry} \end{aligned} \]</div>
+    <div class="box ex" id="ex-hydrogen-deuterium-shift"><div class="box-h">수소와 중수소의 스펙트럼선</div>
+      <p>발머 계열의 첫 선(\(n = 3 \to 2\))의 진공 파장을 (가) 핵이 무한히 무거울 때, (나) 양성자(\(m_p/m_e = 1836.15\))와 중양성자(\(m_d/m_e = 3670.48\))일 때 구하고, (다) 두 동위 원소의 파장 차를 구하라. \(2\pi\hbar c = 1239.842\) eV·nm이다.</p>
+      <p><b>풀이.</b> (가) 광자의 에너지는 \(\mathrm{Ry}\big(\tfrac14 - \tfrac19\big) = \tfrac5{36}\mathrm{Ry} = 1.88968\) eV이고 \(\lambda_\infty = 656.112\) nm이다.</p>
+      <p>(나) 핵의 질량이 \(m_N\)이면 \(m_r/m_e = 1/(1 + m_e/m_N)\)이므로 \(\lambda = \lambda_\infty(1 + m_e/m_N)\)이다. 수소는 656.470 nm, 중수소는 656.291 nm이다.</p>
+      <p>(다) \(\lambda_\infty(m_e/m_p - m_e/m_d) = 656.112 \times 2.7217 \times 10^{-4} = 0.1786\) nm이다.</p>
+      <p><b>확인.</b> 유리와 브릭웨드, 머피는 액체 수소를 증발시켜 무거운 동위 원소를 모은 시료에서 바로 이 간격의 약한 선을 보고 중수소를 찾았다(H. C. Urey, F. G. Brickwedde, G. M. Murphy, Phys. Rev. 39, 164 (1932)). 관측한 간격은 1.79 Å이었다(역사를 정리한 arXiv:2311.17427 (v1)에 실린 값). 미세 구조가 선을 나누는 폭은 이보다 열 배쯤 작다.</p>
+      <p><b>어디에 쓰이나.</b> 원자핵의 질량이 준위에 들어오는 첫째 길이다. 핵의 크기가 들어오는 길은 다음 절의 \(\lvert\psi(0)\rvert^2\)이고, 자기 모멘트가 들어오는 길은 <a href="ch10.html#eq-hyperfine-splitting">10장의 초미세 갈라짐</a>이다.</p>
+    </div>
+    <div class="box ex" id="ex-muonic-hydrogen"><div class="box-h">뮤온 수소의 크기와 X선</div>
+      <p>전자 대신 질량이 \(206.77\,m_e\)인 음의 뮤온이 양성자에 묶인 원자를 생각한다. (가) 바닥 상태의 크기를 구하라. (나) \(2p \to 1s\) 전이의 에너지를 구하라. (다) 바닥 상태에서 입자가 원점에 있을 확률 밀도는 보통 수소의 몇 배인가?</p>
+      <p><b>풀이.</b> (가) \(m_r/m_e = 206.77 \times 1836.15/(206.77 + 1836.15) = 185.84\)이다. 뮤온이 무거워 환산 질량을 쓰지 않으면 11%나 틀린다. 크기는 \(a_0/185.84 = 285\) fm이다.</p>
+      <p>(나) \(\tfrac34 \times 185.84\,\mathrm{Ry} = 1.896\) keV로 X선이다.</p>
+      <p>(다) 확률 밀도의 단위는 길이의 \(-3\)제곱이므로 \(\lvert\psi(0)\rvert^2 \propto m_r^3\)이고 비는 \((185.84/0.99946)^3 = 6.43 \times 10^6\)이다.</p>
+      <p><b>확인.</b> 양성자의 반지름은 1 fm보다 조금 작으므로 285 fm인 궤도에서도 점전하 근사가 맞는다. 어긋나는 정도는 (다)의 인수만큼 커진다. 뮤온 수소의 \(2s\)와 \(2p\) 사이의 전이를 레이저로 재서 양성자의 반지름 0.8418 fm을 얻은 실험이 이것을 썼다(R. Pohl 외, Nature 466, 213 (2010)).</p>
+      <p><b>어디에 쓰이나.</b> 눈금만 바꾸면 되는 문제는 전자와 양전자가 묶인 양전자늄, 반도체의 엑시톤에도 있다(<a class="ref" href="#prob-hydrogenic-ions"></a>). \(\lvert\psi(0)\rvert^2 \propto m_r^3\)은 <a href="ch10.html#eq-hyperfine-splitting">10장의 초미세 갈라짐</a>에도 그대로 들어간다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 8.4 -->
+  <section id="s4">
+    <h2>수소 원자의 파동함수와 기댓값</h2>
+    <p>뮤온 수소의 준위에서 양성자의 크기를 잴 수 있었던 것은 \(s\) 상태의 뮤온이 양성자 속에 들어가 있는 시간이 있기 때문이다. 보통 수소에서도 스핀과 궤도의 결합은 \(\langle1/r^3\rangle\)에, \(s\) 상태의 초미세 갈라짐은 \(\lvert\psi(0)\rvert^2\)에 비례한다. 에너지가 같은 \(2s\)와 \(2p\)가 이런 효과에서는 전혀 다르게 움직인다. 준위만 알아서는 부족하고, 전자가 핵에서 얼마나 떨어져 있는지를 알아야 한다. 이 절은 파동함수를 적고, 필요한 평균을 적분을 되풀이하지 않고 얻는 세 가지 방법을 만든다.</p>
+
+    <h3 id="s4-functions">파동함수</h3>
+    <p><a href="../../math-phys/chapters/ch13.html#eq-hydrogen-radial">학부 13장에서 규격화까지 한 지름 함수</a>를 이 책의 글자로 옮긴다. 파동함수는 \(\psi_{nlm} = R_{nl}(r)Y_l^m(\theta, \phi)\)이고 \(\rho = 2r/(na_0)\)이다.</p>
+    <div class="formula" id="eq-hydrogen-radial-functions">\[ \begin{aligned} R_{nl}(r) &= \sqrt{\Big(\frac2{na_0}\Big)^3\frac{(n - l - 1)!}{2n\,(n + l)!}} \\ &\quad \times \rho^le^{-\rho/2}L_{n-l-1}^{(2l+1)}(\rho) \end{aligned} \]</div>
+    <p>이 부호 약속에서 \(R_{nl}\)은 원점 근처에서 양수다. 뒤에서 가장 많이 쓰는 \(n = 1, 2\)는 다음과 같다.</p>
+    <div class="formula" id="eq-hydrogen-low-states">\[ \begin{aligned} \psi_{100} &= \frac{e^{-r/a_0}}{\sqrt{\pi a_0^3}} \\ \psi_{200} &= \frac{e^{-r/(2a_0)}}{\sqrt{8\pi a_0^3}}\Big(1 - \frac r{2a_0}\Big) \\ \psi_{210} &= \frac{e^{-r/(2a_0)}}{\sqrt{32\pi a_0^3}}\,\frac r{a_0}\cos\theta \\ \psi_{2,1,\pm1} &= \mp\frac{e^{-r/(2a_0)}}{\sqrt{64\pi a_0^3}}\,\frac r{a_0}\sin\theta\,e^{\pm i\phi} \end{aligned} \]</div>
+    <p>\(\psi \propto r^l\)이므로 원점에서 0이 아닌 것은 \(s\) 상태뿐이다. \(L_{n-1}^{(1)}(0) = n\)을 넣으면 \(R_{n0}(0)^2 = 4/(n^3a_0^3)\)이고, \(\lvert Y_0^0\rvert^2 = 1/(4\pi)\)을 곱해</p>
+    <div class="formula" id="eq-hydrogen-origin-density">\[ \lvert\psi_{n00}(0)\rvert^2 = \frac1{\pi n^3a_0^3} \]</div>
+    <p>을 얻는다. 핵에 닿아 생기는 효과가 모두 \(1/n^3\)으로 줄어드는 까닭이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 276" role="img" aria-label="n = 3 상태의 지름 확률 밀도. 3s는 마디 둘, 3p는 마디 하나, 3d는 마디가 없고 9 a0에서 최대다. 원점 가까이에는 3s가 가장 많다"><line x1="56" y1="222.0" x2="464" y2="222.0" class="s-line"/><text x="48" y="227.0" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="56" y1="138.7" x2="464" y2="138.7" class="s-grid"/><text x="48" y="143.7" class="t-math" text-anchor="end" style="font-size:14px">0.05</text><line x1="56" y1="55.3" x2="464" y2="55.3" class="s-grid"/><text x="48" y="60.3" class="t-math" text-anchor="end" style="font-size:14px">0.10</text><line x1="56.0" y1="222" x2="56.0" y2="227" class="s-line"/><text x="56.0" y="242" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="134.5" y1="222" x2="134.5" y2="227" class="s-line"/><text x="134.5" y="242" class="t-math" text-anchor="middle" style="font-size:14px">5</text><line x1="212.9" y1="222" x2="212.9" y2="227" class="s-line"/><text x="212.9" y="242" class="t-math" text-anchor="middle" style="font-size:14px">10</text><line x1="291.4" y1="222" x2="291.4" y2="227" class="s-line"/><text x="291.4" y="242" class="t-math" text-anchor="middle" style="font-size:14px">15</text><line x1="369.8" y1="222" x2="369.8" y2="227" class="s-line"/><text x="369.8" y="242" class="t-math" text-anchor="middle" style="font-size:14px">20</text><line x1="448.3" y1="222" x2="448.3" y2="227" class="s-line"/><text x="448.3" y="242" class="t-math" text-anchor="middle" style="font-size:14px">25</text><line x1="56" y1="222" x2="56" y2="22" class="s-line"/><path d="M56.0,222.0 L56.8,221.4 L58.0,219.0 L61.9,206.4 L63.8,201.2 L65.4,198.6 L66.2,197.8 L67.4,197.3 L68.2,197.4 L69.3,198.0 L71.3,200.3 L73.3,203.8 L78.8,214.9 L80.7,218.2 L82.3,220.1 L84.2,221.6 L85.8,222.0 L87.4,221.6 L89.3,220.2 L92.1,216.4 L95.2,209.9 L98.4,201.9 L106.6,178.9 L111.3,168.0 L114.1,163.2 L116.4,160.3 L118.8,158.4 L119.9,157.8 L121.5,157.5 L123.9,158.0 L126.2,159.4 L129.0,162.3 L131.7,166.2 L136.8,175.6 L150.2,203.9 L154.1,210.8 L158.0,216.3 L160.0,218.4 L161.9,220.0 L163.9,221.2 L165.8,221.8 L167.8,222.0 L169.8,221.6 L171.7,220.8 L173.7,219.4 L177.2,215.8 L181.1,210.0 L185.1,202.7 L189.4,193.0 L197.2,172.4 L212.1,129.0 L218.8,110.6 L225.9,93.1 L232.1,79.9 L235.7,73.6 L239.2,68.1 L242.7,63.4 L246.3,59.6 L249.8,56.7 L253.3,54.6 L256.9,53.3 L260.8,52.8 L263.5,52.9 L266.7,53.6 L269.8,54.8 L272.9,56.5 L276.1,58.6 L279.6,61.4 L286.7,68.3 L293.0,75.7 L300.0,84.8 L330.2,127.8 L338.1,138.4 L345.5,147.9 L353.8,157.7 L362.0,166.5 L370.2,174.5 L378.5,181.6 L387.5,188.4 L396.9,194.4 L406.3,199.6 L416.5,204.2 L427.1,208.0 L438.5,211.4 L450.7,214.1 L464.0,216.4" class="s-line" style="stroke-width:2.5;stroke-dasharray:6 5"/><path d="M56.0,222.0 L61.1,221.8 L64.2,220.9 L67.4,218.8 L70.5,215.1 L73.3,210.6 L76.4,204.0 L87.8,175.3 L92.5,165.3 L95.2,160.8 L98.0,157.5 L100.7,155.7 L103.1,155.2 L105.4,155.7 L108.2,157.4 L110.9,160.4 L113.7,164.4 L119.2,174.6 L129.0,196.0 L132.9,204.0 L136.8,210.9 L140.7,216.3 L143.1,218.8 L145.1,220.3 L147.0,221.4 L149.0,221.9 L150.9,222.0 L152.9,221.5 L154.9,220.6 L157.2,218.8 L160.7,214.8 L164.7,208.8 L168.6,201.3 L172.5,192.4 L180.0,172.8 L195.3,128.4 L201.9,110.0 L209.0,92.6 L215.3,79.4 L219.2,72.5 L222.7,67.1 L226.3,62.5 L229.8,58.9 L233.3,56.0 L236.9,54.0 L240.4,52.8 L244.3,52.4 L247.1,52.6 L250.2,53.3 L253.3,54.6 L256.5,56.3 L259.6,58.4 L262.7,61.0 L269.8,67.9 L276.1,75.2 L282.8,83.9 L314.1,128.5 L322.4,139.6 L330.2,149.5 L339.2,160.0 L347.9,169.0 L356.9,177.4 L365.9,184.7 L376.1,191.8 L386.3,197.8 L397.3,203.0 L408.7,207.4 L420.8,211.1 L433.8,214.0 L447.9,216.4 L464.0,218.3" class="s-acc" style="stroke-width:3"/><path d="M56.0,222.0 L69.7,222.0 L76.4,221.7 L82.3,221.0 L87.0,219.8 L91.7,217.9 L96.4,214.9 L100.7,211.1 L105.0,206.3 L109.0,200.9 L113.3,193.9 L117.6,185.8 L121.9,176.8 L130.5,156.4 L146.6,115.1 L153.3,98.6 L160.4,82.9 L167.0,70.0 L170.9,63.5 L174.5,58.5 L178.4,53.7 L181.9,50.2 L185.5,47.4 L189.4,45.2 L193.3,44.0 L197.2,43.5 L200.4,43.8 L203.5,44.6 L206.6,45.8 L209.8,47.5 L212.9,49.6 L216.5,52.4 L223.5,59.3 L230.2,67.1 L237.2,76.4 L245.1,87.4 L272.6,127.5 L282.0,140.2 L291.0,151.5 L301.2,163.0 L311.4,173.1 L322.0,182.2 L332.6,190.0 L338.5,193.7 L344.7,197.3 L351.0,200.4 L357.3,203.3 L364.0,205.9 L371.0,208.3 L385.5,212.3 L401.6,215.5 L419.3,217.9 L439.7,219.6 L464.0,220.8" class="s-acc2" style="stroke-width:3"/><text x="291.4" y="58.7" class="t-math">3<tspan font-style="italic">s</tspan></text><text x="92.1" y="143.7" class="t-math acc">3<tspan font-style="italic">p</tspan></text><text x="175.3" y="37.0" class="t-math acc2">3<tspan font-style="italic">d</tspan></text><text x="64" y="18" class="t-math" style="font-size:14px"><tspan font-style="italic">u</tspan><tspan baseline-shift="super" font-size="70%">2</tspan> (1/<tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="70%">0</tspan>)</text><text x="260.0" y="268" class="t" text-anchor="middle"><tspan font-style="italic">r</tspan> / <tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="70%">0</tspan></text></svg>
+      <figcaption><b>그림 8-3.</b> \(n = 3\)인 세 상태의 확률 밀도 \(u^2 = r^2R_{3l}^2\). 마디는 \(3s\)에 둘, \(3p\)에 하나이고 \(3d\)에는 없다. 에너지가 같아도 \(l\)이 작을수록 핵 가까이에 작은 봉우리가 더 있고, 가장 큰 봉우리는 조금 더 바깥에 있다. \(r &lt; a_0\)에 있을 확률은 \(3s\)가 0.0099, \(3p\)가 0.0013, \(3d\)가 \(6.5 \times 10^{-6}\)이다.</figcaption>
+    </figure>
+
+    <h3 id="s4-virial">비리얼 정리</h3>
+    <div class="box thm" id="thm-virial"><div class="box-h">비리얼 정리</div>
+      <p>\(H = \mathbf p^2/(2M) + V(r)\)에서 \(V\)가 \(r > 0\)에서 미분 가능하고 \(r \to 0\)에서 \(r^2V \to 0\)이며, \(\psi\)가 규격화된 속박 상태이고 \(\langle rV'(r)\rangle\)가 유한하다고 하자. 그러면</p>
+      <div class="formula" id="eq-virial">\[ 2\Big\langle\frac{\mathbf p^2}{2M}\Big\rangle = \langle rV'(r)\rangle \]</div>
+      <p>이다. 특히 \(V = cr^k\)이면 \(\langle\mathbf p^2/(2M)\rangle = \tfrac k2\langle V\rangle\)이다.</p>
+    </div>
+    <p><b>증명.</b> \([\mathbf r\cdot\mathbf p, \mathbf p^2] = 2i\hbar\,\mathbf p^2\)이고 \([\mathbf r\cdot\mathbf p, V] = -i\hbar\,rV'\)이므로 \([\mathbf r\cdot\mathbf p, H] = i\hbar(\mathbf p^2/M - rV')\)이다. 고유 상태에서 \(\langle[\mathbf r\cdot\mathbf p, H]\rangle = E\langle\mathbf r\cdot\mathbf p\rangle - E\langle\mathbf r\cdot\mathbf p\rangle = 0\)이다. \(H\)를 왼쪽 벡터로 옮길 때의 경계 항은 없다. \(\psi\)가 먼 곳에서 지수로 줄고, 원점에서는 \(r^l\)처럼 유한해서 작은 구면의 적분이 \(r^2\)과 함께 사라지기 때문이다. ∎</p>
+    <p>쿨롱 퍼텐셜은 \(k = -1\)이므로 \(\langle\mathbf p^2/(2m_e)\rangle = -\tfrac12\langle V\rangle\)이고, 둘의 합이 \(E_n\)이므로 \(\langle V\rangle = 2E_n\), \(\langle\mathbf p^2/(2m_e)\rangle = -E_n\)이다. 첫째에서 \(\langle1/r\rangle = 2\,\mathrm{Ry}/(\kappa n^2) = 1/(n^2a_0)\)이다. \(l\)에 기대지 않는다.</p>
+
+    <h3 id="s4-moments">\(r\)의 거듭제곱의 평균</h3>
+    <div class="box thm" id="thm-kramers-recursion"><div class="box-h">크라머스 점화식</div>
+      <p>수소의 상태 \(\lvert n, l, m\rangle\)과 \(s > -2l - 1\)인 실수 \(s\)에 대해 다음이 성립한다.</p>
+      <div class="formula" id="eq-kramers-recursion">\[ \begin{aligned} 0 ={}& \frac{s + 1}{n^2}\langle r^s\rangle - (2s + 1)\,a_0\langle r^{s-1}\rangle \\ &+ \frac s4\big[(2l + 1)^2 - s^2\big]a_0^2\langle r^{s-2}\rangle \end{aligned} \]</div>
+      <details class="proof"><summary>증명</summary>
+        <p>\(a_0 = 1\)로 쓰고 식 <a class="ref" href="#eq-hydrogen-dimensionless"></a>의 괄호를 \(w = \tfrac1{n^2} - \tfrac2r + \tfrac{l(l+1)}{r^2}\)이라 하면 \(u'' = wu\)이다. \(s > -2l - 1\)이면 아래의 부분적분에서 원점의 항이 모두 0이다(\(u \propto r^{l+1}\)). (1) \(r^su\)를 곱해 적분한다.</p>
+        <div class="formula">\[ \begin{aligned} \langle r^sw\rangle &= \int r^suu''\,dr \\ &= -\int r^su'^2dr + \tfrac{s(s-1)}2\langle r^{s-2}\rangle \end{aligned} \]</div>
+        <p>(2) \(r^{s+1}u'\)을 곱해 적분하면 왼쪽은 \(-\tfrac{s+1}2\int r^su'^2dr\)이고 오른쪽은 \(-\tfrac12\int(r^{s+1}w)'u^2dr\)이다. 미분을 하면</p>
+        <div class="formula">\[ \begin{aligned} &(s + 1)\int r^su'^2dr \\ &= \tfrac{s+1}{n^2}\langle r^s\rangle - 2s\langle r^{s-1}\rangle \\ &\quad + (s - 1)\,l(l + 1)\langle r^{s-2}\rangle \end{aligned} \]</div>
+        <p>이다. (3) (1)에 \(s + 1\)을 곱하고 (2)를 넣어 \(\int r^su'^2\)을 지운다. \(\langle r^{s-2}\rangle\)의 계수는 \(2s\,l(l + 1) - \tfrac12s(s^2 - 1) = \tfrac s2[(2l + 1)^2 - s^2]\)이다. 전체를 2로 나누면 정리의 식이다.</p>
+      </details>
+    </div>
+    <p>\(s = 0\)이면 \(\langle1/r\rangle = 1/(n^2a_0)\)이고 비리얼 정리와 같다. \(s = 1\)이면 \(\langle r\rangle\)을 준다. \(s = -1\)(\(l \ge 1\))이면 \(\langle1/r^3\rangle = \langle1/r^2\rangle/[l(l + 1)a_0]\)이지만, \(\langle1/r^2\rangle\) 자신은 점화식으로 얻을 수 없다. 그것은 준위를 \(l\)로 미분해 얻는다.</p>
+    <p><b>\(\langle1/r^2\rangle\)의 유도.</b> 지름 방정식은 \(l\)이 정수가 아니어도 뜻이 있고, \(n_r\)을 고정하면 \(E(l) = -\mathrm{Ry}/(n_r + l + 1)^2\)이다. 식 <a class="ref" href="#eq-radial-equation"></a>의 왼쪽 연산자를 \(H_l = -\tfrac{\hbar^2}{2m_e}\tfrac{d^2}{dr^2} + W_l(r)\)이라 하자. 크기 1인 \(u\)로 \(E = \int_0^\infty u\,H_lu\,dr\)이라 쓰고 \(l\)로 미분하면, \(u\)가 변하는 몫은 \(E\,\tfrac d{dl}\int_0^\infty u^2dr = 0\)이어서 연산자를 미분한 것만 남는다(<a href="ch11.html#thm-hellmann-feynman">11장의 헬만-파인만 정리</a>). \(\partial W_l/\partial l = \hbar^2(2l + 1)/(2m_er^2)\)이므로</p>
+    <div class="formula">\[ \frac{2\,\mathrm{Ry}}{n^3} = \frac{\hbar^2(2l + 1)}{2m_e}\Big\langle\frac1{r^2}\Big\rangle \]</div>
+    <p>이다. \(\hbar^2/(2m_e) = a_0^2\,\mathrm{Ry}\)를 넣고 모두 모으면 다음과 같다.</p>
+    <div class="formula" id="eq-hydrogen-expectation-values">\[ \begin{aligned} \langle r\rangle &= \frac{a_0}2\big[3n^2 - l(l + 1)\big] \\ \langle r^2\rangle &= \frac{a_0^2n^2}2\big[5n^2 + 1 - 3l(l + 1)\big] \\ \Big\langle\frac1r\Big\rangle &= \frac1{n^2a_0} \\ \Big\langle\frac1{r^2}\Big\rangle &= \frac1{n^3(l + \frac12)\,a_0^2} \\ \Big\langle\frac1{r^3}\Big\rangle &= \frac1{n^3l(l + \frac12)(l + 1)\,a_0^3} \end{aligned} \]</div>
+    <p>\(\langle r^2\rangle\)은 \(s = 2\)에서 나온다. 마지막 식은 \(l \ge 1\)에서만 쓴다. \(s\) 상태의 \(\langle1/r^3\rangle\)은 원점에서 로그로 발산한다. 그래서 스핀-궤도 결합처럼 \(1/r^3\)이 나오는 효과는 \(s\) 상태에서 따로 다뤄야 한다.</p>
+    <div class="box calc" id="calc-hydrogen-expectation"><div class="box-h">\(2p\)와 \(1s\)의 평균: \(r\), \(1/r\), \(1/r^2\), \(1/r^3\)</div>
+      <p>원자 단위에서 식 <a class="ref" href="#eq-hydrogen-expectation-values"></a>를 쓰지 않고 적분으로 직접 구한다. 필요한 적분은 \(\int_0^\infty r^je^{-cr}dr = j!/c^{j+1}\)뿐이다.</p>
+      <p><b>계산.</b> (1) <i>\(2p\)의 밀도.</i> \(R_{21} = re^{-r/2}/\sqrt{24}\)이므로 \(u^2 = r^4e^{-r}/24\)이다. \(\int u^2dr = 4!/24 = 1\)이다.</p>
+      <p>(2) <i>\(2p\)의 평균.</i> \(\langle r^k\rangle = (4 + k)!/24\)이므로 \(k = 1, -1, -2, -3\)에서 \(\tfrac{120}{24}\), \(\tfrac6{24}\), \(\tfrac2{24}\), \(\tfrac1{24}\)이다. 비리얼 정리에서 \(E = -\tfrac12\langle1/r\rangle = -\tfrac18\)이다.</p>
+      <p>(3) <i>\(1s\).</i> \(u^2 = 4r^2e^{-2r}\)이므로 \(\langle r\rangle = 4 \cdot 3!/2^4 = \tfrac32\), \(\langle1/r\rangle = 4 \cdot 1!/2^2 = 1\), \(E = -\tfrac12\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(2p\): \(\langle r\rangle = 5\), \(\langle1/r\rangle = \tfrac14\), \(\langle1/r^2\rangle = \tfrac1{12}\), \(\langle1/r^3\rangle = \tfrac1{24}\), \(E = -\tfrac18\). \(1s\): \(\langle r\rangle = \tfrac32\), \(\langle1/r\rangle = 1\), \(E = -\tfrac12\).</p>
+      <p><b>확인.</b> \(\langle r\rangle = \tfrac12[3n^2 - l(l + 1)]\)에서 \(5\)와 \(\tfrac32\)이고, \(2p\)의 \(\langle1/r^3\rangle/\langle1/r^2\rangle = \tfrac12 = 1/[l(l + 1)]\)도 점화식과 맞는다.</p>
+    </div>
+    <div class="box code" id="code-radial-schrodinger" data-run="python" data-packages="numpy" data-check="calc-hydrogen-expectation eq-hydrogen-expectation-values eq-hydrogen-levels">
+      <div class="box-h">차분 행렬로 대각화한 지름 방정식</div>
+      <p>지름 방정식을 간격 \(h\)의 격자에서 \(u'' \to (u_{i+1} - 2u_i + u_{i-1})/h^2\)로 바꾸면 삼중 대각 행렬의 고유값 문제가 된다. 식 <a class="ref" href="#eq-radial-boundary-condition"></a>는 첫 점을 \(r = h\)에 두는 것으로 들어간다. <a class="ref" href="#calc-hydrogen-expectation"></a>의 값을 확인한 뒤 \(n = 3\)까지 가고, 이어서 \(1/r\)을 \(e^{-r/D}/r\)로 바꾸어 \(l\)에 따른 축퇴가 어떻게 되는지 본다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def solve(l, h, D=np.inf, R=60.0):  # 원자 단위, u(0) = u(R) = 0
+    r = h * np.arange(1, round(R / h))
+    W = -np.exp(-r / D) / r + l * (l + 1) / (2 * r**2)
+    side = np.full(len(r) - 1, -1 / (2 * h**2))
+    H = np.diag(1 / h**2 + W) + np.diag(side, 1) + np.diag(side, -1)
+    E, u = np.linalg.eigh(H)        # 열마다 제곱의 합이 1
+    return r, E, u
+
+def moments(n, l, h):               # E, &lt;r&gt;, &lt;1/r&gt;, &lt;1/r²&gt;, &lt;1/r³&gt;
+    r, E, u = solve(l, h)
+    i = n - l - 1                   # 마디 수. l마다 0부터 센다
+    return np.array([E[i]] + [u[:, i]**2 @ r**k
+                              for k in (1.0, -1.0, -2.0, -3.0)])
+
+def extrapolate(f):                 # 오차가 h²에 비례하므로 외삽
+    return (4 * f(0.1) - f(0.2)) / 3
+
+# 1) 손 계산 8.1: 2p와 1s
+two_p = extrapolate(lambda h: moments(2, 1, h))
+one_s = extrapolate(lambda h: moments(1, 0, h))
+assert np.allclose(two_p, [-1/8, 5, 1/4, 1/12, 1/24], atol=2e-5)
+assert np.allclose(one_s[:3], [-1/2, 3/2, 1], atol=2e-4)
+
+# 2) n = 3까지: E, &lt;r&gt;, &lt;1/r&gt;, l &gt; 0이면 &lt;1/r²&gt;, &lt;1/r³&gt;도
+for n, l in ((1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2)):
+    m = extrapolate(lambda h: moments(n, l, h))
+    exact = [-1 / (2 * n**2), (3 * n**2 - l * (l + 1)) / 2, 1 / n**2]
+    if l &gt; 0:
+        inverse2 = 1 / (n**3 * (l + 1/2))
+        exact += [inverse2, inverse2 / (l * (l + 1))]
+    assert np.allclose(m[:len(exact)], exact, rtol=2e-4)    # 검산: 닫힌 식
+    print(n, l, " ".join(f"{v:8.4f}" for v in m[:len(exact)]))
+
+# 3) 넓히기: 가려진 쿨롱 -exp(-r/D)/r에서 l에 따른 갈라짐
+print("---")
+for D in (np.inf, 100, 50, 20, 10):
+    s, p, d = [extrapolate(lambda h: solve(l, h, D)[1][:3])
+               for l in range(3)]
+    split = abs(p[0] - s[1])        # 2p와 2s의 차이
+    assert split &lt; 1e-6 if D == np.inf else p[0] &gt; s[1]
+    print(f"{D:5.0f} {s[1]:8.4f} {p[0]:8.4f} {1e3 * split:7.3f}"
+          f" {s[2]:8.4f} {p[1]:8.4f} {d[0]:8.4f}")</code></pre>
+      <pre class="code-out"><code>1 0  -0.5000   1.5000   0.9999
+2 0  -0.1250   6.0000   0.2500
+2 1  -0.1250   5.0000   0.2500   0.0833   0.0417
+3 0  -0.0556  13.5000   0.1111
+3 1  -0.0556  12.5000   0.1111   0.0247   0.0123
+3 2  -0.0556  10.5000   0.1111   0.0148   0.0025
+---
+  inf  -0.1250  -0.1250   0.000  -0.0556  -0.0556  -0.0556
+  100  -0.1153  -0.1152   0.048  -0.0462  -0.0462  -0.0461
+   50  -0.1061  -0.1060   0.185  -0.0380  -0.0379  -0.0375
+   20  -0.0818  -0.0807   1.031  -0.0194  -0.0186  -0.0169
+   10  -0.0499  -0.0465   3.394  -0.0032  -0.0016   0.0018</code></pre>
+      <p class="code-note">위의 여섯 줄은 \(n\), \(l\), \(E\), \(\langle r\rangle\), \(\langle1/r\rangle\)이고 \(l > 0\)이면 \(\langle1/r^2\rangle\), \(\langle1/r^3\rangle\)이 이어진다. \(s\) 상태의 \(\langle1/r^2\rangle\)을 찍지 않은 것은 \(u^2/r^2\)이 원점에서 0이 아니라서 격자의 합이 \(h\)에 비례하는 오차를 갖고, 이 외삽이 맞지 않기 때문이다. 아래 줄은 \(D\), \(2s\)와 \(2p\)의 에너지, 둘의 차이(\(10^{-3}\) 하트리), \(3s\), \(3p\), \(3d\)의 에너지다. \(1/r\)에서만 준위가 \(l\)과 무관하고, 가려지면 \(l\)이 작은 쪽이 더 낮다. \(D\)가 크면 \(e^{-r/D}/r \approx \tfrac1r - \tfrac1D + \tfrac r{2D^2}\)이므로 차이는 \((\langle r\rangle_{2s} - \langle r\rangle_{2p})/(2D^2) = 1/(2D^2)\)에 가까워야 하고, \(D = 100\)에서 0.050과 0.048이다. 마지막 줄의 양수는 속박 상태가 아니라 \(r = 60\)의 벽에 갇힌 상태의 값이다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 8.5 -->
+  <section id="s5">
+    <h2>룽게-렌츠 벡터</h2>
+    <p>태양 하나와 행성 하나뿐이면 궤도는 닫힌 타원이고 장축의 방향이 영원히 그대로다. 에너지와 각운동량이 보존된다는 것만으로는 이 사실을 설명할 수 없다. 각운동량은 궤도의 평면을, 에너지와 각운동량의 크기는 타원의 모양을 정하지만, 평면 안에서 장축이 어디를 향할지는 말하지 않는다. 힘이 \(1/r^2\)에서 조금만 벗어나면 장축은 실제로 돈다. 그러므로 \(1/r^2\)의 힘에는 방향을 붙드는 보존량이 하나 더 있어야 한다. 이 절은 그것을 찾아 연산자로 옮기고 교환 관계를 모두 구한다.</p>
+
+    <h3 id="s5-classical">고전 궤도의 장축</h3>
+    <p>행성이든 전자든 질량을 \(m_e\)로 쓰자. \(V = -\kappa/r\)에서 운동 방정식은 \(\dot{\mathbf p} = -\kappa\mathbf r/r^3\)이고 \(\mathbf L\)은 상수다. \(\mathbf L = \mathbf r\times m_e\dot{\mathbf r}\)을 넣고 이중 외적을 풀면</p>
+    <div class="formula">\[ \begin{aligned} \frac d{dt}(\mathbf p\times\mathbf L) &= -\frac{\kappa m_e}{r^3}\,\mathbf r\times(\mathbf r\times\dot{\mathbf r}) \\ &= \kappa m_e\Big(\frac{\dot{\mathbf r}}r - \frac{(\mathbf r\cdot\dot{\mathbf r})\,\mathbf r}{r^3}\Big) = \kappa m_e\frac d{dt}\frac{\mathbf r}r \end{aligned} \]</div>
+    <p>이다. 양쪽이 모두 시간에 대한 미분이므로 차이가 보존된다.</p>
+    <div class="formula" id="eq-classical-runge-lenz">\[ \mathbf A = \frac1{m_e}\,\mathbf p\times\mathbf L - \kappa\,\frac{\mathbf r}r \]</div>
+    <p>\(\mathbf L\)에 수직이므로 궤도 평면 안에 있다. \(\mathbf r\)과의 내적은 \(\mathbf r\cdot(\mathbf p\times\mathbf L) = \mathbf L^2\)에서 \(\lvert\mathbf A\rvert r\cos\vartheta = \mathbf L^2/m_e - \kappa r\)이고, \(r\)에 대해 풀면 원뿔 곡선의 식이다.</p>
+    <div class="formula" id="eq-kepler-orbit">\[ \begin{aligned} r &= \frac{\mathbf L^2/(m_e\kappa)}{1 + \zeta\cos\vartheta} \\ \zeta &= \lvert\mathbf A\rvert/\kappa \\ \mathbf A^2 &= \kappa^2 + \frac{2E}{m_e}\,\mathbf L^2 \end{aligned} \]</div>
+    <p>\(\zeta\)가 이심률이다. 셋째 줄은 \(\mathbf p\perp\mathbf L\)에서 \(\lvert\mathbf p\times\mathbf L\rvert^2 = \mathbf p^2\mathbf L^2\)을 써서 제곱한 것이다. \(\vartheta\)는 \(\mathbf A\)에서 잰 각이므로 <b>\(\mathbf A\)는 힘의 중심에서 가장 가까운 점을 향하고, 길이는 \(\kappa\) 곱하기 이심률이다.</b> 원 궤도에서는 0이다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="케플러 타원. 힘의 중심에서 근점을 향하는 화살표 A가 한 바퀴를 돌아도 그대로다"><defs><marker id="f0804-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="12" y="20" class="t">(가) 퍼텐셜 −κ/<tspan font-style="italic">r</tspan></text><path d="M276.2,142.0 L275.8,135.9 L274.7,129.7 L272.8,123.8 L270.2,118.1 L266.9,112.5 L263.0,107.3 L258.5,102.4 L253.3,97.8 L247.5,93.7 L241.4,90.0 L234.8,86.9 L227.8,84.3 L220.6,82.2 L213.1,80.8 L205.5,79.9 L197.9,79.6 L190.2,79.9 L182.6,80.9 L175.2,82.4 L168.0,84.5 L161.0,87.1 L154.5,90.3 L148.4,94.0 L142.7,98.2 L137.6,102.7 L133.1,107.7 L129.2,112.9 L125.9,118.5 L123.4,124.3 L121.6,130.3 L120.5,136.3 L120.2,142.5 L120.6,148.6 L121.8,154.6 L123.7,160.6 L126.4,166.3 L129.7,171.8 L133.7,177.1 L138.4,182.0 L143.6,186.5 L149.3,190.6 L155.5,194.2 L162.1,197.3 L169.1,199.9 L176.4,201.9 L183.8,203.3 L191.4,204.2 L199.1,204.4 L206.7,204.0 L214.3,203.0 L221.8,201.5 L228.9,199.4 L235.8,196.7 L242.3,193.5 L248.4,189.7 L254.0,185.6 L259.2,180.9 L263.7,175.9 L267.5,170.6 L270.6,165.1 L273.1,159.3 L274.9,153.4 L275.9,147.1 L276.2,141.0" class="s-acc" style="stroke-width:2.5"/><line x1="245" y1="142" x2="291.8" y2="142.0" class="s-acc2" style="stroke-width:3" marker-end="url(#f0804-a)"/><text x="297.8" y="160" class="t-math acc2" style="font-weight:700">A</text><text x="231" y="164" class="t-dim" text-anchor="end">힘의 중심</text><circle cx="245" cy="142" r="5" class="f-dim"/></svg><svg viewBox="0 0 380 270" role="img" aria-label="가려진 쿨롱 퍼텐셜의 궤도. 근점의 방향이 바퀴마다 돌고 화살표 A도 따라 돈다"><defs><marker id="f0804-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="12" y="20" class="t">(나) 가려진 쿨롱 퍼텐셜</text><path d="M249.2,118.0 L249.0,113.6 L248.1,108.1 L246.6,102.9 L244.5,98.1 L242.1,93.6 L239.3,89.5 L235.6,85.1 L231.7,81.2 L227.6,77.8 L222.9,74.5 L217.4,71.3 L212.0,68.6 L206.0,66.3 L200.2,64.5 L193.9,63.0 L187.3,61.9 L180.5,61.2 L174.0,61.0 L167.3,61.2 L160.9,61.8 L154.5,62.9 L148.0,64.3 L141.6,66.1 L135.2,68.4 L129.0,71.1 L123.3,74.1 L117.7,77.4 L112.7,80.9 L107.8,84.8 L103.3,89.1 L99.3,93.4 L95.6,98.1 L93.1,101.8 L90.7,105.7 L88.7,109.7 L86.9,113.8 L85.6,117.8 L84.4,122.0 L83.6,126.2 L83.2,130.4 L83.0,134.6 L83.2,138.7 L83.6,142.7 L84.4,147.0 L85.6,151.1 L87.0,155.0 L88.7,158.8 L90.7,162.5 L93.0,166.0 L95.7,169.5 L98.6,172.9 L101.7,175.9 L105.0,178.8 L108.7,181.6 L112.6,184.2 L116.6,186.4 L120.8,188.6 L125.1,190.4 L129.6,192.0 L134.4,193.4 L139.1,194.5 L144.0,195.4 L149.2,196.1 L154.2,196.5 L159.5,196.6 L164.6,196.5 L169.9,196.1 L175.0,195.4 L180.2,194.5 L185.2,193.4 L190.3,191.9 L195.5,190.2 L200.4,188.2 L205.4,186.0 L210.0,183.6 L214.7,180.9 L218.8,178.1 L223.0,175.0 L226.7,171.9 L230.3,168.5 L233.9,164.7 L236.8,161.2 L239.7,157.3 L241.9,153.8 L244.5,149.2 L246.3,145.1 L247.9,140.7 L249.0,136.9 L249.8,133.0 L250.3,129.0 L250.5,124.8 L250.3,120.5 L249.7,116.2 L248.9,113.0 L247.6,108.7 L246.3,105.7 L244.8,102.7 L242.4,99.0 L239.8,95.6 L236.8,92.4 L233.7,89.6 L230.5,87.2 L227.2,85.0 L223.0,82.7 L218.7,80.9 L214.6,79.4 L210.4,78.2 L205.6,77.2 L200.9,76.5 L196.3,76.1 L191.2,76.0 L186.3,76.2 L181.6,76.6 L176.5,77.4 L171.6,78.4 L166.5,79.7 L161.6,81.2 L156.5,83.1 L151.7,85.2 L146.8,87.6 L142.2,90.2 L137.5,93.1 L133.2,96.1 L129.2,99.2 L125.2,102.6 L121.3,106.3 L117.7,110.1 L114.4,113.9 L111.3,118.0 L108.4,122.1 L105.9,126.2 L103.6,130.5 L101.6,134.8 L99.8,139.3 L98.3,143.8 L97.1,148.5 L96.2,153.0 L95.6,157.5 L95.3,161.9 L95.4,166.4 L95.7,170.8 L96.4,175.1 L97.3,179.2 L98.5,183.2 L100.1,187.1 L102.0,190.9 L104.0,194.5 L106.5,198.0 L109.2,201.3 L112.1,204.3 L115.2,207.1 L118.6,209.7 L122.2,212.0 L126.0,214.1 L130.1,216.0 L134.2,217.6 L138.5,218.9 L143.0,220.0 L147.4,220.8 L152.0,221.3 L157.4,221.5 L162.7,221.4 L168.3,221.0 L173.7,220.2 L179.2,219.0 L184.6,217.6 L189.8,215.8 L195.1,213.7 L200.6,211.2 L205.7,208.5 L210.6,205.6 L215.5,202.2 L220.1,198.7 L224.7,194.8 L228.9,190.8 L232.6,186.8 L236.3,182.3 L239.9,177.4 L243.1,172.6 L245.7,168.0 L248.1,163.0 L250.1,158.2 L251.8,153.1 L253.2,147.7 L254.1,142.7 L254.6,137.5 L254.7,132.9 L254.5,128.2 L253.8,123.4 L252.9,119.4 L251.3,114.5 L249.6,110.6 L247.5,106.8 L245.7,104.0 L242.9,100.6 L240.6,98.1 L238.1,95.9 L234.6,93.3 L231.8,91.5 L228.0,89.5 L224.1,88.0 L220.2,86.7 L216.3,85.8 L212.4,85.2 L208.6,84.9 L204.1,84.8 L199.6,85.1 L194.6,85.8 L190.6,86.6 L186.0,87.7 L181.7,89.1 L177.0,91.0 L172.5,93.0 L167.8,95.5 L163.5,98.2 L159.4,100.9 L155.2,104.1 L151.3,107.4 L147.8,110.7 L144.2,114.4 L140.9,118.2 L137.6,122.3 L134.6,126.3 L131.7,130.8 L126.9,139.5 L124.7,144.1 L122.9,148.6 L121.2,153.4 L119.8,158.1 L118.7,162.7 L117.8,167.4 L117.2,172.1 L116.9,176.6 L116.7,181.2 L116.9,185.8 L117.3,190.1 L117.9,194.5 L118.8,198.8 L120.0,203.1 L121.5,207.3 L123.2,211.2 L125.1,214.9 L127.2,218.4 L129.5,221.7 L132.2,224.9 L134.9,227.7 L137.9,230.5 L141.1,233.0 L144.5,235.3 L148.1,237.3 L151.7,238.9 L155.6,240.4 L159.4,241.5 L163.3,242.4 L167.4,243.0 L172.6,243.4 L177.6,243.4 L182.9,242.9 L188.2,242.0 L193.4,240.8 L198.7,239.1 L203.9,237.1 L209.0,234.6 L214.0,231.9 L219.0,228.7 L223.8,225.2 L228.2,221.5 L232.6,217.3 L236.7,213.0 L240.7,208.3 L244.4,203.4 L247.7,198.4 L250.9,193.0 L253.6,187.6 L256.0,182.3 L258.1,176.6 L259.8,171.0 L261.3,165.1 L262.3,159.3 L262.9,153.3 L263.2,147.6 L263.1,142.4 L262.5,136.9 L261.6,131.3 L260.3,126.3 L258.6,121.2 L256.8,116.9 L253.4,111.0 L251.1,107.6 L249.2,105.2 L244.7,100.7 L239.5,96.7 L236.7,95.0 L233.7,93.5 L230.7,92.2 L227.5,91.1 L221.1,89.8 L214.7,89.3 L211.5,89.4 L207.5,89.8 L200.7,91.3 L193.7,93.7 L187.3,96.8 L181.0,100.7 L174.9,105.5 L169.1,111.0 L163.3,117.6 L158.5,124.3 L154.3,131.3 L150.7,138.7 L147.5,146.9 L145.0,155.1 L143.2,163.4 L142.1,171.7 L141.7,179.9 L141.9,188.4 L142.9,196.6 L144.5,204.6 L146.7,212.1 L149.6,219.3 L153.2,226.1 L157.3,232.3 L161.8,237.8" class="s-acc" style="stroke-width:2.5"/><line x1="222" y1="118" x2="262.8" y2="118.0" class="s-acc2" style="stroke-width:2.2" marker-end="url(#f0804-b)"/><line x1="222" y1="118" x2="259.8" y2="102.6" class="s-acc2" style="stroke-width:2.2" marker-end="url(#f0804-b)"/><line x1="222" y1="118" x2="251.2" y2="89.5" class="s-acc2" style="stroke-width:2.2" marker-end="url(#f0804-b)"/><line x1="222" y1="118" x2="238.4" y2="80.6" class="s-acc2" style="stroke-width:2.2" marker-end="url(#f0804-b)"/><circle cx="222" cy="118" r="5" class="f-dim"/></svg></div>
+      <figcaption><b>그림 8-4.</b> (가) 이심률 0.6인 케플러 타원. 굵은 화살표 \(\mathbf A\)는 어느 순간에 계산해도 같고, 길이는 이심률에 비례하게 그렸다. (나) 같은 자리에서 같은 속도로 출발해 퍼텐셜 \(-\kappa e^{-r/D}/r\)(\(D\)는 (가)의 장반지름의 2.6배) 속을 도는 궤도. 가장 가까운 점이 바퀴마다 \(22°\)씩 돌고, 그 점에서 계산한 \(\mathbf A\)도 함께 돈다. 운동 방정식을 수치로 풀어 그렸다.</figcaption>
+    </figure>
+
+    <h3 id="s5-operator">연산자로 옮기기</h3>
+    <p>양자역학에서는 \(\mathbf p\)와 \(\mathbf L\)이 교환하지 않아 \(\mathbf p\times\mathbf L\)이 에르미트가 아니다. 성분을 쓰고 \([p_j, L_k] = i\hbar\varepsilon_{jkl}p_l\)을 넣으면 \((\mathbf p\times\mathbf L + \mathbf L\times\mathbf p)_i = \varepsilon_{ijk}[p_j, L_k] = i\hbar\,\varepsilon_{ijk}\varepsilon_{jkl}p_l = 2i\hbar p_i\)이다.</p>
+    <div class="formula" id="eq-p-cross-l">\[ \mathbf p\times\mathbf L + \mathbf L\times\mathbf p = 2i\hbar\,\mathbf p \]</div>
+    <p>고전에서는 \(\mathbf p\times\mathbf L = -\mathbf L\times\mathbf p\)이므로, 둘의 평균을 취하면 고전 극한이 같고 에르미트인 연산자가 된다.</p>
+    <div class="box def" id="def-runge-lenz-vector"><div class="box-h">룽게-렌츠 벡터</div>
+      <p>\(H = \mathbf p^2/(2m_e) - \kappa/r\)인 계에서</p>
+      <div class="formula" id="eq-runge-lenz-definition">\[ \mathbf A = \frac1{2m_e}\big(\mathbf p\times\mathbf L - \mathbf L\times\mathbf p\big) - \kappa\,\frac{\mathbf r}r \]</div>
+      <p>를 <span class="term">룽게-렌츠 벡터</span> <span class="en">(Runge–Lenz vector)</span>라 한다. 식 <a class="ref" href="#eq-p-cross-l"></a>로 다음과 같이도 쓴다.</p>
+      <div class="formula" id="eq-runge-lenz-c-form">\[ \begin{aligned} \mathbf A &= \frac{\mathbf C}{m_e} - \kappa\,\frac{\mathbf r}r \\ \mathbf C &= \mathbf p\times\mathbf L - i\hbar\mathbf p = -\mathbf L\times\mathbf p + i\hbar\mathbf p \end{aligned} \]</div>
+    </div>
+    <div class="callout warn"><strong>부호와 글자가 다른 책</strong><p>전체 부호를 반대로 정하거나, \(\kappa\)나 \(m_e\kappa\)로 나누어 무차원으로 쓰는 책이 있다. 부호가 반대이면 \(\mathbf A\)는 가장 먼 점을 향하고 뒤에 나올 행렬 원소의 부호가 바뀌지만, 준위와 축퇴도는 같다. 이 장의 \(\mathbf A\)는 9장의 벡터 퍼텐셜과 글자만 같다.</p></div>
+    <p>\(\mathbf r\), \(\mathbf p\), \(\mathbf L\)이 벡터 연산자이므로 \(\mathbf A\)도 벡터 연산자다. 예를 들어 \(s\) 상태 \(\psi(r)\)에 걸면 \(\mathbf L\psi = 0\)이라 \(\mathbf p\)와 \(\mathbf r/r\)의 항만 남고, 지름 함수의 미분 하나로 끝난다.</p>
+    <div class="formula" id="eq-runge-lenz-on-s">\[ \mathbf A\,\psi(r) = -\frac{\mathbf r}r\Big(\frac{\hbar^2}{m_e}\psi'(r) + \kappa\,\psi(r)\Big) \]</div>
+
+    <h3 id="s5-algebra">교환 관계와 제곱</h3>
+    <div class="box thm" id="thm-runge-lenz-algebra"><div class="box-h">룽게-렌츠 벡터의 대수</div>
+      <p>\(H = \mathbf p^2/(2m_e) - \kappa/r\)과 식 <a class="ref" href="#eq-runge-lenz-definition"></a>의 \(\mathbf A\)는 원점 밖에서 매끄러운 함수 위에서 다음을 만족한다.</p>
+      <div class="formula" id="eq-runge-lenz-commutators">\[ \begin{aligned} [H, A_i] &= 0 \\ [L_i, A_j] &= i\hbar\,\varepsilon_{ijk}A_k \\ [A_i, A_j] &= -\frac{2i\hbar}{m_e}\,H\,\varepsilon_{ijk}L_k \end{aligned} \]</div>
+      <p>또 \(\mathbf A\cdot\mathbf L = \mathbf L\cdot\mathbf A = 0\)이고</p>
+      <div class="formula" id="eq-runge-lenz-square">\[ \mathbf A^2 = \kappa^2 + \frac{2H}{m_e}\big(\mathbf L^2 + \hbar^2\big) \]</div>
+      <p>이다.</p>
+    </div>
+    <p>고전 식 <a class="ref" href="#eq-kepler-orbit"></a>과 다른 것은 \(\mathbf L^2\)에 더해진 \(\hbar^2\)뿐이다. 이 \(\hbar^2\)이 다음 절에서 준위의 분모를 정수의 제곱으로 만든다.</p>
+    <p><b>증명.</b> 둘째 식은 \(\mathbf A\)가 벡터 연산자라는 말이다. 나머지는 다섯 단계로 보인다.</p>
+    <p>(1) <i>준비.</i> \([p_i, f(\mathbf r)] = -i\hbar\,\partial_if\)이고, \(\mathbf L\)은 \(r\)만의 함수와 교환한다. \(\mathbf p^2\)을 식 <a class="ref" href="#eq-p-squared-decomposition"></a>처럼 나누면 지름 부분은 방향 \(\mathbf r/r\)과 교환하므로 \([\mathbf p^2, \mathbf r/r] = [\mathbf L^2, \mathbf r/r]/r^2\)이다. \([L_j, x_i] = i\hbar\varepsilon_{jik}x_k\)를 쓰면 \([\mathbf L^2, x_i] = i\hbar\varepsilon_{jik}(L_jx_k + x_kL_j)\)이므로</p>
+    <div class="formula" id="eq-p-squared-direction">\[ \Big[\mathbf p^2, \frac{\mathbf r}r\Big] = \frac{i\hbar}{r^3}\big(\mathbf r\times\mathbf L - \mathbf L\times\mathbf r\big) \]</div>
+    <p>이다. 또 식 <a class="ref" href="#eq-p-cross-l"></a>과 같은 계산으로 \(\mathbf r\times\mathbf L + \mathbf L\times\mathbf r = 2i\hbar\mathbf r\)이다.</p>
+    <p>(2) <i>보존.</i> \([H, \mathbf p] = [V, \mathbf p] = i\hbar\nabla V = i\hbar\kappa\,\mathbf r/r^3\)이고 \(H\)는 \(\mathbf L\)과 교환한다.</p>
+    <div class="formula">\[ \begin{aligned} \Big[H, \frac{\mathbf p\times\mathbf L - \mathbf L\times\mathbf p}{2m_e}\Big] &= \frac{i\hbar\kappa}{2m_er^3}\big(\mathbf r\times\mathbf L - \mathbf L\times\mathbf r\big) \\ \Big[H, \kappa\,\frac{\mathbf r}r\Big] &= \frac\kappa{2m_e}\Big[\mathbf p^2, \frac{\mathbf r}r\Big] \end{aligned} \]</div>
+    <p>식 <a class="ref" href="#eq-p-squared-direction"></a>에서 두 줄이 같으므로 \([H, \mathbf A] = 0\)이다. 첫 줄에는 \(\nabla V\)가, 둘째 줄에는 \(\mathbf r/r\)의 계수 \(\kappa\)가 들어 있다. 일반적인 \(V\)에서는 \(r^2V'(r)\)이 상수 \(\kappa\)여야 상쇄하므로, 이 보존량은 \(1/r\) 퍼텐셜에만 있다.</p>
+    <p>(3) <i>\(\mathbf A\cdot\mathbf L = 0\).</i> \(\mathbf r\cdot\mathbf L = \mathbf p\cdot\mathbf L = 0\)이고 \(\mathbf L\times\mathbf L = i\hbar\mathbf L\)이다. \((\mathbf p\times\mathbf L)\cdot\mathbf L = \mathbf p\cdot(\mathbf L\times\mathbf L) = i\hbar\,\mathbf p\cdot\mathbf L = 0\)이므로 \(\mathbf C\cdot\mathbf L = 0\)이고, 따라서 \(\mathbf A\cdot\mathbf L = 0\)이다. 수반을 취하면 \(\mathbf L\cdot\mathbf A = 0\)이다.</p>
+    <p>(4) <i>제곱.</i> \((\mathbf p\times\mathbf L)^2 = \mathbf p^2\mathbf L^2\), \(\mathbf p\cdot(\mathbf p\times\mathbf L) = 0\), \((\mathbf p\times\mathbf L)\cdot\mathbf p = (-\mathbf L\times\mathbf p + 2i\hbar\mathbf p)\cdot\mathbf p = 2i\hbar\,\mathbf p^2\)이다. 첫째는 \(p_jL_kp_jL_k - p_jL_kp_kL_j\)에서 \(L_kp_k = 0\)이고, 앞 항의 \(L_kp_j\)를 \(p_jL_k + i\hbar\varepsilon_{kjl}p_l\)로 바꿀 때 생기는 항도 \(\varepsilon_{kjl}p_jp_l = 0\)이라 그렇다. 그러므로</p>
+    <div class="formula">\[ \begin{aligned} \mathbf C^2 &= \mathbf p^2\mathbf L^2 - i\hbar(2i\hbar\,\mathbf p^2) - \hbar^2\mathbf p^2 \\ &= \mathbf p^2(\mathbf L^2 + \hbar^2) \end{aligned} \]</div>
+    <p>이다. 교차항은 \(\mathbf r\cdot(\mathbf p\times\mathbf L) = \mathbf L^2\)에서 \(\tfrac{\mathbf r}r\cdot\mathbf C = \tfrac{\mathbf L^2}r - i\hbar\tfrac{\mathbf r}r\cdot\mathbf p\)이고, 여기에 수반을 더하면</p>
+    <div class="formula">\[ \begin{aligned} \frac{\mathbf r}r\cdot\mathbf C + \mathbf C\cdot\frac{\mathbf r}r &= \frac{2\mathbf L^2}r + i\hbar\Big(\mathbf p\cdot\frac{\mathbf r}r - \frac{\mathbf r}r\cdot\mathbf p\Big) \\ &= \frac{2\mathbf L^2}r + \hbar^2\,\nabla\cdot\frac{\mathbf r}r = \frac2r\big(\mathbf L^2 + \hbar^2\big) \end{aligned} \]</div>
+    <p>이다. 모으면 \(\mathbf A^2 = \kappa^2 + \tfrac2{m_e}\big(\tfrac{\mathbf p^2}{2m_e} - \tfrac\kappa r\big)(\mathbf L^2 + \hbar^2)\)이다.</p>
+    <p>(5) <i>\(\mathbf A\)끼리의 교환 관계.</i> \(w = \mathbf r\cdot\mathbf p\)로 줄여 쓴다. 이중 외적을 풀고 \(\mathbf p\)와 \(\mathbf r\)의 순서를 맞추면 \(C_i = x_i\mathbf p^2 - p_iw\)이다. \([w, x_i] = -i\hbar x_i\), \([w, p_i] = i\hbar p_i\), \([w, \mathbf p^2] = 2i\hbar\mathbf p^2\)을 써서 네 항의 교환자를 구하면</p>
+    <div class="formula">\[ \begin{aligned} [x_i\mathbf p^2, x_j\mathbf p^2] &= -2i\hbar(x_ip_j - x_jp_i)\mathbf p^2 \\ -[x_i\mathbf p^2, p_jw] - [p_iw, x_j\mathbf p^2] &= i\hbar(x_ip_j - x_jp_i)\mathbf p^2 \\ [p_iw, p_jw] &= 0 \end{aligned} \]</div>
+    <p>이고, 합은 \([C_i, C_j] = -i\hbar\,\mathbf p^2\varepsilon_{ijk}L_k\)이다. \(C_i\)와 \(x_j/r\)의 교환자에서는 \([w, x_j/r] = 0\)이고 \([p_i, x_j/r]\)이 \(i, j\)에 대해 대칭이라, \(i\)와 \(j\)를 바꾸어 뺀 것에는 \(x_i[\mathbf p^2, x_j/r]\)만 남는다. (1)에서 \(\mathbf r\times\mathbf L - \mathbf L\times\mathbf r = 2(\mathbf r\,w - r^2\mathbf p - i\hbar\mathbf r)\)이고, \(x_ix_j\)에 비례하는 항은 빼면서 사라지므로</p>
+    <div class="formula">\[ \begin{aligned} &\Big[C_i, \frac{x_j}r\Big] - \Big[C_j, \frac{x_i}r\Big] \\ &= -\frac{2i\hbar}r(x_ip_j - x_jp_i) = -\frac{2i\hbar}r\varepsilon_{ijk}L_k \end{aligned} \]</div>
+    <p>이다. \([A_i, A_j] = \tfrac1{m_e^2}[C_i, C_j] - \tfrac\kappa{m_e}\big([C_i, \tfrac{x_j}r] - [C_j, \tfrac{x_i}r]\big)\)에 두 결과를 넣으면 \(-\tfrac{2i\hbar}{m_e}\big(\tfrac{\mathbf p^2}{2m_e} - \tfrac\kappa r\big)\varepsilon_{ijk}L_k\)이다. ∎</p>
+    <div class="box ex" id="ex-quantum-eccentricity"><div class="box-h">수소 상태의 이심률</div>
+      <p>(가) \(\lvert n, l, m\rangle\)에서 \(\langle\mathbf A^2\rangle/\kappa^2\)을 구하라. (나) \(l = n - 1\)과 \(l = 0\)일 때를 고전 궤도와 견주어라. (다) \(\langle\mathbf A\rangle\)는 얼마인가?</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-runge-lenz-square"></a>에 \(H = -\mathrm{Ry}/n^2\)과 \(2\hbar^2\mathrm{Ry}/m_e = \kappa^2\)을 넣는다.</p>
+      <div class="formula" id="eq-quantum-eccentricity">\[ \frac{\langle\mathbf A^2\rangle}{\kappa^2} = 1 - \frac{l(l + 1) + 1}{n^2} \]</div>
+      <p>(나) \(l = n - 1\)이면 \((n - 1)/n^2\)이고, \(n\)이 커지면 \(1/n\)으로 준다. \(n = 1\)에서는 정확히 0이고, \(n\)이 클수록 원에 가까운 궤도다. \(l = 0\)이면 \(1 - 1/n^2\)이고, 각운동량이 0이라 중심을 지나 왕복하는 고전 궤도의 이심률 1에 다가간다.</p>
+      <p>(다) \(\mathbf A\)는 패리티를 바꾸고(\(\mathbf r \to -\mathbf r\), \(\mathbf p \to -\mathbf p\)에서 부호가 바뀐다) \(\lvert n, l, m\rangle\)의 패리티는 \((-1)^l\)로 정해져 있으므로 \(\langle\mathbf A\rangle = 0\)이다. 이심률은 있지만 장축의 방향은 정해지지 않은 상태다.</p>
+      <p><b>확인.</b> \(1s\)에서는 \(\mathbf A^2\)의 기댓값이 0이므로 \(\mathbf A\psi_{100} = 0\)이어야 한다. 식 <a class="ref" href="#eq-runge-lenz-on-s"></a>에 \(\psi_{100}' = -\psi_{100}/a_0\)을 넣으면 \(-\hbar^2/(m_ea_0) + \kappa = 0\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 장축의 방향이 정해진 상태를 만들려면 \(l\)이 다른 상태를 겹쳐야 한다. 전기장이 고르는 것이 그런 상태이고, 수소만 전기장에 비례하는 <a href="ch10.html#eq-stark-linear">10장의 선형 슈타르크 효과</a>를 보이는 까닭이다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 8.6 -->
+  <section id="s6">
+    <h2>SO(4) 대칭과 n² 축퇴</h2>
+    <p>나트륨 불꽃의 노란빛은 바깥 전자가 \(3p\)에서 \(3s\)로 떨어질 때 나온다. 두 준위의 차이는 2.10 eV나 된다. 수소에서는 같은 이름의 두 상태가 (스핀과 상대론을 빼면) 에너지가 정확히 같다. 회전 대칭은 두 원자에 똑같이 있으므로 \(l\)이 다른 준위가 겹치는 까닭이 될 수 없다. 축퇴에는 대칭이 있어야 한다면 수소에는 대칭이 더 있어야 한다. 앞 절의 보존량이 그 대칭의 생성자인지, 그리고 그것만으로 준위까지 정해지는지가 이 절의 질문이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 350" role="img" aria-label="수소와 나트륨의 준위 비교. 수소의 n = 3, 4 준위는 l과 무관하게 −1.51, −0.85 eV이다. 나트륨은 3s −5.14, 3p −3.04, 3d −1.52, 4s −1.95, 4p −1.39, 4f −0.85 eV로 l이 작을수록 낮다"><defs><marker id="f0805-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="58" y1="300.0" x2="58" y2="22" class="s-line"/><line x1="54" y1="30.0" x2="58" y2="30.0" class="s-line"/><text x="49" y="35.0" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="54" y1="80.0" x2="58" y2="80.0" class="s-line"/><text x="49" y="85.0" class="t-math" text-anchor="end" style="font-size:14px">−1</text><line x1="54" y1="130.0" x2="58" y2="130.0" class="s-line"/><text x="49" y="135.0" class="t-math" text-anchor="end" style="font-size:14px">−2</text><line x1="54" y1="180.0" x2="58" y2="180.0" class="s-line"/><text x="49" y="185.0" class="t-math" text-anchor="end" style="font-size:14px">−3</text><line x1="54" y1="230.0" x2="58" y2="230.0" class="s-line"/><text x="49" y="235.0" class="t-math" text-anchor="end" style="font-size:14px">−4</text><line x1="54" y1="280.0" x2="58" y2="280.0" class="s-line"/><text x="49" y="285.0" class="t-math" text-anchor="end" style="font-size:14px">−5</text><line x1="58" y1="30.0" x2="470" y2="30.0" class="s-grid"/><text x="64" y="18" class="t-dim">에너지 (eV)</text><line x1="78" y1="105.5" x2="140" y2="105.5" class="s-acc" style="stroke-width:3"/><line x1="146" y1="105.5" x2="176" y2="105.5" class="s-acc" style="stroke-width:1.5" marker-start="url(#f0805-a)" marker-end="url(#f0805-a)"/><line x1="182" y1="105.5" x2="244" y2="105.5" class="s-acc" style="stroke-width:3"/><line x1="250" y1="105.5" x2="280" y2="105.5" class="s-acc" style="stroke-width:1.5" marker-start="url(#f0805-a)" marker-end="url(#f0805-a)"/><line x1="286" y1="105.5" x2="348" y2="105.5" class="s-acc" style="stroke-width:3"/><line x1="78" y1="72.5" x2="140" y2="72.5" class="s-acc" style="stroke-width:3"/><line x1="146" y1="72.5" x2="176" y2="72.5" class="s-acc" style="stroke-width:1.5" marker-start="url(#f0805-a)" marker-end="url(#f0805-a)"/><line x1="182" y1="72.5" x2="244" y2="72.5" class="s-acc" style="stroke-width:3"/><line x1="250" y1="72.5" x2="280" y2="72.5" class="s-acc" style="stroke-width:1.5" marker-start="url(#f0805-a)" marker-end="url(#f0805-a)"/><line x1="286" y1="72.5" x2="348" y2="72.5" class="s-acc" style="stroke-width:3"/><line x1="354" y1="72.5" x2="384" y2="72.5" class="s-acc" style="stroke-width:1.5" marker-start="url(#f0805-a)" marker-end="url(#f0805-a)"/><line x1="390" y1="72.5" x2="452" y2="72.5" class="s-acc" style="stroke-width:3"/><line x1="78" y1="287.0" x2="140" y2="287.0" class="s-line" style="stroke-width:2.5;stroke-dasharray:5 3"/><line x1="182" y1="181.8" x2="244" y2="181.8" class="s-line" style="stroke-width:2.5;stroke-dasharray:5 3"/><line x1="78" y1="127.4" x2="140" y2="127.4" class="s-line" style="stroke-width:2.5;stroke-dasharray:5 3"/><line x1="286" y1="106.1" x2="348" y2="106.1" class="s-line" style="stroke-width:2.5;stroke-dasharray:5 3"/><line x1="182" y1="99.3" x2="244" y2="99.3" class="s-line" style="stroke-width:2.5;stroke-dasharray:5 3"/><line x1="390" y1="72.5" x2="452" y2="72.5" class="s-line" style="stroke-width:2.5;stroke-dasharray:5 3"/><text x="109.0" y="303.0" class="t-math" text-anchor="middle" style="font-size:14px">3<tspan font-style="italic">s</tspan></text><text x="213.0" y="197.8" class="t-math" text-anchor="middle" style="font-size:14px">3<tspan font-style="italic">p</tspan></text><text x="109.0" y="143.4" class="t-math" text-anchor="middle" style="font-size:14px">4<tspan font-style="italic">s</tspan></text><text x="317.0" y="122.1" class="t-math" text-anchor="middle" style="font-size:14px">3<tspan font-style="italic">d</tspan></text><text x="213.0" y="93.3" class="t-math" text-anchor="middle" style="font-size:14px">4<tspan font-style="italic">p</tspan></text><text x="421.0" y="88.5" class="t-math" text-anchor="middle" style="font-size:14px">4<tspan font-style="italic">f</tspan></text><text x="421.0" y="110.5" class="t-math acc" text-anchor="middle"><tspan font-style="italic">n</tspan> = 3</text><text x="421.0" y="66.5" class="t-math acc" text-anchor="middle"><tspan font-style="italic">n</tspan> = 4</text><text x="109.0" y="336" class="t-math" text-anchor="middle"><tspan font-style="italic">l</tspan> = 0</text><text x="213.0" y="336" class="t-math" text-anchor="middle"><tspan font-style="italic">l</tspan> = 1</text><text x="317.0" y="336" class="t-math" text-anchor="middle"><tspan font-style="italic">l</tspan> = 2</text><text x="421.0" y="336" class="t-math" text-anchor="middle"><tspan font-style="italic">l</tspan> = 3</text><line x1="250" y1="248" x2="290" y2="248" class="s-acc" style="stroke-width:3"/><text x="298" y="253" class="t">수소</text><line x1="250" y1="272" x2="290" y2="272" class="s-line" style="stroke-width:2.5;stroke-dasharray:5 3"/><text x="298" y="277" class="t">나트륨</text><text x="340" y="253" class="t">↔ 룽게-렌츠 벡터</text></svg>
+      <figcaption><b>그림 8-5.</b> 수소(실선)와 나트륨의 바깥 전자(점선)의 준위. 0은 전자가 떨어져 나간 상태다. 수소에서는 \(l\)이 달라도 높이가 같고, 룽게-렌츠 벡터가 \(l\)이 하나 다른 상태를 잇는다(양쪽 화살표). 나트륨에서는 \(l\)이 작아 안쪽 전자 구름 속까지 들어가는 상태일수록 낮다. 나트륨의 값은 NIST Handbook of Basic Atomic Spectroscopic Data의 Na I 준위를 \(j\)에 대해 평균한 것이다.</figcaption>
+    </figure>
+
+    <h3 id="s6-scaled">눈금을 바꾸면 \(\mathfrak{so}(4)\)</h3>
+    <p>\([A_i, A_j]\)의 오른쪽에는 \(H\)가 들어 있다. \(H\)의 고유값 \(E &lt; 0\)인 고유 공간 \(\mathcal H_E\) 안에서는 \(H\)가 수 \(E\)이고, \([H, \mathbf A] = [H, \mathbf L] = 0\)이므로 \(\mathbf A\)와 \(\mathbf L\)은 이 공간을 벗어나지 않는다. \(\mathbf A\)에는 미분이 한 번만 들어 있어 \(\mathbf A\psi\)도 원점에서 유한하고, 8.1절에서 버린 해는 원점에서 발산하므로 섞여 나올 수 없다. 그래서 \(\mathcal H_E\) 위에서 \(\mathbf A\)에 상수를 곱해 각운동량과 같은 단위로 만들 수 있다.</p>
+    <div class="formula" id="eq-scaled-runge-lenz">\[ \mathbf K = \sqrt{-\frac{m_e}{2E}}\;\mathbf A \]</div>
+    <div class="formula" id="eq-hydrogen-so4-algebra">\[ \begin{aligned} [L_i, L_j] &= i\hbar\,\varepsilon_{ijk}L_k \\ [L_i, K_j] &= i\hbar\,\varepsilon_{ijk}K_k \\ [K_i, K_j] &= i\hbar\,\varepsilon_{ijk}L_k \end{aligned} \]</div>
+    <p>셋째 줄은 식 <a class="ref" href="#eq-runge-lenz-commutators"></a>의 \(-\tfrac{2i\hbar}{m_e}E\)에 \(-\tfrac{m_e}{2E}\)를 곱한 것이다. 이것은 <a href="../../math-phys-grad/chapters/ch03.html#ex-so4-su2-su2">대학원 수리 3장의 \(\mathfrak{so}(4)\)</a>, 곧 4차원 회전의 리 대수다. \(\mathbf L\)이 처음 세 축 사이의 회전이고 \(\mathbf K\)가 넷째 축이 낀 회전이다. 거기서처럼 합과 차를 만든다(거기의 \(A_i\), \(B_i\)가 여기의 \(M_i\), \(N_i\)다).</p>
+    <div class="formula" id="eq-hydrogen-mn">\[ \begin{aligned} \mathbf M &= \tfrac12(\mathbf L + \mathbf K) \\ \mathbf N &= \tfrac12(\mathbf L - \mathbf K) \\ [M_i, M_j] &= i\hbar\,\varepsilon_{ijk}M_k \\ [N_i, N_j] &= i\hbar\,\varepsilon_{ijk}N_k \end{aligned} \]</div>
+    <p>또 \([M_i, N_j] = 0\)이다. 서로 교환하는 각운동량이 둘 있는 셈이다. 굵은 \(\mathbf M\)은 8.1절의 질량 \(M\)과 관계가 없다.</p>
+    <div class="callout tip"><strong>부호 하나가 정하는 기하</strong><p>\([K_i, K_j]\)의 부호만 반대로 바꾸면 <a href="../../math-phys-grad/chapters/ch05.html#eq-lorentz-jk-algebra">대학원 수리 5장의 로런츠 대수</a>이고, \(\mathbf K\)는 부스트다. 수소에서도 \(E > 0\)이면 \(\sqrt{-m_e/(2E)}\) 대신 \(\sqrt{m_e/(2E)}\)를 곱해야 하므로 부호가 그렇게 바뀐다. 묶인 전자의 숨은 대칭은 \(SO(4)\)이고 흩어지는 전자의 것은 로런츠 군과 같은 \(SO(3, 1)\)이다. 타원은 닫혀 있고 쌍곡선은 열려 있는 것과 같은 대비다.</p></div>
+
+    <h3 id="s6-levels">대수에서 얻는 준위</h3>
+    <div class="box thm" id="thm-hydrogen-so4"><div class="box-h">수소 원자의 숨은 \(SO(4)\) 대칭</div>
+      <p>\(H = \mathbf p^2/(2m_e) - \kappa/r\)의 고유값 \(E &lt; 0\)의 고유 공간을 \(\mathcal H_E \ne 0\)이라 하자. \(\mathcal H_E\) 위의 \(\mathbf M\)과 \(\mathbf N\)은 식 <a class="ref" href="#eq-hydrogen-mn"></a>의 두 각운동량이고 다음이 성립한다.</p>
+      <ol>
+        <li>\(\mathbf M^2 = \mathbf N^2 = \hbar^2\mu(\mu + 1)\)인 \(\mu \in \{0, \tfrac12, 1, \ldots\}\)가 하나 정해지고, \(n = 2\mu + 1\)로 쓰면
+          <div class="formula" id="eq-hydrogen-so4-levels">\[ E = -\frac{m_e\kappa^2}{2\hbar^2(2\mu + 1)^2} = -\frac{\mathrm{Ry}}{n^2} \]</div></li>
+        <li>\(\mathcal H_E\)는 \(\mathbf M\)의 스핀 \(\mu\)와 \(\mathbf N\)의 스핀 \(\mu\)를 곱한 표현 \((\mu, \mu)\) 하나이고, 차원은 \((2\mu + 1)^2 = n^2\)이다.</li>
+        <li>\(\mathcal H_E\)에는 \(l = 0, 1, \ldots, n - 1\)이 한 번씩 들어 있다.</li>
+      </ol>
+      <p>모든 \(n = 1, 2, 3, \ldots\)에 대해 이런 고유 공간이 실제로 있다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>유한 차원.</i> \(\mathcal H_E\)의 함수는 원점에서 유한하고, 원점 밖에서 매끄럽고, 먼 곳에서 지수로 줄어드는 함수라 부분적분의 경계 항이 없고, \(\mathbf A\)와 \(\mathbf K\)는 그 위에서 에르미트다. 식 <a class="ref" href="#eq-runge-lenz-square"></a>에 \(-m_e/(2E)\)를 곱하면</p>
+    <div class="formula" id="eq-hydrogen-casimir">\[ \mathbf L^2 + \mathbf K^2 + \hbar^2 = -\frac{m_e\kappa^2}{2E} \]</div>
+    <p>이다. \(\mathbf K^2 \ge 0\)이므로 \(\hbar^2l(l + 1)\)은 오른쪽보다 클 수 없다. 나타나는 \(l\)은 유한 개이고, <a class="ref" href="#thm-radial-bound-states"></a>에서 \(l\)마다 지름 함수가 하나뿐이므로 \(\mathcal H_E\)는 유한 차원이다. 따라서 <a href="../../math-phys-grad/chapters/ch03.html#thm-su2-irreps">대학원 수리 3장의 \(\mathfrak{su}(2)\)의 기약 표현</a>을 두 벌의 각운동량에 쓸 수 있고, \(\mathcal H_E\)는 \((\mu_M, \mu_N)\)들의 직합이다.</p>
+    <p>(2) <i>두 스핀이 같다.</i> \(\mathbf A\cdot\mathbf L = \mathbf L\cdot\mathbf A = 0\)에서 \(\mathbf K\cdot\mathbf L = \mathbf L\cdot\mathbf K = 0\)이다. 그래서 \(\mathbf M^2\)과 \(\mathbf N^2\)은 둘 다 \(\tfrac14(\mathbf L^2 + \mathbf K^2)\)이고 \(\mu_M = \mu_N = \mu\)이다.</p>
+    <p>(3) <i>준위.</i> \(\mathbf L^2 + \mathbf K^2 = 4\mathbf M^2 = 4\hbar^2\mu(\mu + 1)\)을 식 <a class="ref" href="#eq-hydrogen-casimir"></a>에 넣으면 왼쪽이 완전제곱이 된다.</p>
+    <div class="formula">\[ \begin{aligned} -\frac{m_e\kappa^2}{2E} &= \hbar^2\big[4\mu(\mu + 1) + 1\big] \\ &= \hbar^2(2\mu + 1)^2 \end{aligned} \]</div>
+    <p>\(E\)를 풀면 첫째 주장이다. \(E\)가 \(\mu\)를 정하므로 직합에 나오는 것은 모두 같은 \((\mu, \mu)\)다.</p>
+    <p>(4) <i>하나뿐이다.</i> \(\mathbf L = \mathbf M + \mathbf N\)이므로 \((\mu, \mu)\)를 \(\mathbf L\)로 나누면 <a href="../../math-phys-grad/chapters/ch03.html#thm-clebsch-gordan-series">대학원 수리 3장의 클렙시-고든 급수</a>에서 \(l = 0, 1, \ldots, 2\mu\)가 한 번씩 나온다. \((\mu, \mu)\)가 두 번 들어 있다면 \(l = 0\)도 두 번이어야 하는데 이것은 <a class="ref" href="#thm-radial-bound-states"></a>에 어긋난다. 둘째와 셋째 주장이다.</p>
+    <p>(5) <i>모든 \(n\)이 나타난다.</i> \(\psi = r^{n-1}e^{-r/(na_0)}Y_{n-1}^{n-1}\)을 지름 방정식에 넣어 본다. \(u = r^ne^{-r/(na_0)}\)이면 \(u''/u = \tfrac{n(n-1)}{r^2} - \tfrac2{a_0r} + \tfrac1{n^2a_0^2}\)이고, 식 <a class="ref" href="#eq-hydrogen-dimensionless"></a>에서 \(l = n - 1\), \(\nu = n\)으로 둔 것과 같다. ∎</p>
+    <p>미분방정식을 풀지 않고 준위와 축퇴도를 모두 얻었다. 파울리는 슈뢰딩거의 논문과 거의 같은 때에 행렬역학만으로 이렇게 수소를 풀었다(W. Pauli, Z. Phys. 36, 336 (1926)). \(n\)이 정수의 제곱으로 들어온 까닭도 드러난다. \(n\)은 스핀 \(\mu\) 표현의 차원 \(2\mu + 1\)이다. \(E = -\mathrm{Ry}/n^2\)을 식 <a class="ref" href="#eq-scaled-runge-lenz"></a>에 넣으면 \(\mathbf K = (n\hbar/\kappa)\,\mathbf A\)이고, 원자 단위에서는 \(\mathbf K = n\mathbf A\)다. 주양자수가 같은 \(n^2\)개 상태의 모임 \(\mathcal H_E\)를 <span class="term">껍질</span> <span class="en">(shell)</span>이라 부른다.</p>
+    <p>\(\mathbf K\)는 벡터 연산자이고 패리티를 바꾸므로 \(\lvert n, l, m\rangle\)을 \(l \pm 1\)로만 보낸다(<a href="ch06.html#thm-dipole-selection-rules">6장 정리 6.4</a>의 쌍극자 선택 규칙과 같은 논법). \(L_\pm\)이 \(m\)의 사다리였듯이 \(\mathbf K\)는 \(l\)의 사다리다. 상태에 이름을 붙이는 방법도 둘이다. \(\lvert n, l, m\rangle\)은 \(\mathbf M\)과 \(\mathbf N\)을 합친 결합 기저이고, \(M_z\)와 \(N_z\)를 정한 \(\lvert m_M, m_N\rangle\)은 곱 기저다. 둘을 잇는 것은 <a href="ch06.html#eq-coupled-basis">6장 식 (6.3)</a>의 클렙시-고든 계수다. \(l\)마다 하나씩 남는 전체 부호는 지름 함수의 부호 약속이 정한다.</p>
+    <div class="box calc" id="calc-runge-lenz-n2"><div class="box-h">\(n = 2\) 껍질의 \(K_z\): 행렬, 고유값, 고유 상태</div>
+      <p>원자 단위에서 \(\mathbf K = 2\mathbf A\)다. 식 <a class="ref" href="#eq-hydrogen-low-states"></a>의 위상 약속으로 \(K_z\)의 4×4 행렬을 구하고, \(\mu = \tfrac12\)인 두 스핀으로 다시 읽는다.</p>
+      <p><b>계산.</b> (1) <i>\(2s\)에 걸기.</i> \(\psi_{200} = c\,(1 - \tfrac r2)e^{-r/2}\), \(c = 1/\sqrt{8\pi}\)이므로 \(\psi_{200}' = c\,(-1 + \tfrac r4)e^{-r/2}\)이고 \(\psi_{200}' + \psi_{200} = -\tfrac c4\,re^{-r/2}\)이다. 식 <a class="ref" href="#eq-runge-lenz-on-s"></a>에서</p>
+      <div class="formula">\[ \begin{aligned} A_z\psi_{200} &= -\frac zr\,(\psi_{200}' + \psi_{200}) = \frac c4\,z\,e^{-r/2} \\ &= \frac12\,\psi_{210} \end{aligned} \]</div>
+      <p>이다. \(\psi_{210} = z\,e^{-r/2}/\sqrt{32\pi} = \tfrac c2\,z\,e^{-r/2}\)을 썼다. 따라서 \(K_z\lvert2s\rangle = \lvert2p_0\rangle\)이다.</p>
+      <p>(2) <i>나머지.</i> \(K_z\)는 에르미트이고 \([L_z, K_z] = 0\)이라 \(m\)을 바꾸지 않으며 패리티는 바꾼다. \(\lvert2p_0\rangle\)이 갈 수 있는 곳은 \(\lvert2s\rangle\)뿐이고 계수는 1이다. \(\lvert2p_{\pm1}\rangle\)이 갈 곳은 없으므로 0이 된다. \((2s, 2p_0)\)에서 \(K_z\)는 \(\begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}\)이다.</p>
+      <p>(3) <i>두 스핀 ½로.</i> \(K_z = M_z - N_z\)이고 \(L_z = M_z + N_z\)이므로 \(\lvert m_M, m_N\rangle\)에서 \(K_z\)의 값은 \(m_M - m_N\)이다. 네 상태에서 \(0, 1, -1, 0\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 보통 단위로 \(\langle2p_0\vert K_z\vert2s\rangle = \langle2s\vert K_z\vert2p_0\rangle = +\hbar\)이고 다른 원소는 0이다. 고유값은 \(+\hbar, -\hbar, 0, 0\)이고 \(\pm\hbar\)의 고유 상태는 \((\lvert2s\rangle \pm \lvert2p_0\rangle)/\sqrt2 = \lvert{\pm\tfrac12}, {\mp\tfrac12}\rangle\)이다(오른쪽은 전체 위상을 빼고).</p>
+      <p><b>확인.</b> \(\lvert2s\rangle\)은 \(l = 0\)이므로 두 스핀 ½의 단일항이고 \(\langle K_x^2\rangle = \langle K_y^2\rangle = \langle K_z^2\rangle = 1\)이다. 합 3은 식 <a class="ref" href="#eq-hydrogen-casimir"></a>의 \(n^2 - 1 - l(l + 1) = 3\)과 같다.</p>
+    </div>
+    <div class="box code" id="code-runge-lenz-algebra" data-run="python" data-packages="numpy sympy" data-check="calc-runge-lenz-n2 eq-runge-lenz-commutators eq-runge-lenz-square eq-hydrogen-so4-algebra">
+      <div class="box-h">미분 연산자로 확인하는 숨은 대칭</div>
+      <p>\(\mathbf p\), \(\mathbf L\), \(H\), \(\mathbf A\)를 정의 그대로 SymPy의 미분으로 짠다. <a class="ref" href="#calc-runge-lenz-n2"></a>의 \(K_z\)를 확인하고, 시험 함수에서 <a class="ref" href="#thm-runge-lenz-algebra"></a>의 항등식 셋을 본다. 이어서 \(n = 2, 3\) 껍질의 모든 상태에 여섯 연산자를 걸어 \(n^2 \times n^2\) 행렬을 얻고, 식 <a class="ref" href="#eq-hydrogen-so4-algebra"></a>의 \([K_x, K_y] = i\hbar L_z\)와 식 <a class="ref" href="#eq-hydrogen-casimir"></a>을 확인한다.</p>
+      <pre><code class="language-python">import numpy as np
+from sympy import (I, Rational, binomial, diff, exp, expand,
+                   factorial, lambdify, sqrt, symbols)
+
+x, y, z = X = symbols("x y z", real=True)   # 원자 단위 ħ = m_e = κ = 1
+r = symbols("r", positive=True)     # 따로 두고 ∂r/∂x = x/r로 미분한다
+
+def p(f, i):
+    return expand(-I * (diff(f, X[i]) + X[i] / r * diff(f, r)))
+
+def L(f, i):                    # (r × p)_i, i = 0, 1, 2
+    j, k = (i + 1) % 3, (i + 2) % 3
+    return expand(X[j] * p(f, k) - X[k] * p(f, j))
+
+def H(f):
+    return expand(sum(p(p(f, i), i) for i in range(3)) / 2 - f / r)
+
+def A(f, i):                    # 정의 그대로: (p×L - L×p)/2 - x_i/r
+    j, k = (i + 1) % 3, (i + 2) % 3
+    pxL = p(L(f, k), j) - p(L(f, j), k)
+    Lxp = L(p(f, k), j) - L(p(f, j), k)
+    return expand((pxL - Lxp) / 2 - X[i] * f / r)
+
+def is_zero(f):                 # z² = r² - x² - y²을 넣어 비교한다
+    return expand(f.subs(z, sqrt(r**2 - x**2 - y**2))) == 0
+
+# 1) 손 계산 8.2: n = 2에서 K = 2A
+s2, p2 = (2 - r) * exp(-r / 2), z * exp(-r / 2)     # 2s, 2p0
+assert is_zero(2 * A(s2, 2) - p2) and is_zero(2 * A(p2, 2) - s2)
+
+# 2) 시험 함수로 확인하는 연산자 항등식
+f = (1 + y * z) * exp(-r)
+LLf = sum(L(L(f, i), i) for i in range(3))
+AAf = sum(A(A(f, i), i) for i in range(3))
+ok = (is_zero(H(A(f, 2)) - A(H(f), 2)),                 # [H, A_z] = 0
+      is_zero(sum(L(A(f, i), i) for i in range(3))),    # L·A = 0
+      is_zero(AAf - f - 2 * H(LLf + f)))        # A² = 1 + 2H(L² + 1)
+assert all(ok); print(*ok)
+
+# 3) 넓히기: 껍질 전체의 L, K 행렬
+def shell(n):                   # 상태 n²개(규격화하지 않음)
+    basis = []
+    for l in range(n):
+        laguerre = sum(binomial(n + l, n - l - 1 - k) / factorial(k)
+                       * (-r * Rational(2, n))**k for k in range(n - l))
+        f = expand((x + I * y)**l * laguerre * exp(-r / n))     # m = l
+        for _ in range(2 * l + 1):
+            basis.append(f)
+            f = L(f, 0) - I * L(f, 1)           # L_-로 내려간다
+    return basis
+
+points = np.random.default_rng(0).uniform(-4, 4, (3, 40))
+values = (*points, np.linalg.norm(points, axis=0))
+def sample(fs):                 # 함수마다 점 40개의 값을 한 열에
+    one = np.ones(40)
+    return np.array([one * lambdify((*X, r), f)(*values) for f in fs]).T
+
+for n in (2, 3):
+    basis = shell(n)
+    assert all(is_zero(H(f) + f / (2 * n**2)) for f in basis)
+    B, ops = sample(basis), []
+    for op in (L, lambda f, i: n * A(f, i)):    # K = nA
+        for i in range(3):
+            rhs = sample([op(f, i) for f in basis])
+            ops.append(np.linalg.lstsq(B, rhs, rcond=None)[0])
+            assert np.allclose(B @ ops[-1], rhs)    # 껍질 안에 남음
+    Lz, Kx, Ky, Kz = ops[2:]
+    assert np.allclose(Kx @ Ky - Ky @ Kx, 1j * Lz)
+    assert np.allclose(sum(a @ a for a in ops), (n*n - 1) * np.eye(n*n))
+    kz = np.sort(np.linalg.eigvals(Kz).real.round()).astype(int)
+    print(n, np.linalg.matrix_rank(B), kz)</code></pre>
+      <pre class="code-out"><code>True True True
+2 4 [-1  0  0  1]
+3 9 [-2 -1 -1  0  0  0  1  1  2]</code></pre>
+      <p class="code-note">첫 줄은 \([H, A_z] = 0\), \(\mathbf L\cdot\mathbf A = 0\), \(\mathbf A^2 = 1 + 2H(\mathbf L^2 + 1)\)이 시험 함수에서 성립하는지다. 다음 두 줄은 \(n\), 일차 독립인 상태의 수(\(n^2\)), \(K_z\)의 고유값이다. 고유값은 \(m_M - m_N\)이라 \(n = 3\)에서는 스핀 1 둘의 차이 \(-2, \ldots, 2\)가 \(1, 2, 3, 2, 1\)번 나온다. 행렬은 점 40개에서 잰 함수값을 최소제곱으로 풀어 얻었고, <code>assert</code>가 나머지가 0임을 확인하므로 \(\mathbf K\)가 껍질을 벗어나지 않는다는 것도 함께 본 셈이다.</p>
+    </div>
+    <p>이 대칭은 \(1/r\)에만 있다. <a class="ref" href="#code-radial-schrodinger"></a>의 아래 표에서 퍼텐셜이 조금이라도 가려지면 \(2s\)와 \(2p\)가 갈라졌다. 나트륨의 바깥 전자가 느끼는 퍼텐셜도 멀리서만 \(-\kappa/r\)이고, 안쪽 전자 구름 속에서는 핵의 전하가 더 많이 보인다. 회전 대칭은 남지만 \(\mathbf A\)는 보존되지 않고, 준위는 \(l\)마다 갈라진다.</p>
+    <div class="callout deep"><strong>4차원의 회전은 어디에 있는가</strong><p>좌표 공간은 3차원뿐인데 무엇이 4차원에서 도는가? 포크는 수소의 슈뢰딩거 방정식을 운동량 표현으로 쓰고, 운동량 공간을 4차원 공간 속의 단위 구면 \(S^3\)으로 입체 사영하면 방정식이 \(S^3\)의 회전에 불변인 꼴이 된다는 것을 보였다(V. Fock, Z. Phys. 98, 145 (1935)). 속박 상태의 파동함수는 \(S^3\) 위의 구면 조화 함수이고, \(n^2\)은 그 가운데 차수가 \(n - 1\)인 것의 개수다. 바르그만은 이것과 파울리의 \(\mathbf A\)가 같은 대칭임을 보였다(V. Bargmann, Z. Phys. 99, 576 (1936)). 증명은 이 책에서 하지 않는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 8.7 -->
+  <section id="s7">
+    <h2>3차원 조화 진동자와 쿨롱 연속 상태</h2>
+    <p>원자핵 속의 핵자, 덫에 갇힌 원자 구름, 퍼텐셜의 바닥 근처에 있는 모든 입자는 어림잡아 3차원 조화 진동자다. 고전역학에서 이 계의 궤도도 닫힌 타원이다. 그렇다면 양자역학의 준위에도 회전 대칭으로 설명되지 않는 축퇴가 있어야 한다. 이 절은 먼저 그것을 확인한다. 그러고 나서 지금까지 미뤄 둔 질문으로 돌아간다. 수소에서 \(E > 0\)인 전자, 곧 핵 옆을 지나가는 전자의 상태는 무엇이고, 한없이 쌓이는 속박 상태와 문턱에서 어떻게 이어지는가?</p>
+
+    <h3 id="s7-oscillator">등방 조화 진동자</h3>
+    <p>\(V = \tfrac12M\omega^2r^2\)이면 \(H\)는 세 방향의 1차원 진동자의 합이다. <a href="ch03.html#thm-oscillator-spectrum">3장 정리 3.3</a>의 진동자의 준위를 방향마다 쓰면 에너지는 \(\hbar\omega(n_x + n_y + n_z + \tfrac32)\)이다. 합이 \(N\)인 세 정수의 조는 \(N\)개의 공과 칸막이 둘을 늘어놓는 방법의 수와 같으므로 \(\binom{N+2}2\)개다. 한편 지름 방정식을 풀면 <a href="../../math-phys/chapters/ch13.html#prob-3d-oscillator-laguerre">학부 13장의 3차원 진동자</a>에서 \(E = \hbar\omega(2n_r + l + \tfrac32)\)이다.</p>
+    <div class="formula" id="eq-isotropic-oscillator-degeneracy">\[ \begin{aligned} E_N &= \hbar\omega\big(N + \tfrac32\big) \\ N &= n_x + n_y + n_z = 2n_r + l \\ g_N &= \tfrac12(N + 1)(N + 2) \end{aligned} \]</div>
+    <p>한 껍질에 들어 있는 \(l\)은 \(N, N - 2, N - 4, \ldots\)이고 0이나 1에서 끝난다. 패리티가 \((-1)^N\)으로 모두 같다. 세 퍼텐셜을 나란히 놓으면 차이가 보인다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>퍼텐셜</th><th>에너지를 정하는 것</th><th>한 준위에 든 \(l\)</th><th>축퇴도</th><th>대칭</th></tr></thead>
+      <tbody>
+        <tr><td>구형 우물</td><td>\(n_r\)과 \(l\)이 따로</td><td>하나</td><td>\(2l + 1\)</td><td>\(SO(3)\)</td></tr>
+        <tr><td>쿨롱 \(-\kappa/r\)</td><td>\(n = n_r + l + 1\)</td><td>\(0, 1, \ldots, n - 1\)</td><td>\(n^2\)</td><td>\(SO(4)\)</td></tr>
+        <tr><td>조화 \(\tfrac12M\omega^2r^2\)</td><td>\(N = 2n_r + l\)</td><td>\(N, N - 2, \ldots\)</td><td>\(\tfrac12(N + 1)(N + 2)\)</td><td>\(SU(3)\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>진동자의 숨은 대칭은 쉽게 보인다. 방향 \(i\)의 소멸 연산자를 \(a_i\)라 하면 \(H = \hbar\omega(a_i^\dagger a_i + \tfrac32)\)이고(반복된 첨자는 더한다), 아홉 연산자 \(a_i^\dagger a_j\)는 양자 하나를 \(j\) 방향에서 \(i\) 방향으로 옮길 뿐이라 \(H\)와 모두 교환한다. 반대칭인 조합 셋이 \(L_k = -i\hbar\,\varepsilon_{ijk}a_i^\dagger a_j\)이고, 대칭인 여섯은 고전 타원의 두 축의 방향과 길이를 담은 보존량이다. \(a_i \to U_{ij}a_j\)(\(U\)는 3×3 유니타리 행렬)로 바꾸어도 \(H\)가 그대로이므로, 전체 위상을 빼면 대칭군은 \(SU(3)\)이다(<a class="ref" href="#prob-oscillator-su3"></a>).</p>
+    <div class="box ex" id="ex-oscillator-n2-shell"><div class="box-h">\(N = 2\) 껍질의 \(s\)와 \(d\)</div>
+      <p>3차원 진동자를 \(x\) 방향으로만 두 번 들뜨게 한 상태 \(\lvert n_x{=}2, 0, 0\rangle\)가 있다. (가) \(N = 2\) 껍질에서 \(l = 0\)인 상태를 생성 연산자로 써라. (나) \(\mathbf L^2\)을 재면 무엇이 어떤 확률로 나오는가?</p>
+      <p><b>풀이.</b> (가) 바닥 상태 \(\lvert0\rangle\)은 회전에 불변이고 \(\mathbf a^\dagger = (a_x^\dagger, a_y^\dagger, a_z^\dagger)\)는 벡터이므로, 회전에 불변인 두 양자 상태는 \(\mathbf a^\dagger\cdot\mathbf a^\dagger\lvert0\rangle\)이다. 방향마다 \((a_i^\dagger)^2\lvert0\rangle\)의 크기 제곱이 2이고 서로 직교하므로 전체의 크기 제곱은 6이다.</p>
+      <div class="formula">\[ \lvert N{=}2, l{=}0\rangle = \frac1{\sqrt6}\,\mathbf a^\dagger\cdot\mathbf a^\dagger\,\lvert0\rangle \]</div>
+      <p>(나) \(\lvert2, 0, 0\rangle = (a_x^\dagger)^2\lvert0\rangle/\sqrt2\)이므로 겹침은 \(\tfrac1{\sqrt{12}}\cdot2 = \tfrac1{\sqrt3}\)이다. 0이 나올 확률이 \(\tfrac13\)이고, 껍질의 나머지는 모두 \(l = 2\)이므로 \(6\hbar^2\)이 나올 확률이 \(\tfrac23\)이다.</p>
+      <p><b>확인.</b> 껍질의 차원은 \(6 = 1 + 5\)이다. \(\lvert0, 2, 0\rangle\), \(\lvert0, 0, 2\rangle\)도 같은 값이므로 셋의 확률을 더하면 \(l = 0\)은 1이다. \(l = 0\)인 상태가 셋이 만드는 공간에 온전히 들어 있기 때문이다.</p>
+      <p><b>어디에 쓰이나.</b> 진동자 껍질에 스핀 ½ 입자를 \(2g_N\)개씩 채우면 누적 개수는 2, 8, 20, 40, …이고, 처음 셋은 원자핵의 마법수다. 같은 입자를 껍질에 채워 넣는 규칙은 <a href="ch15.html#post-symmetrization">공준 6</a>에서 나온다.</p>
+    </div>
+    <div class="callout deep"><strong>왜 이 둘뿐인가</strong><p>묶인 궤도가 모두 닫히는 중심력 퍼텐셜은 \(-1/r\)과 \(r^2\)뿐이다(베르트랑 정리. 짧은 증명이 arXiv:1411.7057 (v1)에 있다). 궤도가 닫힌다는 것은 평면 안의 방향을 정하는 보존량이 있다는 뜻이고, 양자역학에서는 \(l\)이 다른 상태를 잇는 연산자가 된다. 우연처럼 보이는 축퇴가 이 두 퍼텐셜에서만 껍질 전체에 걸쳐 나타나는 까닭이다.</p></div>
+
+    <h3 id="s7-continuum">쿨롱 퍼텐셜의 연속 상태</h3>
+    <p>\(E = \hbar^2k^2/(2m_e) > 0\)이면 지름 방정식은 \(u'' + \big[k^2 + \tfrac2{a_0r} - \tfrac{l(l+1)}{r^2}\big]u = 0\)이다. \(\rho = kr\)로 쓰면 <a href="../../math-phys-grad/chapters/ch17.html#ex-coulomb-wave-asymptotics">대학원 수리 17장의 쿨롱 파동함수</a> \(F_l(\eta, \rho)\)의 방정식이고, 조머펠트 매개변수는 끌어당기는 힘이라 음수다.</p>
+    <div class="formula" id="eq-coulomb-continuum">\[ \begin{aligned} u_{kl}(r) &= F_l(\eta, kr) \\ \eta &= -\frac1{ka_0} \\ u_{kl}(r) &\sim \sin\Big(kr + \frac{\ln2kr}{ka_0} - \frac{l\pi}2 + \sigma_l\Big) \\ \sigma_l &= \arg\Gamma(l + 1 + i\eta) \end{aligned} \]</div>
+    <p>\(\sim\)은 \(r \to \infty\)에서의 꼴이다. 원점의 조건을 만족하는 해가 \(k > 0\)마다 하나씩 있으므로 \(E \ge 0\)은 모두 연속 스펙트럼이다. 자유 입자와 다른 것은 끝없이 자라는 로그 위상이다. 전자가 아무리 멀리 가도 \(1/r\) 힘에서 놓여나지 못한다는 뜻이고, 쿨롱 산란에서 평면파를 쓸 수 없는 까닭이다(<a href="ch13.html#thm-coulomb-scattering">13장 정리 13.6</a>의 쿨롱 산란의 정확한 해). 규격화는 식 <a class="ref" href="#eq-free-radial-orthogonality"></a>의 유도와 같다. 로그는 \(r\)보다 천천히 자라므로 델타 함수가 되는 항을 바꾸지 않고, \(\int_0^\infty u_{kl}u_{k'l}\,dr = \tfrac\pi2\delta(k - k')\)이다.</p>
+    <p>속박 상태만으로는 완비가 아니다. 임의의 파동함수를 펼치려면 \(\lvert n, l, m\rangle\)의 합에 \(k\)에 대한 적분을 더해야 한다(<a href="../../math-phys-grad/chapters/ch11.html#thm-spectral-unbounded">대학원 수리 11장의 스펙트럼 정리</a>). <a href="ch10.html#eq-hydrogen-polarizability">10장의 수소의 편극률</a>에서 중간 상태의 합에 연속 상태를 빠뜨리면 답이 틀린다.</p>
+    <div class="box ex" id="ex-coulomb-threshold"><div class="box-h">핵 자리의 확률 밀도: 문턱의 아래와 위</div>
+      <p>(가) 운동 에너지가 0.136 eV, 13.6 eV, 1.36 keV인 전자가 양성자 자리에 있을 확률 밀도는 힘이 없을 때의 몇 배인가? \(l = 0\)만 원점에 닿는다. (나) \(\lvert\psi(0)\rvert^2\)을 에너지 1만큼의 폭에 든 \(s\) 상태에 대해 모은 값을, 문턱 바로 아래의 속박 상태와 바로 위의 연속 상태에서 구해 견주어라.</p>
+      <p><b>풀이.</b> (가) \(E = (ka_0)^2\,\mathrm{Ry}\)이므로 \(ka_0 = 0.1, 1, 10\)이다. 배수는 <a href="../../math-phys-grad/chapters/ch17.html#eq-gamow-sommerfeld">대학원 수리 17장의 \(C_0^2\)</a>에 음의 \(\eta\)를 넣은</p>
+      <div class="formula" id="eq-coulomb-enhancement">\[ C_0^2 = \frac{2\pi/(ka_0)}{1 - e^{-2\pi/(ka_0)}} \]</div>
+      <p>이고 차례로 62.8, 6.29, 1.35이다.</p>
+      <p>(나) <i>아래.</i> 식 <a class="ref" href="#eq-hydrogen-origin-density"></a>를 이웃한 준위의 간격 \(dE_n/dn = 2\,\mathrm{Ry}/n^3\)으로 나누면 \(n^3\)이 지워진다.</p>
+      <div class="formula">\[ \frac1{\pi n^3a_0^3}\cdot\frac{n^3}{2\,\mathrm{Ry}} = \frac1{2\pi a_0^3\,\mathrm{Ry}} \]</div>
+      <p><i>위.</i> \(\int\psi_k^*\psi_{k'}d^3r = \delta(k - k')\)로 규격화한 \(s\) 상태는 \(\psi_k = \sqrt{\tfrac2\pi}\,\tfrac{F_0}{r\sqrt{4\pi}}\)이고 \(r \to 0\)에서 \(F_0 \sim C_0kr\)이므로 \(\lvert\psi_k(0)\rvert^2 = C_0^2k^2/(2\pi^2)\)이다. \(dE = 2a_0^2\,\mathrm{Ry}\,k\,dk\)로 나누면 \(C_0^2k/(4\pi^2a_0^2\,\mathrm{Ry})\)이고, \(k \to 0\)에서 \(C_0^2k \to 2\pi/a_0\)이므로 같은 \(1/(2\pi a_0^3\,\mathrm{Ry})\)가 된다.</p>
+      <p><b>확인.</b> 핵에서 보면 문턱은 눈에 띄는 곳이 아니다. 문턱 근처의 파동함수는 원점 가까이에서 \(E\)에 거의 기대지 않고, 에너지는 먼 곳에서 파동이 끝나는지 이어지는지만 정하기 때문이다. 힘이 없으면 위쪽 값은 \(C_0^2 = 1\)이라 \(k\)에 비례해 0으로 간다.</p>
+      <p><b>어디에 쓰이나.</b> 흡수 스펙트럼에서 높은 준위로 가는 선들이 이온화 문턱에서 끊긴 데 없이 연속 띠로 이어지는 까닭이다. 느린 입자 둘이 끌어당기는 힘을 느끼며 만날 때 반응률에 \(C_0^2\)이 곱해지고, 밀어내면 반대로 <a href="../../math-phys-grad/chapters/ch16.html#ex-gamow-factor">대학원 수리 16장의 가모프 인자</a>로 줄어든다. 문턱의 두 쪽은 한 함수로 이어진다. <a href="ch13.html#eq-coulomb-amplitude">13장 식 (13.37)</a>의 쿨롱 진폭을 \(k\)의 함수로 보고 허수축까지 넓히면 속박 상태가 극으로 나타난다.</p>
+    </div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>지름 방정식</b>: \(\psi = \tfrac{u(r)}rY_l^m\)이면 \(-\tfrac{\hbar^2}{2M}u'' + \big[V + \tfrac{\hbar^2l(l+1)}{2Mr^2}\big]u = Eu\)이고 \(u(0) = 0\), \(u \sim Cr^{l+1}\)(\(r \to 0\))이다. 두 입자의 문제에서는 \(M\)이 환산 질량이다.</li>
+      <li><b>속박 상태의 순서</b>(<a class="ref" href="#thm-radial-bound-states"></a>): \(l\)마다 축퇴가 없고 \(n_r\)번째 상태의 마디는 \(n_r\)개이며, \(n_r\)이 같으면 \(l\)이 클수록 높다. 바닥 상태는 \(l = 0\)이다.</li>
+      <li><b>구형 우물</b>: \(q\,j_{l-1}(qa)/j_l(qa) = i\gamma\,h_{l-1}^{(1)}(i\gamma a)/h_l^{(1)}(i\gamma a)\). 속박 상태는 \(j_{l-1}(z_0) = 0\)에서 생기고, 첫 \(s\) 상태에는 \(z_0 = a\sqrt{2MV_0}/\hbar > \pi/2\)가 필요하다.</li>
+      <li><b>수소의 준위</b>: \(E_n = -\mathrm{Ry}/n^2\), \(\mathrm{Ry} = \hbar^2/(2m_ea_0^2) = 13.606\) eV, \(a_0 = \hbar^2/(m_e\kappa) = 0.529\) Å, 축퇴도 \(n^2\). 핵의 전하와 질량은 \(a_0 \to a_0m_e/(Zm_r)\), \(\mathrm{Ry} \to Z^2(m_r/m_e)\mathrm{Ry}\)로 들어온다.</li>
+      <li><b>기댓값</b>(식 <a class="ref" href="#eq-hydrogen-expectation-values"></a>): \(\langle1/r\rangle = \tfrac1{n^2a_0}\), \(\langle1/r^2\rangle = \tfrac1{n^3(l + 1/2)a_0^2}\), \(\langle1/r^3\rangle = \tfrac1{n^3l(l + 1/2)(l + 1)a_0^3}\)(\(l \ge 1\)), \(\lvert\psi_{n00}(0)\rvert^2 = \tfrac1{\pi n^3a_0^3}\). 비리얼 정리는 \(2\langle\mathbf p^2/(2M)\rangle = \langle rV'\rangle\)이다.</li>
+      <li><b>룽게-렌츠 벡터</b>(<a class="ref" href="#thm-runge-lenz-algebra"></a>): \(\mathbf A = \tfrac1{2m_e}(\mathbf p\times\mathbf L - \mathbf L\times\mathbf p) - \kappa\tfrac{\mathbf r}r\)은 \(1/r\) 퍼텐셜에서만 보존되고, \(\mathbf A\cdot\mathbf L = 0\), \(\mathbf A^2 = \kappa^2 + \tfrac{2H}{m_e}(\mathbf L^2 + \hbar^2)\)이다.</li>
+      <li><b>\(SO(4)\)</b>(<a class="ref" href="#thm-hydrogen-so4"></a>): \(\mathbf K = \sqrt{-m_e/(2E)}\,\mathbf A\)로 \(\mathbf M, \mathbf N = \tfrac12(\mathbf L \pm \mathbf K)\)는 서로 교환하는 각운동량이고 \(\mathbf M^2 = \mathbf N^2\)이다. 껍질은 \((\mu, \mu)\) 표현 하나이고 \(n = 2\mu + 1\)이다.</li>
+      <li><b>이웃한 문제들</b>: 3차원 진동자는 \(E = \hbar\omega(2n_r + l + \tfrac32)\), 축퇴도 \(\tfrac12(N + 1)(N + 2)\), 대칭 \(SU(3)\)이다. 쿨롱 연속 상태는 \(F_l(\eta, kr)\), \(\eta = -1/(ka_0)\)이고 먼 곳에서 로그 위상이 붙는다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>14장(QED의 1루프)의 가장 유명한 검증은 \(2s\)와 \(2p_{1/2}\)이 정확히 겹치지 않는다는 램 이동이다. 전자가 요동하는 전자기장과 주고받는 자체 에너지와, 진공 편극이 고친 쿨롱 퍼텐셜이 숨은 대칭을 깬다. 주된 몫은 자체 에너지이고, 진공 편극은 부호가 반대인 작은 몫이다. 둘 다 거의 핵 가까이에서만 작용하므로 이동은 식 <a class="ref" href="#eq-hydrogen-origin-density"></a>의 \(1/(\pi n^3a_0^3)\)에 비례하고 \(s\) 상태만 눈에 띄게 움직인다. 그 책은 이 장의 파동함수와 준위를 그대로 가져다 쓴다.</p></div>
+    <div class="callout deep" data-later="em-grad"><strong>다음에 쓰이는 곳: 『전자기학 (대학원)』</strong><p>9장(국소 원천의 복사)은 도는 전하가 빛을 내며 에너지를 잃는 빠르기를 구한다. 원자의 전자가 핵으로 떨어지지 않는다는 이 장의 결과와 고전 전자기학이 부딪치는 자리다. 큰 \(n\)의 원형 상태에서는 두 이론의 진동수가 만난다(<a class="ref" href="#prob-circular-states"></a>).</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. \(l = 0\)에서 원점의 \(u \to\) 상수인 해를 버리는 까닭은?</p><div class="opts">
+        <button class="opt">\(\int\lvert\psi\rvert^2d^3r\)이 원점에서 발산하기 때문이다</button>
+        <button class="opt" data-correct>\(H\psi\)에 \(\delta^3(\mathbf r)\)이 생겨 원점에서 방정식을 만족하지 않기 때문이다</button>
+        <button class="opt">파동함수는 언제나 원점에서 0이어야 하기 때문이다</button>
+        <button class="opt">원심 장벽이 무한히 높기 때문이다</button>
+      </div><div class="quiz-exp">\(r \to 0\)에서 \(\psi \sim c/r\)이면 \(\int\lvert\psi\rvert^2r^2dr\)은 원점에서 유한하므로 첫째 이유는 \(l \ge 1\)에만 맞는다. \(\nabla^2(1/r) = -4\pi\delta^3(\mathbf r)\)이 문제다. 0이 되는 것은 \(u\)이지 \(\psi\)가 아니다. \(s\) 상태의 \(\psi(0) = u'(0)/\sqrt{4\pi}\)는 0이 아니다. \(l = 0\)에는 원심 장벽이 없다.</div></div>
+      <div class="quiz-q"><p>2. \(z_0 = a\sqrt{2MV_0}/\hbar = 4\)인 구형 우물에 속박 상태가 있는 \(l\)은?</p><div class="opts">
+        <button class="opt">\(l = 0\)뿐</button>
+        <button class="opt" data-correct>\(l = 0, 1\)</button>
+        <button class="opt">\(l = 0, 1, 2\)</button>
+        <button class="opt">모든 \(l\)</button>
+      </div><div class="quiz-exp">\(l\)의 첫 속박 상태는 \(j_{l-1}(z_0) = 0\)에서 생기고, 필요한 값은 \(l = 0, 1, 2\)에서 1.571, 3.142, 4.493이다. 4는 둘째와 셋째 사이다. 벽이 무한히 높을 때의 조건 \(j_l = 0\)을 쓰면 \(l = 0\)뿐이라는 틀린 답이 나온다.</div></div>
+      <div class="quiz-q"><p>3. He⁺ 이온의 바닥 상태에서 전자가 핵 자리에 있을 확률 밀도는 수소의 약 몇 배인가?</p><div class="opts">
+        <button class="opt">2배</button>
+        <button class="opt">4배</button>
+        <button class="opt" data-correct>8배</button>
+        <button class="opt">16배</button>
+      </div><div class="quiz-exp">\(\lvert\psi(0)\rvert^2 = 1/(\pi a^3)\)이고 길이의 눈금이 \(a_0/Z\)로 줄어든다. 부피가 \(Z^3 = 8\)배 작아지므로 밀도는 8배다. 4배인 것은 에너지다. 환산 질량의 차이는 0.1% 정도의 보정이다.</div></div>
+      <div class="quiz-q"><p>4. 수소의 \(3s\), \(3p\), \(3d\) 상태에서 값이 모두 같은 것은?</p><div class="opts">
+        <button class="opt">\(\langle r\rangle\)</button>
+        <button class="opt" data-correct>\(\langle\mathbf p^2\rangle\)</button>
+        <button class="opt">\(\langle1/r^2\rangle\)</button>
+        <button class="opt">마디의 수</button>
+      </div><div class="quiz-exp">비리얼 정리에서 \(\langle\mathbf p^2/(2m_e)\rangle = -E_n\)이므로 \(n\)만으로 정해진다. \(\langle1/r\rangle\)도 그렇다. \(\langle r\rangle\)은 13.5, 12.5, 10.5(\(a_0\) 단위)로 다르고, \(\langle1/r^2\rangle\)은 \(l\)이 작을수록 크다. 지름 함수의 마디는 2, 1, 0개다.</div></div>
+      <div class="quiz-q"><p>5. 나트륨의 바깥 전자에서 \(3s\)와 \(3p\)가 갈라지는 까닭으로 옳은 것은?</p><div class="opts">
+        <button class="opt">회전 대칭이 깨졌다</button>
+        <button class="opt">환산 질량이 수소와 다르다</button>
+        <button class="opt" data-correct>퍼텐셜이 \(1/r\) 꼴이 아니라서 룽게-렌츠 벡터가 보존되지 않는다</button>
+        <button class="opt">각운동량이 보존되지 않는다</button>
+      </div><div class="quiz-exp">안쪽 전자들이 만드는 평균 퍼텐셜은 여전히 \(r\)만의 함수라 회전 대칭과 각운동량 보존은 남고, \(2l + 1\)겹의 축퇴도 남는다. 사라진 것은 \(l\)이 다른 상태를 잇던 \(\mathbf A\)의 보존이다. 환산 질량은 모든 준위를 같은 비율로 바꿀 뿐이다.</div></div>
+      <div class="quiz-q"><p>6. \(n = 4\) 껍질을 \(\mathbf M\), \(\mathbf N\)의 표현으로 쓰면?</p><div class="opts">
+        <button class="opt">\((2, 2)\), \(K_z\)의 최댓값 \(4\hbar\)</button>
+        <button class="opt" data-correct>\((\tfrac32, \tfrac32)\), \(K_z\)의 최댓값 \(3\hbar\)</button>
+        <button class="opt">\((\tfrac32, \tfrac12)\), \(K_z\)의 최댓값 \(2\hbar\)</button>
+        <button class="opt">\((4, 0)\), \(K_z\)의 최댓값 \(4\hbar\)</button>
+      </div><div class="quiz-exp">\(n = 2\mu + 1\)에서 \(\mu = \tfrac32\)이고, \(\mathbf A\cdot\mathbf L = 0\)이 두 스핀을 같게 만든다. 차원은 \(4 \times 4 = 16 = n^2\)이다. \(K_z = M_z - N_z\)의 최댓값은 \(2\mu\hbar = 3\hbar\)이고 \(l\)의 최댓값 3과 같다. \(\mu = 2\)이면 \(n = 5\)다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-hydrogenic-ions" data-level="1"><p>(가) He⁺ 이온의 바닥 에너지와 크기를 구하라(\(m_\alpha/m_e = 7294.3\)). (나) He⁺의 \(4 \to 2\) 전이와 수소의 \(2 \to 1\) 전이의 에너지를 구하고, 거의 같은 까닭과 다른 까닭을 말하라. (다) 전자와 양전자가 묶인 양전자늄의 바닥 에너지, 크기, \(2 \to 1\) 전이의 파장을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-hydrogenic-scaling"></a>에서 \(Z = 2\), \(m_r/m_e = 0.999863\)이다. 바닥 에너지는 \(-4 \times 0.999863\,\mathrm{Ry} = -54.415\) eV, 크기는 \(a_0/2 = 0.265\) Å이다.</p>
+        <p>(나) He⁺는 \(4\,\mathrm{Ry}\big(\tfrac14 - \tfrac1{16}\big) = \tfrac34\mathrm{Ry}\)이고 수소는 \(\mathrm{Ry}\big(1 - \tfrac14\big) = \tfrac34\mathrm{Ry}\)로 같다. \(Z = 2\)이면 \(n\)이 짝수인 준위가 수소의 준위와 겹친다. 환산 질량 때문에 10.2029 eV와 10.1987 eV로 0.04% 다르다. 별빛에서 한동안 수소의 것으로 오해받은 선들이 헬륨 이온의 것임을 가려낸 것이 이런 차이였다.</p>
+        <p>(다) \(m_r = m_e/2\)이므로 바닥 에너지는 \(-\mathrm{Ry}/2 = -6.80\) eV, 두 입자 사이의 거리의 눈금은 \(2a_0 = 1.06\) Å이다. \(2 \to 1\)은 \(\tfrac34 \times 6.803 = 5.102\) eV이고 파장은 \(1239.84/5.102 = 243\) nm이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-forbidden-region-1s" data-level="1"><p>수소의 바닥 상태에서 (가) 전자가 반지름 \(r\)보다 멀리 있을 확률을 구하라. (나) 고전적으로 갈 수 없는 곳에 있을 확률은? (다) \(r &lt; a_0\)에 있을 확률과, 확률 밀도 \(u^2\)이 가장 큰 반지름을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(u^2 = \tfrac{4r^2}{a_0^3}e^{-2r/a_0}\)이다. \(x = r/a_0\)으로 쓰고 부분적분을 두 번 하면</p>
+        <div class="formula">\[ \int_x^\infty4t^2e^{-2t}dt = e^{-2x}(2x^2 + 2x + 1) \]</div>
+        <p>이다. (나) 전환점은 \(-\kappa/r = -\mathrm{Ry}\)에서 \(r = 2a_0\)이다. \(x = 2\)를 넣으면 \(13e^{-4} = 0.238\)이다. 네 번에 한 번은 운동 에너지가 음수여야 하는 곳에서 발견된다.</p>
+        <p>(다) \(1 - 5e^{-2} = 0.323\)이다. \(u^2\)을 미분하면 \(2x - 2x^2 = 0\)이므로 \(r = a_0\)이다. 평균 \(\tfrac32a_0\)은 바깥 꼬리 때문에 이보다 크다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-spherical-well-near-threshold" data-level="2"><p>구형 우물의 깊이를 첫 속박 상태가 막 생긴 값보다 조금 크게 했다. (가) \(l = 0\)에서 \(z_0 = \tfrac\pi2 + \varepsilon\)일 때 \(\gamma a \approx \tfrac\pi2\varepsilon\)임을 보여라. (나) \(l = 1\)에서 \(z_0 = \pi + \varepsilon\)일 때 \((\gamma a)^2 \approx \tfrac{2\pi}3\varepsilon\)임을 보여라. (다) 두 경우의 에너지와 상태의 크기는 \(\varepsilon \to 0\)에서 어떻게 되는가? (→ 14장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(x = qa = \tfrac\pi2 + \delta\)라 하면 \(x\cot x \approx -\tfrac\pi2\delta\)이고 식 <a class="ref" href="#eq-spherical-well-s-p"></a>에서 \(\gamma a = \tfrac\pi2\delta\)이다. \(x^2 = z_0^2 - (\gamma a)^2\)에서 \((\gamma a)^2\)은 \(\delta\)의 2차라 \(\delta \approx \varepsilon\)이다.</p>
+        <p>(나) \(x = \pi + \delta\)에서 \(j_0(x) \approx -\delta/\pi\), \(j_1(x) \approx 1/\pi\)이므로 왼쪽에 \(a\)를 곱한 것은 \(-\pi\delta\)이고 오른쪽은 \(-(\gamma a)^2\)이다. 이번에는 \((\gamma a)^2 = \pi\delta\)가 \(\delta\)와 같은 차수다. \(x^2 = z_0^2 - (\gamma a)^2\)에서 \(2\pi\delta = 2\pi\varepsilon - \pi\delta\)이므로 \(\delta = \tfrac23\varepsilon\)이다.</p>
+        <p>(다) \(E \propto -\gamma^2\)이므로 \(l = 0\)에서는 \(\varepsilon^2\), \(l = 1\)에서는 \(\varepsilon\)에 비례한다. \(l = 0\)이면 파동함수 대부분이 우물 밖 \(1/\gamma\)까지 퍼지고 크기가 끝없이 커진다. \(l = 1\)이면 원심 장벽이 입자를 안에 붙들어, 문턱에서도 \(u \propto 1/r\)로 규격화되는 유한한 크기의 상태다. 수치로 \(\varepsilon = 0.001\)에서 \(\gamma a = 0.0015706\)(어림 0.0015708), \((\gamma a)^2 = 0.002159\)(어림 0.002094)이다. <a href="ch14.html#def-scattering-length">14장의 산란 길이</a>는 앞의 경우의 \(1/\gamma\)를 문턱 위에서 재는 양이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-origin-density-force" data-level="2"><p>(가) \(l = 0\)인 속박 상태에서 \(\lvert\psi(0)\rvert^2 = \dfrac M{2\pi\hbar^2}\langle V'(r)\rangle\)임을 보여라. \(r \to 0\)에서 \(rV\)가 유한하다고 하자. (나) 수소에서 식 <a class="ref" href="#eq-hydrogen-origin-density"></a>를 확인하라. (다) \(V = Fr\)(\(F > 0\))에서 \(\lvert\psi(0)\rvert^2\)은 들뜬 정도에 어떻게 기대는가? (라) \(l \ge 1\)이면 (가)는 무엇으로 바뀌는가? (→ 10장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(u'' = \tfrac{2M}{\hbar^2}(V - E)u\)에 \(u'\)을 곱해 0에서 \(\infty\)까지 적분한다. 왼쪽은 \(-\tfrac12u'(0)^2\)이다. 오른쪽은 \(uu' = \tfrac12(u^2)'\)을 부분적분하면 \(-\tfrac M{\hbar^2}\int V'u^2dr\)이고, 원점의 항은 \(Vu^2 \propto r\)이라 0이다. 그러므로 \(u'(0)^2 = \tfrac{2M}{\hbar^2}\langle V'\rangle\)이고, \(\psi(0) = u'(0)/\sqrt{4\pi}\)에서 답이 나온다.</p>
+        <p>(나) \(V' = \kappa/r^2\)이고 \(\langle1/r^2\rangle = 2/(n^3a_0^2)\)이다. \(m_e\kappa/\hbar^2 = 1/a_0\)이므로 \(\tfrac1{2\pi a_0}\cdot\tfrac2{n^3a_0^2} = \tfrac1{\pi n^3a_0^3}\)이다.</p>
+        <p>(다) \(V' = F\)는 상수이므로 모든 \(s\) 상태에서 \(MF/(2\pi\hbar^2)\)로 같다. 무거운 쿼크와 반쿼크가 묶인 상태처럼 먼 곳에서 \(V\)가 거리에 비례하는 계에서는, 두 입자가 만나 사라지는 비율이 \(n\)에 따라 \(1/n^3\)보다 훨씬 천천히 준다.</p>
+        <p>(라) \(V\) 대신 \(W_l\)을 쓰고 \(u'(0) = 0\)이므로 \(\langle W_l'\rangle = 0\), 곧 \(\langle V'\rangle = \tfrac{\hbar^2l(l+1)}M\langle1/r^3\rangle\)이다. 중심으로 끄는 힘의 평균과 원심력의 평균이 같다는 말이다. 수소에서는 \(\langle1/r^3\rangle = \langle1/r^2\rangle/[l(l + 1)a_0]\)이 된다. 10장의 스핀-궤도 결합과 초미세 구조가 이 두 식을 쓴다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-inverse-square-shift" data-level="2"><p>쿨롱 퍼텐셜에 \(\hbar^2\beta/(2m_er^2)\)을 더했다(\(\beta > -\tfrac14\)). (가) 준위를 정확히 구하라. (나) \(\lvert\beta\rvert\)가 작을 때 이동이 \(\tfrac{\hbar^2\beta}{2m_e}\langle1/r^2\rangle\)과 같음을 보여라. (다) \(\beta = 0.01\)일 때 \(2s\)와 \(2p\)의 이동을 원자 단위로 구하고, 축퇴에 대해 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 더한 항은 \(l(l + 1)\)을 \(l(l + 1) + \beta = l'(l' + 1)\)로 바꿀 뿐이다. \(l' = -\tfrac12 + \sqrt{(l + \tfrac12)^2 + \beta}\)이다. 지름 방정식의 풀이는 \(l\)이 정수가 아니어도 그대로이므로 \(E = -\mathrm{Ry}/(n_r + l' + 1)^2\)이다. 더한 항은 8.1절의 가정 \(r^2V \to 0\) 밖이라 경계 조건을 다시 정해야 한다. \(l = 0\)이고 \(\beta &lt; \tfrac34\)이면 \(r^{l'+1}\)과 \(r^{-l'}\)이 모두 원점에서 제곱 적분되므로, \(\beta \to 0\)에서 식 <a class="ref" href="#eq-radial-boundary-condition"></a>로 이어지는 \(r^{l'+1}\)을 골랐다. \(\beta &lt; -\tfrac14\)이면 \(l = 0\)에서 \(l'\)이 실수가 아니고 해밀토니안이 아래로 유계가 아니다(<a href="../../math-phys-grad/chapters/ch10.html#ex-inverse-square-potential">대학원 수리 10장의 역제곱 퍼텐셜</a>. 거기의 \(g\)가 \(-\beta\)다).</p>
+        <p>(나) \(l' - l \approx \beta/(2l + 1)\)이므로 이동은 \(\tfrac{2\,\mathrm{Ry}}{n^3}\cdot\tfrac\beta{2l + 1} = \tfrac{\beta\,\mathrm{Ry}}{n^3(l + 1/2)}\)이다. \(\tfrac{\hbar^2}{2m_e} = a_0^2\,\mathrm{Ry}\)와 식 <a class="ref" href="#eq-hydrogen-expectation-values"></a>를 넣은 것과 같다.</p>
+        <p>(다) \(2s\)에서는 \(l' = 0.0099020\)이고 \(E = -\tfrac1{2(2 + 0.0099020)^2} = -0.123771\), 이동은 0.001229(1차 어림 0.001250)이다. \(2p\)에서는 \(l' = 1.0033296\)이고 이동은 0.000415(0.000417)이다. 회전 대칭은 남아 있지만 \(l\)에 따른 축퇴가 풀린다. 상대론적 운동 에너지의 보정도 \(1/r^2\)에 비례하는 항을 가지므로 <a href="ch10.html#eq-fine-structure-shift">10장의 미세 구조</a>에서 같은 일이 생긴다. 고전 궤도에서는 장축이 도는 것에 해당한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-parabolic-states" data-level="2"><p>\(\lvert\chi_\pm\rangle = (\lvert2s\rangle \pm \lvert2p_0\rangle)/\sqrt2\)는 \(K_z = \pm\hbar\)의 고유 상태다(<a class="ref" href="#calc-runge-lenz-n2"></a>). (가) \(\langle2s\vert z\vert2p_0\rangle = -3a_0\)을 보이고 두 상태의 \(\langle z\rangle\)를 구하라. (나) 고전 타원에서 위치의 시간 평균이 \(-\tfrac32a_{\mathrm e}\times\)(이심률)임을 보여라. \(a_{\mathrm e}\)는 장반지름이고, 가장 가까운 점 쪽이 양의 방향이다. 양자 결과와 견주어라. (다) \(z\)축 방향의 전기장 \(\mathcal E\)를 걸면 두 상태의 에너지는 1차로 얼마나 바뀌는가? (→ 10장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 원자 단위에서 식 <a class="ref" href="#eq-hydrogen-low-states"></a>의 두 함수를 곱하면</p>
+        <div class="formula">\[ \begin{aligned} &\frac1{16\pi}\int\Big(1 - \frac r2\Big)r^2\cos^2\theta\,e^{-r}\,d^3r \\ &= \frac1{12}\int_0^\infty\Big(r^4 - \frac{r^5}2\Big)e^{-r}dr \\ &= \frac{24 - 60}{12} = -3 \end{aligned} \]</div>
+        <p>이다. \(\langle2s\vert z\vert2s\rangle = \langle2p_0\vert z\vert2p_0\rangle = 0\)이므로 \(\langle z\rangle_\pm = \mp3a_0\)이다.</p>
+        <p>(나) 타원을 \(x = a_{\mathrm e}(\cos\xi - \zeta)\), \(r = a_{\mathrm e}(1 - \zeta\cos\xi)\)로 쓰면(\(\zeta\)는 이심률) 케플러의 방정식에서 \(dt \propto (1 - \zeta\cos\xi)\,d\xi\)이다. \(\langle x\rangle = \tfrac{a_{\mathrm e}}{2\pi}\int_0^{2\pi}(\cos\xi - \zeta)(1 - \zeta\cos\xi)\,d\xi = -\tfrac32a_{\mathrm e}\zeta\)이다. 먼 쪽에서 오래 머물기 때문에 \(\mathbf A\)의 반대쪽이다. 장반지름 \(n^2a_0\)과 이심률 \(\lvert\mathbf A\rvert/\kappa = \lvert\mathbf K\rvert/(n\hbar)\)를 넣으면 \(-\tfrac32na_0K_z/\hbar\)이고, \(n = 2\), \(K_z = \pm\hbar\)에서 \(\mp3a_0\)으로 양자 결과와 정확히 같다.</p>
+        <p>(다) 전자의 전하가 \(-e\)이므로 더해지는 에너지는 \(e\mathcal Ez\)이다. 이동은 \(\mp3ea_0\mathcal E\)이다. 네 상태 가운데 둘만 갈라지고 \(2p_{\pm1}\)은 그대로다. 축퇴한 상태에서 1차 이동을 이렇게 구해도 되는 까닭은 <a href="ch10.html#thm-degenerate-perturbation">10장의 축퇴 섭동론</a>에 있다. \(K_z\)의 고유 상태가 영년 방정식의 답이다. 이 둘은 포물선 좌표 \(r \pm z\)로 변수를 분리해 얻는 상태이기도 하다. 원자 단위에서 \(\chi_\pm \propto \big[1 - \tfrac12(r \mp z)\big]e^{-r/2}\)이고, \(r + z\)의 함수와 \(r - z\)의 함수의 곱이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-circular-states" data-level="2"><p>\(l = m = n - 1\)인 상태를 원형 상태라 한다. (가) \(u \propto r^ne^{-r/(na_0)}\)임을 써서 \(\langle r\rangle\)과 \(\Delta r/\langle r\rangle\)를 구하라. (나) \(n = 50\)일 때 크기를 구하라. (다) \(n \to n - 1\)로 떨어질 때 나오는 빛의 진동수를 고전 원 궤도의 진동수와 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(u^2 \propto r^{2n}e^{-2r/(na_0)}\)이므로 \(\langle r^k\rangle = \tfrac{(2n + k)!}{(2n)!}\big(\tfrac{na_0}2\big)^k\)이다. 따라서 \(\langle r\rangle = n(n + \tfrac12)a_0\), \(\langle r^2\rangle = \tfrac12n^2(n + 1)(2n + 1)a_0^2\)이고, 식 <a class="ref" href="#eq-hydrogen-expectation-values"></a>에 \(l = n - 1\)을 넣은 것과 같다. 차를 정리하면 \((\Delta r)^2 = \tfrac14n^2(2n + 1)a_0^2\)이고</p>
+        <div class="formula">\[ \frac{\Delta r}{\langle r\rangle} = \frac1{\sqrt{2n + 1}} \]</div>
+        <p>이다. (나) \(50 \times 50.5\,a_0 = 134\) nm이고 폭은 그 10%다. 바이러스만 한 원자다.</p>
+        <p>(다) 고전 원 궤도에서는 운동 에너지가 \(\lvert E\rvert = \tfrac12\omega L\)이므로 \(L = n\hbar\)이면 \(\omega = 2\,\mathrm{Ry}/(n^3\hbar)\)이고, \(n = 50\)에서 \(\omega/(2\pi) = 52.6\) GHz이다. 양자 전이는 \(\mathrm{Ry}\big[\tfrac1{49^2} - \tfrac1{50^2}\big]\)에서 54.3 GHz로 3% 높다. 비는 큰 \(n\)에서 \(1 + \tfrac3{2n}\)으로 1에 다가간다. 대상이 충분히 크면 고전 전자기학이 말하는 대로 궤도 진동수의 빛을 낸다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-oscillator-su3" data-level="3"><p>3차원 진동자에서 \(E_{ij} = a_i^\dagger a_j\)라 하자. (가) \([E_{ij}, E_{kl}] = \delta_{jk}E_{il} - \delta_{il}E_{kj}\)이고 \(\sum_iE_{ii}\)와 모두 교환함을 보여라. (나) \(L_k = -i\hbar\,\varepsilon_{ijk}E_{ij}\)임을 보여라. (다) \(T_{ij} = \tfrac{p_ip_j}{2M} + \tfrac12M\omega^2x_ix_j\)를 \(E_{ij}\)로 쓰고 보존됨을 확인하라. (라) \(N\)번째 껍질이 \(SU(3)\)의 어떤 표현이고, \(N = 3\)에서 어떤 \(l\)로 나뉘는지 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(a_i^\dagger a_ja_k^\dagger a_l = a_i^\dagger(\delta_{jk} + a_k^\dagger a_j)a_l\)이고, 두 연산자의 순서를 바꾼 것에서는 \(\delta_{li}a_k^\dagger a_j\)가 나온다. 네 연산자의 항은 같으므로 빼면 답이다. \(k = l\)로 놓고 더하면 \(E_{ij} - E_{ij} = 0\)이다. \(H = \hbar\omega(\sum_iE_{ii} + \tfrac32)\)이므로 아홉 개가 모두 보존된다.</p>
+        <p>(나) \(x_i = \sqrt{\tfrac\hbar{2M\omega}}(a_i + a_i^\dagger)\), \(p_j = -i\sqrt{\tfrac{M\hbar\omega}2}(a_j - a_j^\dagger)\)를 \(\varepsilon_{kij}x_ip_j\)에 넣는다. \(a_ia_j\)와 \(a_i^\dagger a_j^\dagger\)는 대칭이라 사라지고 \(-\tfrac{i\hbar}2\varepsilon_{ijk}(a_i^\dagger a_j - a_ia_j^\dagger)\)가 남는다. \(i \ne j\)에서 \(a_ia_j^\dagger = a_j^\dagger a_i\)이고 첨자를 바꾸면 부호가 바뀌므로 두 항이 같다.</p>
+        <p>(다) 같은 대입에서 \(a_ia_j\)와 \(a_i^\dagger a_j^\dagger\)가 두 항 사이에서 상쇄해 \(T_{ij} = \tfrac{\hbar\omega}2(E_{ij} + E_{ji} + \delta_{ij})\)이다. 고전역학에서 \(T_{ij}\)의 고유 벡터는 타원의 두 축이고 고유값은 축마다의 에너지다. 룽게-렌츠 벡터의 자리에 2차 텐서가 온 것이다.</p>
+        <p>(라) 껍질은 \(a_{i_1}^\dagger\cdots a_{i_N}^\dagger\lvert0\rangle\)로 만들어지고 생성 연산자끼리 교환하므로 완전 대칭인 \(N\)차 텐서다. 차원은 \(\tfrac12(N + 1)(N + 2)\)이다. \(N = 3\)이면 10차원이고, 대각합 \(\mathbf a^\dagger\cdot\mathbf a^\dagger\)를 떼어 낸 부분이 \(l = 3\)(7개), 나머지 \(\mathbf a^\dagger\cdot\mathbf a^\dagger\,a_i^\dagger\)가 \(l = 1\)(3개)이다. 여덟 생성자 자신은 \(l = 1\)인 \(\mathbf L\)(3개)과 \(l = 2\)인 대각합 없는 \(T_{ij}\)(5개)로 나뉜다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-coulomb-oscillator-map" data-level="3"><p>원자 단위의 수소 지름 방정식 \(-\tfrac12u'' + \big[\tfrac{l(l+1)}{2r^2} - \tfrac1r\big]u = Eu\)에서 \(r = x^2\), \(u(r) = \sqrt x\,w(x)\)로 두자. (가) \(w\)의 방정식이 진동자의 지름 방정식임을 보이고, 진동수 \(\Omega\)와 각운동량 \(\lambda\)를 구하라. (나) 진동자의 준위에서 수소의 준위를 얻어라. (다) 두 문제에서 에너지와 결합 상수의 역할이 어떻게 바뀌었는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\tfrac d{dr} = \tfrac1{2x}\tfrac d{dx}\)를 두 번 걸면</p>
+        <div class="formula">\[ \frac{d^2u}{dr^2} = \frac{\sqrt x}{4x^2}\Big(w'' - \frac{3}{4x^2}w\Big) \]</div>
+        <p>이다. 방정식에 \(4x^2/\sqrt x\)를 곱하면 \(1/r = 1/x^2\)의 항은 상수가 되고 \(E\)의 항이 \(x^2\)에 비례한다.</p>
+        <div class="formula">\[ \begin{aligned} 4w &= -\frac12w'' + \frac{\lambda(\lambda + 1)}{2x^2}w \\ &\quad + \frac12\Omega^2x^2w \\ \Omega^2 &= -8E \\ \lambda &= 2l + \tfrac12 \end{aligned} \]</div>
+        <p>\(\lambda(\lambda + 1) = 4l(l + 1) + \tfrac34\)에서 \((2l + \tfrac12)(2l + \tfrac32)\)를 확인할 수 있다.</p>
+        <p>(나) 진동자의 준위 \(\Omega(2n_r + \lambda + \tfrac32)\)는 \(\lambda\)가 정수가 아니어도 같은 식이다. 이것이 4와 같아야 하므로 \(\Omega(2n_r + 2l + 2) = 4\), \(\Omega = 2/n\)이고 \(E = -\Omega^2/8 = -1/(2n^2)\)이다.</p>
+        <p>(다) 수소에서 고정된 결합 상수 1이 진동자의 에너지 4가 되었고, 수소에서 구하는 에너지 \(E\)가 진동자의 용수철 상수가 되었다. 회전 대칭보다 큰 대칭을 지닌 두 퍼텐셜이 한 변수 변환으로 이어진다. \(E > 0\)이면 \(\Omega^2 &lt; 0\)인 뒤집힌 진동자이고 연속 스펙트럼이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-quantum-defect" data-level="2"><p>[코드] 알칼리 원자의 준위는 \(E = -\mathrm{Ry}/(n - \delta_l)^2\)로 잘 맞고, \(\delta_l\)을 양자 결손이라 한다. (가) 그림 8-5의 나트륨 준위 \(3s\), \(4s\), \(3p\), \(4p\), \(3d\)(\(-5.139\), \(-1.948\), \(-3.035\), \(-1.386\), \(-1.522\) eV)에서 \(\delta_l\)을 구하라. (나) <a class="ref" href="#code-radial-schrodinger"></a>의 <code>solve</code>를 본떠 새 함수를 짜서 \(V = -(1 + 3e^{-2r})/r\)(원자 단위)의 양자 결손을 \(n \le 4\)에서 구하고, \(n\)과 \(l\)에 어떻게 기대는지 보라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\delta_l = n - \sqrt{\mathrm{Ry}/\lvert E\rvert}\)로 \(3s\), \(4s\)는 1.373, 1.357, \(3p\), \(4p\)는 0.883, 0.867, \(3d\)는 0.010이다. \(l\)로 거의 정해지고 \(n\)에는 약하게만 기댄다.</p>
+        <p>(나) <a class="ref" href="#code-radial-schrodinger"></a> 끝에 다음을 덧붙인다. 이 퍼텐셜은 원점에서 전하가 4로 보여 \(1s\)의 크기가 \(\tfrac14a_0\)쯤이다. <a class="ref" href="#code-radial-schrodinger"></a>의 간격 0.1과 0.2는 여기에 너무 거칠어서 \(s\) 상태의 셋째 자리가 틀리므로(\(1s\)에서 0.631) 0.03과 0.06으로 줄였다.</p>
+        <pre><code class="language-python"># 코드 8.1 끝에 덧붙인다
+def defects(l, count):              # n - 1/sqrt(-2E), 하트리 단위
+    def energies(h):                # solve와 같은 행렬, V만 다르다
+        r = h * np.arange(1, round(60 / h))
+        W = -(1 + 3 * np.exp(-2 * r)) / r + l * (l + 1) / (2 * r**2)
+        side = np.full(len(r) - 1, -1 / (2 * h**2))
+        H = (np.diag(1 / h**2 + W) + np.diag(side, 1)
+             + np.diag(side, -1))
+        return np.linalg.eigvalsh(H)[:count]
+    E = (4 * energies(0.03) - energies(0.06)) / 3
+    return l + 1 + np.arange(count) - 1 / np.sqrt(-2 * E)
+
+for l in range(3):
+    print(l, " ".join(f"{d:.3f}" for d in defects(l, 4 - l)))</code></pre>
+        <pre class="code-out"><code>0 0.635 0.593 0.581 0.579
+1 0.123 0.133 0.136
+2 0.002 0.003</code></pre>
+        <p>줄마다 \(l\)이고 값은 \(n = l + 1\)부터 4까지다. 안쪽의 더 깊은 퍼텐셜을 느끼는 것은 핵 가까이까지 가는 작은 \(l\)뿐이라 \(\delta_l\)은 \(l\)과 함께 빠르게 준다. \(n\)에 거의 기대지 않는 것은 핵 근처의 파동함수가 에너지에 거의 기대지 않기 때문이고, <a class="ref" href="#ex-coulomb-threshold"></a>에서 본 것과 같은 까닭이다. 안쪽에서 앞서간 위상이 먼 곳까지 그대로 전해진다. 같은 위상을 문턱 위에서 재면 14장의 위상 이동이 된다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

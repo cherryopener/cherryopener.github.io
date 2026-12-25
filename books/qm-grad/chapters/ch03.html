@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 시간 전개 · 지식따개</title>
+<meta name="description" content="닫힌 계의 시간 전개를 공준으로 세우고 세 묘사를 오가며, 두 준위 계의 세차와 라비 진동, 사다리 연산자로 푼 조화 진동자와 결맞음 상태, 자유 입자의 전파 인자와 파속의 퍼짐을 계산한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch03">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">03</span></div>
+    <h1 data-fill="chapter-title">시간 전개</h1>
+    <p class="lead">재지 않는 동안 상태는 확률 없이 매끄럽게 변하고, 그 변화의 생성자가 에너지다. 이 장은 이것을 다섯째 공준으로 적고, 변화를 상태에 싣는 묘사와 연산자에 싣는 묘사를 오가며 자기장 속의 스핀, 조화 진동자, 자유 입자를 끝까지 푼다. 여기서 만드는 사다리 연산자, 결맞음 상태, 전파 인자, 상호작용 묘사는 뒤의 경로적분과 섭동론, 그리고 양자장론이 그대로 가져다 쓴다.</p>
+    <ul class="objectives">
+      <li>해밀토니안의 고유 상태로 시간 전개 연산자를 만들고, 임의의 처음 상태에서 확률과 기댓값의 시간 변화를 계산할 수 있다.</li>
+      <li>하이젠베르크 방정식에서 에렌페스트 정리와 에너지-시간 관계를 유도하고, 각각이 성립하는 조건을 말할 수 있다.</li>
+      <li>두 준위 계의 시간 전개를 블로흐 구의 회전으로 풀어 세차와 라비 진동의 진동수와 진폭을 구할 수 있다.</li>
+      <li>사다리 연산자로 진동자의 준위와 행렬 원소를 구하고, 결맞음 상태가 고전 궤적을 따라감을 보일 수 있다.</li>
+      <li>자유 입자의 전파 인자로 파속의 퍼짐을 계산하고, 문제를 상호작용 묘사로 옮겨 쓸 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch01.html#post-born">1장의 공준 3</a>과 <a href="ch01.html#thm-robertson-uncertainty">로버트슨 부등식</a>, <a href="ch02.html#eq-canonical-commutation">2장의 정준 교환 관계</a>와 <a href="ch02.html#def-gaussian-wave-packet">가우스 파속</a>, <a href="../../math-phys/chapters/ch08.html#eq-pauli-exponential">학부 8장의 파울리 행렬의 지수</a>와 <a href="../../math-phys/chapters/ch13.html#eq-qho-eigenfunctions">13장의 진동자 고유함수</a>. '학부'는 『수리물리학』이다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')에서는 <a href="../../math-phys-grad/chapters/ch11.html#thm-stone">11장의 스톤 정리</a>, <a href="../../math-phys-grad/chapters/ch03.html#eq-bch-formula">3장의 베이커-캠벨-하우스도르프 공식</a>, <a href="../../math-phys-grad/chapters/ch13.html#thm-dyson-series">13장의 다이슨 급수</a>를 진술만 가져다 쓴다. 고전역학에서 필요한 해밀토니안과 푸아송 괄호는 3.2절에서 한 번 적는다.</p>
+  </header>
+
+  <!-- ============================================================ 3.1 -->
+  <section id="s1">
+    <h2>시간 전개 연산자와 슈뢰딩거 방정식</h2>
+    <p>1장의 네 공준에는 시간이 없다. 상태가 무엇인지, 재면 무엇이 어떤 확률로 나오는지, 잰 직후에 어떻게 되는지만 말한다. 그런데 두 슈테른-게를라흐 장치 사이에 균일한 자기장을 두면, 마지막 장치에서 +가 나오는 비율이 그 사이를 나는 시간에 따라 주기적으로 오르내린다(이상적인 장치로 얻는 결과다). 아무도 재지 않는 동안에도 상태는 변하고, 그 변화는 되풀이될 만큼 규칙적이다. 어떤 변화라야 앞의 공준들과 어긋나지 않는가? 이 절은 그 조건을 먼저 찾고, 남는 자유를 자연이 어떻게 정했는지를 공준으로 적는다.</p>
+    <h3 id="s1-unitary">유니타리여야 하는 까닭</h3>
+    <p>시각 \(t_0\)의 상태 벡터를 시각 \(t\)의 상태 벡터로 옮기는 대응을 \(U(t, t_0)\)라 하자. 세 가지를 요구한다.</p>
+    <ol>
+      <li><b>선형이다.</b> 1장의 그림 1-1 (다)에서 갈라진 두 빔은 따로 날아가다가 합쳐지고, 합친 상태는 길마다 얻은 상태의 합이었다. 중첩의 계수는 재지 않는 동안 유지된다. 실험 사실로 받아들인다.</li>
+      <li><b>크기를 지킨다.</b> 확률의 합은 언제나 1이므로 \(\lVert U\psi\rVert = \lVert\psi\rVert\)이다. 모든 벡터에서 크기가 같으면 내적도 같다(\(\lVert\phi + c\psi\rVert^2\)을 \(c = 1\)과 \(c = i\)에서 견주면 내적의 실수부와 허수부가 나온다).</li>
+      <li><b>되돌릴 수 있다.</b> 시각 \(t\)의 어떤 상태도 시각 \(t_0\)의 어떤 상태에서 온 것이다.</li>
+    </ol>
+    <p>처음 둘이 \(U^\dagger U = 1\)이고 셋째를 더하면 \(UU^\dagger = 1\)이다. 여기에 시간을 어떻게 나누어 세어도 결과가 같다는 조건을 더한 것이 다음 정의다.</p>
+    <div class="box def" id="def-time-evolution-operator"><div class="box-h">닫힌 계와 시간 전개 연산자</div>
+      <p>바깥의 영향이 없거나, 그 영향을 시간에 따라 정해진 장(예를 들어 자석이 만드는 \(\mathbf B(t)\))으로 모두 적을 수 있는 계를 <span class="term">닫힌 계</span> <span class="en">(closed system)</span>라 한다. 닫힌 계의 상태를 \(\lvert\psi(t)\rangle = U(t, t_0)\lvert\psi(t_0)\rangle\)로 옮기는 유니타리 연산자 \(U(t, t_0)\)를 <span class="term">시간 전개 연산자</span> <span class="en">(time-evolution operator)</span>라 한다. 다음을 만족하고, 모든 벡터에서 \(U(t, t_0)\lvert\psi\rangle\)가 \(t\)와 \(t_0\)에 대해 연속이다.</p>
+      <div class="formula" id="eq-evolution-composition">\[ \begin{aligned} U(t_0, t_0) &= 1 \\ U(t_2, t_0) &= U(t_2, t_1)\,U(t_1, t_0) \end{aligned} \]</div>
+    </div>
+    <p>먼저 일어난 것이 오른쪽에 온다. 짧은 시간 \(dt\) 동안의 변화를 \(U(t + dt, t) = 1 - \tfrac i\hbar H(t)\,dt\)로 쓰자. \(H\)는 이 식이 정의하는 연산자이고, \(\hbar\)는 \(H\)가 에너지의 차원을 갖도록 넣었다. \(U^\dagger U = 1\)을 \(dt\)의 1차까지 쓰면 \(\tfrac i\hbar(H^\dagger - H)\,dt = 0\)이므로 \(H\)는 에르미트다. 그러므로 유니타리라는 조건은 연속인 시간 전개를 자기수반 연산자 하나의 선택으로 줄여 준다. 어느 연산자인가는 앞의 세 조건이 정해 주지 않는다. 빛의 진동수와 에너지가 \(E = \hbar\omega\)로 이어진다는 실험이 답을 가리킨다. 진동수를 정하는 연산자는 에너지다.</p>
+    <div class="box post" id="post-evolution" data-n="5"><div class="box-h">시간 전개</div>
+      <p>재지 않는 동안 닫힌 계의 상태는 유니타리하게 변하고, 그 생성자는 계의 에너지를 나타내는 자기수반 연산자 \(H(t)\)다. \(H\)를 <span class="term">해밀토니안</span> <span class="en">(Hamiltonian)</span>이라 한다.</p>
+      <div class="formula" id="eq-schrodinger-equation">\[ i\hbar\,\frac{d}{dt}\lvert\psi(t)\rangle = H(t)\,\lvert\psi(t)\rangle \]</div>
+      <p>계에 걸린 바깥의 장이 일정하면 \(H\)는 시간에 기대지 않는다.</p>
+    </div>
+    <p><b>공준이 말하는 것.</b> 식 <a class="ref" href="#eq-schrodinger-equation"></a>를 <span class="term">슈뢰딩거 방정식</span> <span class="en">(Schrödinger equation)</span>이라 한다. 시간에 대해 1차이므로 처음 상태 하나가 뒤의 모든 상태를 정한다. 여기에는 확률이 없다. 확률은 잴 때만 들어온다. 유니타리 연산자는 내적을 지키므로 처음에 직교하던 두 상태는 끝까지 직교하고, 처음에 가까워 구별하기 어려운 두 상태는 끝까지 같은 만큼 구별하기 어렵다. 에너지의 기준을 \(H \to H + E_c\)로 옮기면 모든 상태에 같은 위상 \(e^{-iE_ct/\hbar}\)이 붙을 뿐이라 관측되는 것은 바뀌지 않는다.</p>
+    <p><b>공준이 말하지 않는 것.</b> \(H\)가 무엇인지는 말하지 않는다. 계마다 고전역학의 에너지와 실험을 보고 정한다. 스핀 ½이면 \(-\boldsymbol\mu\cdot\mathbf B\)이고(3.3절), 퍼텐셜 속의 입자이면 \(p^2/(2m) + V(x)\)이다(3.2절). 또 이 공준은 재지 않는 동안의 규칙이고, 잰 순간의 변화는 <a href="ch01.html#post-collapse">공준 4</a>가 정한다.</p>
+    <p>\(H\)가 시간에 기대지 않을 때 공준의 두 문장, 곧 유니타리라는 것과 생성자가 자기수반이라는 것이 같은 말이라는 사실은 대학원 수리가 증명해 두었다.</p>
+    <div class="box math" id="math-stone-recap"><div class="box-h">스톤 정리</div>
+      <p>자기수반 연산자 \(A\)마다 \(U(t) = e^{-iAt}\)는 모든 벡터에서 연속이고 \(U(t)U(s) = U(t + s)\)인 유니타리 연산자의 모임이다. 거꾸로 그런 모임은 언제나 자기수반인 \(A\) 하나로 \(e^{-iAt}\)라고 쓰인다(<a href="../../math-phys-grad/chapters/ch11.html#thm-stone">대학원 수리 11장의 스톤 정리</a>). 처음 상태가 \(A\)의 정의역에 있으면 시간이 지나도 정의역에 머물고 \(i\,d\psi/dt = A\psi\)가 성립한다. 거기서는 \(\hbar = 1\)이고, 이 책에서는 \(A = H/\hbar\)다. 정의역 밖의 상태에서도 \(U(t)\lvert\psi\rangle\)는 뜻이 있지만 시간으로 미분할 수 없다.</p>
+    </div>
+    <p>모든 처음 상태에 대해 한꺼번에 적으면 식 <a class="ref" href="#eq-schrodinger-equation"></a>는 시간 전개 연산자의 방정식이 된다.</p>
+    <div class="formula" id="eq-evolution-operator-equation">\[ i\hbar\,\frac{\partial}{\partial t}U(t, t_0) = H(t)\,U(t, t_0) \]</div>
+    <p>퍼텐셜 속의 입자에서는 익숙한 편미분방정식이 된다. \(H = \hat p^2/(2m) + V(\hat x)\)일 때 식 <a class="ref" href="#eq-schrodinger-equation"></a>의 양변 왼쪽에 \(\langle x\rvert\)를 놓고, <a href="ch02.html#eq-momentum-position-representation">2장 식 (2.9)</a>의 위치 표현의 운동량을 두 번 쓰면 \(\langle x\vert\hat p^2\vert\psi\rangle = -\hbar^2\,\partial^2\psi/\partial x^2\)이다. 따라서 파동함수 \(\psi(x, t) = \langle x\vert\psi(t)\rangle\)는 다음 식을 따른다.</p>
+    <div class="formula" id="eq-schrodinger-position">\[ \begin{aligned} i\hbar\,\frac{\partial\psi}{\partial t} &= -\frac{\hbar^2}{2m}\,\frac{\partial^2\psi}{\partial x^2} \\ &\quad + V(x)\,\psi \end{aligned} \]</div>
+    <p>3차원에서는 \(\partial^2/\partial x^2\)이 \(\nabla^2\)으로, \(V(x)\)가 \(V(\mathbf r)\)로 바뀐다. 퍼텐셜이 시간에 기대어도 같은 꼴이다.</p>
+
+    <h3 id="s1-stationary">시간에 기대지 않는 해밀토니안</h3>
+    <p>\(H\)가 일정하면 \(U(t, t_0)\)는 \(t - t_0\)에만 달려 있다. \(U(t, 0)\)을 \(U(t)\)로 줄여 쓰자. \(H\)의 고유값이 \(E_n\)이고 고유 상태 \(\lvert n\rangle\)이 기저를 이루면, <a href="ch01.html#eq-observable-spectral-decomposition">1장의 스펙트럼 분해</a>로 다음과 같다.</p>
+    <div class="formula" id="eq-evolution-exponential">\[ \begin{aligned} U(t) &= e^{-iHt/\hbar} \\ &= \sum_ne^{-iE_nt/\hbar}\,\lvert n\rangle\langle n\rvert \end{aligned} \]</div>
+    <p>시간 전개는 세 단계의 계산이다. 처음 상태를 에너지의 고유 상태로 펼치고, 항마다 위상을 붙이고, 다시 더한다.</p>
+    <div class="formula" id="eq-stationary-expansion">\[ \begin{aligned} \lvert\psi(t)\rangle &= \sum_nc_n\,e^{-iE_nt/\hbar}\,\lvert n\rangle \\ c_n &= \langle n\vert\psi(0)\rangle \end{aligned} \]</div>
+    <p>항이 하나뿐이면 전체 위상만 변하므로 상태는 변하지 않는다. 그래서 에너지의 고유 상태를 <span class="term">정상 상태</span> <span class="en">(stationary state)</span>라 한다. 항이 둘 이상이면 상대 위상이 변하고, 관측 가능량 \(A\)의 기댓값은 두 에너지의 차이에 해당하는 진동수로 떨린다.</p>
+    <div class="formula" id="eq-expectation-beats">\[ \begin{aligned} \langle A\rangle_t &= \sum_{m,n}c_m^*c_n\,\langle m\vert A\vert n\rangle\,e^{i\omega_{mn}t} \\ \omega_{mn} &= \frac{E_m - E_n}\hbar \end{aligned} \]</div>
+    <p>에너지 하나하나는 기준에 따라 달라지지만 \(\omega_{mn}\)은 그렇지 않다. 분광 실험이 재는 것이 언제나 두 준위의 차이인 까닭이다. 에너지를 재면 \(E_n\)이 나올 확률은 \(\lvert c_n\rvert^2\)으로 시간이 지나도 일정하다.</p>
+
+    <div class="box ex" id="ex-box-two-states"><div class="box-h">상자 속 두 정상 상태의 중첩</div>
+      <p>전자가 폭 \(a = 1\) nm인 1차원 상자(\(0 &lt; x &lt; a\), 벽은 무한히 높음)에 있다. 정상 상태는 \(\varphi_n(x) = \sqrt{2/a}\,\sin(n\pi x/a)\), 에너지는 \(E_n = n^2E_1\), \(E_1 = \pi^2\hbar^2/(2m_ea^2)\)이다. 처음 상태가 \((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)이다. (가) \(\langle x\rangle\)의 시간 변화와 그 주기를 구하라. (나) 상자의 왼쪽 절반에서 발견될 확률을 구하라. (다) 에너지의 기댓값과 불확정도는 어떻게 변하는가?</p>
+      <p><b>풀이.</b> (가) 두 함수가 실수이고 \(\langle n\vert x\vert n\rangle = a/2\)이므로 식 <a class="ref" href="#eq-expectation-beats"></a>에서 남는 진동은 \(\langle1\vert x\vert2\rangle\)의 항이다.</p>
+      <div class="formula">\[ \begin{aligned} \langle1\vert\hat x\vert2\rangle &= \frac2a\int_0^ax\sin\frac{\pi x}a\sin\frac{2\pi x}a\,dx \\ &= -\frac{16a}{9\pi^2} \\ \langle x\rangle_t &= \frac a2 - \frac{16a}{9\pi^2}\cos\omega_{21}t \end{aligned} \]</div>
+      <p>\(E_1 = 0.376\) eV이므로 \(\hbar\omega_{21} = 3E_1 = 1.128\) eV이고, 주기는 \(2\pi/\omega_{21} = 3.67 \times 10^{-15}\) s이다. 진폭은 \(0.180a = 0.180\) nm다.</p>
+      <p>(나) 왼쪽 절반의 확률은 두 정상 상태의 몫 \(\tfrac12\)에 교차 항 \(\varphi_1\varphi_2\cos\omega_{21}t\)의 적분을 더한 것이다. \(2\sin u\sin2u = \cos u - \cos3u\)로 적분하면</p>
+      <div class="formula">\[ \begin{aligned} \Pr(x &lt; \tfrac a2) &= \frac12 + \cos\omega_{21}t\int_0^{a/2}\varphi_1\varphi_2\,dx \\ &= \frac12 + \frac4{3\pi}\cos\omega_{21}t \end{aligned} \]</div>
+      <p>이고, 0.924와 0.076 사이를 오간다.</p>
+      <p>(다) \(\langle H\rangle = \tfrac12(E_1 + 4E_1) = \tfrac52E_1 = 0.940\) eV, \(\Delta H = \tfrac32E_1 = 0.564\) eV이고 둘 다 변하지 않는다.</p>
+      <p><b>확인.</b> 처음에는 두 함수가 왼쪽에서 같은 부호라 전자가 왼쪽에 몰려 있고, \(\langle x\rangle_0 = 0.320a\)가 \(\tfrac a2\)보다 작은 것과 맞는다. 반 주기 뒤에는 상대 부호가 뒤집혀 오른쪽으로 간다. \(1.128\) eV는 파장 1.10 μm인 빛의 광자 에너지다. 이 전하가 흔들리는 진동수가 두 준위 사이의 전이에서 나오는 빛의 진동수와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 상태가 3.2절에서 에너지-시간 관계의 등호를 이룬다. 흔들리는 \(\langle1\vert x\vert2\rangle\)는 <a href="ch12.html#eq-electric-dipole-interaction">12장의 전기 쌍극자 전이</a>의 세기를 정하는 행렬 원소다.</p>
+    </div>
+
+    <h3 id="s1-time-dependent">시간에 기대는 해밀토니안</h3>
+    <p>바깥의 장이 변해 \(H\)가 시간에 기댈 때도 식 <a class="ref" href="#eq-evolution-operator-equation"></a>은 그대로다. 서로 다른 시각의 \(H\)가 모두 교환하면 보통의 수처럼 적분할 수 있다.</p>
+    <div class="formula" id="eq-evolution-commuting">\[ \begin{aligned} &[H(t), H(t')] = 0 \text{이면} \\ &U(t, t_0) = \exp\Big[-\frac i\hbar\int_{t_0}^tH(t')\,dt'\Big] \end{aligned} \]</div>
+    <p>방향은 그대로 두고 세기만 바꾼 자기장 속의 스핀이 이 경우다. 자기장의 방향까지 바뀌면 \(\sigma_x\)와 \(\sigma_z\)가 교환하지 않으므로 이 식은 틀린다. 그때는 시간을 짧은 조각으로 나누어 조각마다의 지수를 순서대로 곱하고(<a class="ref" href="#code-two-level-evolution"></a>), 조각을 한없이 줄인 것이 시간 순서 지수다. 순서를 무시하면 뒤집힐 확률 1이 0.317로 잘못 나오는 예가 <a href="../../math-phys-grad/chapters/ch13.html#ex-time-ordering-two-steps">대학원 수리 13장의 시간 순서 예제</a>에 있다. 이 꼴은 3.7절에서 다시 쓴다.</p>
+  </section>
+
+  <!-- ============================================================ 3.2 -->
+  <section id="s2">
+    <h2>슈뢰딩거 묘사와 하이젠베르크 묘사</h2>
+    <p>뉴턴 방정식에서 시간에 따라 변하는 것은 위치와 운동량이고, 맥스웰 방정식에서는 전기장과 자기장이다. 그런데 3.1절에서는 상태가 변하고 위치나 운동량의 연산자는 가만히 있었다. 이래서는 고전역학의 식과 나란히 놓고 견줄 수 없다. 다행히 실험이 보는 것은 상태나 연산자 하나가 아니라 둘을 끼운 확률과 기댓값이다. 그렇다면 같은 예측을 지키면서 변화를 상태에서 연산자로 옮겨 적을 수 있지 않을까? 장론이 쓰는 꼴도 이쪽이다. 공간의 점마다 있는 연산자가 시간에 따라 방정식을 만족하기 때문이다.</p>
+    <p>시각 0의 상태를 \(\lvert\psi\rangle\)라 하고 \(U(t) = U(t, 0)\)으로 쓰자. 기댓값은 \(\langle\psi\vert U^\dagger(t)\,A\,U(t)\vert\psi\rangle\)이다. 괄호를 어디에 치느냐만 다르다. \(U\)를 켓 쪽에 붙이면 상태가 변하는 것이고, \(A\) 쪽에 붙이면 연산자가 변하는 것이다.</p>
+    <div class="box def" id="def-heisenberg-picture"><div class="box-h">두 묘사</div>
+      <p>상태 \(\lvert\psi(t)\rangle = U(t)\lvert\psi\rangle\)가 변하고 연산자가 고정된 서술을 <span class="term">슈뢰딩거 묘사</span> <span class="en">(Schrödinger picture)</span>라 한다. 상태는 \(\lvert\psi\rangle\)에 고정되고 연산자가</p>
+      <div class="formula" id="eq-heisenberg-operator">\[ A_H(t) = U^\dagger(t)\,A\,U(t) \]</div>
+      <p>로 변하는 서술을 <span class="term">하이젠베르크 묘사</span> <span class="en">(Heisenberg picture)</span>라 한다. 두 묘사는 시각 0에서 같다. 첨자 \(H\)는 묘사의 이름이고 해밀토니안이 아니다.</p>
+    </div>
+    <p>유니타리 변환이므로 \(A_H(t)\)의 고유값은 \(A\)와 같고, 고유벡터는 \(U^\dagger(t)\lvert a\rangle\)로 상태와 반대로 돈다. 곱도 지켜진다. \(U U^\dagger = 1\)을 끼우면 \((AB)_H = A_HB_H\)이고, 따라서 <b>같은 시각의 교환자는 꼴이 변하지 않는다.</b> 예를 들어 \([x_H(t), p_H(t)] = i\hbar\)다. 시각이 다르면 그렇지 않다.</p>
+    <p><b>유도.</b> \(A_H(t)\)를 미분하자. 식 <a class="ref" href="#eq-evolution-operator-equation"></a>과 그 수반에서 \(\partial_tU = \tfrac1{i\hbar}HU\), \(\partial_tU^\dagger = -\tfrac1{i\hbar}U^\dagger H\)이므로</p>
+    <div class="formula">\[ \begin{aligned} \frac{dA_H}{dt} &= -\frac1{i\hbar}U^\dagger HAU + \frac1{i\hbar}U^\dagger AHU \\ &\quad + U^\dagger\frac{\partial A}{\partial t}U \end{aligned} \]</div>
+    <p>이다. 처음 두 항은 \(\tfrac1{i\hbar}U^\dagger[A, H]U\)이고, 곱을 지킨다는 성질로 다시 쓰면 <span class="term">하이젠베르크 방정식</span> <span class="en">(Heisenberg equation)</span>이 된다.</p>
+    <div class="formula" id="eq-heisenberg-equation">\[ \frac{dA_H}{dt} = \frac1{i\hbar}\,[A_H, H_H] + \Big(\frac{\partial A}{\partial t}\Big)_H \]</div>
+    <p>마지막 항은 \(A\)가 시간에 직접 기댈 때만 있다. \(H\)가 시간에 기대지 않으면 \(U\)와 교환하므로 \(H_H = H\)다. 양변을 고정된 상태에 끼우면 \(\tfrac{d}{dt}\langle A\rangle = \tfrac1{i\hbar}\langle[A, H]\rangle + \langle\partial_tA\rangle\)이고, 이 식은 어느 묘사에서나 같다. 고전역학에 이것과 똑같이 생긴 식이 있다.</p>
+    <div class="box math" id="math-poisson-recap"><div class="box-h">해밀토니안과 푸아송 괄호</div>
+      <p>고전역학에서 라그랑지안 \(L(x, \dot x)\)의 운동량은 \(p = \partial L/\partial\dot x\)이고(<a href="../../math-phys/chapters/ch21.html#eq-generalized-momentum">학부 21장의 일반화 운동량</a>), 에너지 \(p\dot x - L\)(<a href="../../math-phys/chapters/ch21.html#eq-energy-function">학부 21장의 에너지 함수</a>)을 \(x\)와 \(p\)로 적은 것이 해밀토니안 \(H(x, p)\)다. \(L = \tfrac12m\dot x^2 - V(x)\)이면 \(H = p^2/(2m) + V(x)\)이다. <a href="../../math-phys/chapters/ch21.html#thm-euler-lagrange">학부 21장의 오일러-라그랑주 방정식</a>은 \(\dot x = \partial H/\partial p\), \(\dot p = -\partial H/\partial x\)와 같고, 따라서 \(x\)와 \(p\)의 함수 \(A\)는</p>
+      <div class="formula" id="eq-poisson-evolution">\[ \begin{aligned} \frac{dA}{dt} &= \{A, H\}_{\mathrm{PB}} + \frac{\partial A}{\partial t} \\ \{A, B\}_{\mathrm{PB}} &= \frac{\partial A}{\partial x}\frac{\partial B}{\partial p} - \frac{\partial A}{\partial p}\frac{\partial B}{\partial x} \end{aligned} \]</div>
+      <p>를 따른다. 둘째 줄이 <span class="term">푸아송 괄호</span> <span class="en">(Poisson bracket)</span>이고 \(\{x, p\}_{\mathrm{PB}} = 1\)이다. 첨자 PB가 없는 \(\{A, B\}\)는 이 책에서 반교환자다.</p>
+    </div>
+    <p>식 <a class="ref" href="#eq-heisenberg-equation"></a>과 식 <a class="ref" href="#eq-poisson-evolution"></a>은 \(\{A, B\}_{\mathrm{PB}}\)를 \([A, B]/(i\hbar)\)로 바꾸면 같다. \([x, p] = i\hbar\)는 \(\{x, p\}_{\mathrm{PB}} = 1\)에 해당한다. 그래서 고전 해밀토니안이 있는 계에서는 그 \(H\)의 \(x\), \(p\)를 연산자로 바꾼 것이 양자 해밀토니안의 첫 후보가 된다. \(xp\) 같은 곱이 들어 있으면 순서를 정해야 하고, 그 문제는 <a href="ch04.html#eq-midpoint-rule">4장의 연산자 순서</a>에서 다룬다.</p>
+
+    <div class="box ex" id="ex-heisenberg-uniform-force"><div class="box-h">일정한 힘을 받는 입자</div>
+      <p>\(H = p^2/(2m) - Fx\)이고 \(F\)는 상수다. (가) \(x_H(t)\)와 \(p_H(t)\)를 구하라. (나) \([x_H(t), x_H(0)]\)을 구하고 \(\Delta x\)에 대한 제한을 말하라. (다) \(\Delta x\)의 시간 변화는 \(F\)에 기대는가?</p>
+      <p><b>풀이.</b> (가) \([p, x] = -i\hbar\)이므로 \(\dot p_H = \tfrac1{i\hbar}[p_H, -Fx_H] = F\)이고, \([x, p^2] = 2i\hbar p\)이므로 \(\dot x_H = p_H/m\)이다. 적분하면</p>
+      <div class="formula" id="eq-uniform-force-heisenberg">\[ \begin{aligned} p_H(t) &= p + Ft \\ x_H(t) &= x + \frac pmt + \frac{F}{2m}t^2 \end{aligned} \]</div>
+      <p>이다. 고전역학의 식과 같고, 처음 값 \(x\), \(p\)의 자리에 연산자가 있다.</p>
+      <p>(나) \([x_H(t), x] = \tfrac tm[p, x] = -\tfrac{i\hbar t}m\)이다. 시각이 다른 위치는 양립 가능하지 않다. 로버트슨 부등식에 넣으면</p>
+      <div class="formula" id="eq-two-time-position-uncertainty">\[ \Delta x(0)\,\Delta x(t) \ge \frac{\hbar\,\lvert t\rvert}{2m} \]</div>
+      <p>이다. 처음에 좁게 모은 입자는 나중에 반드시 넓게 퍼진다.</p>
+      <p>(다) \(F\)는 \(x_H(t)\)에 상수로만 들어오므로 \(\Delta x(t)\)는 자유 입자와 같다. 힘은 파속을 통째로 옮길 뿐이다.</p>
+      <p><b>확인.</b> \(\hbar t/m\)의 차원은 길이의 제곱이다. \(t \to 0\)이면 제한이 사라져 같은 시각의 \(x\)끼리 교환하는 것과 맞고, \(\hbar \to 0\)에서도 사라진다.</p>
+      <p><b>어디에 쓰이나.</b> (나)의 결론은 3.6절에서 가우스 파속의 퍼짐으로 정확히 계산한다. 이 계의 전파 인자는 <a href="ch04.html#thm-quadratic-action-factorization">4장의 2차 작용</a>의 예가 된다.</p>
+    </div>
+
+    <h3 id="s2-ehrenfest">기댓값은 고전 방정식을 따르는가</h3>
+    <div class="box thm" id="thm-ehrenfest"><div class="box-h">에렌페스트 정리</div>
+      <p>\(H = p^2/(2m) + V(x)\)이고 \(V\)가 미분 가능하며, 상태 \(\lvert\psi(t)\rangle\)에서 \(xH\), \(Hx\), \(pH\), \(Hp\)를 모두 작용할 수 있다고 하자. 그러면</p>
+      <div class="formula" id="eq-ehrenfest">\[ \begin{aligned} m\,\frac{d}{dt}\langle x\rangle &= \langle p\rangle \\ \frac{d}{dt}\langle p\rangle &= -\langle V'(x)\rangle \end{aligned} \]</div>
+      <p>이다. 3차원에서는 \(V'\)이 \(\nabla V\)로 바뀐다.</p>
+    </div>
+    <p><b>증명.</b> (1) 정의역의 가정 덕분에 식 <a class="ref" href="#eq-heisenberg-equation"></a>의 기댓값을 교환자로 쓸 수 있다. (2) \(x\)는 \(V(x)\)와 교환하고 \([x, p^2] = [x, p]p + p[x, p] = 2i\hbar p\)이므로 \(\tfrac1{i\hbar}[x, H] = p/m\)이다. (3) \(p\)는 \(p^2\)과 교환하고, <a href="ch02.html#eq-commutator-with-function">2장 식 (2.11)</a>에서 \([p, V(x)] = -i\hbar V'(x)\)이므로 \(\tfrac1{i\hbar}[p, H] = -V'(x)\)이다. ∎</p>
+    <div class="callout warn"><strong>힘의 평균은 평균 자리의 힘이 아니다</strong><p>둘째 식의 오른쪽은 \(-\langle V'(x)\rangle\)이지 \(-V'(\langle x\rangle)\)이 아니다. 둘이 같은 것은 \(V\)가 \(x\)의 2차 이하 다항식일 때, 곧 자유 입자, 일정한 힘, 조화 진동자다. \(V = gx^4\)이고 \(\lvert\psi\rvert^2\)이 중심 \(\bar x\), 폭 \(\sigma\)인 가우스 꼴이면 \(\langle V'\rangle = 4g(\bar x^3 + 3\bar x\sigma^2)\)으로 \(12g\bar x\sigma^2\)만큼 다르다. 파속의 중심이 고전 궤적을 따르는 것은 \(\sigma\)가 퍼텐셜이 변하는 길이보다 훨씬 작은 동안뿐이고, 파속은 시간이 지나면 대개 퍼진다.</p></div>
+    <p>교환자가 0이면 기댓값이 변하지 않는다. \(A\)가 시간에 직접 기대지 않고 \(H\)와 교환하면(사영까지 교환한다는 뜻이다) \(A_H(t) = A\)이고, \(A\)의 스펙트럼 사영도 \(H\)와 교환하므로 기댓값만이 아니라 <b>모든 값의 확률이 보존된다.</b> 이런 양을 <span class="term">보존량</span> <span class="en">(conserved quantity)</span>이라 한다. 보존량이 대칭에서 온다는 것은 <a href="ch07.html#thm-symmetry-conservation">7장의 대칭과 보존량</a>에서 본다.</p>
+
+    <h3 id="s2-energy-time">에너지의 폭이 변화의 속도를 정한다</h3>
+    <p>정상 상태는 변하지 않고, 두 에너지의 중첩은 에너지의 차이가 클수록 빨리 변했다. 로버트슨 부등식에서 \(B\) 자리에 \(H\)를 넣으면 이 관찰이 정리가 된다. 에너지의 불확정도는 \(\Delta H\)로 쓴다. 두 준위의 간격과 구별하기 위해서다.</p>
+    <div class="box thm" id="thm-mandelstam-tamm"><div class="box-h">에너지-시간 관계(만델스탐-탐)</div>
+      <p>\(H\)가 시간에 기대지 않고, 처음 상태 \(\lvert\psi(0)\rangle\)가 \(H\)의 정의역에 있다고 하자. 에너지의 불확정도 \(\Delta H = \sqrt{\langle H^2\rangle - \langle H\rangle^2}\)은 시간에 따라 변하지 않는다.</p>
+      <ol>
+        <li>시간에 직접 기대지 않는 관측 가능량 \(A\)에 대해, \(\lvert\psi(t)\rangle\)에 \(AH\)와 \(HA\)를 모두 작용할 수 있으면
+          <div class="formula" id="eq-energy-time-observable">\[ \Delta H\;\Delta A \ge \frac\hbar2\,\Big\lvert\frac{d\langle A\rangle}{dt}\Big\rvert \]</div></li>
+        <li>\(0 \le t \le \pi\hbar/(2\Delta H)\)에서
+          <div class="formula" id="eq-survival-bound">\[ \lvert\langle\psi(0)\vert\psi(t)\rangle\rvert^2 \ge \cos^2\frac{\Delta H\,t}\hbar \]</div>
+          이다. 따라서 처음 상태와 직교하는 상태가 되기까지 적어도 \(\pi\hbar/(2\Delta H)\)가 걸린다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) \(H\)의 모든 함수는 \(U(t)\)와 교환하므로 \(\Delta H\)는 일정하다. 첫 부등식은 <a href="ch01.html#thm-robertson-uncertainty">1장의 로버트슨 부등식</a>에 \(B = H\)를 넣고 \(\langle[A, H]\rangle = i\hbar\,d\langle A\rangle/dt\)를 쓴 것이다.</p>
+    <p>(2) \(A\)로 사영 \(P = \lvert\psi(0)\rangle\langle\psi(0)\rvert\)를 고른다. \(P\)는 유계이고 \(P\lvert\psi(t)\rangle\)는 \(H\)의 정의역에 있는 \(\lvert\psi(0)\rangle\)의 상수배이므로 정의역의 조건은 저절로 맞는다. \(q(t) = \langle P\rangle_t\)가 식 <a class="ref" href="#eq-survival-bound"></a>의 왼쪽이다. \(P^2 = P\)에서 \(\Delta P = \sqrt{q(1 - q)}\)이므로 첫 부등식은</p>
+    <div class="formula" id="eq-survival-rate">\[ \Big\lvert\frac{dq}{dt}\Big\rvert \le \frac{2\Delta H}\hbar\sqrt{q(1 - q)} \]</div>
+    <p>이다. (3) \(q = \cos^2\vartheta\), \(0 \le \vartheta \le \tfrac\pi2\)로 두면 \(0 &lt; q &lt; 1\)인 동안 \(\lvert\dot q\rvert = 2\sqrt{q(1 - q)}\,\lvert\dot\vartheta\rvert\)이므로 \(\lvert\dot\vartheta\rvert \le \Delta H/\hbar\)이다. \(\vartheta\)는 연속이고 \(\vartheta(0) = 0\)이다. \(\vartheta = 0\)이었던 마지막 시각부터 재면 \(\vartheta(t) \le \Delta H\,t/\hbar\)이다(그 전에 \(\vartheta = \tfrac\pi2\)에 닿았다면 같은 부등식에서 그 시각이 이미 \(\pi\hbar/(2\Delta H)\) 이상이다). 오른쪽이 \(\tfrac\pi2\)를 넘지 않는 동안 코사인이 줄어드는 함수이므로 식 <a class="ref" href="#eq-survival-bound"></a>이 나온다. ∎</p>
+    <p>\(\tau_A = \Delta A/\lvert d\langle A\rangle/dt\rvert\)는 \(A\)의 기댓값이 자기 폭만큼 움직이는 데 걸리는 시간이고, 첫 부등식은 \(\Delta H\,\tau_A \ge \hbar/2\)이다. 원래 논문은 L. Mandelstam, I. Tamm, J. Phys. USSR 9, 249 (1945)이고, 여기의 두 식은 S. Deffner, S. Campbell, J. Phys. A 50, 453001 (2017), arXiv:1705.08023 (v2)의 2.2절에도 유도되어 있다.</p>
+
+    <div class="box ex" id="ex-speed-limit-two-states"><div class="box-h">가장 빨리 변하는 상태</div>
+      <p>(가) 에너지가 \(E_1 &lt; E_2\)인 두 정상 상태의 중첩 \((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)가 식 <a class="ref" href="#eq-survival-bound"></a>의 등호를 이룸을 보여라. (나) <a class="ref" href="#ex-box-two-states"></a>의 전자가 처음 상태와 직교하게 되는 시각을 두 방법으로 구하라. (다) \(\sqrt{0.9}\,\lvert1\rangle + \sqrt{0.1}\,\lvert2\rangle\)는 처음 상태와 직교하게 되는가?</p>
+      <p><b>풀이.</b> (가) \(\hbar\omega = E_2 - E_1\)이라 하면 \(\langle\psi(0)\vert\psi(t)\rangle = \tfrac12(e^{-iE_1t/\hbar} + e^{-iE_2t/\hbar})\)이고 크기의 제곱은 \(\cos^2(\omega t/2)\)이다. 에너지의 두 값이 반반이므로 \(\Delta H = \hbar\omega/2\)이고, 오른쪽 \(\cos^2(\Delta H\,t/\hbar)\)과 같다.</p>
+      <p>(나) 진동으로는 반 주기, 곧 \(\tfrac12 \times 3.67 = 1.83\) fs다. 부등식으로는 \(\pi\hbar/(2\Delta H)\)에 \(\Delta H = 0.564\) eV를 넣어 \(1.83 \times 10^{-15}\) s로 같다.</p>
+      <p>(다) 겹침은 \(0.9 + 0.1e^{-i\omega t}\)이고 크기가 0.8 아래로 내려가지 않는다. \(\Delta H = 0.3\,\hbar\omega\)가 정하는 시각 \(\pi/(0.6\,\omega)\)은 필요한 최소한의 시간일 뿐, 그때 직교한다는 뜻은 아니다.</p>
+      <p><b>확인.</b> 정상 상태 하나이면 \(\Delta H = 0\)이고 최소 시간은 무한대다. 정상 상태가 영영 변하지 않는 것과 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> 수명 \(\tau\)로 붕괴하는 준위의 에너지가 폭 \(\Gamma = \hbar/\tau\)를 갖는다는 <a href="ch12.html#eq-decay-lorentzian">12장의 로런츠 선 모양</a>이 같은 관계의 다른 얼굴이다.</p>
+    </div>
+    <div class="callout warn"><strong>시간은 관측 가능량이 아니다</strong><p>\(\Delta H\,\tau_A \ge \hbar/2\)는 \([t, H] = i\hbar\)에서 나온 것이 아니다. 이 이론에서 \(t\)는 상태에 붙은 매개변수이고 연산자가 아니다. 만일 자기수반인 '시간 연산자' \(T\)가 있어 모든 실수 \(\varepsilon\)에서 \(e^{i\varepsilon T/\hbar}He^{-i\varepsilon T/\hbar} = H - \varepsilon\)이라면, \(H\)의 스펙트럼은 임의의 양만큼 옮겨도 같아야 한다. 그러면 에너지가 아래로 한없이 내려간다. 바닥 상태가 있는 계에는 그런 \(T\)가 없다. "짧은 시간 \(\Delta t\) 동안에는 에너지를 \(\hbar/\Delta t\)만큼 빌릴 수 있다"는 말도 이 정리와 다르다. 닫힌 계에서 에너지의 확률은 내내 일정하다.</p></div>
+  </section>
+
+  <!-- ============================================================ 3.3 -->
+  <section id="s3">
+    <h2>두 준위 계의 동역학</h2>
+    <p>염화 리튬 분자의 빔을 센 자기장 속으로 보내면서 약한 진동 자기장을 함께 걸면, 진동수가 어떤 값일 때만 핵스핀의 방향이 바뀐다(I. I. Rabi 외, Phys. Rev. 53, 318 (1938)). 훨씬 약한 장이 스핀을 완전히 뒤집고, 진동수가 조금만 어긋나도 효과가 사라진다. 자기 공명 영상과 원자시계가 같은 원리로 움직인다. 왜 진동수가 맞아야만 하는가? 상태 공간이 2차원이면 이 질문은 구 위의 회전으로 끝까지 풀린다.</p>
+    <p><a href="ch01.html#eq-bloch-vector">1장의 블로흐 벡터</a>를 쓸 때와 같이, 2×2 에르미트 행렬은 항등 행렬과 파울리 행렬의 실수 계수 결합이다. 항등 행렬의 몫은 전체 위상만 만드므로 버리면, 두 준위 계의 해밀토니안은 벡터 \(\boldsymbol\omega\) 하나로 정해진다.</p>
+    <div class="formula" id="eq-two-level-hamiltonian">\[ H = \frac\hbar2\,\boldsymbol\omega\cdot\boldsymbol\sigma \]</div>
+    <p>하이젠베르크 방정식에 넣자. \([\sigma_i, \sigma_j] = 2i\varepsilon_{ijk}\sigma_k\)이므로(되풀이된 첨자는 더한다)</p>
+    <div class="formula">\[ \begin{aligned} \frac{d\sigma_i}{dt} &= \frac1{i\hbar}\cdot\frac\hbar2\,\omega_j[\sigma_i, \sigma_j] \\ &= \varepsilon_{ijk}\,\omega_j\,\sigma_k \end{aligned} \]</div>
+    <p>이다. 하이젠베르크 묘사의 \(\boldsymbol\sigma_H(t)\)도 같다. 상태에 끼우면 블로흐 벡터 \(\mathbf a = \langle\boldsymbol\sigma\rangle\)의 방정식이 된다.</p>
+    <div class="formula" id="eq-bloch-equation">\[ \frac{d\mathbf a}{dt} = \boldsymbol\omega \times \mathbf a \]</div>
+    <p>각속도 \(\boldsymbol\omega\)로 오른손 방향으로 도는 회전이다. 두 준위 계의 시간 전개는 블로흐 구의 회전이다. \(\boldsymbol\omega\)가 일정하면 켓의 시간 전개는 <a href="../../math-phys/chapters/ch08.html#eq-pauli-exponential">학부 8장의 파울리 행렬의 지수</a>로 바로 적힌다. \(\omega = \lvert\boldsymbol\omega\rvert\)로 쓰면</p>
+    <div class="formula" id="eq-two-level-evolution-operator">\[ U(t) = \cos\frac{\omega t}2\;\mathbf 1 - i\,\hat{\boldsymbol\omega}\cdot\boldsymbol\sigma\,\sin\frac{\omega t}2 \]</div>
+    <p>이다. 블로흐 벡터가 한 바퀴 돌아오는 \(\omega t = 2\pi\)에서 \(U = -\mathbf 1\)이다. 이 부호는 <a href="ch05.html#eq-spinor-two-pi">5장 식 (5.11)</a>에서 다룬다.</p>
+
+    <h3 id="s3-precession">자기장 속의 세차</h3>
+    <p>1장에서 전자 스핀의 자기 모멘트는 \(\boldsymbol\mu = -g_s\mu_B\mathbf S/\hbar\)였다. \(g_s\)는 2에 가깝고, 더 정확하게는 \(2.002\,319\)다. 균일한 자기장 \(\mathbf B = B\hat{\mathbf z}\) 속에서 \(H = -\boldsymbol\mu\cdot\mathbf B = g_s\mu_BB\,S_z/\hbar\)이고, 식 <a class="ref" href="#eq-two-level-hamiltonian"></a>의 \(\boldsymbol\omega\)는 \(\hat{\mathbf z}\) 방향이다. 방향이 \((\theta, \phi)\)인 상태에 \(e^{-i\omega_Lt\sigma_z/2}\)를 작용하면 두 성분에 위상 \(e^{\mp i\omega_Lt/2}\)가 붙는다.</p>
+    <div class="formula" id="eq-larmor-precession">\[ \begin{aligned} U(t)\,\lvert{+}\hat{\mathbf n}(\theta, \phi)\rangle &= e^{-i\omega_Lt/2} \\ &\quad \times \lvert{+}\hat{\mathbf n}(\theta, \phi + \omega_Lt)\rangle \\ \omega_L &= \frac{g_s\mu_BB}\hbar \end{aligned} \]</div>
+    <p>\(z\)축과 이루는 각은 그대로이고 방위각만 일정하게 는다. 이 운동이 <span class="term">세차</span> <span class="en">(precession)</span>이고, \(\omega_L\)을 <span class="term">라머 진동수</span> <span class="en">(Larmor frequency)</span>라 한다(그림 3-1 (가)). 기댓값으로는 \(\langle S_z\rangle\)가 일정하고 \(\langle S_x\rangle = \tfrac\hbar2\sin\theta\cos(\phi + \omega_Lt)\)다. 3.1절 첫머리의 비율이 오르내리는 진동수가 이것이다.</p>
+    <div class="callout warn"><strong>도는 방향은 자기 모멘트의 부호가 정한다</strong><p>자기 모멘트를 \(\boldsymbol\mu = \gamma\mathbf S\)로 쓰면 \(\boldsymbol\omega = -\gamma\mathbf B\)다. 전자는 \(\gamma &lt; 0\)이라 \(\mathbf B\) 둘레를 오른손 방향으로 돌고, 양성자는 \(\gamma > 0\)이라 반대로 돈다. 진동수로는 크기 \(\omega_L = \lvert\gamma\rvert B\)만 쓴다.</p></div>
+    <div class="box ex" id="ex-spin-precession-rates"><div class="box-h">전자와 양성자의 세차 진동수</div>
+      <p>(가) 전자의 \(\omega_L/(2\pi)\)를 자기장 1 T마다의 값으로 구하라. (나) 양성자는 \(\gamma_p/(2\pi) = 42.577\) MHz/T이다. 3 T와 지구 자기장 50 μT에서 전자와 양성자의 진동수를 구하라.</p>
+      <p><b>풀이.</b> (가) \(\omega_L/(2\pi) = g_s\mu_BB/h\)이고 \(h = 4.135\,668 \times 10^{-15}\) eV·s이다. \(g_s\mu_B = 1.159\,019 \times 10^{-4}\) eV/T이므로 \(28.025\) GHz/T다.</p>
+      <p>(나) 3 T에서 전자는 84.1 GHz, 양성자는 127.7 MHz이고, 50 μT에서는 각각 1.40 MHz와 2.13 kHz다.</p>
+      <p><b>확인.</b> 두 진동수의 비 658은 질량 비 1836을 \(g\) 인자의 비 \(5.586/2.002\)로 나눈 값이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\hbar\omega_L\)은 스핀 두 상태의 에너지 차이, 곧 <a href="ch10.html#eq-zeeman-weak">10장의 제이만 효과</a>의 가장 작은 예다.</p>
+    </div>
+
+    <h3 id="s3-rabi">돌아가는 장과 라비 공식</h3>
+    <p>이제 \(z\)축의 센 장에 약한 장을 더한다. 약한 장이 세차와 같은 방향으로 각진동수 \(\omega_d\)로 돈다고 하자. \(\omega_0\)은 센 장의 세차 진동수이고, 약한 장의 세기도 진동수 \(\Omega\)로 적는다.</p>
+    <div class="formula" id="eq-rotating-drive-hamiltonian">\[ \begin{aligned} H(t) &= \frac\hbar2\big[\omega_0\sigma_z + \Omega(\cos\omega_dt\,\sigma_x \\ &\quad + \sin\omega_dt\,\sigma_y)\big] \end{aligned} \]</div>
+    <p>이대로는 지수 하나로 풀 수 없다. 약한 장과 함께 도는 <span class="term">회전 기준틀</span> <span class="en">(rotating frame)</span>로 옮기자. \(\lvert\psi(t)\rangle = e^{-i\omega_dt\sigma_z/2}\lvert\chi(t)\rangle\)로 놓는다. \(z\)축 회전이 \(e^{-i\omega_dt\sigma_z/2}\sigma_xe^{i\omega_dt\sigma_z/2} = \cos\omega_dt\,\sigma_x + \sin\omega_dt\,\sigma_y\)이므로 \(H(t)\)는 멈춘 \(\tfrac\hbar2(\omega_0\sigma_z + \Omega\sigma_x)\)를 돌린 것이다. 슈뢰딩거 방정식에 넣으면 위상 인자의 미분에서 \(-\tfrac\hbar2\omega_d\sigma_z\)가 하나 더 나온다.</p>
+    <div class="formula" id="eq-rotating-frame-hamiltonian">\[ \begin{aligned} i\hbar\,\frac{d}{dt}\lvert\chi\rangle &= \frac\hbar2(\Delta\,\sigma_z + \Omega\,\sigma_x)\lvert\chi\rangle \\ \Delta &= \omega_0 - \omega_d \end{aligned} \]</div>
+    <p>\(\Delta\)를 <span class="term">어긋남</span> <span class="en">(detuning)</span>, \(\Omega\)를 <span class="term">라비 진동수</span> <span class="en">(Rabi frequency)</span>라 한다. 이 절의 \(\Delta\)는 수이고 불확정도 \(\Delta A\)와 관계없다. 회전 기준틀에서 유효한 축은 \((\Omega, 0, \Delta)\)이고 회전의 빠르기는 \(\Omega_{\mathrm{eff}} = \sqrt{\Omega^2 + \Delta^2}\)이다. \(\lvert\langle-\vert\psi\rangle\rvert = \lvert\langle-\vert\chi\rangle\rvert\)이므로 뒤집힐 확률은 이 기준틀에서 계산해도 된다. 식 <a class="ref" href="#eq-two-level-evolution-operator"></a>의 \((-, +)\) 성분은 \(-i(\Omega/\Omega_{\mathrm{eff}})\sin(\Omega_{\mathrm{eff}}t/2)\)이고, 제곱하면 <span class="term">라비 공식</span> <span class="en">(Rabi formula)</span>이다.</p>
+    <div class="formula" id="eq-rabi-formula">\[ \begin{aligned} P_{+\to-}(t) &= \frac{\Omega^2}{\Omega^2 + \Delta^2} \\ &\quad \times \sin^2\Big(\tfrac12\sqrt{\Omega^2 + \Delta^2}\,t\Big) \end{aligned} \]</div>
+    <p>공명(\(\Delta = 0\))에서는 약한 장이라도 \(t = \pi/\Omega\) 동안 걸면 확률 1로 뒤집는다. 이 길이의 펄스를 \(\pi\) 펄스라 한다(<a class="ref" href="#prob-proton-resonance-pulse"></a>). 어긋나면 축이 \(z\) 쪽으로 기울어 남극에 닿지 못하고, 진동은 빨라진다(그림 3-1 (나), 그림 3-2). 어긋남이 있어도 처음에는 \(P \approx \tfrac14\Omega^2t^2\)으로 똑같이 자란다. 공명인지 아닌지는 \(1/\lvert\Delta\rvert\)만큼 기다려야 드러나고, 그래서 오래 쬘수록 진동수를 정밀하게 잴 수 있다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 292" role="img" aria-label="블로흐 구 위의 세차. 상태의 방향이 z축과 이루는 각을 지키며 z축 둘레를 위에서 보아 반시계 방향으로 돈다"><defs><marker id="f0301a-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0301a-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0301a-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><circle cx="190" cy="152" r="100" class="f-surface"/><path d="M290,152 C290,143.9 279.2,135.9 260.7,130.1 C242.1,124.4 216,121.1 189.8,121.1 C163.6,121.1 137.6,124.5 119.1,130.2 C100.6,135.9 89.9,144 90,152.1" class="s-faint" stroke-dasharray="4 4"/><path d="M90,152.1 C90.1,160.2 100.9,168.2 119.5,173.9 C138,179.6 164,182.9 190.2,182.9 C216.3,182.9 242.3,179.6 260.8,173.8 C279.2,168.1 290,160.1 290,152" class="s-line"/><line x1="190.0" y1="152.0" x2="124.6" y2="183.1" class="s-line" marker-end="url(#f0301a-d)"/><line x1="190.0" y1="152.0" x2="290.6" y2="172.2" class="s-line" marker-end="url(#f0301a-d)"/><line x1="190.0" y1="152.0" x2="190.0" y2="37.9" class="s-line" marker-end="url(#f0301a-d)"/><path d="M190,72.1 C171.7,72.1 153.4,74.1 139.1,77.6 C124.7,81.1 114.4,86.2 110.2,91.7" class="s-acc2" stroke-dasharray="4 4"/><path d="M110.2,91.7 C105.8,97.6 108.5,104 117.8,109.4 C127.1,114.8 142.8,119 161.2,121.2 C179.7,123.3 200.6,123.3 219,121.1 C237.4,119 253.1,114.7 262.3,109.3 C271.6,104 274.2,97.5 269.7,91.6" class="s-acc2"/><path d="M269.7,91.6 C265.5,86.1 255.1,81.1 240.8,77.6 C226.5,74.1 208.3,72.1 190,72.1" class="s-acc2" stroke-dasharray="4 4"/><line x1="190.0" y1="152.0" x2="171.6" y2="122.1" class="s-acc" style="stroke-width:3" marker-end="url(#f0301a-a)"/><line x1="190.0" y1="152.0" x2="265.4" y2="107.3" class="s-acc" stroke-dasharray="5 4" marker-end="url(#f0301a-a)"/><path d="M192.9,122.7 C210.5,122.6 227.8,120.6 241.6,117.1" class="s-acc2" style="stroke-width:2.2" marker-end="url(#f0301a-b)"/><text x="199.0" y="43.9" class="t-math"><tspan font-style="italic">z</tspan> (자기장 <tspan font-weight="700">B</tspan>)</text><text x="112.6" y="193.1" class="t-math dim"><tspan font-style="italic">x</tspan></text><text x="298.6" y="177.2" class="t-math dim"><tspan font-style="italic">y</tspan></text><text x="161.6" y="140.1" class="t-acc" text-anchor="end">처음</text><text x="273.4" y="123.3" class="t-acc">나중</text><text x="16.0" y="284.0" class="t">(가) 세차: 전자, 축은 자기장</text></svg><svg viewBox="0 0 380 292" role="img" aria-label="블로흐 구 위의 라비 진동. 델타가 0이면 북극에서 남극까지, 오메가와 같으면 비스듬한 축 둘레로 x축 위의 점까지 간다"><defs><marker id="f0301b-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0301b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0301b-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><circle cx="190" cy="152" r="100" class="f-surface"/><path d="M290,152 C290,143.9 279.2,135.9 260.7,130.1 C242.1,124.4 216,121.1 189.8,121.1 C163.6,121.1 137.6,124.5 119.1,130.2 C100.6,135.9 89.9,144 90,152.1" class="s-faint" stroke-dasharray="4 4"/><path d="M90,152.1 C90.1,160.2 100.9,168.2 119.5,173.9 C138,179.6 164,182.9 190.2,182.9 C216.3,182.9 242.3,179.6 260.8,173.8 C279.2,168.1 290,160.1 290,152" class="s-line"/><line x1="190.0" y1="152.0" x2="124.6" y2="183.1" class="s-line" marker-end="url(#f0301b-d)"/><line x1="190.0" y1="152.0" x2="290.6" y2="172.2" class="s-line" marker-end="url(#f0301b-d)"/><line x1="190.0" y1="152.0" x2="190.0" y2="37.9" class="s-line" marker-end="url(#f0301b-d)"/><path d="M190,56.9 C174.9,53.9 159.9,55.6 147,61.7" class="s-line"/><path d="M147,61.7 C131.4,69.2 118.9,83.2 112.2,101 C105.4,118.8 104.3,140.2 109.2,161.1 C114,181.9 124.7,202.1 139.2,217.5 C153.7,232.9 171.8,243.5 190,247.1" class="s-line" stroke-dasharray="4 4"/><path d="M190,56.9 C174.5,53.8 156.1,57.2 140.1,66.2 C124.1,75.2 110.6,89.7 103.5,105.5 C96.3,121.3 95.6,138.4 101.6,151.8 C107.5,165.2 120,174.8 135.5,177.9 C151.1,181 169.4,177.6 185.4,168.6 C201.5,159.6 214.9,145.1 222.1,129.3 C229.2,113.5 229.9,96.4 224,83 C218,69.6 205.5,60 190,56.9" class="s-acc2"/><line x1="190.0" y1="152.0" x2="146.9" y2="97.2" class="s-acc" style="stroke-width:3" marker-end="url(#f0301b-a)"/><path d="M125,76.8 C112.6,87.7 103.5,101.8 99.6,116.2" class="s-acc2" style="stroke-width:2.2" marker-end="url(#f0301b-b)"/><path d="M111.2,103.7 C106.2,118.3 104.9,135.1 107.4,151.9" class="s-line" style="stroke-width:2.2" marker-end="url(#f0301b-d)"/><circle cx="190.0" cy="56.9" r="3.8" class="f-dim"/><circle cx="135.5" cy="177.9" r="3.8" class="f-dim"/><circle cx="190.0" cy="247.1" r="3.8" class="f-dim"/><text x="200.0" y="50.9" class="t-math">|+⟩</text><text x="200.0" y="266.1" class="t-math">|−⟩</text><text x="139.5" y="198.9" class="t-math">|+<tspan font-style="italic">x</tspan>⟩</text><text x="110.1" y="228.0" class="t-math dim" text-anchor="end">Δ = 0</text><text x="233.1" y="127.3" class="t-math acc2">Δ = Ω</text><text x="16.0" y="284.0" class="t">(나) 라비 진동: 축은 (Ω, 0, Δ)</text></svg></div>
+      <figcaption><b>그림 3-1.</b> 블로흐 구 위의 두 운동. (가) 균일한 자기장 속의 전자 스핀은 자기장 둘레를 돈다. (나) 회전 기준틀에서 본 라비 진동. \(\Delta = 0\)이면 북극에서 남극까지 가고, \(\Delta = \Omega\)이면 화살표로 그린 축 둘레의 작은 원을 돌아 \(\lvert{+}\hat{\mathbf x}\rangle\)까지만 간다.</figcaption>
+    </figure>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 250" role="img" aria-label="라비 공식의 곡선. 델타가 0이면 0과 1 사이를 오가고, 오메가이면 최댓값 2분의 1, 2오메가이면 최댓값 5분의 1이며 더 빨리 진동한다"><line x1="48.0" y1="206.0" x2="440.0" y2="206.0" class="s-grid"/><text x="40.0" y="211.0" class="t-math" text-anchor="end">0</text><line x1="48.0" y1="117.0" x2="440.0" y2="117.0" class="s-grid"/><text x="40.0" y="122.0" class="t-math" text-anchor="end">½</text><line x1="48.0" y1="28.0" x2="440.0" y2="28.0" class="s-grid"/><text x="40.0" y="33.0" class="t-math" text-anchor="end">1</text><line x1="146.0" y1="206.0" x2="146.0" y2="211.0" class="s-line"/><text x="146.0" y="228.0" class="t-math" text-anchor="middle">π</text><line x1="244.0" y1="206.0" x2="244.0" y2="211.0" class="s-line"/><text x="244.0" y="228.0" class="t-math" text-anchor="middle">2π</text><line x1="342.0" y1="206.0" x2="342.0" y2="211.0" class="s-line"/><text x="342.0" y="228.0" class="t-math" text-anchor="middle">3π</text><line x1="440.0" y1="206.0" x2="440.0" y2="211.0" class="s-line"/><text x="440.0" y="228.0" class="t-math" text-anchor="middle">4π</text><line x1="48.0" y1="206.0" x2="440.0" y2="206.0" class="s-line"/><line x1="48.0" y1="206.0" x2="48.0" y2="20.0" class="s-line"/><path d="M48,206 C58.9,206 69.8,188.4 80.7,161.5 C91.6,134.6 102.4,99.4 113.3,72.5 C124.2,45.6 135.1,28 146,28 C156.9,28 167.8,45.6 178.7,72.5 C189.6,99.4 200.4,134.6 211.3,161.5 C222.2,188.4 233.1,206 244,206 C254.9,206 265.8,188.4 276.7,161.5 C287.6,134.6 298.4,99.4 309.3,72.5 C320.2,45.6 331.1,28 342,28 C352.9,28 363.8,45.6 374.7,72.5 C385.6,99.4 396.4,134.6 407.3,161.5 C418.2,188.4 429.1,206 440,206" class="s-acc" style="stroke-width:3"/><path d="M48,206 C56.2,206 64.3,196 72.5,181.3 C80.7,166.5 88.8,147.7 97,134.5 C105.2,121.4 113.3,114.7 121.5,117.8 C129.7,120.9 137.8,133.8 146,149.7 C154.2,165.5 162.3,183.7 170.5,194.7 C178.7,205.7 186.8,208.9 195,202.8 C203.2,196.7 211.3,181.4 219.5,165 C227.7,148.6 235.8,131.8 244,123.3 C252.2,114.9 260.3,115.2 268.5,124.1 C276.7,133 284.8,150.1 293,166.5 C301.2,182.8 309.3,197.7 317.5,203.3 C325.7,209 333.8,205.1 342,193.7 C350.2,182.3 358.3,164 366.5,148.3 C374.7,132.5 382.8,120.1 391,117.6 C399.2,115 407.3,122.3 415.5,135.7 C423.7,149.1 431.8,168 440,182.6" class="s-acc2" style="stroke-width:2.5"/><path d="M48,206 C55.3,206 62.5,197.6 69.8,188.4 C77,179.1 84.3,170.6 91.6,170.4 C98.8,170.2 106.1,178.4 113.3,187.7 C120.6,196.9 127.9,205.6 135.1,206 C142.4,206.3 149.6,198.3 156.9,189.1 C164.1,179.8 171.4,171 178.7,170.4 C185.9,169.9 193.2,177.7 200.4,187 C207.7,196.2 215,205.2 222.2,205.9 C229.5,206.7 236.7,199 244,189.8 C251.3,180.5 258.5,171.4 265.8,170.5 C273,169.6 280.3,177.1 287.6,186.3 C294.8,195.5 302.1,204.8 309.3,205.9 C316.6,207 323.9,199.6 331.1,190.4 C338.4,181.3 345.6,171.8 352.9,170.6 C360.1,169.3 367.4,176.4 374.7,185.6 C381.9,194.8 389.2,204.3 396.4,205.8 C403.7,207.2 411,200.3 418.2,191.1 C425.5,182 432.7,172.3 440,170.7" class="s-line" stroke-dasharray="6 4"/><text x="146.0" y="21.0" class="t-math acc" text-anchor="middle">Δ = 0</text><text x="244.0" y="110.0" class="t-math acc2" text-anchor="middle">Δ = Ω</text><text x="179.6" y="160.4" class="t-math dim" text-anchor="middle">Δ = 2Ω</text><text x="54.0" y="16.0" class="t-math"><tspan font-style="italic">P</tspan><tspan font-size="12" dy="4">+→−</tspan></text><text x="450.0" y="211.0" class="t-math">Ω<tspan font-style="italic">t</tspan></text></svg>
+      <figcaption><b>그림 3-2.</b> 라비 공식. 어긋남이 커지면 진동의 높이가 \(\Omega^2/(\Omega^2 + \Delta^2)\)으로 줄고 주기가 짧아진다.</figcaption>
+    </figure>
+    <div data-sim="qm-spin" data-preset="rabi"></div>
+    <p>실험의 약한 장은 보통 한 축을 따라 떤다. 식 <a class="ref" href="#eq-rotating-drive-hamiltonian"></a>에서 \(\sigma_x\) 항만 두 배로 남긴 \(\hbar\Omega\cos\omega_dt\,\sigma_x\)는 서로 반대로 도는 두 장 \(\tfrac{\hbar\Omega}2(\cos\omega_dt\,\sigma_x \pm \sin\omega_dt\,\sigma_y)\)의 합이다. 세차와 반대로 도는 쪽은 어긋남이 \(\omega_0 + \omega_d\)나 되어 거의 아무 일도 하지 않으므로 버린다. 이것을 <span class="term">회전파 근사</span> <span class="en">(rotating wave approximation)</span>라 한다. \(\Omega \ll \omega_0\)이고 공명에 가까울 때의 근사이고, 오차는 <a class="ref" href="#code-two-level-evolution"></a>에서 수치로 본다.</p>
+    <div class="box calc" id="calc-rabi-two-level"><div class="box-h">\(\Omega = \Delta = 1\)인 두 준위 계: 행렬, 확률, 주기</div>
+      <p>\(H = \tfrac\hbar2(\Delta\sigma_z + \Omega\sigma_x)\)에서 \(\Omega = \Delta = 1\)로 둔다. 시간의 단위가 \(1/\Omega\)다. 처음 상태는 \(\lvert+\rangle\)다. 라비 공식을 쓰지 않는다.</p>
+      <p><b>계산.</b> (1) <i>고유값.</i> \(M = \sigma_z + \sigma_x\)는 \(M^2 = 2\cdot\mathbf 1\)이고 대각합이 0이므로 고유값은 \(\pm\sqrt2\)이다. 따라서 \(E_\pm = \pm\hbar/\sqrt2\)다.</p>
+      <p>(2) <i>사영.</i> 고유값이 둘뿐이므로 \(P_\pm = \tfrac12(\mathbf 1 \pm M/\sqrt2)\)이고, 필요한 성분은</p>
+      <div class="formula">\[ \begin{aligned} \langle-\vert P_\pm\vert+\rangle &= \pm\frac1{2\sqrt2} \\ \langle+\vert P_\pm\vert+\rangle &= \frac12 \pm \frac1{2\sqrt2} \end{aligned} \]</div>
+      <p>이다. (3) <i>진폭.</i> \(U = e^{-it/\sqrt2}P_+ + e^{it/\sqrt2}P_-\)에서</p>
+      <div class="formula">\[ \begin{aligned} \langle-\vert U\vert+\rangle &= \frac1{2\sqrt2}\big(e^{-it/\sqrt2} - e^{it/\sqrt2}\big) \\ &= -\frac i{\sqrt2}\sin\frac t{\sqrt2} \end{aligned} \]</div>
+      <p>(4) <i>확률.</i> \(P_{+\to-}(t) = \tfrac12\sin^2(t/\sqrt2)\)다. \(\sin^2\)의 주기는 \(\pi\)이므로 확률의 주기는 \(T = \sqrt2\,\pi\)다.</p>
+      <p class="calc-result"><b>결과.</b> \(P_{+\to-}(t) = \tfrac12\sin^2(t/\sqrt2)\). 최댓값은 \(\tfrac12\), 주기는 \(T = \sqrt2\,\pi = 4.442883\)이다. \(t = T/4\)에서 \(\tfrac14\), \(T/2\)에서 \(\tfrac12\), \(T\)에서 0이다.</p>
+      <p><b>확인.</b> 축 \((1, 0, 1)/\sqrt2\) 둘레로 \(180°\) 돌리면 북극이 \(+\hat{\mathbf x}\)로 간다. 그 상태에서 \(\lvert-\rangle\)일 확률은 \(\tfrac12\)이고, \(180°\)를 도는 시간은 \(\pi/\sqrt2 = T/2\)다.</p>
+    </div>
+
+    <div class="box code" id="code-two-level-evolution" data-run="python" data-packages="numpy" data-check="calc-rabi-two-level eq-rabi-formula">
+      <div class="box-h">고유분해로 만든 \(U(t)\)와 시간에 기대는 구동</div>
+      <p><a class="ref" href="#calc-rabi-two-level"></a>의 확률을 고유분해에서 다시 얻고, \(U^\dagger\boldsymbol\sigma U\)가 축 \((\Omega, 0, \Delta)\) 둘레의 회전인지 확인한다. 이어서 식 <a class="ref" href="#eq-rotating-drive-hamiltonian"></a>의 \(H(t)\)를 짧은 시간 조각의 곱으로 직접 풀어 라비 공식과 견주고, 한 축으로 떠는 장에서 회전파 근사의 오차를 잰다.</p>
+      <pre><code class="language-python">import numpy as np
+
+SX = np.array([[0, 1], [1, 0]], dtype=complex)
+SY = np.array([[0, -1j], [1j, 0]])
+SZ = np.array([[1, 0], [0, -1]], dtype=complex)
+
+def evolve(H, t):             # U = V e^{-iEt} V† (ħ = 1)
+    E, V = np.linalg.eigh(H)
+    return V @ np.diag(np.exp(-1j * E * t)) @ V.conj().T
+
+def rabi(Om, De, t):          # 라비 공식
+    W = np.hypot(Om, De)
+    return (Om / W * np.sin(W * t / 2))**2
+
+# 1) 손 계산 3.1: Ω = Δ = 1
+H = (SZ + SX) / 2
+T = np.sqrt(2) * np.pi        # 확률의 주기
+P = [abs(evolve(H, s * T)[1, 0])**2 for s in (1 / 4, 1 / 2, 1)]
+assert np.allclose(P, [1 / 4, 1 / 2, 0])
+for t in np.linspace(0, 10, 50):
+    U = evolve(H, t)
+    assert np.allclose(U.conj().T @ U, np.eye(2))
+    assert abs(abs(U[1, 0])**2 - rabi(1, 1, t)) &lt; 1e-12
+
+# 2) 하이젠베르크 묘사: U†σU가 축 (Ω, 0, Δ) 둘레로 도는가
+def rotation(w, t):           # w 둘레로 각 |w|t인 회전 행렬
+    n, th = w / np.linalg.norm(w), np.linalg.norm(w) * t
+    Kx = np.array([[0, -n[2], n[1]], [n[2], 0, -n[0]],
+                   [-n[1], n[0], 0]])
+    return np.eye(3) + np.sin(th) * Kx + (1 - np.cos(th)) * Kx @ Kx
+
+S = np.array([SX, SY, SZ])
+for t in (0.3, 1.7, 4.0):
+    U, R = evolve(H, t), rotation(np.array([1.0, 0, 1.0]), t)
+    assert np.allclose(U.conj().T @ S @ U, np.einsum("ij,jkl", R, S))
+
+# 3) 넓히기: H가 시간에 기댈 때는 짧은 시간 조각의 곱
+def flip(field, t, n):        # 조각 n개, 조각마다 가운데 시각의 H
+    psi, dt = np.array([1, 0], dtype=complex), t / n
+    for k in range(n):
+        psi = evolve(field((k + 0.5) * dt), dt) @ psi
+    return abs(psi[1])**2
+
+w0, w = 10.0, 9.0             # 돌아가는 장: Ω = 1, Δ = w0 - w = 1
+def rotating(t):
+    return (w0 * SZ + np.cos(w * t) * SX + np.sin(w * t) * SY) / 2
+for n in (50, 100, 200, 400):
+    print(f"{n:3d} {flip(rotating, T / 2, n):.6f}")
+print(f"공식 {rabi(1, 1, T / 2):.6f}")
+# 검산: 조각 400개면 라비 공식과 2e-4 안에서 같다
+assert abs(flip(rotating, T / 2, 400) - rabi(1, 1, T / 2)) &lt; 2e-4
+
+# 4) 한 축으로 떠는 장 2Ω cos(w0 t): 공명에서 t = π/Ω
+print("---")
+for w0 in (5.0, 20.0, 80.0):
+    P = flip(lambda t: w0 * SZ / 2 + np.cos(w0 * t) * SX,
+             np.pi, int(100 * w0))
+    print(f"{w0:2.0f} {1 - P:.2e} {(1 / (4 * w0))**2:.2e}")</code></pre>
+      <pre class="code-out"><code> 50 0.495175
+100 0.498796
+200 0.499699
+400 0.499925
+공식 0.500000
+---
+ 5 2.56e-03 2.50e-03
+20 1.56e-04 1.56e-04
+80 9.77e-06 9.77e-06</code></pre>
+      <p class="code-note">위의 네 줄은 시간 조각의 수와 \(t = T/2\)에서의 확률이다. 조각을 두 배로 늘릴 때마다 정확한 값 0.5와의 차이가 4분의 1로 준다. 아래 세 줄은 \(\omega_0/\Omega\), 한 축으로 떠는 장을 \(\pi\) 펄스만큼 걸고도 뒤집히지 않은 확률, 그리고 \(\big(\Omega/(4\omega_0)\big)^2\)이다. 회전파 근사라면 둘째 수가 0이어야 하는데, 실제로는 \(\omega_0\)이 커질수록 셋째 수에 가까워지며 준다. 이 식은 유도하지 않고 수치로만 확인한다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3.4 -->
+  <section id="s4">
+    <h2>조화 진동자와 사다리 연산자</h2>
+    <p>학부 13장은 진동자의 슈뢰딩거 방정식을 멱급수로 풀고, 급수가 끊겨야 한다는 조건에서 에너지 준위를 얻었다. 답은 놀랄 만큼 단순해서 준위의 간격이 모두 \(\hbar\omega\)로 같다. 그런데 멱급수의 풀이에서는 이 단순함이 어디서 오는지 보이지 않는다. 간격이 같다는 것은 한 칸 올리는 하나의 연산자가 있다는 뜻이 아닐까? 그런 연산자를 찾으면 미분방정식 없이 준위와 행렬 원소가 모두 나온다. 장은 진동자가 무한히 많이 모인 것이라서, 『양자장론』은 이 절의 대수만으로 입자를 만든다.</p>
+    <p>해밀토니안 \(H = p^2/(2m) + \tfrac12m\omega^2x^2\)은 두 제곱의 합이다. 수라면 \(u^2 + v^2 = (u - iv)(u + iv)\)로 인수분해한다. 연산자로 같은 일을 하되 순서 때문에 남는 것을 챙기자.</p>
+    <div class="box def" id="def-ladder-operators"><div class="box-h">사다리 연산자</div>
+      <p>다음 연산자 \(a\)를 <span class="term">소멸 연산자</span> <span class="en">(annihilation operator)</span>, 그 수반 \(a^\dagger\)를 <span class="term">생성 연산자</span> <span class="en">(creation operator)</span>라 하고, 둘을 묶어 <span class="term">사다리 연산자</span> <span class="en">(ladder operators)</span>라 한다. \(N = a^\dagger a\)는 <span class="term">수 연산자</span> <span class="en">(number operator)</span>다.</p>
+      <div class="formula" id="eq-ladder-definition">\[ \begin{aligned} a &= \sqrt{\frac{m\omega}{2\hbar}}\Big(x + \frac{ip}{m\omega}\Big) \\ x &= \sqrt{\frac\hbar{2m\omega}}\,(a + a^\dagger) \\ p &= -i\sqrt{\frac{m\hbar\omega}2}\,(a - a^\dagger) \end{aligned} \]</div>
+    </div>
+    <p>\([x, p] = i\hbar\)에서 \([a, a^\dagger] = \tfrac{m\omega}{2\hbar}\cdot\tfrac{-i}{m\omega}\big([x, p] - [p, x]\big) = 1\)이다. 곱 \(a^\dagger a\)를 펼치면 \(\tfrac{m\omega}{2\hbar}\big(x^2 + \tfrac{p^2}{m^2\omega^2} + \tfrac i{m\omega}[x, p]\big) = \tfrac H{\hbar\omega} - \tfrac12\)이다. 정리하면</p>
+    <div class="formula" id="eq-ladder-commutator">\[ \begin{aligned} [a, a^\dagger] &= 1 \\ H &= \hbar\omega\big(N + \tfrac12\big) \\ [N, a] &= -a \\ [N, a^\dagger] &= a^\dagger \end{aligned} \]</div>
+    <p>이다. 뒤의 두 줄은 \([a^\dagger a, a] = [a^\dagger, a]a = -a\)와 그 수반이다. \(\tfrac12\)이 바로 순서 때문에 남은 것이고, 진동자가 바닥에서도 갖는 에너지다.</p>
+    <div class="box thm" id="thm-oscillator-spectrum"><div class="box-h">진동자의 준위</div>
+      <p>\(L^2(\mathbb R)\)에서 \(H = p^2/(2m) + \tfrac12m\omega^2x^2\)의 스펙트럼은 다음 고유값들뿐이고, 어느 것도 축퇴하지 않는다.</p>
+      <div class="formula" id="eq-oscillator-spectrum">\[ E_n = \hbar\omega\Big(n + \frac12\Big), \; n = 0, 1, 2, \ldots \]</div>
+      <p>바닥 상태 \(\lvert0\rangle\)는 \(a\lvert0\rangle = 0\)으로 정해지고, \(\lvert n\rangle = \tfrac1{\sqrt{n!}}(a^\dagger)^n\lvert0\rangle\)들이 정규직교 기저를 이룬다. 위상을 이렇게 고르면</p>
+      <div class="formula" id="eq-oscillator-matrix-elements">\[ \begin{aligned} a\lvert n\rangle &= \sqrt n\,\lvert n - 1\rangle \\ a^\dagger\lvert n\rangle &= \sqrt{n + 1}\,\lvert n + 1\rangle \\ \langle n'\vert x\vert n\rangle &= \sqrt{\frac\hbar{2m\omega}}\,\big(\sqrt n\,\delta_{n', n-1} \\ &\quad + \sqrt{n + 1}\,\delta_{n', n+1}\big) \\ \langle n'\vert p\vert n\rangle &= -i\sqrt{\frac{m\hbar\omega}2}\,\big(\sqrt n\,\delta_{n', n-1} \\ &\quad - \sqrt{n + 1}\,\delta_{n', n+1}\big) \end{aligned} \]</div>
+      <p>이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>아래로 내려간다.</i> \(\lvert\nu\rangle\)가 \(N\)의 크기 1인 고유벡터이고 고유값이 \(\nu\)라 하자. \(\nu = \langle\nu\vert a^\dagger a\vert\nu\rangle = \lVert a\lvert\nu\rangle\rVert^2 \ge 0\)이다. \([N, a] = -a\)에서 \(Na\lvert\nu\rangle = (\nu - 1)a\lvert\nu\rangle\)이므로 \(a\lvert\nu\rangle\)는 0이거나 고유값이 \(\nu - 1\)인 고유벡터다. 0인 것은 크기 \(\sqrt\nu\)가 0일 때뿐이다.</p>
+    <p>(2) <i>멈춰야 한다.</i> \(\nu\)가 정수가 아니면 \(a\)를 되풀이해 고유값이 음수인 고유벡터가 나오고, 이는 (1)과 어긋난다. 따라서 \(\nu\)는 0 이상의 정수이고, 내려가는 사슬은 \(a\lvert0\rangle = 0\)에서 멈춘다.</p>
+    <p>(3) <i>바닥은 하나다.</i> 위치 표현에서 \(a\psi_0 = 0\)은 \(\psi_0' = -\tfrac{m\omega}\hbar x\psi_0\)이다. 1차 방정식이라 해가 상수배를 빼고 하나뿐이고, 제곱 적분 가능하다.</p>
+    <div class="formula" id="eq-oscillator-ground-state">\[ \psi_0(x) = \Big(\frac{m\omega}{\pi\hbar}\Big)^{1/4}e^{-m\omega x^2/(2\hbar)} \]</div>
+    <p>(4) <i>위로 올라간다.</i> \([N, a^\dagger] = a^\dagger\)에서 \(a^\dagger\lvert n\rangle\)는 고유값이 \(n + 1\)이고 크기의 제곱이 \(\langle n\vert aa^\dagger\vert n\rangle = n + 1\)이다. 그래서 모든 \(n\)이 나오고 위의 규격화가 맞는다. 축퇴도 없다. \(n \ge 1\)인 고유 공간에서 \(a\)는 어떤 벡터도 0으로 만들지 않으므로, 그 차원은 한 칸 아래 고유 공간의 차원보다 클 수 없고, 바닥의 차원이 1이다.</p>
+    <p>(5) <i>빠진 것이 없다.</i> \((a^\dagger)^n\psi_0\)은 위치 표현에서 에르미트 다항식에 \(\psi_0\)을 곱한 것, 곧 <a href="../../math-phys/chapters/ch13.html#eq-qho-eigenfunctions">학부 13장의 진동자 고유함수</a>다. 이 함수들이 \(L^2(\mathbb R)\)의 기저라는 것은 증명 없이 쓴다(학부 16장도 결과만 썼다). 고유벡터의 기저가 있으므로 다른 스펙트럼은 없다. 행렬 원소는 식 <a class="ref" href="#eq-ladder-definition"></a>에 \(a\)와 \(a^\dagger\)의 작용을 넣은 것이다. ∎</p>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 300" role="img" aria-label="조화 진동자의 준위 사다리. 에너지는 2분의 1, 2분의 3, 2분의 5로 고르고, a 대거가 한 칸 올리고 a가 한 칸 내린다. 바닥에서 a를 작용하면 0이 된다"><defs><marker id="f0303-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0303-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><path d="M91.2,36.7 C127.5,186.9 163.7,262 200,262 C236.3,262 272.5,186.9 308.8,36.7" class="s-line"/><line x1="166.0" y1="240.0" x2="234.0" y2="240.0" class="s-acc" style="stroke-width:3"/><text x="325.9" y="245.0" class="t-math">|0⟩</text><text x="36.0" y="245.0" class="t-math" text-anchor="middle">½</text><line x1="141.1" y1="196.0" x2="258.9" y2="196.0" class="s-acc" style="stroke-width:3"/><text x="325.9" y="201.0" class="t-math">|1⟩</text><text x="36.0" y="201.0" class="t-math" text-anchor="middle">3/2</text><line x1="124.0" y1="152.0" x2="276.0" y2="152.0" class="s-acc" style="stroke-width:3"/><text x="325.9" y="157.0" class="t-math">|2⟩</text><text x="36.0" y="157.0" class="t-math" text-anchor="middle">5/2</text><line x1="110.0" y1="108.0" x2="290.0" y2="108.0" class="s-acc" style="stroke-width:3"/><text x="325.9" y="113.0" class="t-math">|3⟩</text><text x="36.0" y="113.0" class="t-math" text-anchor="middle">7/2</text><line x1="98.0" y1="64.0" x2="302.0" y2="64.0" class="s-acc" style="stroke-width:3"/><text x="325.9" y="69.0" class="t-math">|4⟩</text><text x="36.0" y="69.0" class="t-math" text-anchor="middle">9/2</text><text x="36.0" y="26.6" class="t-math" text-anchor="middle"><tspan font-style="italic">E</tspan>/ħ<tspan font-style="italic">ω</tspan></text><line x1="215.3" y1="237.0" x2="215.3" y2="199.0" class="s-acc2" marker-end="url(#f0303-b)"/><line x1="184.7" y1="199.0" x2="184.7" y2="237.0" class="s-line" marker-end="url(#f0303-d)"/><text x="222.3" y="223.0" class="t-math acc2"><tspan font-style="italic">a</tspan><tspan font-size="11" dy="-5">†</tspan></text><text x="177.7" y="223.0" class="t-math dim" text-anchor="end"><tspan font-style="italic">a</tspan></text><line x1="215.3" y1="193.0" x2="215.3" y2="155.0" class="s-acc2" marker-end="url(#f0303-b)"/><line x1="184.7" y1="155.0" x2="184.7" y2="193.0" class="s-line" marker-end="url(#f0303-d)"/><text x="222.3" y="179.0" class="t-math acc2">√2<tspan font-style="italic">a</tspan><tspan font-size="11" dy="-5">†</tspan></text><text x="177.7" y="179.0" class="t-math dim" text-anchor="end">√2<tspan font-style="italic">a</tspan></text><line x1="215.3" y1="149.0" x2="215.3" y2="111.0" class="s-acc2" marker-end="url(#f0303-b)"/><line x1="184.7" y1="111.0" x2="184.7" y2="149.0" class="s-line" marker-end="url(#f0303-d)"/><text x="222.3" y="135.0" class="t-math acc2">√3<tspan font-style="italic">a</tspan><tspan font-size="11" dy="-5">†</tspan></text><text x="177.7" y="135.0" class="t-math dim" text-anchor="end">√3<tspan font-style="italic">a</tspan></text><line x1="184.7" y1="243.0" x2="184.7" y2="262.0" class="s-line" stroke-dasharray="3 3" marker-end="url(#f0303-d)"/><text x="194.7" y="278.0" class="t-math dim" text-anchor="middle"><tspan font-style="italic">a</tspan>|0⟩ = 0</text></svg></div>
+      <figcaption><b>그림 3-3.</b> 준위의 사다리. \(a^\dagger\)는 한 칸 올리고 \(a\)는 한 칸 내리며, 화살표 옆의 수가 행렬 원소다. 바닥에서 \(a\)를 작용하면 0이고 상태가 아니다.</figcaption>
+    </figure>
+    <p>시간 전개도 대수로 끝난다. \(\tfrac1{i\hbar}[a, H] = -i\omega a\)이므로 하이젠베르크 묘사에서</p>
+    <div class="formula" id="eq-oscillator-heisenberg-solution">\[ \begin{aligned} a_H(t) &= a\,e^{-i\omega t} \\ x_H(t) &= x\cos\omega t + \frac p{m\omega}\sin\omega t \\ p_H(t) &= p\cos\omega t - m\omega\,x\sin\omega t \end{aligned} \]</div>
+    <p>이다. 고전 진동자의 해와 같다. 그런데 정상 상태에서는 \(\langle x\rangle = \langle p\rangle = 0\)이라 아무것도 움직이지 않는다. 고전 진동에 해당하는 상태는 3.5절에서 만든다.</p>
+
+    <div class="box ex" id="ex-oscillator-moments"><div class="box-h">준위 \(n\)에서 \(x^2\), \(p^2\), \(x^4\)의 기댓값</div>
+      <p>(가) \(\langle n\vert x^2\vert n\rangle\)과 \(\langle n\vert p^2\vert n\rangle\)을 구하고 \(\Delta x\,\Delta p\)를 말하라. (나) \(\langle n\vert x^4\vert n\rangle\)을 구하라. (다) 운동 에너지와 퍼텐셜 에너지의 평균을 견주어라.</p>
+      <p><b>풀이.</b> (가) \(x^2 = \tfrac\hbar{2m\omega}(a^2 + a^{\dagger2} + aa^\dagger + a^\dagger a)\)에서 준위를 바꾸지 않는 항은 \(aa^\dagger + a^\dagger a = 2N + 1\)이다. \(p^2\)에서도 같다.</p>
+      <div class="formula" id="eq-oscillator-second-moments">\[ \begin{aligned} \langle n\vert x^2\vert n\rangle &= \frac\hbar{m\omega}\Big(n + \frac12\Big) \\ \langle n\vert p^2\vert n\rangle &= m\hbar\omega\Big(n + \frac12\Big) \end{aligned} \]</div>
+      <p>평균이 0이므로 \(\Delta x\,\Delta p = \hbar(n + \tfrac12)\)이다. 바닥 상태만 하한 \(\hbar/2\)를 이룬다.</p>
+      <p>(나) \(\langle x^4\rangle = \lVert x^2\lvert n\rangle\rVert^2\)이다. \(x^2\lvert n\rangle\)에는 세 상태가 들어 있다.</p>
+      <div class="formula">\[ \begin{aligned} x^2\lvert n\rangle &= \frac\hbar{2m\omega}\Big[\sqrt{n(n - 1)}\,\lvert n - 2\rangle \\ &\quad + (2n + 1)\lvert n\rangle \\ &\quad + \sqrt{(n + 1)(n + 2)}\,\lvert n + 2\rangle\Big] \end{aligned} \]</div>
+      <p>계수의 제곱을 더하면 \(n(n - 1) + (2n + 1)^2 + (n + 1)(n + 2) = 6n^2 + 6n + 3\)이므로</p>
+      <div class="formula" id="eq-oscillator-fourth-moment">\[ \langle n\vert x^4\vert n\rangle = \frac34\Big(\frac\hbar{m\omega}\Big)^2(2n^2 + 2n + 1) \]</div>
+      <p>이다. (다) \(\langle p^2\rangle/(2m) = \tfrac12m\omega^2\langle x^2\rangle = \tfrac12E_n\)으로 언제나 반반이다.</p>
+      <p><b>확인.</b> \(n = 0\)이면 \(\langle x^4\rangle = 3\langle x^2\rangle^2\)으로 가우스 분포의 값이다. \(n\)이 크면 \(\langle x^4\rangle/\langle x^2\rangle^2 \to \tfrac32\)이고, 이것은 고전 진동 \(x = A\cos\omega t\)를 한 주기 평균한 \(\tfrac38A^4\)을 \((\tfrac12A^2)^2\)으로 나눈 값과 같다.</p>
+      <p><b>어디에 쓰이나.</b> (나)에 \(g\)를 곱하면 퍼텐셜에 \(gx^4\)을 더했을 때 준위가 움직이는 양의 첫 근사, <a href="ch10.html#eq-anharmonic-level-shift">10장의 비조화 진동자의 준위 이동</a>이다.</p>
+    </div>
+    <p>수치 계산에서는 이 행렬들을 유한한 크기로 자른다. 자르면 무엇이 깨지는지 가장 작은 경우로 보자.</p>
+    <div class="box calc" id="calc-oscillator-ladder-matrix"><div class="box-h">4차원에서 자른 진동자: \(x\), \(p\), 교환자, 에너지</div>
+      <p>진동자 단위 \(\hbar = m = \omega = 1\)을 쓴다. \(\lvert0\rangle, \ldots, \lvert3\rangle\)만 남기고 식 <a class="ref" href="#eq-oscillator-matrix-elements"></a>의 행렬을 4×4로 자른다. \([x, p] = i\)가 유지되는지 본다.</p>
+      <p><b>계산.</b> (1) <i>행렬.</i> \(a\)는 대각선 바로 위에 \(1, \sqrt2, \sqrt3\)이 있고, \(x = (a + a^\dagger)/\sqrt2\)는</p>
+      <div class="formula">\[ x = \frac1{\sqrt2}\begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & \sqrt2 & 0 \\ 0 & \sqrt2 & 0 & \sqrt3 \\ 0 & 0 & \sqrt3 & 0 \end{pmatrix} \]</div>
+      <p>이다. \(p = (a - a^\dagger)/(i\sqrt2)\)는 같은 자리에 \(\mp i\)를 곱한 것이다.</p>
+      <p>(2) <i>두 곱.</i> \(a^\dagger a = \operatorname{diag}(0, 1, 2, 3)\)이다. \(aa^\dagger\)는 \(\operatorname{diag}(1, 2, 3, 0)\)이다. 마지막 자리는 4여야 하지만 \(a^\dagger\lvert3\rangle\)가 갈 자리 \(\lvert4\rangle\)가 없어 0이 되었다.</p>
+      <p>(3) <i>교환자.</i> \(xp - px = \tfrac1{2i}[a + a^\dagger, a - a^\dagger] = i[a, a^\dagger]\)이므로 \([x, p]/i = \operatorname{diag}(1, 1, 1, -3)\)이다.</p>
+      <p>(4) <i>에너지.</i> \(\tfrac12(p^2 + x^2) = \tfrac12(aa^\dagger + a^\dagger a) = \operatorname{diag}(\tfrac12, \tfrac32, \tfrac52, \tfrac32)\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \([x, p]/i\)의 대각 성분은 \(1, 1, 1, -3\)이고 나머지는 0이다. \(\tfrac12(p^2 + x^2)\)의 대각 성분은 \(\tfrac12, \tfrac32, \tfrac52, \tfrac32\)이고, 마지막 준위만 \(\tfrac72\)이 아니라 틀린 값이다.</p>
+      <p><b>확인.</b> 유한한 행렬에서는 \(\operatorname{tr}(xp) = \operatorname{tr}(px)\)이므로 교환자의 대각합은 반드시 0이다. \(1 + 1 + 1 - 3 = 0\)이다. 그래서 \([x, p] = i\hbar\)를 만족하는 유한 차원 행렬은 없고, 어떤 크기로 자르든 마지막 자리에 \(-(\text{차원} - 1)\)이 나온다.</p>
+    </div>
+    <p>틀린 것은 맨 끝 한 칸이다. 상태가 그 칸에 닿지 않으면 결과는 믿을 수 있다. 몇 칸이면 충분한지는 <a class="ref" href="#code-coherent-state"></a>에서 잰다. 퍼텐셜에 \(x^4\)이 있으면 끝의 세 준위에 걸친 성분 넷(대각 성분은 끝의 둘)이 틀리므로 더 넉넉히 잡아야 한다.</p>
+  </section>
+
+  <!-- ============================================================ 3.5 -->
+  <section id="s5">
+    <h2>결맞음 상태</h2>
+    <p>용수철에 매단 추는 흔들린다. 그런데 3.4절의 정상 상태에서는 \(n\)이 아무리 커도 \(\langle x\rangle\)가 언제나 0이고, 확률 분포가 멈춰 있다. \(n\)을 키우는 것만으로는 고전 운동이 나오지 않는다. 흔들리려면 이웃한 준위의 중첩이 필요하고, 고전 궤적처럼 보이려면 위치와 운동량의 폭이 함께 작아야 하며, 그 폭이 시간이 지나도 퍼지지 않아야 한다. 이 조건을 모두 만족하는 상태가 있을까? 바닥 상태는 폭이 가장 작고 퍼지지 않지만 움직이지 않는다. 그러면 바닥 상태를 통째로 옮겨 놓으면 어떨까.</p>
+    <p>고전 진동자의 위치와 운동량을 복소수 하나 \(\alpha = \sqrt{\tfrac{m\omega}{2\hbar}}\,(x + \tfrac{ip}{m\omega})\)로 묶으면 해는 \(\alpha e^{-i\omega t}\)이다. 양자에서 이 수의 자리에 있는 것이 \(a\)다. \(a\)는 자기수반이 아니어서 관측 가능량이 아니지만, 고유벡터는 있다.</p>
+    <div class="box def" id="def-coherent-state"><div class="box-h">결맞음 상태</div>
+      <p>복소수 \(\alpha\)에 대해 다음을 만족하는 크기 1인 벡터 \(\lvert\alpha\rangle\)를 <span class="term">결맞음 상태</span> <span class="en">(coherent state)</span>라 한다.</p>
+      <div class="formula" id="eq-coherent-eigenvalue">\[ a\,\lvert\alpha\rangle = \alpha\,\lvert\alpha\rangle \]</div>
+    </div>
+    <p>\(\lvert\alpha\rangle = \sum_nc_n\lvert n\rangle\)로 놓으면 \(\sqrt{n + 1}\,c_{n+1} = \alpha c_n\)이므로 \(c_n = c_0\alpha^n/\sqrt{n!}\)이다. 크기의 제곱은 \(\lvert c_0\rvert^2\sum_n\lvert\alpha\rvert^{2n}/n! = \lvert c_0\rvert^2e^{\lvert\alpha\rvert^2}\)이고, 모든 \(\alpha\)에서 유한하다. \(c_0 > 0\)으로 위상을 정하면</p>
+    <div class="formula" id="eq-coherent-state-expansion">\[ \lvert\alpha\rangle = e^{-\lvert\alpha\rvert^2/2}\sum_{n=0}^\infty\frac{\alpha^n}{\sqrt{n!}}\,\lvert n\rangle \]</div>
+    <p>이다. 에너지를 재어 \(n\)번째 준위를 얻을 확률은 \(\Pr(n) = e^{-\lvert\alpha\rvert^2}\lvert\alpha\rvert^{2n}/n!\)로, 평균과 분산이 모두 \(\lvert\alpha\rvert^2\)인 푸아송 분포다. 이제 이 상태가 옮겨 놓은 바닥 상태임을 보인다. 유니타리 연산자</p>
+    <div class="formula" id="eq-displacement-operator">\[ \begin{aligned} D(\alpha) &= e^{\alpha a^\dagger - \alpha^*a} \\ &= e^{-\lvert\alpha\rvert^2/2}\,e^{\alpha a^\dagger}e^{-\alpha^*a} \end{aligned} \]</div>
+    <p>를 보자. 둘째 줄은 <a href="../../math-phys-grad/chapters/ch03.html#eq-bch-formula">대학원 수리 3장의 베이커-캠벨-하우스도르프 공식</a>이다(거기서는 작은 행렬에 대한 식이다. 여기서는 수 상태에 작용시킨 급수가 모든 \(\alpha\)에서 수렴하므로 항별 계산으로 같은 등식이 나온다). \([\alpha a^\dagger, -\alpha^*a] = \lvert\alpha\rvert^2\)이 수여서 급수가 첫 교환자에서 끝나고 \(e^{X + Y} = e^Xe^Ye^{-[X, Y]/2}\)가 정확하다. 바닥에 작용하면 \(e^{-\alpha^*a}\lvert0\rangle = \lvert0\rangle\)이고 \(e^{\alpha a^\dagger}\)이 식 <a class="ref" href="#eq-coherent-state-expansion"></a>의 급수를 만든다. 곧 \(\lvert\alpha\rangle = D(\alpha)\lvert0\rangle\)다. <a href="../../math-phys-grad/chapters/ch03.html#eq-hadamard-lemma">대학원 수리 3장의 아다마르 보조정리</a>에서 \(D^\dagger(\alpha)\,a\,D(\alpha) = a + \alpha\)이므로 \(D(\alpha)\)는 \(x\)와 \(p\)를 수만큼 옮기는 연산자다.</p>
+    <div class="formula" id="eq-coherent-means">\[ \begin{aligned} \langle x\rangle &= \sqrt{\frac{2\hbar}{m\omega}}\operatorname{Re}\alpha \equiv x_c \\ \langle p\rangle &= \sqrt{2m\hbar\omega}\operatorname{Im}\alpha \equiv p_c \\ \Delta x &= \sqrt{\frac\hbar{2m\omega}} \\ \Delta p &= \sqrt{\frac{m\hbar\omega}2} \end{aligned} \]</div>
+    <p>옮기기만 했으므로 폭은 바닥 상태의 것이고 \(\Delta x\,\Delta p = \hbar/2\)다. 파동함수는 \(\psi_\alpha(x) = e^{ip_cx/\hbar}\psi_0(x - x_c)\)에 전체 위상을 곱한 것, 곧 <a href="ch02.html#thm-minimum-uncertainty-gaussian">2장 정리 2.2</a>의 최소 불확정성 상태 가운데 폭이 진동자와 맞는 것이다.</p>
+    <div class="box thm" id="thm-coherent-state-evolution"><div class="box-h">결맞음 상태의 시간 전개</div>
+      <p>\(H = \hbar\omega(N + \tfrac12)\)인 진동자에서 결맞음 상태는 결맞음 상태로 남고, 매개변수만 고전 진동자의 해를 따라 돈다.</p>
+      <div class="formula" id="eq-coherent-evolution">\[ e^{-iHt/\hbar}\,\lvert\alpha\rangle = e^{-i\omega t/2}\,\lvert\alpha e^{-i\omega t}\rangle \]</div>
+      <p>따라서 \(\Delta x\), \(\Delta p\)는 식 <a class="ref" href="#eq-coherent-means"></a>의 값으로 일정하고, 평균은 고전 궤적이다.</p>
+      <div class="formula" id="eq-coherent-trajectory">\[ \begin{aligned} \langle x\rangle_t &= x_c\cos\omega t + \frac{p_c}{m\omega}\sin\omega t \\ \langle p\rangle_t &= p_c\cos\omega t - m\omega x_c\sin\omega t \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> 식 <a class="ref" href="#eq-coherent-state-expansion"></a>의 항마다 \(e^{-i\omega(n + 1/2)t}\)가 붙는다. \(\alpha^ne^{-in\omega t} = (\alpha e^{-i\omega t})^n\)이고 \(\lvert\alpha e^{-i\omega t}\rvert = \lvert\alpha\rvert\)이므로 첫 식이다. 식 <a class="ref" href="#eq-coherent-means"></a>에 \(\alpha e^{-i\omega t}\)를 넣고 실수부와 허수부를 나누면 둘째 식이다. ∎</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 292" role="img" aria-label="위상 평면에서 결맞음 상태의 원판이 반지름 2루트2인 원을 따라 시계 방향으로 돈다. 원판의 크기는 바닥 상태와 같다"><defs><marker id="f0304-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0304-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="42.0" y1="142.0" x2="328.0" y2="142.0" class="s-line" marker-end="url(#f0304-d)"/><line x1="182.0" y1="263.0" x2="182.0" y2="14.0" class="s-line" marker-end="url(#f0304-d)"/><circle cx="182" cy="142" r="101.8" class="s-faint" stroke-dasharray="4 4"/><circle cx="283.8" cy="142.0" r="25.5" class="f-acc-soft" style="stroke:var(--accent);stroke-width:2"/><text x="283.8" y="147.0" class="t-math" text-anchor="middle">0</text><circle cx="232.9" cy="230.2" r="25.5" class="f-surface" style="stroke:var(--accent);stroke-width:2"/><text x="232.9" y="235.2" class="t-math" text-anchor="middle">π/3</text><circle cx="131.1" cy="230.2" r="25.5" class="f-surface" style="stroke:var(--accent);stroke-width:2"/><text x="131.1" y="235.2" class="t-math" text-anchor="middle">2π/3</text><circle cx="80.2" cy="142.0" r="25.5" class="f-surface" style="stroke:var(--accent);stroke-width:2"/><text x="80.2" y="147.0" class="t-math" text-anchor="middle">π</text><circle cx="182.0" cy="142.0" r="25.5" class="s-line" stroke-dasharray="3 3"/><text x="212.0" y="130.0" class="t-math dim">|0⟩</text><path d="M275,183.5 C271.7,191 267.4,198 262.4,204.4" class="s-acc2" style="stroke-width:2.2" marker-end="url(#f0304-b)"/><text x="332.0" y="147.0" class="t-math"><tspan font-style="italic">x</tspan></text><text x="190.0" y="26.0" class="t-math"><tspan font-style="italic">p</tspan></text><text x="16.0" y="282.0" class="t">(가) 위상 평면. 원판의 반지름은 Δ<tspan font-style="italic">x</tspan> = Δ<tspan font-style="italic">p</tspan></text></svg><svg viewBox="0 0 380 292" role="img" aria-label="포물선 퍼텐셜 안에서 결맞음 상태의 확률 밀도. 오메가 t가 0, 3분의 파이, 2분의 파이, 3분의 2파이, 파이일 때의 다섯 봉우리가 같은 모양이다"><path d="M69.7,33.6 C108.5,177.9 147.2,250 186,250 C224.8,250 263.5,177.9 302.3,33.6" class="s-line"/><line x1="36.4" y1="83.5" x2="335.6" y2="83.5" class="s-faint" stroke-dasharray="4 4"/><path d="M193.8,83.5 C199.6,83.4 205.5,83.4 211.4,83 C217.3,82.7 223.2,82.1 229.1,80.4 C234.9,78.7 240.8,75.9 246.7,71.5 C252.6,67.2 258.5,61.4 264.4,56.5 C270.2,51.6 276.1,48.1 282,48 C287.9,48 293.8,51.4 299.7,56.3 C305.5,61.1 311.4,66.9 317.3,71.3 C323.2,75.7 329.1,78.6 335,80.3 C340.8,82 346.7,82.7 352.6,83" class="s-acc" style="stroke-width:3"/><text x="282.2" y="41.0" class="t-math" text-anchor="middle">0</text><path d="M145.7,83.5 C152.2,83.4 158.8,83.4 165.3,82.9 C171.9,82.4 178.4,81.5 185,79.1 C191.5,76.6 198.1,72.3 204.6,66.8 C211.2,61.2 217.7,54.5 224.3,50.9 C230.8,47.2 237.4,47.2 243.9,50.9 C250.5,54.5 257,61.2 263.5,66.8 C270.1,72.3 276.6,76.6 283.2,79.1 C289.7,81.5 296.3,82.4 302.8,82.9 C309.4,83.4 315.9,83.4 322.5,83.5" class="s-acc2" style="stroke-width:2"/><text x="234.1" y="41.0" class="t-math" text-anchor="middle">π/3</text><path d="M97.6,83.5 C104.1,83.4 110.7,83.4 117.2,82.9 C123.8,82.4 130.3,81.5 136.9,79.1 C143.4,76.6 150,72.3 156.5,66.8 C163.1,61.2 169.6,54.5 176.2,50.9 C182.7,47.2 189.3,47.2 195.8,50.9 C202.4,54.5 208.9,61.2 215.5,66.8 C222,72.3 228.6,76.6 235.1,79.1 C241.7,81.5 248.2,82.4 254.8,82.9 C261.3,83.4 267.9,83.4 274.4,83.5" class="s-acc2" style="stroke-width:2"/><text x="186.0" y="41.0" class="t-math" text-anchor="middle">π/2</text><path d="M49.5,83.5 C56.1,83.4 62.6,83.4 69.2,82.9 C75.7,82.4 82.3,81.5 88.8,79.1 C95.4,76.6 101.9,72.3 108.5,66.8 C115,61.2 121.5,54.5 128.1,50.9 C134.6,47.2 141.2,47.2 147.7,50.9 C154.3,54.5 160.8,61.2 167.4,66.8 C173.9,72.3 180.5,76.6 187,79.1 C193.6,81.5 200.1,82.4 206.7,82.9 C213.2,83.4 219.8,83.4 226.3,83.5" class="s-acc2" style="stroke-width:2"/><text x="137.9" y="41.0" class="t-math" text-anchor="middle">2π/3</text><path d="M19.4,83 C25.3,82.7 31.2,82 37,80.3 C42.9,78.6 48.8,75.7 54.7,71.3 C60.6,66.9 66.5,61.1 72.3,56.3 C78.2,51.4 84.1,48 90,48 C95.9,48.1 101.8,51.6 107.6,56.5 C113.5,61.4 119.4,67.2 125.3,71.5 C131.2,75.9 137.1,78.7 142.9,80.4 C148.8,82.1 154.7,82.7 160.6,83 C166.5,83.4 172.4,83.4 178.2,83.5" class="s-acc" style="stroke-width:2"/><text x="89.8" y="41.0" class="t-math" text-anchor="middle">π</text><text x="288.0" y="153.8" class="t-math dim"><tspan font-style="italic">V</tspan>(<tspan font-style="italic">x</tspan>)</text><text x="16.0" y="282.0" class="t">(나) |<tspan font-style="italic">ψ</tspan>(<tspan font-style="italic">x</tspan>)|<tspan font-size="10" dy="-5">2</tspan><tspan dy="5">의 모양은 그대로다</tspan></text></svg></div>
+      <figcaption><b>그림 3-4.</b> \(\alpha = 2\)인 결맞음 상태(진동자 단위). 숫자는 \(\omega t\)다. (가) 위상 평면에서 바닥 상태와 크기가 같은 원판이 고전 궤도를 따라 돈다. (나) 위치의 확률 밀도는 모양을 지키며 오간다. 봉우리의 밑선은 평균 에너지의 높이다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-coherent-trapped-ion"><div class="box-h">덫 속에서 흔들리는 이온</div>
+      <p>질량 \(M = 40\) u인 이온이 \(\omega/(2\pi) = 1.00\) MHz인 덫의 바닥 상태에 있다. 덫의 중심을 갑자기 \(d = 1.00\) μm 옮긴다. (가) 새 덫에서 이온의 상태가 결맞음 상태임을 보이고 \(\lvert\alpha\rvert\)와 평균 \(\bar n\)을 구하라. (나) 폭과 진폭의 비, 에너지의 상대적인 폭을 구하라. (다) 가장 빠를 때의 속력은?</p>
+      <p><b>풀이.</b> (가) 갑자기 옮기는 동안 파동함수는 그대로다. 새 중심에서 보면 옮겨 놓은 바닥 상태이므로 \(x_c = -d\), \(p_c = 0\)인 결맞음 상태이고, \(\lvert\alpha\rvert = d\sqrt{M\omega/(2\hbar)}\)다. \(\sqrt{\hbar/(M\omega)} = 15.9\) nm이므로 \(\lvert\alpha\rvert = 44.5\), \(\bar n = \lvert\alpha\rvert^2 = 1.98 \times 10^3\)이다.</p>
+      <p>(나) 폭은 \(\Delta x = 11.2\) nm로 진폭의 \(1/(2\lvert\alpha\rvert) = 1.1\%\)다. 에너지는 \(\Delta n/\bar n = 1/\lvert\alpha\rvert = 2.2\%\)의 폭을 갖는다.</p>
+      <p>(다) 고전 진동과 같으므로 \(\omega d = 6.28\) m/s이다.</p>
+      <p><b>확인.</b> \(\bar n\hbar\omega = 1.98 \times 10^3 \times 4.136 \times 10^{-9}\ \mathrm{eV} = 8.18\) μeV는 고전 에너지 \(\tfrac12M\omega^2d^2 = 1.31 \times 10^{-24}\) J과 같다. <a href="../../math-phys/chapters/ch13.html#ex-sudden-displacement">학부 13장의 옮겨진 덫 예제</a>는 에르미트 다항식의 생성 함수로 같은 푸아송 분포를 얻었다. 여기서는 \(D(\alpha)\) 하나로 끝난다. 두 비가 모두 \(1/\lvert\alpha\rvert\)로 주는 것이 고전 극한의 뜻이다.</p>
+      <p><b>어디에 쓰이나.</b> 레이저의 빛은 전자기장의 한 모드가 결맞음 상태에 있는 것에 가깝다. 고전 원천이 장을 결맞음 상태로 만든다는 계산(<a class="ref" href="#prob-forced-oscillator-coherent"></a>)은 『양자장론』 5장의 도형 계산에서 가장 간단한 예다.</p>
+    </div>
+
+    <h3 id="s5-overcomplete">너무 많은 기저</h3>
+    <p>서로 다른 두 결맞음 상태는 직교하지 않는다. 식 <a class="ref" href="#eq-coherent-state-expansion"></a>의 급수를 곱해 더하면</p>
+    <div class="formula" id="eq-coherent-overlap">\[ \begin{aligned} \langle\beta\vert\alpha\rangle &= e^{-\frac12\lvert\alpha\rvert^2 - \frac12\lvert\beta\rvert^2 + \beta^*\alpha} \\ \lvert\langle\beta\vert\alpha\rangle\rvert^2 &= e^{-\lvert\alpha - \beta\rvert^2} \end{aligned} \]</div>
+    <p>이다. 자기수반이 아닌 연산자의 고유벡터는 직교할 까닭이 없다. 그래도 모두 모으면 완비성 관계가 성립한다. 복소평면의 넓이 요소를 \(d^2\alpha = d(\operatorname{Re}\alpha)\,d(\operatorname{Im}\alpha)\)로 쓰면</p>
+    <div class="formula" id="eq-coherent-overcompleteness">\[ \int\frac{d^2\alpha}\pi\,\lvert\alpha\rangle\langle\alpha\rvert = 1 \]</div>
+    <p>이다. <b>유도.</b> \(\alpha = re^{i\vartheta}\)로 두고 \(\langle n\vert\cdot\vert n'\rangle\) 성분을 구하면</p>
+    <div class="formula">\[ \begin{aligned} &\frac1\pi\int_0^\infty r\,dr\,e^{-r^2}\frac{r^{n + n'}}{\sqrt{n!\,n'!}} \\ &\quad \times \int_0^{2\pi}d\vartheta\,e^{i(n - n')\vartheta} \\ &= \delta_{nn'}\,\frac1{n!}\int_0^\infty s^ne^{-s}ds = \delta_{nn'} \end{aligned} \]</div>
+    <p>이다(\(s = r^2\)). 각의 적분이 비대각 성분을 지우고, 남은 적분이 \(n!\)이다. 직교하지 않는데 완비인 이런 모임을 <span class="term">과완비</span> <span class="en">(overcomplete)</span>하다고 한다. 벡터 하나를 결맞음 상태로 펼치는 방법은 하나가 아니지만, 식 <a class="ref" href="#eq-coherent-overcompleteness"></a>을 끼워 넣어 얻는 전개는 언제나 쓸 수 있다.</p>
+    <div class="callout warn"><strong>규격화와 측도의 관례</strong><p>이 책의 \(\lvert\alpha\rangle\)는 크기가 1이다. \(e^{\alpha a^\dagger}\lvert0\rangle\)처럼 규격화하지 않은 꼴을 쓰면 완비성 관계의 적분에 \(e^{-\lvert\alpha\rvert^2}\)이 따로 들어간다. <a href="../../math-phys-grad/chapters/ch20.html#thm-fermion-coherent-states">대학원 수리 20장의 페르미온 결맞음 상태</a>가 이 꼴이다. \(d^2\alpha\)를 실수부와 허수부의 곱의 두 배로 정의하고 \(2\pi\)로 나누는 책도 있다.</p></div>
+
+    <div class="box code" id="code-coherent-state" data-run="python" data-packages="numpy" data-check="calc-oscillator-ladder-matrix eq-coherent-trajectory">
+      <div class="box-h">잘린 공간의 결맞음 상태와 필요한 차원</div>
+      <p><a class="ref" href="#calc-oscillator-ladder-matrix"></a>의 4×4 행렬을 다시 만들고, 같은 함수로 60차원의 \(x\), \(p\), \(H = \tfrac12(p^2 + x^2)\)을 만든다. \(\alpha = 2\)인 결맞음 상태를 \(H\)의 고유분해로 시간 전개해 푸아송 분포의 평균과 분산, 식 <a class="ref" href="#eq-coherent-trajectory"></a>의 궤적, \(\Delta x\,\Delta p\)를 확인한다. 이어서 차원을 줄여 가며 잘라서 생기는 오차를 잰다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def ladder(dim):              # dim차원에서 자른 a. n = 0, …, dim-1
+    return np.diag(np.sqrt(np.arange(1, dim)), 1)
+
+def xp(dim):                  # 진동자 단위의 x, p
+    a = ladder(dim)
+    return (a + a.T) / np.sqrt(2), (a - a.T) / (1j * np.sqrt(2))
+
+# 1) 손 계산 3.2: 4×4
+x, p = xp(4)
+C = (x @ p - p @ x) / 1j
+assert np.allclose(C, np.diag([1, 1, 1, -3]))
+assert np.allclose((p @ p + x @ x) / 2, np.diag([0.5, 1.5, 2.5, 1.5]))
+
+# 2) 결맞음 상태 α = 2의 시간 전개
+def coherent(al, dim):        # c_n = e^{-|α|²/2} α^n/√n!
+    c = np.zeros(dim, dtype=complex)
+    c[0] = np.exp(-abs(al)**2 / 2)
+    for n in range(1, dim):
+        c[n] = c[n - 1] * al / np.sqrt(n)
+    return c
+
+def mean(A, psi):
+    return np.vdot(psi, A @ psi).real
+
+def width(A, psi):
+    return np.sqrt(mean(A @ A, psi) - mean(A, psi)**2)
+
+al, dim = 2.0, 60
+psi0 = coherent(al, dim)
+prob, num = abs(psi0)**2, np.arange(dim)
+nbar = prob @ num
+assert np.linalg.norm(ladder(dim) @ psi0 - al * psi0) &lt; 1e-12
+print(f"n 평균 {nbar:.6f}, 분산 {prob @ (num - nbar)**2:.6f}")
+x, p = xp(dim)
+E, V = np.linalg.eigh((p @ p + x @ x) / 2)
+print(" t/π    &lt;x&gt;       &lt;p&gt;      Δx Δp")
+for s in (1 / 6, 1 / 3, 2 / 3, 5 / 4):
+    t = s * np.pi
+    psi = V @ (np.exp(-1j * E * t) * (V.conj().T @ psi0))
+    X, Y = mean(x, psi), mean(p, psi)
+    # 검산: 고전 궤적 x = x_c cos t, p = -x_c sin t, x_c = 2√2
+    assert abs(X + 1j * Y - 2**1.5 * np.exp(-1j * t)) &lt; 1e-10
+    print(f"{s:.3f} {X:9.6f} {Y:9.6f} "
+          f"{width(x, psi) * width(p, psi):.6f}")
+
+# 3) 넓히기: 공간을 몇 차원에서 잘라야 하나 (한 주기, 41점)
+print("차원  잘린 확률  &lt;x&gt;의 최대 오차")
+for dim in (8, 12, 16, 20, 24):
+    x, p = xp(dim)
+    E, V = np.linalg.eigh((p @ p + x @ x) / 2)
+    c = coherent(al, dim)
+    lost = 1 - np.vdot(c, c).real
+    c = V.conj().T @ (c / np.linalg.norm(c))
+    err = max(abs(mean(x, V @ (np.exp(-1j * E * t) * c))
+                  - 2**1.5 * np.cos(t))
+              for t in np.linspace(0, 2 * np.pi, 41))
+    print(f"{dim:3d}  {lost:.1e}   {err:.1e}")</code></pre>
+      <pre class="code-out"><code>n 평균 4.000000, 분산 4.000000
+ t/π    &lt;x&gt;       &lt;p&gt;      Δx Δp
+0.167  2.449490 -1.414214 0.500000
+0.333  1.414214 -2.449490 0.500000
+0.667 -1.414214 -2.449490 0.500000
+1.250 -2.000000  2.000000 0.500000
+차원  잘린 확률  &lt;x&gt;의 최대 오차
+  8  5.1e-02   5.8e-01
+ 12  9.2e-04   3.2e-02
+ 16  4.9e-06   3.4e-04
+ 20  1.0e-08   1.2e-06
+ 24  9.9e-12   1.7e-09</code></pre>
+      <p class="code-note">첫 줄은 푸아송 분포의 평균과 분산으로 둘 다 \(\lvert\alpha\rvert^2 = 4\)다. 다음 네 줄은 네 시각의 평균과 불확정도의 곱이고, 고전 궤적 \(2\sqrt2\cos t\), \(-2\sqrt2\sin t\)와 \(\tfrac12\)에 맞는다. 마지막 표에서 '잘린 확률'은 남긴 차원 밖에 있는 확률이다. 평균이 4인데도 8차원으로는 궤적이 0.6이나 틀리고, 16차원이면 \(10^{-3}\) 아래다. 잘린 확률이 작아지면 틀린 마지막 준위에 닿지 않아 오차도 함께 준다. 필요한 차원은 평균이 아니라 꼬리가 정한다. 대략 \(\lvert\alpha\rvert^2\)에 표준 편차 \(\lvert\alpha\rvert\)의 여러 배를 더해 잡고, 차원을 늘려 결과가 변하지 않는지 확인한다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3.6 -->
+  <section id="s6">
+    <h2>전파 인자와 파속의 퍼짐</h2>
+    <p>3.2절에서 자유 입자의 위치는 \(\Delta x(0)\,\Delta x(t) \ge \hbar\lvert t\rvert/(2m)\)를 따랐다. 처음에 좁게 가둔 전자는 반드시 퍼진다. 얼마나 빨리, 어떤 모양으로 퍼지는지는 부등식이 말해 주지 않는다. 파동함수 전체의 변화를 구하려면 \(U(t)\)를 위치 표현의 적분 핵으로 적는 것이 편하다. 한 점에서 출발한 입자가 다른 점에 이르는 진폭을 알면, 나머지는 처음 파동함수를 곱해 더하는 일이다. 이 진폭이 4장 경로적분의 주인공이고, 13장의 산란 이론도 이것의 시간에 대한 푸리에 변환에서 출발한다.</p>
+    <div class="box def" id="def-propagator"><div class="box-h">전파 인자</div>
+      <p>시간 전개 연산자의 위치 표현 행렬 원소를 <span class="term">전파 인자</span> <span class="en">(propagator)</span>라 한다.</p>
+      <div class="formula" id="eq-propagator-kernel">\[ \begin{aligned} K(x, t; x', t') &= \langle x\vert U(t, t')\vert x'\rangle \\ \psi(x, t) &= \int K(x, t; x', t')\,\psi(x', t')\,dx' \end{aligned} \]</div>
+    </div>
+    <p>둘째 줄은 \(\lvert\psi(t)\rangle = U\lvert\psi(t')\rangle\)에 <a href="ch02.html#eq-position-completeness">2장 식 (2.4)</a>의 완비성을 끼운 것이다. \(U(t', t') = 1\)이므로 \(t \to t'\)이면 \(K \to \delta(x - x')\)이고, \(x\)와 \(t\)의 함수로서 슈뢰딩거 방정식의 식 <a class="ref" href="#eq-schrodinger-position"></a>를 만족한다. 이 두 성질과 \(H\)에 딸린 경계 조건이 \(K\)를 정한다. 전파 인자는 점 하나에 모인 처음 상태의 해다. 인수는 도착한 곳을 앞에, 출발한 곳을 뒤에 적는다. <a href="../../math-phys-grad/chapters/ch21.html#def-heat-kernel">대학원 수리 21장의 열핵</a> \(K(s; x, y)\)는 같은 종류의 핵이고 매개변수를 앞에 적는 것이 다르다. \(H\)가 시간에 기대지 않고 고유함수 \(\varphi_n(x)\)가 기저를 이루면 식 <a class="ref" href="#eq-evolution-exponential"></a>에서</p>
+    <div class="formula" id="eq-propagator-eigen-expansion">\[ \begin{aligned} &K(x, t; x', t') \\ &= \sum_n\varphi_n(x)\,\varphi_n^*(x')\,e^{-iE_n(t - t')/\hbar} \end{aligned} \]</div>
+    <p>이다. 연속 스펙트럼이면 합이 적분으로 바뀐다. \(t &lt; t'\)에서도 뜻이 있지만, 원인이 앞선 해만 쓰려면 \(\Theta(t - t')K\)를 쓴다. 이것이 \(i\hbar\partial_t - H\)의 <a href="../../math-phys/chapters/ch20.html#def-green-function">학부 20장에서 정의한 그린 함수</a>에 \(i\hbar\)를 곱한 것이다. 에너지로 푸리에 변환하면 시간 전개와 그린 연산자가 이어진다. \(\eta \to 0^+\)의 감쇠를 넣어 \(U\)를 적분하면</p>
+    <div class="formula" id="eq-evolution-to-green">\[ \begin{aligned} &\frac1{i\hbar}\int_0^\infty e^{i(E + i\eta)t/\hbar}\,U(t)\,dt \\ &= \frac1{E + i\eta - H} = G(E + i\eta) \end{aligned} \]</div>
+    <p>이다. 위로 비켜 간 \(+i0\)이 "시간이 앞으로 간다"는 뜻임을 이 식이 보여 준다. <a href="ch13.html#eq-outgoing-green-function-3d">13장의 나가는 그린 함수</a>가 이 \(G(E + i0)\)이다.</p>
+    <div class="box ex" id="ex-box-revival"><div class="box-h">상자 속 파동함수의 되살아남</div>
+      <p><a class="ref" href="#ex-box-two-states"></a>의 상자에서 임의의 처음 상태 \(\psi(x, 0)\)을 생각한다. (가) 식 <a class="ref" href="#eq-propagator-eigen-expansion"></a>로 \(T_r = 2\pi\hbar/E_1\) 뒤의 파동함수를 구하라. (나) \(T_r/2\) 뒤에는 어떤가? (다) 폭 1 nm 상자의 전자에서 \(T_r\)의 값은?</p>
+      <p><b>풀이.</b> (가) \(E_nT_r/\hbar = 2\pi n^2\)이므로 모든 위상 인자가 1이고 \(K = \sum_n\varphi_n(x)\varphi_n(x') = \delta(x - x')\)이다. 어떤 상태든 정확히 처음으로 돌아온다.</p>
+      <p>(나) 위상 인자는 \(e^{-i\pi n^2} = (-1)^n\)이다. \(\varphi_n(a - x) = (-1)^{n+1}\varphi_n(x)\)이므로 \(K = -\delta(a - x - x')\)이고, \(\psi(x, T_r/2) = -\psi(a - x, 0)\)이다. 상자의 가운데에 대해 뒤집힌 모양이 된다.</p>
+      <p>(다) \(E_1 = 0.376\) eV이므로 \(T_r = h/E_1 = 1.10 \times 10^{-14}\) s이다.</p>
+      <p><b>확인.</b> \((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)의 주기 3.67 fs는 \(T_r/3\)이고, \(T_r/2\)는 그 1.5배라 좌우가 뒤집힌 때와 맞는다. 처음 상태가 아무리 복잡하게 퍼져도 정보는 사라지지 않는다. 유니타리 전개의 특징이다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 전파 인자를 벽에 부딪치는 경로들의 합으로 쓸 수도 있다. 벽 하나인 경우를 <a class="ref" href="#prob-half-line-propagator"></a>에서 풀고, 경로의 합이라는 관점은 <a href="ch04.html#def-path-integral">4장의 경로적분</a>에서 세운다.</p>
+    </div>
+
+    <h3 id="s6-free">자유 입자</h3>
+    <p><b>유도.</b> \(H = p^2/(2m)\)의 고유 상태는 <a href="ch02.html#eq-plane-wave-ket">2장 식 (2.17)</a>의 평면파 켓 \(\langle x\vert k\rangle = e^{ikx}\)이고 측도는 \(dk/(2\pi)\)다. \(t' = 0\), \(y = x - x'\)로 쓰면</p>
+    <div class="formula">\[ K = \int\frac{dk}{2\pi}\,\exp\Big(iky - \frac{i\hbar t}{2m}k^2\Big) \]</div>
+    <p>이다. 피적분 함수의 크기가 1이라 적분은 절대 수렴하지 않는다. \(t \to t - i\eta\)(\(\eta > 0\))로 두면 가우스 인자가 생긴다. <a href="../../math-phys/chapters/ch11.html#eq-gaussian-general">학부 11장의 일반 가우스 적분</a>은 \(a > 0\)에서 증명한 식이지만, 양변이 \(a\)의 해석 함수이므로 \(\operatorname{Re}a > 0\)인 복소수에서도 성립한다(제곱근은 \(a > 0\)에서 양수인 가지다. <a href="../../math-phys-grad/chapters/ch15.html#thm-stationary-phase">대학원 수리 15장의 정상 위상 공식</a>의 증명이 쓴 논법이다). \(a\)에 \(A = \tfrac{i\hbar(t - i\eta)}{2m}\)를, \(b\)에 \(iy\)를 넣으면 \(\operatorname{Re}A = \tfrac{\hbar\eta}{2m} > 0\)이고 적분은 \(\tfrac1{2\pi}\sqrt{\pi/A}\,e^{-y^2/(4A)}\)이다. \(\eta \to 0^+\)에서</p>
+    <div class="formula" id="eq-free-particle-propagator">\[ \begin{aligned} &K(x, t; x', 0) \\ &= \sqrt{\frac m{2\pi i\hbar t}}\,\exp\Big[\frac{im(x - x')^2}{2\hbar t}\Big] \end{aligned} \]</div>
+    <p>이다. 제곱근은 \(t > 0\)에서 \(1/\sqrt i = e^{-i\pi/4}\)인 가지다. <a href="../../math-phys-grad/chapters/ch15.html#eq-free-propagator">대학원 수리 15장이 정상 위상으로 얻은 자유 전파 인자</a>와 같다. \(D = i\hbar/(2m)\)으로 두면 <a href="../../math-phys/chapters/ch20.html#eq-heat-kernel">학부 20장의 열 핵</a>을 1차원으로 쓴 것과 같은 꼴이다. 확산은 넓게 퍼지며 잔물결을 지우지만, 여기서는 \(\lvert K\rvert^2 = m/(2\pi\hbar t)\)가 \(x\)에 기대지 않는다. 한 점에 모인 상태는 모든 운동량을 고르게 가지므로 곧바로 온 공간에 고르게 퍼진다. 정보는 위상에 남는다.</p>
+
+    <h3 id="s6-spreading">가우스 파속</h3>
+    <p>실제로 만드는 것은 폭이 유한한 파속이다. <a href="ch02.html#def-gaussian-wave-packet">2장 정의 2.5</a>의 가우스 파속에서 중심을 원점, 처음 폭을 \(\Delta x = \sigma_0\), 평균 파수를 \(k_0\)이라 하자(이 절의 \(\sigma_0\), \(\sigma(t)\)는 폭이고 파울리 행렬이 아니다). 파동함수와 그 푸리에 변환은</p>
+    <div class="formula">\[ \begin{aligned} \psi(x, 0) &= \frac{e^{ik_0x - x^2/(4\sigma_0^2)}}{(2\pi\sigma_0^2)^{1/4}} \\ \tilde\psi(k, 0) &= (8\pi\sigma_0^2)^{1/4}\,e^{-\sigma_0^2(k - k_0)^2} \end{aligned} \]</div>
+    <p>이다. 운동량 표현에서는 위상 \(e^{-i\hbar k^2t/(2m)}\)만 붙는다. \(k = k_0 + q\)로 옮기면 지수에서 \(-q^2\)의 계수가 \(\sigma_0^2 + \tfrac{i\hbar t}{2m}\)이고 \(q\)의 계수가 \(i(x - \tfrac{\hbar k_0}mt)\)이므로, 가우스 적분을 한 번 하면</p>
+    <div class="formula" id="eq-free-gaussian-evolution">\[ \begin{aligned} \psi(x, t) &= \frac{e^{ik_0x - i\hbar k_0^2t/(2m)}}{(2\pi\sigma_0^2)^{1/4}\sqrt{1 + it/\tau_0}} \\ &\quad \times \exp\Big[-\frac{(x - v_0t)^2}{4\sigma_0^2(1 + it/\tau_0)}\Big] \\ v_0 &= \frac{\hbar k_0}m \\ \tau_0 &= \frac{2m\sigma_0^2}\hbar \end{aligned} \]</div>
+    <p>이다. 크기를 제곱하면 \(\operatorname{Re}\tfrac1{1 + it/\tau_0} = \tfrac1{1 + t^2/\tau_0^2}\)이므로 확률 밀도는 중심이 \(v_0t\)이고 폭이 다음과 같은 가우스 함수다.</p>
+    <div class="formula" id="eq-wave-packet-spreading">\[ \sigma(t) = \sigma_0\sqrt{1 + \Big(\frac{\hbar t}{2m\sigma_0^2}\Big)^2} \]</div>
+    <p>\(t \gg \tau_0\)이면 \(\sigma(t) \approx \hbar t/(2m\sigma_0) = (\Delta p/m)\,t\)다. 퍼짐은 신비한 것이 아니라 속도의 폭 \(\Delta p/m\)만큼 빠른 성분과 느린 성분이 벌어지는 것이다. 처음에 좁을수록 \(\Delta p = \hbar/(2\sigma_0)\)이 크고 빨리 퍼진다. 가우스 꼴이 아니어도 같은 말을 할 수 있다. 식 <a class="ref" href="#eq-uniform-force-heisenberg"></a>에서 \(F = 0\)으로 두고 분산을 계산하면</p>
+    <div class="formula" id="eq-free-position-variance">\[ \begin{aligned} &(\Delta x)_t^2 = (\Delta x)_0^2 \\ &\quad + \frac tm\big(\langle\{x, p\}\rangle - 2\langle x\rangle\langle p\rangle\big)_0 \\ &\quad + \frac{t^2}{m^2}(\Delta p)^2 \end{aligned} \]</div>
+    <p>이다. 가운데 항은 위치와 운동량의 상관이고, 실수 가우스 함수에 평면파를 곱한 위의 처음 상태에서는 0이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 230" role="img" aria-label="오른쪽으로 가는 자유 가우스 파속의 확률 밀도를 네 시각에 그렸다. 폭이 처음 폭의 1, 1.41, 2.24, 3.16배로 늘고 높이가 낮아진다"><defs><marker id="f0305-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="20.0" y1="176.0" x2="452.0" y2="176.0" class="s-line" marker-end="url(#f0305-d)"/><path d="M21.3,172.4 C24.1,170.3 27,166.7 29.8,159.6 C32.7,152.5 35.6,141.5 38.4,126.5 C41.3,111.5 44.1,92.5 47,75.4 C49.8,58.3 52.7,43.8 55.6,38.6 C58.4,33.4 61.3,37.9 64.1,49.8 C67,61.7 69.8,80.4 72.7,98.1 C75.5,115.7 78.4,132 81.3,143.6 C84.1,155.3 87,162.5 89.8,167 C92.7,171.4 95.5,173.2 98.4,174.3 C101.2,175.4 104.1,175.6 107,175.8" class="s-acc" style="stroke-width:3"/><text x="58.0" y="28.4" class="t-math" text-anchor="middle">0</text><line x1="44.4" y1="194.0" x2="71.6" y2="194.0" class="s-line" style="stroke-width:3"/><text x="58.0" y="213.0" class="t-dim" text-anchor="middle">1</text><path d="M70.4,175.8 C75,175.7 79.6,175.5 84.2,174.4 C88.8,173.4 93.4,171.4 98.1,166.4 C102.7,161.5 107.3,153.1 111.9,141 C116.5,128.9 121.1,113 125.8,99.8 C130.4,86.6 135,77.3 139.6,77.3 C144.2,77.3 148.8,86.6 153.4,99.8 C158.1,113 162.7,128.9 167.3,141 C171.9,153.1 176.5,161.5 181.1,166.4 C185.8,171.4 190.4,173.4 195,174.4 C199.6,175.5 204.2,175.7 208.8,175.8" class="s-acc2" style="stroke-width:2"/><text x="139.6" y="69.3" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan><tspan font-size="11" dy="4">0</tspan></text><line x1="120.4" y1="194.0" x2="158.8" y2="194.0" class="s-line" style="stroke-width:3"/><text x="139.6" y="213.0" class="t-dim" text-anchor="middle">1.41</text><path d="M111.7,175.9 C119,175.8 126.3,175.7 133.6,175 C140.9,174.3 148.2,173.1 155.5,169.9 C162.8,166.8 170.1,161.5 177.4,153.9 C184.7,146.2 192,136.1 199.3,127.8 C206.6,119.5 213.9,113.6 221.2,113.6 C228.5,113.6 235.8,119.5 243.1,127.8 C250.4,136.1 257.7,146.2 265,153.9 C272.3,161.5 279.6,166.8 286.9,169.9 C294.2,173.1 301.5,174.3 308.8,175 C316.1,175.7 323.4,175.8 330.7,175.9" class="s-acc2" style="stroke-width:2"/><text x="221.2" y="105.6" class="t-math" text-anchor="middle">2<tspan font-style="italic">τ</tspan><tspan font-size="11" dy="4">0</tspan></text><line x1="190.8" y1="194.0" x2="251.6" y2="194.0" class="s-line" style="stroke-width:3"/><text x="221.2" y="213.0" class="t-dim" text-anchor="middle">2.24</text><path d="M148,175.9 C157.9,175.9 167.8,175.8 177.7,175.4 C187.7,174.9 197.6,174.1 207.5,172.2 C217.4,170.3 227.3,167 237.3,162.2 C247.2,157.3 257.1,150.8 267,144.8 C276.9,138.8 286.9,133.7 296.8,132.3 C306.7,130.9 316.6,133.3 326.5,138.1 C336.5,142.9 346.4,149.8 356.3,155.6 C366.2,161.5 376.2,166.2 386.1,169.2 C396,172.3 405.9,173.8 415.8,174.6 C425.8,175.5 435.7,175.7 445.6,175.8" class="s-acc2" style="stroke-width:2"/><text x="302.8" y="123.8" class="t-math" text-anchor="middle">3<tspan font-style="italic">τ</tspan><tspan font-size="11" dy="4">0</tspan></text><line x1="259.8" y1="194.0" x2="345.8" y2="194.0" class="s-line" style="stroke-width:3"/><text x="302.8" y="213.0" class="t-dim" text-anchor="middle">3.16</text><text x="462.0" y="181.0" class="t-math" text-anchor="start"><tspan font-style="italic">x</tspan></text></svg>
+      <figcaption><b>그림 3-5.</b> \(k_0\sigma_0 = 3\)인 자유 가우스 파속의 확률 밀도. \(t = 0, \tau_0, 2\tau_0, 3\tau_0\)이고, 아래 막대가 \(2\sigma(t)\), 그 밑의 수가 \(\sigma(t)/\sigma_0\)이다. 중심은 같은 속도로 나아가고 넓이는 언제나 1이다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-packet-doubling-time"><div class="box-h">폭이 두 배가 되는 시간</div>
+      <p>(가) \(\sigma(t) = 2\sigma_0\)이 되는 시각을 구하라. (나) \(\sigma_0 = 0.1\) nm로 가둔 전자를 놓아줄 때의 값을 구하라. (다) 질량 1 μg, \(\sigma_0 = 1\) μm인 먼지에서는 얼마인가?</p>
+      <p><b>풀이.</b> (가) \(1 + (t/\tau_0)^2 = 4\)에서 \(t = \sqrt3\,\tau_0 = 2\sqrt3\,m\sigma_0^2/\hbar\)이다.</p>
+      <p>(나) \(m_e\sigma_0^2/\hbar = 8.64 \times 10^{-17}\) s이므로 \(2.99 \times 10^{-16}\) s이다.</p>
+      <p>(다) \(m\sigma_0^2/\hbar = 9.48 \times 10^{12}\) s이므로 \(3.28 \times 10^{13}\) s, 약 100만 년이다.</p>
+      <p><b>확인.</b> (나)에서 속도의 폭은 \(\hbar/(2m_e\sigma_0) = 5.79 \times 10^5\) m/s이고 여기에 \(2.99 \times 10^{-16}\) s를 곱하면 0.173 nm, 곧 \(\sqrt3\,\sigma_0\)이다. 비상대론 근사도 맞는다(빛의 속력의 0.2%). 원자 크기로 가둔 전자는 1 fs도 되기 전에 퍼진다. 원자 속의 전자가 퍼지지 않는 것은 퍼텐셜이 붙들고 있기 때문이다.</p>
+      <p><b>어디에 쓰이나.</b> 산란에서 입자를 평면파로 다루려면 파속이 표적을 지나는 동안 거의 퍼지지 않아야 한다. <a href="ch13.html#def-scattering-amplitude">13장의 산란 진폭</a>이 이 조건 위에 있다.</p>
+    </div>
+    <div class="callout warn"><strong>퍼져도 운동량 분포는 그대로다</strong><p>자유 입자에서 \(p\)는 보존량이므로 \(\Delta p\)는 변하지 않는다. 퍼지는 동안 \(\Delta x\,\Delta p\)는 \(\hbar/2\)보다 커진다. 불확정성 관계의 등호는 처음 한순간뿐이다. 또 퍼짐은 되돌릴 수 있다. 식 <a class="ref" href="#eq-free-position-variance"></a>의 가운데 항이 음수이면 파속은 한동안 좁아졌다가 다시 퍼진다(<a class="ref" href="#prob-converging-packet"></a>). 조화 진동자에서는 퍼텐셜이 퍼지는 파속을 다시 모아, 어떤 파속이든 폭이 반 주기마다 처음 값으로 돌아온다(<a class="ref" href="#prob-code-squeezed-state"></a>). 폭이 바닥 상태와 같은 결맞음 상태에서는 퍼짐과 모임이 매 순간 상쇄해 폭이 아예 변하지 않는다.</p></div>
+    <p>아래 실험은 같은 파속을 \(\hbar = m = 1\)로 푼다. 실험의 σ는 이 책의 처음 폭의 \(\sqrt2\)배, 곧 \(\sqrt2\,\sigma_0\)이다. 화면의 Δx가 이 책의 \(\sigma(t)\)이고, 그 옆 괄호 안의 식은 식 <a class="ref" href="#eq-wave-packet-spreading"></a>을 실험의 σ로 고쳐 쓴 것이다.</p>
+    <div data-sim="qm-packet" data-preset="free"></div>
+  </section>
+
+  <!-- ============================================================ 3.7 -->
+  <section id="s7">
+    <h2>상호작용 묘사</h2>
+    <p>3.3절의 스핀은 회전 기준틀로 옮기자 시간이 사라져 풀렸다. 그러나 대개의 문제는 그렇게 정확히 풀리지 않는다. 흔한 것은 이미 푼 \(H_0\)에 작은 \(V\)가 더해진 경우다. 원자에 약한 빛을 쬐거나, 자유 입자들이 가까이 와서 잠깐 상호작용하는 것이 그렇다. 슈뢰딩거 묘사에서는 \(H_0\)이 만드는 빠르고 재미없는 위상과 \(V\)가 만드는 느리고 흥미로운 변화가 뒤섞여 있다. 앞의 것은 연산자에, 뒤의 것은 상태에 나누어 실으면 \(V\)의 효과만 남길 수 있다.</p>
+    <div class="box def" id="def-interaction-picture"><div class="box-h">상호작용 묘사</div>
+      <p>\(H(t) = H_0 + V(t)\)이고 \(H_0\)은 시간에 기대지 않는다고 하자. \(U_0(t) = e^{-iH_0t/\hbar}\)로 다음을 정의한 서술을 <span class="term">상호작용 묘사</span> <span class="en">(interaction picture)</span>라 한다.</p>
+      <div class="formula" id="eq-interaction-picture-definition">\[ \begin{aligned} \lvert\psi_I(t)\rangle &= U_0^\dagger(t)\,\lvert\psi(t)\rangle \\ A_I(t) &= U_0^\dagger(t)\,A\,U_0(t) \end{aligned} \]</div>
+      <p>기댓값은 \(\langle\psi_I\vert A_I\vert\psi_I\rangle = \langle\psi\vert A\vert\psi\rangle\)로 같고, 시각 0에서 세 묘사가 일치한다.</p>
+    </div>
+    <p><b>유도.</b> \(\lvert\psi_I\rangle\)를 미분하자. \(U_0^\dagger\)의 미분에서 \(-U_0^\dagger H_0\), 슈뢰딩거 방정식에서 \(U_0^\dagger(H_0 + V)\)가 나와 \(H_0\)이 상쇄된다. 남은 \(U_0^\dagger V\)와 \(\lvert\psi_I\rangle\) 사이에 \(U_0U_0^\dagger = 1\)을 끼우면</p>
+    <div class="formula" id="eq-interaction-picture-equation">\[ i\hbar\,\frac{d}{dt}\lvert\psi_I(t)\rangle = V_I(t)\,\lvert\psi_I(t)\rangle \]</div>
+    <p>이다. 연산자는 \(H_0\)만으로 하이젠베르크 방정식 \(\tfrac{dA_I}{dt} = \tfrac1{i\hbar}[A_I, H_0]\)을 따른다(\(A\)가 시간에 직접 기대지 않을 때). \(V = 0\)이면 상태가 멈추고 하이젠베르크 묘사와 같아진다. 상태를 옮기는 연산자를 \(\lvert\psi_I(t)\rangle = U_I(t, t_0)\lvert\psi_I(t_0)\rangle\)로 쓰면</p>
+    <div class="formula" id="eq-interaction-evolution-operator">\[ \begin{aligned} U_I(t, t_0) &= U_0^\dagger(t)\,U(t, t_0)\,U_0(t_0) \\ i\hbar\,\partial_tU_I(t, t_0) &= V_I(t)\,U_I(t, t_0) \end{aligned} \]</div>
+    <p>이고 \(U_I(t_0, t_0) = 1\)이다. \(H_0\)의 고유 상태 \(\lvert i\rangle\)에서 \(\lvert f\rangle\)로 옮겨 갈 확률은 \(\lvert\langle f\vert U\vert i\rangle\rvert^2 = \lvert\langle f\vert U_I\vert i\rangle\rvert^2\)이다. \(U_0\)은 두 상태에 위상만 붙이기 때문이다. 세 묘사를 견주면 다음과 같다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>슈뢰딩거</th><th>하이젠베르크</th><th>상호작용</th></tr></thead>
+      <tbody>
+        <tr><th>상태를 움직이는 것</th><td>\(H\)</td><td>없음</td><td>\(V_I(t)\)</td></tr>
+        <tr><th>연산자를 움직이는 것</th><td>없음</td><td>\(H\)</td><td>\(H_0\)</td></tr>
+        <tr><th>연산자</th><td>\(A\)</td><td>\(U^\dagger AU\)</td><td>\(U_0^\dagger AU_0\)</td></tr>
+        <tr><th>주로 쓰는 곳</th><td>파동함수, 수치 계산</td><td>보존량, 고전 대응</td><td>섭동론, 산란</td></tr>
+      </tbody>
+    </table></div>
+    <p>\(V_I(t)\)는 \(V\)가 일정해도 시간에 기대고, 시각이 다른 둘은 대개 교환하지 않는다. 그래서 식 <a class="ref" href="#eq-evolution-commuting"></a>을 쓸 수 없다. 이 방정식의 일반 해는 대학원 수리가 구해 두었다.</p>
+    <div class="box math" id="math-dyson-recap"><div class="box-h">다이슨 급수</div>
+      <p>\(V_I(t)\)가 연산자 노름으로 연속이고 \(\lVert V_I(t)\rVert \le M\)이면 식 <a class="ref" href="#eq-interaction-evolution-operator"></a>의 해는 하나뿐이고, 다음 급수로 모든 \(t\)에서 수렴한다(<a href="../../math-phys-grad/chapters/ch13.html#thm-dyson-series">대학원 수리 13장의 다이슨 급수</a>).</p>
+      <div class="formula" id="eq-dyson-first-terms">\[ \begin{aligned} U_I(t, t_0) &= 1 - \frac i\hbar\int_{t_0}^tdt_1\,V_I(t_1) \\ &\quad - \frac1{\hbar^2}\int_{t_0}^tdt_1\int_{t_0}^{t_1}dt_2 \\ &\quad \times V_I(t_1)V_I(t_2) + \cdots \end{aligned} \]</div>
+      <p>늦은 시각이 왼쪽에 온다. 모두 더한 것을 \(\mathcal T\exp\big(-\tfrac i\hbar\int V_I\,dt'\big)\)로 줄여 쓰고, 기호 \(\mathcal T\)는 연산자의 곱을 시간 순서로 놓으라는 뜻이다. 거기의 \(H_I\)가 여기의 \(V_I/\hbar\)다. \(H_0\)이 유계가 아니면 \(V_I(t)\)는 벡터에 작용시켰을 때만 연속인 것이 보통이고, 그때는 적분을 벡터마다 한다. \(V\)가 유계가 아니면(진동자의 \(x\), \(x^4\)) 수렴은 보장되지 않는다.</p>
+    </div>
+    <p>이 급수를 차수마다 읽어 전이 확률을 구하는 일은 <a href="ch12.html#eq-dyson-series-qm">12장의 다이슨 급수</a>가 맡는다. 여기서는 정확한 답을 아는 두 준위 계에서 첫 항이 얼마나 맞는지만 본다.</p>
+    <div class="box ex" id="ex-interaction-picture-rabi"><div class="box-h">상호작용 묘사에서 본 라비 진동</div>
+      <p>식 <a class="ref" href="#eq-rotating-drive-hamiltonian"></a>에서 \(H_0 = \tfrac12\hbar\omega_0\sigma_z\)로, 나머지를 \(V(t)\)로 둔다. (가) \(V_I(t)\)를 구하라. (나) 공명에서 정확히 풀어라. (다) 1차 항만으로 뒤집힐 확률을 구하고 정확한 값과 견주어라.</p>
+      <p><b>풀이.</b> (가) \(\sigma_\pm = \tfrac12(\sigma_x \pm i\sigma_y)\)로 쓰면 \(V = \tfrac{\hbar\Omega}2(e^{-i\omega_dt}\sigma_+ + e^{i\omega_dt}\sigma_-)\)이다. \([\sigma_z, \sigma_\pm] = \pm2\sigma_\pm\)에서 \(U_0^\dagger\sigma_\pm U_0 = e^{\pm i\omega_0t}\sigma_\pm\)이므로</p>
+      <div class="formula" id="eq-interaction-drive">\[ V_I(t) = \frac{\hbar\Omega}2\big(e^{i\Delta t}\sigma_+ + e^{-i\Delta t}\sigma_-\big) \]</div>
+      <p>이다. 빠른 \(\omega_0\)은 사라지고 느린 \(\Delta = \omega_0 - \omega_d\)만 남는다.</p>
+      <p>(나) \(\Delta = 0\)이면 \(V_I = \tfrac12\hbar\Omega\,\sigma_x\)로 일정하고 \(U_I = e^{-i\Omega t\sigma_x/2}\)이다. \(P = \sin^2(\Omega t/2)\)로 라비 공식과 같다.</p>
+      <p>(다) 1차 진폭은 \(-\tfrac{i\Omega}2\int_0^te^{-i\Delta t_1}dt_1\)이고, 크기를 제곱하면</p>
+      <div class="formula" id="eq-rabi-first-order">\[ P^{(1)}(t) = \frac{\Omega^2}{\Delta^2}\,\sin^2\frac{\Delta t}2 \]</div>
+      <p>이다. 정확한 식에서 \(\Omega^2 + \Delta^2\)을 \(\Delta^2\)으로 바꾼 것이다. \(\Omega = 0.2\Delta\)이면 최댓값이 0.0400으로 정확한 0.0385와 4% 다르다. 공명에서는 \(\tfrac14\Omega^2t^2\)이 되어 \(t = 2/\Omega\)에서 1에 이르고, 그 뒤에는 확률이 아니다.</p>
+      <p><b>확인.</b> 한 축으로 떠는 장이면 (가)에 \(e^{\pm i(\omega_0 + \omega_d)t}\)인 항이 더 생긴다. 1차 진폭에서 이 항의 크기는 \(\Omega/(\omega_0 + \omega_d)\) 이하이므로, 3.3절에서 버린 까닭이 여기서 보인다.</p>
+      <p><b>어디에 쓰이나.</b> 1차 항이 쓸 수 있는 시간의 범위를 정하는 일이 <a href="ch12.html#eq-transition-probability-harmonic">12장의 조화 섭동</a>의 핵심이다. 『양자장론』 6장은 같은 묘사에서 \(H_0\)을 자유장으로 두고, 다이슨 급수의 항마다 도형을 그린다.</p>
+    </div>
+    <div class="callout tip"><strong>묘사는 좌표계다</strong><p>회전 기준틀로 옮기기, 하이젠베르크 묘사, 상호작용 묘사는 모두 \(\lvert\psi\rangle \to W^\dagger(t)\lvert\psi\rangle\), \(A \to W^\dagger AW\)라는 한 가지 일이다. 3.3절은 \(W = e^{-i\omega_dt\sigma_z/2}\), 하이젠베르크 묘사는 \(W = U\), 상호작용 묘사는 \(W = U_0\)이다. 어느 \(W\)를 골라도 예측은 같으므로, 남는 운동이 가장 단순해지는 것을 고르면 된다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>시간 전개</b>(<a class="ref" href="#post-evolution"></a>): 재지 않는 동안 닫힌 계의 상태는 유니타리하게 변하고 \(i\hbar\,d\lvert\psi\rangle/dt = H\lvert\psi\rangle\)이다. \(H\)가 일정하면 \(U(t) = e^{-iHt/\hbar} = \sum_ne^{-iE_nt/\hbar}\lvert n\rangle\langle n\rvert\)이고, 관측되는 진동수는 언제나 준위의 차이다.</li>
+      <li><b>두 묘사</b>: 상태를 움직이거나 연산자 \(A_H(t) = U^\dagger AU\)를 움직이거나 예측은 같다. \(\tfrac{dA_H}{dt} = \tfrac1{i\hbar}[A_H, H] + (\partial_tA)_H\)이고, 푸아송 괄호를 \([\,\cdot\,, \cdot\,]/(i\hbar)\)로 바꾸면 고전역학과 같은 꼴이다. \(\langle x\rangle\)가 고전 궤적을 정확히 따르는 것은 \(V\)가 2차 이하일 때다.</li>
+      <li><b>에너지-시간 관계</b>: \(\Delta H\,\Delta A \ge \tfrac\hbar2\lvert d\langle A\rangle/dt\rvert\)이고, 직교하는 상태가 되기까지 적어도 \(\pi\hbar/(2\Delta H)\)가 걸린다. 시간은 연산자가 아니라 매개변수다.</li>
+      <li><b>두 준위 계</b> \(H = \tfrac\hbar2\boldsymbol\omega\cdot\boldsymbol\sigma\)의 시간 전개는 블로흐 구에서 \(\boldsymbol\omega\) 둘레의 회전이다. 세차 진동수는 전자가 28.025 GHz/T, 양성자가 42.577 MHz/T이고, 라비 진동의 확률은 \(\tfrac{\Omega^2}{\Omega^2 + \Delta^2}\sin^2\big(\tfrac12\sqrt{\Omega^2 + \Delta^2}\,t\big)\)이다.</li>
+      <li><b>조화 진동자</b>: \([a, a^\dagger] = 1\), \(H = \hbar\omega(a^\dagger a + \tfrac12)\), \(a\lvert n\rangle = \sqrt n\lvert n - 1\rangle\), \(a^\dagger\lvert n\rangle = \sqrt{n + 1}\lvert n + 1\rangle\)에서 준위와 모든 행렬 원소가 나온다. 유한한 차원으로 자르면 \([x, p] = i\hbar\)가 마지막 자리에서 깨진다.</li>
+      <li><b>결맞음 상태</b> \(a\lvert\alpha\rangle = \alpha\lvert\alpha\rangle\)는 옮겨 놓은 바닥 상태다. \(\alpha \to \alpha e^{-i\omega t}\)로 고전 궤적을 따라가며 \(\Delta x\,\Delta p = \hbar/2\)를 지키고, 직교하지 않지만 \(\int\tfrac{d^2\alpha}\pi\lvert\alpha\rangle\langle\alpha\rvert = 1\)이다.</li>
+      <li><b>전파 인자</b> \(K(x, t; x', t') = \langle x\vert U(t, t')\vert x'\rangle\)는 점에서 출발한 해다. 자유 입자는 \(\sqrt{m/(2\pi i\hbar t)}\;e^{im(x - x')^2/(2\hbar t)}\)이고, 가우스 파속은 \(\sigma(t) = \sigma_0\sqrt{1 + (\hbar t/(2m\sigma_0^2))^2}\)으로 퍼진다.</li>
+      <li><b>상호작용 묘사</b>: \(H_0\)이 연산자를, \(V_I(t) = U_0^\dagger VU_0\)가 상태를 움직인다. \(i\hbar\,d\lvert\psi_I\rangle/dt = V_I\lvert\psi_I\rangle\)이고, 그 해가 다이슨 급수다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>3장(스칼라장의 정준 양자화)은 자유장을 파수마다 하나씩 있는 진동자의 모임으로 풀고, 진동자마다 이 장의 \(a\), \(a^\dagger\)를 붙여 입자를 없애고 만드는 연산자로 읽는다. 장 \(\phi(x, t)\)는 하이젠베르크 묘사의 연산자이고, 장의 전파 함수는 이 장의 전파 인자와 이름은 비슷하지만 두 시각의 장을 시간 순서로 곱해 바닥 상태에서 평균한 다른 양이다. 6장(상호작용과 파인만 도형)은 상호작용 묘사의 다이슨 급수에서 시작한다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 에너지가 \(\varepsilon\), \(3\varepsilon\), \(4\varepsilon\)인 세 정상 상태의 중첩이 있다. 어떤 관측 가능량의 기댓값에도 나타날 수 없는 각진동수는?</p><div class="opts">
+        <button class="opt">\(\varepsilon/\hbar\)</button>
+        <button class="opt">\(2\varepsilon/\hbar\)</button>
+        <button class="opt">\(3\varepsilon/\hbar\)</button>
+        <button class="opt" data-correct>\(4\varepsilon/\hbar\)</button>
+      </div><div class="quiz-exp">나타나는 진동수는 두 에너지의 차이 \(\varepsilon\), \(2\varepsilon\), \(3\varepsilon\)을 \(\hbar\)로 나눈 것이다. \(4\varepsilon\)은 준위 하나의 에너지이고, 에너지의 기준을 옮기면 값이 바뀌므로 관측될 수 없다. 켓의 위상 \(e^{-iEt/\hbar}\)를 관측되는 진동으로 여기는 것이 흔한 실수다.</div></div>
+      <div class="quiz-q"><p>2. 하이젠베르크 묘사에 대한 설명으로 옳은 것은?</p><div class="opts">
+        <button class="opt">상태와 연산자가 모두 시간에 따라 변한다</button>
+        <button class="opt" data-correct>\([x_H(t), p_H(t)] = i\hbar\)는 모든 \(t\)에서 성립하지만 \([x_H(t), x_H(0)]\)은 0이 아닐 수 있다</button>
+        <button class="opt">\(A_H(t)\)의 고유값이 시간에 따라 변한다</button>
+        <button class="opt">\([A, H] = 0\)이면 \(A\)의 기댓값은 0이다</button>
+      </div><div class="quiz-exp">같은 시각의 교환자는 유니타리 변환으로 옮겨져 꼴이 같다. 시각이 다르면 변환이 달라 교환하지 않을 수 있고, 자유 입자에서는 \([x_H(t), x_H(0)] = -i\hbar t/m\)이다. \(U^\dagger AU\)의 고유값은 \(A\)와 같다. \([A, H] = 0\)이면 기댓값이 0이 아니라 일정하다.</div></div>
+      <div class="quiz-q"><p>3. 두 준위 계를 어긋남 \(\Delta = \sqrt3\,\Omega\)로 구동한다. 전이 확률의 최댓값과 처음 최댓값에 이르는 시각은?</p><div class="opts">
+        <button class="opt" data-correct>\(\tfrac14\), \(\pi/(2\Omega)\)</button>
+        <button class="opt">\(\tfrac14\), \(\pi/\Omega\)</button>
+        <button class="opt">\(\tfrac12\), \(\pi/(2\Omega)\)</button>
+        <button class="opt">1, \(\pi/\Omega\)</button>
+      </div><div class="quiz-exp">\(\Omega^2 + \Delta^2 = 4\Omega^2\)이므로 최댓값은 \(\tfrac14\), 진동수는 \(2\Omega\)다. \(\sin^2(\Omega t)\)이 처음 1이 되는 것은 \(t = \pi/(2\Omega)\)다. 어긋나면 진폭은 줄지만 진동은 오히려 빨라진다는 것을 잊기 쉽다.</div></div>
+      <div class="quiz-q"><p>4. 파속의 평균 \(\langle x\rangle\)가 언제나(파속의 폭이나 모양과 상관없이) 고전 궤적을 정확히 따르는 퍼텐셜이 아닌 것은?</p><div class="opts">
+        <button class="opt">\(V = 0\)</button>
+        <button class="opt">\(V = -Fx\)</button>
+        <button class="opt">\(V = -\tfrac12\kappa x^2\) (뒤집힌 진동자)</button>
+        <button class="opt" data-correct>\(V = gx^4\)</button>
+      </div><div class="quiz-exp">\(\langle V'(x)\rangle = V'(\langle x\rangle)\)가 모든 상태에서 성립하려면 \(V'\)이 \(x\)의 1차식이어야 한다. 2차 퍼텐셜이면 부호가 뒤집혀 파속이 빠르게 퍼지더라도 중심은 고전 궤적을 따른다. 퍼짐과 중심의 운동은 다른 문제다.</div></div>
+      <div class="quiz-q"><p>5. 결맞음 상태 \(\lvert\alpha\rangle\)인 진동자에 대한 설명으로 틀린 것은?</p><div class="opts">
+        <button class="opt">\(\Delta x\)와 \(\Delta p\)가 시간에 따라 변하지 않는다</button>
+        <button class="opt">에너지를 재면 여러 값이 나올 수 있다</button>
+        <button class="opt" data-correct>\(\lvert\alpha\rangle\)는 \(H\)의 고유 상태라 확률 분포가 멈춰 있다</button>
+        <button class="opt">\(\lvert\alpha\rangle\)와 \(\lvert{-}\alpha\rangle\)의 겹침은 0이 아니다</button>
+      </div><div class="quiz-exp">\(\lvert\alpha\rangle\)는 \(a\)의 고유 상태이고, \(\alpha = 0\)이 아니면 \(H\)의 고유 상태가 아니다. 에너지는 푸아송 분포를 따르고 위치의 분포는 모양을 지키며 오간다. \(\lvert\langle-\alpha\vert\alpha\rangle\rvert^2 = e^{-4\lvert\alpha\rvert^2}\)은 작지만 0이 아니다.</div></div>
+      <div class="quiz-q"><p>6. 자유 가우스 파속의 처음 폭을 절반으로 줄였다. 폭이 두 배가 되는 데 걸리는 시간과, 오랜 시간 뒤 같은 시각의 폭은 각각 몇 배가 되는가?</p><div class="opts">
+        <button class="opt">\(\tfrac12\)배, \(\tfrac12\)배</button>
+        <button class="opt" data-correct>\(\tfrac14\)배, 2배</button>
+        <button class="opt">\(\tfrac14\)배, \(\tfrac12\)배</button>
+        <button class="opt">4배, 2배</button>
+      </div><div class="quiz-exp">두 배가 되는 시간은 \(2\sqrt3\,m\sigma_0^2/\hbar\)로 \(\sigma_0^2\)에 비례한다. \(t \gg \tau_0\)에서는 \(\sigma \approx \hbar t/(2m\sigma_0)\)로 처음 폭에 반비례한다. 좁게 가둘수록 나중에 더 넓게 퍼진다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-three-level-chain" data-level="1"><p>세 준위가 이웃끼리만 이어진 계의 해밀토니안이 \(H = \hbar w(\lvert1\rangle\langle2\rvert + \lvert2\rangle\langle1\rvert + \lvert2\rangle\langle3\rvert + \lvert3\rangle\langle2\rvert)\)이다. 처음 상태는 \(\lvert1\rangle\)이다. (가) \(H\)의 고유값과 고유 상태를 구하라. (나) 시각 \(t\)에 세 상태에 있을 확률을 구하라. (다) \(\lvert3\rangle\)에 확률 1로 도착하는 첫 시각을 구하고, <a class="ref" href="#thm-mandelstam-tamm"></a>의 최소 시간과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 고유값은 \(0, \pm\sqrt2\,\hbar w\)이고, 고유벡터는 차례로 \((1, 0, -1)/\sqrt2\), \((1, \pm\sqrt2, 1)/2\)이다.</p>
+        <p>(나) \(\lvert1\rangle\)을 펼치면 계수가 \(\tfrac1{\sqrt2}, \tfrac12, \tfrac12\)이다. 위상을 붙여 더하면 세 진폭은</p>
+        <div class="formula">\[ \begin{aligned} c_1 &= \tfrac12 + \tfrac12\cos\sqrt2\,wt = \cos^2\tfrac{wt}{\sqrt2} \\ c_2 &= -\tfrac i{\sqrt2}\sin\sqrt2\,wt \\ c_3 &= -\tfrac12 + \tfrac12\cos\sqrt2\,wt = -\sin^2\tfrac{wt}{\sqrt2} \end{aligned} \]</div>
+        <p>이고, 확률은 \(\cos^4\tfrac{wt}{\sqrt2}\), \(\tfrac12\sin^2\sqrt2\,wt\), \(\sin^4\tfrac{wt}{\sqrt2}\)이다. \(u = wt/\sqrt2\)로 쓰면 둘째는 \(2\sin^2u\cos^2u\)이므로 합은 \((\cos^2u + \sin^2u)^2 = 1\)이다.</p>
+        <p>(다) \(wt/\sqrt2 = \tfrac\pi2\), 곧 \(t = \pi/(\sqrt2\,w) = 2.22/w\)이다. \(H\lvert1\rangle = \hbar w\lvert2\rangle\)이므로 \(\langle H\rangle = 0\), \(\Delta H = \hbar w\)이고 최소 시간은 \(\pi/(2w) = 1.57/w\)이다. 세 준위에 걸친 상태라 등호는 아니다. \(\lvert2\rangle\)를 거쳐야 하는데도 도착 확률은 정확히 1이 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-virial-one-dimension" data-level="1"><p>1차원의 \(H = p^2/(2m) + V(x)\)를 생각한다. (가) \(xp\)의 하이젠베르크 방정식을 구하고, 규격화되는 정상 상태에서 \(2\langle p^2/(2m)\rangle = \langle xV'(x)\rangle\)임을 보여라. (나) \(V = cx^k\)(\(c > 0\), \(k\)는 양의 짝수)이면 운동 에너지와 퍼텐셜 에너지는 \(E\)의 몇 배인가? (다) \(H = \tfrac12p^2 + x^4\)(\(\hbar = m = 1\))의 바닥 에너지는 0.667986이다. \(\langle p^2\rangle\)과 \(\langle x^4\rangle\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \([xp, H] = [x, H]p + x[p, H] = i\hbar\big(p^2/m - xV'\big)\)이므로 \(\tfrac{d}{dt}\langle xp\rangle = \langle p^2\rangle/m - \langle xV'\rangle\)이다. 정상 상태에서는 모든 기댓값이 일정하므로 왼쪽이 0이다. 규격화되지 않는 평면파에서는 \(\langle xp\rangle\)가 정의되지 않아 이 논법을 쓸 수 없다.</p>
+        <p>(나) \(xV' = kV\)이므로 \(2\langle E_{\mathrm{kin}}\rangle = k\langle V\rangle\)이고(\(E_{\mathrm{kin}} = p^2/(2m)\)) \(\langle E_{\mathrm{kin}}\rangle + \langle V\rangle = E\)와 함께 풀면 \(\langle E_{\mathrm{kin}}\rangle = \tfrac k{k + 2}E\), \(\langle V\rangle = \tfrac2{k + 2}E\)다. 진동자(\(k = 2\))는 반반이고 <a class="ref" href="#ex-oscillator-moments"></a>의 (다)와 같다.</p>
+        <p>(다) \(k = 4\)이므로 \(\langle x^4\rangle = E/3 = 0.222662\), \(\langle p^2\rangle = 2\cdot\tfrac23E = 0.890648\)이다. 에너지 하나만 알면 두 기댓값이 나온다. 3차원 중심력의 비리얼 정리는 <a href="ch08.html#thm-virial">8장의 비리얼 정리</a>다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-proton-resonance-pulse" data-level="1"><p>\(B = 1.5\) T 속의 양성자(\(\gamma_p/(2\pi) = 42.577\) MHz/T)에 세차와 함께 도는 세기 \(B_1 = 10\) μT의 장을 건다. (가) 공명 진동수와 라비 진동수를 구하라. (나) 스핀을 완전히 뒤집는 데 걸리는 시간은? (다) 어긋남이 \(\Delta/(2\pi) = 1\) kHz인 곳의 양성자는 많아야 얼마의 확률로 뒤집히는가? 이 어긋남은 자기장의 얼마만 한 차이인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\omega_0/(2\pi) = 42.577 \times 1.5 = 63.87\) MHz이다. 약한 장도 같은 \(\gamma_p\)로 스핀을 돌리므로 \(\Omega/(2\pi) = 42.577 \times 10^6 \times 10^{-5} = 425.8\) Hz다.</p>
+        <p>(나) \(t = \pi/\Omega = 1/(2 \times 425.8\ \mathrm{Hz}) = 1.17\) ms이다. 그동안 스핀은 센 장 둘레를 약 7만 5천 바퀴 돈다. 15만 배 약한 장이 스핀을 뒤집는 것은 박자가 맞는 작은 밀기가 쌓이기 때문이다.</p>
+        <p>(다) 식 <a class="ref" href="#eq-rabi-formula"></a>의 최댓값은 \(425.8^2/(425.8^2 + 1000^2) = 0.153\)이다. 자기장의 차이는 \(1\ \mathrm{kHz}/\gamma_p' = 23.5\) μT(\(\gamma_p' = \gamma_p/(2\pi)\))로 1.5 T의 \(1.6 \times 10^{-5}\)배다. 자기장을 일부러 기울여 두면 원하는 단면의 스핀만 뒤집을 수 있다. 자기 공명 영상이 이 원리를 쓴다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-ammonia-electric-field" data-level="1"><p>암모니아 분자의 질소가 위와 아래에 있는 두 상태를 \(\lvert+\rangle\), \(\lvert-\rangle\)로 쓰면, 세기 \(\mathcal E\)인 전기장 속에서 \(H = d\mathcal E\,\sigma_z - A\,\sigma_x\)이다. \(A = 4.936 \times 10^{-5}\) eV(<a href="../../math-phys/chapters/ch08.html#ex-two-level">학부 8장의 두 준위계 예제</a>), 전기 쌍극자 모멘트는 \(d = 3.06 \times 10^{-11}\) e·m로 둔다. (가) 라비 공식의 \(\Omega\), \(\Delta\)에 해당하는 양을 적고, 위에서 출발한 질소가 아래로 넘어갈 확률의 최댓값을 구하라. (나) 최댓값이 \(\tfrac12\)이 되는 전기장은? (다) 정상 상태의 에너지를 \(\mathcal E\)의 함수로 구하고, 약한 장과 센 장에서의 꼴을 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\hbar\Omega = -2A\), \(\hbar\Delta = 2d\mathcal E\)이다. 부호는 확률에 들어가지 않으므로 최댓값은 \(A^2/(A^2 + d^2\mathcal E^2)\)다. 전기장이 없으면 완전히 뒤집히고, 전기장은 반전을 억누른다.</p>
+        <p>(나) \(d\mathcal E = A\)이므로 \(\mathcal E = 4.936 \times 10^{-5}/(3.06 \times 10^{-11}) = 1.61 \times 10^6\) V/m, 곧 16 kV/cm다.</p>
+        <p>(다) \(E_\pm = \pm\sqrt{A^2 + d^2\mathcal E^2}\)이다. 약한 장에서는 \(\pm\big(A + d^2\mathcal E^2/(2A)\big)\)로 장의 제곱에 비례해 벌어지고, 센 장에서는 \(\pm d\mathcal E\)로 비례한다. 정상 상태가 \(\lvert\pm\rangle\)의 반반 중첩일 때는 평균 쌍극자 모멘트가 0이라 1차 이동이 없다. 장이 두 상태를 섞은 뒤에야 쌍극자가 생긴다. 이 갈림이 <a href="ch10.html#thm-degenerate-perturbation">10장의 축퇴 섭동론</a>에서 슈타르크 효과의 두 종류로 다시 나온다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-neutrino-oscillation" data-level="2"><p>뮤온 중성미자와 타우 중성미자만 있다고 이상화하고, \(\lvert\nu_\mu\rangle = \cos\vartheta\lvert1\rangle + \sin\vartheta\lvert2\rangle\), \(\lvert\nu_\tau\rangle = -\sin\vartheta\lvert1\rangle + \cos\vartheta\lvert2\rangle\)로 둔다. \(\lvert1\rangle\), \(\lvert2\rangle\)는 질량이 \(m_1 &lt; m_2\)로 정해진 상태이고 운동량 \(p\)는 같다. (가) \(m_ic \ll p\)에서 두 에너지의 차이를 구하라. (나) 블로흐 구의 세차로, 거리 \(L\)을 간 뒤에도 \(\nu_\mu\)일 확률을 구하라. (다) \(\Delta m^2 = 2.494 \times 10^{-3}\) eV\(^2/c^4\), \(\sin^2\vartheta = 0.561\)(T2K 실험의 값, arXiv:2303.03222 (v3))로 \(L = 295\) km, \(E = 0.6\) GeV에서 확률을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(E_i = \sqrt{p^2c^2 + m_i^2c^4} \approx pc + m_i^2c^4/(2pc)\)이므로 \(E_2 - E_1 \approx \Delta m^2c^4/(2E)\)다(\(\Delta m^2 = m_2^2 - m_1^2\), \(E \approx pc\)).</p>
+        <p>(나) \(\lvert1\rangle\)을 북극으로 놓으면 \(\nu_\mu\)는 극각이 \(2\vartheta\)인 점, \(\nu_\tau\)는 그 반대편이다. 시간이 지나면 \(z\)축 둘레로 각 \(\varphi = (E_2 - E_1)t/\hbar\), \(t \approx L/c\)만큼 돈다. 처음 방향과의 내적은 \(\cos^22\vartheta + \sin^22\vartheta\cos\varphi = 1 - 2\sin^22\vartheta\sin^2\tfrac\varphi2\)이고, <a href="ch01.html#eq-spin-overlap">1장 식 (1.8)</a>에서</p>
+        <div class="formula">\[ \begin{aligned} P_{\mu\to\mu} &= 1 - \sin^22\vartheta\,\sin^2\frac{\Delta m^2c^4L}{4\hbar cE} \end{aligned} \]</div>
+        <p>이다. 질량이 같거나 섞임이 없으면 종류가 바뀌지 않는다. 중성미자의 종류가 바뀐다는 관측이 질량이 0이 아니라는 증거인 까닭이다.</p>
+        <p>(다) \(\hbar c = 197.327\) MeV·fm을 넣으면 \(\tfrac\varphi2 = 1.267 \times \tfrac{\Delta m^2[\mathrm{eV}^2]\,L[\mathrm{km}]}{E[\mathrm{GeV}]} = 1.554\) rad이고 \(\sin^2\tfrac\varphi2 = 0.9997\)이다. \(\sin^22\vartheta = 4 \times 0.561 \times 0.439 = 0.985\)이므로 확률은 0.015다. 거리와 에너지를 첫 번째 최솟값 \(\tfrac\varphi2 = \tfrac\pi2\)(\(E = 0.593\) GeV)에 맞추어 골랐다는 것을 알 수 있다. 실제로는 세 종류가 섞이지만, 이 거리에서는 두 종류의 식이 좋은 근사다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-spin-echo" data-level="2"><p>자기장이 고르지 않아 어긋남 \(\Delta\)가 양성자마다 다르다. 회전 기준틀에서 보고, 펄스는 아주 짧아 그동안의 \(\Delta\)는 무시한다. (가) \(\lvert+\rangle\)를 \(x\)축 둘레로 \(90°\) 돌리는 펄스를 준 뒤 시간 \(T\) 동안 두면 블로흐 벡터는? \(\Delta\)가 평균 0, 표준 편차 \(s\)인 정규 분포를 따를 때 평균 블로흐 벡터의 크기를 구하라. (나) 시각 \(\tau_e\)에 \(x\)축 둘레의 \(180°\) 펄스를 주고 다시 \(\tau_e\) 동안 기다리면 어떻게 되는가? (다) 1.5 T에서 자기장의 상대적인 편차가 \(10^{-6}\)이면 (가)의 크기가 \(1/e\)로 주는 시간은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 펄스 뒤의 벡터는 \((0, -1, 0)\)이고, \(z\)축 둘레로 \(\Delta T\)만큼 돌면 \((\sin\Delta T, -\cos\Delta T, 0)\)이다. 평균하면 사인은 0이고 \(\langle\cos\Delta T\rangle = e^{-s^2T^2/2}\)이므로 크기는 \(e^{-s^2T^2/2}\)다. 스핀 하나하나는 크기가 1인 채로 흩어졌을 뿐이다.</p>
+        <p>(나) \(\phi = \Delta\tau_e\)라 하자. \(180°\) 펄스가 \((\sin\phi, -\cos\phi, 0)\)을 \((\sin\phi, \cos\phi, 0)\)으로 바꾸고, 다시 \(\phi\)만큼 돌면 \(x\) 성분은 \(\sin\phi\cos\phi - \cos\phi\sin\phi = 0\), \(y\) 성분은 \(\sin^2\phi + \cos^2\phi = 1\)이다. \(\Delta\)가 무엇이든 \((0, 1, 0)\)에 모인다. 빨리 돌던 스핀이 뒤로 보내졌다가 같은 시각에 따라잡는다. 이것을 스핀 메아리라 한다. 사라진 것처럼 보인 정보가 위상에 남아 있었고, 유니타리 전개라서 되살릴 수 있다.</p>
+        <p>(다) \(s = 2\pi \times 63.87\ \mathrm{MHz} \times 10^{-6} = 401\) s⁻¹이고, \(s^2T^2/2 = 1\)에서 \(T = \sqrt2/s = 3.5\) ms다. 신호가 이보다 오래 남게 하려면 메아리가 필요하다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-converging-packet" data-level="2"><p>질량 \(m\)인 자유 입자의 처음 상태가 \(\psi(x, 0) = (2\pi s^2)^{-1/4}\exp\big[-(1 + i\gamma)x^2/(4s^2)\big]\)이다(\(\gamma > 0\)). (가) \(\Delta x\), \(\Delta p\), \(\langle\{x, p\}\rangle\)를 구하라. (나) \(\Delta x\)가 가장 작아지는 시각과 그 값을 구하라. (다) 그 순간의 \(\Delta x\,\Delta p\)는? 이 상태는 어떤 상태를 시간 전개한 것인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\lvert\psi\rvert^2\)은 분산 \(s^2\)인 가우스 함수라 \(\Delta x = s\)이다. \(p\psi = -i\hbar\psi' = \tfrac{i\hbar(1 + i\gamma)}{2s^2}x\psi\)이므로 \(\langle p\rangle = 0\), \((\Delta p)^2 = \lVert p\psi\rVert^2 = \tfrac{\hbar^2(1 + \gamma^2)}{4s^2}\)이고, \(\langle\{x, p\}\rangle = 2\operatorname{Re}\langle x\psi\vert p\psi\rangle = -\hbar\gamma\)이다. 위상 \(-\gamma x^2/(4s^2)\)의 기울기가 원점 쪽을 향한 운동량이라 음수다. <a href="ch02.html#prob-chirped-packet">2장 문제 2.4</a>에서 \(\beta = -\gamma/(4s^2)\)로 둔 상태다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-free-position-variance"></a>에서</p>
+        <div class="formula">\[ (\Delta x)_t^2 = s^2 - \frac{\hbar\gamma}mt + \frac{\hbar^2(1 + \gamma^2)}{4m^2s^2}t^2 \]</div>
+        <p>이고, \(t_* = \tfrac{2ms^2}\hbar\cdot\tfrac\gamma{1 + \gamma^2}\)에서 최솟값 \(\Delta x = s/\sqrt{1 + \gamma^2}\)이 된다.</p>
+        <p>(다) \(\Delta p\)는 보존되므로 곱은 \(\tfrac s{\sqrt{1 + \gamma^2}}\cdot\tfrac{\hbar\sqrt{1 + \gamma^2}}{2s} = \tfrac\hbar2\)다. 그 순간의 상태는 <a href="ch02.html#thm-minimum-uncertainty-gaussian">2장 정리 2.2</a>의 최소 불확정성 상태인 실수 가우스 함수다. 처음 상태는 폭이 \(\sigma_0 = s/\sqrt{1 + \gamma^2}\)인 가우스 파속을 \(-t_*\)만큼, 곧 과거로 시간 전개한 것이다. 모이는 것과 퍼지는 것은 시간의 방향만 다른 같은 해다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-half-line-propagator" data-level="2"><p>\(x = 0\)에 무한히 높은 벽이 있고 입자는 \(x > 0\)에서 자유롭다. \(K_0(y, t)\)를 식 <a class="ref" href="#eq-free-particle-propagator"></a>의 자유 전파 인자(\(y = x - x'\))라 하자. (가) \(K = K_0(x - x', t) - K_0(x + x', t)\)가 전파 인자의 조건을 모두 만족함을 보여라. (나) 시간 전개의 합성 \(\int_0^\infty K(x, t_2; y, t_1)\,K(y, t_1; x', 0)\,dy = K(x, t_2; x', 0)\)을 \(K_0\)의 합성 성질에서 보여라. (다) 두 항을 경로로 해석하라. (→ 4장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 두 항 모두 \(x > 0\)에서 식 <a class="ref" href="#eq-schrodinger-position"></a>에 \(V = 0\)을 넣은 것을 만족한다. \(K_0\)이 짝함수이므로 \(x = 0\)에서 두 항이 상쇄해 벽의 조건 \(\psi(0) = 0\)을 지킨다. \(t \to 0\)에서 첫 항은 \(\delta(x - x')\)이고, 둘째 항 \(\delta(x + x')\)은 \(x, x' > 0\)에서 0이다.</p>
+        <p>(나) \(F(y) = K(x, t_2; y, t_1)K(y, t_1; x', 0)\)은 \(y \to -y\)에서 두 인자의 부호가 모두 바뀌므로 짝함수다. 따라서 적분은 온 직선 적분의 절반이다. 네 항으로 펼쳐 \(\int K_0(x - y, t_2 - t_1)K_0(y - x', t_1)\,dy = K_0(x - x', t_2)\)를 쓰면 \(+K_0(x - x') - K_0(x + x') - K_0(x + x') + K_0(x - x')\)이고, 절반은 \(K(x, t_2; x', 0)\)이다.</p>
+        <p>(다) 첫 항은 곧장 가는 길, 둘째 항은 벽에 한 번 부딪치는 길이다. \(x + x'\)는 부딪쳐 가는 길의 길이이고 음의 부호는 부딪칠 때 얻는 위상 \(\pi\)다. 자유 입자의 합성 성질 자체는 <a href="ch04.html#eq-propagator-composition">4장의 합성 성질</a>에서 경로적분의 출발점이 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-coherent-state-trace" data-level="2"><p>(가) \(\int\tfrac{d^2\alpha}\pi\,\lvert\alpha\rvert^2\,\lvert\alpha\rangle\langle\alpha\rvert\)는 어떤 연산자인가? (나) 대각합이 있는 연산자 \(A\)에서 \(\operatorname{Tr}A = \int\tfrac{d^2\alpha}\pi\langle\alpha\vert A\vert\alpha\rangle\)임을 보여라. (다) \(0 &lt; q &lt; 1\)일 때 \(\operatorname{Tr}q^N\)을 (나)의 식으로 계산하고, 수 상태로 더한 값과 견주어라. (→ 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(a\lvert\alpha\rangle\langle\alpha\rvert a^\dagger = \lvert\alpha\rvert^2\lvert\alpha\rangle\langle\alpha\rvert\)이므로 식 <a class="ref" href="#eq-coherent-overcompleteness"></a>의 왼쪽에 \(a\), 오른쪽에 \(a^\dagger\)를 곱한 \(aa^\dagger = N + 1\)이다. \(N\)이 아닌 것은 순서 때문이다.</p>
+        <p>(나) \(\operatorname{Tr}A = \sum_n\langle n\vert A\vert n\rangle\)에 완비성을 끼우면 \(\int\tfrac{d^2\alpha}\pi\sum_n\langle n\vert\alpha\rangle\langle\alpha\vert A\vert n\rangle\)이고, 순서를 바꾸어 \(\sum_n\lvert n\rangle\langle n\rvert = 1\)로 묶는다.</p>
+        <p>(다) 푸아송 분포로 평균하면 \(\langle\alpha\vert q^N\vert\alpha\rangle = e^{-\lvert\alpha\rvert^2}\sum_n\tfrac{(q\lvert\alpha\rvert^2)^n}{n!} = e^{-(1 - q)\lvert\alpha\rvert^2}\)이다. 극좌표로 적분하면</p>
+        <div class="formula">\[ \int\frac{d^2\alpha}\pi\,e^{-(1 - q)\lvert\alpha\rvert^2} = \frac1{1 - q} \]</div>
+        <p>이고, 수 상태의 등비급수 \(\sum_nq^n = 1/(1 - q)\)과 같다. 18장은 \(q = e^{-\beta\hbar\omega}\)로 두어 이것을 <a href="ch18.html#eq-oscillator-partition-function">18장의 진동자의 분배 함수</a>로 읽는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-forced-oscillator-coherent" data-level="3"><p>진동자에 시간에 따라 정해진 힘을 건다. \(H = \hbar\omega(N + \tfrac12) - F(t)\,x\)이고 \(t = 0\)에 바닥 상태다. (가) 상호작용 묘사의 \(V_I(t)\)를 구하고, 시각이 다른 두 \(V_I\)의 교환자가 수임을 보여라. (나) 상태가 언제나 결맞음 상태임을 보이고 상호작용 묘사의 \(\alpha(t)\)를 구하라. (다) 힘이 끝난 뒤 바닥에 남아 있을 확률과 얻은 에너지의 평균을 구하고, 고전 진동자가 얻는 에너지와 견주어라. (→ 19장, 『양자장론』 5장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(U_0^\dagger aU_0 = ae^{-i\omega t}\)이므로 \(V_I(t) = -F(t)\sqrt{\tfrac\hbar{2m\omega}}\,(ae^{-i\omega t} + a^\dagger e^{i\omega t})\)이다. \([a, a^\dagger] = 1\)에서</p>
+        <div class="formula">\[ \begin{aligned} [V_I(t_1), V_I(t_2)] &= -\frac{i\hbar}{m\omega}F(t_1)F(t_2) \\ &\quad \times \sin\omega(t_1 - t_2) \end{aligned} \]</div>
+        <p>이고 연산자가 없다.</p>
+        <p>(나) \(\lvert\psi_I\rangle = e^{i\vartheta(t)}D(\alpha(t))\lvert0\rangle\)로 놓자(\(\vartheta\)는 실수). 짧은 시간의 전개는 \(e^{-iV_Idt/\hbar} = D(d\alpha)\)이고</p>
+        <div class="formula">\[ d\alpha = \frac{iF(t)}{\sqrt{2m\hbar\omega}}\,e^{i\omega t}\,dt \]</div>
+        <p>이다. \(\alpha a^\dagger - \alpha^*a\)끼리의 교환자가 순허수이므로 식 <a class="ref" href="#eq-displacement-operator"></a>와 같은 공식으로 \(D(d\alpha)D(\alpha) = e^{i(\cdots)}D(\alpha + d\alpha)\)이다. 곧 곱할 때마다 매개변수가 더해지고 위상만 붙는다. 따라서</p>
+        <div class="formula">\[ \alpha(t) = \frac i{\sqrt{2m\hbar\omega}}\int_0^tF(t')\,e^{i\omega t'}dt' \]</div>
+        <p>이다. 슈뢰딩거 묘사로 돌아가면 \(\alpha(t)e^{-i\omega t}\)다.</p>
+        <p>(다) 바닥에 남을 확률은 \(\lvert\langle0\vert\alpha\rangle\rvert^2 = e^{-\lvert\alpha\rvert^2}\)이고, 얻은 에너지의 평균은</p>
+        <div class="formula">\[ \hbar\omega\lvert\alpha\rvert^2 = \frac1{2m}\Big\lvert\int F(t)\,e^{i\omega t}dt\Big\rvert^2 \]</div>
+        <p>이다. \(\hbar\)가 사라졌다. 고전 진동자에서 \(z = p - im\omega x\)로 두면 \(\dot z = -i\omega z + F\)이고, 멈춘 상태에서 출발하면 \(\lvert z\rvert^2/(2m)\)이 같은 값이다. 힘의 푸리에 성분 가운데 공명하는 \(\omega\) 성분만 에너지를 준다. 장론에서는 정해진 원천이 장의 모드마다 이 일을 하고, 만들어진 입자의 수가 푸아송 분포를 따른다. 원천 \(F\)에 대한 반응으로 계를 읽는 방법은 <a href="ch19.html#def-generating-functional-qm">19장의 생성 범함수</a>가 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-squeezed-state" data-level="2"><p>[코드] \(S(r) = \exp\big[\tfrac r2(a^2 - a^{\dagger2})\big]\)를 바닥 상태에 작용한 상태를 압착 상태라 한다(진동자 단위). (가) \(S^\dagger xS = e^{-r}x\), \(S^\dagger pS = e^rp\)를 보이고, 시각 \(t\)의 \((\Delta x)^2\)을 구하라. (나) \(r = \ln2\)에서 준위의 확률 \(\Pr(0), \ldots, \Pr(4)\)와 평균, 그리고 \(\omega t = 0, \tfrac\pi8, \tfrac\pi4, \tfrac\pi2, \pi\)에서 \(\Delta x\), \(\Delta p\)를 계산하라. 홀수 준위가 비는 까닭은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(a = (x + ip)/\sqrt2\)에서 \(a^2 - a^{\dagger2} = i(xp + px)\)이다. \(G = \tfrac{ir}2(xp + px)\)로 쓰면 \([G, x] = rx\), \([G, p] = -rp\)이므로 <a href="../../math-phys-grad/chapters/ch03.html#eq-hadamard-lemma">대학원 수리 3장의 아다마르 보조정리</a>에서 \(e^{-G}xe^G = e^{-r}x\), \(e^{-G}pe^G = e^rp\)이다. 처음에 \(\Delta x = e^{-r}/\sqrt2\), \(\Delta p = e^r/\sqrt2\)이고 \(\langle\{x, p\}\rangle = 0\)이다. 식 <a class="ref" href="#eq-oscillator-heisenberg-solution"></a>을 제곱해 평균하면</p>
+        <div class="formula">\[ (\Delta x)_t^2 = \tfrac12\big(e^{-2r}\cos^2t + e^{2r}\sin^2t\big) \]</div>
+        <p>이다. (나) <a class="ref" href="#code-coherent-state"></a> 끝에 덧붙인다.</p>
+        <pre><code class="language-python"># 압착 상태: S(r)|0&gt;, S = exp[(r/2)(a² - a†²)], r = ln 2
+dim, r = 80, np.log(2)
+a = ladder(dim)
+Gh = 1j * (r / 2) * (a @ a - a.T @ a.T)  # Gh = iG, S = e^{-i Gh}
+g, W = np.linalg.eigh(Gh)
+psi0 = W @ (np.exp(-1j * g) * W[0].conj())
+prob = abs(psi0)**2
+print("Pr(n)", *[f"{q:.5f}" for q in prob[:5]])
+print(f"n 평균 {prob @ np.arange(dim):.6f} {np.sinh(r)**2:.6f}")
+x, p = xp(dim)
+E, V = np.linalg.eigh((p @ p + x @ x) / 2)
+for s in (0, 1 / 8, 1 / 4, 1 / 2, 1):
+    t = s * np.pi
+    psi = V @ (np.exp(-1j * E * t) * (V.conj().T @ psi0))
+    dx, dp = width(x, psi), width(p, psi)
+    # 검산: (Δx)² = (e^{-2r} cos² t + e^{2r} sin² t)/2
+    c2, s2 = np.cos(t)**2, np.sin(t)**2
+    assert abs(dx**2 - (c2 / 4 + 4 * s2) / 2) &lt; 1e-8
+    print(f"{s:.3f} {dx:.6f} {dp:.6f} {dx * dp:.6f}")</code></pre>
+        <pre class="code-out"><code>Pr(n) 0.80000 0.00000 0.14400 0.00000 0.03888
+n 평균 0.562500 0.562500
+0.000 0.353553 1.414214 0.500000
+0.125 0.632129 1.313550 0.830333
+0.250 1.030776 1.030776 1.062500
+0.500 1.414214 0.353553 0.500000
+1.000 0.353553 1.414214 0.500000</code></pre>
+        <p>둘째 줄의 두 수는 평균과 \(\sinh^2r\)이다. 마지막 다섯 줄은 \(t/\pi\), \(\Delta x\), \(\Delta p\), 곱이다. 폭은 고전 진동수의 두 배로 숨 쉬듯 변하고, 곱이 \(\tfrac12\)인 것은 축이 맞는 순간뿐이다. \(S\)에는 \(a^2\)과 \(a^{\dagger2}\)만 있어 준위를 두 칸씩 바꾸므로 홀수 준위는 비어 있다. 진동수가 갑자기 바뀐 진동자의 바닥 상태가 이런 상태다. \(\Delta x\)가 바닥 상태보다 작은 순간에 재면 위치를 바닥 상태의 폭보다 정밀하게 알 수 있다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

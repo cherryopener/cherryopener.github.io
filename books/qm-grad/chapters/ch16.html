@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 2차 양자화 · 지식따개</title>
+<meta name="description" content="입자에 번호를 붙이는 대신 상태마다 몇 개가 있는지만 적는 포크 공간과 생성·소멸 연산자를 세우고, 전자 기체의 1차 에너지, 허버드 이합체의 정확한 바닥 상태, 하트리-폭 방정식과 상관 에너지를 계산한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch16">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">16</span></div>
+    <h1 data-fill="chapter-title">2차 양자화</h1>
+    <p class="lead">같은 입자 \(N\)개의 상태를 번호 붙인 변수의 함수로 적으면, 번호를 붙였다가 지우는 데 항이 \(N!\)개 든다. 이 장은 번호를 쓰지 않고 "어느 상태에 몇 개가 있는가"만 적는 언어를 세운다. 15장의 대칭화는 생성·소멸 연산자의 교환 관계와 반교환 관계로 바뀌고, 그 언어로 전자 기체가 스스로 뭉치는 밀도, 반발하는 전자가 제자리에 묶이는 까닭, 전자를 궤도에 하나씩 넣는 그림이 놓치는 에너지를 계산한다.</p>
+    <ul class="objectives">
+      <li>점유수 상태에 생성·소멸 연산자를 작용하고, 페르미온의 부호를 모드의 순서에서 정할 수 있다.</li>
+      <li>한 입자 기저를 바꿀 때 연산자가 어떻게 바뀌는지 쓰고, 장 연산자의 교환 관계를 유도할 수 있다.</li>
+      <li>번호로 쓴 한 입자·두 입자 연산자를 생성·소멸 연산자로 옮기고, 슬레이터 상태의 기댓값을 축약으로 계산할 수 있다.</li>
+      <li>전자 기체의 1차 에너지와 허버드 이합체의 정확한 바닥 상태를 구할 수 있다.</li>
+      <li>하트리-폭 방정식을 유도하고, 그것이 놓치는 상관 에너지를 정확한 값과 견줄 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch15.html#eq-symmetrized-states">15장 식 (15.8)</a>의 대칭화한 상태, <a href="ch15.html#def-slater-determinant-state">정의 15.3</a>의 슬레이터 상태, <a href="ch15.html#eq-exchange-hole">식 (15.40)</a>의 교환 구멍, <a href="ch03.html#def-ladder-operators">3장 정의 3.3</a>의 사다리 연산자와 <a href="ch03.html#def-coherent-state">정의 3.4</a>의 결맞음 상태, <a href="ch07.html#eq-tight-binding-hamiltonian">7장 식 (7.22)</a>의 강결합 모형, <a href="ch11.html#thm-variational-principle">11장 정리 11.1</a>의 변분 원리. '학부'는 『수리물리학』으로, <a href="../../math-phys/chapters/ch15.html#eq-yukawa-ft">학부 15장의 유카와 변환</a>을 쓴다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')은 <a href="../../math-phys-grad/chapters/ch20.html#thm-fermion-coherent-states">대학원 수리 20장의 페르미온 결맞음 상태</a>를 한 번 가리킨다.</p>
+  </header>
+
+  <!-- ============================================================ 16.1 -->
+  <section id="s1">
+    <h2>점유수와 포크 공간</h2>
+    <p>광격자에 루비듐 원자를 담고 현미경으로 찍으면, 532 nm 간격의 자리마다 원자가 있는지 없는지가 사진 한 장에 드러난다(J. F. Sherson 외, Nature 467, 68 (2010), arXiv:1006.3799 (v2). 한 자리에 원자가 둘이면 찍는 동안 함께 사라지므로 실제로 보이는 것은 수의 홀짝이다). 사진은 어느 자리에 원자가 있는지를 말할 뿐, 그것이 몇 번 원자인지는 말하지 않는다. 그런데 15장의 상태는 원자마다 번호를 붙인 다음 모든 순열로 섞어 번호를 지운 것이다. 원자가 열 개면 항이 362만 개를 넘지만, 거기 담긴 정보는 어느 자리에 몇 개가 있는지 적은 목록 한 줄과 같다. 원자가 하나 빠지면 변수의 수가 달라져 두 상태를 한 공간에서 더할 수도 없다. 번호를 처음부터 붙이지 않고, 입자의 수가 다른 상태까지 한 공간에 담으려면 상태를 어떻게 적어야 하는가?</p>
+    <p>입자 하나의 상태 공간 \(\mathcal H_1\)의 정규직교 기저를 하나 고르고 \(1, 2, 3, \ldots\)으로 순서를 정하자. 기저의 상태 하나하나를 <span class="term">모드</span> <span class="en">(mode)</span>라 부른다. 스핀까지 정한 상태이므로 같은 궤도의 스핀 위와 아래는 서로 다른 모드다. 15장의 대칭화 \(\mathcal S\)와 반대칭화 \(\mathcal A\)(<a href="ch15.html#eq-symmetrizer-antisymmetrizer">15장 식 (15.6)</a>)를 함께 다루려고 \(\mathcal S_+ = \mathcal S\), \(\mathcal S_- = \mathcal A\)로 쓴다. 이 장에서 겹부호가 나오면 <b>위가 보손, 아래가 페르미온</b>이다.</p>
+
+    <h3 id="s1-occupation">점유수 상태</h3>
+    <div class="box def" id="def-occupation-number-state"><div class="box-h">점유수 상태</div>
+      <p>모드 \(i\)에 있는 입자의 수 \(n_i\)를 <span class="term">점유수</span> <span class="en">(occupation number)</span>라 한다. 점유수가 \(n_1, n_2, \ldots\)이고 \(\sum_in_i = N\)인 상태는, 모드 \(i\)의 이름표를 \(n_i\)번씩 <b>모드의 순서대로</b> 늘어놓아 만든 15장의 크기 1인 상태다.</p>
+      <div class="formula" id="eq-occupation-number-state">\[ \begin{aligned} &\lvert n_1, n_2, \ldots\rangle = \lvert i_1i_2\cdots i_N\rangle_\pm \\ &\quad (i_1 \le i_2 \le \cdots \le i_N) \end{aligned} \]</div>
+      <p>보손은 \(n_i = 0, 1, 2, \ldots\)이고 페르미온은 \(n_i = 0, 1\)이다. 모든 점유수가 0인 상태를 <span class="term">진공</span> <span class="en">(vacuum)</span> \(\lvert0\rangle\)이라 한다.</p>
+    </div>
+    <p>보손의 상태는 이름표의 순서와 상관없지만 페르미온의 상태는 순서가 부호를 정한다. 정의에서 순서를 못박은 까닭이다. 이름표의 목록이 다른 두 상태는 15장에서 본 대로 직교하고, \(N\)입자의 상태는 모두 이들의 중첩이다. 긴 식이 한 줄이 된 예를 둘 들자. <a href="ch15.html#ex-oscillator-vandermonde">15장 예제 15.7</a>에서 방데르몽드 행렬식으로 적은 진동자 속 페르미온 \(N\)개의 바닥 상태는 \(\lvert1, \ldots, 1, 0, 0, \ldots\rangle\)이다. 스핀 ½ 보손 \(2j\)개가 모두 위를 향한 상태는 \(\lvert2j, 0\rangle\)이고, 이런 상태들이 각운동량 \(j\)의 다중항이 됨은 <a class="ref" href="#prob-schwinger-bosons"></a>에서 본다.</p>
+    <p>진공은 영벡터가 아니다. 입자가 없다는 것이 확실한, 크기 1인 상태다. 영벡터는 상태가 아니며, "그런 일은 일어나지 않는다"를 뜻할 때만 나온다.</p>
+
+    <h3 id="s1-fock">모든 입자 수를 한 공간에</h3>
+    <div class="box def" id="def-fock-space"><div class="box-h">포크 공간</div>
+      <p>입자가 \(N\)개인 공간을 모두 이어 붙인 직교 직합을 <span class="term">포크 공간</span> <span class="en">(Fock space)</span>이라 한다. \(\mathcal H_0\)은 진공 \(\lvert0\rangle\) 하나가 펼치는 1차원 공간이다.</p>
+      <div class="formula" id="eq-fock-space">\[ \begin{aligned} \mathcal F_\pm &= \mathcal H_0 \oplus \mathcal H_1 \oplus \mathcal H_2^\pm \oplus \cdots \\ \mathcal H_N^\pm &= \mathcal S_\pm\,\mathcal H_1^{\otimes N} \end{aligned} \]</div>
+      <p>입자의 수가 다른 두 상태는 직교한다. 점유수 상태 전체가 \(\mathcal F_\pm\)의 정규직교 기저다.</p>
+    </div>
+    <p>모드가 \(M\)개면 페르미온의 포크 공간은 \(\sum_N\binom MN = 2^M\)차원이다. 모드마다 비었거나 찼거나 둘 중 하나이니 이렇게 세는 것이 더 쉽다. 보손이면 모드 하나로도 무한 차원이다. 입자의 수를 바꾸지 않는 해밀토니안만 다룬다면 이 큰 공간은 \(N\)마다 따로 떨어진 블록들의 모임일 뿐이다. 그래도 한 공간에 담아 두면 블록 사이를 오가는 연산자를 쓸 수 있고, 다음 두 절이 그 연산자를 만든다.</p>
+    <div class="box ex" id="ex-four-mode-fock-space"><div class="box-h">자리 둘에 스핀 ½ 입자를 담기</div>
+      <p>궤도가 하나씩 있는 자리가 둘이고 입자에 스핀 ½이 있다. 모드의 순서를 \(1{\uparrow}, 1{\downarrow}, 2{\uparrow}, 2{\downarrow}\)로 정한다. (가) 페르미온의 포크 공간의 차원을 입자 수마다 세어라. (나) 전자 둘이고 \(S_z = 0\)인 상태를 모두 적어라. (다) \(\lvert1, 0, 0, 1\rangle\)을 번호를 붙인 상태로 풀어 써라.</p>
+      <p><b>풀이.</b> (가) \(N = 0, 1, 2, 3, 4\)에서 \(\binom4N = 1, 4, 6, 4, 1\)이고 합은 \(16 = 2^4\)이다. (나) 위와 아래가 하나씩이므로 \(\lvert1, 1, 0, 0\rangle\), \(\lvert0, 0, 1, 1\rangle\), \(\lvert1, 0, 0, 1\rangle\), \(\lvert0, 1, 1, 0\rangle\)의 넷이다. 앞의 둘은 한 자리에 둘이 모인 상태, 뒤의 둘은 자리마다 하나씩인 상태다. (다) 이름표를 순서대로 놓으면 \(1{\uparrow}\), \(2{\downarrow}\)이므로 다음과 같다.</p>
+      <div class="formula">\[ \begin{aligned} &\lvert1, 0, 0, 1\rangle = \lvert1{\uparrow}\;2{\downarrow}\rangle_- \\ &\quad= \tfrac1{\sqrt2}\big(\lvert1{\uparrow}\rangle\lvert2{\downarrow}\rangle - \lvert2{\downarrow}\rangle\lvert1{\uparrow}\rangle\big) \end{aligned} \]</div>
+      <p><b>확인.</b> 전자 둘의 여섯 상태를 전체 스핀으로 나누면 삼중항 하나(3개)와 단일항 셋이다. 두 공간 궤도로 만든 대칭인 공간 상태가 셋, 반대칭인 것이 하나이므로 \(3 \times 1 + 1 \times 3 = 6\)으로 맞는다. 보손이라면 전자 둘 대신 입자 둘을 담는 방법이 \(\binom52 = 10\)가지다.</p>
+      <p><b>어디에 쓰이나.</b> (나)의 네 상태가 16.6절 <a class="ref" href="#calc-hubbard-dimer"></a>의 무대다. 『양자장론』 3장은 모드를 운동량 \(\mathbf k\)로 잡아 같은 공간을 스칼라장의 상태 공간으로 쓴다.</p>
+    </div>
+
+    <h3 id="s1-conventions">이 장의 약속</h3>
+    <p>이 장의 어려움은 거의 모두 부호와 순서에 있다. 쓰는 약속을 먼저 모아 둔다. 아직 정의하지 않은 기호는 오른쪽 칸에 적은 절에서 정의하고 확인한다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>대상</th><th>약속</th><th>절</th></tr></thead>
+      <tbody>
+        <tr><td>모드의 순서</td><td>한 번 정하고 바꾸지 않는다. 스핀이 있으면 \(1{\uparrow}, 1{\downarrow}, 2{\uparrow}, 2{\downarrow}, \ldots\)</td><td>16.1</td></tr>
+        <tr><td>슬레이터 상태</td><td>\(a_{i_1}^\dagger a_{i_2}^\dagger\cdots a_{i_N}^\dagger\lvert0\rangle\), \(i_1 &lt; i_2 &lt; \cdots\). 앞 모드의 연산자가 왼쪽</td><td>16.3</td></tr>
+        <tr><td>페르미온의 부호</td><td>\(a_i\)와 \(a_i^\dagger\)는 모드 \(i\)보다 <b>앞에</b> 있는 입자 하나마다 \(-1\)을 얻는다</td><td>16.3</td></tr>
+        <tr><td>두 입자 행렬 원소</td><td>\(\langle ij\vert v\vert kl\rangle\)에서 1번 자리는 \(k \to i\), 2번 자리는 \(l \to j\)</td><td>16.5</td></tr>
+        <tr><td>두 입자 연산자</td><td>\(\langle ij\vert v\vert kl\rangle\)에 \(a_i^\dagger a_j^\dagger a_la_k\)가 붙는다. 뒤의 둘은 \(l\)이 먼저 적힌다</td><td>16.5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============================================================ 16.2 -->
+  <section id="s2">
+    <h2>보손의 생성·소멸 연산자</h2>
+    <p>광격자의 우물마다 ⁸⁷Rb 원자를 평균 2.5개까지 담고 우물 사이의 벽을 갑자기 높이면, 우물들에서 나온 물질파의 간섭 무늬가 곧 사라졌다가 550 μs 뒤에 되살아난다(M. Greiner 외, Nature 419, 51 (2002), arXiv:cond-mat/0207196 (v1)). 무늬는 다섯 번까지 되살아났다. 원자끼리의 힘이 물질파의 위상을 흐트러뜨릴 뿐이라면 한 번 사라진 무늬가 저절로 돌아올 까닭이 없다. 논문은 이것을 우물 속의 원자 수가 정수로만 변한다는 증거로 읽었다. 무늬를 만드는 것은 파의 진폭이고 되살아나게 하는 것은 정수인 개수다. 진폭과 개수를 한 식에 담으려면 입자를 하나 더하고 빼는 연산자가 있어야 한다. 그것을 15장의 상태에서 어떻게 만드는가?</p>
+
+    <h3 id="s2-definition">입자를 하나 더하기</h3>
+    <div class="box def" id="def-creation-annihilation"><div class="box-h">생성 연산자와 소멸 연산자</div>
+      <p>\(\lvert\phi\rangle\)가 한 입자 상태이고 \(\lvert\Psi\rangle\)가 \(\mathcal H_N^\pm\)의 상태일 때, 새 입자를 첫 자리에 넣고 다시 (반)대칭화하는 연산자</p>
+      <div class="formula" id="eq-creation-definition">\[ \begin{aligned} &a^\dagger(\phi)\,\lvert\Psi\rangle \\ &\quad= \sqrt{N + 1}\;\mathcal S_\pm\big(\lvert\phi\rangle \otimes \lvert\Psi\rangle\big) \end{aligned} \]</div>
+      <p>을 <span class="term">생성 연산자</span> <span class="en">(creation operator)</span>, 그 수반 \(a(\phi)\)를 <span class="term">소멸 연산자</span> <span class="en">(annihilation operator)</span>라 한다. 모드 \(i\)의 것은 \(a_i^\dagger = a^\dagger(\lvert i\rangle)\), \(a_i = a(\lvert i\rangle)\)로 줄여 쓴다. 보손에서 두 연산자는 유계가 아니므로, 입자의 수가 유한한 상태들의 유한한 합에 작용하는 것으로 한다.</p>
+    </div>
+    <p>정의에서 \(a^\dagger(\phi)\)는 \(\phi\)에 선형이고 \(a(\phi)\)는 켤레 선형이다. 진공에서는 \(a^\dagger(\phi)\lvert0\rangle = \lvert\phi\rangle\)이다. 여러 번 작용시킬 때 안쪽의 \(\mathcal S_\pm\)은 없애도 된다. 나머지 자리끼리 섞는 것은 전체를 섞는 데 흡수되기 때문이다(<a href="ch15.html#eq-symmetrizer-absorbs">15장 식 (15.7)</a>). 그래서 다음 식이 나오고, 인수 \(\sqrt{N + 1}\)은 이것이 깔끔해지도록 고른 것이다.</p>
+    <div class="formula" id="eq-creation-product">\[ \begin{aligned} &a^\dagger(\phi_1)\cdots a^\dagger(\phi_N)\,\lvert0\rangle \\ &\quad= \sqrt{N!}\;\mathcal S_\pm\,\lvert\phi_1\cdots\phi_N\rangle \end{aligned} \]</div>
+    <p>소멸 연산자는 첫 자리의 입자를 \(\phi\)로 찍어 없앤다. \((N{-}1)\)입자 상태 \(\lvert\Phi\rangle\)와의 내적 \(\langle\Phi\vert a(\phi)\vert\Psi\rangle = \langle a^\dagger(\phi)\Phi\vert\Psi\rangle\)에 정의를 넣으면 \(\mathcal S_\pm\lvert\Psi\rangle = \lvert\Psi\rangle\)이므로 \(\sqrt N\,\langle\phi \otimes \Phi\vert\Psi\rangle\)이다. 파동함수로 쓰면 다음과 같고, 진공에는 없앨 입자가 없으므로 \(a(\phi)\lvert0\rangle = 0\)(영벡터)이다.</p>
+    <div class="formula" id="eq-annihilation-wavefunction">\[ \begin{aligned} &\big(a(\phi)\Psi\big)(x_2, \ldots, x_N) \\ &\quad= \sqrt N\int dx_1\,\phi^*(x_1)\,\Psi(x_1, x_2, \ldots, x_N) \end{aligned} \]</div>
+
+    <h3 id="s2-boson">보손의 작용과 교환 관계</h3>
+    <p>보손에서 식 <a class="ref" href="#eq-creation-product"></a>의 \(\phi\)들을 모드로 놓고 <a href="ch15.html#eq-symmetrized-states">15장 식 (15.8)</a>의 규격화 \(\sqrt{N!/\prod_in_i!}\)와 견주면</p>
+    <div class="formula" id="eq-boson-occupation-state">\[ \lvert n_1, n_2, \ldots\rangle = \prod_i\frac{(a_i^\dagger)^{n_i}}{\sqrt{n_i!}}\,\lvert0\rangle \]</div>
+    <p>이다. \(a_i^\dagger\)를 한 번 더 작용하면 \(\sqrt{n_i!}\)이 \(\sqrt{(n_i + 1)!}\)로 바뀐 상태가 되므로 첫 줄이 나오고, 둘째 줄은 그 수반이다.</p>
+    <div class="formula" id="eq-boson-ladder-action">\[ \begin{aligned} a_i^\dagger\,\lvert\ldots n_i\ldots\rangle &= \sqrt{n_i + 1}\,\lvert\ldots n_i{+}1\ldots\rangle \\ a_i\,\lvert\ldots n_i\ldots\rangle &= \sqrt{n_i}\,\lvert\ldots n_i{-}1\ldots\rangle \end{aligned} \]</div>
+    <p>같은 모드에서는 \(a_ia_i^\dagger\)가 \(n_i + 1\), \(a_i^\dagger a_i\)가 \(n_i\)를 곱하고, 다른 모드의 연산자는 서로 다른 점유수에 작용하므로 순서가 상관없다. 따라서 교환 관계는 다음과 같다.</p>
+    <div class="formula" id="eq-boson-ccr">\[ \begin{aligned} [a_i, a_j^\dagger] &= \delta_{ij} \\ [a_i, a_j] &= [a_i^\dagger, a_j^\dagger] = 0 \end{aligned} \]</div>
+    <p>모드 하나만 보면 <a href="ch03.html#eq-ladder-commutator">3장 식 (3.26)</a>의 사다리 연산자와 똑같은 대수이고 행렬 원소도 같다. 조화 진동자에서 "\(n\)번째 준위"라 부르던 것을 여기서는 "입자가 \(n\)개"라 읽는다. 거꾸로 보손의 모드 하나는 조화 진동자 하나다. 연산자 \(n_i = a_i^\dagger a_i\)의 고유값이 점유수라 둘을 같은 글자로 쓰고, \(N = \sum_in_i\)도 입자 수의 값과 연산자에 함께 쓴다.</p>
+    <p>\(\sqrt{n_i + 1}\)에는 물리가 있다. 이미 \(n\)개가 있는 모드로 하나가 더 들어오는 과정의 진폭에 \(\sqrt{n + 1}\), 확률에 \(n + 1\)이 곱해진다. 15장에서 보손이 "같은 상태에 모이는 쪽"이라 한 것이 이 인수이고, 12장의 <a href="ch12.html#eq-einstein-coefficients">유도 방출과 자발 방출</a>의 비 \(n : 1\)도 여기서 나온다.</p>
+    <div class="box ex" id="ex-coherent-collapse-revival"><div class="box-h">우물 속 물질파의 사라짐과 되살아남</div>
+      <p>우물 하나에 보손의 모드가 하나 있고, 한 우물의 원자는 두 개마다 에너지 \(U\)로 밀어낸다. \(H = \tfrac12U\,n(n - 1)\)이다. \(t = 0\)의 상태가 <a href="ch03.html#eq-coherent-state-expansion">3장 식 (3.34)</a>의 결맞음 상태 \(\lvert\alpha\rangle\)이고 평균 원자 수는 \(\bar n = \lvert\alpha\rvert^2\)이다. (가) 간섭 무늬의 진폭 \(\langle a\rangle_t\)를 구하라. (나) 되살아나는 주기가 550 μs일 때 \(U\)를 구하라. (다) \(\bar n = 2\)에서 무늬가 사라지는 데 걸리는 시간을 어림하라.</p>
+      <p><b>풀이.</b> (가) 하이젠베르크 묘사로 푼다. \(a\)는 \(n\)을 하나 줄이고 그때 에너지는 \(U(n - 1)\)만큼 준다. 그래서 \(a(t) = e^{-iUnt/\hbar}\,a\)이다(\(a\)가 먼저 하나를 줄이므로 남은 \(n\)이 위상에 들어간다). \(a\lvert\alpha\rangle = \alpha\lvert\alpha\rangle\)이고 \(n\)의 분포가 푸아송 분포이므로</p>
+      <div class="formula" id="eq-coherent-collapse-revival">\[ \begin{aligned} \langle a\rangle_t &= \alpha\,e^{-\bar n}\sum_n\frac{\bar n^n}{n!}\,e^{-iUnt/\hbar} \\ &= \alpha\exp\big[\bar n\,(e^{-iUt/\hbar} - 1)\big] \\ \lvert\langle a\rangle_t\rvert &= \lvert\alpha\rvert\,e^{-\bar n(1 - \cos(Ut/\hbar))} \end{aligned} \]</div>
+      <p>이다. (나) \(Ut/\hbar = 2\pi\)마다 처음으로 돌아가므로 \(U = h/T = 4.136 \times 10^{-15}\) eV·s \(/\,(550 \times 10^{-6}\) s\() = 7.5 \times 10^{-12}\) eV다. (다) 짧은 시간에는 \(1 - \cos x \approx \tfrac12x^2\)이므로 \(e^{-1/2}\)배가 되는 시간은 \(\hbar/(U\sqrt{\bar n}) = T/(2\pi\sqrt{\bar n}) = 62\) μs다. 반 주기에는 \(e^{-2\bar n} = 0.018\)배로 거의 사라진다.</p>
+      <p><b>확인.</b> \(n\)이 정수가 아니라 연속인 값을 가질 수 있다면 합이 적분이 되고, 위상은 흩어진 채 돌아오지 않는다. 되살아나는 것은 \(n\)이 정수라서다. 원자의 수가 정확히 \(n\)인 상태라면 \(\langle a\rangle = 0\)이고 처음부터 무늬가 없다. 우물 하나의 원자 수가 정해지지 않은 것은 원자마다 여러 우물에 걸쳐 있기 때문이고, 전체의 수는 정해져 있다.</p>
+      <p><b>어디에 쓰이나.</b> \(\langle a\rangle \ne 0\)인 상태에서 연산자를 수 \(\alpha\)로 바꾸는 것이 장을 고전적인 파로 보는 근사다. 전자기파가 광자의 결맞음 상태라는 것과 『양자장론』 7장에서 장의 기댓값이 0이 아닌 진공이 같은 생각이다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 236" role="img" aria-label="결맞음 상태의 평균 진폭의 크기. 시간 0에서 1이고 빠르게 0 가까이 줄었다가 주기 T마다 1로 되살아난다. 평균 원자 수가 1이면 골의 바닥이 0.14, 2.5이면 0.007이다"><line x1="52" y1="190" x2="462" y2="190" class="s-grid"/><text x="46" y="194.5" class="t-dim" text-anchor="end">0</text><line x1="52" y1="110" x2="462" y2="110" class="s-grid"/><text x="46" y="114.5" class="t-dim" text-anchor="end">0.5</text><line x1="52" y1="30" x2="462" y2="30" class="s-grid"/><text x="46" y="34.5" class="t-dim" text-anchor="end">1</text><line x1="52" y1="190" x2="52" y2="195" class="s-line"/><text x="52" y="210" class="t-dim" text-anchor="middle">0</text><line x1="145.2" y1="190" x2="145.2" y2="195" class="s-line"/><text x="145.2" y="210" class="t-dim" text-anchor="middle">0.5</text><line x1="238.4" y1="190" x2="238.4" y2="195" class="s-line"/><text x="238.4" y="210" class="t-dim" text-anchor="middle">1</text><line x1="331.5" y1="190" x2="331.5" y2="195" class="s-line"/><text x="331.5" y="210" class="t-dim" text-anchor="middle">1.5</text><line x1="424.7" y1="190" x2="424.7" y2="195" class="s-line"/><text x="424.7" y="210" class="t-dim" text-anchor="middle">2</text><line x1="52" y1="190" x2="462" y2="190" class="s-line"/><path d="M52,30 L53.5,30.2 L55.2,30.9 L56.8,32.1 L58.5,33.8 L61.9,38.6 L65.4,45.3 L68.4,52.1 L71.8,60.8 L84.8,97.8 L90.9,114.1 L97.7,129.3 L100.8,135.4 L104.2,141.2 L107.9,146.8 L111.6,151.5 L115.5,155.7 L119.5,159.2 L123.6,162.1 L128,164.5 L132.7,166.4 L137.4,167.6 L143.5,168.3 L149.8,168.1 L156,166.9 L162,164.7 L167.4,161.7 L172.6,157.8 L177.6,152.8 L182.3,147 L186.2,141.2 L190.1,134.4 L194,126.5 L197.9,117.7 L204.8,99.9 L219,59.8 L222.2,51.7 L225.1,44.9 L228.3,38.9 L231.5,34.2 L234.4,31.4 L235.9,30.5 L237.4,30.1 L239.1,30.1 L240.8,30.5 L242.5,31.5 L244.3,33.2 L247.9,37.9 L251.6,44.9 L254.8,52.1 L258.1,60.8 L271,97.3 L276.9,113.1 L283.3,127.7 L289.4,139.3 L292.6,144.4 L295.9,149 L299.3,153 L302.8,156.6 L306.4,159.6 L310.1,162.2 L314,164.3 L318.1,166.1 L324.7,167.8 L331.5,168.3 L338.4,167.8 L345,166.1 L350.9,163.4 L356.7,159.6 L362.1,154.8 L367.3,148.8 L371.4,143 L375.5,136.1 L379.6,128.1 L383.7,119 L391,100.4 L405.2,60.3 L411.1,45.7 L414.1,39.8 L417.1,35.2 L419.9,32.1 L422.5,30.5 L424.4,30 L426,30.2 L427.7,30.8 L429.6,32.1 L431.4,34 L433.3,36.5 L437.2,43.4 L440.6,50.8 L444.3,60.3 L457,96.3 L462,109.8" class="s-acc2" fill="none"/><path d="M52,30 L52.9,30.2 L54,31 L55.2,32.3 L56.3,34.1 L58.5,39.3 L60.9,47.1 L65.2,64.7 L74.2,107.9 L78.3,126.1 L82.9,143.7 L87.4,157 L90,163.2 L92.6,168.4 L95.4,172.9 L98.2,176.4 L101.2,179.5 L104.6,182 L108.3,184.1 L112.4,185.7 L116.7,186.9 L121.7,187.7 L127.5,188.3 L134.6,188.7 L153.6,188.8 L161.6,188.4 L168.1,187.8 L176.3,186.2 L179.7,185.1 L182.8,183.8 L185.6,182.1 L188.2,180.2 L190.7,178 L193.1,175.3 L196.8,170 L200.2,163.6 L203.5,155.6 L206.7,146.2 L210,134.3 L213.4,120.6 L224.8,66.4 L229,48.4 L231.5,40.4 L233.7,34.8 L235.9,31.3 L237.1,30.4 L238.2,30 L239.3,30.2 L240.4,31 L241.5,32.3 L242.7,34.1 L245.1,39.9 L247.5,47.7 L251.8,65.6 L260.4,107 L264.1,123.8 L268.2,139.9 L272.3,153 L276.6,163.6 L278.8,168 L281.2,172 L283.8,175.6 L286.4,178.4 L289.2,180.8 L292.2,182.8 L296.1,184.8 L300.6,186.3 L305.6,187.4 L311.6,188.1 L319.6,188.7 L329.5,188.9 L339.9,188.8 L348.9,188.4 L354.5,187.8 L359.1,187.1 L363.2,186.1 L367,184.8 L370.3,183.2 L373.3,181.3 L376.1,178.9 L378.7,176.2 L382.6,170.9 L386.1,164.4 L389.5,156.5 L392.9,146.8 L396.2,135.1 L399.8,120.6 L411.1,66.4 L415.4,48.4 L417.8,40.4 L420.1,34.8 L422.3,31.3 L423.4,30.4 L424.5,30 L425.5,30.1 L426.6,30.8 L427.7,32 L428.8,33.8 L431.1,38.8 L433.5,46.4 L437.8,63.9 L447.3,109.6 L451.8,129.2 L456.8,147.4 L459.4,155.1 L462,161.6" class="s-acc" fill="none" style="stroke-width:2.6"/><text x="145.2" y="159.4" class="t" text-anchor="middle">평균 1개</text><text x="331.5" y="179.9" class="t" text-anchor="middle">평균 2.5개</text><text x="257" y="230" class="t" text-anchor="middle">시간 / <tspan font-style="italic">T</tspan></text><text x="50" y="18" class="t-math">|⟨<tspan font-style="italic">a</tspan>⟩| / |α|</text></svg>
+      <figcaption><b>그림 16-1.</b> 식 <a class="ref" href="#eq-coherent-collapse-revival"></a>의 진폭. \(T = h/U\)마다 완전히 되살아나고, 평균 원자 수가 많을수록 빨리 사라진다. 실제 실험에서는 원자끼리의 힘 때문에 수의 분포가 푸아송 분포보다 좁고, 되살아나는 높이도 차츰 줄어든다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 16.3 -->
+  <section id="s3">
+    <h2>페르미온의 생성·소멸 연산자</h2>
+    <p>보손의 연산자는 모드마다 따로 놀았다. 모드 \(i\)의 연산자는 \(n_i\)만 보고 다른 모드에는 관심이 없다. 전자에 같은 방법을 쓰면 곧 막힌다. 모드마다 비었거나 찼거나 둘뿐이니 "빈 것을 채우는" \(2 \times 2\) 행렬을 하나씩 두면 될 것 같지만, 서로 다른 모드의 행렬은 교환하므로 1을 먼저 채우나 2를 먼저 채우나 같은 상태가 된다. 그런데 15장의 상태는 \(\lvert12\rangle_- = -\lvert21\rangle_-\)이다. 전자를 하나 넣는 연산자는 다른 모드에 누가 있는지 알아야 한다. 얼마나 알아야 하고, 그 부호를 어디에 적어 두는가?</p>
+
+    <h3 id="s3-sign">부호의 규칙</h3>
+    <p>답은 <a class="ref" href="#def-creation-annihilation"></a>에 이미 들어 있다. 식 <a class="ref" href="#eq-creation-product"></a>에 \(\mathcal S_- = \mathcal A\)를 넣으면 오른쪽은 바로 <a href="ch15.html#eq-slater-state">15장 식 (15.28)</a>의 슬레이터 상태다.</p>
+    <div class="formula" id="eq-slater-creation">\[ a_{i_1}^\dagger a_{i_2}^\dagger\cdots a_{i_N}^\dagger\,\lvert0\rangle = \lvert i_1i_2\cdots i_N\rangle_- \]</div>
+    <p>여기에 \(a_i^\dagger\)를 작용하면 새 이름표가 맨 앞에 붙어 \(\lvert i\,i_1\cdots i_N\rangle_-\)가 된다. \(i\)가 이미 있으면 0이다. 없으면 점유수 상태로 읽기 위해 \(i\)를 제 순서로 옮겨야 하고, 자기보다 앞선 이름표를 하나 지날 때마다 \(-1\)이 곱해진다. 지나는 이름표의 수는 \(i\)보다 앞선 모드의 점유수의 합이다.</p>
+    <div class="formula" id="eq-fermion-ladder-sign">\[ \begin{aligned} &a_i^\dagger\,\lvert\ldots n_i\ldots\rangle \\ &\quad= (-1)^{\sum_{j &lt; i}n_j}(1 - n_i)\,\lvert\ldots n_i{+}1\ldots\rangle \\ &a_i\,\lvert\ldots n_i\ldots\rangle \\ &\quad= (-1)^{\sum_{j &lt; i}n_j}\,n_i\,\lvert\ldots n_i{-}1\ldots\rangle \end{aligned} \]</div>
+    <p>둘째 식은 첫째의 수반이다. 부호는 실수이고 \(n_i\)와 상관없으므로 그대로 남는다.</p>
+    <div class="box thm" id="thm-fermion-anticommutation"><div class="box-h">페르미온의 반교환 관계</div>
+      <p>페르미온의 포크 공간에서 모든 모드 \(i, j\)에 대해 다음이 성립한다. \(\{A, B\} = AB + BA\)이다.</p>
+      <div class="formula" id="eq-fermion-car">\[ \begin{aligned} \{a_i, a_j^\dagger\} &= \delta_{ij} \\ \{a_i, a_j\} &= \{a_i^\dagger, a_j^\dagger\} = 0 \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) \(a_i^\dagger a_j^\dagger\)와 \(a_j^\dagger a_i^\dagger\)는 앞의 두 이름표를 맞바꾼 상태를 만들므로 부호가 반대다. \(i = j\)이면 0이다. 수반을 취하면 \(\{a_i, a_j\} = 0\)이다. (2) \(i = j\)이면 식 <a class="ref" href="#eq-fermion-ladder-sign"></a>의 부호가 두 번 곱해져 사라지고 \(a_i^\dagger a_i = n_i\), \(a_ia_i^\dagger = 1 - n_i\)이다. 더하면 1이다. (3) \(i &lt; j\)이면 \(a_ia_j^\dagger\)와 \(a_j^\dagger a_i\)는 같은 상태를 만든다. \(a_i\)의 부호는 \(j\)가 찼는지와 상관없지만, \(a_j^\dagger\)의 부호는 모드 \(i\)가 이미 비었는지 아직 찼는지에 따라 반대다. 그래서 합이 0이다. \(i > j\)인 경우는 수반을 취하면 된다. ∎</p>
+    <p>배타 원리는 \((a_i^\dagger)^2 = 0\) 한 줄이 되었고, \(n_i^2 = n_i\)이다. 부호의 규칙 전체가 식 <a class="ref" href="#eq-fermion-car"></a>에 들어 있으므로 앞으로는 이름표를 세지 않고 반교환 관계만 써서 계산해도 된다. 모드의 순서를 다르게 정하면 기저 벡터 몇 개의 부호가 바뀔 뿐 반교환 관계는 그대로다. 순서는 편의이고 결과에는 남지 않는다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 318" role="img" aria-label="모드 셋의 페르미온 포크 공간. 왼쪽부터 입자 수 0, 1, 2, 3인 상태 여덟 개를 생성 연산자 화살표로 이었다. 부호가 음수인 화살표 네 개는 점선이다"><defs><marker id="f1602-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f1602-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f1602-c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="72" y1="150" x2="140" y2="52" class="s-line" style="stroke-width:1.8" marker-end="url(#f1602-c)"/><line x1="194" y1="150" x2="284" y2="52" class="s-line" style="stroke-width:1.8" marker-end="url(#f1602-c)"/><line x1="194" y1="248" x2="284" y2="150" class="s-line" style="stroke-width:1.8" marker-end="url(#f1602-c)"/><line x1="338" y1="248" x2="406" y2="150" class="s-line" style="stroke-width:1.8" marker-end="url(#f1602-c)"/><line x1="72" y1="150" x2="140" y2="150" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f1602-b)"/><line x1="194" y1="52" x2="284" y2="52" class="s-acc2" style="stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f1602-b)"/><line x1="194" y1="248" x2="284" y2="248" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f1602-b)"/><line x1="338" y1="150" x2="406" y2="150" class="s-acc2" style="stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f1602-b)"/><line x1="72" y1="150" x2="140" y2="248" class="s-acc" style="stroke-width:1.8" marker-end="url(#f1602-a)"/><line x1="194" y1="52" x2="284" y2="150" class="s-acc" style="stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f1602-a)"/><line x1="194" y1="150" x2="284" y2="248" class="s-acc" style="stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f1602-a)"/><line x1="338" y1="52" x2="406" y2="150" class="s-acc" style="stroke-width:1.8" marker-end="url(#f1602-a)"/><rect x="20" y="137" width="52" height="26" rx="4" class="f-surface"/><text x="46" y="155" class="t-math" text-anchor="middle">000</text><rect x="142" y="39" width="52" height="26" rx="4" class="f-surface"/><text x="168" y="57" class="t-math" text-anchor="middle">100</text><rect x="142" y="137" width="52" height="26" rx="4" class="f-surface"/><text x="168" y="155" class="t-math" text-anchor="middle">010</text><rect x="142" y="235" width="52" height="26" rx="4" class="f-surface"/><text x="168" y="253" class="t-math" text-anchor="middle">001</text><rect x="286" y="39" width="52" height="26" rx="4" class="f-surface"/><text x="312" y="57" class="t-math" text-anchor="middle">110</text><rect x="286" y="137" width="52" height="26" rx="4" class="f-surface"/><text x="312" y="155" class="t-math" text-anchor="middle">101</text><rect x="286" y="235" width="52" height="26" rx="4" class="f-surface"/><text x="312" y="253" class="t-math" text-anchor="middle">011</text><rect x="408" y="137" width="52" height="26" rx="4" class="f-surface"/><text x="434" y="155" class="t-math" text-anchor="middle">111</text><text x="46" y="20" class="t-dim" text-anchor="middle"><tspan font-style="italic">N</tspan> = 0</text><text x="168" y="20" class="t-dim" text-anchor="middle"><tspan font-style="italic">N</tspan> = 1</text><text x="312" y="20" class="t-dim" text-anchor="middle"><tspan font-style="italic">N</tspan> = 2</text><text x="434" y="20" class="t-dim" text-anchor="middle"><tspan font-style="italic">N</tspan> = 3</text><line x1="70" y1="298" x2="94" y2="298" class="s-line" style="stroke-width:1.8"/><text x="101" y="303" class="t-math"><tspan font-style="italic">a</tspan><tspan baseline-shift="super" font-size="72%">†</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><line x1="160" y1="298" x2="184" y2="298" class="s-acc2" style="stroke-width:1.8"/><text x="191" y="303" class="t-math"><tspan font-style="italic">a</tspan><tspan baseline-shift="super" font-size="72%">†</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><line x1="250" y1="298" x2="274" y2="298" class="s-acc" style="stroke-width:1.8"/><text x="281" y="303" class="t-math"><tspan font-style="italic">a</tspan><tspan baseline-shift="super" font-size="72%">†</tspan><tspan baseline-shift="sub" font-size="72%">3</tspan></text><line x1="346" y1="298" x2="370" y2="298" class="s-line" style="stroke-width:1.8" stroke-dasharray="5 4"/><text x="377" y="303" class="t">부호 −</text></svg>
+      <figcaption><b>그림 16-2.</b> 모드 셋의 포크 공간. 상자 속 숫자는 \(n_1n_2n_3\)이고 화살표는 생성 연산자다. 점선이면 부호가 \(-1\)이다. 어느 네모를 보아도 점선이 홀수 개다. 두 길로 간 결과의 부호가 언제나 반대라는 뜻이고, 이것이 \(\{a_i^\dagger, a_j^\dagger\} = 0\)이다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-three-site-ring"><div class="box-h">자리 셋인 고리의 페르미온 둘</div>
+      <p>스핀이 모두 같은 페르미온 둘이 자리 셋인 고리 위에서 이웃 자리로 건너뛴다. \(H = -t\,(a_2^\dagger a_1 + a_3^\dagger a_2 + a_1^\dagger a_3) + \text{h.c.}\)이다(h.c.는 앞 항들의 수반). \(t > 0\)은 시간이 아니라 <a href="ch07.html#eq-tight-binding-hamiltonian">7장 식 (7.22)</a>의 건너뛰기 진폭이고, 이 장에서 시간과 한 식에 함께 나오지 않는다. (가) 기저 \(\lvert110\rangle, \lvert101\rangle, \lvert011\rangle\)에서 \(H\)의 행렬을 구하라. (나) 준위를 구하고, 한 자리에 둘이 들어가지 못하는 보손의 경우와 견주어라.</p>
+      <p><b>풀이.</b> (가) 이웃한 모드 사이의 건너뛰기에는 부호가 없다. \(a_3^\dagger a_2\lvert110\rangle = \lvert101\rangle\)에서 부호 \(-1\)이 두 번 나와 지워지고, \(a_2^\dagger a_1\lvert101\rangle = \lvert011\rangle\)이다. 고리를 닫는 항은 다르다. \(a_1\lvert110\rangle = \lvert010\rangle\)이고 \(a_3^\dagger\)는 모드 2의 입자를 지나므로 \(a_3^\dagger a_1\lvert110\rangle = -\lvert011\rangle\)이다. 따라서</p>
+      <div class="formula">\[ H = -t\begin{pmatrix}0 & 1 & -1\\ 1 & 0 & 1\\ -1 & 1 & 0\end{pmatrix} \]</div>
+      <p>이다. (나) 고유값은 \(-t, -t, +2t\)다. 보손이라면 부호가 모두 \(+\)라 \(-2t, +t, +t\)다. 자리의 배치도 건너뛰는 진폭도 같은데 부호 하나로 준위가 뒤집혔다.</p>
+      <p><b>확인.</b> 한 입자의 준위는 <a href="ch07.html#eq-tight-binding-band">7장 식 (7.23)</a>에서 \(-2t, +t, +t\)이다. 페르미온은 서로 다른 준위에 하나씩 들어가므로 \(-2t + t\)(두 가지)와 \(t + t\)이고, 행렬에서 얻은 것과 같다.</p>
+      <p><b>어디에 쓰이나.</b> 페르미온의 계산은 이렇게 서로 지우는 항의 합이 된다. 『함수적 재규격화군』 21장에서 페르미온 고리에 붙는 \(-1\)도 같은 데서 나온다. 고리를 닫으려고 연산자 하나를 나머지를 지나 옮길 때 반교환이 홀수 번 일어난다.</p>
+    </div>
+
+    <h3 id="s3-matrices">행렬로 쓰기</h3>
+    <p>모드가 \(M\)개면 포크 공간은 \(2^M\)차원이므로 연산자를 행렬로 적을 수 있다. 빈 것과 찬 것의 순서로 모드 하나의 행렬을 \(\mathsf a = \begin{pmatrix}0 & 1\\ 0 & 0\end{pmatrix}\), \(\mathsf Z = \begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}\)로 두면, \(\mathsf Z\)는 \((-1)^{n}\)이고 \(\mathsf a\)는 하나를 없앤다. 앞 모드마다 \(\mathsf Z\)를 붙인 것이 식 <a class="ref" href="#eq-fermion-ladder-sign"></a>이다. 첫 모드를 가장 빨리 변하는 자리로 잡으면 뒤 모드가 크로네커 곱의 왼쪽에 온다.</p>
+    <div class="formula" id="eq-jordan-wigner-matrices">\[ \begin{aligned} a_i ={}& \underbrace{\mathbf 1 \otimes \cdots \otimes \mathbf 1}_{M - i} \otimes\, \mathsf a \\ &\otimes \underbrace{\mathsf Z \otimes \cdots \otimes \mathsf Z}_{i - 1} \end{aligned} \]</div>
+    <p>스핀 ½을 늘어놓은 사슬의 행렬로 페르미온을 나타낸 이 식은 요르단과 위그너의 것이다(P. Jordan, E. Wigner, Z. Phys. 47, 631 (1928)). 거꾸로 스핀 사슬을 페르미온으로 바꾸어 푸는 데도 쓴다(<a class="ref" href="#prob-spin-chain-fermions"></a>).</p>
+    <div class="box calc" id="calc-fermion-two-modes"><div class="box-h">모드 둘: \(a_1\), \(a_2\)의 \(4 \times 4\) 행렬과 반교환 관계</div>
+      <p>기저를 \(\lvert00\rangle, \lvert10\rangle, \lvert01\rangle, \lvert11\rangle\)(첫 숫자가 \(n_1\)) 순서로 놓고 식 <a class="ref" href="#eq-fermion-ladder-sign"></a>에서 두 행렬을 쓴 다음 반교환 관계를 곱해서 확인한다.</p>
+      <p><b>계산.</b> (1) <i>\(a_1\).</i> 앞선 모드가 없으므로 부호가 없다. \(\lvert10\rangle \to \lvert00\rangle\), \(\lvert11\rangle \to \lvert01\rangle\)이다. (2) <i>\(a_2\).</i> \(\lvert01\rangle \to \lvert00\rangle\)이고, 모드 1이 찬 \(\lvert11\rangle\)에서는 \(\lvert11\rangle \to -\lvert10\rangle\)이다. 열이 처음 상태이므로</p>
+      <div class="formula">\[ \begin{aligned} a_1 &= \begin{pmatrix}0 & 1 & 0 & 0\\ 0 & 0 & 0 & 0\\ 0 & 0 & 0 & 1\\ 0 & 0 & 0 & 0\end{pmatrix} \\ a_2 &= \begin{pmatrix}0 & 0 & 1 & 0\\ 0 & 0 & 0 & -1\\ 0 & 0 & 0 & 0\\ 0 & 0 & 0 & 0\end{pmatrix} \end{aligned} \]</div>
+      <p>이다. 식 <a class="ref" href="#eq-jordan-wigner-matrices"></a>으로는 \(a_1 = \mathbf 1 \otimes \mathsf a\), \(a_2 = \mathsf a \otimes \mathsf Z\)이고, \(a_2\)의 두 1 가운데 하나를 \(-1\)로 만드는 것이 \(\mathsf Z\)다. (3) <i>같은 모드.</i> \(a_1^\dagger a_1 = \operatorname{diag}(0, 1, 0, 1)\), \(a_1a_1^\dagger = \operatorname{diag}(1, 0, 1, 0)\)이라 합이 \(\mathbf 1\)이다. \(a_2\)도 부호가 두 번 곱해져 \(\operatorname{diag}(0, 0, 1, 1) + \operatorname{diag}(1, 1, 0, 0) = \mathbf 1\)이다. (4) <i>다른 모드.</i> \(a_1a_2^\dagger\)와 \(a_2^\dagger a_1\)이 0이 아닌 결과를 주는 것은 \(\lvert10\rangle\) 하나뿐이다. \(a_1a_2^\dagger\lvert10\rangle = -a_1\lvert11\rangle = -\lvert01\rangle\)이고 \(a_2^\dagger a_1\lvert10\rangle = a_2^\dagger\lvert00\rangle = +\lvert01\rangle\)이라 합이 0이다. (5) <i>둘을 넣는 순서.</i> \(a_1^\dagger a_2^\dagger\lvert0\rangle = a_1^\dagger\lvert01\rangle = \lvert11\rangle\), \(a_2^\dagger a_1^\dagger\lvert0\rangle = a_2^\dagger\lvert10\rangle = -\lvert11\rangle\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(a_1\)의 0이 아닌 성분은 \(\langle00\vert a_1\vert10\rangle = \langle01\vert a_1\vert11\rangle = 1\), \(a_2\)의 것은 \(\langle00\vert a_2\vert01\rangle = 1\)과 \(\langle10\vert a_2\vert11\rangle = -1\)이다. \(\{a_1, a_2^\dagger\} = \{a_1, a_2\} = 0\), \(\{a_i, a_i^\dagger\} = \mathbf 1\)이고 \(a_1^\dagger a_2^\dagger\lvert0\rangle = \lvert11\rangle = -a_2^\dagger a_1^\dagger\lvert0\rangle\)이다.</p>
+      <p><b>확인.</b> 부호 \(-1\)을 빼고 \(a_2 = \mathsf a \otimes \mathbf 1\)로 두면 두 행렬이 교환한다. \(\{a_1, a_2\}\)가 0이 아니게 되어 (5)의 부호도 사라진다. 이 절 첫머리에서 막힌 바로 그 경우다.</p>
+    </div>
+    <div class="box code" id="code-fock-space-operators" data-run="python" data-packages="numpy" data-check="calc-fermion-two-modes eq-jordan-wigner-matrices eq-two-body-operator">
+      <div class="box-h">포크 공간의 연산자를 크로네커 곱으로 만들기</div>
+      <p><a class="ref" href="#calc-fermion-two-modes"></a>의 두 행렬을 식 <a class="ref" href="#eq-jordan-wigner-matrices"></a>으로 다시 얻고, 모드 6개의 반교환 관계를 모두 확인한다. 이어서 무작위로 고른 \(h\)와 \(v\)로 16.5절의 두 정리를 시험한다. 생성·소멸 연산자로 만든 64차원 행렬의 원소를, 15장처럼 번호를 붙이고 반대칭화한 \(N\)입자 텐서로 따로 구한 값과 하나씩 견준다. 부호나 순서가 한 곳이라도 틀리면 어긋난다.</p>
+      <pre><code class="language-python">import numpy as np
+from itertools import combinations, permutations
+
+a0 = np.array([[0.0, 1.0], [0.0, 0.0]])     # a0|1&gt; = |0&gt;
+Z, I = np.diag([1.0, -1.0]), np.eye(2)
+
+def modes(M):           # 소멸 연산자 a[0], ..., a[M-1]
+    ops = []
+    for i in range(M):
+        A = np.eye(1)
+        for j in range(M):          # 뒤 모드일수록 크로네커 곱의 왼쪽
+            A = np.kron(Z if j &lt; i else a0 if j == i else I, A)
+        ops.append(A)
+    return ops
+
+def anti(A, B):
+    return A @ B + B @ A
+
+# 1) 손 계산 16.1: 기저의 순서는 |00&gt;, |10&gt;, |01&gt;, |11&gt;
+a1, a2 = modes(2)
+assert a1[0, 1] == a1[2, 3] == 1 and np.abs(a1).sum() == 2
+assert a2[0, 2] == 1 and a2[1, 3] == -1 and np.abs(a2).sum() == 2
+assert not anti(a1, a2.T).any() and not anti(a1, a2).any()
+print("a1+ a2+ |0&gt; =", (a1.T @ a2.T)[:, 0].astype(int))
+print("a2+ a1+ |0&gt; =", (a2.T @ a1.T)[:, 0].astype(int))
+
+# 2) 넓히기: 모드 6개의 반교환 관계 36쌍
+M, a = 6, modes(6)
+for i, j in np.ndindex(M, M):
+    one = (i == j) * np.eye(2**M)
+    assert np.array_equal(anti(a[i], a[j].T), one)
+    assert not anti(a[i], a[j]).any()
+
+# 3) 무작위 h, v(실수)로 식 (16.21)과 (16.26)을 만든다
+rng = np.random.default_rng(0)
+h = rng.normal(size=(M, M))
+v = rng.normal(size=(M,) * 4)               # v[i, j, k, l] = &lt;ij|v|kl&gt;
+v = v + v.transpose(1, 0, 3, 2)             # v(1, 2) = v(2, 1)
+v, h = v + v.transpose(2, 3, 0, 1), h + h.T     # 에르미트
+pair = np.einsum("lab,kbc-&gt;klac", a, a)     # pair[k, l] = a_l a_k
+H = (np.einsum("ij,iba,jbc-&gt;ac", h, a, a)
+     + np.einsum("ijkl,ijba,klbc-&gt;ac", v, pair, pair) / 2)
+num = sum(x.T @ x for x in a)
+assert np.abs(H @ num - num @ H).max() &lt; 1e-12  # 입자 수 보존
+
+# 검산: 번호를 붙인 N입자 텐서로 같은 행렬 원소를 따로 구한다
+def slater(lab):
+    N, psi = len(lab), np.zeros((M,) * len(lab))
+    for p in permutations(range(N)):
+        sign = np.linalg.det(np.eye(N)[list(p)])
+        psi[tuple(lab[q] for q in p)] = sign
+    return psi / np.linalg.norm(psi)
+
+def first(psi):         # sum_k h(k) + sum_(k&lt;l) v(k, l)
+    N, out = psi.ndim, 0
+    for k in range(N):
+        out = out + np.moveaxis(np.tensordot(h, psi, (1, k)), 0, k)
+        for l in range(k + 1, N):
+            w = np.tensordot(v, psi, ((2, 3), (k, l)))
+            out = out + np.moveaxis(w, (0, 1), (k, l))
+    return out
+
+for N in [1, 2, 3, 4]:
+    labs = list(combinations(range(M), N))
+    S = [slater(x) for x in labs]
+    A = [[np.sum(p * first(q)) for q in S] for p in S]
+    pos = [sum(2**i for i in x) for x in labs]
+    assert np.abs(np.array(A) - H[np.ix_(pos, pos)]).max() &lt; 1e-10
+    print(f"N = {N}: {len(labs)} x {len(labs)} matrix elements agree")</code></pre>
+      <pre class="code-out"><code>a1+ a2+ |0&gt; = [0 0 0 1]
+a2+ a1+ |0&gt; = [ 0  0  0 -1]
+N = 1: 6 x 6 matrix elements agree
+N = 2: 15 x 15 matrix elements agree
+N = 3: 20 x 20 matrix elements agree
+N = 4: 15 x 15 matrix elements agree</code></pre>
+      <p class="code-note">앞의 두 줄은 기저 \(\lvert00\rangle, \lvert10\rangle, \lvert01\rangle, \lvert11\rangle\)에서 본 두 상태이고 부호가 반대다. 나머지 줄은 \(N\)마다 슬레이터 상태 \(\binom6N\)개 사이의 모든 행렬 원소가 두 방법에서 \(10^{-10}\) 안에서 같다는 뜻이다. 둘째 <code>einsum</code>의 <code>klbc</code>를 <code>lkbc</code>로 바꾸면 소멸 연산자의 순서가 \(a_ka_l\)이 되어 두 입자 항의 부호가 뒤집히고, \(N = 2\)에서 <code>assert</code>가 멈춘다.</p>
+    </div>
+    <div class="callout warn"><strong>교재마다 다른 순서</strong><p>슬레이터 상태를 \(a_{i_N}^\dagger\cdots a_{i_1}^\dagger\lvert0\rangle\)으로 정하거나, 뒤 모드의 점유수로 부호를 세는 책이 있다. 기저를 \(\lvert00\rangle, \lvert01\rangle, \lvert10\rangle, \lvert11\rangle\)로 놓으면 \(\mathsf Z\)가 왼쪽에 붙는다. 어느 쪽이든 반교환 관계와 기댓값은 같고, 상태 벡터 하나하나의 부호만 다르다. 행렬 원소의 부호를 책에서 옮길 때는 두 전자 상태의 순서부터 맞춘다.</p></div>
+    <p>서로 다른 모드의 연산자가 교환하지 않고 반교환한다면, 멀리 떨어진 두 곳의 측정이 서로 영향을 주는 것은 아닐까? 그렇지 않다. 잴 수 있는 양에는 페르미온의 연산자가 짝수 개씩 들어 있고, 두 개씩 묶은 것끼리는 부호가 두 번 바뀌어 교환한다. \(a_i\) 하나의 기댓값은 언제나 0이다. 페르미온이 짝수 개인 상태와 홀수 개인 상태는 중첩하지 않는다는 5장의 초선택 규칙과 같은 말이다. 그래서 페르미온에는 보통의 뜻으로 \(\langle a\rangle \ne 0\)인 결맞음 상태가 없고, 고유값을 그라스만 수로 넓혀야 한다(<a href="../../math-phys-grad/chapters/ch20.html#thm-fermion-coherent-states">대학원 수리 20장의 페르미온 결맞음 상태</a>).</p>
+  </section>
+
+  <!-- ============================================================ 16.4 -->
+  <section id="s4">
+    <h2>기저 변환과 장 연산자</h2>
+    <p>준안정 헬륨 원자 둘을 빔 가르개의 두 입구에 함께 넣으면, 두 출구에서 하나씩 잡히는 일이 드물어진다. 두 원자가 도착하는 때를 어긋나게 했을 때와 견주어 함께 잡히는 상관이 65 ± 7% 줄었다(R. Lopes 외, Nature 520, 66 (2015), arXiv:1501.03065 (v2)). 이상적인 장치라면 0까지 준다는 것을 <a href="ch15.html#ex-beam-splitter-pair">15장 예제 15.2</a>가 자리마다 상태를 펼쳐 보였다. 두 개씩 넣으면 그 방법으로는 항이 \(2^4\)개로 늘고 대칭화까지 해야 한다. 그런데 빔 가르개가 하는 일은 한 입자의 상태를 바꾸는 것뿐이다. 한 입자의 기저를 바꾸면 생성 연산자는 어떻게 바뀌는가? 그리고 기저를 위치로 잡으면, 이름표가 연속인 그 연산자는 무엇인가?</p>
+
+    <h3 id="s4-basis">기저를 바꾸면</h3>
+    <p>새 정규직교 기저 \(\lvert\mu\rangle = \sum_i\lvert i\rangle\langle i\vert\mu\rangle\)를 생각하자. \(a^\dagger(\phi)\)는 \(\phi\)에 선형이므로 \(b_\mu^\dagger = a^\dagger(\lvert\mu\rangle)\)은 옛 생성 연산자를 상태 벡터와 똑같이 섞은 것이고, 소멸 연산자는 켤레 계수로 섞인다.</p>
+    <div class="formula" id="eq-basis-change-operators">\[ \begin{aligned} b_\mu^\dagger &= \sum_i\langle i\vert\mu\rangle\,a_i^\dagger \\ b_\mu &= \sum_i\langle\mu\vert i\rangle\,a_i \end{aligned} \]</div>
+    <p>교환자나 반교환자는 두 연산자에 각각 선형이므로 보손과 페르미온을 함께 계산할 수 있다. \([A, B]_\mp = AB \mp BA\)로 쓰면(위가 교환자, 아래가 반교환자)</p>
+    <div class="formula" id="eq-basis-change-ccr">\[ \begin{aligned} [b_\mu, b_\nu^\dagger]_\mp &= \sum_{ij}\langle\mu\vert i\rangle\langle j\vert\nu\rangle\,[a_i, a_j^\dagger]_\mp \\ &= \sum_i\langle\mu\vert i\rangle\langle i\vert\nu\rangle = \delta_{\mu\nu} \end{aligned} \]</div>
+    <p>이다. 유니타리 변환이 (반)교환 관계를 지킨다. 소멸 연산자끼리만 섞이므로 진공도 그대로이고, \(\sum_\mu b_\mu^\dagger b_\mu = \sum_ia_i^\dagger a_i\)라 전체 입자 수도 같다. 생성과 소멸을 섞는 변환은 그렇지 않다. 진공이 바뀌고 입자의 수가 정해지지 않는다(<a class="ref" href="#prob-bogoliubov-two-mode"></a>).</p>
+    <div class="box ex" id="ex-beam-splitter-operators"><div class="box-h">빔 가르개의 한 줄 계산</div>
+      <p>반만 비치는 거울이 입구의 모드 \(a, b\)를 출구의 모드 \(c, d\)로 \(\lvert a\rangle \to (\lvert c\rangle + i\lvert d\rangle)/\sqrt2\), \(\lvert b\rangle \to (i\lvert c\rangle + \lvert d\rangle)/\sqrt2\)와 같이 바꾼다. (가) 두 입구에 하나씩 넣은 보손과 페르미온이 나오는 상태를 구하라. (나) 보손을 두 입구에 둘씩 넣을 때 두 출구에 나오는 수의 확률을 구하라.</p>
+      <p><b>풀이.</b> 한 입자의 변환 \(u\)를 모든 입자에 거는 연산자 \(u \otimes \cdots \otimes u\)는 \(\mathcal S_\pm\)과 교환하므로, 식 <a class="ref" href="#eq-creation-product"></a>에서 \(\phi_k\)를 \(u\phi_k\)로 바꾸는 것과 같다. 곧 생성 연산자가 상태와 같이 바뀐다. (가) \(a^\dagger b^\dagger\lvert0\rangle\)은</p>
+      <div class="formula" id="eq-beam-splitter-operators">\[ \begin{aligned} &\tfrac12(c^\dagger + id^\dagger)(ic^\dagger + d^\dagger)\lvert0\rangle \\ &\quad= \tfrac i2(c^{\dagger2} + d^{\dagger2})\lvert0\rangle \\ &\quad\;\;\, + \tfrac12(c^\dagger d^\dagger - d^\dagger c^\dagger)\lvert0\rangle \end{aligned} \]</div>
+      <p>가 된다. 보손이면 뒤의 두 항이 지워지고 \(c^{\dagger2}\lvert0\rangle = \sqrt2\,\lvert2, 0\rangle\)이므로 \(\tfrac i{\sqrt2}(\lvert2, 0\rangle + \lvert0, 2\rangle)\)이다. 페르미온이면 앞의 두 항이 0이고 \(c^\dagger d^\dagger\lvert0\rangle = \lvert1, 1\rangle\)이다. (나) 보손에서는 \(a^\dagger b^\dagger \to \tfrac i2(c^{\dagger2} + d^{\dagger2})\)이므로 \(\tfrac12(a^\dagger)^2(b^\dagger)^2\lvert0\rangle\)은</p>
+      <div class="formula">\[ -\tfrac18\big(c^{\dagger4} + 2c^{\dagger2}d^{\dagger2} + d^{\dagger4}\big)\lvert0\rangle \]</div>
+      <p>이다. \(c^{\dagger4}\lvert0\rangle = \sqrt{24}\,\lvert4, 0\rangle\), \(c^{\dagger2}d^{\dagger2}\lvert0\rangle = 2\,\lvert2, 2\rangle\)를 넣으면 확률은 \((4, 0)\)과 \((0, 4)\)가 \(\tfrac{24}{64} = \tfrac38\)씩, \((2, 2)\)가 \(\tfrac{16}{64} = \tfrac14\)이다. 홀수 개씩 나오는 일은 없다.</p>
+      <p><b>확인.</b> (가)는 <a href="ch15.html#eq-beam-splitter-pair">15장 식 (15.12)</a>와 위상까지 같다. (나)의 확률의 합은 1이다. 구별 가능한 네 입자가 따로 움직이면 \((2, 2)\)가 \(\binom42/2^4 = \tfrac38\)로 가장 잦고 \((4, 0)\)은 \(\tfrac1{16}\)뿐이다. 보손은 여기서도 모인다.</p>
+      <p><b>어디에 쓰이나.</b> 16.7절의 하트리-폭은 이 변환으로 가장 좋은 모드를 찾는 일이다. 『양자장론』 3장에서는 운동량 모드의 생성 연산자가 로런츠 변환에서 상태와 같은 규칙으로 바뀐다.</p>
+    </div>
+
+    <h3 id="s4-field">장 연산자</h3>
+    <p>새 기저로 위치 켓을 잡자. 위치 켓은 크기가 1이 아니라 \(\langle\mathbf r\vert\mathbf r'\rangle = \delta^3(\mathbf r - \mathbf r')\)로 규격화되어 있으므로 결과의 크로네커 델타가 디랙 델타로 바뀐다.</p>
+    <div class="box def" id="def-field-operator"><div class="box-h">장 연산자</div>
+      <p>한 입자 상태의 정규직교 기저 \(\phi_i(\mathbf r) = \langle\mathbf r\vert i\rangle\)로 만든 연산자</p>
+      <div class="formula" id="eq-field-operator">\[ \begin{aligned} \hat\psi(\mathbf r) &= \sum_i\phi_i(\mathbf r)\,a_i \\ \hat\psi^\dagger(\mathbf r) &= \sum_i\phi_i^*(\mathbf r)\,a_i^\dagger \end{aligned} \]</div>
+      <p>을 <span class="term">장 연산자</span> <span class="en">(field operator)</span>라 한다. 스핀이 있으면 성분마다 하나씩 \(\hat\psi_s(\mathbf r)\)이고, \(x = (\mathbf r, s)\)로 묶어 \(\hat\psi(x)\)로도 쓴다.</p>
+    </div>
+    <p>식 <a class="ref" href="#eq-basis-change-operators"></a>에서 \(\lvert\mu\rangle\)를 \(\lvert\mathbf r\rangle\)로 놓은 것이므로 \(\hat\psi^\dagger(\mathbf r)\lvert0\rangle = \lvert\mathbf r\rangle\)다. \(\hat\psi^\dagger(\mathbf r)\)은 \(\mathbf r\)에 입자를 하나 놓고, \(\hat\psi(\mathbf r)\)은 \(\mathbf r\)에서 하나를 없앤다. 어느 기저 \(\phi_i\)로 만들어도 같은 연산자이고, 식 <a class="ref" href="#eq-basis-change-ccr"></a>와 같은 계산에 완비성 \(\sum_i\phi_i(\mathbf r)\phi_i^*(\mathbf r') = \delta^3(\mathbf r - \mathbf r')\)을 쓰면 다음을 얻는다.</p>
+    <div class="formula" id="eq-field-commutator">\[ \begin{aligned} [\hat\psi_s(\mathbf r), \hat\psi_{s'}^\dagger(\mathbf r')]_\mp &= \delta_{ss'}\,\delta^3(\mathbf r - \mathbf r') \\ [\hat\psi_s(\mathbf r), \hat\psi_{s'}(\mathbf r')]_\mp &= 0 \end{aligned} \]</div>
+    <p>15장의 파동함수로 돌아가는 길도 있다. 식 <a class="ref" href="#eq-annihilation-wavefunction"></a>에서 \(\phi\)를 위치 켓으로 바꾸면 \((\hat\psi(x_1)\Psi)(x_2, \ldots, x_N) = \sqrt N\,\Psi(x_1, x_2, \ldots, x_N)\)이다. 첫 변수에 \(x_1\)을 채우고 입자 하나를 떼어 낸 것이다. 이것을 \(N\)번 되풀이하면 \(\sqrt{N!}\)이 모인다.</p>
+    <div class="formula" id="eq-wavefunction-from-field">\[ \begin{aligned} &\Psi(x_1, \ldots, x_N) \\ &\quad= \frac1{\sqrt{N!}}\,\langle0\vert\hat\psi(x_N)\cdots\hat\psi(x_1)\vert\Psi\rangle \end{aligned} \]</div>
+    <p>\(x_1\)의 연산자가 먼저 작용하므로 맨 오른쪽에 있다. 페르미온 둘 \(a_1^\dagger a_2^\dagger\lvert0\rangle\)로 확인하면 \(\hat\psi(x_1)a_1^\dagger a_2^\dagger\lvert0\rangle = [\phi_1(x_1)a_2^\dagger - \phi_2(x_1)a_1^\dagger]\lvert0\rangle\)이고, \(\hat\psi(x_2)\)를 마저 작용하면 \(\tfrac1{\sqrt2}[\phi_1(x_1)\phi_2(x_2) - \phi_2(x_1)\phi_1(x_2)]\)로 <a href="ch15.html#eq-slater-wavefunction">15장 식 (15.29)</a>의 행렬식과 부호까지 같다.</p>
+    <p>가장 자주 쓰는 모드는 운동량이다. 부피 \(V\)인 주기 상자에서는 <a href="ch15.html#eq-box-sum-integral">15장 식 (15.34)</a> 앞의 평면파 \(e^{i\mathbf k\cdot\mathbf r}/\sqrt V\)가 정규직교 기저이므로</p>
+    <div class="formula" id="eq-field-plane-wave">\[ \begin{aligned} \hat\psi_s(\mathbf r) &= \frac1{\sqrt V}\sum_{\mathbf k}e^{i\mathbf k\cdot\mathbf r}\,a_{\mathbf ks} \\ [a_{\mathbf ks}, a_{\mathbf k's'}^\dagger]_\mp &= \delta_{\mathbf k\mathbf k'}\,\delta_{ss'} \end{aligned} \]</div>
+    <p>이다. 상자 없이 <a href="ch02.html#eq-plane-wave-ket-3d">2장 식 (2.30)</a>의 켓을 쓰면 \(a(\mathbf k) = \sqrt V\,a_{\mathbf k}\)에 해당하고 \([a(\mathbf k), a^\dagger(\mathbf k')]_\mp = (2\pi)^3\delta^3(\mathbf k - \mathbf k')\), \(\hat\psi(\mathbf r) = \int\tfrac{d^3k}{(2\pi)^3}\,e^{i\mathbf k\cdot\mathbf r}\,a(\mathbf k)\)다. \(2\pi\)는 언제나 측도에 붙는다.</p>
+    <div class="callout warn"><strong>장 연산자는 파동함수가 아니다</strong><p>\(\hat\psi(\mathbf r)\)과 \(\psi(\mathbf r)\)은 글자도 방정식도 닮았지만 다른 것이다. \(\psi(\mathbf r)\)은 한 입자의 확률 진폭인 수이고, \(\hat\psi(\mathbf r)\)은 포크 공간의 연산자다. <span class="term">2차 양자화</span> <span class="en">(second quantization)</span>라는 이름은 파동함수를 다시 양자화한 것처럼 들리지만 양자화는 한 번뿐이다. 이 장은 15장과 같은 양자역학을 번호 없이 다시 적은 것이고, 입자의 수가 보존되는 한 두 언어의 답은 언제나 같다. 규격화도 책마다 다르다. \([a(\mathbf k), a^\dagger(\mathbf k')] = \delta^3(\mathbf k - \mathbf k')\)로 두는 비상대론 교재가 있고, 상대론적 장론은 \(2E_{\mathbf k}\) 같은 인수를 더 넣는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 16.5 -->
+  <section id="s5">
+    <h2>한 입자 연산자와 두 입자 연산자</h2>
+    <p>상태에서는 번호를 없앴지만 해밀토니안에는 아직 남아 있다. <a href="ch15.html#eq-identical-hamiltonian">15장 식 (15.3)</a>의 \(\sum_ih(i) + \tfrac12\sum_{i \ne j}v(i, j)\)는 번호에 대해 더한 식이고, 입자의 수 \(N\)이 정해져야 쓸 수 있다. <a class="ref" href="#ex-three-site-ring"></a>에서는 건너뛰기를 \(a_2^\dagger a_1\)로 적으면서 그것이 번호로 쓴 연산자와 같은지 묻지 않았다. 행렬식 둘 사이의 행렬 원소를 구할 때마다 순열을 세는 일도 피하고 싶다. 번호로 쓴 연산자를 생성·소멸 연산자로 옮기는 규칙은 무엇인가? 그 규칙은 \(N\)과 상관없이, 보손과 페르미온에 똑같이 통하는가?</p>
+
+    <h3 id="s5-one-body">한 입자 연산자</h3>
+    <div class="box thm" id="thm-one-body-operator"><div class="box-h">한 입자 연산자</div>
+      <p>\(h\)가 한 입자 공간의 선형 연산자이고 정규직교 기저 \(\lvert i\rangle\)가 \(h\)의 정의역에 든다고 하자. 관측 가능량이면 \(h\)는 자기수반이지만 이 정리에는 그 가정이 필요 없고, \(\lvert i\rangle\langle k\rvert\) 같은 연산자에도 쓴다. \(N\)입자 공간마다 \(\sum_{k=1}^Nh(k)\)로 작용하는 연산자(진공에서는 0)는 보손과 페르미온에서 모두 다음과 같다.</p>
+      <div class="formula" id="eq-one-body-operator">\[ \sum_kh(k) = \sum_{ij}\langle i\vert h\vert j\rangle\,a_i^\dagger a_j \]</div>
+    </div>
+    <p><b>증명.</b> 기저의 곱으로 만든 상태 \(a^\dagger(\phi_1)\cdots a^\dagger(\phi_N)\lvert0\rangle\)에 양쪽을 작용해 같은지 본다. 이런 상태들이 \(N\)입자 공간을 펼친다. (1) <i>왼쪽.</i> \(\sum_kh(k)\)는 순열과 교환하므로 식 <a class="ref" href="#eq-creation-product"></a>의 \(\mathcal S_\pm\)을 지나 곱에 작용한다. \(\phi\)를 하나씩 \(h\phi\)로 바꾼 것의 합이 된다.</p>
+    <div class="formula" id="eq-one-body-on-product">\[ \sum_{k=1}^Na^\dagger(\phi_1)\cdots a^\dagger(h\phi_k)\cdots a^\dagger(\phi_N)\,\lvert0\rangle \]</div>
+    <p>(2) <i>오른쪽.</i> \(a_ja_l^\dagger = \delta_{jl} \pm a_l^\dagger a_j\)와 \(a_i^\dagger a_l^\dagger = \pm a_l^\dagger a_i^\dagger\)를 차례로 쓰면 겹부호가 두 번 곱해져 \(+\)가 된다.</p>
+    <div class="formula" id="eq-bilinear-commutator">\[ [a_i^\dagger a_j, a_l^\dagger] = \delta_{jl}\,a_i^\dagger \]</div>
+    <p>페르미온에서도 <b>교환자</b>다. 여기에 \(\langle i\vert h\vert j\rangle\)를 곱해 더하면, 식 <a class="ref" href="#eq-one-body-operator"></a>의 오른쪽을 \(O\)라 할 때 \([O, a^\dagger(\phi)] = a^\dagger(h\phi)\)이다. (3) \(O\lvert0\rangle = 0\)이므로 \(O\)를 생성 연산자들을 지나 오른쪽 끝까지 옮기면, 지날 때마다 교환자가 하나씩 남아 식 <a class="ref" href="#eq-one-body-on-product"></a>가 된다. ∎</p>
+    <p>\(h = 1\)이면 전체 입자 수 \(\sum_ia_i^\dagger a_i\)이다. \(h\)가 자리 \(\mathbf r\)를 찍는 \(\delta^3(\mathbf r - \mathbf r_k)\)이면 장 연산자로 쓴 입자 수의 밀도가 된다.</p>
+    <div class="formula" id="eq-number-density-operator">\[ n(\mathbf r) = \sum_s\hat\psi_s^\dagger(\mathbf r)\,\hat\psi_s(\mathbf r) \]</div>
+    <p>1장의 상태를 적는 밀도 연산자 \(\rho\)와는 다른 것이다. 15장의 밀도 값 \(n\)과 구별하려고 연산자에는 늘 인수를 붙여 \(n(\mathbf r)\)로 쓴다.</p>
+    <div class="box ex" id="ex-band-modes"><div class="box-h">강결합 고리의 대각화</div>
+      <p>자리가 \(L\)개인 고리에서 전자가 이웃 자리로 건너뛴다. \(H = -t\sum_{j\sigma}(a_{j+1,\sigma}^\dagger a_{j\sigma} + \text{h.c.})\)이고 \(\sigma = {\uparrow}, {\downarrow}\)는 스핀, \(a_{L+1} = a_1\)이다. (가) \(H\)를 서로 무관한 모드로 나누어라. (나) \(L = 6\)이고 전자가 여섯이면 바닥 에너지는 얼마인가?</p>
+      <p><b>풀이.</b> (가) 한 입자의 해밀토니안이 <a href="ch07.html#eq-tight-binding-hamiltonian">7장 식 (7.22)</a>(자리 에너지 \(\varepsilon_0 = 0\))이므로 그 고유 상태 \(\lvert K\rangle\)로 기저를 바꾼다(격자 상수를 1로 둔다). 식 <a class="ref" href="#eq-basis-change-operators"></a>에서 \(b_{K\sigma}^\dagger = L^{-1/2}\sum_je^{iKj}a_{j\sigma}^\dagger\)이고, 이 기저에서 \(\langle K\vert h\vert K'\rangle = E(K)\delta_{KK'}\)이므로</p>
+      <div class="formula" id="eq-band-diagonal">\[ H = \sum_{K\sigma}({-2t\cos K})\,b_{K\sigma}^\dagger b_{K\sigma} \]</div>
+      <p>이다. (나) 준위는 \(-2t\)(한 겹), \(-t\)(두 겹), \(+t\)(두 겹), \(+2t\)(한 겹)이고 스핀마다 하나씩 들어간다. 여섯 전자는 아래 세 모드를 채우므로 \(2(-2t - t - t) = -8t\)다.</p>
+      <p><b>확인.</b> 점유수 \(b_{K\sigma}^\dagger b_{K\sigma}\)가 모두 \(H\)와 교환하므로, 전자를 어떻게 채우든 에너지는 채운 준위의 합이다. 4096차원의 포크 공간을 대각화하지 않고 \(6 \times 6\) 행렬 하나로 끝났다.</p>
+      <p><b>어디에 쓰이나.</b> \(a^\dagger a\)만 있는 해밀토니안은 언제나 이렇게 한 입자 문제로 돌아간다. 『양자장론』 3장의 자유장도 같다. 생성·소멸 연산자가 넷 들어 있는 항이 오면 이 방법이 막히고, 그것이 16.6절과 16.7절의 문제다.</p>
+    </div>
+
+    <h3 id="s5-two-body">두 입자 연산자</h3>
+    <div class="box thm" id="thm-two-body-operator"><div class="box-h">두 입자 연산자</div>
+      <p>\(v(1, 2) = v(2, 1)\)이 두 입자의 연산자이고 \(\langle ij\vert v\vert kl\rangle = \iint\phi_i^*(1)\phi_j^*(2)\,v\,\phi_k(1)\phi_l(2)\)가 유한하다고 하자. 보손과 페르미온에서 모두</p>
+      <div class="formula" id="eq-two-body-operator">\[ \begin{aligned} &\frac12\sum_{p \ne q}v(p, q) \\ &\quad= \frac12\sum_{ijkl}\langle ij\vert v\vert kl\rangle\,a_i^\dagger a_j^\dagger a_la_k \end{aligned} \]</div>
+      <p>이다. 소멸 연산자의 순서는 \(a_la_k\)다.</p>
+    </div>
+    <p><b>증명.</b> \(v\)를 \(\lvert i\rangle\langle k\rvert\)가 1번 자리에, \(\lvert j\rangle\langle l\rvert\)이 2번 자리에 작용하는 항들의 합 \(\sum\langle ij\vert v\vert kl\rangle\,\lvert i\rangle\langle k\rvert \otimes \lvert j\rangle\langle l\rvert\)로 펼친다. 항 하나만 보면 된다. (1) \(p \ne q\)인 합은 모든 \(p, q\)의 합에서 \(p = q\)를 뺀 것이다. 앞의 것은 한 입자 연산자 둘의 곱이고, 뒤의 것은 \(\lvert i\rangle\langle k\vert j\rangle\langle l\rvert\)이라는 한 입자 연산자다. <a class="ref" href="#thm-one-body-operator"></a>를 두 번 쓰면</p>
+    <div class="formula" id="eq-two-body-derivation">\[ \begin{aligned} &a_i^\dagger a_k\,a_j^\dagger a_l - \delta_{kj}\,a_i^\dagger a_l \\ &\quad= a_i^\dagger\big(\delta_{kj} \pm a_j^\dagger a_k\big)a_l - \delta_{kj}\,a_i^\dagger a_l \\ &\quad= \pm a_i^\dagger a_j^\dagger a_ka_l = a_i^\dagger a_j^\dagger a_la_k \end{aligned} \]</div>
+    <p>이다. (2) 마지막 등호에서 \(a_ka_l = \pm a_la_k\)의 부호가 앞의 겹부호를 지운다. \(a_la_k\)로 적으면 보손과 페르미온의 식이 같아지는 것이다. ∎</p>
+    <p>\(a_ka_l\)로 잘못 적으면 페르미온에서 밀어내는 힘이 끌어당기는 힘이 된다. 또 \(p = q\)를 뺀 덕분에 입자는 자기 자신과 힘을 미치지 않는다. 소멸 연산자가 둘이라 입자가 하나뿐인 상태에서는 저절로 0이다.</p>
+    <div class="callout warn"><strong>두 입자 행렬 원소의 다른 표기</strong><p>양자화학의 책은 같은 전자의 두 궤도를 묶어 \((ik\vert jl) = \iint\phi_i^*(1)\phi_k(1)\,v\,\phi_j^*(2)\phi_l(2)\)로 쓰는 일이 많다. 이 책의 \(\langle ij\vert v\vert kl\rangle\)과 같은 적분이고 가운데 두 이름표의 자리만 다르다. 직접 항 \(\langle ij\vert v\vert ij\rangle\)는 \((ii\vert jj)\), 교환 항 \(\langle ij\vert v\vert ji\rangle\)는 \((ij\vert ji)\)가 된다. 식을 옮길 때는 어느 이름표가 같은 입자의 것인지부터 맞춘다.</p></div>
+    <p>두 정리를 장 연산자로 쓰면 질량 \(m\)인 입자들의 해밀토니안은 다음과 같다.</p>
+    <div class="formula" id="eq-many-body-hamiltonian">\[ \begin{aligned} H ={}& \sum_s\int d^3r\,\hat\psi_s^\dagger(\mathbf r)\Big[{-\frac{\hbar^2\nabla^2}{2m}} + u(\mathbf r)\Big]\hat\psi_s(\mathbf r) \\ &+ \frac12\sum_{ss'}\iint d^3r\,d^3r'\,v(\mathbf r - \mathbf r') \\ &\quad\times \hat\psi_s^\dagger(\mathbf r)\hat\psi_{s'}^\dagger(\mathbf r')\hat\psi_{s'}(\mathbf r')\hat\psi_s(\mathbf r) \end{aligned} \]</div>
+    <p>이 식에는 \(N\)이 없다. 입자가 하나든 \(10^{23}\)개든 해밀토니안은 하나이고, \(N\)은 상태가 정한다. 생성 연산자를 모두 소멸 연산자의 왼쪽에 놓는 이런 순서를 <span class="term">정규 순서</span> <span class="en">(normal ordering)</span>라 한다. 밀도의 곱을 정규 순서로 바꾸면 같은 입자를 두 번 센 항이 따로 떨어진다.</p>
+    <div class="formula" id="eq-density-normal-order">\[ \begin{aligned} n(\mathbf r)\,n(\mathbf r') ={}& \sum_{ss'}\hat\psi_s^\dagger(\mathbf r)\hat\psi_{s'}^\dagger(\mathbf r')\hat\psi_{s'}(\mathbf r')\hat\psi_s(\mathbf r) \\ &+ \delta^3(\mathbf r - \mathbf r')\,n(\mathbf r) \end{aligned} \]</div>
+
+    <h3 id="s5-contraction">슬레이터 상태와 축약</h3>
+    <p>행렬식 둘 사이의 행렬 원소는 이제 부호를 따라가는 계산이다. 가장 작은 예로 15장의 방법과 견주자.</p>
+    <div class="box ex" id="ex-slater-transition-element"><div class="box-h">행렬식 둘 사이의 행렬 원소</div>
+      <p>모드가 넷이고 \(\lvert\Phi\rangle = a_1^\dagger a_2^\dagger\lvert0\rangle\)이다. (가) \(\lvert\Phi'\rangle = a_2^\dagger a_3^\dagger\lvert0\rangle\)일 때 \(\langle\Phi'\vert\sum_kh(k)\vert\Phi\rangle\)를 구하라. (나) \(\lvert\Phi''\rangle = a_3^\dagger a_4^\dagger\lvert0\rangle\)일 때 \(\langle\Phi''\vert\tfrac12\sum_{p \ne q}v(p, q)\vert\Phi\rangle\)를 구하라. (다) (가)를 번호를 붙여 다시 계산하라.</p>
+      <p><b>풀이.</b> (가) 1을 3으로 바꾸는 항 \(\langle3\vert h\vert1\rangle\,a_3^\dagger a_1\)만 남는다. \(a_3^\dagger a_1a_1^\dagger a_2^\dagger\lvert0\rangle = a_3^\dagger a_2^\dagger\lvert0\rangle = -a_2^\dagger a_3^\dagger\lvert0\rangle\)이므로 \(-\langle3\vert h\vert1\rangle\)이다. (나) \(a_la_k\,a_1^\dagger a_2^\dagger\lvert0\rangle\)은 \((k, l) = (1, 2)\)에서 \(+\lvert0\rangle\), \((2, 1)\)에서 \(-\lvert0\rangle\)이고, 왼쪽의 \((i, j)\)도 \((3, 4)\)에서 \(+\), \((4, 3)\)에서 \(-\)다. 네 항 가운데 둘씩 같으므로 \(\tfrac12\)이 지워지고</p>
+      <div class="formula" id="eq-antisymmetrized-element">\[ \langle34\vert v\vert12\rangle - \langle34\vert v\vert21\rangle \]</div>
+      <p>이다. (다) \(\tfrac12(\langle23\rvert - \langle32\rvert)\,[h(1) + h(2)]\,(\lvert12\rangle - \lvert21\rangle)\)에서 0이 아닌 것은 \(-\langle23\vert h(2)\vert21\rangle\)과 \(-\langle32\vert h(1)\vert12\rangle\)이고, 둘 다 \(-\langle3\vert h\vert1\rangle\)이다. \(\tfrac12\)을 곱하면 (가)와 같다.</p>
+      <p><b>확인.</b> <a href="ch15.html#prob-slater-matrix-elements">15장 문제 15.7</a>의 규칙은 바꾼 이름표를 제자리에 두었을 때의 것이다. 거기서는 상태가 \(a_3^\dagger a_2^\dagger\lvert0\rangle\)이라 \(+\langle3\vert h\vert1\rangle\)이었고, \(a_3^\dagger a_1\lvert\Phi\rangle\)가 바로 그 상태다. (가)의 \(-1\)은 이름표를 제 순서로 되돌린 부호다. <a class="ref" href="#code-fock-space-operators"></a>이 모드 6개에서 이런 원소를 모두 견주었다.</p>
+      <p><b>어디에 쓰이나.</b> 식 <a class="ref" href="#eq-antisymmetrized-element"></a>의 두 항이 두 페르미온의 산란에서 직접 진폭과 교환 진폭이다. 『양자장론』 8장에서 나가는 선을 맞바꾼 두 도형의 상대 부호가 이것이다.</p>
+    </div>
+    <p>같은 상태에서의 기댓값은 더 간단하다. 연산자를 둘씩 짝지은 값만 알면 된다.</p>
+    <div class="box thm" id="thm-wick-slater"><div class="box-h">슬레이터 상태의 축약</div>
+      <p>\(\lvert\Phi\rangle\)가 정규직교인 한 입자 상태 \(N\)개를 채운 슬레이터 상태이고, \(P_\Phi\)가 그 \(N\)개가 펼치는 공간으로의 사영이라 하자. 임의의 정규직교 기저의 연산자에 대해</p>
+      <div class="formula" id="eq-slater-contraction">\[ \langle a_i^\dagger a_j\rangle = \langle j\vert P_\Phi\vert i\rangle \]</div>
+      <p>이고, 연산자가 더 많은 기댓값은 이것의 행렬식이다.</p>
+      <div class="formula" id="eq-slater-wick">\[ \begin{aligned} &\langle a_{i_1}^\dagger\cdots a_{i_n}^\dagger\,a_{j_n}\cdots a_{j_1}\rangle \\ &\quad= \det\big[\langle a_{i_k}^\dagger a_{j_l}\rangle\big]_{k, l = 1}^n \end{aligned} \]</div>
+      <details class="proof"><summary>증명</summary>
+        <p>(1) 채운 상태들을 포함하는 정규직교 기저를 \(\lvert\alpha\rangle\), 그 연산자를 \(c_\alpha\)라 하자. 모든 \(a_i^\dagger\)는 \(c_\alpha^\dagger\)의, \(a_j\)는 \(c_\alpha\)의 선형 결합이고, 두 식의 양쪽은 연산자 하나하나에 대해 선형이다(행렬식은 행과 열마다 선형이다). 그래서 \(c\)에 대해서만 보이면 된다.</p>
+        <p>(2) \(\langle c_\alpha^\dagger c_\beta\rangle\)는 \(\alpha = \beta\)이고 채워져 있을 때만 1이다. 기저를 되돌리면 \(\langle a_i^\dagger a_j\rangle = \sum_{\alpha\,\text{채움}}\langle\alpha\vert i\rangle\langle j\vert\alpha\rangle\)로 첫 식이다.</p>
+        <p>(3) \(c_{\beta_n}\cdots c_{\beta_1}\lvert\Phi\rangle\)는 \(\beta\)들이 서로 다르고 모두 채워져 있을 때만 0이 아니다. 왼쪽은 이 벡터와 \(c_{\alpha_n}\cdots c_{\alpha_1}\lvert\Phi\rangle\)의 내적이므로 \(\alpha\)들이 \(\beta\)들의 순열일 때만 0이 아니고, \(\alpha_k = \beta_{\pi(k)}\)이면 순서를 맞추는 부호 \(\operatorname{sgn}(\pi)\)다. 오른쪽의 행렬은 그때 순열 행렬이라 행렬식이 \(\operatorname{sgn}(\pi)\)이고, 그 밖의 경우에는 0이거나 같은 행이나 열이 있어 0이다.</p>
+      </details>
+    </div>
+    <p>두 연산자의 기댓값을 <span class="term">축약</span> <span class="en">(contraction)</span>이라 한다. 두 입자 연산자에는 \(n = 2\)인 꼴이 필요하다.</p>
+    <div class="formula" id="eq-slater-wick-two">\[ \begin{aligned} \langle a_i^\dagger a_j^\dagger a_la_k\rangle ={}& \langle a_i^\dagger a_k\rangle\langle a_j^\dagger a_l\rangle \\ &- \langle a_i^\dagger a_l\rangle\langle a_j^\dagger a_k\rangle \end{aligned} \]</div>
+    <p>채운 상태들을 기저로 잡으면 축약이 \(\delta\)이므로, <a href="ch15.html#thm-slater-expectation">15장 정리 15.6</a>의 두 식이 바로 나온다. 첫 항이 직접 항, 둘째 항이 교환 항이다. 생성·소멸 연산자가 어떤 순서로 섞여 있어도 기댓값은, 연산자를 둘씩 짝짓는 모든 방법에 대해 축약(적힌 순서 그대로인 짝의 기댓값)의 곱을 더한 것이고, 부호는 짝을 이웃하게 옮길 때의 순열로 정해진다. 이것이 일반적인 윅 정리이고, 증명은 『양자장론』 5장에서 한다. 이 장은 위의 순서만 쓴다.</p>
+    <div class="box ex" id="ex-pair-density-two-statistics"><div class="box-h">두 자리에서 함께 발견될 밀도</div>
+      <p>\(\rho_2(x, x') = \langle\hat\psi^\dagger(x)\hat\psi^\dagger(x')\hat\psi(x')\hat\psi(x)\rangle\)는 \(x\)와 \(x'\)에서 입자를 하나씩 함께 발견할 밀도다. (가) \(a_1^\dagger a_2^\dagger\lvert0\rangle\)에서 보손과 페르미온의 값을 구하라. (나) 페르미 바다에서 구하고 15장의 교환 구멍과 견주어라.</p>
+      <p><b>풀이.</b> (가) 소멸 연산자 둘을 오른쪽 상태에 작용하면 진공에 수가 곱해진다. 곱한 수의 크기 제곱이 답이다.</p>
+      <div class="formula" id="eq-pair-density-two">\[ \begin{aligned} \rho_2(x, x') &= \big\lvert\phi_1(x)\phi_2(x') \\ &\quad \pm \phi_2(x)\phi_1(x')\big\rvert^2 \end{aligned} \]</div>
+      <p>\(x' = x\)이면 보손은 \(4\lvert\phi_1\phi_2\rvert^2\), 페르미온은 0이다. (나) 식 <a class="ref" href="#eq-slater-wick-two"></a>에 \(\langle\hat\psi_s^\dagger(\mathbf r)\hat\psi_{s'}(\mathbf r')\rangle = \delta_{ss'}\rho_1(\mathbf r' - \mathbf r)\), \(\rho_1(\mathbf r) = V^{-1}\sum_{\text{채운 }\mathbf k}e^{i\mathbf k\cdot\mathbf r}\)을 넣으면</p>
+      <div class="formula">\[ \rho_2 = n_sn_{s'} - \delta_{ss'}\,\lvert\rho_1(\mathbf r - \mathbf r')\rvert^2 \]</div>
+      <p>로 <a href="ch15.html#eq-slater-pair-density">15장 식 (15.39)</a>이고, 교환 구멍은 축약 하나의 제곱이다.</p>
+      <p><b>확인.</b> (가)를 두 변수로 적분하면 \(2 = N(N - 1)\)이다. 짝의 수를 두 순서로 센 것이다. 상자 속 두 입자에 넣으면 <a href="ch15.html#ex-box-pair-distance">15장 예제 15.1</a>의 확률 밀도의 두 배가 되어, 거기서 본 모임과 피함이 그대로 나온다.</p>
+      <p><b>어디에 쓰이나.</b> 식 <a class="ref" href="#eq-density-normal-order"></a>와 함께 쓰면 밀도의 요동이 나온다. 떨어지는 헬륨 원자의 상관(15.1절)을 이 양으로 재었고, 『양자장론』 6장의 산란 진폭도 소멸 연산자를 상태까지 옮겨 수로 바꾸는 같은 계산이다.</p>
+    </div>
+    <p>번호로 쓴 식과 이 장의 식을 나란히 놓으면 다음과 같다. 왼쪽은 \(N\)이 정해져야 쓸 수 있고 오른쪽은 모든 \(N\)에서 같다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>대상</th><th>번호로</th><th>생성·소멸 연산자로</th></tr></thead>
+      <tbody>
+        <tr><td>모드 \(i\)의 입자 수</td><td>\(\sum_k\lvert i\rangle\langle i\rvert(k)\)</td><td>\(a_i^\dagger a_i\)</td></tr>
+        <tr><td>밀도</td><td>\(\sum_k\delta^3(\mathbf r - \mathbf r_k)\)</td><td>\(\sum_s\hat\psi_s^\dagger(\mathbf r)\hat\psi_s(\mathbf r)\)</td></tr>
+        <tr><td>운동 에너지</td><td>\(\sum_k\mathbf p_k^2/(2m)\)</td><td>\(\sum_{\mathbf ks}\tfrac{\hbar^2k^2}{2m}a_{\mathbf ks}^\dagger a_{\mathbf ks}\)</td></tr>
+        <tr><td>스핀</td><td>\(\sum_k\mathbf S(k)\)</td><td>\(\tfrac\hbar2\sum_{i\sigma\sigma'}a_{i\sigma}^\dagger\boldsymbol\sigma_{\sigma\sigma'}a_{i\sigma'}\)</td></tr>
+        <tr><td>두 입자의 힘</td><td>\(\tfrac12\sum_{p \ne q}v(p, q)\)</td><td>\(\tfrac12\sum\langle ij\vert v\vert kl\rangle a_i^\dagger a_j^\dagger a_la_k\)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============================================================ 16.6 -->
+  <section id="s6">
+    <h2>전자 기체와 허버드 모형</h2>
+    <p>15장의 자유 전자 기체는 벽을 밀기만 한다. 에너지가 양수이고 부피가 커질수록 낮아지므로, 가두는 벽이 없으면 흩어진다. 그런데 소듐 조각은 아무도 누르지 않아도 뭉쳐 있고, 0 K에서 원자 하나를 떼어 내는 데 1.11 eV가 든다(NIST-JANAF 표의 기체 소듐의 생성 엔탈피 107.5 kJ/mol). 전자끼리 밀어내는 힘을 넣으면 더 흩어질 것 같은데, 뭉치게 하는 것은 무엇인가? 한편 산화니켈처럼, 전자의 수로 보아 띠가 다 차지 않았는데도 전기가 통하지 않아 7장의 띠로는 설명되지 않는 결정이 있다(N. F. Mott, Proc. Phys. Soc. A 62, 416 (1949)). 앞의 것은 전자끼리의 힘이 운동 에너지보다 약한 쪽에서, 뒤의 것은 훨씬 센 쪽에서 본다.</p>
+
+    <h3 id="s6-coulomb">운동량으로 쓴 쿨롱 힘</h3>
+    <p>금속의 이온들을 고르게 퍼진 양전하로 바꾼 모형을 <span class="term">균일 전자 기체</span> <span class="en">(homogeneous electron gas)</span> 또는 젤리움이라 한다. 전자 \(N\)개와 양전하 \(+Ne\)가 부피 \(V\)인 주기 상자에 있다. 식 <a class="ref" href="#eq-field-plane-wave"></a>을 식 <a class="ref" href="#eq-many-body-hamiltonian"></a>에 넣자. 두 전자의 힘은 상대 위치에만 기대므로 \(\mathbf r = \mathbf r' + \mathbf x\)로 바꾸어 적분하면 푸리에 변환 \(\tilde v(\mathbf q) = \int d^3x\,e^{-i\mathbf q\cdot\mathbf x}v(\mathbf x)\)와, 전체 운동량이 보존된다는 델타가 나온다.</p>
+    <div class="formula">\[ \begin{aligned} &\iint d^3r\,d^3r'\,v(\mathbf r - \mathbf r') \\ &\quad\times e^{-i(\mathbf k_1 - \mathbf k_4)\cdot\mathbf r}\,e^{-i(\mathbf k_2 - \mathbf k_3)\cdot\mathbf r'} \\ &= V\,\delta_{\mathbf k_1 + \mathbf k_2,\,\mathbf k_3 + \mathbf k_4}\,\tilde v(\mathbf k_1 - \mathbf k_4) \end{aligned} \]</div>
+    <p>장 연산자 넷의 \(V^{-1/2}\)이 만드는 \(1/V^2\)과 합쳐 \(1/V\)가 남는다. 생성 연산자의 운동량이 \(\mathbf k_1, \mathbf k_2\), 소멸 연산자의 것이 \(\mathbf k_3, \mathbf k_4\)이고, \(\mathbf k_4 = \mathbf k\), \(\mathbf k_3 = \mathbf k'\), \(\mathbf k_1 = \mathbf k + \mathbf q\)로 이름을 바꾸면 \(\hbar\mathbf q\)가 주고받은 운동량이다. 쿨롱 힘이면 <a href="../../math-phys/chapters/ch15.html#eq-yukawa-ft">학부 15장의 유카와 변환</a>에서 질량을 0으로 보낸 \(\tilde v = 4\pi\kappa/q^2\)이다(\(\kappa = e^2/(4\pi\varepsilon_0)\)).</p>
+    <div class="formula" id="eq-coulomb-momentum-space">\[ \begin{aligned} H ={}& \sum_{\mathbf ks}\frac{\hbar^2k^2}{2m_e}\,a_{\mathbf ks}^\dagger a_{\mathbf ks} \\ &+ \frac1{2V}\sum_{\mathbf q \ne 0}\frac{4\pi\kappa}{q^2}\sum_{\mathbf k\mathbf k'ss'} \\ &\quad\times a_{\mathbf k + \mathbf q, s}^\dagger a_{\mathbf k' - \mathbf q, s'}^\dagger a_{\mathbf k's'}a_{\mathbf ks} \end{aligned} \]</div>
+    <p>\(\mathbf q = 0\)인 항이 빠진 것은 배경 덕분이다. 힘을 잠시 \(\kappa e^{-\mu r}/r\)로 바꾸면 \(\tilde v(0) = 4\pi\kappa/\mu^2\)이고, 전자끼리의 \(\mathbf q = 0\) 항 \(\tfrac{N(N-1)}{2V}\tilde v(0)\), 전자와 배경의 \(-\tfrac{N^2}V\tilde v(0)\), 배경끼리의 \(\tfrac{N^2}{2V}\tilde v(0)\)을 더하면 \(-\tfrac N{2V}\tilde v(0)\)만 남는다. 전자 하나당으로 나누고 \(V \to \infty\)를 먼저 취하면 0이 되고, 그 다음에 \(\mu \to 0\)으로 보내면 된다.</p>
+
+    <h3 id="s6-first-order">1차 에너지</h3>
+    <p>운동 에너지만 있을 때의 바닥 상태인 페르미 바다에서 \(H\)의 평균을 구한다. 식 <a class="ref" href="#eq-slater-wick-two"></a>의 직접 항은 \(\mathbf q = 0\)일 때만 살아 있으므로 이미 빠졌고 교환 항만 남는다. 교환 항은 <a class="ref" href="#ex-pair-density-two-statistics"></a>의 \(-\lvert\rho_1\rvert^2\), 곧 교환 구멍이 보는 쿨롱 에너지다. <a href="ch15.html#eq-exchange-hole">15장 식 (15.40)</a>의 \(1 - g_{\uparrow\uparrow} = 9[j_1(x)/x]^2\)(\(x = k_Fr\))으로 쓰자. 교환 항 전체는 \(\tfrac12\sum_{ss'}\iint v\,\big[{-\delta_{ss'}\lvert\rho_1\rvert^2}\big] = -V\int d^3r\,\tfrac\kappa r\,\lvert\rho_1(r)\rvert^2\)이다. 두 스핀의 합이 \(\tfrac12\)을 지웠다. \(\lvert\rho_1\rvert^2 = n_s^2(1 - g_{\uparrow\uparrow})\)이고 \(N = 2n_sV\)이므로 전자 하나당 다음과 같다.</p>
+    <div class="formula" id="eq-exchange-energy-integral">\[ \begin{aligned} \frac{E_x}N &= -\frac12\,n_s\int d^3r\,\frac\kappa r\,(1 - g_{\uparrow\uparrow}) \\ &= -\frac{18\pi\kappa n_s}{k_F^2}\int_0^\infty\frac{j_1(x)^2}x\,dx \end{aligned} \]</div>
+    <p>\(j_0' = -j_1\)과 \(j_1' = j_0 - 2j_1/x\)에서 \((j_0^2 + j_1^2)' = -4j_1^2/x\)이므로 적분은 \(\tfrac14\)이다. \(n_s = k_F^3/(6\pi^2)\)을 넣으면 \(E_x/N = -\tfrac3{4\pi}\kappa k_F\)다. 15장의 \(k_Fa_0 = (9\pi/4)^{1/3}/r_s\)를 넣고 \(\hbar^2/(2m_ea_0^2) = 1\) Ry, \(\kappa/a_0 = 2\) Ry를 쓰면</p>
+    <div class="formula" id="eq-electron-gas-first-order">\[ \begin{aligned} \frac EN &= \frac35\,\frac{\hbar^2k_F^2}{2m_e} - \frac3{4\pi}\,\kappa k_F \\ &= \Big(\frac{2.2099}{r_s^2} - \frac{0.9163}{r_s}\Big)\,\mathrm{Ry} \end{aligned} \]</div>
+    <p>이다. 밀어내는 힘을 넣었는데 에너지가 낮아졌다. 고르게 퍼진 전자와 배경의 정전 에너지는 서로 지워지고, 남은 것은 전자마다 같은 스핀의 전자가 비어 있는 둘레를 끌고 다니면서 배경의 양전하를 덜 가리는 몫이기 때문이다. 두 항의 비는 \(r_s\)에 비례한다. 전자가 <b>빽빽할수록</b>(\(r_s\)가 작을수록) 쿨롱 힘은 상대적으로 약하고, 1차 섭동이 믿을 만해진다.</p>
+    <div class="box ex" id="ex-electron-gas-minimum"><div class="box-h">벽 없이 뭉치는 전자 기체</div>
+      <p>(가) 식 <a class="ref" href="#eq-electron-gas-first-order"></a>이 가장 낮은 \(r_s\)와 그 에너지를 구하라. (나) 원자 하나가 전자 하나를 내놓는다고 보고 소듐(0.971 g/cm³, 원자량 22.990)과 칼륨(0.862 g/cm³, 39.098)의 \(r_s\)를 구해 견주어라(밀도는 NIST의 X선 감쇠 계수 표에 있는 값). (다) 이 결과를 얼마나 믿을 수 있는가?</p>
+      <p><b>풀이.</b> (가) \(A/r_s^2 - B/r_s\)의 최소는 \(r_s = 2A/B = 4.82\)에서 \(-B^2/(4A) = -0.0950\) Ry \(= -1.29\) eV다. (나) \(n = 2.54 \times 10^{28}\) m⁻³과 \(1.33 \times 10^{28}\) m⁻³이므로 \(\tfrac43\pi(r_sa_0)^3 = 1/n\)에서 \(r_s = 3.99\)와 \(4.95\)다. 같은 표의 밀도로 리튬은 3.26, 세슘은 5.75다. 원자의 종류를 하나도 넣지 않은 계산의 답 둘레에 알칼리 금속들이 모여 있다.</p>
+      <p>(다) 식 <a class="ref" href="#eq-electron-gas-first-order"></a>은 1차 섭동이면서 페르미 바다를 시험 함수로 쓴 변분 값이다. <a href="ch11.html#thm-variational-principle">11장 정리 11.1</a>의 변분 원리에 따라 참값은 이보다 낮으므로, 이 모형의 전자 기체가 벽 없이 묶인다는 결론은 확실하다. 값 자체는 아니다. 최소에서 교환 에너지가 운동 에너지의 두 배라 섭동이 작지 않다. 진짜 금속에서는 전자가 이온의 안쪽을 피하는 몫도 있다.</p>
+      <p><b>확인.</b> 최소에서 운동 에너지는 \(+0.0950\) Ry, 쿨롱 에너지는 \(-0.1900\) Ry이다. 운동 에너지의 두 배가 쿨롱 에너지의 크기와 같아 <a href="ch08.html#thm-virial">8장 정리 8.2</a>의 비리얼 정리와 같은 관계다. 소듐을 떼어 내는 1.11 eV는 중성 원자를 기준으로 한 값이라 1.29 eV와 바로 견줄 수 없고, 자릿수만 본다.</p>
+      <p><b>어디에 쓰이나.</b> 다음 차수를 구하면 \(\mathbf q \to 0\)의 쿨롱 힘 때문에 섭동급수의 항이 발산하고, 발산하는 도형을 모두 더해야 \(\ln r_s\)가 들어 있는 유한한 답이 나온다(M. Gell-Mann, K. A. Brueckner, Phys. Rev. 106, 364 (1957). 증명 없이 적는다). 도형을 골라 끝까지 더하는 이 방법을 『양자장론』 14장이 진공 편극에 쓴다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 292" role="img" aria-label="전자 기체의 전자 하나당 에너지. 운동 에너지는 양수로 줄어들고 교환 에너지는 음수이며, 합은 r_s 4.82에서 최소 −0.095 리드베리다"><defs><clipPath id="f1603-c"><rect x="60" y="24" width="402" height="212"/></clipPath></defs><line x1="60" y1="236" x2="462" y2="236" class="s-grid"/><text x="54" y="240.5" class="t-dim" text-anchor="end">−0.3</text><line x1="60" y1="200.7" x2="462" y2="200.7" class="s-grid"/><text x="54" y="205.2" class="t-dim" text-anchor="end">−0.2</text><line x1="60" y1="165.3" x2="462" y2="165.3" class="s-grid"/><text x="54" y="169.8" class="t-dim" text-anchor="end">−0.1</text><line x1="60" y1="130" x2="462" y2="130" class="s-grid"/><text x="54" y="134.5" class="t-dim" text-anchor="end">0</text><line x1="60" y1="94.7" x2="462" y2="94.7" class="s-grid"/><text x="54" y="99.2" class="t-dim" text-anchor="end">0.1</text><line x1="60" y1="59.3" x2="462" y2="59.3" class="s-grid"/><text x="54" y="63.8" class="t-dim" text-anchor="end">0.2</text><line x1="60" y1="24" x2="462" y2="24" class="s-grid"/><text x="54" y="28.5" class="t-dim" text-anchor="end">0.3</text><line x1="104.7" y1="236" x2="104.7" y2="241" class="s-line"/><text x="104.7" y="256" class="t-dim" text-anchor="middle">2</text><line x1="194" y1="236" x2="194" y2="241" class="s-line"/><text x="194" y="256" class="t-dim" text-anchor="middle">4</text><line x1="283.3" y1="236" x2="283.3" y2="241" class="s-line"/><text x="283.3" y="256" class="t-dim" text-anchor="middle">6</text><line x1="372.7" y1="236" x2="372.7" y2="241" class="s-line"/><text x="372.7" y="256" class="t-dim" text-anchor="middle">8</text><line x1="462" y1="236" x2="462" y2="241" class="s-line"/><text x="462" y="256" class="t-dim" text-anchor="middle">10</text><line x1="60" y1="236" x2="462" y2="236" class="s-line"/><line x1="60" y1="130" x2="462" y2="130" class="s-line"/><g clip-path="url(#f1603-c)"><path d="M60,-82 L100.9,-82 L101.1,-81.8 L104.9,-64.2 L108.7,-48.8 L112.7,-34.3 L117.2,-20.2 L121.9,-7.3 L126.8,4.6 L132.1,15.8 L137.7,26 L143.8,35.5 L150,44.1 L156.7,52.1 L164.1,59.6 L171.9,66.4 L180.2,72.7 L189.1,78.4 L198.5,83.5 L207.6,87.9 L217.2,91.8 L227.7,95.5 L238.9,98.8 L251,101.9 L263.7,104.7 L277.5,107.3 L292.3,109.7 L308.1,111.8 L325.3,113.8 L363.7,117.2 L408.8,119.9 L462,122.2" class="s-line" fill="none" stroke-dasharray="6 4"/><path d="M60,453.8 L63.3,431.2 L66.9,410.3 L70.7,391.1 L75,372.5 L79.4,355.6 L84.1,340.2 L89.3,325.6 L94.8,311.9 L100.9,299.1 L107.1,287.6 L113.8,276.8 L121.2,266.6 L129,257.2 L137.5,248.4 L146.7,240.1 L156.5,232.5 L167,225.4 L178.4,218.7 L190.4,212.6 L203.6,206.8 L217.7,201.5 L232.6,196.6 L248.9,191.9 L266.4,187.6 L285.1,183.6 L305.2,179.9 L326.9,176.4 L350.1,173.2 L375.1,170.2 L401.9,167.4 L431,164.8 L462,162.4" class="s-acc2" fill="none"/><path d="M60,-82 L73.4,-82 L76.5,-49.7 L79.4,-23.6 L82.6,0.4 L86.1,23.5 L89.9,43.9 L93.9,61.9 L98.4,78.4 L103.1,92.5 L107.1,102.7 L111.4,111.7 L115.8,119.7 L120.7,127 L125.9,133.3 L131.5,139 L137.5,144 L144,148.3 L150.7,151.8 L158,154.8 L165.9,157.3 L174.6,159.4 L183.9,161 L194.4,162.2 L206.1,163 L219.2,163.5 L243.6,163.5 L275.3,162.6 L401.3,157 L462,154.6" class="s-acc" fill="none" style="stroke-width:2.6"/></g><text x="207.4" y="79.8" class="t">운동 에너지</text><text x="265.5" y="207.8" class="t">교환 에너지</text><text x="354.8" y="149.1" class="t-b">합</text><circle cx="193.4" cy="162.1" r="4" class="f-acc"/><text x="193.4" y="152.1" class="t" text-anchor="middle">Na</text><circle cx="236.5" cy="163.5" r="4" class="f-acc"/><text x="236.5" y="153.5" class="t" text-anchor="middle">K</text><text x="14" y="16" class="t-dim">Ry</text><text x="261" y="278" class="t-math" text-anchor="middle"><tspan font-style="italic">r</tspan><tspan baseline-shift="sub" font-size="72%">s</tspan></text></svg>
+      <figcaption><b>그림 16-3.</b> 식 <a class="ref" href="#eq-electron-gas-first-order"></a>. 운동 에너지는 \(1/r_s^2\), 교환 에너지는 \(-1/r_s\)이므로 빽빽하면 밀고 성기면 당긴다. 점은 소듐과 칼륨의 \(r_s\)를 합의 곡선 위에 표시한 것이고 측정한 에너지가 아니다.</figcaption>
+    </figure>
+
+    <h3 id="s6-hubbard">허버드 모형</h3>
+    <p>이번에는 반대쪽 끝이다. 원자가 멀리 떨어진 결정에서 전자는 자리마다 국소 궤도에 있고 가끔 옆으로 건너뛴다. 식 <a class="ref" href="#eq-two-body-operator"></a>의 행렬 원소 가운데 가장 큰 것은 네 이름표가 모두 같은 자리인 \(U = \langle ii\vert v\vert ii\rangle\)이고, 거리가 멀수록 나머지는 작다. 배타 원리 때문에 한 자리의 두 전자는 스핀이 반대다. 가장 큰 것 하나만 남긴 것이 다음 모형이다(J. Hubbard, Proc. R. Soc. Lond. A 276, 238 (1963)).</p>
+    <div class="box def" id="def-hubbard-model"><div class="box-h">허버드 모형</div>
+      <p>자리 \(i\)마다 스핀 \(\sigma = {\uparrow}, {\downarrow}\)의 모드가 하나씩 있고 \(n_{i\sigma} = a_{i\sigma}^\dagger a_{i\sigma}\)일 때</p>
+      <div class="formula" id="eq-hubbard-hamiltonian">\[ \begin{aligned} H ={}& -t\sum_{\langle ij\rangle\sigma}\big(a_{i\sigma}^\dagger a_{j\sigma} + \text{h.c.}\big) \\ &+ U\sum_in_{i\uparrow}n_{i\downarrow} \end{aligned} \]</div>
+      <p>를 <span class="term">허버드 모형</span> <span class="en">(Hubbard model)</span>이라 한다. \(\langle ij\rangle\)는 이웃한 자리의 쌍을 한 번씩 센다는 뜻이고, \(t > 0\)은 건너뛰기 진폭, \(U > 0\)은 한 자리에 둘이 있을 때의 에너지다.</p>
+    </div>
+    <p>\(\sigma\)는 스핀이고 15장의 순열 \(\sigma\)가 아니다. 첫 항만 있으면 <a class="ref" href="#ex-band-modes"></a>처럼 띠를 채우고, 둘째 항만 있으면 전자를 자리마다 나누어 놓는다. 두 항은 서로 교환하지 않는다. 자리 둘이면 그 다툼을 끝까지 풀 수 있다.</p>
+    <div class="box calc" id="calc-hubbard-dimer"><div class="box-h">허버드 이합체: 네 상태의 행렬, 바닥 에너지, 이중 점유</div>
+      <p>자리가 둘, 전자가 둘이고 \(S_z = 0\)인 공간은 <a class="ref" href="#ex-four-mode-fock-space"></a>의 넷이다. 모드의 순서 \(1{\uparrow}, 1{\downarrow}, 2{\uparrow}, 2{\downarrow}\)에 맞추어 다음과 같이 쓴다.</p>
+      <div class="formula">\[ \begin{aligned} \lvert{\uparrow\downarrow}, 0\rangle &= a_{1\uparrow}^\dagger a_{1\downarrow}^\dagger\lvert0\rangle \\ \lvert0, {\uparrow\downarrow}\rangle &= a_{2\uparrow}^\dagger a_{2\downarrow}^\dagger\lvert0\rangle \\ \lvert{\uparrow}, {\downarrow}\rangle &= a_{1\uparrow}^\dagger a_{2\downarrow}^\dagger\lvert0\rangle \\ \lvert{\downarrow}, {\uparrow}\rangle &= a_{1\downarrow}^\dagger a_{2\uparrow}^\dagger\lvert0\rangle \end{aligned} \]</div>
+      <p><b>계산.</b> (1) <i>건너뛰기의 부호.</i> \(\lvert{\uparrow\downarrow}, 0\rangle\)에서 위 전자가 건너가면 \(a_{2\uparrow}^\dagger a_{1\uparrow}a_{1\uparrow}^\dagger a_{1\downarrow}^\dagger\lvert0\rangle = a_{2\uparrow}^\dagger a_{1\downarrow}^\dagger\lvert0\rangle = -\lvert{\downarrow}, {\uparrow}\rangle\)이고, 아래 전자가 건너가면 \(a_{2\downarrow}^\dagger a_{1\downarrow}a_{1\uparrow}^\dagger a_{1\downarrow}^\dagger\lvert0\rangle = -a_{2\downarrow}^\dagger a_{1\uparrow}^\dagger\lvert0\rangle = +\lvert{\uparrow}, {\downarrow}\rangle\)이다. \(\lvert0, {\uparrow\downarrow}\rangle\)에서도 같은 조합이 나온다. (2) <i>대칭인 조합.</i> 건너뛰기 항을 \(T\)라 하고 크기 1인 두 상태를</p>
+      <div class="formula">\[ \begin{aligned} \lvert s\rangle &= \tfrac1{\sqrt2}\big(\lvert{\uparrow}, {\downarrow}\rangle - \lvert{\downarrow}, {\uparrow}\rangle\big) \\ \lvert d\rangle &= \tfrac1{\sqrt2}\big(\lvert{\uparrow\downarrow}, 0\rangle + \lvert0, {\uparrow\downarrow}\rangle\big) \end{aligned} \]</div>
+      <p>로 두면 \(T\lvert d\rangle = -2t\lvert s\rangle\), \(T\lvert s\rangle = -2t\lvert d\rangle\)이다. \(\lvert s\rangle\)는 <a href="ch15.html#eq-open-shell-states">15장 식 (15.33)</a>의 단일항이다. 부호가 반대인 두 조합, 곧 삼중항 \((\lvert{\uparrow}, {\downarrow}\rangle + \lvert{\downarrow}, {\uparrow}\rangle)/\sqrt2\)와 \((\lvert{\uparrow\downarrow}, 0\rangle - \lvert0, {\uparrow\downarrow}\rangle)/\sqrt2\)에서는 두 길의 진폭이 지워져 \(T\)가 0이다. 에너지는 0과 \(U\)다. (3) <i>두 준위.</i> 남은 \(\lvert s\rangle, \lvert d\rangle\)에서</p>
+      <div class="formula" id="eq-hubbard-dimer-ground">\[ \begin{aligned} H &= \begin{pmatrix}0 & -2t\\ -2t & U\end{pmatrix} \\ E_0 &= \frac U2 - \sqrt{\frac{U^2}4 + 4t^2} \end{aligned} \]</div>
+      <p>이다. (4) <i>이중 점유.</i> <a href="ch11.html#thm-hellmann-feynman">11장 정리 11.2</a>의 헬만-파인만 정리에서 \(\langle n_{1\uparrow}n_{1\downarrow} + n_{2\uparrow}n_{2\downarrow}\rangle = \partial E_0/\partial U = \tfrac12 - \tfrac U4\big/\sqrt{\tfrac{U^2}4 + 4t^2}\)이다. (5) <i>행렬식 하나.</i> 두 전자를 모두 낮은 궤도 \((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)에 넣으면 운동 에너지는 \(-2t\)이고, 스핀이 달라 교환 축약이 없으므로 \(\langle n_{i\uparrow}n_{i\downarrow}\rangle = \tfrac12\cdot\tfrac12\)이다. 에너지는 \(-2t + \tfrac U2\)다.</p>
+      <p class="calc-result"><b>결과.</b> 네 준위는 \(\tfrac U2 \pm \sqrt{\tfrac{U^2}4 + 4t^2}\), 0, \(U\)다. \(t = 1\), \(U = 4\)이면 \(-0.828427, 0, 4, 4.828427\)이고, 두 자리를 더한 이중 점유는 \(\tfrac12 - \tfrac1{\sqrt8} = 0.146447\)이다. 행렬식 하나의 에너지는 0이라 \(0.828427\)이 모자란다. \(U \gg t\)이면 \(E_0 \approx -4t^2/U\)다.</p>
+      <p><b>확인.</b> \(U = 0\)이면 \(E_0 = -2t\)로 두 전자가 낮은 궤도를 채운 값이고, 네 준위의 합은 언제나 대각합 \(2U\)다.</p>
+    </div>
+    <p>15.3절에서 남겨 둔 물음, 이웃한 원자의 두 전자에서 단일항이 낮은 까닭이 여기 있다. 스핀이 나란한 두 전자는 배타 원리 때문에 상대의 자리로 건너뛸 수 없고, 단일항만 \(\lvert d\rangle\)를 잠깐 거쳐 에너지를 \(4t^2/U\)만큼 낮춘다. 힘에는 스핀이 없는데 스핀이 엇갈리는 쪽이 이긴다. 또 \(U \gg t\)이면 이중 점유가 0으로 가서 전자마다 자리 하나에 붙들린다. 띠가 반만 찼어도 전류가 흐르려면 어느 자리엔가 둘이 모여야 하고 거기에 \(U\)쯤의 에너지가 든다. 이런 절연체를 <span class="term">모트 절연체</span> <span class="en">(Mott insulator)</span>라 한다. 이 장 첫머리의 사진에 찍힌 것이 보손으로 만든 모트 절연체다.</p>
+    <div class="box code" id="code-hubbard-chain" data-run="python" data-packages="numpy" data-check="calc-hubbard-dimer eq-hubbard-dimer-ground">
+      <div class="box-h">허버드 사슬의 정확한 대각화</div>
+      <p><a class="ref" href="#calc-hubbard-dimer"></a>의 네 준위와 이중 점유를 확인하고, 자리 넷에 전자 넷(모드 8개, 256차원)으로 넓힌다. 입자 수가 보존되므로 스핀마다 둘씩인 36차원 블록만 대각화한다. 견줄 값 <code>RHF</code>(스핀이 다른 두 전자를 같은 공간 궤도에 넣는 제한 하트리-폭, 16.7절)는 힘이 없을 때의 네 모드를 채운 행렬식 하나의 에너지다. 자리마다 스핀의 밀도가 모두 \(\tfrac12\)이라 \(-2\sqrt5\,t + 4\cdot\tfrac U4\)가 된다.</p>
+      <pre><code class="language-python">import numpy as np
+
+a0 = np.array([[0.0, 1.0], [0.0, 0.0]])     # a0|1&gt; = |0&gt;
+Z, I = np.diag([1.0, -1.0]), np.eye(2)
+
+def modes(M):           # 코드 16.1과 같은 함수
+    ops = []
+    for i in range(M):
+        A = np.eye(1)
+        for j in range(M):
+            A = np.kron(Z if j &lt; i else a0 if j == i else I, A)
+        ops.append(A)
+    return ops
+
+def chain(L):           # 모드의 순서는 1↑, 1↓, 2↑, 2↓, ...
+    a = modes(2 * L)
+    n = [x.T @ x for x in a]
+    T = 0
+    for i in range(L - 1):
+        for sp in (0, 1):
+            hop = a[2 * i + sp].T @ a[2 * i + 2 + sp]
+            T = T - (hop + hop.T)
+    D = sum(n[2 * i] @ n[2 * i + 1] for i in range(L))
+    up, down = np.diag(sum(n[0::2])), np.diag(sum(n[1::2]))
+    keep = np.flatnonzero((up == L // 2) &amp; (down == L // 2))
+    cut = np.ix_(keep, keep)
+    return T[cut], D[cut]   # 스핀마다 L/2개인 블록만
+
+def ground(T, D, U):
+    w, V = np.linalg.eigh(T + U * D)
+    return w, V[:, 0] @ D @ V[:, 0]
+
+# 1) 손 계산 16.2: 자리 둘, t = 1, U = 4
+T, D = chain(2)
+w, double = ground(T, D, 4.0)
+print("dimer ", " ".join(f"{x:.6f}" for x in np.round(w, 9) + 0.0))
+assert T.shape == (4, 4)
+assert np.allclose(w, [2 - 8**0.5, 0, 4, 2 + 8**0.5])
+assert abs(double - (0.5 - 1 / 8**0.5)) &lt; 1e-12
+
+# 2) 넓히기: 자리 넷, 전자 넷
+T, D = chain(4)
+L, band = 4, -2 * 5**0.5        # band: 힘이 없을 때의 에너지
+assert abs(ground(T, D, 0.0)[0][0] - band) &lt; 1e-12
+print("chain ", "block", *T.shape)
+print("   U        E0       RHF   double")
+for U in [0, 1, 2, 4, 8, 16, 100]:
+    w, double = ground(T, D, U)
+    rhf = band + U * L / 4
+    assert w[0] &lt;= rhf + 1e-12
+    print(f"{U:4d} {w[0]:9.4f} {rhf:9.4f} {double / L:8.4f}")
+# 검산: 큰 U에서는 스핀 사슬. E0 -&gt; -(6 + 2 sqrt 3) t^2/U
+print(f"{w[0] * 100:.3f} {-6 - 2 * 3**0.5:.3f}")
+assert abs(w[0] * 100 + 6 + 2 * 3**0.5) &lt; 0.01</code></pre>
+      <pre class="code-out"><code>dimer  -0.828427 0.000000 4.000000 4.828427
+chain  block 36 36
+   U        E0       RHF   double
+   0   -4.4721   -4.4721   0.2500
+   1   -3.5754   -3.4721   0.1988
+   2   -2.8759   -2.4721   0.1521
+   4   -1.9531   -0.4721   0.0849
+   8   -1.1172    3.5279   0.0312
+  16   -0.5826   11.5279   0.0088
+ 100   -0.0946   95.5279   0.0002
+-9.460 -9.464</code></pre>
+      <p class="code-note">첫 줄은 이합체의 네 준위다. 표의 열은 \(U/t\), 정확한 바닥 에너지, 행렬식 하나의 에너지, 한 자리의 이중 점유이고 에너지의 단위는 \(t\)다. \(U\)가 커지면 정확한 값은 0으로 올라가는데 행렬식 하나는 끝없이 커진다. 행렬식의 이중 점유는 언제나 \(\tfrac14\)이라 전자가 서로 피하지 못하기 때문이다. 마지막 줄은 \(U = 100\)에서 \(E_0U/t^2\)과 스핀 사슬에서 얻는 극한 \(-(6 + 2\sqrt3)\)이다(<a class="ref" href="#prob-hubbard-superexchange"></a>).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 16.7 -->
+  <section id="s7">
+    <h2>하트리-폭 근사</h2>
+    <p>자리 넷의 허버드 사슬은 36차원에서 끝났지만, 자리가 스무 개면 반만 채운 블록이 \(\binom{20}{10}^2 = 3.4 \times 10^{10}\)차원이다. 원자는 자리의 수부터 끝이 없다. 정확한 상태를 포기하고 가장 다루기 쉬운 상태, 행렬식 하나로 돌아가야 한다. 11장은 헬륨의 두 전자를 핵전하 \(Z' = \tfrac{27}{16}\)인 \(1s\) 궤도에 넣어 \(-77.49\) eV를 얻었고, 측정값 \(-79.005\) eV에 1.5 eV가 모자랐다. 거기서 바꾼 것은 궤도의 크기뿐이다. 궤도의 모양을 마음대로 바꾸어 행렬식 하나로 얻을 수 있는 가장 낮은 에너지는 얼마이고, 그 궤도는 어떤 방정식을 만족하는가? 그러고도 남는 차이는 무엇인가?</p>
+
+    <h3 id="s7-energy">가장 좋은 행렬식</h3>
+    <p>\(\lvert\Phi\rangle\)를 정규직교인 한 입자 상태 \(N\)개를 채운 슬레이터 상태라 하자. 이 절에서 \(i, j\)는 채운 상태, \(p\)는 채우지 않은 상태다. <a class="ref" href="#thm-wick-slater"></a>에서 에너지는</p>
+    <div class="formula" id="eq-hartree-fock-energy">\[ \begin{aligned} E[\Phi] ={}& \sum_i\langle i\vert h\vert i\rangle \\ &+ \frac12\sum_{ij}\big[\langle ij\vert v\vert ij\rangle - \langle ij\vert v\vert ji\rangle\big] \end{aligned} \]</div>
+    <p>이다. 채운 상태를 바꾸어 이것을 가장 낮춘 값 \(E_{\mathrm{HF}}\)를 하트리-폭 에너지라 한다. <a href="ch11.html#thm-variational-principle">11장 정리 11.1</a>의 변분 원리에 따라 바닥 에너지보다 낮을 수 없다. 최소라면 먼저 1차 변화가 0이어야 한다. 그 조건을 쓰는 데 한 입자 연산자 하나가 나온다.</p>
+    <div class="formula" id="eq-fock-operator">\[ \begin{aligned} \langle\alpha\vert f\vert\beta\rangle ={}& \langle\alpha\vert h\vert\beta\rangle \\ &+ \sum_j\big[\langle\alpha j\vert v\vert\beta j\rangle - \langle\alpha j\vert v\vert j\beta\rangle\big] \end{aligned} \]</div>
+    <p>\(\alpha, \beta\)는 아무 한 입자 상태이고 \(j\)는 채운 상태로 더한다. \(f\)를 <span class="term">폭 연산자</span> <span class="en">(Fock operator)</span>라 한다. 전자 하나가 바깥 퍼텐셜과 다른 전자들의 평균에서 느끼는 해밀토니안이고, 채운 공간 전체에만 기댄다. 채운 상태끼리 유니타리로 섞어도 바뀌지 않는다는 뜻이다.</p>
+    <div class="box thm" id="thm-hartree-fock"><div class="box-h">하트리-폭의 조건</div>
+      <p>\(h\)와 \(v\)가 식 <a class="ref" href="#eq-fock-operator"></a>의 행렬 원소를 유한하게 하는 자기수반 연산자이고 \(v(1, 2) = v(2, 1)\)이라 하자. 슬레이터 상태 \(\lvert\Phi\rangle\)를 다른 슬레이터 상태로 조금 바꿀 때 \(E[\Phi]\)의 1차 변화가 늘 0일 필요충분조건은, 모든 채운 \(i\)와 채우지 않은 \(p\)에서 \(\langle p\vert f\vert i\rangle = 0\)인 것이다. 이때 채운 상태들을 서로 섞어 다음을 만족하게 고를 수 있다.</p>
+      <div class="formula" id="eq-fock-eigenproblem">\[ f\,\lvert i\rangle = \varepsilon_i\,\lvert i\rangle \]</div>
+    </div>
+    <p><b>증명.</b> (1) 채운 상태끼리 섞으면 \(\lvert\Phi\rangle\)에 위상만 곱해지므로(<a href="ch15.html#def-slater-determinant-state">15장 정의 15.3</a> 뒤의 성질), 살펴볼 변화는 채운 \(i\)에 채우지 않은 \(p\)를 조금 섞는 것뿐이다. \(\lvert i\rangle \to \lvert i\rangle + \eta\lvert p\rangle\)로 바꾼 상태는 \(\lvert\Phi\rangle + \eta\,a_p^\dagger a_i\lvert\Phi\rangle\)이고 크기는 \(\lvert\eta\rvert^2\)의 차수에서만 달라진다. (2) \(a_p^\dagger a_i\lvert\Phi\rangle\)는 \(i\)의 자리에 \(p\)를 넣은 행렬식이므로, <a href="ch15.html#prob-slater-matrix-elements">15장 문제 15.7</a>의 규칙에서 \(\langle\Phi\vert a_i^\dagger a_pH\vert\Phi\rangle = \langle p\vert f\vert i\rangle\)이다. 에너지의 1차 변화는 \(2\operatorname{Re}\big[\eta^*\langle p\vert f\vert i\rangle\big]\)이다. 여러 쌍을 한꺼번에 바꾸어도 1차에서는 이런 항의 합이다. (3) \(\eta\)는 아무 복소수이므로 이것이 늘 0이려면 \(\langle p\vert f\vert i\rangle = 0\)이어야 하고, 거꾸로도 성립한다. (4) 그러면 \(f\)는 채운 공간을 채운 공간으로 보낸다. 그 안에서 \(f\)는 \(N \times N\) 에르미트 행렬이므로 대각화할 수 있고, 섞어도 \(f\)는 그대로다. ∎</p>
+    <p>전자의 식 <a class="ref" href="#eq-many-body-hamiltonian"></a>에 대해 위치로 쓰면 다음과 같다. 궤도마다 스핀이 위나 아래 하나로 정해져 있다고 하자. 궤도 \(i\)의 스핀이 \(s_i\)이고 \(v_{\mathbf r\mathbf r'} = v(\mathbf r - \mathbf r')\)이다. 이것을 <span class="term">하트리-폭 방정식</span> <span class="en">(Hartree–Fock equations)</span>이라 한다.</p>
+    <div class="formula" id="eq-hartree-fock-equations">\[ \begin{aligned} &\Big[{-\frac{\hbar^2\nabla^2}{2m_e}} + u(\mathbf r)\Big]\phi_i(\mathbf r) \\ &\quad + \sum_j\int d^3r'\,\lvert\phi_j(\mathbf r')\rvert^2\,v_{\mathbf r\mathbf r'}\,\phi_i(\mathbf r) \\ &\quad - \sum_j\delta_{s_is_j}\int d^3r'\,\phi_j^*(\mathbf r')\phi_i(\mathbf r')\,v_{\mathbf r\mathbf r'}\,\phi_j(\mathbf r) \\ &= \varepsilon_i\,\phi_i(\mathbf r) \end{aligned} \]</div>
+    <p>둘째 줄은 전자들의 구름이 만드는 정전 퍼텐셜이다. 자기 자신(\(j = i\))의 구름까지 들어 있지만 셋째 줄의 \(j = i\)인 항이 정확히 지운다. 15장에서 핵전하를 손으로 줄여 넣은 가림이 여기서는 다른 전자들의 궤도에서 저절로 정해진다. 셋째 줄은 같은 스핀끼리만 있는 교환 항이고, 보통의 퍼텐셜이 아니라 \(\phi_i\)를 적분하는 연산자다. 방정식의 퍼텐셜이 풀려는 궤도에 기대므로 한 번에 풀 수 없다. 어림한 궤도로 \(f\)를 만들고, 그 고유 상태를 낮은 쪽부터 채워 새 궤도로 삼기를 바뀌지 않을 때까지 되풀이한다. 방정식은 1차 변화가 0이라는 조건일 뿐이므로 해가 모두 최소인 것은 아니다. <a class="ref" href="#ex-dimer-broken-symmetry"></a>에서 그런 해를 본다.</p>
+    <p>헬륨에서 전자끼리의 힘 없이 시작하면 에너지가 \(-2.750000\), \(-2.852471\), \(-2.860884\), …을 거쳐 \(-2.861680\,E_h = -77.87\) eV에서 멈춘다(<a class="ref" href="#prob-code-helium-hartree-fock"></a>). 첫 값은 11장의 1차 섭동이고, 끝의 값은 궤도의 크기만 바꾼 \(-2.847656\,E_h\)보다 조금 낮다.</p>
+
+    <h3 id="s7-orbital-energies">궤도 에너지의 뜻</h3>
+    <p>\(\varepsilon_i\)를 모두 더해도 \(E_{\mathrm{HF}}\)가 되지 않는다. \(\varepsilon_i\)마다 다른 전자 모두와의 힘이 들어 있어, 더하면 두 전자 사이의 힘을 두 번 센다.</p>
+    <div class="formula" id="eq-orbital-energy-sum">\[ E_{\mathrm{HF}} = \frac12\sum_i\big(\varepsilon_i + \langle i\vert h\vert i\rangle\big) \]</div>
+    <p>하나하나의 \(\varepsilon_i\)에는 뜻이 있다.</p>
+    <div class="box thm" id="thm-koopmans"><div class="box-h">쿠프만스 정리</div>
+      <p>슬레이터 상태 \(\lvert\Phi\rangle\)의 채운 궤도들이 식 <a class="ref" href="#eq-fock-eigenproblem"></a>를 만족하고, \(E[\Phi]\)가 식 <a class="ref" href="#eq-hartree-fock-energy"></a>의 에너지라 하자. 나머지 궤도를 그대로 둔 채 궤도 \(i\)의 전자를 떼어 낸 슬레이터 상태의 에너지는 다음과 같다.</p>
+      <div class="formula" id="eq-koopmans">\[ E[a_i\Phi] = E[\Phi] - \varepsilon_i \]</div>
+      <details class="proof"><summary>증명</summary>
+        <p>식 <a class="ref" href="#eq-hartree-fock-energy"></a>에서 \(i\)가 들어 있는 항을 모은다. 한 입자 항은 \(\langle i\vert h\vert i\rangle\)이고, 두 입자 항은 \(i\)가 첫째 자리에 있는 것과 둘째 자리에 있는 것이 같아 \(\tfrac12\)이 지워지고 \(\sum_j[\langle ij\vert v\vert ij\rangle - \langle ij\vert v\vert ji\rangle]\)이다(\(j = i\)인 항은 0). 합은 \(\langle i\vert f\vert i\rangle = \varepsilon_i\)다. 방정식을 만족한다는 가정은 \(\langle i\vert f\vert i\rangle\)가 고유값이라는 데에만 쓰였다.</p>
+      </details>
+    </div>
+    <p>그래서 \(-\varepsilon_i\)는 이온화 에너지의 어림이다(T. Koopmans, Physica 1, 104 (1934)). 헬륨에서 \(-\varepsilon_{1s} = 0.9180\,E_h = 24.98\) eV이고 측정값은 24.59 eV다. 잘 맞는 데는 운이 있다. 전자 하나를 떼면 남은 전자의 궤도는 줄어드는데 그것을 얼려 둔 탓에 값이 크게 나오고, 두 전자가 서로 피하는 것을 빼놓은 탓에 작게 나온다. 남은 전자를 풀어 주어 \(\mathrm{He}^+\)의 정확한 \(-2\,E_h\)를 쓰면 23.45 eV로 오히려 나빠진다.</p>
+
+    <h3 id="s7-correlation">놓친 에너지</h3>
+    <p>가장 좋은 행렬식으로도 채우지 못한 차이를 <span class="term">상관 에너지</span> <span class="en">(correlation energy)</span>라 한다.</p>
+    <div class="formula" id="eq-correlation-energy">\[ E_{\mathrm{corr}} = E_0 - E_{\mathrm{HF}} \le 0 \]</div>
+    <p>헬륨에서는 \(-2.903724 + 2.861680 = -0.042044\,E_h = -1.144\) eV다. 전체의 1.4%밖에 안 되지만 화학 결합 하나의 에너지와 같은 크기다. 행렬식 하나에서는 스핀이 다른 두 전자가 서로의 자리를 전혀 모른다. 축약이 곱으로 나뉘기 때문이다. 이 결함이 얼마나 커질 수 있는지는 정확한 답이 있는 이합체에서 보자.</p>
+    <div class="box ex" id="ex-dimer-broken-symmetry"><div class="box-h">이합체의 하트리-폭과 깨진 대칭</div>
+      <p>자리 둘, 전자 둘인 허버드 모형에서 위 전자의 궤도를 \(\cos\theta\lvert1\rangle + \sin\theta\lvert2\rangle\), 아래 전자의 궤도를 \(\sin\theta\lvert1\rangle + \cos\theta\lvert2\rangle\)로 놓자. (가) 에너지를 최소로 하는 \(\theta\)를 구하라. (나) 정확한 값과 견주어라. (다) \(U \gg t\)에서 정확한 값의 꼭 절반이 나오는 까닭을 설명하라.</p>
+      <p><b>풀이.</b> (가) 운동 에너지는 전자마다 \(-t\sin2\theta\)이고, 자리마다 이중 점유가 \(\cos^2\theta\sin^2\theta\)이므로 \(E(\theta) = -2t\sin2\theta + \tfrac U2\sin^22\theta\)다. \(\sin2\theta\)의 이차식이므로 다음과 같다.</p>
+      <div class="formula" id="eq-dimer-unrestricted">\[ E_{\mathrm{HF}} = \begin{cases} -2t + \tfrac U2 & (U \le 2t) \\ -2t^2/U & (U > 2t) \end{cases} \]</div>
+      <p>\(U \le 2t\)이면 \(\theta = 45°\)로 두 전자가 같은 궤도에 있고, <a class="ref" href="#calc-hubbard-dimer"></a>의 행렬식이다. \(\theta = 45°\)는 어느 \(U\)에서나 \(dE/d\theta = 0\)이라 하트리-폭 방정식의 해이지만, \(U > 2t\)에서는 최소가 아니다. \(U\)가 \(2t\)를 넘으면 위 전자는 자리 1로, 아래 전자는 자리 2로 치우친다. (나) 단위는 \(t\)다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(U\)</th><th>같은 궤도</th><th>치우친 궤도</th><th>정확한 값</th><th>\(E_{\mathrm{corr}}\)</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>−1.5000</td><td>—</td><td>−1.5616</td><td>−0.0616</td></tr>
+          <tr><td>2</td><td>−1.0000</td><td>−1.0000</td><td>−1.2361</td><td>−0.2361</td></tr>
+          <tr><td>4</td><td>0.0000</td><td>−0.5000</td><td>−0.8284</td><td>−0.3284</td></tr>
+          <tr><td>8</td><td>2.0000</td><td>−0.2500</td><td>−0.4721</td><td>−0.2221</td></tr>
+          <tr><td>16</td><td>6.0000</td><td>−0.1250</td><td>−0.2462</td><td>−0.1212</td></tr>
+        </tbody>
+      </table></div>
+      <p>정확한 값은 식 <a class="ref" href="#eq-hubbard-dimer-ground"></a>, 상관 에너지는 두 행렬식 가운데 낮은 쪽과의 차이다. (다) \(U \gg t\)이면 치우친 행렬식은 거의 \(\lvert{\uparrow}, {\downarrow}\rangle\)다. 단일항 \(\lvert s\rangle\)와 \(S_z = 0\)인 삼중항을 같은 크기로 겹친 상태다. 단일항은 \(-4t^2/U\), 삼중항은 0이므로 평균이 \(-2t^2/U\)다.</p>
+      <p><b>확인.</b> \(U = 2t\)에서 두 식이 \(-t\)로 이어지고, 어느 \(U\)에서도 정확한 값보다 낮지 않다. 작은 \(U\)에서 \(E_0 = \tfrac U2 - 2t\sqrt{1 + U^2/(16t^2)} \approx -2t + \tfrac U2 - \tfrac{U^2}{16t}\)이므로 상관 에너지는 \(U^2\)에 비례해 시작한다. \(U = 1\)에서 \(-0.0625\)이고 표의 값과 2% 안에서 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> \(H\)에는 위와 아래를 맞바꾸는 대칭이 있는데 가장 좋은 행렬식에는 없다. 자리 둘에서는 근사가 만든 잘못이고, 정확한 바닥 상태는 단일항이다. 자유도가 무한히 많으면 대칭이 깨진 상태가 정말로 바닥 상태가 될 수 있다. 『함수적 재규격화군』 3장의 평균장이 이 근사와 같은 구조다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 274" role="img" aria-label="허버드 이합체의 바닥 에너지. 제한 하트리-폭은 U에 따라 직선으로 오르고, U가 2t를 넘으면 대칭을 깬 하트리-폭이 갈라져 나와 0으로 다가가며, 정확한 값은 언제나 그 아래에 있다"><defs><clipPath id="f1604-c"><rect x="52" y="24" width="410" height="202"/></clipPath></defs><line x1="52" y1="226" x2="462" y2="226" class="s-grid"/><text x="46" y="230.5" class="t-dim" text-anchor="end">−2</text><line x1="52" y1="185.6" x2="462" y2="185.6" class="s-grid"/><text x="46" y="190.1" class="t-dim" text-anchor="end">−1.5</text><line x1="52" y1="145.2" x2="462" y2="145.2" class="s-grid"/><text x="46" y="149.7" class="t-dim" text-anchor="end">−1</text><line x1="52" y1="104.8" x2="462" y2="104.8" class="s-grid"/><text x="46" y="109.3" class="t-dim" text-anchor="end">−0.5</text><line x1="52" y1="64.4" x2="462" y2="64.4" class="s-grid"/><text x="46" y="68.9" class="t-dim" text-anchor="end">0</text><line x1="52" y1="24" x2="462" y2="24" class="s-grid"/><text x="46" y="28.5" class="t-dim" text-anchor="end">0.5</text><line x1="52" y1="226" x2="52" y2="231" class="s-line"/><text x="52" y="246" class="t-dim" text-anchor="middle">0</text><line x1="134" y1="226" x2="134" y2="231" class="s-line"/><text x="134" y="246" class="t-dim" text-anchor="middle">2</text><line x1="216" y1="226" x2="216" y2="231" class="s-line"/><text x="216" y="246" class="t-dim" text-anchor="middle">4</text><line x1="298" y1="226" x2="298" y2="231" class="s-line"/><text x="298" y="246" class="t-dim" text-anchor="middle">6</text><line x1="380" y1="226" x2="380" y2="231" class="s-line"/><text x="380" y="246" class="t-dim" text-anchor="middle">8</text><line x1="462" y1="226" x2="462" y2="231" class="s-line"/><text x="462" y="246" class="t-dim" text-anchor="middle">10</text><line x1="52" y1="226" x2="462" y2="226" class="s-line"/><g clip-path="url(#f1604-c)"><path d="M52,226 L257,24" class="s-line" fill="none" stroke-dasharray="6 4"/><path d="M134,145.2 L142.6,137.5 L152.2,130.5 L162.9,124.1 L174.6,118.4 L187.5,113.3 L201.9,108.6 L217.6,104.4 L235.3,100.6 L254.7,97.1 L276.1,94 L299.8,91.1 L326.1,88.6 L355.2,86.3 L387.2,84.2 L422.6,82.3 L462,80.6" class="s-acc2" fill="none"/><path d="M52,226 L60.4,217.9 L69,210.1 L77.4,202.9 L86,195.9 L94.6,189.4 L103.5,183.1 L112.5,177 L121.5,171.4 L130.7,166.1 L140.2,161 L149.8,156.2 L159.8,151.5 L170.1,147.2 L180.7,143 L191.6,139.1 L202.9,135.3 L226.7,128.4 L252.3,122.1 L280.2,116.5 L310.3,111.4 L343.1,106.8 L379.2,102.6 L418.7,98.9 L462,95.5" class="s-acc" fill="none" style="stroke-width:2.6"/></g><circle cx="134" cy="145.2" r="3.6" class="f-acc2"/><text x="214.2" y="48.2" class="t" text-anchor="end">제한</text><text x="306.2" y="81.5" class="t">대칭을 깬 것</text><text x="265.2" y="144.2" class="t">정확한 값</text><text x="14" y="16" class="t-dim">에너지 / <tspan font-style="italic">t</tspan></text><text x="257" y="268" class="t-math" text-anchor="middle"><tspan font-style="italic">U</tspan> / <tspan font-style="italic">t</tspan></text></svg>
+      <figcaption><b>그림 16-4.</b> 허버드 이합체의 바닥 에너지. '제한'은 두 전자를 같은 궤도에 둔 행렬식, '대칭을 깬 것'은 식 <a class="ref" href="#eq-dimer-unrestricted"></a>의 둘째 줄이다. 둘은 \(U = 2t\)의 점에서 갈라진다. 정확한 값과의 간격이 상관 에너지다.</figcaption>
+    </figure>
+    <div class="callout deep"><strong>행렬식 하나를 넘어서</strong><p>상관 에너지를 얻는 길은 여럿이다. 행렬식을 여러 개 섞는 것이 <a href="ch15.html#prob-code-helium-ci">15장 문제 15.10</a>의 방법이다. 밀도 범함수 이론은 바닥 상태의 에너지가 밀도 \(n(\mathbf r)\)만의 범함수로 정해진다는 정리(P. Hohenberg, W. Kohn, Phys. Rev. 136, B864 (1964))에서 출발해, 교환과 상관을 밀도의 함수로 어림한다. 끌어당기는 힘이 있으면 \(\langle a_{\mathbf k\uparrow}a_{-\mathbf k\downarrow}\rangle\)처럼 입자 수가 정해지지 않은 축약까지 넣은 상태가 더 낮을 수 있고, 이것이 초전도의 BCS 이론이다. 이 책은 두 이론을 다루지 않는다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>포크 공간</b>은 입자 수마다의 (반)대칭 공간을 이어 붙인 것이고, 점유수 상태 \(\lvert n_1, n_2, \ldots\rangle\)가 정규직교 기저다. 페르미온은 모드 \(M\)개에서 \(2^M\)차원이다.</li>
+      <li><b>보손</b>: \([a_i, a_j^\dagger] = \delta_{ij}\), \(a_i^\dagger\lvert\ldots n_i\ldots\rangle = \sqrt{n_i + 1}\,\lvert\ldots n_i{+}1\ldots\rangle\). 모드 하나가 조화 진동자 하나다.</li>
+      <li><b>페르미온</b>: \(\{a_i, a_j^\dagger\} = \delta_{ij}\), \(\{a_i, a_j\} = 0\). \(a_i\)와 \(a_i^\dagger\)는 앞 모드의 입자 하나마다 \(-1\)을 얻는다. 슬레이터 상태는 \(a_{i_1}^\dagger\cdots a_{i_N}^\dagger\lvert0\rangle\)(\(i_1 &lt; \cdots &lt; i_N\))이다.</li>
+      <li><b>기저 변환</b>: 생성 연산자는 상태 벡터처럼 \(b_\mu^\dagger = \sum_i\langle i\vert\mu\rangle a_i^\dagger\)로 바뀐다. 위치로 잡은 것이 장 연산자이고 \([\hat\psi(\mathbf r), \hat\psi^\dagger(\mathbf r')]_\mp = \delta^3(\mathbf r - \mathbf r')\)이다.</li>
+      <li><b>연산자</b>: 한 입자 연산자는 \(\sum\langle i\vert h\vert j\rangle a_i^\dagger a_j\), 두 입자 연산자는 \(\tfrac12\sum\langle ij\vert v\vert kl\rangle a_i^\dagger a_j^\dagger a_la_k\)이다. 보손과 페르미온에서 같은 식이고, \(a_la_k\)의 순서를 바꾸면 페르미온에서 부호가 틀린다.</li>
+      <li><b>축약</b>: 슬레이터 상태에서 \(\langle a_i^\dagger a_j^\dagger a_la_k\rangle = \langle a_i^\dagger a_k\rangle\langle a_j^\dagger a_l\rangle - \langle a_i^\dagger a_l\rangle\langle a_j^\dagger a_k\rangle\). 앞이 직접 항, 뒤가 교환 항이다.</li>
+      <li><b>두 극단</b>: 전자 기체는 \(E/N = (2.2099/r_s^2 - 0.9163/r_s)\) Ry로 \(r_s = 4.82\)에서 스스로 묶인다. 허버드 이합체는 \(E_0 = \tfrac U2 - \sqrt{\tfrac{U^2}4 + 4t^2}\)이고 \(U \gg t\)에서 단일항이 \(4t^2/U\) 낮다.</li>
+      <li><b>하트리-폭</b>: 가장 좋은 행렬식의 궤도는 자기들이 만든 평균장의 고유 상태다(\(f\lvert i\rangle = \varepsilon_i\lvert i\rangle\)). 정확한 에너지와의 차이가 상관 에너지이고, \(\varepsilon_i\)의 합은 전체 에너지가 아니다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>3장(스칼라장의 정준 양자화)은 운동량마다 이 장의 보손 모드를 하나씩 두고, 식 <a class="ref" href="#eq-field-commutator"></a> 대신 장과 그 켤레 운동량의 교환 관계에서 출발한다. 거기서는 장 하나에 생성과 소멸이 함께 들어 있어 입자의 수가 보존되지 않아도 된다. 4장(디랙장과 벡터장의 양자화)은 식 <a class="ref" href="#eq-fermion-car"></a>를 디랙장의 모드에 쓰고, 음의 에너지 해 앞의 소멸 연산자를 반입자의 생성 연산자로 읽는다. 8장의 페르미온 고리에 붙는 \(-1\)은 <a class="ref" href="#thm-wick-slater"></a>의 부호와 같은 데서 나온다.</p></div>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>21장(페르미온과 유카와 계)은 이 장의 페르미온을 그라스만 장으로 바꾸어 적분한다. 두 언어를 잇는 것이 <a href="../../math-phys-grad/chapters/ch20.html#eq-fermion-coherent-trace">대학원 수리 20장의 대각합 공식</a>이다. 3장(평균장과 란다우 이론)의 평균장은 16.7절의 하트리-폭처럼 두 연산자의 곱을 평균과의 곱으로 바꾸는 변분 근사다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 페르미온의 모드가 셋이고 순서는 1, 2, 3이다. \(a_2^\dagger\lvert1, 0, 1\rangle\)은?</p><div class="opts">
+        <button class="opt">\(\lvert1, 1, 1\rangle\)</button>
+        <button class="opt" data-correct>\(-\lvert1, 1, 1\rangle\)</button>
+        <button class="opt">\(\sqrt2\,\lvert1, 1, 1\rangle\)</button>
+        <button class="opt">0</button>
+      </div><div class="quiz-exp">모드 2보다 앞에 있는 입자는 모드 1의 하나뿐이므로 부호는 \(-1\)이다. 뒤에 있는 모드 3은 세지 않는다. 앞뒤의 입자를 모두 세어 \(+\)로 답하는 것이 흔한 실수다. \(\sqrt{n + 1}\) 꼴의 인수는 보손에만 있다.</div></div>
+      <div class="quiz-q"><p>2. 보손 \(N\)개가 모두 한 모드에 있는 상태 \(\lvert N\rangle\)에서 \(\langle a\rangle\)는?</p><div class="opts">
+        <button class="opt">\(\sqrt N\)</button>
+        <button class="opt">\(N\)</button>
+        <button class="opt" data-correct>0</button>
+        <button class="opt">\(\sqrt{N + 1}\)</button>
+      </div><div class="quiz-exp">\(a\lvert N\rangle = \sqrt N\,\lvert N{-}1\rangle\)이고 이것은 \(\lvert N\rangle\)과 직교한다. \(\langle a^\dagger a\rangle = N\)이 커도 진폭의 평균은 0이다. \(\langle a\rangle = \sqrt N\)이 되려면 수가 퍼진 결맞음 상태여야 한다.</div></div>
+      <div class="quiz-q"><p>3. 두 입자 연산자를 실수로 \(\tfrac12\sum\langle ij\vert v\vert kl\rangle\,a_i^\dagger a_j^\dagger a_ka_l\)로 적었다. 어떻게 되는가?</p><div class="opts">
+        <button class="opt">보손과 페르미온에서 모두 맞다</button>
+        <button class="opt" data-correct>보손에서는 맞고 페르미온에서는 부호가 반대다</button>
+        <button class="opt">페르미온에서는 맞고 보손에서는 부호가 반대다</button>
+        <button class="opt">둘 다에서 직접 항과 교환 항만 뒤바뀐다</button>
+      </div><div class="quiz-exp">보손의 소멸 연산자는 서로 교환하므로 순서가 상관없고, 페르미온에서는 \(a_ka_l = -a_la_k\)라 연산자 전체의 부호가 바뀐다. 직접 항이 \(-\), 교환 항이 \(+\)가 되므로 "뒤바뀐다"고 보일 수 있지만, 밀어내는 힘이 끌어당기는 힘이 된 것이다.</div></div>
+      <div class="quiz-q"><p>4. 전자 기체에서 \(r_s \to 0\)이면 1차 에너지의 두 항 가운데 어느 것이 큰가?</p><div class="opts">
+        <button class="opt" data-correct>운동 에너지. 빽빽할수록 전자끼리의 힘은 상대적으로 약하다</button>
+        <button class="opt">교환 에너지. 전자가 가까워 쿨롱 힘이 커지기 때문이다</button>
+        <button class="opt">두 항이 같은 비율로 커진다</button>
+        <button class="opt">직접 에너지가 가장 크다</button>
+      </div><div class="quiz-exp">가까워지면 쿨롱 에너지도 \(1/r_s\)로 커지지만 운동 에너지는 \(1/r_s^2\)로 더 빨리 커진다. 직접 에너지는 양전하 배경이 지웠다. 전자가 빽빽하면 힘이 중요해진다는 직관은 고전적인 입자에서 온 것이고, 페르미온에서는 반대다.</div></div>
+      <div class="quiz-q"><p>5. 허버드 이합체에서 두 전자를 모두 \((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)에 넣은 행렬식이 있다. \(U\)를 키우면 한 자리에 전자가 둘 있을 확률 \(\langle n_{1\uparrow}n_{1\downarrow}\rangle\)는 어떻게 변하는가?</p><div class="opts">
+        <button class="opt">0으로 간다</button>
+        <button class="opt">\(4t^2/U^2\)에 비례해 준다</button>
+        <button class="opt" data-correct>\(\tfrac14\)에서 변하지 않는다</button>
+        <button class="opt">\(\tfrac12\)로 간다</button>
+      </div><div class="quiz-exp">스핀이 다르면 축약이 \(\langle n_{1\uparrow}\rangle\langle n_{1\downarrow}\rangle = \tfrac12\cdot\tfrac12\)로 나뉘고 \(U\)는 어디에도 없다. 그래서 에너지가 \(\tfrac U2\)로 끝없이 오른다. 정확한 상태의 이중 점유는 0으로 간다. 그 차이가 상관이다.</div></div>
+      <div class="quiz-q"><p>6. 헬륨의 하트리-폭에서 두 전자의 궤도 에너지를 더하면 \(2\varepsilon_{1s} = -1.836\,E_h\)이고 \(E_{\mathrm{HF}} = -2.862\,E_h\)다. 다른 까닭은?</p><div class="opts">
+        <button class="opt">상관 에너지를 뺐기 때문이다</button>
+        <button class="opt" data-correct>\(\varepsilon\)마다 두 전자 사이의 힘이 들어 있어 합이 그것을 두 번 세기 때문이다</button>
+        <button class="opt">교환 에너지가 빠졌기 때문이다</button>
+        <button class="opt">궤도를 얼려 두었기 때문이다</button>
+      </div><div class="quiz-exp">식 <a class="ref" href="#eq-orbital-energy-sum"></a>에서 \(\sum\varepsilon_i = E_{\mathrm{HF}} + \langle V_{ee}\rangle\)이다. 차이 \(1.026\,E_h\)가 두 전자의 밀어내는 에너지다. 상관 에너지는 \(-0.042\,E_h\)로 훨씬 작고, \(E_{\mathrm{HF}}\)와 정확한 값의 차이이지 \(\sum\varepsilon_i\)와의 차이가 아니다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-fermion-sign-practice" data-level="1"><p>페르미온의 모드가 다섯이고 \(\lvert\Psi\rangle = \lvert1, 0, 1, 1, 0\rangle\)이다. (가) \(a_2^\dagger\lvert\Psi\rangle\), \(a_4\lvert\Psi\rangle\), \(a_5^\dagger a_1\lvert\Psi\rangle\), \(a_2^\dagger a_4\lvert\Psi\rangle\)를 구하라. (나) \(\lvert\Psi\rangle\)를 생성 연산자로 쓰고 \(a_4\)의 결과를 반교환 관계만으로 다시 얻어라. (다) \(a_4a_1\lvert\Psi\rangle\)와 \(a_1a_4\lvert\Psi\rangle\)를 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 모드 2 앞에는 하나이므로 \(-\lvert1, 1, 1, 1, 0\rangle\). 모드 4 앞에는 둘이므로 \(+\lvert1, 0, 1, 0, 0\rangle\). \(a_1\)은 부호 없이 \(\lvert0, 0, 1, 1, 0\rangle\)을 주고 모드 5 앞에는 둘이 남아 \(+\lvert0, 0, 1, 1, 1\rangle\). 마지막은 \(a_2^\dagger\lvert1, 0, 1, 0, 0\rangle = -\lvert1, 1, 1, 0, 0\rangle\)이다.</p>
+        <p>(나) \(\lvert\Psi\rangle = a_1^\dagger a_3^\dagger a_4^\dagger\lvert0\rangle\)이다. \(a_4\)가 \(a_1^\dagger\), \(a_3^\dagger\)를 지날 때 \(-1\)이 두 번 나오고 \(a_4a_4^\dagger\lvert0\rangle = \lvert0\rangle\)이므로 \(+a_1^\dagger a_3^\dagger\lvert0\rangle\)이다.</p>
+        <p>(다) \(a_1\)을 먼저 쓰면 모드 4 앞에 하나만 남아 \(-\lvert0, 0, 1, 0, 0\rangle\), \(a_4\)를 먼저 쓰면 \(+\lvert0, 0, 1, 0, 0\rangle\)이다. \(\{a_1, a_4\} = 0\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-number-and-parity" data-level="1"><p>(가) 보손과 페르미온에서 모두 \([N, a_i^\dagger] = a_i^\dagger\), \([N, a_i] = -a_i\)임을 보여라. (나) 페르미온에서 \((-1)^N\)이 \(a_i\)와 반교환함을 보이고, \((-1)^N\)의 고유 상태에서는 \(\langle a_i\rangle = 0\)임을 보여라. (다) 식 <a class="ref" href="#eq-one-body-operator"></a>과 식 <a class="ref" href="#eq-two-body-operator"></a>의 꼴인 해밀토니안이 \(N\)과 교환함을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-bilinear-commutator"></a>에서 \(i = j\)로 놓고 \(i\)에 대해 더하면 \([N, a_l^\dagger] = a_l^\dagger\)다. 수반을 취하면 둘째 식이다.</p>
+        <p>(나) \(a_i\)는 \(N\)을 하나 줄이므로 \((-1)^Na_i = -a_i(-1)^N\)이다. \((-1)^N\lvert\Psi\rangle = \pm\lvert\Psi\rangle\)이면 \(\langle a_i\rangle = \langle(-1)^Na_i(-1)^N\rangle = -\langle a_i\rangle\)이라 0이다.</p>
+        <p>(다) \(a_i^\dagger a_j\)에서는 \(+1\)과 \(-1\)이, \(a_i^\dagger a_j^\dagger a_la_k\)에서는 \(+2\)와 \(-2\)가 지워진다. 생성과 소멸의 개수가 같은 항은 모두 \(N\)과 교환한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-schwinger-bosons" data-level="2"><p>보손의 두 모드 \(a\), \(b\)를 스핀 ½의 위와 아래로 읽는다. (가) 한 입자 연산자 \(\mathbf S = \tfrac\hbar2\boldsymbol\sigma\)를 2차 양자화한 것을 \(\mathbf J\)라 할 때 \(J_z\)와 \(J_+\)를 구하라. (나) \(\mathbf J^2 = \hbar^2\tfrac N2\big(\tfrac N2 + 1\big)\)임을 보여라. (다) \(\lvert j, m\rangle\)이 어떤 점유수 상태인지 적고, \(J_+\)의 행렬 원소를 <a href="ch05.html#eq-angular-momentum-ladder">5장 식 (5.13)</a>과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) <a class="ref" href="#thm-one-body-operator"></a>에서 \(J_z = \tfrac\hbar2(a^\dagger a - b^\dagger b)\), \(J_+ = \hbar\,a^\dagger b\), \(J_- = \hbar\,b^\dagger a\)다. 번호로 쓴 전체 스핀 \(\sum_k\mathbf S(k)\)와 같은 연산자이므로 각운동량의 교환 관계는 저절로 성립한다.</p>
+        <p>(나) \(\mathbf J^2 = J_z^2 + \tfrac12(J_+J_- + J_-J_+)\)이고 \(a^\dagger bb^\dagger a = n_a(n_b + 1)\), \(b^\dagger aa^\dagger b = n_b(n_a + 1)\)이다. 더하면 \(\hbar^2\big[\tfrac14(n_a - n_b)^2 + n_an_b + \tfrac12(n_a + n_b)\big] = \hbar^2\big[\tfrac14N^2 + \tfrac12N\big]\)이다.</p>
+        <p>(다) \(j = \tfrac N2\), \(m = \tfrac12(n_a - n_b)\)이므로 \(n_a = j + m\), \(n_b = j - m\)이다. \(J_+\)는 \(\hbar\sqrt{(n_a + 1)n_b} = \hbar\sqrt{(j + m + 1)(j - m)}\)을 주고 \((j + m + 1)(j - m) = j(j + 1) - m(m + 1)\)이라 5장의 식과 같다. 보손의 두 모드가 모든 \(j\)의 다중항을 한 번씩 담는다. \(\lvert2j, 0\rangle\)에 회전을 하면 \(a^\dagger\)가 \(\cos\tfrac\theta2a^\dagger + e^{i\phi}\sin\tfrac\theta2b^\dagger\)로 바뀌고, 그 \(2j\)제곱을 펼친 것이 <a href="ch05.html#eq-tilted-spin-binomial">5장 식 (5.31)</a>의 이항 분포다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-field-equation-of-motion" data-level="2"><p>스핀이 없는 보손이나 페르미온에 식 <a class="ref" href="#eq-many-body-hamiltonian"></a>의 \(H\)를 쓴다. (가) 하이젠베르크 묘사의 \(\hat\psi(\mathbf r, t)\)가 만족하는 방정식을 구하라. (나) 힘이 \(v = g\,\delta^3(\mathbf r - \mathbf r')\)인 보손에서 연산자를 수 \(\Psi(\mathbf r, t)\)로 바꾸면 무엇이 되는가? (다) 페르미온에 (나)의 힘이 있으면 어떻게 되는가? (→ 『양자장론』 3장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(i\hbar\,\partial_t\hat\psi = [\hat\psi, H]\)다. 식 <a class="ref" href="#eq-bilinear-commutator"></a>의 수반 \([a_l, a_i^\dagger a_j] = \delta_{li}a_j\)를 장 연산자로 쓰면 한 입자 항에서 \(\big(-\tfrac{\hbar^2\nabla^2}{2m} + u\big)\hat\psi\)가 나온다. 두 입자 항에서는 \(\hat\psi(\mathbf r)\)이 두 생성 연산자 가운데 하나와 지워지는 두 경우가 같은 값을 주어 \(\tfrac12\)이 없어진다(둘째 경우의 부호 \(\pm\)는 소멸 연산자 둘의 순서를 바꾸면 다시 \(+\)다).</p>
+        <div class="formula">\[ \begin{aligned} i\hbar\,\partial_t\hat\psi(\mathbf r) ={}& \Big[{-\frac{\hbar^2\nabla^2}{2m}} + u(\mathbf r)\Big]\hat\psi(\mathbf r) \\ &+ \int d^3r'\,v(\mathbf r - \mathbf r') \\ &\quad\times\hat\psi^\dagger(\mathbf r')\hat\psi(\mathbf r')\hat\psi(\mathbf r) \end{aligned} \]</div>
+        <p>힘이 없으면 슈뢰딩거 방정식과 글자까지 같다. 그러나 \(\hat\psi\)는 연산자이고, 이 방정식은 모든 \(N\)에서 한꺼번에 성립한다.</p>
+        <p>(나) \(i\hbar\,\partial_t\Psi = \big(-\tfrac{\hbar^2\nabla^2}{2m} + u + g\lvert\Psi\rvert^2\big)\Psi\)다. 그로스-피타옙스키 방정식이라 하고, <a class="ref" href="#ex-coherent-collapse-revival"></a>처럼 많은 보손이 한 모드에 모였을 때의 고전적인 파를 다룬다. 비선형이므로 확률 진폭의 방정식이 아니다.</p>
+        <p>(다) \(\hat\psi^\dagger(\mathbf r)\hat\psi(\mathbf r)\hat\psi(\mathbf r) = 0\)이라 힘이 사라진다. 스핀이 나란한 페르미온은 닿을 때만 미는 힘을 느끼지 못한다는 <a href="ch15.html#ex-contact-interaction-pair">15장 예제 15.3</a>의 결과다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-ferromagnetic-electron-gas" data-level="2"><p>전자 기체의 스핀을 모두 위로 세우면 교환 에너지를 더 얻는 대신 운동 에너지가 커진다. (가) 스핀을 모두 세운 기체의 1차 에너지를 식 <a class="ref" href="#eq-electron-gas-first-order"></a>에서 얻어라. (나) 이것이 더 낮아지는 \(r_s\)를 구하라. (다) 실제 금속이 모두 이 규칙을 따르리라고 기대할 수 있는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 같은 밀도에서 스핀 하나의 공에 두 배를 담아야 하므로 \(k_F \to 2^{1/3}k_F\)다. 전자 하나의 운동 에너지는 \(k_F^2\), 교환 에너지는 \(k_F\)에 비례하므로(교환은 같은 스핀끼리만 일어나고 식 <a class="ref" href="#eq-exchange-energy-integral"></a>은 스핀 하나의 공만으로 쓰여 있다) \(E/N = (2^{2/3} \cdot 2.2099/r_s^2 - 2^{1/3} \cdot 0.9163/r_s)\) Ry다.</p>
+        <p>(나) 두 식이 같은 \(r_s\)는</p>
+        <div class="formula">\[ r_s = \frac{2.2099\,(2^{2/3} - 1)}{0.9163\,(2^{1/3} - 1)} = 5.45 \]</div>
+        <p>이고 이보다 성기면 세운 쪽이 낮다. 두 에너지는 그때 \(-0.0937\) Ry다.</p>
+        <p>(다) 그렇지 않다. 이 규칙대로면 \(r_s = 5.75\)인 세슘(NIST의 밀도 1.873 g/cm³)은 자석이어야 하지만 아니다. \(r_s > 1\)에서 1차 섭동은 믿을 수 없고, 빠진 상관 에너지는 스핀이 다른 전자끼리 피하는 데서 많이 나오므로 세우지 않은 쪽을 더 낮춘다. 하트리-폭은 교환만 정확히 세므로 자성을 크게 어림하는 버릇이 있다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-fermion-spin-operators" data-level="2"><p>자리 \(i\)의 스핀 연산자는 \(\mathbf S_i = \tfrac\hbar2\sum_{\sigma\sigma'}a_{i\sigma}^\dagger\boldsymbol\sigma_{\sigma\sigma'}a_{i\sigma'}\)이다. (가) \(S_{iz}\)와 \(S_{i+} = S_{ix} + iS_{iy}\)를 써라. (나) \(\mathbf S_i^2 = \tfrac34\hbar^2(n_{i\uparrow} + n_{i\downarrow} - 2n_{i\uparrow}n_{i\downarrow})\)임을 보여라. (다) <a class="ref" href="#calc-hubbard-dimer"></a>의 \(\lvert s\rangle\)와 \(\lvert d\rangle\)가 전체 스핀 0임을 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(S_{iz} = \tfrac\hbar2(n_{i\uparrow} - n_{i\downarrow})\), \(S_{i+} = \hbar\,a_{i\uparrow}^\dagger a_{i\downarrow}\)이다.</p>
+        <p>(나) 자리가 비었거나 둘이 차면 \(S_{iz}\)와 \(S_{i\pm}\)가 모두 0을 주므로 \(\mathbf S_i^2 = 0\)이고, 하나만 있으면 스핀 ½이라 \(\tfrac34\hbar^2\)이다. 오른쪽 괄호는 이 세 경우에 0, 0, 1이다. 그래서 허버드의 \(U\)항은 \(\tfrac U2\big(n_{i\uparrow} + n_{i\downarrow} - \tfrac4{3\hbar^2}\mathbf S_i^2\big)\)으로도 쓴다. 자리의 스핀을 크게 하려는 항이다.</p>
+        <p>(다) \(S_z = 0\)이므로 \(S_+ = S_{1+} + S_{2+}\)가 0을 주는지만 보면 된다. \(S_{2+}\lvert{\uparrow}, {\downarrow}\rangle = \hbar\,a_{1\uparrow}^\dagger a_{2\uparrow}^\dagger\lvert0\rangle\)이고 \(S_{1+}\lvert{\downarrow}, {\uparrow}\rangle\)도 같으므로(생성·소멸의 짝은 다른 모드를 부호 없이 지난다) 차인 \(\lvert s\rangle\)에서 지워진다. 합은 \(2\hbar\,a_{1\uparrow}^\dagger a_{2\uparrow}^\dagger\lvert0\rangle\)이라 삼중항이다. \(\lvert d\rangle\)에서는 자리마다 스핀이 0이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-hubbard-superexchange" data-level="2"><p>허버드 모형에서 자리마다 전자가 하나이고 \(U \gg t\)이다. (가) 이웃한 두 자리에서 <a class="ref" href="#calc-hubbard-dimer"></a>의 결과를 스핀 연산자로 써서 유효 해밀토니안이 \(\tfrac{4t^2}U\big(\tfrac{\mathbf S_1\cdot\mathbf S_2}{\hbar^2} - \tfrac14\big)\)임을 보여라. (나) 자리 넷인 열린 사슬의 바닥 에너지가 \(-(6 + 2\sqrt3)\,t^2/U\)임을 보여라. 전체 스핀 0인 두 상태, 곧 짝 (1, 2)와 (3, 4)가 모두 단일항인 것과 모두 삼중항인 것을 기저로 쓰면 \(\mathbf S_2\cdot\mathbf S_3/\hbar^2\)의 행렬은 \(\begin{pmatrix}0 & \sqrt3/4\\ \sqrt3/4 & -1/2\end{pmatrix}\)이다(비대각 성분의 부호는 상태의 위상에 따라 달라진다).</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\mathbf S_1\cdot\mathbf S_2/\hbar^2\)은 단일항에서 \(-\tfrac34\), 삼중항에서 \(\tfrac14\)이므로 주어진 식은 \(-4t^2/U\)와 0이고, 이합체의 두 값과 같다. 이중 점유를 거쳐 돌아오는 2차 섭동(<a href="ch10.html#eq-effective-hamiltonian-second-order">10장 식 (10.26)</a>의 2차 유효 해밀토니안)이 이것이다. 사슬에서는 2차까지 이웃한 쌍마다 이 항이 하나씩 붙는다.</p>
+        <p>(나) \(\mathbf S_1\cdot\mathbf S_2 + \mathbf S_3\cdot\mathbf S_4\)는 두 기저에서 \(-\tfrac32\hbar^2\)과 \(+\tfrac12\hbar^2\)이므로 세 쌍의 합은 \(\hbar^2\begin{pmatrix}-3/2 & \sqrt3/4\\ \sqrt3/4 & 0\end{pmatrix}\)이다. 낮은 고유값은 \(-\tfrac34 - \sqrt{\tfrac9{16} + \tfrac3{16}} = -\tfrac34 - \tfrac{\sqrt3}2\)이다. 쌍마다 \(-\tfrac14\)이 셋이므로 \(\tfrac{4t^2}U\big({-\tfrac34 - \tfrac{\sqrt3}2 - \tfrac34}\big) = -(6 + 2\sqrt3)\tfrac{t^2}U = -9.464\,\tfrac{t^2}U\)이다. <a class="ref" href="#code-hubbard-chain"></a>는 \(U = 100\,t\)에서 \(-9.460\)을 주었다. 주어진 행렬은 고유값이 \(-\tfrac34\)과 \(\tfrac14\)이라 두 스핀의 곱으로 알맞다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-spin-chain-fermions" data-level="3"><p>스핀 ½이 \(L\)개 늘어선 열린 사슬에서 아래 스핀을 빈 자리, 위 스핀을 찬 자리로 읽고 \(S_{jz} = \hbar(n_j - \tfrac12)\), \(S_{j+} = \hbar\,a_j^\dagger(-1)^{\sum_{l &lt; j}n_l}\)로 둔다. (가) 다른 자리의 \(S_{j+}\)와 \(S_{l-}\)이 교환함을 보여라. (나) \(H = \tfrac{J}{\hbar^2}\sum_{j=1}^{L-1}(S_{jx}S_{j+1,x} + S_{jy}S_{j+1,y})\)를 페르미온으로 써라. (다) \(L = 4\), \(J > 0\)에서 바닥 에너지를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(j &lt; l\)이라 하자. \(S_{l-}\)의 부호 인자 \((-1)^{\sum_{m &lt; l}n_m}\)에는 \(n_j\)가 들어 있어 \(a_j^\dagger\)와 반교환하고, \(a_l\)도 \(a_j^\dagger\)와 반교환한다. 두 번의 \(-1\)이 지워져 교환한다. 식 <a class="ref" href="#eq-jordan-wigner-matrices"></a>을 거꾸로 읽은 것이다.</p>
+        <p>(나) \(S_xS_x + S_yS_y = \tfrac12(S_+S_- + S_-S_+)\)이다. 이웃한 자리의 부호 인자를 곱하면 \((-1)^{n_j}\)만 남고, \(a_j^\dagger(-1)^{n_j} = a_j^\dagger\)(빈 자리에만 작용하므로)이다. \(S_{j+}S_{j+1,-} = \hbar^2a_j^\dagger a_{j+1}\)이고</p>
+        <div class="formula">\[ H = \frac J2\sum_{j=1}^{L-1}\big(a_j^\dagger a_{j+1} + a_{j+1}^\dagger a_j\big) \]</div>
+        <p>이다. 서로 힘을 미치는 스핀들이 힘 없는 페르미온이 되었다.</p>
+        <p>(다) 열린 사슬의 한 입자 상태는 \(\sin\tfrac{\pi mj}{L + 1}\)이고 준위는 \(J\cos\tfrac{\pi m}{L + 1}\)이다. \(L = 4\)이면 \(\pm0.809J\), \(\pm0.309J\)다. 페르미온의 수는 정해져 있지 않으므로 음수인 두 준위를 채운다. 바닥 에너지는 \(-J(\cos36° + \cos72°) = -\tfrac{\sqrt5}2J = -1.118J\)다. \(16 \times 16\) 스핀 행렬을 직접 대각화한 값도 같다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-bogoliubov-two-mode" data-level="3"><p>보손의 두 모드에 짝을 만들고 없애는 항이 있다. \(H = \varepsilon(a^\dagger a + b^\dagger b) + \Delta(a^\dagger b^\dagger + ba)\), \(0 &lt; \Delta &lt; \varepsilon\)이다. (가) \(\alpha = ua + vb^\dagger\), \(\beta = ub + va^\dagger\)(\(u, v\)는 실수)가 보손의 교환 관계를 만족할 조건을 구하라. (나) \(H = E(\alpha^\dagger\alpha + \beta^\dagger\beta) + E_0\) 꼴로 만들고 \(E\)와 \(E_0\)을 구하라. (다) 바닥 상태에서 \(\langle a^\dagger a\rangle\)를 구하고 \(\varepsilon = 1\), \(\Delta = 0.6\)의 값을 적어라. 왜 0이 아닌가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \([\alpha, \alpha^\dagger] = u^2 - v^2 = 1\)이어야 한다. \([\alpha, \beta] = uv - vu = 0\)은 저절로 성립한다. \(u = \cosh\theta\), \(v = \sinh\theta\)로 둔다.</p>
+        <p>(나) \(\alpha^\dagger\alpha + \beta^\dagger\beta = (u^2 + v^2)(a^\dagger a + b^\dagger b) + 2uv(a^\dagger b^\dagger + ba) + 2v^2\)이다. 견주면 \(E\cosh2\theta = \varepsilon\), \(E\sinh2\theta = \Delta\)이므로</p>
+        <div class="formula">\[ \begin{aligned} E &= \sqrt{\varepsilon^2 - \Delta^2} \\ E_0 &= -2v^2E = E - \varepsilon \end{aligned} \]</div>
+        <p>이다. (다) 바닥 상태는 \(\alpha\)와 \(\beta\)가 0을 주는 상태다. \(a = u\alpha - v\beta^\dagger\)이므로 \(\langle a^\dagger a\rangle = v^2 = \tfrac12(\varepsilon/E - 1)\)이다. \(E = 0.8\), \(E_0 = -0.2\), \(\langle a^\dagger a\rangle = 0.125\)다. \(H\)가 \(N\)과 교환하지 않으므로 바닥 상태는 \(\lvert0, 0\rangle, \lvert1, 1\rangle, \lvert2, 2\rangle, \ldots\)의 중첩이다. 식 <a class="ref" href="#eq-basis-change-operators"></a>의 변환과 달리 생성과 소멸을 섞으면 진공이 바뀐다. \(\Delta > \varepsilon\)이면 \(E\)가 허수가 되고(\(\Delta = \varepsilon\)에서는 0), 두 경우 모두 규격화되는 바닥 상태가 없다. 페르미온에서는 조건이 \(u^2 + v^2 = 1\)로 바뀌어 \(E = \sqrt{\varepsilon^2 + \Delta^2}\)이고 이런 한계가 없다. 초전도의 BCS 이론에 나오는 꼴이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-hartree-fock-plane-waves" data-level="3"><p>전자 기체에서 평면파가 하트리-폭 방정식의 해임을 보이고 궤도 에너지를 구하자. (가) \(\varepsilon_{\mathbf k} = \tfrac{\hbar^2k^2}{2m_e} - \tfrac{2\kappa k_F}\pi F(k/k_F)\), \(F(y) = \tfrac12 + \tfrac{1 - y^2}{4y}\ln\big\lvert\tfrac{1 + y}{1 - y}\big\rvert\)임을 보여라. (나) \(r_s = 4\)에서 띠의 바닥부터 페르미 면까지의 폭을 힘이 없을 때와 견주어라. (다) \(k = k_F\)에서 기울기는 어떻게 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 힘이 병진에 불변이므로 \(f\)도 그렇고, 운동량과 스핀이 다른 평면파를 섞지 않는다. 직접 항은 배경이 지운다. 교환 항은</p>
+        <div class="formula">\[ \begin{aligned} &-\int_{k' &lt; k_F}\frac{d^3k'}{(2\pi)^3}\,\frac{4\pi\kappa}{\lvert\mathbf k - \mathbf k'\rvert^2} \\ &\quad= -\frac\kappa{\pi k}\int_0^{k_F}k'\ln\Big\lvert\frac{k + k'}{k - k'}\Big\rvert\,dk' \end{aligned} \]</div>
+        <p>이다. 각도 적분에서 로그가 나왔다. 부분적분하면 적분은 \(kk_F + \tfrac12(k_F^2 - k^2)\ln\big\lvert\tfrac{k_F + k}{k_F - k}\big\rvert = 2kk_FF(k/k_F)\)이다. 확인: \(F\)를 공에서 평균하면 \(\tfrac34\)이고, 두 번 센 것을 반으로 나누면 \(-\tfrac3{4\pi}\kappa k_F\)로 식 <a class="ref" href="#eq-electron-gas-first-order"></a>의 교환 에너지다.</p>
+        <p>(나) \(F(0) = 1\), \(F(1) = \tfrac12\)이므로 폭은 \(E_F + \kappa k_F/\pi\)다. \(r_s = 4\)에서 \(E_F = (1.9192/4)^2\) Ry \(= 3.13\) eV, 둘째 항은 \(\tfrac2\pi \cdot \tfrac{1.9192}4\) Ry \(= 4.16\) eV이고 합은 7.29 eV로 두 배가 넘는다.</p>
+        <p>(다) \(F'\)에 \(\ln\lvert1 - y\rvert\)가 들어 있어 기울기가 무한대가 된다. 페르미 면의 전자가 무한히 빠르다는 뜻이고, 금속에서 볼 수 없는 결과다. 쿨롱 힘의 \(q \to 0\)이 그대로 들어간 탓이다. 다른 전자들이 이 힘을 가리는 것은 행렬식 하나로는 담지 못한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-helium-hartree-fock" data-level="3"><p>[코드] 헬륨의 두 전자를 같은 공간 궤도 \(\phi\)에 스핀을 반대로 넣고 식 <a class="ref" href="#eq-hartree-fock-equations"></a>을 되풀이로 풀어라. 지름 함수 \(u = r^pe^{-ar}\)(\(p = 1, \ldots, 4\), \(a = 2, 3\)) 여덟 개로 궤도를 전개한다. (가) 이 경우 폭 연산자가 \(h\)와 다른 전자의 구름의 퍼텐셜 하나의 합임을 보여라. (나) 하트리-폭 에너지와 \(\varepsilon_{1s}\)를 구하라. (다) 정확한 값 \(-2.903724\,E_h\)와의 차이를 eV로 적어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 채운 궤도는 \(\phi{\uparrow}\)와 \(\phi{\downarrow}\)다. 직접 항은 두 구름의 합이고, 교환 항은 스핀이 같은 자기 자신에서만 나와 그 가운데 하나를 지운다. 남는 것은 상대 전자의 구름 \(J\) 하나이고 \(f = h + J\), \(E = 2\langle h\rangle + \langle J\rangle\)이다.</p>
+        <p>(나) <a href="ch15.html#prob-code-helium-ci">15장 문제 15.10</a>과 같은 적분을 쓰고 따로 도는 코드다.</p>
+        <pre><code class="language-python">import numpy as np
+from math import factorial
+
+# 헬륨의 1s^2, 원자 단위. 기저 u = r^p e^(-ar)
+Zc, basis = 2, [(p, a) for a in (2.0, 3.0) for p in (1, 2, 3, 4)]
+M = len(basis)
+
+def mono(p, a):                  # r^p e^(-ar)의 적분
+    return factorial(p) / a**(p + 1)
+
+def half(p, a, q, b):            # 1/r12 가운데 r2 &lt; r1인 몫
+    s = sum(a**k * factorial(q + k) / factorial(k)
+            / (a + b)**(q + k + 1) for k in range(p))
+    return factorial(p - 1) / a**p * s
+
+S, h = np.zeros((M, M)), np.zeros((M, M))
+v = np.zeros((M,) * 4)           # v[i, k, j, l] = &lt;ik|1/r12|jl&gt;
+for i, (p, a) in enumerate(basis):
+    for j, (q, b) in enumerate(basis):
+        P, A = p + q, a + b
+        S[i, j] = mono(P, A)
+        T = (p * q * mono(P - 2, A) + a * b * mono(P, A)
+             - (p * b + q * a) * mono(P - 1, A)) / 2
+        h[i, j] = T - Zc * mono(P - 1, A)
+        for k, (p2, a2) in enumerate(basis):
+            for l, (q2, b2) in enumerate(basis):
+                Q, B = p2 + q2, a2 + b2
+                v[i, k, j, l] = half(P, A, Q, B) + half(Q, B, P, A)
+
+w, X = np.linalg.eigh(S)
+X = X / np.sqrt(w)               # 정규직교 기저로 바꾼다
+def lowest(F):
+    e, C = np.linalg.eigh(X.T @ F @ X)
+    return e[0], X @ C[:, 0]
+
+eps, c = lowest(h)               # 처음에는 전자끼리의 힘 없이
+for step in range(30):
+    J = np.einsum("ikjl,k,l-&gt;ij", v, c, c)   # 다른 전자의 구름
+    E = 2 * c @ h @ c + c @ J @ c
+    if step in (0, 1, 2, 3, 4, 29):
+        print(f"{step:2d} {E:.6f}")
+    eps, c = lowest(h + J)
+print(f"eps {eps:.4f}  {-27.211386 * eps:.2f} eV")
+print(f"correlation {27.211386 * (-2.903724 - E):.3f} eV")</code></pre>
+        <pre class="code-out"><code> 0 -2.750000
+ 1 -2.852471
+ 2 -2.860884
+ 3 -2.861611
+ 4 -2.861674
+29 -2.861680
+eps -0.9180  24.98 eV
+correlation -1.144 eV</code></pre>
+        <p>되풀이의 횟수와 에너지다. \(E_{\mathrm{HF}} = -2.861680\,E_h\), \(\varepsilon_{1s} = -0.9180\,E_h\)다. 지수를 \(a = 1.5, 3.5\)로 바꾸어도 표시한 자리는 같다. 함수를 더 넣는 것은 다른 이야기다. 여덟 함수가 서로 닮아 겹침 행렬 <code>S</code>의 조건수가 이미 \(2 \times 10^{12}\)이고, \(p = 5\)까지 넣으면 배정밀도의 반올림 오차가 <code>X / np.sqrt(w)</code>에서 부풀어 에너지가 엉뚱한 값으로 무너진다. 더 늘리려면 고유값 <code>w</code>가 가장 큰 것의 \(10^{-10}\)배보다 작은 방향을 버리고 직교화한다. 그렇게 \(p = 5\)까지 넣으면 다시 \(-2.861680\,E_h\)다. 첫 줄은 전자끼리의 힘 없이 얻은 궤도로 잰 평균이라 <a href="ch11.html#eq-helium-first-order">11장 식 (11.11)</a>의 1차 섭동 \(-2.75\,E_h\)와 같다.</p>
+        <p>(다) 상관 에너지는 \(-1.144\) eV다. 행렬식 하나로는 아무리 궤도를 고쳐도 두 전자가 서로 피하는 이 몫을 얻을 수 없다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

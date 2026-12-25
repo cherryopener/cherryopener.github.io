@@ -3,6 +3,7 @@
    projectile · incline · atwood · banked-curve · loop · collision · rolling · damped-spring · pendulum
    oscillator · coupled · orbit · lagrange · coriolis · waves · double-slit · efield · random-walk
    heat · ising · double-pendulum · lorenz3d · qm-packet · qm-spin
+   partial-waves · euclidean-paths · lpa-flow
    ========================================================================== */
 (function () {
   "use strict";
@@ -2884,6 +2885,681 @@
       vis();
       const lp = S.loop((dt) => { t += dt * st.speed; redraw(); });
       readout();
+    },
+  });
+  /* ======================================================================
+     25. 구형 우물의 부분파 산란 (위상 이동, 단면적, S 행렬의 극)
+     ====================================================================== */
+  // 산란 단위 ħ = 2m = 1, 우물 V = −K₀² (r < 1). 안쪽 해 φ_l = r j_l(Kr)/K^l (K² = k² + K₀²)과 바깥의 나가는 파 w_l⁺(kr)의
+  // 론스키안이 요스트 함수 F_l(k) = k^l W[w_l⁺, φ_l]이다. δ_l = −arg F_l이고, F_l의 영점이 S_l의 극이다(위쪽 허수축: 속박 상태,
+  // 아래쪽 허수축: 가상 상태, 아래 반평면의 쌍: 공명). 모두 닫힌 식이라 방정식을 적분하지 않는다.
+  // 페이지에서 <div data-sim="partial-waves" data-preset="virtual|bound|resonance|narrow"></div>로 처음 상황을 고른다.
+  const PW = (() => {
+    const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], sc = (a, s) => [a[0] * s, a[1] * s];
+    const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+    // g_l(z) = j_l(K)/K^l, z = K². 짝함수라 z의 해석 함수다. 돌려주는 값은 [g_l, g_{l+1}]
+    function gz(l, z) {
+      if (Math.hypot(z[0], z[1]) < 9) {
+        const ser = (m) => {
+          let t = [1, 0]; for (let i = 1; i <= m; i++) t = sc(t, 1 / (2 * i + 1));
+          let s = t;
+          for (let n = 1; n < 60; n++) { t = sc(mul(t, z), -1 / (2 * n * (2 * m + 2 * n + 1))); s = add(s, t); if (Math.abs(t[0]) + Math.abs(t[1]) < 1e-18) break; }
+          return s;
+        };
+        return [ser(l), ser(l + 1)];
+      }
+      const m = Math.hypot(z[0], z[1]), K = [Math.sqrt((m + z[0]) / 2), (z[1] < 0 ? -1 : 1) * Math.sqrt(Math.max(0, m - z[0]) / 2)];
+      const s = [Math.sin(K[0]) * Math.cosh(K[1]), Math.cos(K[0]) * Math.sinh(K[1])], c = [Math.cos(K[0]) * Math.cosh(K[1]), -Math.sin(K[0]) * Math.sinh(K[1])];
+      let a = div(s, K), b = div(sub(a, c), z);
+      for (let n = 1; n <= l; n++) { const d = div(sub(sc(b, 2 * n + 1), a), z); a = b; b = d; }
+      return [a, b];
+    }
+    // 요스트 함수 F_l(k), l = 0, 1, 2. 우물 밖의 k^l w_l⁺(kr)은 e^{ikr}에 다항식을 곱한 꼴이다
+    function jost(l, k, K0) {
+      const k2 = mul(k, k), z = [k2[0] + K0 * K0, k2[1]], [g, g1] = gz(l, z);
+      const dphi = sub(sc(g, l + 1), mul(z, g1)); // φ_l(1) = g_l, φ_l'(1) = (l+1)g_l − K²g_{l+1}
+      const ik = [-k[1], k[0]], ex = Math.exp(ik[0]), e = [ex * Math.cos(ik[1]), ex * Math.sin(ik[1])];
+      let w, dw;
+      if (l === 0) { w = [1, 0]; dw = ik; }
+      else if (l === 1) { w = add([1, 0], sc(ik, -1)); dw = add(k2, [-1, 0]); dw = add(dw, ik); }
+      else { w = add(sc(k2, -1), sub([3, 0], sc(ik, 3))); dw = add(sc(mul(ik, k2), -1), add(sc(k2, 3), sub(sc(ik, 6), [6, 0]))); }
+      return mul(e, sub(mul(w, dphi), mul(dw, g)));
+    }
+    // 자유 해 x j_l(x)의 위상 θ_l(x): x j_l = A_l sin θ_l, −x y_l = A_l cos θ_l, θ_l(0) = 0
+    const theta = (l, x) => (l === 0 ? x : l === 1 ? x - Math.atan(x) : x - Math.atan2(3 * x, 3 - x * x));
+    // 위상 이동. π의 배수는 k → ∞에서 0이 되는 약속으로 정한다. δ_l + θ_l(k)와 θ_l(K)는 언제나 같은 [nπ, (n+1)π)에 있다
+    function delta(l, k, K0) {
+      const F = jost(l, [k, 0], K0), d = -Math.atan2(F[1], F[0]);
+      return d + TAU * Math.round((theta(l, Math.hypot(k, K0)) - theta(l, k) - d) / TAU);
+    }
+    // 부분파의 합 σ = (4π/k²) Σ(2l+1) sin²δ_l. l이 커도 되는 실수 계산
+    function sigma(k, K0) {
+      const z = k * k + K0 * K0, L = Math.ceil(Math.sqrt(z)) + 12;
+      const g = (l, x) => { let t = 1; for (let i = 1; i <= l; i++) t /= 2 * i + 1; let s = t; for (let n = 1; n < 200; n++) { t *= -x / (2 * n * (2 * l + 2 * n + 1)); s += t; if (Math.abs(t) < 1e-18 * Math.abs(s)) break; } return s; };
+      const y = [-Math.cos(k) / k, -Math.cos(k) / (k * k) - Math.sin(k) / k];
+      for (let l = 1; l <= L; l++) y.push(((2 * l + 1) / k) * y[l] - y[l - 1]);
+      let sum = 0;
+      for (let l = 0; l < L; l++) {
+        const u = g(l, z), du = (l + 1) * u - z * g(l + 1, z), kl = Math.pow(k, l);
+        const s = kl * g(l, k * k), ds = (l + 1) * s - k * kl * k * g(l + 1, k * k), c = y[l], dc = (l + 1) * c - k * y[l + 1];
+        const a = du * s - u * ds, b = du * c - u * dc;
+        sum += ((2 * l + 1) * a * a) / (a * a + b * b);
+      }
+      return (2 * TAU * sum) / (k * k);
+    }
+    const scatLen = (K0) => (K0 < 1e-6 ? 0 : 1 - Math.tan(K0) / K0);
+    // 속박 상태의 수: s파는 K₀ > (n − ½)π마다, l ≥ 1은 j_{l−1}(K₀)의 영점마다 하나
+    const nBound = (l, K0) => (l === 0 ? Math.round(K0 / Math.PI) : Math.floor(theta(l - 1, K0) / Math.PI + 1e-12));
+    const WIN = { re: 5, lo: -3, hi: 5 };
+    function newton(l, k, K0) {
+      const h = 1e-5;
+      for (let i = 0; i < 40; i++) {
+        const f = jost(l, k, K0), d = sc(sub(jost(l, [k[0] + h, k[1]], K0), jost(l, [k[0] - h, k[1]], K0)), 0.5 / h);
+        let s = div(f, d); const m = Math.hypot(s[0], s[1]);
+        if (!isFinite(m)) return null;
+        if (m > 0.6) s = sc(s, 0.6 / m);
+        k = sub(k, s);
+        if (m < 1e-11) return k;
+        if (Math.abs(k[0]) > 9 || Math.abs(k[1]) > 9) return null;
+      }
+      return null;
+    }
+    // F_l의 영점 (Re k ≥ 0인 것만). 허수축에서는 F_l이 실수이므로 부호가 바뀌는 곳을 이분법으로, 나머지는 여러 출발점의 뉴턴법으로 찾는다
+    function poles(l, K0, starts) {
+      const out = [], put = (k) => {
+        if (!k) return;
+        if (Math.abs(k[0]) < 1e-7) k = [0, k[1]];
+        if (k[0] < 0) k = [-k[0], k[1]];
+        if (k[0] > WIN.re || k[1] < WIN.lo || k[1] > WIN.hi) return;
+        if (!out.some((p) => Math.hypot(p[0] - k[0], p[1] - k[1]) < 1e-6)) out.push(k);
+      };
+      const ax = (q) => jost(l, [0, q], K0)[0], dq = starts ? 0.08 : 0.02;
+      for (let q = WIN.lo, f = ax(q); q < WIN.hi; q += dq) {
+        const f2 = ax(q + dq);
+        if (f * f2 < 0) { let a = q, b = q + dq, fa = f; for (let i = 0; i < 50; i++) { const m = (a + b) / 2, fm = ax(m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } } put([0, (a + b) / 2]); }
+        f = f2;
+      }
+      if (starts) starts.forEach((s) => { put(newton(l, s, K0)); put(newton(l, [s[0] + 0.03, s[1] - 0.01], K0)); });
+      else for (let x = 0.15; x < WIN.re; x += 0.7) for (let y = 0; y >= WIN.lo; y -= 0.6) put(newton(l, [x, y], K0));
+      return out;
+    }
+    // 우물이 0에서 5까지 깊어지는 동안 극이 지나는 자리 (배경에 흐리게 그린다)
+    const trailCache = {};
+    function trail(l) {
+      if (trailCache[l]) return trailCache[l];
+      const pts = []; let prev = null;
+      for (let i = 0; i <= 192; i++) { const K0 = 5 - i * 0.025, p = poles(l, K0, i % 24 ? prev : null); p.forEach((q) => pts.push(q)); prev = p; }
+      return (trailCache[l] = pts);
+    }
+    const kind = (p) => (p[0] > 0 ? "res" : p[1] > 0 ? "bound" : "virt");
+    return { jost, delta, sigma, scatLen, nBound, poles, trail, theta, kind, WIN, gz };
+  })();
+  Lab.register({
+    id: "partial-waves", field: "phys", thumb: "wave", layout: "stack",
+    title: "부분파와 공명 — 위상 이동과 S 행렬의 극",
+    desc: "구형 우물의 깊이를 바꾸며 위상 이동, 부분 단면적, 복소 k 평면의 극을 함께 봅니다. 가상 상태가 속박 상태로, 원심 장벽 뒤의 공명이 속박 상태로 바뀝니다.",
+    tags: ["양자역학", "산란", "부분파", "공명", "S 행렬"],
+    note: "해볼 것: l = 0에서 K₀를 1에서 2로 올리면 아래쪽 허수축의 극이 K₀ = π/2에서 원점을 지나 위로 올라가고, 그 순간 산란 길이의 부호가 바뀌며 δ₀(0)이 0에서 π로 뜁니다. l = 1에서는 극 두 개가 짝을 이루어 원점으로 모이고(K₀ = π), 가까이 올수록 단면적의 봉우리가 좁아집니다. 단위는 ħ = 2m = 1, 우물의 반지름은 a = 1입니다. 베셀 함수의 닫힌 식으로 계산하므로 격자 오차가 없고, 극은 요스트 함수의 영점을 수치로 찾은 것입니다. 극 그림의 흐린 자취는 K₀가 0에서 5까지 변할 때 극이 지나는 자리이고, 창 밖(|Re k| > 5, Im k < −3)의 극은 그리지 않습니다. 허수축을 벗어난 쌍은 모두 공명으로 적었지만, 실수축에서 멀어 Γ가 E<sub>r</sub>보다 큰 것은 단면적에 봉우리를 만들지 않습니다. δ<sub>l</sub>에서 π의 배수는 k → ∞에서 0이 되도록 정했습니다.",
+    mount(S) {
+      const PRE = { virtual: [0, 1, 0.5], bound: [0, 2, 0.5], resonance: [1, 3, 0.54], narrow: [2, 4.4, 0.69] };
+      const p0 = PRE[S.el.dataset.preset] || PRE.virtual, st = { l: p0[0], K0: p0[1], k: p0[2] };
+      const KMAX = 4, SUB = ["₀", "₁", "₂"], num = (x, d) => x.toFixed(d).replace("-", "−");
+      const KIND = { bound: "속박 상태", virt: "가상 상태", res: "공명" }, COL = (P, t) => (t === "bound" ? P.ok : t === "virt" ? P.warn : P.accent2);
+      let ps = [], dl = [], sl = [], tot = [];
+      function compute() {
+        ps = PW.poles(st.l, st.K0);
+        const ks = []; for (let i = 1; i <= 400; i++) ks.push((i * KMAX) / 400);
+        // 좁은 공명의 둘레에는 점을 더 놓는다
+        ps.forEach((p) => { if (p[0] > 0 && -p[1] < 0.1) for (let j = -30; j <= 30; j++) { const k = p[0] - p[1] * Math.tan(j * 0.05); if (k > 0.005 && k < KMAX) ks.push(k); } });
+        ks.sort((a, b) => a - b);
+        dl = ks.map((k) => [k, PW.delta(st.l, k, st.K0) / Math.PI]);
+        sl = dl.map(([k, d]) => [k, ((2 * TAU * (2 * st.l + 1)) / (k * k)) * Math.sin(d * Math.PI) ** 2]);
+        tot = ks.map((k) => [k, PW.sigma(k, st.K0)]);
+      }
+      const [a1, a2] = S.split(2), [b1, b2] = S.split(2), O = { aspect: 0.66, minHeight: 220, maxHeight: 290 };
+      // (가) 지름 함수. 바깥에서 진폭 1인 sin(kr − lπ/2 + δ_l)로 규격화한다
+      const cu = S.canvas({ ...O, parent: a1 }, (ctx) => {
+        const P = VZ.palette(), { l, K0, k } = st, R = VZ.clamp((2 * TAU) / k, 4, 14), d = PW.delta(l, k, K0), K2 = k * k + K0 * K0;
+        const free = (r, z) => Math.pow(r, l + 1) * PW.gz(l, [z * r * r, 0])[0][0];       // r j_l(κr)/κ^l, κ² = z
+        const amp = (r) => { const x = k * r; return l === 0 ? 1 : l === 1 ? Math.hypot(1, 1 / x) : Math.hypot(3 / x, 1 - 3 / (x * x)); };
+        const out = (r) => amp(r) * Math.sin(PW.theta(l, k * r) + d), u1 = free(1, K2);
+        // 안쪽 배율. u(1)이 0에 가까우면 기울기로 잇는다
+        const h = 1e-4, ds = (free(1 + h, K2) - free(1 - h, K2)) / (2 * h), dout = (out(1 + h) - out(1 - h)) / (2 * h);
+        const A = Math.abs(u1) > 0.05 * Math.abs(ds) ? out(1) / u1 : dout / ds;
+        const u = [], f = []; let m = 1.15;
+        for (let i = 0; i <= 420; i++) { const r = (i * R) / 420, v = r < 1 ? A * free(r, K2) : out(r); u.push([r, v]); f.push([r, Math.pow(k, l + 1) * free(r, k * k)]); m = Math.max(m, 1.12 * Math.abs(v)); }
+        const ch = VZ.chart(ctx, null, { x: [0, R], y: [-m, m], xLabel: "r", title: "(가) 지름 함수 u" + SUB[l] + "(r)", bands: [{ x0: 0, x1: 1, color: VZ.alpha(P.dim, 0.16) }], hlines: [{ y: 0, color: P.axis, dash: [] }], series: [{ data: f, color: P.dim, width: 1.6, dash: [5, 4] }, { data: u, color: P.accent, width: 2.4 }] });
+        ctx.fillStyle = P.dim; ctx.font = VZ.font(11, false); ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+        ctx.fillText("우물", ch.X(0) + 4, ch.box.y + ch.box.h - 4);
+        // 같은 마디가 자유 해에서 옮겨 온 거리: θ_l(kr) + δ = nπ 인 r
+        const root = (q) => { let a = 0, b = 60; for (let i = 0; i < 50; i++) { const c = (a + b) / 2; PW.theta(l, k * c) < q ? (a = c) : (b = c); } return a; };
+        for (let n = 1; n < 12; n++) {
+          const ru = root(n * Math.PI - d), rf = root(n * Math.PI);
+          if (n * Math.PI - d <= 0 || ru < 1.05) continue;
+          if (rf > R * 0.99 || rf - ru < 0.02 * R) break;
+          ctx.strokeStyle = ctx.fillStyle = P.accent2; ctx.lineWidth = 1.8;
+          const y = ch.Y(0) - 12; VZ.arrow(ctx, ch.X(rf), y, ch.X(ru), y, 7);
+          ctx.setLineDash([2, 3]); ctx.lineWidth = 1; [rf, ru].forEach((r) => { ctx.beginPath(); ctx.moveTo(ch.X(r), y - 4); ctx.lineTo(ch.X(r), ch.Y(0)); ctx.stroke(); }); ctx.setLineDash([]);
+          ctx.font = VZ.font(11.5, false, 600); ctx.textAlign = "center"; ctx.textBaseline = "bottom"; const tx = VZ.clamp((ch.X(rf) + ch.X(ru)) / 2, ch.box.x + 28, ch.box.x + ch.box.w - 28), s = "δ" + SUB[l] + "만큼";
+          ctx.save(); ctx.strokeStyle = P.bg; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.strokeText(s, tx, y - 7); ctx.restore(); ctx.fillText(s, tx, y - 7);
+          break;
+        }
+      });
+      const cd = S.canvas({ ...O, parent: a2 }, (ctx) => {
+        const P = VZ.palette(), top = Math.max(1, Math.ceil(Math.max(...dl.map((q) => q[1])) - 0.02)) + 0.08;
+        VZ.chart(ctx, null, { x: [0, KMAX], y: [-0.04, top], xLabel: "파수 k", title: "(나) 위상 이동 δ" + SUB[st.l] + "/π", margin: { r: 16 }, yTicks: [0, 0.5, 1, 1.5, 2].filter((v) => v <= top), vlines: [{ x: st.k, color: P.faint }], series: [{ data: dl, color: P.accent, width: 2.4 }], points: [{ x: st.k, y: PW.delta(st.l, st.k, st.K0) / Math.PI, color: P.text, r: 4.5 }] });
+      });
+      const cs = S.canvas({ ...O, parent: b1 }, (ctx) => {
+        const P = VZ.palette(), un = (k) => (2 * TAU * (2 * st.l + 1)) / (k * k), top = VZ.clamp(1.15 * Math.max(...tot.filter((q) => q[0] >= 0.05).map((q) => q[1])), 1, 500);
+        const lim = []; for (let i = 1; i <= 200; i++) lim.push([i / 50, un(i / 50)]);
+        VZ.chart(ctx, null, { x: [0, KMAX], y: [0, top], xLabel: "파수 k", title: "(다) 단면적", margin: { r: 16 }, vlines: [{ x: st.k, color: P.faint }], series: [{ data: lim, color: P.accent2, width: 1.4, dash: [4, 4] }, { data: tot, color: P.dim, width: 1.4 }, { data: sl, color: P.accent, width: 2.4 }], points: [{ x: st.k, y: un(st.k) * Math.sin(PW.delta(st.l, st.k, st.K0)) ** 2, color: P.text, r: 4.5 }] });
+      });
+      const cp = S.canvas({ ...O, parent: b2 }, (ctx) => {
+        const P = VZ.palette(), near = lead();
+        const ch = VZ.chart(ctx, null, { x: [-5, 5], y: [-3, 5], xLabel: "Re k", yLabel: "Im k", title: "(라) S" + SUB[st.l] + "의 극", hbands: [{ y0: 0, y1: 5, color: VZ.alpha(P.accent, 0.07) }], hlines: [{ y: 0, color: P.axis, dash: [] }], vlines: [{ x: 0, color: P.axis, dash: [] }],
+          series: [{ type: "scatter", r: 1.1, color: VZ.alpha(P.dim, 0.55), data: PW.trail(st.l).flatMap((q) => (q[0] > 0 ? [q, [-q[0], q[1]]] : [q])) }], points: [{ x: st.k, y: 0, color: P.text, r: 3.5 }] });
+        ctx.save(); ctx.beginPath(); ctx.rect(ch.box.x, ch.box.y, ch.box.w, ch.box.h); ctx.clip();
+        ps.forEach((p) => {
+          const t = PW.kind(p);
+          (p[0] > 0 ? [p[0], -p[0]] : [0]).forEach((x) => { ctx.beginPath(); ctx.arc(ch.X(x), ch.Y(p[1]), 5.5, 0, 7); ctx.fillStyle = t === "bound" ? COL(P, t) : P.bg; ctx.fill(); ctx.strokeStyle = COL(P, t); ctx.lineWidth = 2.4; ctx.stroke(); });
+        });
+        if (near) { ctx.fillStyle = P.text; ctx.font = VZ.font(12, false, 600); ctx.textAlign = "left"; ctx.textBaseline = near[1] > 0 ? "bottom" : "top"; ctx.fillText(KIND[PW.kind(near)], ch.X(near[0]) + 9, ch.Y(near[1]) + (near[1] > 0 ? -2 : 4)); }
+        ctx.restore();
+      });
+      const lead = () => ps.slice().sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0];
+      S.legend([{ label: "퍼텐셜이 있을 때의 u<sub>l</sub>, δ<sub>l</sub>, σ<sub>l</sub>", color: (P) => P.accent }, { label: "자유 해", color: (P) => P.dim, dash: true }, { label: "모든 l을 더한 σ", color: (P) => P.dim }, { label: "유니타리 한계", color: (P) => P.accent2, dash: true }, { label: "속박 상태", color: (P) => P.ok, dot: true }, { label: "가상 상태", color: (P) => P.warn, dot: true }, { label: "공명", color: (P) => P.accent2, dot: true }]);
+      const set = S.stats([{ k: "d", label: "위상 이동 δ<sub>l</sub>(k)" }, { k: "s", label: "단면적 σ (부분파의 합)" }, { k: "a", label: "산란 길이 a<sub>s</sub> (l = 0)" }, { k: "n", label: "속박 상태의 수 n<sub>l</sub>" }, { k: "p", label: "원점에 가장 가까운 극" }, { k: "e", label: "그 극의 에너지" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(150px, 30%), 1fr))";
+      function readout() {
+        const { l, K0, k } = st, d = PW.delta(l, k, K0), s = PW.sigma(k, K0), part = ((2 * TAU * (2 * l + 1)) / (k * k)) * Math.sin(d) ** 2, n = PW.nBound(l, K0), p = lead(), as = PW.scatLen(K0);
+        set("d", num(d, 4) + " <small>(" + num(d / Math.PI, 3) + "π)</small>");
+        set("s", s.toFixed(s < 100 ? 4 : 2) + (s > 1e-12 ? " <small>l&nbsp;=&nbsp;" + l + "의&nbsp;몫 " + ((100 * part) / s).toFixed(1) + "%</small>" : ""));
+        set("a", num(as, Math.abs(as) < 100 ? 4 : 1));
+        set("n", n + " <small>δ" + SUB[l] + "(0)&nbsp;=&nbsp;" + (n === 0 ? "0" : n === 1 ? "π" : n + "π") + "</small>");
+        if (!p) { set("p", "없음"); set("e", "—"); return; }
+        const t = PW.kind(p), small = -p[1] < 5e-4 && p[1] < 0;
+        set("p", (p[0] > 0 ? num(p[0], 4) + (small ? " − " + VZ.fmt(-p[1], 3) : " − " + (-p[1]).toFixed(4)) : num(p[1], 4)) + "i <small>" + KIND[t] + "</small>");
+        set("e", t === "res" ? "E<sub>r</sub> = " + num(p[0] ** 2 - p[1] ** 2, 4) + " <small>Γ&nbsp;=&nbsp;" + VZ.fmt(-4 * p[0] * p[1], 4) + "</small>" : (Math.abs(p[1]) < 0.03 ? "−" + VZ.fmt(p[1] * p[1], 3) : num(-p[1] * p[1], 4)) + " <small>" + (t === "bound" ? "= −κ²" : "= −κ′²") + "</small>");
+      }
+      const draw = () => { cu.redraw(); cd.redraw(); cs.redraw(); cp.redraw(); readout(); };
+      const all = () => { compute(); draw(); };
+      const cL = S.seg({ label: "각운동량 l", options: [["0", "0 (s파)"], ["1", "1 (p파)"], ["2", "2 (d파)"]], value: String(st.l), onChange: (v) => { st.l = Number(v); all(); } });
+      const cK0 = S.range({ label: "우물의 깊이 K₀", min: 0, max: 5, step: 0.01, value: st.K0, fmt: (v) => v.toFixed(2), onInput: (v) => { st.K0 = v; all(); } });
+      const ck = S.range({ label: "파수 k", min: 0.05, max: KMAX, step: 0.01, value: st.k, fmt: (v) => v.toFixed(2), onInput: (v) => { st.k = v; draw(); } });
+      const go = (n) => () => { const [l, K0, k] = PRE[n]; Object.assign(st, { l, K0, k }); cL.set(l, false); cK0.set(K0, false); ck.set(k, false); all(); };
+      S.button("가상 상태", go("virtual")); S.button("속박 상태", go("bound")); S.button("p파 공명", go("resonance")); S.button("d파 공명", go("narrow"));
+      compute(); readout();
+    },
+  });
+  // 실대칭 행렬의 고유값(오름차순)과 고유벡터. 하우스홀더로 삼중 대각을 만들고 QL 반복을 한다.
+  // A는 길이 n인 배열 n개, 돌려주는 V[i][j]는 j번째 고유벡터의 i번째 성분이다
+  function eigSym(A) {
+    const n = A.length, V = A.map((r) => Float64Array.from(r)), d = Float64Array.from(V[n - 1]), e = new Float64Array(n);
+    for (let i = n - 1; i > 0; i--) {
+      let scale = 0, h = 0;
+      for (let k = 0; k < i; k++) scale += Math.abs(d[k]);
+      if (scale === 0) { e[i] = d[i - 1]; for (let j = 0; j < i; j++) { d[j] = V[i - 1][j]; V[i][j] = 0; V[j][i] = 0; } }
+      else {
+        for (let k = 0; k < i; k++) { d[k] /= scale; h += d[k] * d[k]; }
+        let f = d[i - 1], g = f > 0 ? -Math.sqrt(h) : Math.sqrt(h);
+        e[i] = scale * g; h -= f * g; d[i - 1] = f - g;
+        for (let j = 0; j < i; j++) e[j] = 0;
+        for (let j = 0; j < i; j++) {
+          f = d[j]; V[j][i] = f; g = e[j] + V[j][j] * f;
+          for (let k = j + 1; k < i; k++) { g += V[k][j] * d[k]; e[k] += V[k][j] * f; }
+          e[j] = g;
+        }
+        f = 0;
+        for (let j = 0; j < i; j++) { e[j] /= h; f += e[j] * d[j]; }
+        const hh = f / (h + h);
+        for (let j = 0; j < i; j++) e[j] -= hh * d[j];
+        for (let j = 0; j < i; j++) { f = d[j]; g = e[j]; for (let k = j; k < i; k++) V[k][j] -= f * e[k] + g * d[k]; d[j] = V[i - 1][j]; V[i][j] = 0; }
+      }
+      d[i] = h;
+    }
+    for (let i = 0; i < n - 1; i++) {
+      V[n - 1][i] = V[i][i]; V[i][i] = 1;
+      const h = d[i + 1];
+      if (h !== 0) {
+        for (let k = 0; k <= i; k++) d[k] = V[k][i + 1] / h;
+        for (let j = 0; j <= i; j++) { let g = 0; for (let k = 0; k <= i; k++) g += V[k][i + 1] * V[k][j]; for (let k = 0; k <= i; k++) V[k][j] -= g * d[k]; }
+      }
+      for (let k = 0; k <= i; k++) V[k][i + 1] = 0;
+    }
+    for (let j = 0; j < n; j++) { d[j] = V[n - 1][j]; V[n - 1][j] = 0; }
+    V[n - 1][n - 1] = 1; e[0] = 0;
+    for (let i = 1; i < n; i++) e[i - 1] = e[i];
+    e[n - 1] = 0;
+    let f = 0, tst = 0;
+    for (let l = 0; l < n; l++) {
+      tst = Math.max(tst, Math.abs(d[l]) + Math.abs(e[l]));
+      let m = l;
+      while (m < n - 1 && Math.abs(e[m]) > 2.3e-16 * tst) m++;
+      if (m > l) for (let it = 0; it < 60; it++) {
+        let g = d[l], p = (d[l + 1] - g) / (2 * e[l]), r = Math.hypot(p, 1);
+        if (p < 0) r = -r;
+        d[l] = e[l] / (p + r); d[l + 1] = e[l] * (p + r);
+        const dl1 = d[l + 1]; let h = g - d[l];
+        for (let i = l + 2; i < n; i++) d[i] -= h;
+        f += h; p = d[m];
+        let c = 1, c2 = 1, c3 = 1, s = 0, s2 = 0; const el1 = e[l + 1];
+        for (let i = m - 1; i >= l; i--) {
+          c3 = c2; c2 = c; s2 = s;
+          g = c * e[i]; h = c * p; r = Math.hypot(p, e[i]);
+          e[i + 1] = s * r; s = e[i] / r; c = p / r;
+          p = c * d[i] - s * g; d[i + 1] = h + s * (c * g + s * d[i]);
+          for (let k = 0; k < n; k++) { const v = V[k]; h = v[i + 1]; v[i + 1] = s * v[i] + c * h; v[i] = c * v[i] - s * h; }
+        }
+        p = (-s * s2 * c3 * el1 * e[l]) / dl1; e[l] = s * p; d[l] = c * p;
+        if (Math.abs(e[l]) <= 2.3e-16 * tst) break;
+      }
+      d[l] += f; e[l] = 0;
+    }
+    const idx = Array.from(d.keys()).sort((a, b) => d[a] - d[b]);
+    return { e: idx.map((i) => d[i]), V: V.map((r) => Float64Array.from(idx, (i) => r[i])) };
+  }
+  // H = −(ħ²/2)d²/dx² + c₀ + c₂x² + c₄x⁴ 을 길이 b = √(ħ/w)인 진동자 기저 N개로 만든 행렬과 x̂의 부대각 원소.
+  // x²과 x⁴은 N + 6차원에서 곱한 뒤 자른다(잘린 행렬끼리 곱하면 모서리가 틀린다)
+  function hoMatrix(hb, c0, c2, c4, w, N) {
+    const M = N + 6, b2 = hb / w, o = Float64Array.from({ length: M }, (_, n) => Math.sqrt(((n + 1) * b2) / 2)); // ⟨n+1|x|n⟩
+    const X2 = Array.from({ length: M }, () => new Float64Array(M)), H = Array.from({ length: N }, () => new Float64Array(N));
+    const x = (i, j) => (i === j + 1 ? o[j] : j === i + 1 ? o[i] : 0);
+    for (let i = 0; i < M; i++) for (let j = Math.max(0, i - 2); j <= Math.min(M - 1, i + 2); j++) for (let k = Math.max(0, i - 1); k <= Math.min(M - 1, i + 1); k++) X2[i][j] += x(i, k) * x(k, j);
+    for (let i = 0; i < N; i++) for (let j = Math.max(0, i - 4); j <= Math.min(N - 1, i + 4); j++) {
+      let x4 = 0;
+      for (let k = Math.max(0, i - 2); k <= Math.min(M - 1, i + 2); k++) x4 += X2[i][k] * X2[k][j];
+      // p²/2 = ħw(n + ½) − w²x²/2
+      H[i][j] = (i === j ? hb * w * (i + 0.5) + c0 : 0) + (c2 - (w * w) / 2) * X2[i][j] + c4 * x4;
+    }
+    return { H, o };
+  }
+
+  /* ======================================================================
+     26. 유클리드 경로적분의 표본 추출 (조화 진동자, 이중 우물의 순간자)
+     ====================================================================== */
+  // 간격 a = 0.1인 주기 격자에서 무게 e^{−S_N/ħ}, S_N = Σ[(x_j − x_{j−1})²/2a + aV(x_j)]로 경로를 뽑는다(m = 1).
+  // (1) 이어진 m점을 자유 입자의 다리로 새로 뽑고 min(1, e^{−aΔΣV/ħ})로 받아들인다. 제안 분포가 운동 항의 무게와 같으므로
+  //     상세 균형에 퍼텐셜만 남는다. 짧은 고리에서는 경로 전체를 옮기는 갱신도
+  //     섞는다(제안이 대칭이다). (2) V(−x) = V(x)이므로 |x_j|를 고정하면 부호는 결합이 |x_j x_{j+1}|/(aħ)인 이징 사슬이다.
+  //     스벤센-왕 덩어리로 부호를 뒤집는다: 부호가 같은 이웃을 확률 1 − e^{−2x_j x_{j+1}/(aħ)}로 잇고 덩어리마다 ½로 뒤집는다.
+  // 정확한 값은 같은 격자의 전달 행렬을 대각화한 것이다. 오차는 표본을 큰 묶음으로 나눈 평균들의 흩어짐으로 잰다(자기상관 포함).
+  // 페이지에서 <div data-sim="euclidean-paths" data-preset="oscillator|well|dilute"></div>로 처음 상황을 고른다.
+  const EP = (() => {
+    const A = 0.1;
+    const POT = {
+      osc: { V: (x) => 0.5 * x * x, vir: (x) => x * x, c: [0, 0.5, 0] },
+      well: { V: (x) => 0.5 * (x * x - 1) ** 2, vir: (x) => 0.5 * (x * x - 1) * (3 * x * x - 1), c: [0.5, -1, 0.5] }, // V + xV'/2
+    };
+    const halfWidth = (pot, hb, ell) => (pot === "osc" ? 6.5 * Math.sqrt((hb / 2) / Math.tanh(ell / 2)) : Math.min(3.2, 1 + 2.1 * Math.sqrt(Math.max(hb, hb / ell ** 0.5))));
+    // 같은 격자의 정확한 값: 위치 분포 T^N(x, x)/Tr T^N 과 두 평균, 격자의 두 준위
+    function lattice(pot, hb, ell) {
+      const N = Math.round(ell / A), L = halfWidth(pot, hb, ell), M = Math.min(241, 2 * Math.ceil(L / (0.45 * Math.sqrt(A * hb))) + 1), h = (2 * L) / (M - 1);
+      const xs = Array.from({ length: M }, (_, i) => -L + i * h), V = xs.map(POT[pot].V);
+      const { e, V: U } = eigSym(xs.map((x, i) => xs.map((y, j) => (h * Math.exp((-((x - y) ** 2) / (2 * A) - (A * (V[i] + V[j])) / 2) / hb)) / Math.sqrt(TAU * A * hb))));
+      const p = new Float64Array(M), top = e[M - 1];
+      let Z = 0;
+      for (let n = M - 1; n >= 0 && e[n] > 0; n--) { const w = Math.pow(e[n] / top, N); if (w < 1e-14) break; Z += w; for (let i = 0; i < M; i++) p[i] += w * U[i][n] * U[i][n]; }
+      let x2 = 0, E = 0;
+      for (let i = 0; i < M; i++) { p[i] /= Z; x2 += p[i] * xs[i] ** 2; E += p[i] * POT[pot].vir(xs[i]); }
+      return { xs, rho: Array.from(p, (v) => v / h), x2, E, E0: (-hb * Math.log(top)) / A, E1: (-hb * Math.log(e[M - 2])) / A };
+    }
+    // a → 0의 값: 해밀토니안의 대각화
+    function continuum(pot, hb, ell) {
+      if (pot === "osc") { const c = 1 / Math.tanh(ell / 2); return { x2: (hb / 2) * c, E: (hb / 2) * c, gap: hb }; }
+      const N = 70, [c0, c2, c4] = POT.well.c, { H, o } = hoMatrix(hb, c0, c2, c4, 2, N), { e, V } = eigSym(H);
+      let Z = 0, x2 = 0, E = 0;
+      for (let n = 0; n < N; n++) {
+        const w = Math.exp((-(e[n] - e[0]) * ell) / hb); if (w < 1e-14) break;
+        let s = 0; // ‖x̂ψ‖²
+        for (let i = 0; i <= N; i++) { const v = (i > 0 ? o[i - 1] * V[i - 1][n] : 0) + (i < N - 1 ? o[i] * V[i + 1][n] : 0); s += v * v; }
+        Z += w; x2 += w * s; E += w * e[n];
+      }
+      return { x2: x2 / Z, E: E / Z, gap: e[1] - e[0] };
+    }
+    const rate = (hb) => 4 * Math.sqrt(2 / (Math.PI * hb)) * Math.exp(-4 / (3 * hb)); // 순간자의 밀도 R
+    // 건너간 횟수: +½ 위에서 −½ 아래로(또는 그 반대로) 바뀔 때만 센다. 고리 위라서 언제나 짝수다
+    function crossings(x, marks) {
+      let s = 0, first = 0, j0 = 0, last = 0, n = 0;
+      for (let j = 0; j < x.length; j++) {
+        const t = x[j] > 0.5 ? 1 : x[j] < -0.5 ? -1 : 0;
+        if (!t) continue;
+        if (t !== s) { if (s) { n++; if (marks) marks.push((last + j) / 2); } else { first = t; j0 = j; } s = t; }
+        last = j;
+      }
+      if (s !== first) { n++; if (marks) marks.push(((last + j0 + x.length) / 2) % x.length); }
+      return n;
+    }
+    function sampler(pot, hb, ell, seed) {
+      const N = Math.round(ell / A), x = new Float64Array(N), y = new Float64Array(N), { V, vir } = POT[pot], r = VZ.rng(seed);
+      let spare = null;
+      const gauss = () => { if (spare !== null) { const s = spare; spare = null; return s; } const m = Math.sqrt(-2 * Math.log(1 - r())), a = TAU * r(); spare = m * Math.sin(a); return m * Math.cos(a); };
+      for (let j = 0; j < N; j++) x[j] = pot === "well" ? 1 : 0;
+      const mmax = Math.min(N - 1, 24), nblk = Math.max(4, Math.ceil((2.5 * N) / mmax));
+      let acc = 0, tried = 0;
+      // 이어진 m점을 두 끝을 고정한 자유 입자의 다리로 바꾼다
+      function bridge() {
+        const m = 1 + Math.floor(r() * mmax), s = Math.floor(r() * N), end = x[(s + m + 1) % N];
+        let prev = x[s], dS = 0;
+        for (let i = 1; i <= m; i++) {
+          const left = m + 1 - i, j = (s + i) % N; // 남은 칸 수
+          prev = prev + (end - prev) / (left + 1) + Math.sqrt((A * hb * left) / (left + 1)) * gauss();
+          y[i] = prev; dS += V(prev) - V(x[j]);
+        }
+        tried++;
+        if (dS <= 0 || r() < Math.exp((-A * dS) / hb)) { acc++; for (let i = 1; i <= m; i++) x[(s + i) % N] = y[i]; }
+      }
+      function flip() {
+        const cut = (j) => { const q = x[j] * x[(j + 1) % N]; return q <= 0 || r() < Math.exp((-2 * q) / (A * hb)); }; // j와 j+1 사이를 끊는가
+        const c = []; for (let j = 0; j < N; j++) if (cut(j)) c.push(j);
+        if (c.length < 2) { if (r() < 0.5) for (let j = 0; j < N; j++) x[j] = -x[j]; return; }
+        for (let i = 0; i < c.length; i++) if (r() < 0.5) { const len = (c[(i + 1) % c.length] - c[i] + N) % N; for (let k = 1; k <= len; k++) { const j = (c[i] + k) % N; x[j] = -x[j]; } }
+      }
+      // 경로 전체를 옮긴다 (고리가 짧으면 가운데가 넓게 움직이는데, 다리만으로는 느리다)
+      function shift() {
+        const d = 2.4 * (r() - 0.5); let dS = 0;
+        for (let j = 0; j < N; j++) dS += V(x[j] + d) - V(x[j]);
+        if (dS <= 0 || r() < Math.exp((-A * dS) / hb)) for (let j = 0; j < N; j++) x[j] += d;
+      }
+      const sweep = () => { for (let b = 0; b < nblk; b++) bridge(); if (N <= 80) { shift(); shift(); } flip(); };
+      const measure = () => { let a = 0, b = 0; for (let j = 0; j < N; j++) { a += x[j] * x[j]; b += vir(x[j]); } return [a / N, b / N, crossings(x)]; };
+      return { x, sweep, measure, flip, get acc() { return acc / tried; } };
+    }
+    // 묶음 평균: 묶음이 64개가 되면 둘씩 합쳐 32개로 만들고 묶음의 크기를 두 배로 늘린다
+    function binner(nq, size = 50) {
+      let bins = [], cur = new Float64Array(nq), n = 0, tot = 0; const sum = new Float64Array(nq);
+      return {
+        add(q) {
+          tot++; n++; for (let i = 0; i < nq; i++) { sum[i] += q[i]; cur[i] += q[i]; }
+          if (n === size) {
+            bins.push(cur.map((v) => v / size)); cur = new Float64Array(nq); n = 0;
+            if (bins.length === 64) { bins = Array.from({ length: 32 }, (_, i) => bins[2 * i].map((v, k) => (v + bins[2 * i + 1][k]) / 2)); size *= 2; }
+          }
+        },
+        get n() { return tot; },
+        mean: (i) => sum[i] / tot,
+        err(i) { const m = bins.length; if (m < 16) return NaN; let a = 0, b = 0; bins.forEach((v) => { a += v[i]; b += v[i] * v[i]; }); return Math.sqrt(Math.max(0, b / m - (a / m) ** 2) / (m - 1)); },
+      };
+    }
+    return { A, POT, lattice, continuum, rate, crossings, sampler, binner, halfWidth };
+  })();
+  Lab.register({
+    id: "euclidean-paths", field: "phys", thumb: "particles", layout: "stack",
+    title: "유클리드 경로적분 — 경로를 직접 뽑아 보기",
+    desc: "허수 시간의 고리 위에서 경로를 작용이 작을수록 높은 확률로, 곧 무게 exp(−S/ħ)로 뽑습니다. 위치 분포와 에너지를 정확한 값과 견주고, 이중 우물에서는 순간자가 나타나는 횟수를 셉니다.",
+    tags: ["양자역학", "경로적분", "몬테카를로", "순간자"],
+    note: "해볼 것: 이중 우물에서 ħ를 0.5에서 0.2로 줄이면 경로가 우물 바닥에 오래 머물고 건너가는 일이 드물어집니다. 간격 a = 0.1인 주기 격자에서 메트로폴리스 방법으로 뽑고(m = 1), 에너지는 비리얼 정리에 따라 V + ½xV′의 평균으로 잽니다. 정확한 값은 같은 격자의 전달 행렬에서 얻으므로 두 값의 차이는 통계 오차뿐입니다. a → 0의 값은 작은 글씨로 적었습니다. ±는 표본을 큰 묶음으로 나누어 잰 표준 오차 하나이므로, 세 번에 한 번쯤은 차이가 이보다 큽니다. 건너간 횟수는 x가 +0.5와 −0.5를 모두 지날 때만 셉니다. 묽은 순간자 기체의 값은 고리 위의 짝수 개를 모두 더한 Rℓ tanh Rℓ이고, 작은 글씨는 R 대신 정확한 갈라짐 (E₁ − E₀)/2ħ를 넣은 것입니다. ħ가 작을 때만 맞는 어림이라 ħ = 0.5에서는 크게 다릅니다. 부호를 덩어리째 뒤집는 갱신을 섞어 경로가 한쪽 우물에 갇히지 않게 했습니다. 화면의 경로는 뽑은 것 가운데 일부입니다.",
+    mount(S) {
+      const PRE = { oscillator: ["osc", 1, 10], well: ["well", 0.5, 20], dilute: ["well", 0.2, 60] };
+      const p0 = PRE[S.el.dataset.preset] || PRE.well, st = { pot: p0[0], hb: p0[1], ell: p0[2] };
+      const LIMIT = 200000, NB = 60, num = (x, d) => x.toFixed(d).replace("-", "−");
+      let sm, bin, ex, co, hist, nh, shown, marks, X = 2, goal = LIMIT, seed = 1, since = 0;
+      function restart() {
+        ex = EP.lattice(st.pot, st.hb, st.ell); co = EP.continuum(st.pot, st.hb, st.ell);
+        X = st.pot === "osc" ? 4 * Math.sqrt(ex.x2) : 1.25 + 0.95 * Math.sqrt(st.hb);
+        sm = EP.sampler(st.pot, st.hb, st.ell, seed); bin = EP.binner(3); hist = new Float64Array(NB); nh = 0; goal = LIMIT; since = 0;
+        for (let i = 0; i < 500; i++) sm.sweep(); // 출발점을 잊을 때까지 버린다
+        for (let i = 0; i < 20; i++) one();
+        snap(); refresh();
+      }
+      function one() {
+        sm.sweep(); bin.add(sm.measure());
+        const x = sm.x, w = NB / (2 * X);
+        for (let j = 0; j < x.length; j++) { const b = Math.floor((x[j] + X) * w); if (b >= 0 && b < NB) hist[b]++; }
+        nh += x.length;
+      }
+      function snap() { shown = Array.from(sm.x); marks = []; EP.crossings(shown, marks); }
+      const cv = S.canvas({ aspect: 0.44, minHeight: S.view.clientWidth < 520 ? 430 : 300, maxHeight: 430 }, (ctx, w, h) => {
+        const P = VZ.palette(), narrow = w < 520, N = shown.length, well = st.pot === "well";
+        const bA = narrow ? { x: 0, y: 0, w, h: h * 0.52 } : { x: 0, y: 0, w: w * 0.7, h }, bB = narrow ? { x: 0, y: h * 0.52, w, h: h * 0.48 } : { x: w * 0.7, y: 0, w: w * 0.3, h };
+        const data = shown.map((v, j) => [j * EP.A, v]); data.push([N * EP.A, shown[0]]);
+        const floor = well ? [1, -1] : [0];
+        const A = VZ.chart(ctx, bA, { x: [0, st.ell], y: [-X, X], xLabel: "허수 시간 τ", title: "(가) 지금의 경로 x(τ)", yTicks: [-2, -1, 0, 1, 2], hlines: floor.map((y) => ({ y, color: P.accent2, dash: [5, 4] })), series: [{ data, color: P.accent, width: 1.5 }] });
+        if (well) marks.forEach((j) => { ctx.fillStyle = P.warn; const x = A.X(j * EP.A), y = A.box.y + A.box.h; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.closePath(); ctx.fill(); });
+        const dx = (2 * X) / NB, pr = Array.from(hist, (c) => c / nh / dx), top = 1.15 * Math.max(...ex.rho, ...pr), rho = ex.xs.map((x, i) => [x, ex.rho[i]]);
+        if (narrow) {
+          VZ.chart(ctx, bB, { x: [-X, X], y: [0, top], xLabel: "x", title: "(나) x의 분포", series: [{ type: "bar", barWidth: dx * 0.9, color: VZ.alpha(P.accent, 0.45), data: pr.map((v, i) => [-X + (i + 0.5) * dx, v]) }, { data: rho, color: P.text, width: 1.8 }] });
+        } else {
+          const B = VZ.chart(ctx, bB, { x: [0, top], y: [-X, X], xLabel: "확률 밀도", title: "(나) x의 분포", margin: { l: 28 }, hlines: floor.map((y) => ({ y, color: P.accent2, dash: [5, 4] })), series: [] });
+          ctx.fillStyle = VZ.alpha(P.accent, 0.45);
+          pr.forEach((v, i) => { const y0 = B.Y(-X + (i + 0.95) * dx), y1 = B.Y(-X + (i + 0.05) * dx); ctx.fillRect(B.X(0), y0, B.X(v) - B.X(0), y1 - y0); });
+          ctx.strokeStyle = P.text; ctx.lineWidth = 1.8; ctx.beginPath();
+          rho.filter((q) => Math.abs(q[0]) <= X).forEach(([x, v], i) => (i ? ctx.lineTo(B.X(v), B.Y(x)) : ctx.moveTo(B.X(v), B.Y(x)))); ctx.stroke();
+        }
+      });
+      S.legend([{ label: "뽑은 경로와 히스토그램", color: (P) => P.accent }, { label: "정확한 분포", color: (P) => P.text }, { label: "우물의 바닥", color: (P) => P.accent2, dash: true }, { label: "건너간 자리", color: (P) => P.warn, dot: true }]);
+      const set = S.stats([{ k: "n", label: "뽑은 경로의 수" }, { k: "x", label: "⟨x²⟩ 표본" }, { k: "xe", label: "⟨x²⟩ 정확한 값" }, { k: "e", label: "에너지 표본 (비리얼)" }, { k: "ee", label: "에너지 정확한 값" }, { k: "c", label: "건너간 횟수 (평균)" }, { k: "g", label: "묽은 순간자 기체" }, { k: "a", label: "다리를 받아들인 비율" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(150px, 22%), 1fr))";
+      function refresh() {
+        const pm = (i, d) => { const e = bin.err(i); return num(bin.mean(i), d) + " <small>±&nbsp;" + (isFinite(e) ? e.toFixed(d) : "…") + "</small>"; };
+        set("n", bin.n.toLocaleString("en-US")); set("a", (100 * sm.acc).toFixed(0) + "%");
+        set("x", pm(0, 4)); set("xe", ex.x2.toFixed(4) + " <small>a&nbsp;→&nbsp;0:&nbsp;" + co.x2.toFixed(4) + "</small>");
+        set("e", pm(1, 4)); set("ee", ex.E.toFixed(4) + " <small>a&nbsp;→&nbsp;0:&nbsp;" + co.E.toFixed(4) + "</small>");
+        if (st.pot === "osc") { set("c", "—"); set("g", "—"); }
+        else { const r = EP.rate(st.hb) * st.ell, q = (co.gap * st.ell) / (2 * st.hb); set("c", pm(2, 3)); set("g", (r * Math.tanh(r)).toFixed(3) + " <small>정확한 갈라짐:&nbsp;" + (q * Math.tanh(q)).toFixed(3) + "</small>"); }
+        cv.redraw();
+      }
+      const reset = () => { restart(); lp.start(); play.textContent = "멈춤"; };
+      const PP = { osc: [1, 10], well: [0.5, 20] };
+      S.seg({ label: "퍼텐셜", options: [["osc", "조화 진동자 ½x²"], ["well", "이중 우물 ½(x² − 1)²"]], value: st.pot, onChange: (v) => { st.pot = v; [st.hb, st.ell] = PP[v]; cH.set(st.hb, false); cE.set(st.ell, false); reset(); } });
+      const cH = S.range({ label: "ħ", min: 0.15, max: 1, step: 0.05, value: st.hb, fmt: (v) => v.toFixed(2), onInput: (v) => { st.hb = v; reset(); } });
+      const cE = S.range({ label: "허수 시간의 길이 ℓ = βħ", min: 1, max: 60, step: 1, value: st.ell, fmt: (v) => String(v), onInput: (v) => { st.ell = v; reset(); } });
+      const play = S.button("멈춤", () => { if (!lp.running && bin.n >= goal) goal += LIMIT; play.textContent = lp.toggle() ? "멈춤" : "이어서 뽑기"; }, { primary: true });
+      S.button("다시 섞기", () => { seed++; reset(); });
+      restart();
+      const lp = S.loop((dt) => {
+        const t0 = performance.now();
+        for (let i = 0; i < 80 && performance.now() - t0 < 5; i++) one();
+        since += dt;
+        if (since > 0.3) { since = 0; snap(); refresh(); } // 한 장씩 볼 수 있게 화면은 천천히 바꾼다
+        if (bin.n >= goal) { lp.stop(); play.textContent = "이어서 뽑기"; snap(); refresh(); }
+      });
+    },
+  });
+  /* ======================================================================
+     27. 국소 퍼텐셜 근사(LPA)의 흐름 (비조화 진동자, 이중 우물)
+     ====================================================================== */
+  // 리팀 조절 함수의 흐름 ∂_kU = −(ħ/π) U''/(k² + U'')을 k = tan θ로 바꾼 ∂_θU = −(ħ/π) U''/(sin²θ + U''cos²θ)를
+  // θ = π/2(k = ∞, U)에서 0(k = 0, U₀)까지 푼다. U는 짝함수라 φ ≥ 0의 151점만 쓰고 U''은 4차 차분(바깥 끝은 한쪽 차분)이다.
+  // 뻣뻣한 식이라 L-안정한 음함수 룽게-쿠타(SDIRK 4차, 오차 어림 3차)로 걸음을 조절하고, 단계마다 띠 행렬의 뉴턴법을 쓴다.
+  // 정확한 값은 대각화다: E₀, V_eff''(0) = [2Σ|⟨n|x̂|0⟩|²/(E_n − E₀)]⁻¹, V_eff(φ) = E₀(J) + Jφ (H − Jx̂의 바닥 상태, φ = ⟨x̂⟩).
+  // 페이지에서 <div data-sim="lpa-flow" data-preset="anharmonic|well|deep"></div>로 처음 상황을 고른다.
+  const LPA = (() => {
+    const N = 150, KL = 5, KU = 2, W = 2 * KL + KU + 1;
+    // SDIRK4 (γ = 1/4). 마지막 단계가 곧 새 값이다. E = b − b̂
+    const G = 0.25, C = [1 / 4, 3 / 4, 11 / 20, 1 / 2, 1], E = [-3 / 16, -27 / 32, 25 / 32, 0, 1 / 4];
+    const AA = [[], [1 / 2], [17 / 50, -1 / 25], [371 / 1360, -137 / 2720, 15 / 544], [25 / 24, -49 / 48, 125 / 16, -85 / 12]];
+    // 4차 차분의 띠 [행마다 [열, 계수], …]
+    const ROW = Array.from({ length: N + 1 }, (_, i) => {
+      if (i === N) return [45, -154, 214, -156, 61, -10].map((c, j) => [N - j, c]);
+      if (i === N - 1) return [10, -15, -4, 14, -6, 1].map((c, j) => [N - j, c]);
+      const m = new Map(); [-1, 16, -30, 16, -1].forEach((c, j) => { const q = Math.abs(i + j - 2); m.set(q, (m.get(q) || 0) + c); });
+      return [...m];
+    });
+    function second(U, h, V = new Float64Array(N + 1)) {
+      const s = 1 / (12 * h * h);
+      for (let i = 0; i <= N; i++) { let a = 0; const r = ROW[i]; for (let q = 0; q < r.length; q++) a += r[q][1] * U[r[q][0]]; V[i] = a * s; }
+      return V;
+    }
+    // 띠 행렬의 가우스 소거 (부분 축 고르기). ab[i·W + j − i + KL] = 행렬의 (i, j)
+    function bandSolve(ab, b) {
+      const n = b.length;
+      for (let p = 0; p < n; p++) {
+        let q = p, best = Math.abs(ab[p * W + KL]);
+        for (let i = p + 1; i <= Math.min(n - 1, p + KL); i++) { const v = Math.abs(ab[i * W + p - i + KL]); if (v > best) { best = v; q = i; } }
+        const last = Math.min(n - 1, p + KL + KU);
+        if (q !== p) { for (let j = p; j <= last; j++) { const u = p * W + j - p + KL, v = q * W + j - q + KL, t = ab[u]; ab[u] = ab[v]; ab[v] = t; } const t = b[p]; b[p] = b[q]; b[q] = t; }
+        for (let i = p + 1; i <= Math.min(n - 1, p + KL); i++) {
+          const f = ab[i * W + p - i + KL] / ab[p * W + KL];
+          if (f === 0) continue;
+          for (let j = p; j <= last; j++) ab[i * W + j - i + KL] -= f * ab[p * W + j - p + KL];
+          b[i] -= f * b[p];
+        }
+      }
+      for (let p = n - 1; p >= 0; p--) { let s = b[p]; for (let j = p + 1; j <= Math.min(n - 1, p + KL + KU); j++) s -= ab[p * W + j - p + KL] * b[j]; b[p] = s / ab[p * W + KL]; }
+      return b;
+    }
+    // s = π/2 − θ를 0에서 π/2까지. 걸음마다 {s, U, F = dU/ds}를 모아 돌려준다
+    function solve(U0, h, hb, tol = 1e-8) {
+      const n = N + 1, out = [], ab = new Float64Array(n * W), s2h = 1 / (12 * h * h), V = new Float64Array(n);
+      // F = (ħ/π) V/(cos²s + V sin²s). 분모가 0 이하이면 false
+      const rhs = (s, U, F, dF) => {
+        const c = Math.cos(s) ** 2, q = Math.sin(s) ** 2; second(U, h, V);
+        for (let i = 0; i < n; i++) { const D = c + V[i] * q; if (!(D > 0)) return false; F[i] = ((hb / Math.PI) * V[i]) / D; if (dF) dF[i] = ((hb / Math.PI) * c) / (D * D); }
+        return true;
+      };
+      const K = C.map(() => new Float64Array(n)), dF = new Float64Array(n), T = Math.PI / 2;
+      let s = 0, dt = 1e-3, U = Float64Array.from(U0), F = new Float64Array(n), steps = 0;
+      if (!rhs(0, U, F)) return null;
+      out.push({ s, U: Float64Array.from(U), F: Float64Array.from(F) });
+      while (s < T - 1e-13) {
+        if (++steps > 4000 || dt < 1e-12) return null;
+        dt = Math.min(dt, T - s);
+        let ok = true, Y = U;
+        for (let st = 0; st < 5 && ok; st++) {
+          const base = Float64Array.from(U), ts = s + C[st] * dt, X = Float64Array.from(Y), f = K[st];
+          for (let q = 0; q < st; q++) if (AA[st][q]) for (let i = 0; i < n; i++) base[i] += dt * AA[st][q] * K[q][i];
+          let done = false, prev = Infinity;
+          for (let it = 0; it < 12; it++) {
+            if (!rhs(ts, X, f, dF)) break;
+            const g = new Float64Array(n), gd = G * dt; ab.fill(0);
+            for (let i = 0; i < n; i++) {
+              g[i] = base[i] + gd * f[i] - X[i];
+              const r = ROW[i]; ab[i * W + KL] = 1;
+              for (let q = 0; q < r.length; q++) ab[i * W + r[q][0] - i + KL] -= gd * dF[i] * r[q][1] * s2h;
+            }
+            bandSolve(ab, g);
+            let m = 0; for (let i = 0; i < n; i++) { X[i] += g[i]; m = Math.max(m, Math.abs(g[i]) / (1 + Math.abs(X[i]))); }
+            if (m < tol * 1e-3) { done = true; break; }
+            if (it > 3 && m > 0.9 * prev) break;
+            prev = m;
+          }
+          if (done) { for (let i = 0; i < n; i++) f[i] = (X[i] - base[i]) / (G * dt); Y = X; } else ok = false;
+        }
+        if (!ok) { dt *= 0.3; continue; }
+        // 오차: 뻣뻣한 성분이 어림을 부풀리지 않게 (1 − γΔs J)⁻¹을 한 번 건다 (ab는 소거로 망가졌으므로 다시 만든다)
+        const er = new Float64Array(n);
+        for (let q = 0; q < 5; q++) if (E[q]) for (let i = 0; i < n; i++) er[i] += dt * E[q] * K[q][i];
+        if (!rhs(s + dt, Y, F, dF)) { dt *= 0.3; continue; }
+        ab.fill(0);
+        for (let i = 0; i < n; i++) { const r = ROW[i]; ab[i * W + KL] = 1; for (let q = 0; q < r.length; q++) ab[i * W + r[q][0] - i + KL] -= G * dt * dF[i] * r[q][1] * s2h; }
+        bandSolve(ab, er);
+        let e = 0; for (let i = 0; i < n; i++) e = Math.max(e, Math.abs(er[i]) / (1 + Math.abs(Y[i])));
+        e /= tol;
+        if (e <= 1) { s += dt; U = Float64Array.from(Y); out.push({ s, U, F: Float64Array.from(F) }); }
+        dt *= VZ.clamp(0.9 * Math.pow(Math.max(e, 1e-10), -0.25), 0.2, 4);
+      }
+      return out;
+    }
+    const POT = {
+      anh: (g) => ({ U: (x) => 0.5 * x * x + g * x ** 4, c: [0, 0.5, g], L: 4, hb: 1, w: Math.max(1, Math.cbrt(6 * g)), M: 70 }),
+      well: (hb) => ({ U: (x) => 0.5 * (x * x - 1) ** 2, c: [0.5, -1, 0.5], L: 3, hb, w: 2, M: hb < 0.2 ? 100 : 80 }),
+    };
+    // 한 번 풀어 저장한다. at(s)는 저장한 걸음 사이를 3차 에르미트 보간으로 읽는다
+    function flow(pot, par, tol) {
+      const p = POT[pot](par), h = p.L / N, phi = Array.from({ length: N + 1 }, (_, i) => i * h), S = solve(phi.map(p.U), h, p.hb, tol);
+      if (!S) return null;
+      const at = (s) => {
+        let a = 0, b = S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (S[m].s <= s) a = m; else b = m; }
+        const A = S[a], B = S[b], d = B.s - A.s, t = VZ.clamp((s - A.s) / d, 0, 1), t2 = t * t, t3 = t2 * t;
+        const U = A.U.map((u, i) => (2 * t3 - 3 * t2 + 1) * u + (t3 - 2 * t2 + t) * d * A.F[i] + (3 * t2 - 2 * t3) * B.U[i] + (t3 - t2) * d * B.F[i]);
+        return read(U);
+      };
+      const read = (U) => {
+        let j = 0; for (let i = 1; i <= N; i++) if (U[i] < U[j]) j = i;
+        let m = U[j];
+        if (j > 0 && j < N) { const b = (U[j + 1] - U[j - 1]) / 2, c = U[j + 1] - 2 * U[j] + U[j - 1]; if (c > 0) m -= (b * b) / (2 * c); }
+        return { U, min: m, curv: (-30 * U[0] + 32 * U[1] - 2 * U[2]) / (12 * h * h) };
+      };
+      return { phi, h, S, at, end: read(S[S.length - 1].U), pot: p };
+    }
+    // 대각화로 얻는 정확한 값과 V_eff(φ)의 점들 (φ ≤ top)
+    function exact(pot, par, top = 1.7) {
+      const p = POT[pot](par), { H, o } = hoMatrix(p.hb, p.c[0], p.c[1], p.c[2], p.w, p.M), n = p.M;
+      const ground = (J) => {
+        const A = H.map((r) => Float64Array.from(r));
+        for (let i = 0; i < n - 1; i++) { A[i][i + 1] -= J * o[i]; A[i + 1][i] -= J * o[i]; }
+        const { e, V } = eigSym(A), xv = new Float64Array(n);
+        for (let i = 0; i < n; i++) xv[i] = (i > 0 ? o[i - 1] * V[i - 1][0] : 0) + (i < n - 1 ? o[i] * V[i + 1][0] : 0);
+        let phi = 0, chi = 0;
+        for (let m = 0; m < n; m++) { let a = 0; for (let i = 0; i < n; i++) a += V[i][m] * xv[i]; if (m === 0) phi = a; else chi += (2 * a * a) / (e[m] - e[0]); }
+        return { E: e[0], phi, chi, gap: (e[1] - e[0]) / p.hb }; // 19장의 Δ₁ = (E₁ − E₀)/ħ. V_eff″과 차원이 같은 것은 Δ₁²이다
+      };
+      const g0 = ground(0), pts = [[0, g0.E]], dphi = 0.13;
+      let J = 0, g = g0;
+      for (let i = 0; i < 40 && g.phi < top; i++) { J += dphi / g.chi; g = ground(J); pts.push([g.phi, g.E + J * g.phi]); }
+      return { E0: g0.E, curv: 1 / g0.chi, gap: g0.gap, pts };
+    }
+    return { N, POT, flow, exact, solve };
+  })();
+  Lab.register({
+    id: "lpa-flow", field: "phys", thumb: "curve", layout: "stack",
+    title: "국소 퍼텐셜 근사의 흐름 — 요동을 조금씩 켜기",
+    desc: "척도 k를 무한대에서 0까지 내리며 퍼텐셜이 유효 퍼텐셜로 바뀌는 것을 보고, 끝 값을 대각화로 얻은 정확한 값과 견줍니다.",
+    tags: ["양자역학", "재규격화군", "유효 퍼텐셜", "이중 우물"],
+    note: "해볼 것: 비조화 진동자에서는 k = 0의 곡선이 정확한 점과 겹칩니다. 이중 우물에서는 언덕이 깎여 볼록해지는데, ħ를 줄일수록 원점의 휘어진 정도가 정확한 값보다 커집니다. 터널링이 만드는 지수적으로 작은 값을 이 근사가 따라가지 못하기 때문입니다. U₀″(0)이 어림하는 것은 준위의 간격이 아니라 정확한 유효 퍼텐셜의 V<sub>eff</sub>″(0)입니다. 리팀 조절 함수의 흐름을 k = tan θ로 바꾸어 φ의 격자(간격 0.02~0.027, 4차 차분)에서 음함수 방법으로 풀었고, 수치 오차는 화면에 찍힌 자리보다 작습니다. 정확한 값과의 차이는 근사 자체의 것입니다. 단위는 질량과 진동자의 ω가 1이고, 비조화 진동자는 ħ = 1입니다.",
+    mount(S) {
+      const PRE = { anharmonic: ["anh", 1, 0.5], well: ["well", 1, 0.5], deep: ["well", 1, 0.2] };
+      const p0 = PRE[S.el.dataset.preset] || PRE.anharmonic, st = { pot: p0[0], g: p0[1], hb: p0[2], t: 0 };
+      const num = (x, d) => { const s = x.toFixed(d); return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−"); };
+      // 슬라이더 t ∈ [0, 1] → θ = (π/2)(1 − t)², 풀이의 변수는 s = π/2 − θ. 작은 k 쪽을 넓게 쓴다
+      const sOf = (t) => (Math.PI / 2) * (1 - (1 - t) ** 2), kOf = (t) => (t <= 0 ? Infinity : Math.tan((Math.PI / 2) * (1 - t) ** 2));
+      const kFmt = (k) => (k === Infinity ? "∞" : k >= 100 ? k.toFixed(0) : k >= 10 ? k.toFixed(1) : k >= 0.01 || k === 0 ? k.toFixed(3) : k.toFixed(5));
+      let fl = null, ex = null, now = null, cE = [], cC = [], timer = 0;
+      const par = () => (st.pot === "anh" ? st.g : st.hb), single = () => st.pot === "anh";
+      const cv = (c) => (single() ? Math.sqrt(Math.max(0, c)) : c); // 그림에 그리는 휘어진 정도
+      function compute() {
+        fl = LPA.flow(st.pot, par()); ex = LPA.exact(st.pot, par());
+        cE = []; cC = [];
+        if (fl) for (let i = 0; i <= 200; i++) { const k = Math.pow(10, -2 + (4 * i) / 200), r = fl.at(Math.PI / 2 - Math.atan(k)); cE.push([k, r.min]); cC.push([k, cv(r.curv)]); }
+        move();
+      }
+      const move = () => { if (fl) now = fl.at(sOf(st.t)); draw(); };
+      const mir = (U, f) => { const a = U.map((u, i) => [f.phi[i], u]).filter((q) => q[0] <= 1.75); return a.slice(1).reverse().map(([x, u]) => [-x, u]).concat(a); };
+      const [left, right] = S.split(2), O = { aspect: 0.8, minHeight: 260, maxHeight: 340 };
+      const c1 = S.canvas({ ...O, parent: left }, (ctx) => {
+        if (!fl) return;
+        const P = VZ.palette(), at = (x) => fl.end.U[Math.round(x / fl.h)], top = single() ? 1.25 * at(1.2) : Math.max(0.75, 1.3 * at(1.2));
+        VZ.chart(ctx, null, { x: [-1.7, 1.7], y: [0, top], xLabel: "φ", title: "(가) Uₖ(φ)", xTicks: [-1, 0, 1], series: [
+          { data: mir(Array.from(fl.S[0].U), fl), color: P.dim, width: 1.6, dash: [6, 4] },
+          { data: mir(Array.from(fl.end.U), fl), color: P.accent2, width: 1.8 },
+          { data: mir(Array.from(now.U), fl), color: P.accent, width: 2.8 },
+          { type: "scatter", r: 3, color: P.text, data: ex.pts.flatMap(([x, v]) => (x > 0 ? [[x, v], [-x, v]] : [[x, v]])) }] });
+      });
+      const c2 = S.canvas({ ...O, parent: right }, (ctx) => {
+        if (!fl) return;
+        const P = VZ.palette(), one = single(), vx = cv(ex.curv), y1 = one ? 1.18 * Math.max(1, vx) : 0.95, y0 = one ? 0 : -2.1, k = kOf(st.t), kp = VZ.clamp(k, 0.01, 100);
+        const lab = one ? "√Uₖ″(0)" : "Uₖ″(0)", C = VZ.chart(ctx, null, { x: [0.01, 100], y: [y0, y1], logX: true, xFmt: (v) => String(Number(v.toPrecision(1))), xLabel: "척도 k (로그 눈금)", title: "(나) Eₖ와 " + lab, margin: { r: 18 },
+          hlines: [{ y: ex.E0, color: P.accent, dash: [3, 4] }, { y: vx, color: P.accent2, dash: [3, 4] }], vlines: [{ x: kp, color: P.faint }],
+          series: (one ? [] : [{ data: cE.map((q) => [q[0], -q[0] * q[0]]).filter((q) => q[1] > -3), color: P.dim, width: 1.3, dash: [5, 4] }]).concat([{ data: cC, color: P.accent2, width: 2.2 }, { data: cE, color: P.accent, width: 2.4 }]),
+          points: [{ x: 0.01, y: ex.E0, color: P.accent, r: 4 }, { x: 0.01, y: vx, color: P.accent2, r: 4 }, { x: kp, y: now.min, color: P.text, r: 4 }, { x: kp, y: cv(now.curv), color: P.text, r: 4 }] });
+        // 두 점선의 이름은 위의 것은 위에, 아래 것은 아래에 둔다
+        ctx.font = VZ.font(11, false); ctx.textAlign = "right"; const xr = C.box.x + C.box.w - 4;
+        [[ex.E0, "정확한 E₀", P.accent], [vx, one ? "정확한 √V″(0)" : "정확한 V″(0)", P.accent2]].sort((a, b) => b[0] - a[0]).forEach(([y, s, col], i) => { ctx.fillStyle = col; ctx.textBaseline = i ? "top" : "bottom"; ctx.fillText(s, xr, C.Y(y) + (i ? 4 : -3)); });
+      });
+      S.legend([{ label: "(가) 지금의 U<sub>k</sub> · (나) E<sub>k</sub>", color: (P) => P.accent }, { label: "(가) k = 0의 U₀ · (나) 휘어진 정도", color: (P) => P.accent2 }, { label: "(가) 처음의 U · (나) −k² (이중 우물)", color: (P) => P.dim, dash: true }, { label: "정확한 V<sub>eff</sub>", color: (P) => P.text, dot: true }]);
+      const set = S.stats([{ k: "k", label: "척도 k" }, { k: "E", label: "E<sub>k</sub> = U<sub>k</sub>의 최솟값" }, { k: "E0", label: "정확한 E₀" }, { k: "dE", label: "k = 0에서 E의 차이" }, { k: "c", label: "U<sub>k</sub>″(0)" }, { k: "c0", label: "정확한 V<sub>eff</sub>″(0)" }, { k: "dc", label: "k = 0에서 U″(0)의 차이" }, { k: "gap", label: "간격의 제곱 Δ₁² (다른 양)" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(150px, 22%), 1fr))";
+      const rel = (a, b) => { const r = a / b; return r > 1.5 ? r.toFixed(r < 10 ? 1 : 0) + "배" : (r >= 1 ? "+" : "") + num(100 * (r - 1), 2) + "%"; };
+      function draw() {
+        c1.redraw(); c2.redraw();
+        if (!fl) { ["k", "E", "c", "dE", "dc"].forEach((q) => set(q, "—")); return; }
+        set("k", kFmt(kOf(st.t))); set("E", num(now.min, 6)); set("E0", ex.E0.toFixed(6)); set("dE", num(fl.end.min - ex.E0, 5) + " <small>" + rel(fl.end.min, ex.E0) + "</small>");
+        set("c", num(now.curv, 5)); set("c0", ex.curv >= 1e-3 ? ex.curv.toFixed(5) : VZ.fmt(ex.curv, 3)); set("dc", num(fl.end.curv - ex.curv, 5) + " <small>" + rel(fl.end.curv, ex.curv) + "</small>"); set("gap", ex.gap ** 2 >= 1e-3 ? (ex.gap ** 2).toFixed(5) : VZ.fmt(ex.gap ** 2, 3));
+      }
+      // 풀이는 파라미터가 바뀔 때만, 슬라이더가 잠깐 멈춘 뒤에 한다. k 슬라이더는 저장한 풀이를 읽기만 한다
+      const later = () => { clearTimeout(timer); timer = setTimeout(compute, 60); };
+      const wrap = (get) => get.el.closest(".ctrl");
+      S.seg({ label: "퍼텐셜", options: [["anh", "비조화 ½φ² + gφ⁴"], ["well", "이중 우물 ½(φ² − 1)²"]], value: st.pot, onChange: (v) => { st.pot = v; vis(); compute(); } });
+      const cG = S.range({ label: "결합 상수 g", min: 0, max: 2, step: 0.05, value: st.g, fmt: (v) => v.toFixed(2), onInput: (v) => { st.g = v; later(); } });
+      const cH = S.range({ label: "ħ", min: 0.1, max: 1, step: 0.05, value: st.hb, fmt: (v) => v.toFixed(2), onInput: (v) => { st.hb = v; later(); } });
+      const cK = S.range({ label: "척도 k (오른쪽 끝이 0)", min: 0, max: 1, step: 0.002, value: 0, fmt: (v) => kFmt(kOf(v)), onInput: (v) => { st.t = v; stop(); move(); } });
+      const vis = () => { wrap(cG).style.display = single() ? "" : "none"; wrap(cH).style.display = single() ? "none" : ""; };
+      const stop = () => { lp.stop(); play.textContent = "재생"; };
+      const play = S.button("멈춤", () => { if (lp.running) return stop(); if (st.t >= 1) st.t = 0; lp.start(); play.textContent = "멈춤"; }, { primary: true });
+      S.button("k = 0으로", () => { stop(); st.t = 1; cK.set(1, false); move(); });
+      vis(); compute();
+      const lp = S.loop((dt) => { st.t = Math.min(1, st.t + dt / 8); cK.set(st.t, false); if (st.t >= 1) stop(); move(); });
     },
   });
 })();

@@ -134,7 +134,11 @@ window.ALBUMS = [
   - [x] 1장(기준 장) → 사용자 확인 (2026-11-21)
   - [x] 감마 행렬 부호 관례 확정: \(-2\eta^{\mu\nu}\) (2026-11-21, DECISIONS 7-4)
   - [x] 묶음 1~5: 21장 모두 `draft` (2026-12-24). 장별 진행은 [books/math-phys-grad/PROGRESS.md](../books/math-phys-grad/PROGRESS.md)
-- [ ] `qm-grad`, `em-grad` (L4): 같은 절차. 두 책은 병렬로 진행해도 됩니다
+- [ ] `qm-grad` (L4): 같은 절차. 장별 진행은 [books/qm-grad/PROGRESS.md](../books/qm-grad/PROGRESS.md)
+  - [x] 기획: GUIDE.md, 절 목록, 참고서 판 확인 (2026-12-24)
+  - [x] 1장(기준 장) → 사용자 확인 (2026-12-25)
+  - [x] 묶음 1~5: 20장 모두 `draft` (2026-12-25)
+- [ ] `em-grad` (L4): 같은 절차. `qm-grad`와 병렬로 진행해도 됩니다
 - [ ] `relativity` (L4)
 - [ ] `qft` (L4)
 - [ ] `frg` (L5): 기획 fable/xhigh, 집필 fable/high(최근 연구 장은 fable/xhigh), 검토 fable/xhigh

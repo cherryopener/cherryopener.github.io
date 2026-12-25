@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 상태와 측정 · 지식따개</title>
+<meta name="description" content="슈테른-게를라흐 실험에서 출발해 상태, 관측 가능량, 측정의 네 공준을 세우고, 불확정성 관계, 밀도 연산자와 엔트로피, 얽힘과 CHSH 부등식을 손 계산과 코드로 확인한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch01">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">01</span></div>
+    <h1 data-fill="chapter-title">상태와 측정</h1>
+    <p class="lead">은 원자 빔을 불균일한 자기장에 통과시키면 둘로 갈라지고, 갈라진 빔 하나를 다른 방향의 자기장에 통과시키면 앞에서 골라 둔 값이 지워진다. 이 장은 이 실험이 요구하는 것을 하나씩 받아 적어 상태, 관측 가능량, 측정의 확률, 측정 뒤의 상태에 대한 네 공준을 세운다. 이 공준으로 불확정성 관계를 증명하고, 상태를 다 알지 못할 때의 밀도 연산자와 부분계의 얽힘까지 간다.</p>
+    <ul class="objectives">
+      <li>두 준위 계의 상태를 블로흐 구의 방향으로 쓰고, 슈테른-게를라흐 장치를 이은 실험의 확률을 사영의 곱으로 계산할 수 있다.</li>
+      <li>자기수반 연산자를 스펙트럼 사영으로 분해해 측정값, 확률, 기댓값, 측정 뒤의 상태를 구할 수 있다.</li>
+      <li>로버트슨 부등식을 증명하고, 등호가 되는 상태와 정의역 때문에 적용할 수 없는 경우를 가려낼 수 있다.</li>
+      <li>순수 상태와 혼합 상태를 블로흐 벡터, \(\operatorname{tr}\rho^2\), 엔트로피로 판정할 수 있다.</li>
+      <li>부분 대각합과 슈미트 분해로 얽힘을 재고, 단일항의 CHSH 값 \(2\sqrt2\)를 계산할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="../../math-phys/chapters/ch08.html#thm-spectral">학부 8장의 스펙트럼 정리</a>와 <a href="../../math-phys/chapters/ch08.html#eq-pauli-matrices">파울리 행렬</a>, <a href="../../math-phys/chapters/ch09.html#def-ket-bra">학부 9장의 디랙 표기</a>와 <a href="../../math-phys/chapters/ch09.html#def-adjoint">수반</a>. '학부'는 『수리물리학』이다. 무한 차원에서 필요한 자기수반성과 스펙트럼 정리는 『수리물리학 (대학원)』(줄여서 '대학원 수리') 10장과 11장의 결과를 진술만 다시 적고 쓴다. 학부 양자역학은 전제하지 않는다.</p>
+  </header>
+
+  <!-- ============================================================ 1.1 -->
+  <section id="s1">
+    <h2>슈테른-게를라흐 실험과 두 준위 계</h2>
+    <p>은 원자 빔을 불균일한 자기장에 통과시키면 둘로 갈라진다. 게를라흐와 슈테른이 1922년에 발표한 결과다(W. Gerlach, O. Stern, Z. Phys. 9, 349 (1922)). 원자의 자기 모멘트가 고전적인 화살표라면 오븐에서 나온 원자의 화살표는 방향이 제각각이고, 자기장에 나란한 성분은 이어진 값을 갖는다. 그러면 판에는 이어진 띠가 남아야 한다. 실제로 남은 것은 떨어진 두 줄이었다. 이 절은 같은 장치를 이어 붙인 실험을 따라가며, 이런 양의 '상태'를 어떤 수학으로 적어야 하는지 읽어 낸다.</p>
+    <p>장치가 재는 것부터 식으로 적자. 자기 모멘트 \(\boldsymbol\mu\)가 자기장 속에서 갖는 에너지는 \(-\boldsymbol\mu\cdot\mathbf B\)이고, 힘은 이 에너지의 기울기에 음의 부호를 붙인 것이다. 자기장이 \(z\) 방향이고 그 세기가 \(z\)를 따라 변하면 원자는 힘 \(F_z = \mu_z\,\partial B_z/\partial z\)를 받는다. 은 원자의 자기 모멘트는 가장 바깥 전자 하나의 스핀 \(\mathbf S\)에서 오고 \(\mu_z = -g_s\mu_BS_z/\hbar\), \(g_s \approx 2\)이다. 여기서 \(\mu_B = e\hbar/(2m_e) = 5.788\,382 \times 10^{-5}\) eV/T는 보어 마그네톤이다. 갈라진 거리에서 읽은 자기 모멘트가 약 10% 안에서 \(\mp\mu_B\)이므로 \(S_z\)를 재면 두 값만 나온다.</p>
+    <div class="formula" id="eq-stern-gerlach-force">\[ \begin{aligned} S_z &= \pm\frac\hbar2 \\ F_z &= \mp\mu_B\,\frac{\partial B_z}{\partial z} \end{aligned} \]</div>
+    <p>스핀이 각운동량이라는 것, 곧 회전과 어떻게 이어지는지는 5장에서 다룬다. 이 장에서는 \(S_z\)를 "재면 두 값 \(\pm\hbar/2\)만 나오는 양"으로만 쓴다.</p>
+
+    <div class="box ex" id="ex-stern-gerlach-deflection"><div class="box-h">은 원자 빔이 갈라지는 거리</div>
+      <p>질량 \(M = 1.791 \times 10^{-25}\) kg(\(107.87\) u)인 은 원자가 속력 \(v = 660\) m/s로 길이 \(L = 3.5\) cm인 자석을 지난다. 자석 안의 기울기는 \(B' = 10\) T/cm로 고르다. (가) 자석을 벗어날 때 두 빔이 떨어진 거리를 구하라. (나) 자기 모멘트가 크기 \(\mu_B\)인 고전적인 화살표이고 방향이 모든 쪽으로 고르다면, 같은 자리에 어떤 무늬가 생기는가?</p>
+      <p><b>풀이.</b> (가) 두 빔의 가속도는 \(\pm\mu_BB'/M\)이고 자석을 지나는 시간은 \(L/v\)이므로 떨어진 거리는</p>
+      <div class="formula">\[ \Delta z = 2\cdot\frac12\,\frac{\mu_BB'}{M}\Big(\frac Lv\Big)^2 \]</div>
+      <p>이다. \(\mu_B = 9.274 \times 10^{-24}\) J/T, \(B' = 1.0 \times 10^3\) T/m를 넣으면 힘은 \(9.27 \times 10^{-21}\) N, 가속도는 \(5.18 \times 10^4\) m/s², 시간은 \(5.30 \times 10^{-5}\) s이고, \(\Delta z = 1.5 \times 10^{-4}\) m \(= 0.15\) mm이다.</p>
+      <p>(나) 방향이 구면 위에서 고르면 \(\mu_z = \mu_B\cos\theta\)의 \(\cos\theta\)는 \([-1, 1]\)에서 고르다(구면의 넓이 요소가 \(d(\cos\theta)\,d\phi\)이기 때문이다). 따라서 폭 0.15 mm를 고르게 채운 띠가 생긴다. 관측된 것은 이 띠의 양 끝에 해당하는 두 줄뿐이다.</p>
+      <p><b>확인.</b> 차원은 (J/T)(T/m) = N으로 맞는다. 자석의 길이와 기울기는 원래 실험의 값, 속력은 슈테른이 같은 온도의 은 원자에서 잰 평균값이고, 판에서 잰 갈라짐은 0.2 mm였다(B. Friedrich, D. Herschbach, Physics Today 56(12), 53 (2003)). 속력을 하나로 두고 자석 안의 휘어짐만 센 어림이므로, 크기가 맞는 데까지가 확인할 수 있는 전부다.</p>
+      <p><b>어디에 쓰이나.</b> 균일한 자기장에서는 이 힘이 없고, 같은 자기 모멘트가 돌림힘을 받아 <a href="ch03.html#eq-larmor-precession">3장의 스핀 세차</a>를 한다.</p>
+    </div>
+
+    <h3 id="s1-sequence">장치를 이어 붙인다</h3>
+    <p>자기장의 방향이 \(\hat{\mathbf n}\)인 장치를 SG(\(\hat{\mathbf n}\))으로 쓰고, \(S_n = \hat{\mathbf n}\cdot\mathbf S\)의 값이 \(+\hbar/2\)인 빔을 + 빔, \(-\hbar/2\)인 빔을 − 빔이라 하자. 한쪽 빔을 막으면 값이 정해진 원자만 골라낼 수 있다. 이렇게 골라낸 빔을 다음 장치에 넣는다. 이상적인 장치로 얻는 결과는 다음과 같다(그림 1-1).</p>
+    <ol>
+      <li>SG(\(\hat{\mathbf z}\))의 + 빔을 다시 SG(\(\hat{\mathbf z}\))에 넣으면 모두 +로 나온다. 골라낸 값은 유지된다.</li>
+      <li>SG(\(\hat{\mathbf z}\))의 + 빔을 SG(\(\hat{\mathbf x}\))에 넣으면 +와 −가 반씩 나온다.</li>
+      <li>그 가운데 + 빔을 다시 SG(\(\hat{\mathbf z}\))에 넣으면 +와 −가 반씩 나온다. 처음에 막아 없앤 \(S_z = -\hbar/2\)가 되살아난다.</li>
+      <li>가운데 SG(\(\hat{\mathbf x}\))에서 두 빔을 막지 않고 흔적 없이 다시 합친 뒤 SG(\(\hat{\mathbf z}\))에 넣으면 모두 +로 나온다.</li>
+    </ol>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 330" role="img" aria-label="슈테른-게를라흐 장치를 이은 세 실험. 가: z 다음 z이면 100퍼센트와 0퍼센트. 나: z, x, z이면 50퍼센트씩. 다: 가운데 x 장치의 두 빔을 다시 합치면 100퍼센트와 0퍼센트"><defs><marker id="f0101-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><text x="10" y="20" class="t">(가) 같은 방향으로 두 번</text><line x1="14" y1="54" x2="34" y2="54" class="s-acc"/><rect x="36" y="32" width="62" height="44" rx="6" class="f-surface"/><text x="67" y="59" class="t-math" text-anchor="middle">SG <tspan font-style="italic">z</tspan></text><path d="M98,44 L132,44 " class="s-acc"/><text x="112" y="38" class="t-math" text-anchor="middle">+</text><path d="M98,64 L126,64" class="s-line"/><rect x="126" y="55" width="6" height="18" class="f-dim"/><text x="112" y="79" class="t-math" text-anchor="middle">−</text><line x1="132" y1="44" x2="320" y2="44" class="s-acc"/><rect x="322" y="32" width="62" height="44" rx="6" class="f-surface"/><text x="353" y="59" class="t-math" text-anchor="middle">SG <tspan font-style="italic">z</tspan></text><path d="M384,44 L412,44" class="s-acc" marker-end="url(#f0101-arr)"/><text x="418" y="49" class="t-math">+&#160;100%</text><path d="M384,64 L412,64" class="s-line" stroke-dasharray="4 4"/><text x="418" y="73" class="t-math">−&#160;0%</text><text x="10" y="128" class="t">(나) 가운데에 다른 방향의 장치</text><line x1="14" y1="162" x2="34" y2="162" class="s-acc"/><rect x="36" y="140" width="62" height="44" rx="6" class="f-surface"/><text x="67" y="167" class="t-math" text-anchor="middle">SG <tspan font-style="italic">z</tspan></text><path d="M98,152 L132,152 " class="s-acc"/><text x="112" y="146" class="t-math" text-anchor="middle">+</text><path d="M98,172 L126,172" class="s-line"/><rect x="126" y="163" width="6" height="18" class="f-dim"/><text x="112" y="187" class="t-math" text-anchor="middle">−</text><line x1="132" y1="152" x2="178" y2="152" class="s-acc"/><rect x="180" y="140" width="62" height="44" rx="6" class="f-surface"/><text x="211" y="167" class="t-math" text-anchor="middle">SG <tspan font-style="italic">x</tspan></text><path d="M242,152 L320,152" class="s-acc"/><text x="258" y="146" class="t-math" text-anchor="middle">+</text><path d="M242,172 L272,172" class="s-line"/><rect x="272" y="163" width="6" height="18" class="f-dim"/><text x="258" y="187" class="t-math" text-anchor="middle">−</text><rect x="322" y="140" width="62" height="44" rx="6" class="f-surface"/><text x="353" y="167" class="t-math" text-anchor="middle">SG <tspan font-style="italic">z</tspan></text><path d="M384,152 L412,152" class="s-acc" marker-end="url(#f0101-arr)"/><text x="418" y="157" class="t-math">+&#160;50%</text><path d="M384,172 L412,172" class="s-acc" marker-end="url(#f0101-arr)"/><text x="418" y="181" class="t-math">−&#160;50%</text><text x="10" y="236" class="t">(다) 가운데의 두 빔을 막지 않고 다시 합침</text><line x1="14" y1="270" x2="34" y2="270" class="s-acc"/><rect x="36" y="248" width="62" height="44" rx="6" class="f-surface"/><text x="67" y="275" class="t-math" text-anchor="middle">SG <tspan font-style="italic">z</tspan></text><path d="M98,260 L132,260 " class="s-acc"/><text x="112" y="254" class="t-math" text-anchor="middle">+</text><path d="M98,280 L126,280" class="s-line"/><rect x="126" y="271" width="6" height="18" class="f-dim"/><text x="112" y="295" class="t-math" text-anchor="middle">−</text><line x1="132" y1="260" x2="178" y2="260" class="s-acc"/><rect x="180" y="248" width="62" height="44" rx="6" class="f-surface"/><text x="211" y="275" class="t-math" text-anchor="middle">SG <tspan font-style="italic">x</tspan></text><path d="M242,260 L270,260 L296,270 L320,270" class="s-acc"/><path d="M242,280 L270,280 L296,270" class="s-acc"/><text x="258" y="254" class="t-math" text-anchor="middle">+</text><text x="258" y="295" class="t-math" text-anchor="middle">−</text><rect x="322" y="248" width="62" height="44" rx="6" class="f-surface"/><text x="353" y="275" class="t-math" text-anchor="middle">SG <tspan font-style="italic">z</tspan></text><path d="M384,260 L412,260" class="s-acc" marker-end="url(#f0101-arr)"/><text x="418" y="265" class="t-math">+&#160;100%</text><path d="M384,280 L412,280" class="s-line" stroke-dasharray="4 4"/><text x="418" y="289" class="t-math">−&#160;0%</text><text x="240" y="322" class="t-dim" text-anchor="middle">비율은 마지막 장치에 들어간 원자 가운데의 몫이다</text></svg>
+      <figcaption><b>그림 1-1.</b> 슈테른-게를라흐 장치를 이은 세 실험. 상자 안의 글자는 자기장의 방향이고, 검은 막대는 빔을 막은 곳이다. (나)에서는 처음에 없앤 − 빔이 다시 나오고, (다)처럼 가운데의 두 빔을 합치면 나오지 않는다.</figcaption>
+    </figure>
+    <!-- sim: stern-gerlach -->
+    <p>두 방향이 임의의 각 \(\theta\)를 이룰 때의 비율은 실험이 정한다. 원자 하나의 값은 \(\pm\hbar/2\)뿐이지만, 많은 원자에서 잰 \(S_n\)의 평균은 고전적인 화살표의 성분처럼 \(\tfrac\hbar2\cos\theta\)이다. 이 장에서는 이것을 실험 사실로 받아들인다. 회전 대칭에서 따라 나온다는 것은 <a href="ch05.html#ex-tilted-arrow">5장의 기울인 화살표</a>에서 유도한다. SG(\(\hat{\mathbf z}\))의 + 빔을 SG(\(\hat{\mathbf n}\))에 넣어 +가 나올 비율을 \(p\)라 하면, \(S_n\)의 평균은 \(\tfrac\hbar2[p - (1 - p)]\)이고 이것이 \(\tfrac\hbar2\cos\theta\)와 같다. 따라서</p>
+    <div class="formula" id="eq-stern-gerlach-probability">\[ p = \frac{1 + \cos\theta}2 = \cos^2\frac\theta2 \]</div>
+    <p>이다. \(\theta = 0\)이면 1, \(90°\)이면 \(\tfrac12\), \(180°\)이면 0이고 결과 1, 2와 맞는다.</p>
+
+    <h3 id="s1-amplitude">더하는 것은 확률이 아니라 진폭이다</h3>
+    <p>결과 3과 4를 견주어 보자. 마지막 장치에서 −가 나오는 길은 둘이다. 가운데에서 +였던 길과 −였던 길이고, 어느 한쪽만 열어 두면 처음 빔의 \(\tfrac12 \times \tfrac12 = \tfrac14\)이 −로 나온다. 그런데 두 길을 모두 열고 합치면 −가 하나도 나오지 않는다. 확률은 음수가 아니므로 \(\tfrac14\) 둘을 더해 0이 될 수 없다. 길마다 더하는 것은 확률이 아니라 부호가 있는 수이고, 다 더한 뒤에 제곱한 것이 확률이어야 한다. 이 수를 <span class="term">확률 진폭</span> <span class="en">(probability amplitude)</span>이라 한다.</p>
+    <p>더하고 상수를 곱할 수 있는 대상은 벡터다. \(S_z = \pm\hbar/2\)로 골라낸 상태를 벡터 \(\lvert+\rangle\), \(\lvert-\rangle\)로 쓰고, 상태 \(\lvert\psi\rangle\)에서 상태 \(\lvert\phi\rangle\)가 나올 진폭을 내적 \(\langle\phi\vert\psi\rangle\), 확률을 \(\lvert\langle\phi\vert\psi\rangle\rvert^2\)으로 두자. 결과 1은 \(\langle+\vert+\rangle = \langle-\vert-\rangle = 1\)과 \(\langle-\vert+\rangle = 0\)을 뜻한다. 결과 2는</p>
+    <div class="formula" id="eq-spin-x-states">\[ \lvert\pm\hat{\mathbf x}\rangle = \frac1{\sqrt2}\big(\lvert+\rangle \pm \lvert-\rangle\big) \]</div>
+    <p>로 두면 맞는다. 이때 \(\lvert+\rangle\)에서 \(\lvert-\rangle\)로 가는 두 길의 진폭은 가운데가 \(+\hat{\mathbf x}\)이면 \(\tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2} = \tfrac12\), \(-\hat{\mathbf x}\)이면 \(-\tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2} = -\tfrac12\)이다. 한 길만 열면 확률이 \(\tfrac14\)이고, 둘을 더하면 0이다. 결과 3과 4가 함께 나온다.</p>
+    <p>세 번째 방향 \(\hat{\mathbf y}\)는 새로운 것을 요구한다. \(z\), \(x\), \(y\)는 서로 수직이므로 어느 둘을 이어도 비율은 반반이다. \(\lvert\langle\pm\vert{+}\hat{\mathbf y}\rangle\rvert^2 = \tfrac12\)이려면 \(\lvert{+}\hat{\mathbf y}\rangle = (\lvert+\rangle + e^{i\alpha}\lvert-\rangle)/\sqrt2\) 꼴이어야 한다. 앞의 계수는 전체에 같은 위상을 곱해 양수로 맞춘 것이다(전체 위상이 확률에 들어가지 않음은 1.2절에서 본다). 여기에 \(\hat{\mathbf x}\) 쪽 조건을 넣으면</p>
+    <div class="formula" id="eq-spin-y-phase">\[ \begin{aligned} \lvert\langle{+}\hat{\mathbf x}\vert{+}\hat{\mathbf y}\rangle\rvert^2 &= \tfrac14\lvert1 + e^{i\alpha}\rvert^2 \\ &= \tfrac12(1 + \cos\alpha) = \tfrac12 \end{aligned} \]</div>
+    <p>에서 \(\cos\alpha = 0\), 곧 \(e^{i\alpha} = \pm i\)이다. 계수가 실수인 벡터로는 세 방향을 함께 적을 수 없다. <b>상태의 벡터 공간은 복소수 위의 공간이어야 한다.</b> 두 부호 가운데 \(+i\)를 \(+\hat{\mathbf y}\)로 정하면 \(\lvert\pm\hat{\mathbf y}\rangle = (\lvert+\rangle \pm i\lvert-\rangle)/\sqrt2\)이고, 이 선택은 \(x\), \(y\), \(z\)를 오른손 좌표계로 놓은 것과 맞는다(1.3절의 교환자, 5장).</p>
+    <p>방향 \(\hat{\mathbf n} = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)\)의 상태는 다음과 같다. <a href="../../math-phys/chapters/ch08.html#eq-spinor-eigen">학부 8장에서 구한 \(\hat{\mathbf n}\cdot\boldsymbol\sigma\)의 고유벡터</a>와 위상까지 같은 꼴이다.</p>
+    <div class="formula" id="eq-spin-half-state">\[ \begin{aligned} \lvert{+}\hat{\mathbf n}\rangle &= \cos\tfrac\theta2\,\lvert+\rangle + e^{i\phi}\sin\tfrac\theta2\,\lvert-\rangle \\ \lvert{-}\hat{\mathbf n}\rangle &= -e^{-i\phi}\sin\tfrac\theta2\,\lvert+\rangle + \cos\tfrac\theta2\,\lvert-\rangle \end{aligned} \]</div>
+    <p>\(\lvert\langle+\vert{+}\hat{\mathbf n}\rangle\rvert^2 = \cos^2\tfrac\theta2\)이므로 식 <a class="ref" href="#eq-stern-gerlach-probability"></a>와 맞고, \(\theta = 90°\)에서 \(\phi = 0, 90°\)이면 \(\lvert{+}\hat{\mathbf x}\rangle\), \(\lvert{+}\hat{\mathbf y}\rangle\)이다. 둘째 줄에 같은 각을 넣으면 식 <a class="ref" href="#eq-spin-x-states"></a>의 \(\lvert{-}\hat{\mathbf x}\rangle\)와 전체 위상 \(-1\)만 다르다. \(\lvert{-}\hat{\mathbf n}\rangle\)의 위상은 필요할 때마다 밝힌다. 두 방향이 모두 임의일 때도 맞는지는 1.2절에서 확인한다.</p>
+    <p>스핀 ½처럼 상태 공간이 2차원인 계를 <span class="term">두 준위 계</span> <span class="en">(two-level system)</span>라 한다. 광자의 편광, 다른 준위와 멀리 떨어진 원자의 두 준위, <a href="ch03.html#eq-rabi-formula">3장의 라비 진동</a>에 나오는 계가 모두 그렇다. 이 장에서 스핀 ½로 하는 계산은 이 모든 계에 그대로 통한다.</p>
+  </section>
+
+  <!-- ============================================================ 1.2 -->
+  <section id="s2">
+    <h2>상태 공간과 켓</h2>
+    <p>1.1절의 벡터는 스핀 하나에서 얻은 것이다. 원자 속의 전자나 진동하는 분자에도 같은 규칙을 쓰려면 벡터가 사는 공간을 먼저 정해야 한다. 실험에서 읽은 것은 셋이다. 상태는 더할 수 있고, 계수는 복소수이며, 내적의 크기 제곱이 확률이다. 이 셋을 갖춘 공간이 복소 힐베르트 공간이다. 남은 질문은 벡터와 상태가 일대일로 짝지어지는가인데, 답은 '아니다'이다.</p>
+    <div class="box math" id="math-hilbert-dirac-recap"><div class="box-h">힐베르트 공간과 디랙 표기</div>
+      <p>내적이 있고 그 노름으로 완비한 복소 벡터 공간을 힐베르트 공간 \(\mathcal H\)라 한다(<a href="../../math-phys-grad/chapters/ch10.html#def-hilbert-space">대학원 수리 10장의 힐베르트 공간</a>). 벡터를 켓 \(\lvert\psi\rangle\)로, 내적을 \(\langle\phi\vert\psi\rangle\)로 쓴다(<a href="../../math-phys/chapters/ch09.html#def-ket-bra">학부 9장의 디랙 표기</a>). 내적은 왼쪽 자리에 켤레 선형이고 \(\langle\phi\vert\psi\rangle = \langle\psi\vert\phi\rangle^*\)이다. 정규직교 기저 \(\{\lvert n\rangle\}\)에서는 <a href="../../math-phys/chapters/ch09.html#eq-completeness">학부 9장의 완비성 관계</a>가 성립한다.</p>
+      <div class="formula" id="eq-basis-completeness">\[ \begin{aligned} \sum_n\lvert n\rangle\langle n\rvert &= 1 \\ \lvert\psi\rangle &= \sum_n\lvert n\rangle\langle n\vert\psi\rangle \end{aligned} \]</div>
+      <p>이 책의 상태 공간은 모두 셀 수 있는 정규직교 기저를 갖는다. 스핀 ½의 \(\mathbb C^2\)처럼 유한 차원일 수도 있고, 2장에서 볼 한 입자의 \(L^2(\mathbb R)\)처럼 무한 차원일 수도 있다. 항등 연산자는 1로, 행렬임을 드러낼 때는 \(\mathbf 1\)로 쓴다(학부는 \(I\)).</p>
+    </div>
+    <p>상태 \(\lvert\psi\rangle\)에 전체 위상 \(e^{i\alpha}\)를 곱해 보자. 어떤 \(\lvert\phi\rangle\)와의 내적도 위상 하나만큼 바뀌고, 확률 \(\lvert\langle\phi\vert\psi\rangle\rvert^2\)은 바뀌지 않는다. 어떤 실험으로도 두 벡터를 구별할 수 없으므로 둘은 같은 상태다.</p>
+    <div class="box def" id="def-quantum-state"><div class="box-h">반직선과 상태 벡터</div>
+      <p>\(\mathcal H\)의 크기 1인 벡터들을 위상을 곱해 서로 옮겨지는 것끼리 묶은 모임</p>
+      <div class="formula" id="eq-state-ray">\[ \big\{e^{i\alpha}\lvert\psi\rangle : \alpha \in \mathbb R\big\} \]</div>
+      <p>을 <span class="term">반직선</span> <span class="en">(ray)</span>이라 하고, 반직선에서 고른 벡터 \(\lvert\psi\rangle\) 하나를 <span class="term">상태 벡터</span> <span class="en">(state vector)</span>라 한다. 크기가 1이 아닌 벡터는 \(\lvert\psi\rangle/\lVert\psi\rVert\)로 규격화해서 쓴다. 두 상태 벡터가 같은 반직선에 속하는 것은 \(\lvert\langle\phi\vert\psi\rangle\rvert = 1\)인 것과 같다.</p>
+    </div>
+    <p>마지막 문장은 <a href="../../math-phys/chapters/ch09.html#thm-cauchy-schwarz">학부 9장의 코시-슈바르츠 부등식</a>에서 등호가 되는 경우다. 크기가 1인 두 벡터의 내적이 크기 1이면 한쪽이 다른 쪽의 상수배이고, 그 상수의 크기가 1이다. 이제 첫 번째 공준을 적는다.</p>
+    <div class="box post" id="post-state"><div class="box-h">상태</div>
+      <p>물리계마다 복소 힐베르트 공간 \(\mathcal H\)가 있고, 계의 상태는 \(\mathcal H\)의 반직선 하나다. 상태는 크기 1인 벡터로 나타내며, 위상만 다른 두 벡터는 같은 상태다.</p>
+    </div>
+    <p><b>공준이 말하는 것.</b> 두 상태의 합 \(c_1\lvert\psi_1\rangle + c_2\lvert\psi_2\rangle\)도 0이 아니면 규격화해서 상태가 된다. 이것을 <span class="term">중첩</span> <span class="en">(superposition)</span>이라 한다. 전체 위상은 뜻이 없지만 <b>더하는 두 항 사이의 상대 위상은 뜻이 있다.</b> \(\lvert+\rangle + e^{i\alpha}\lvert-\rangle\)는 \(\alpha = 0\)이면 \(+\hat{\mathbf x}\), \(\pi\)이면 \(-\hat{\mathbf x}\), \(\tfrac\pi2\)이면 \(+\hat{\mathbf y}\) 상태다. 그래서 중첩의 계수는 상태가 아니라 벡터를 골라야 정해진다.</p>
+    <p><b>공준이 말하지 않는 것.</b> 어떤 계에 어떤 \(\mathcal H\)가 붙는지는 말하지 않는다. 그것은 실험과 대칭이 정한다. 1.1절에서 스핀 ½의 공간을 2차원으로 정한 것이 그 예다. 상태를 다 알지 못하는 경우도 아직 다루지 않는다. 그때의 상태는 1.6절에서 밀도 연산자로 넓힌다. 구별할 필요가 있으면 반직선으로 적히는 상태를 <span class="term">순수 상태</span> <span class="en">(pure state)</span>라 부른다.</p>
+
+    <h3 id="s2-bloch">두 준위 계의 상태는 방향이다</h3>
+    <p>\(\mathbb C^2\)의 반직선을 모두 적어 보자. 벡터 \(c_+\lvert+\rangle + c_-\lvert-\rangle\)는 실수 넷으로 정해진다. 크기가 1이라는 조건이 하나, 전체 위상이 하나를 없애므로 남는 것은 실수 둘이다. 전체 위상으로 \(c_+ \ge 0\)이 되게 맞추면 \(c_+^2 + \lvert c_-\rvert^2 = 1\)에서 \(c_+ = \cos\tfrac\theta2\), \(\lvert c_-\rvert = \sin\tfrac\theta2\)인 \(\theta \in [0, \pi]\)가 하나로 정해지고, \(c_-\)의 위상을 \(\phi\)라 하면 식 <a class="ref" href="#eq-spin-half-state"></a>의 첫 줄이 된다. \(\theta = 0\)에서는 \(\phi\)가 식에서 사라지고 \(\pi\)에서는 전체 위상이 된다. 구면 위의 점을 적는 방식과 똑같다. 따라서 <b>두 준위 계의 모든 순수 상태는 어떤 방향 \(\hat{\mathbf n}\)의 \(\lvert{+}\hat{\mathbf n}\rangle\)이고, 그 방향은 하나뿐이다.</b> 이 구면을 <span class="term">블로흐 구</span> <span class="en">(Bloch sphere)</span>라 한다.</p>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 310" role="img" aria-label="블로흐 구. 북극은 +, 남극은 −, 적도 위에 +x와 +y. 방향 n은 z축에서 각 세타, x축에서 각 파이만큼 돈 곳을 가리킨다"><defs><marker id="f0102-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0102-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><circle cx="210" cy="152" r="112" class="f-surface"/><path d="M98,152 L98.3,154.7 L99.4,157.4 L101.1,160.1 L103.5,162.7 L106.5,165.2 L110.2,167.7 L114.5,170.1 L119.4,172.3 L124.8,174.5 L130.8,176.5 L137.3,178.3 L144.2,180 L151.5,181.5 L159.2,182.8 L167.1,184 L175.4,184.9 L183.9,185.7 L192.5,186.2 L201.2,186.5 L210,186.6 L218.8,186.5 L227.5,186.2 L236.1,185.7 L244.6,184.9 L252.9,184 L260.8,182.8 L268.5,181.5 L275.8,180 L282.7,178.3 L289.2,176.5 L295.2,174.5 L300.6,172.3 L305.5,170.1 L309.8,167.7 L313.5,165.2 L316.5,162.7 L318.9,160.1 L320.6,157.4 L321.7,154.7 L322,152" class="s-line"/><path d="M322,152 L321.7,149.3 L320.6,146.6 L318.9,143.9 L316.5,141.3 L313.5,138.8 L309.8,136.3 L305.5,133.9 L300.6,131.7 L295.2,129.5 L289.2,127.5 L282.7,125.7 L275.8,124 L268.5,122.5 L260.8,121.2 L252.9,120 L244.6,119.1 L236.1,118.3 L227.5,117.8 L218.8,117.5 L210,117.4 L201.2,117.5 L192.5,117.8 L183.9,118.3 L175.4,119.1 L167.1,120 L159.2,121.2 L151.5,122.5 L144.2,124 L137.3,125.7 L130.8,127.5 L124.8,129.5 L119.4,131.7 L114.5,133.9 L110.2,136.3 L106.5,138.8 L103.5,141.3 L101.1,143.9 L99.4,146.6 L98.3,149.3 L98,152" class="s-faint" stroke-dasharray="4 4"/><line x1="210" y1="152" x2="138" y2="186.3" class="s-line" marker-end="url(#f0102-d)"/><line x1="210" y1="152" x2="320.8" y2="174.2" class="s-line" marker-end="url(#f0102-d)"/><line x1="210" y1="152" x2="210" y2="26.3" class="s-line" marker-end="url(#f0102-d)"/><line x1="210" y1="152" x2="210" y2="258.5" class="s-faint" stroke-dasharray="4 4"/><line x1="252.8" y1="110.3" x2="252.8" y2="175.9" class="s-faint" stroke-dasharray="3 3"/><line x1="210" y1="152" x2="252.8" y2="175.9" class="s-faint" stroke-dasharray="3 3"/><line x1="210" y1="152" x2="252.8" y2="110.3" class="s-acc" style="stroke-width:3" marker-end="url(#f0102-a)"/><path d="M210,113.7 L210.9,114.2 L211.9,114.9 L212.8,115.6 L213.7,116.4 L214.6,117.3 L215.5,118.3 L216.4,119.4 L217.3,120.5 L218.1,121.7 L219,123 L219.8,124.3 L220.6,125.7 L221.4,127.2 L222.1,128.7 L222.8,130.2 L223.5,131.9 L224.2,133.5 L224.8,135.2 L225.4,137" class="s-acc2"/><text x="223" y="116.5" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">θ</tspan></text><path d="M185.6,163.6 L187.8,164 L190,164.4 L192.3,164.7 L194.7,165 L197.1,165.3 L199.6,165.5 L202.1,165.6 L204.6,165.7 L207.2,165.8 L209.7,165.8 L212.3,165.8 L214.8,165.8 L217.3,165.7 L219.8,165.5 L222.3,165.3 L224.7,165.1 L227.1,164.8 L229.5,164.5 L231.7,164.1" class="s-acc2"/><text x="207.8" y="178.4" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">ϕ</tspan></text><circle cx="210" cy="45.5" r="3.5" class="f-dim"/><circle cx="210" cy="258.5" r="3.5" class="f-dim"/><circle cx="149" cy="181" r="3.5" class="f-dim"/><circle cx="303.9" cy="170.8" r="3.5" class="f-dim"/><circle cx="252.8" cy="110.3" r="3.5" class="f-dim"/><text x="220" y="37.5" class="t-math">|+⟩</text><text x="196" y="32.3" class="t-math dim" text-anchor="middle"><tspan font-style="italic">z</tspan></text><text x="220" y="276.5" class="t-math">|−⟩</text><text x="130" y="198.3" class="t-math dim" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="153" y="203" class="t-math">|+<tspan font-style="italic">x</tspan>⟩</text><text x="330.8" y="180.2" class="t-math dim"><tspan font-style="italic">y</tspan></text><text x="293.9" y="192.8" class="t-math" text-anchor="middle">|+<tspan font-style="italic">y</tspan>⟩</text><text x="261.8" y="104.3" class="t-math acc">|+<tspan font-weight="700">n</tspan>⟩</text></svg></div>
+      <figcaption><b>그림 1-2.</b> 블로흐 구. 상태 \(\lvert{+}\hat{\mathbf n}\rangle\)이 구면 위의 점 \(\hat{\mathbf n}\)이다. 서로 직교하는 \(\lvert+\rangle\)와 \(\lvert-\rangle\)는 \(90°\)가 아니라 \(180°\) 떨어져 있다.</figcaption>
+    </figure>
+    <p>방향이 \(\hat{\mathbf m}\)(각 \(\theta'\), \(\phi'\))과 \(\hat{\mathbf n}\)(각 \(\theta\), \(\phi\))인 두 상태의 겹침을 계산하자. 식 <a class="ref" href="#eq-spin-half-state"></a>에서 \(\langle{+}\hat{\mathbf m}\vert{+}\hat{\mathbf n}\rangle = \cos\tfrac{\theta'}2\cos\tfrac\theta2 + e^{i(\phi - \phi')}\sin\tfrac{\theta'}2\sin\tfrac\theta2\)이고, 크기의 제곱은</p>
+    <div class="formula">\[ \begin{aligned} &\cos^2\tfrac{\theta'}2\cos^2\tfrac\theta2 + \sin^2\tfrac{\theta'}2\sin^2\tfrac\theta2 \\ &\quad + \tfrac12\sin\theta'\sin\theta\cos(\phi - \phi') \end{aligned} \]</div>
+    <p>이다. 첫 줄은 \(\cos^2\tfrac\theta2 = \tfrac12(1 + \cos\theta)\), \(\sin^2\tfrac\theta2 = \tfrac12(1 - \cos\theta)\)를 넣으면 \(\tfrac12(1 + \cos\theta'\cos\theta)\)이다. 두 줄을 더하면 단위 벡터의 내적 \(\hat{\mathbf m}\cdot\hat{\mathbf n} = \cos\theta'\cos\theta + \sin\theta'\sin\theta\cos(\phi - \phi')\)이 나온다.</p>
+    <div class="formula" id="eq-spin-overlap">\[ \lvert\langle{+}\hat{\mathbf m}\vert{+}\hat{\mathbf n}\rangle\rvert^2 = \frac{1 + \hat{\mathbf m}\cdot\hat{\mathbf n}}2 \]</div>
+    <p>확률은 두 방향 사이의 각에만 달려 있다. 식 <a class="ref" href="#eq-stern-gerlach-probability"></a>를 \(z\)축이 낀 경우에서 읽었는데, 그때 정한 켓이 다른 모든 두 방향에서도 실험과 맞는다. \(\hat{\mathbf m} = -\hat{\mathbf n}\)이면 0이므로 직교하는 상태는 구의 반대편 점이다.</p>
+
+    <div class="box ex" id="ex-photon-polarization-spin"><div class="box-h">광자의 편광과 스핀 ½의 대응</div>
+      <p>광자 하나의 편광은 존스 벡터로 적는 두 준위 계다. 수평과 수직 편광 \(\lvert H\rangle\), \(\lvert V\rangle\)를 \(\lvert+\rangle\), \(\lvert-\rangle\)에 맞추자. (가) 수평에서 \(\alpha\)(\(0 \le \alpha \le 90°\)) 기운 선편광 \(\lvert\alpha\rangle = \cos\alpha\lvert H\rangle + \sin\alpha\lvert V\rangle\)는 블로흐 구의 어느 점인가? (나) \(\lvert\alpha\rangle\)인 광자가 투과축이 \(\alpha'\)인 편광판을 지날 확률을 구하라. (다) 원편광 \((\lvert H\rangle \pm i\lvert V\rangle)/\sqrt2\)는 어느 점이고, 선형 편광판을 지날 확률은 얼마인가?</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-spin-half-state"></a>와 견주면 \(\theta = 2\alpha\), \(\phi = 0\)이다. 선편광은 \(xz\) 평면의 대원 위에 있고, 실제 공간의 각이 구에서는 두 배가 된다.</p>
+      <p>(나) 두 점 사이의 각은 \(2(\alpha - \alpha')\)이므로 식 <a class="ref" href="#eq-spin-overlap"></a>에서</p>
+      <div class="formula" id="eq-photon-malus">\[ \begin{aligned} \lvert\langle\alpha'\vert\alpha\rangle\rvert^2 &= \tfrac12\big[1 + \cos2(\alpha - \alpha')\big] \\ &= \cos^2(\alpha - \alpha') \end{aligned} \]</div>
+      <p>이다. <a href="../../math-phys/chapters/ch09.html#eq-malus-law">학부 9장의 말뤼스 법칙</a>이 광자 하나가 지날 확률이 되었다.</p>
+      <p>(다) \(\theta = 90°\), \(\phi = \pm90°\)이므로 \(\pm\hat{\mathbf y}\)이다. 이 점은 \(xz\) 평면의 모든 방향과 수직이라 어떤 선형 편광판이든 확률이 \(\tfrac12\)이다.</p>
+      <p><b>확인.</b> \(45°\) 편광은 \(+\hat{\mathbf x}\)이고, 수평(\(\alpha = 0\))과 수직(\(90°\))은 구에서 \(180°\) 떨어져 직교한다. \(\alpha\)를 \(180°\) 늘리면 벡터의 부호만 바뀌고 구에서는 \(360°\)를 돌아 제자리로 온다. 선편광에 앞뒤가 없는 것과 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> 편광판과 슈테른-게를라흐 장치는 같은 수학을 쓰므로, 1.8절의 벨 부등식 실험은 스핀 대신 광자의 편광으로도 할 수 있다. 두 준위 계의 시간 전개가 이 구 위의 회전이 된다는 것은 <a href="ch03.html#eq-larmor-precession">3장의 스핀 세차</a>에서 본다.</p>
+    </div>
+    <div class="callout tip"><strong>각이 두 배가 되는 까닭</strong><p>확률은 진폭의 제곱이라 \(\cos^2\tfrac\theta2 = \tfrac12(1 + \cos\theta)\)처럼 각이 두 배가 된다. 블로흐 구는 켓이 아니라 확률이 보이는 그림이다. 두 상태의 각이 구에서 \(\theta\)이면 벡터로서의 각은 \(\theta/2\)이다. 이 차이가 \(2\pi\)를 돌리면 켓의 부호가 바뀌는 <a href="ch05.html#eq-spinor-two-pi">5장의 스피너</a>로 이어진다.</p></div>
+  </section>
+
+  <!-- ============================================================ 1.3 -->
+  <section id="s3">
+    <h2>관측 가능량과 스펙트럼 분해</h2>
+    <p>장치 SG(\(\hat{\mathbf n}\))은 세 가지를 정한다. 나올 수 있는 값 \(\pm\hbar/2\), 값마다 짝지어진 상태 \(\lvert\pm\hat{\mathbf n}\rangle\), 그리고 입사한 상태에서 각 값이 나올 확률이다. 이 셋을 따로 들고 다니면 "\(S_x\)와 \(S_y\)를 함께 정할 수 있는가" 같은 질문을 계산으로 바꿀 수 없다. 이 절은 값과 상태를 연산자 하나로 묶는다. 스핀에서 먼저 해 보고 일반적인 꼴로 넓힌다.</p>
+    <h3 id="s3-spin">값과 상태에서 연산자를 만든다</h3>
+    <p>\(\lvert\psi\rangle\)에서 \(+\)가 나올 확률은 \(\lvert\langle{+}\hat{\mathbf n}\vert\psi\rangle\rvert^2 = \langle\psi\vert{+}\hat{\mathbf n}\rangle\langle{+}\hat{\mathbf n}\vert\psi\rangle\)이다. 가운데에 있는 \(P_+(\hat{\mathbf n}) = \lvert{+}\hat{\mathbf n}\rangle\langle{+}\hat{\mathbf n}\rvert\)는 \(\lvert{+}\hat{\mathbf n}\rangle\) 방향으로의 <span class="term">사영</span> <span class="en">(projection)</span>이다(<a href="../../math-phys/chapters/ch09.html#def-projector">학부 9장의 투영 연산자</a>. 이 책은 '사영'으로 부른다). 식 <a class="ref" href="#eq-spin-half-state"></a>를 열벡터로 놓고 곱하면</p>
+    <div class="formula">\[ \begin{aligned} P_+(\hat{\mathbf n}) &= \begin{pmatrix} \cos^2\tfrac\theta2 & e^{-i\phi}\cos\tfrac\theta2\sin\tfrac\theta2 \\ \rule{0pt}{2.6ex}e^{i\phi}\cos\tfrac\theta2\sin\tfrac\theta2 & \sin^2\tfrac\theta2 \end{pmatrix} \\ &= \frac12\begin{pmatrix} 1 + \cos\theta & e^{-i\phi}\sin\theta \\ e^{i\phi}\sin\theta & 1 - \cos\theta \end{pmatrix} \end{aligned} \]</div>
+    <p>이다. \(e^{\mp i\phi} = \cos\phi \mp i\sin\phi\)로 나누면 이 행렬은 단위 행렬과 파울리 행렬의 합이다. \(P_-(\hat{\mathbf n}) = 1 - P_+(\hat{\mathbf n})\)까지 함께 적으면 다음과 같다.</p>
+    <div class="formula" id="eq-spin-projector">\[ P_\pm(\hat{\mathbf n}) = \lvert\pm\hat{\mathbf n}\rangle\langle\pm\hat{\mathbf n}\rvert = \tfrac12\big(\mathbf 1 \pm \hat{\mathbf n}\cdot\boldsymbol\sigma\big) \]</div>
+    <p>이제 많은 원자에서 잰 \(S_n\)의 평균은 값에 확률을 곱해 더한 것이다.</p>
+    <div class="formula" id="eq-spin-average">\[ \begin{aligned} \langle S_n\rangle &= \tfrac\hbar2\langle\psi\vert P_+\vert\psi\rangle - \tfrac\hbar2\langle\psi\vert P_-\vert\psi\rangle \\ &= \langle\psi\vert\,\tfrac\hbar2\,\hat{\mathbf n}\cdot\boldsymbol\sigma\,\vert\psi\rangle \end{aligned} \]</div>
+    <p>평균이 연산자 하나 \(S_n = \tfrac\hbar2P_+ - \tfrac\hbar2P_-\)로 적힌다. 이 연산자는 \(\hat{\mathbf n}\)에 대해 선형이므로, 세 성분을 모아 벡터 연산자로 쓸 수 있다.</p>
+    <div class="formula" id="eq-spin-half-operator">\[ \begin{aligned} \mathbf S &= \frac\hbar2\,\boldsymbol\sigma \\ S_n &= \hat{\mathbf n}\cdot\mathbf S \end{aligned} \]</div>
+    <p>학부 8장은 파울리 행렬을 주고 그 고유값과 고유벡터를 구했다. 여기서는 거꾸로 실험이 준 값과 상태에서 행렬을 만들었다. \(\langle S_n\rangle\)이 \(\hat{\mathbf n}\)의 성분에 선형이라는 것은 많은 원자의 평균이 고전적인 화살표처럼 행동한다는, 1.1절에서 받아들인 실험 사실 그대로다.</p>
+
+    <h3 id="s3-observable">관측 가능량</h3>
+    <p>같은 일을 값이 여럿인 양 \(A\)에 하자. 값 \(a\)마다 \(A = a\)가 확실한 상태들의 부분 공간이 있고, 그리로의 사영을 \(P_a\)라 하자. 서로 다른 값의 상태는 확실히 구별되므로 부분 공간끼리 직교하고, 재면 반드시 어떤 값이 나오므로 사영을 모두 더하면 1이다. 값을 곱해 더한 \(A = \sum_aa\,P_a\)는 값이 모두 실수이므로 \(A^\dagger = A\)이다. 거꾸로 이런 연산자를 주면 값과 사영이 고유값과 고유 공간으로 되살아난다는 것이 스펙트럼 정리다. 무한 차원까지 통하는 진술을 옮겨 적는다.</p>
+    <div class="box math" id="math-spectral-theorem-recap"><div class="box-h">자기수반 연산자의 스펙트럼 정리</div>
+      <p>\(\mathcal H\)의 연산자 \(A\)가 자기수반, 곧 <b>정의역까지 포함해</b> \(A = A^\dagger\)이면(<a href="../../math-phys-grad/chapters/ch10.html#def-self-adjoint-operator">대학원 수리 10장의 자기수반 연산자</a>), 스펙트럼 \(\sigma(A)\)는 실수이고, 실수의 집합 \(\Omega\)마다 사영 \(E_A(\Omega)\)를 주는 사영값 측도가 하나로 정해져 \(A = \int\lambda\,dE_A(\lambda)\)이다(<a href="../../math-phys-grad/chapters/ch11.html#thm-spectral-unbounded">대학원 수리 11장의 스펙트럼 정리</a>). 유한 차원에서는 자기수반이 에르미트 행렬과 같은 말이고, <a href="../../math-phys/chapters/ch08.html#thm-spectral">학부 8장의 스펙트럼 정리</a>가 된다.</p>
+      <p>이 책에서 쓰는 뜻: \(E_A(\Omega)\)는 "\(A\)의 값이 \(\Omega\)에 있다"를 나타내는 사영이다. 고유값만 있으면 \(E_A(\Omega) = \sum_{a \in \Omega}P_a\)이다.</p>
+    </div>
+    <div class="box def" id="def-observable"><div class="box-h">관측 가능량</div>
+      <p>\(\mathcal H\)의 자기수반 연산자 \(A\)를 <span class="term">관측 가능량</span> <span class="en">(observable)</span>이라 한다. \(A\)의 고유벡터로 정규직교 기저를 만들 수 있으면, 서로 다른 고유값 \(a\)와 그 고유 공간으로의 사영 \(P_a\)로</p>
+      <div class="formula" id="eq-observable-spectral-decomposition">\[ \begin{aligned} A &= \sum_aa\,P_a \\ P_aP_{a'} &= \delta_{aa'}P_a \\ \sum_aP_a &= 1 \end{aligned} \]</div>
+      <p>이다. 합은 <b>서로 다른</b> 고유값에 대한 것이다. 고유 공간의 차원 \(\operatorname{tr}P_a\)가 1보다 크면 \(a\)는 <span class="term">축퇴</span> <span class="en">(degenerate)</span>되었다고 하고, 그 차원을 축퇴도라 한다. 고유 공간의 정규직교 기저 \(\lvert a, r\rangle\)로 쓰면 \(P_a = \sum_r\lvert a, r\rangle\langle a, r\rvert\)이다.</p>
+    </div>
+    <div class="box post" id="post-observable"><div class="box-h">관측 가능량</div>
+      <p>계에서 잴 수 있는 양마다 상태 공간의 자기수반 연산자 \(A\)가 있고, 재어서 얻는 값은 언제나 \(A\)의 스펙트럼 \(\sigma(A)\)에 있는 실수다. 스펙트럼이 고유값만으로 이루어지면 얻는 값은 고유값 가운데 하나다.</p>
+    </div>
+    <p><b>공준이 말하는 것.</b> 값이 띄엄띄엄한 까닭이 자연에 따로 있는 것이 아니라 연산자의 스펙트럼에 있다. 스핀 ½의 \(S_n\)은 어느 방향이든 고유값이 \(\pm\hbar/2\)뿐이다. 평균 \(\langle S_n\rangle\)은 그 사이의 값을 갖지만, 한 번 재어 \(0.3\hbar\)가 나오는 일은 없다. 위치처럼 스펙트럼이 이어진 양에서는 값도 이어진다(2장).</p>
+    <p><b>공준이 말하지 않는 것.</b> 어떤 양에 어떤 연산자가 붙는지는 말하지 않는다. 스핀은 1.1절의 실험에서 읽었고, 운동량은 2장에서 병진으로, 에너지는 3장에서 시간 전개로 정한다.</p>
+    <p>'자기수반'을 '정의역의 모든 \(\phi, \psi\)에서 \(\langle\phi\vert A\psi\rangle = \langle A\phi\vert\psi\rangle\)'로 바꾸면 안 된다. 뒤의 조건만 만족하는 연산자를 대칭 연산자라 하는데, 무한 차원에서는 대칭이지만 고유값이 하나도 없고 사영값 측도도 하나로 정해지지 않는 것이 있다. 양 끝에서 0인 함수에만 작용하는 구간 위의 운동량 \(-i\hbar\,d/dx\)가 그렇다(<a href="../../math-phys-grad/chapters/ch10.html#ex-dirichlet-momentum-adjoint">대학원 수리 10장의 양 끝을 고정한 운동량</a>). 이런 연산자는 어떤 값이 어떤 확률로 나오는지를 정해 주지 못하므로 관측 가능량이 될 수 없다. 유한 차원에서는 이 구별이 사라진다.</p>
+    <div class="callout warn"><strong>교재마다 다른 표기</strong><p>이 책은 연산자에 모자를 씌우지 않고 \(A\), \(S_z\)로 쓴다. 모자는 단위 벡터 \(\hat{\mathbf n}\)의 것이다. 사영 \(P_a\)의 첨자는 고유값이다. 사쿠라이는 스핀 상태를 \(\lvert S_z; +\rangle\), \(\lvert S_x; \pm\rangle\)로, 이 책은 \(\lvert+\rangle\), \(\lvert\pm\hat{\mathbf x}\rangle\)로 쓴다. 물리 교재의 '에르미트 연산자'는 대칭과 자기수반을 가리지 않고 쓰는 말이다. 이 책은 '에르미트'를 행렬에만 쓰고, 무한 차원에서는 둘을 구별한다.</p></div>
+
+    <h3 id="s3-algebra">연산자의 함수와 교환자</h3>
+    <p>\(A\)를 재어 값 \(a\)를 얻은 뒤 \(f(a)\)를 계산하는 것도 측정이다. 사영은 그대로이고 값만 바뀌므로 연산자는 \(f(A) = \sum_af(a)P_a\)이다(<a href="../../math-phys-grad/chapters/ch11.html#def-functional-calculus">대학원 수리 11장의 함수 미적분</a>). \(f\)로 "\(a\)에서 1, 다른 고유값에서 0"인 다항식을 고르면 고유벡터를 구하지 않고 사영을 얻는다. 고유값이 유한 개일 때</p>
+    <div class="formula" id="eq-projector-interpolation">\[ P_a = \prod_{a' \ne a}\frac{A - a'}{a - a'} \]</div>
+    <p>이다. 고유값이 \(\pm1\)뿐이면 \(P_\pm = \tfrac12(1 \pm A)\)이고, \(A = \hat{\mathbf n}\cdot\boldsymbol\sigma\)이면 식 <a class="ref" href="#eq-spin-projector"></a>이다.</p>
+    <p>서로 다른 두 양 \(A\), \(B\)의 관계는 <span class="term">교환자</span> <span class="en">(commutator)</span> \([A, B] = AB - BA\)와 <span class="term">반교환자</span> <span class="en">(anticommutator)</span> \(\{A, B\} = AB + BA\)에 담긴다. 스핀 ½에서는 <a href="../../math-phys/chapters/ch08.html#eq-pauli-product">학부 8장의 파울리 행렬의 곱</a> \(\sigma_i\sigma_j = \delta_{ij}\mathbf 1 + i\varepsilon_{ijk}\sigma_k\)(반복된 첨자는 더한다)에 \((\hbar/2)^2\)을 곱해</p>
+    <div class="formula" id="eq-spin-half-commutator">\[ \begin{aligned} [S_x, S_y] &= i\hbar S_z \\ \{S_x, S_y\} &= 0 \end{aligned} \]</div>
+    <p>을 얻는다. \(x \to y \to z \to x\)로 돌린 식도 성립한다. 1.1절에서 \(+\hat{\mathbf y}\)를 \(+i\)로 정한 선택이 이 부호를 정했다. \(-i\)를 골랐다면 \(\sigma_y\)의 부호가 바뀌어 오른쪽이 \(-i\hbar S_z\)가 된다. 같은 교환 관계가 회전에서 나온다는 것은 <a href="ch05.html#eq-angular-momentum-commutator">5장</a>에서 본다.</p>
+
+    <div class="box ex" id="ex-three-level-projectors"><div class="box-h">축퇴한 고유값이 있는 3준위 계</div>
+      <p>정규직교 기저 \(\lvert1\rangle, \lvert2\rangle, \lvert3\rangle\)에서 두 관측 가능량이</p>
+      <div class="formula" id="eq-three-level-observables">\[ \begin{aligned} A &= \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{pmatrix} \\ B &= \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix} \end{aligned} \]</div>
+      <p>이다. (가) 두 연산자의 고유값과 축퇴도를 구하라. (나) 고유벡터를 구하지 않고 사영을 모두 구하라. (다) \(B\)의 고유값 1의 고유 공간을 기저로 적어라.</p>
+      <p><b>풀이.</b> (가) \(A^2 = B^2 = \mathbf 1\)이므로 고유값은 \(\pm1\)뿐이다. 대각합은 고유값의 합이고 둘 다 1이므로, \(+1\)이 두 번, \(-1\)이 한 번이다.</p>
+      <p>(나) 식 <a class="ref" href="#eq-projector-interpolation"></a>에서 \(P_{\pm1} = \tfrac12(\mathbf 1 \pm A)\)이고 \(B\)도 같다. 구별하려고 연산자를 위첨자로 적으면</p>
+      <div class="formula">\[ \begin{aligned} P^A_{+1} &= \operatorname{diag}(1, 1, 0) \\ P^A_{-1} &= \operatorname{diag}(0, 0, 1) \\ P^B_{\pm1} &= \frac12\begin{pmatrix} 1 & \pm1 & 0 \\ \pm1 & 1 & 0 \\ 0 & 0 & 1 \pm 1 \end{pmatrix} \end{aligned} \]</div>
+      <p>이다. (다) \(P^B_{+1}\)의 열이 만드는 공간이므로 \((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)와 \(\lvert3\rangle\)이 기저다. 이 둘을 섞은 다른 정규직교 기저도 똑같이 쓸 수 있다.</p>
+      <p><b>확인.</b> \(\operatorname{tr}P^A_{+1} = \operatorname{tr}P^B_{+1} = 2\)로 축퇴도와 같고, \(P^B_{+1} - P^B_{-1} = B\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 축퇴한 고유값에는 벡터가 아니라 사영이 붙는다. 다음 절의 두 공준을 사영으로 적는 까닭이고, 1.4절과 1.5절이 이 계를 이어서 쓴다. 축퇴한 준위에 작은 항이 더해지면 그 항을 사영 \(P_a\)로 고유 공간 안에 가둔 행렬을 대각화하게 된다(<a href="ch10.html#thm-degenerate-perturbation">10장의 축퇴 섭동론</a>).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 1.4 -->
+  <section id="s4">
+    <h2>측정 공준</h2>
+    <p><a class="ref" href="#post-observable"></a>는 어떤 값이 나올 수 있는지만 말한다. 1.1절의 실험에는 두 가지가 더 있다. 값마다 나오는 비율이 정해져 있고, 골라낸 빔을 같은 장치에 다시 넣으면 같은 값이 나온다. 앞의 것은 확률의 규칙이고, 뒤의 것은 측정이 상태를 바꾼다는 규칙이다. 스핀에서는 둘 다 켓의 내적으로 쓸 수 있었다. 고유값이 축퇴하면 값 하나에 켓이 여럿 붙으므로, 두 규칙을 사영으로 적어야 한다.</p>
+    <h3 id="s4-born">확률과 기댓값</h3>
+    <div class="box post" id="post-born"><div class="box-h">보른 규칙</div>
+      <p>상태 \(\lvert\psi\rangle\)에서 관측 가능량 \(A\)를 재어 고유값 \(a\)를 얻을 확률과, 얻은 값이 실수의 집합 \(\Omega\)에 들 확률은 다음과 같다.</p>
+      <div class="formula" id="eq-born-rule">\[ \begin{aligned} \Pr(a) &= \langle\psi\vert P_a\vert\psi\rangle \\ \Pr(A \in \Omega) &= \langle\psi\vert E_A(\Omega)\vert\psi\rangle \end{aligned} \]</div>
+    </div>
+    <p><b>공준이 말하는 것.</b> 확률은 스펙트럼 사영의 기댓값이다. \(P_a^2 = P_a = P_a^\dagger\)이므로 \(\Pr(a) = \lVert P_a\psi\rVert^2 \ge 0\)이고, \(\sum_aP_a = 1\)이므로 합은 \(\langle\psi\vert\psi\rangle = 1\)이다. 전체 위상은 상쇄된다. 고유 공간의 기저로 쓰면 \(\Pr(a) = \sum_r\lvert\langle a, r\vert\psi\rangle\rvert^2\)이고, 축퇴가 없으면 1.1절의 규칙으로 돌아간다. 확률의 뜻은 빈도다. 같은 상태 \(\lvert\psi\rangle\)로 준비한 계를 많이 모아 하나씩 재면, \(a\)가 나온 비율이 \(\Pr(a)\)로 다가간다.</p>
+    <p><b>공준이 말하지 않는 것.</b> 이번 한 번에 어느 값이 나올지는 말하지 않는다. 이 이론에는 상태 \(\lvert\psi\rangle\)보다 더 자세한 서술이 없고, 그것을 알아도 확률만 정해진다. \(\Pr(a) = 1\)이 되는 것은 \(P_a\lvert\psi\rangle = \lvert\psi\rangle\), 곧 \(\lvert\psi\rangle\)가 \(a\)의 고유벡터일 때뿐이다.</p>
+    <p>값에 확률을 곱해 더하면 기댓값이고, 스펙트럼 분해로 연산자 하나가 된다. 흩어진 정도는 표준 편차로 잰다. 이것을 <span class="term">불확정도</span> <span class="en">(uncertainty)</span>라 한다.</p>
+    <div class="formula" id="eq-expectation-value">\[ \begin{aligned} \langle A\rangle &= \sum_aa\Pr(a) = \langle\psi\vert A\vert\psi\rangle \\ \Delta A &= \sqrt{\langle A^2\rangle - \langle A\rangle^2} \end{aligned} \]</div>
+    <p>\(\Delta A = 0\)은 값이 하나로 정해져 있다는 것, 곧 \(\lvert\psi\rangle\)가 고유벡터라는 것과 같다. \((\Delta A)^2 = \lVert(A - \langle A\rangle)\psi\rVert^2\)이기 때문이다. 연산자가 비유계이면 \(\langle A\rangle\)과 \(\Delta A\)는 \(\lvert\psi\rangle\)가 \(A\)의 정의역에 있을 때 이 식으로 쓴다.</p>
+
+    <h3 id="s4-collapse">측정 뒤의 상태</h3>
+    <div class="box post" id="post-collapse"><div class="box-h">측정 뒤의 상태</div>
+      <p>상태 \(\lvert\psi\rangle\)에서 \(A\)를 재어 고유값 \(a\)를 얻었으면, 측정 직후의 상태는 \(\lvert\psi\rangle\)를 \(a\)의 고유 공간으로 사영해 규격화한 것이다.</p>
+      <div class="formula" id="eq-projection-postulate">\[ \lvert\psi\rangle \;\longrightarrow\; \frac{P_a\lvert\psi\rangle}{\sqrt{\Pr(a)}} \]</div>
+      <p>값 하나가 아니라 "값이 집합 \(\Omega\)에 든다"는 것만 가려낸 측정이면 \(P_a\) 자리에 \(E_A(\Omega)\)를, \(\Pr(a)\) 자리에 \(\Pr(A \in \Omega)\)를 쓴다. 스펙트럼이 이어진 양에서는 이 꼴만 뜻이 있다.</p>
+    </div>
+    <p><b>공준이 말하는 것.</b> 곧바로 \(A\)를 다시 재면 \(P_a^2 = P_a\)이므로 \(a\)가 확률 1로 나온다. 1.1절의 결과 1이다. \(a\)를 얻은 뒤 이어서 \(B\)를 재어 \(b\)를 얻을 확률은 \(\Pr(a)\)와 새 상태에서의 확률 \(\lVert P_bP_a\psi\rVert^2/\Pr(a)\)의 곱이다.</p>
+    <div class="formula" id="eq-sequential-probability">\[ \begin{aligned} \Pr(a, \text{이어서 } b) &= \lVert P_bP_a\psi\rVert^2 \\ &= \langle\psi\vert P_aP_bP_a\vert\psi\rangle \end{aligned} \]</div>
+    <p>먼저 한 측정이 오른쪽에 온다. 장치가 더 이어져도 사영을 왼쪽에 하나씩 붙이면 된다. 위치처럼 스펙트럼이 이어진 양은 한 점의 값으로 사영할 수 없고, 장치의 분해능이 정하는 구간 \(\Omega\)로 사영한다(2장).</p>
+    <p><b>공준이 말하지 않는 것.</b> 여기의 측정은 계를 없애거나 다른 방식으로 흩뜨리지 않는 이상적인 측정이다. 판에 붙은 원자에는 '직후의 상태'가 없다. 또 이 규칙은 확률을 써서 상태를 갑자기 바꾸는데, 재지 않는 동안의 변화를 정하는 3장의 <a href="ch03.html#post-evolution">공준 5</a>는 확률 없이 매끄럽게 바꾼다. 무엇이 측정이고 무엇이 아닌지는 공준이 가르쳐 주지 않는다. 1.8절 끝의 심화에서 이 물음을 다시 본다.</p>
+    <div class="callout warn"><strong>축퇴한 값을 얻은 뒤의 상태</strong><p>\(a\)가 축퇴했을 때 측정 뒤의 상태가 "\(a\)의 고유벡터 가운데 아무것"이 되는 것은 아니다. \(P_a\lvert\psi\rangle\)라는 정해진 벡터 하나이고, 고유 공간 안에서 \(\lvert\psi\rangle\)가 갖고 있던 중첩은 상대 위상까지 그대로 남는다. 장치가 구별하지 않은 것은 흐트러지지 않는다.</p></div>
+
+    <div class="box ex" id="ex-three-level-measurement"><div class="box-h">3준위 계를 두 번 재기</div>
+      <p><a class="ref" href="#ex-three-level-projectors"></a>의 계가 상태 \(\lvert\psi\rangle = \tfrac13(2\lvert1\rangle + \lvert2\rangle + 2\lvert3\rangle)\)에 있다. (가) \(A\)를 재어 1을 얻을 확률과 그 뒤의 상태를 구하라. (나) 이어서 \(B\)를 재어 1을 얻을 확률을 구하라. (다) 처음 상태에서 \(\langle A\rangle\)와 \(\Delta A\)를 구하라. (라) \(B\)를 먼저 재고 \(A\)를 나중에 재면 두 값이 모두 1일 확률은 얼마인가?</p>
+      <p><b>풀이.</b> (가) \(P^A_{+1}\lvert\psi\rangle = \tfrac13(2\lvert1\rangle + \lvert2\rangle)\)이므로 확률은 \(\tfrac{4 + 1}9 = \tfrac59\)이고, 뒤의 상태는 \((2\lvert1\rangle + \lvert2\rangle)/\sqrt5\)이다. 두 성분의 비 \(2 : 1\)은 그대로다.</p>
+      <p>(나) 이 상태의 성분은 \((2, 1, 0)/\sqrt5\)이고 \(P^B_{+1}\)을 작용하면 \(\tfrac{3}{2\sqrt5}(1, 1, 0)\)이다. 크기의 제곱은 \(\tfrac9{20}\cdot2 = \tfrac9{10}\)이다. 두 값이 모두 1일 확률은 \(\tfrac59\cdot\tfrac9{10} = \tfrac12\)이다.</p>
+      <p>(다) \(\langle A\rangle = \tfrac59 - \tfrac49 = \tfrac19\)이고 \(A^2 = 1\)이므로 \(\Delta A = \sqrt{1 - \tfrac1{81}} = \tfrac{4\sqrt5}9 = 0.994\)이다.</p>
+      <p>(라) \(P^B_{+1}\lvert\psi\rangle = \tfrac13(\tfrac32, \tfrac32, 2)\)이므로 \(B = 1\)의 확률은 \(\tfrac19(\tfrac94 + \tfrac94 + 4) = \tfrac{17}{18}\)이다. 여기에 \(P^A_{+1}\)을 작용하면 \(\tfrac13(\tfrac32, \tfrac32, 0)\)이고 크기의 제곱은 \(\tfrac12\)이다. 순서를 바꾸어도 같다.</p>
+      <p><b>확인.</b> 네 쌍의 확률은 \((a, b) = (1, 1)\)이 \(\tfrac12\), \((1, -1)\)이 \(\tfrac59 - \tfrac12 = \tfrac1{18}\), \((-1, 1)\)이 \(\tfrac49\), \((-1, -1)\)이 0이고 합이 1이다. \(B = 1\)만 모으면 \(\tfrac12 + \tfrac49 = \tfrac{17}{18}\)로 (라)와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 순서를 바꾸어도 확률이 같은 까닭이 1.5절의 첫 주제다. 스핀에서는 그렇지 않다. 스핀 둘을 합칠 때도 어떤 양들을 함께 잴 수 있는지가 기저를 고르는 기준이 된다(<a href="ch06.html#eq-coupled-basis">6장의 결합 기저</a>).</p>
+    </div>
+
+    <h3 id="s4-interference">진폭의 합과 확률의 합</h3>
+    <p>\(\lvert\psi\rangle\)에서 \(\lvert b\rangle\)로 가는 진폭에 완비성 관계 \(\sum_a\lvert a\rangle\langle a\rvert = 1\)을 끼워 넣자. 중간에 \(A\)를 재지 않으면 진폭을 더한 뒤 제곱하고, 재어서 기록하면 식 <a class="ref" href="#eq-sequential-probability"></a>대로 제곱한 뒤 더한다.</p>
+    <div class="formula" id="eq-amplitude-sum">\[ \begin{aligned} \text{재지 않음:} &\quad \Big\lvert\sum_a\langle b\vert a\rangle\langle a\vert\psi\rangle\Big\rvert^2 \\ \text{잼:} &\quad \sum_a\lvert\langle b\vert a\rangle\rvert^2\lvert\langle a\vert\psi\rangle\rvert^2 \end{aligned} \]</div>
+    <p>둘의 차이는 \(a \ne a'\)인 교차 항, 곧 <span class="term">간섭</span> <span class="en">(interference)</span>이다. 그림 1-1의 (다)가 첫째 줄이다. (나)는 둘째 줄의 합에서 \(a = +\)인 항 하나만 남긴 것이고, 두 빔을 막지 않고 어느 쪽이었는지 기록하면 둘째 줄 전체가 된다. 중간 단계를 모두 끼워 넣고 진폭을 더하는 첫째 줄이 <a href="ch04.html#eq-propagator-composition">4장 경로적분</a>의 출발점이 된다. 각이 \(90°\)가 아닌 경우를 숫자로 확인하자.</p>
+
+    <div class="box calc" id="calc-stern-gerlach-sequence"><div class="box-h">비스듬한 장치를 끼운 연쇄: 통과 확률, 되살아난 −, 간섭</div>
+      <p>SG(\(\hat{\mathbf z}\))에서 골라낸 \(\lvert+\rangle\)를 \(z\)축에서 \(\theta = 60°\)(\(\phi = 0\)) 기운 SG(\(\hat{\mathbf n}\))에 넣고, 나온 원자를 다시 SG(\(\hat{\mathbf z}\))에 넣는다. 상태는 식 <a class="ref" href="#eq-spin-half-state"></a>, 확률은 식 <a class="ref" href="#eq-sequential-probability"></a>을 쓴다.</p>
+      <p><b>계산.</b> (1) <i>상태.</i> \(\cos30° = \tfrac{\sqrt3}2\), \(\sin30° = \tfrac12\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \lvert{+}\hat{\mathbf n}\rangle &= \tfrac{\sqrt3}2\lvert+\rangle + \tfrac12\lvert-\rangle \\ \lvert{-}\hat{\mathbf n}\rangle &= -\tfrac12\lvert+\rangle + \tfrac{\sqrt3}2\lvert-\rangle \end{aligned} \]</div>
+      <p>이다. (2) <i>가운데 장치.</i> \(\langle{+}\hat{\mathbf n}\vert+\rangle = \tfrac{\sqrt3}2\)이므로 + 빔으로 나올 확률은 \(\tfrac34\)이고, − 빔으로 나올 확률은 \(\tfrac14\)이다.</p>
+      <p>(3) <i>+ 빔만 열어 둔다.</i> 상태가 \(\lvert{+}\hat{\mathbf n}\rangle\)이 되었으므로 마지막 장치에서 −가 나올 확률은 \(\lvert\langle-\vert{+}\hat{\mathbf n}\rangle\rvert^2 = \tfrac14\)이다. 처음부터 세면 \(\tfrac34\cdot\tfrac14 = \tfrac3{16}\)이다.</p>
+      <p>(4) <i>두 빔을 모두 열고 어느 쪽이었는지 기록한다.</i> − 빔을 거친 몫은 \(\tfrac14\cdot\lvert\langle-\vert{-}\hat{\mathbf n}\rangle\rvert^2 = \tfrac14\cdot\tfrac34 = \tfrac3{16}\)이고, 더하면 \(\tfrac38\)이다.</p>
+      <p>(5) <i>기록 없이 다시 합친다.</i> 진폭을 더하면 \(\tfrac12\cdot\tfrac{\sqrt3}2 + \tfrac{\sqrt3}2\cdot(-\tfrac12) = 0\)이다. 가운데 장치가 아예 없을 때의 \(\langle-\vert+\rangle = 0\)과 같다.</p>
+      <p class="calc-result"><b>결과.</b> 가운데 장치의 + 빔을 통과할 확률은 \(\tfrac34\)이고, 이어서 \(\lvert-\rangle\)가 나올 확률은 \(\tfrac3{16}\)이다. 가운데 장치가 없으면 0이다. 두 빔을 모두 기록하면 \(\tfrac38\), 기록 없이 합치면 0이다.</p>
+      <p><b>확인.</b> 임의의 \(\theta\)에서 (3)은 \(\cos^2\tfrac\theta2\sin^2\tfrac\theta2 = \tfrac14\sin^2\theta\)이고 \(60°\)에서 \(\tfrac3{16}\)이다. \(\theta = 0, 180°\)이면 0이고 \(90°\)에서 가장 크며, 그 값 \(\tfrac14\)이 1.1절의 두 길 가운데 하나의 확률이다.</p>
+    </div>
+
+    <div class="box code" id="code-spin-measurement" data-run="python" data-packages="numpy" data-check="calc-stern-gerlach-sequence">
+      <div class="box-h">사영으로 만든 슈테른-게를라흐 연쇄와 원자 하나씩의 표본</div>
+      <p><a class="ref" href="#calc-stern-gerlach-sequence"></a>을 사영의 곱으로 다시 계산한다. 사영은 식 <a class="ref" href="#eq-spin-projector"></a>으로 만들고, 연쇄의 확률은 식 <a class="ref" href="#eq-sequential-probability"></a>처럼 사영을 차례로 작용한 벡터의 크기 제곱이다. 이어서 원자를 하나씩 보내는 실험을 흉내 낸다. 장치마다 <a class="ref" href="#post-born"></a>의 확률로 값을 뽑고 <a class="ref" href="#post-collapse"></a>의 규칙으로 상태를 바꾼다. 마지막에는 한 평면에 있지 않은 방향 셋 \((1, 2, 2)\), \((0, 3, 4)\), \((2, -1, 2)\)(크기는 코드가 맞춘다)로 넓힌다.</p>
+      <pre><code class="language-python">import numpy as np
+
+SX = np.array([[0, 1], [1, 0]], dtype=complex)
+SY = np.array([[0, -1j], [1j, 0]])
+SZ = np.array([[1, 0], [0, -1]], dtype=complex)
+
+def proj(n, sign=1):          # 방향 n에서 S_n = ±ħ/2인 상태로의 사영
+    n = np.array(n) / np.linalg.norm(n)
+    n_sigma = n[0] * SX + n[1] * SY + n[2] * SZ
+    return (np.eye(2) + sign * n_sigma) / 2
+
+def prob(psi, *projs):        # 차례로 통과할 확률 ||P_k…P_1 ψ||²
+    for P in projs:
+        psi = P @ psi
+    return np.vdot(psi, psi).real
+
+# 1) 손 계산 1.1: |+&gt; → n (θ = 60°) → z
+up = np.array([1, 0], dtype=complex)
+t = np.radians(60)
+n60, z = [np.sin(t), 0, np.cos(t)], [0, 0, 1]
+Pn, Pm, Zm = proj(n60), proj(n60, -1), proj(z, -1)
+assert abs(prob(up, Pn) - 3 / 4) &lt; 1e-12
+assert abs(prob(up, Pn, Zm) - 3 / 16) &lt; 1e-12
+assert prob(up, Zm) &lt; 1e-12                   # 가운데 장치가 없으면 0
+kept = prob(up, Pn, Zm) + prob(up, Pm, Zm)    # 두 빔을 따로 셈
+merged = prob(up, Pn + Pm, Zm)                # 두 빔을 다시 합침
+assert abs(kept - 3 / 8) &lt; 1e-12 and merged &lt; 1e-12
+
+# 2) 원자를 하나씩 보낸다: 공준 3으로 뽑고 공준 4로 상태를 바꾼다
+def compare(axes, N, rng):    # 기록, 확률, 빈도, 차이/표준 오차
+    pairs = [(proj(n), proj(n, -1)) for n in axes]
+    count = {}
+    for _ in range(N):
+        psi, record = up, ""
+        for plus, minus in pairs:
+            hit = rng.random() &lt; prob(psi, plus)
+            psi = (plus if hit else minus) @ psi
+            psi = psi / np.sqrt(prob(psi))
+            record += "+" if hit else "-"
+        count[record] = count.get(record, 0) + 1
+    for r in sorted(count):
+        p = prob(up, *[q[c == "-"] for q, c in zip(pairs, r)])
+        f, err = count[r] / N, np.sqrt(p * (1 - p) / N)
+        print(f"{r} {p:.4f} {f:.4f} {(f - p) / err:+.1f}")
+
+rng = np.random.default_rng(0)
+compare([n60, z], 10000, rng)
+
+# 3) 넓히기: 한 평면에 있지 않은 방향 셋
+print("---")
+compare([[1, 2, 2], [0, 3, 4], [2, -1, 2]], 10000, rng)</code></pre>
+      <pre class="code-out"><code>++ 0.5625 0.5568 -1.1
++- 0.1875 0.1909 +0.9
+-+ 0.0625 0.0649 +1.0
+-- 0.1875 0.1874 -0.0
+---
++++ 0.5370 0.5379 +0.2
+++- 0.2685 0.2765 +1.8
++-+ 0.0093 0.0090 -0.3
++-- 0.0185 0.0211 +1.9
+-++ 0.0037 0.0039 +0.3
+-+- 0.0019 0.0018 -0.1
+--+ 0.0537 0.0499 -1.7
+--- 0.1074 0.0999 -2.4</code></pre>
+      <p class="code-note">각 줄은 기록, 공준의 확률, 원자 10 000개에서 센 빈도, 그리고 둘의 차이를 표준 오차 \(\sqrt{p(1 - p)/N}\)으로 나눈 값이다. 위의 네 줄이 손 계산의 연쇄이고 <code>+-</code>의 확률이 \(\tfrac3{16} = 0.1875\)이다. <code>+-</code>와 <code>--</code>를 더하면 두 빔을 모두 기록한 \(\tfrac38\)이다. 아래 여덟 줄에서 <code>+++</code>의 확률은 이웃한 두 방향마다 식 <a class="ref" href="#eq-spin-overlap"></a>을 곱한 \(\tfrac56\cdot\tfrac{29}{30}\cdot\tfrac23 = \tfrac{29}{54} = 0.5370\)이다. 마지막 열이 대부분 \(\pm2\) 안에 있으므로 표본은 공준의 확률과 어긋나지 않는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 1.5 -->
+  <section id="s5">
+    <h2>양립 가능한 관측 가능량과 불확정성 관계</h2>
+    <p><a class="ref" href="#ex-three-level-measurement"></a>에서는 \(A\)와 \(B\)를 어느 순서로 재어도 확률이 같았다. 스핀에서는 다르다. 상태 \(\lvert+\rangle\)에서 \(S_z\)를 먼저 재면 −가 나올 일이 없지만, \(S_x\)를 먼저 재고 나면 \(S_z\)는 반반이다. 두 양이 함께 정해진 값을 가질 수 있는지, 없다면 두 값이 얼마나 흩어져야 하는지가 이 절의 질문이다. 두 질문의 답은 모두 교환자에 있다.</p>
+    <h3 id="s5-compatible">함께 잴 수 있는 양</h3>
+    <div class="box def" id="def-compatible-observables"><div class="box-h">양립 가능한 관측 가능량</div>
+      <p>관측 가능량 \(A\)와 \(B\)의 모든 스펙트럼 사영이 서로 교환하면, 곧 고유값만 있을 때 모든 \(a\), \(b\)에서 \(P_aP_b = P_bP_a\)이면 \(A\)와 \(B\)가 <span class="term">양립 가능</span> <span class="en">(compatible)</span>하다고 한다.</p>
+    </div>
+    <p>유한 차원에서 이 조건은 \([A, B] = 0\)과 같다. 사영이 교환하면 식 <a class="ref" href="#eq-observable-spectral-decomposition"></a>의 합도 교환하고, 거꾸로 사영은 식 <a class="ref" href="#eq-projector-interpolation"></a>처럼 \(A\)나 \(B\)의 다항식이므로 \([A, B] = 0\)이면 사영도 교환한다. 비유계 연산자에서는 \([A, B]\)의 정의역이 문제가 되므로 사영으로 정의한다.</p>
+    <div class="box thm" id="thm-compatible-measurement-order"><div class="box-h">양립 가능성과 측정의 순서</div>
+      <p>\(A\)와 \(B\)가 각각 고유벡터의 정규직교 기저를 갖는 관측 가능량이면 다음 셋은 서로 같다.</p>
+      <ol>
+        <li>\(A\)와 \(B\)는 양립 가능하다.</li>
+        <li>\(A\)와 \(B\)의 공통 고유벡터로 이루어진 정규직교 기저가 있다.</li>
+        <li>모든 상태와 모든 고유값 \(a\), \(b\)에서, 이어서 잰 두 값이 \(a\)와 \(b\)일 확률은 재는 순서와 무관하다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1 ⇒ 2) \(P_aP_b = P_bP_a\)이면 \(P_aP_b\)는 자기수반이고 제곱해도 그대로이므로 사영이고, 그 치역의 벡터는 \(A = a\)와 \(B = b\)의 공통 고유벡터다. 서로 다른 쌍의 사영은 곱이 0이고 \(\sum_{a,b}P_aP_b = 1\)이므로, 0이 아닌 치역마다 정규직교 기저를 골라 모으면 된다. 유한 차원이면 <a href="../../math-phys/chapters/ch08.html#thm-simultaneous-diag">학부 8장의 동시 대각화</a>다.</p>
+    <p>(2 ⇒ 1) 공통 고유벡터의 기저에서 모든 \(P_a\)와 \(P_b\)는 0과 1만 있는 대각 행렬이므로 교환한다.</p>
+    <p>(1 ⇒ 3) \(P_bP_a = P_aP_b\)이면 식 <a class="ref" href="#eq-sequential-probability"></a>의 두 순서가 같다.</p>
+    <p>(3 ⇒ 1) 순서와 무관하면 모든 \(\lvert\psi\rangle\)에서 \(\langle\psi\vert(P_aP_bP_a - P_bP_aP_b)\vert\psi\rangle = 0\)이다. 괄호 안은 자기수반이므로 0이고, 두 곱을 함께 \(Q = P_aP_bP_a = P_bP_aP_b\)로 쓸 수 있다. \(X = P_aP_b - P_bP_a\)로 두면</p>
+    <div class="formula" id="eq-projector-commutator-norm">\[ \begin{aligned} X^\dagger X &= (P_bP_a - P_aP_b)(P_aP_b - P_bP_a) \\ &= P_bP_aP_b - (P_bP_aP_b)P_a \\ &\quad - (P_aP_bP_a)P_b + P_aP_bP_a \end{aligned} \]</div>
+    <p>이다. \((P_bP_aP_b)P_a = QP_a = P_aP_bP_aP_a = Q\)이고 같은 이유로 \((P_aP_bP_a)P_b = QP_b = Q\)이므로 \(X^\dagger X = Q - Q - Q + Q = 0\)이다. 따라서 모든 \(\lvert\psi\rangle\)에서 \(\lVert X\psi\rVert = 0\), 곧 \(X = 0\)이다. ∎</p>
+    <p>양립 가능한 양은 함께 재어도 서로의 값을 흐트러뜨리지 않는다. 그래서 고유값 하나로 상태가 정해지지 않을 때, 양립 가능한 양을 더 재어 상태를 하나로 좁힐 수 있다.</p>
+    <div class="box def" id="def-csco"><div class="box-h">완전한 가환 관측량 집합</div>
+      <p>둘씩 양립 가능한 관측 가능량 \(A, B, C, \ldots\)의 공통 고유 공간이 모두 1차원이면 이 모임을 <span class="term">완전한 가환 관측량 집합</span> <span class="en">(complete set of commuting observables, CSCO)</span>이라 한다. 고유값의 목록 \((a, b, c, \ldots)\)가 상태를 하나로 정하므로 \(\lvert a, b, c, \ldots\rangle\)로 이름 붙인다.</p>
+    </div>
+    <div class="box ex" id="ex-three-level-csco"><div class="box-h">두 양의 값으로 상태에 이름 붙이기</div>
+      <p><a class="ref" href="#ex-three-level-projectors"></a>의 \(A\)와 \(B\)에 대해 (가) 공통 고유벡터의 기저를 구하라. (나) \(\{A\}\), \(\{B\}\), \(\{A, B\}\) 가운데 완전한 가환 관측량 집합은 어느 것인가? (다) 임의의 상태에서 출발해 \((\lvert1\rangle - \lvert2\rangle)/\sqrt2\)인 계를 준비하는 방법을 말하라.</p>
+      <p><b>풀이.</b> (가) \(A = 1\)인 공간은 \(\lvert1\rangle\), \(\lvert2\rangle\)가 만들고, \(B\)는 이 안에서 두 벡터를 맞바꾼다. 따라서 공통 고유벡터는 다음 셋이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>공통 고유벡터</th><th>\(A\)</th><th>\(B\)</th></tr></thead>
+        <tbody>
+          <tr><td>\((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)</td><td>\(1\)</td><td>\(1\)</td></tr>
+          <tr><td>\((\lvert1\rangle - \lvert2\rangle)/\sqrt2\)</td><td>\(1\)</td><td>\(-1\)</td></tr>
+          <tr><td>\(\lvert3\rangle\)</td><td>\(-1\)</td><td>\(1\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>(나) \(A\)만으로는 첫째와 둘째가, \(B\)만으로는 첫째와 셋째가 구별되지 않는다. 쌍 \((a, b)\)는 셋이 모두 다르므로 \(\{A, B\}\)가 완전하다. (다) \(A\)와 \(B\)를 차례로 재어 \((1, -1)\)이 나온 것만 남긴다. <a class="ref" href="#ex-three-level-measurement"></a>의 상태에서는 확률 \(\tfrac1{18}\)로 성공한다.</p>
+      <p><b>확인.</b> 표의 세 벡터는 서로 직교하고, 같은 쌍 \((a, b)\)가 두 번 나오지 않는다. \((-1, -1)\)은 없는 쌍이고 앞 예제에서 그 확률이 0이었다.</p>
+      <p><b>어디에 쓰이나.</b> 수소 원자의 준위는 에너지만으로는 축퇴해 있고, 각운동량까지 함께 재어야 상태가 정해진다. <a href="ch08.html#eq-hydrogen-levels">8장의 수소의 준위</a>에 붙는 이름 \(\lvert n, l, m\rangle\)이 이런 목록이다.</p>
+    </div>
+
+    <h3 id="s5-robertson">불확정성 관계</h3>
+    <p>양립 가능하지 않은 두 양에는 공통 고유벡터의 기저가 없다. 그러면 두 양이 모두 좁게 모인 상태를 만드는 데 한계가 있을 것이다. 그 한계를 \(\Delta A\)와 \(\Delta B\)의 곱으로 적은 것이 <span class="term">불확정성 관계</span> <span class="en">(uncertainty relation)</span>이고, 임의의 두 양에 대한 꼴이 <span class="term">로버트슨 부등식</span> <span class="en">(Robertson inequality)</span>이다(H. P. Robertson, Phys. Rev. 34, 163 (1929)). 정의역에 대한 가정이 들어가는 자리를 함께 적는다.</p>
+    <div class="box thm" id="thm-robertson-uncertainty"><div class="box-h">로버트슨 부등식</div>
+      <p>\(A\)와 \(B\)가 자기수반이고, 크기 1인 \(\lvert\psi\rangle\)에 \(AB\)와 \(BA\)를 모두 작용할 수 있다고 하자(\(\psi \in \mathcal D(AB) \cap \mathcal D(BA)\)). 그러면</p>
+      <div class="formula" id="eq-schrodinger-uncertainty">\[ \begin{aligned} (\Delta A)^2(\Delta B)^2 &\ge \Big(\tfrac12\langle\{A, B\}\rangle - \langle A\rangle\langle B\rangle\Big)^2 \\ &\quad + \tfrac14\,\lvert\langle[A, B]\rangle\rvert^2 \end{aligned} \]</div>
+      <p>이고, 첫 항을 버리면</p>
+      <div class="formula" id="eq-robertson-uncertainty">\[ \Delta A\,\Delta B \ge \tfrac12\,\lvert\langle[A, B]\rangle\rvert \]</div>
+      <p>이다. 앞의 식에서 등호는 두 벡터 \((A - \langle A\rangle)\lvert\psi\rangle\)와 \((B - \langle B\rangle)\lvert\psi\rangle\)가 나란할 때(한쪽이 다른 쪽의 상수배일 때), 그리고 그때만 성립한다. 뒤의 식의 등호에는 앞의 식에서 버린 항이 0이라는 조건이 더 필요하다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(A_0 = A - \langle A\rangle\), \(B_0 = B - \langle B\rangle\)로 쓰면 \(\Delta A = \lVert A_0\psi\rVert\), \(\Delta B = \lVert B_0\psi\rVert\)이다. 코시-슈바르츠 부등식에서</p>
+    <div class="formula" id="eq-uncertainty-cauchy">\[ \Delta A\,\Delta B \ge \lvert\langle A_0\psi\vert B_0\psi\rangle\rvert \]</div>
+    <p>이고, 등호의 조건은 두 벡터가 나란한 것이다. 여기까지는 \(\lvert\psi\rangle\)가 \(A\)와 \(B\)의 정의역에 모두 들기만 하면 된다.</p>
+    <p>(2) 이제 정의역의 가정을 쓴다. \(B\lvert\psi\rangle\)에 \(A\)를 작용할 수 있으므로 \(A_0\)를 오른쪽으로 옮겨 \(\langle A_0\psi\vert B_0\psi\rangle = \langle\psi\vert A_0B_0\vert\psi\rangle\)로 쓸 수 있다. 곱을 반교환자와 교환자로 나누면 \(A_0B_0 = \tfrac12\{A_0, B_0\} + \tfrac12[A_0, B_0]\)이다. 상수는 교환자에서 사라지므로 \([A_0, B_0] = [A, B]\)이고, \(\langle\{A_0, B_0\}\rangle = \langle\{A, B\}\rangle - 2\langle A\rangle\langle B\rangle\)이다.</p>
+    <p>(3) 복소수 \(z = \langle A_0\psi\vert B_0\psi\rangle\)의 켤레는 \(\langle B_0\psi\vert A_0\psi\rangle = \langle\psi\vert B_0A_0\vert\psi\rangle\)이다. 따라서 \(z + z^* = \langle\{A_0, B_0\}\rangle\), \(z - z^* = \langle[A, B]\rangle\)이고, 앞의 것은 실수, 뒤의 것은 순허수다.</p>
+    <div class="formula" id="eq-uncertainty-real-imaginary">\[ \lvert z\rvert^2 = \Big(\frac{z + z^*}2\Big)^2 + \Big\lvert\frac{z - z^*}2\Big\rvert^2 \]</div>
+    <p>을 (1)의 제곱에 넣으면 식 <a class="ref" href="#eq-schrodinger-uncertainty"></a>이다. 실수의 제곱인 첫 항을 버리고 제곱근을 취하면 식 <a class="ref" href="#eq-robertson-uncertainty"></a>이고, 등호의 조건은 (1)의 조건에 첫 항이 0이라는 조건을 더한 것이다. ∎</p>
+    <p>식 <a class="ref" href="#eq-schrodinger-uncertainty"></a>을 슈뢰딩거 꼴이라 한다. 위치와 운동량에서는 교환자가 상수 \(i\hbar\)여서 오른쪽이 상태와 무관한 \(\hbar/2\)가 된다(<a href="ch02.html#eq-canonical-commutation">2장의 정준 교환 관계</a>). 스핀에서는 오른쪽도 상태에 따라 변한다.</p>
+
+    <div class="box ex" id="ex-spin-uncertainty"><div class="box-h">스핀 ½에서 \(\Delta S_x\,\Delta S_y\)</div>
+      <p>상태 \(\lvert{+}\hat{\mathbf n}\rangle\), \(\hat{\mathbf n} = (n_x, n_y, n_z)\)에 대해 (가) 로버트슨 부등식의 양변을 구하고 부등식을 직접 확인하라. (나) 등호가 되는 상태를 모두 구하라. (다) 슈뢰딩거 꼴에서는 언제 등호가 되는가?</p>
+      <p><b>풀이.</b> (가) \(\langle S_i\rangle = \tfrac\hbar2n_i\)이고 \(S_i^2 = \tfrac{\hbar^2}4\)이므로 \(\Delta S_i = \tfrac\hbar2\sqrt{1 - n_i^2}\)이다. 식 <a class="ref" href="#eq-spin-half-commutator"></a>에서 오른쪽은 \(\tfrac\hbar2\lvert\langle S_z\rangle\rvert\)이므로 부등식은</p>
+      <div class="formula" id="eq-spin-uncertainty">\[ \frac{\hbar^2}4\sqrt{(1 - n_x^2)(1 - n_y^2)} \ge \frac{\hbar^2}4\,\lvert n_z\rvert \]</div>
+      <p>이다. \(n_z^2 = 1 - n_x^2 - n_y^2\)이므로 양변을 제곱한 차이는 \((\hbar^2/4)^2\,n_x^2n_y^2 \ge 0\)이다.</p>
+      <p>(나) 등호는 \(n_xn_y = 0\)일 때, 곧 \(\hat{\mathbf n}\)이 \(yz\) 평면이나 \(xz\) 평면에 있을 때다. \(\lvert\pm\rangle\)에서는 양변이 \(\hbar^2/4\)이고, \(\lvert\pm\hat{\mathbf x}\rangle\)과 \(\lvert\pm\hat{\mathbf y}\rangle\)에서는 양변이 0이다.</p>
+      <p>(다) \(\{S_x, S_y\} = 0\)이므로 버린 항은 \(\langle S_x\rangle^2\langle S_y\rangle^2 = (\hbar^2/4)^2n_x^2n_y^2\)이고, 이것이 (가)의 차이를 정확히 메운다. 모든 순수 상태에서 등호다.</p>
+      <p><b>확인.</b> (다)는 계산 없이도 보인다. \((A - \langle A\rangle)\lvert\psi\rangle\)는 언제나 \(\lvert\psi\rangle\)에 수직인데, 2차원에서 \(\lvert\psi\rangle\)에 수직인 방향은 하나뿐이므로 두 벡터가 늘 나란하다.</p>
+      <p><b>어디에 쓰이나.</b> 위치와 운동량에서 등호를 이루는 상태를 찾는 문제가 <a href="ch02.html#thm-minimum-uncertainty-gaussian">2장의 최소 불확정성 상태</a>이고, 답은 가우스 파속이다.</p>
+    </div>
+    <p>이 예에서 두 가지를 더 읽을 수 있다. 하나는 오른쪽이 0이 될 수 있다는 것이다. \(\lvert{+}\hat{\mathbf x}\rangle\)에서 \(\Delta S_x = 0\)이므로 곱은 0이지만 \(\Delta S_y = \hbar/2\)이다. 부등식이 0을 허용한다고 두 양이 함께 정해지는 것은 아니다. 다른 하나는 \(\Delta A\)와 \(\Delta B\)가 무엇의 폭인가이다.</p>
+    <div class="callout warn"><strong>한 원자의 두 측정이 아니다</strong><p>\(\Delta A\)와 \(\Delta B\)는 같은 상태로 준비한 계들을 두 무리로 나누어, 한 무리에서는 \(A\)만, 다른 무리에서는 \(B\)만 잰 값의 표준 편차다. 측정 장치의 정밀도나 \(A\)를 재는 일이 \(B\)를 흐트러뜨리는 정도를 말하는 식이 아니다. 불확정성 관계는 측정이 아니라 상태에 대한 정리다.</p></div>
+    <div class="callout warn"><strong>정의역의 가정이 깨지는 곳: 원 위의 각</strong><p>원 위의 입자에서 각 \(\phi \in [0, 2\pi)\)와 각운동량 \(L = -i\hbar\,d/d\phi\)를 보자. 식으로는 \([\phi, L] = i\hbar\)이므로 \(\Delta\phi\,\Delta L \ge \hbar/2\)일 것 같다. 그런데 \(L\)의 고유 상태 \(e^{im\phi}/\sqrt{2\pi}\)에서는 \(\Delta L = 0\)이고 \(\Delta\phi = \pi/\sqrt3\)은 유한해서 곱이 0이다. 모순이 아니라 가정이 깨진 것이다. \(L\)의 정의역에는 \(\psi(0) = \psi(2\pi)\)라는 조건이 있는데 \(\phi\,e^{im\phi}\)는 이 조건을 어기므로 \(L\phi\)를 작용할 수 없다. 올바른 한계는 <a class="ref" href="#prob-angle-uncertainty"></a>에서 구한다. 실수축의 위치와 운동량도 비유계라 같은 가정이 필요하다(<a href="../../math-phys-grad/chapters/ch10.html#ex-position-momentum-unbounded">대학원 수리 10장의 유계가 아닌 위치와 운동량</a>).</p></div>
+  </section>
+
+  <!-- ============================================================ 1.6 -->
+  <section id="s6">
+    <h2>밀도 연산자</h2>
+    <p>오븐에서 막 나온 은 원자의 스핀은 어떤 켓으로 적는가? 어느 방향의 장치에 넣어도 반반으로 갈라진다. 그런데 1.2절에서 두 준위 계의 켓은 모두 어떤 방향 \(\hat{\mathbf n}\)의 \(\lvert{+}\hat{\mathbf n}\rangle\)이고, 그 방향의 장치에서는 반드시 +가 나온다. 따라서 오븐의 빔을 적는 켓은 없다. 원자마다 상태가 다르거나 상태를 다 알지 못할 때 쓰는 더 넓은 '상태'가 필요하다. 1.7절에서는 둘로 된 계의 한쪽만 볼 때도 같은 대상이 나온다.</p>
+    <h3 id="s6-definition">섞인 상태를 적는 연산자</h3>
+    <p>상태 \(\lvert\psi_i\rangle\)인 계가 비율 \(p_i\)(\(p_i \ge 0\), \(\sum_ip_i = 1\))로 섞여 있다고 하자. \(\lvert\psi_i\rangle\)끼리 직교할 필요는 없다. \(A\)의 평균은 상태마다의 기댓값을 비율로 더한 것이고, 정규직교 기저 \(\{\lvert n\rangle\}\)을 끼워 넣으면 대각합으로 쓸 수 있다.</p>
+    <div class="formula" id="eq-ensemble-average">\[ \begin{aligned} \sum_ip_i\langle\psi_i\vert A\vert\psi_i\rangle &= \sum_{i, n}p_i\langle n\vert A\vert\psi_i\rangle\langle\psi_i\vert n\rangle \\ &= \operatorname{tr}\Big(A\sum_ip_i\lvert\psi_i\rangle\langle\psi_i\rvert\Big) \end{aligned} \]</div>
+    <p>섞은 방법은 괄호 안의 연산자 하나로만 들어간다. 이 연산자가 이 빔에 대해 잴 수 있는 모든 것을 담는다.</p>
+    <div class="box def" id="def-density-operator"><div class="box-h">밀도 연산자</div>
+      <p>자기수반이고, 모든 \(\lvert\phi\rangle\)에서 \(\langle\phi\vert\rho\vert\phi\rangle \ge 0\)이고, 대각합이 1인 연산자 \(\rho\)를 <span class="term">밀도 연산자</span> <span class="en">(density operator)</span>라 한다. \(\rho = \lvert\psi\rangle\langle\psi\rvert\)이면 <span class="term">순수 상태</span>, 이 꼴로 쓸 수 없으면 <span class="term">혼합 상태</span> <span class="en">(mixed state)</span>라 한다. <a class="ref" href="#post-born"></a>과 <a class="ref" href="#post-collapse"></a>는 다음 꼴이 된다.</p>
+      <div class="formula" id="eq-density-operator-rules">\[ \begin{aligned} \Pr(a) &= \operatorname{tr}(\rho P_a) \\ \langle A\rangle &= \operatorname{tr}(\rho A) \\ \rho &\longrightarrow \frac{P_a\rho P_a}{\operatorname{tr}(\rho P_a)} \end{aligned} \]</div>
+      <p>값이 집합 \(\Omega\)에 든다는 것만 가려낸 측정에서는 \(P_a\)를 \(E_A(\Omega)\)로 바꾼다.</p>
+    </div>
+    <p>섞은 상태의 \(\rho = \sum_ip_i\lvert\psi_i\rangle\langle\psi_i\rvert\)는 정의의 세 조건을 만족한다. \(\langle\phi\vert\rho\vert\phi\rangle = \sum_ip_i\lvert\langle\phi\vert\psi_i\rangle\rvert^2 \ge 0\)이고 대각합은 \(\sum_ip_i = 1\)이다. 거꾸로 세 조건을 만족하는 \(\rho\)는 고유벡터 \(\lvert n\rangle\)과 고유값 \(p_n \ge 0\)으로 \(\rho = \sum_np_n\lvert n\rangle\langle n\rvert\)이므로, 언제나 어떤 섞음을 나타낸다. 무한 차원에서는 \(\rho\)가 대각합류여야 대각합이 뜻을 갖고(<a href="../../math-phys-grad/chapters/ch11.html#def-trace-class">대학원 수리 11장의 대각합류 연산자</a>), 그때도 고유값의 합으로 쓸 수 있다. 무한 차원의 대각합은 \(\operatorname{Tr}\)로 쓴다(18장).</p>
+    <p>측정 뒤의 상태도 확인하자. \(a\)를 얻은 계들만 모으면 \(\lvert\psi_i\rangle\)에서 온 몫은 비율 \(p_i\lVert P_a\psi_i\rVert^2\)이고 상태는 \(P_a\lvert\psi_i\rangle/\lVert P_a\psi_i\rVert\)이다. 곱해 더하면 \(\sum_ip_iP_a\lvert\psi_i\rangle\langle\psi_i\rvert P_a = P_a\rho P_a\)이고, 대각합으로 나눈 것이 식 <a class="ref" href="#eq-density-operator-rules"></a>의 셋째 줄이다. 재기는 했지만 결과를 보지 않았다면 모든 \(a\)를 확률대로 섞는다.</p>
+    <div class="formula" id="eq-nonselective-measurement">\[ \rho \;\longrightarrow\; \sum_aP_a\rho P_a \]</div>
+    <p>\(A\)의 고유벡터 기저에서 이 식은 서로 다른 고유값을 잇는 비대각 성분만 지운다. 1.4절에서 간섭을 만든 교차 항이 바로 그 성분이다.</p>
+    <p>주어진 \(\rho\)가 순수 상태인지는 \(\operatorname{tr}\rho^2\) 하나로 가려진다. 이 수를 <span class="term">순수도</span> <span class="en">(purity)</span>라 한다.</p>
+    <div class="box thm" id="thm-pure-state-criterion"><div class="box-h">순수 상태의 판정</div>
+      <p>밀도 연산자 \(\rho\)는 \(\operatorname{tr}\rho^2 \le 1\)을 만족하고, 등호는 \(\rho\)가 순수 상태일 때, 그리고 그때만 성립한다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>고유값 \(p_n \ge 0\), \(\sum_np_n = 1\)에 대해 \(\operatorname{tr}\rho^2 = \sum_np_n^2 = \big(\sum_np_n\big)^2 - \sum_{m \ne n}p_mp_n \le 1\)이다. 등호이면 \(m \ne n\)인 모든 곱 \(p_mp_n\)이 0이므로 0이 아닌 고유값은 하나뿐이고, 합이 1이므로 그 값은 1이다. 그러면 \(\rho = \lvert n\rangle\langle n\rvert\)이다. 거꾸로 \(\rho = \lvert\psi\rangle\langle\psi\rvert\)이면 \(\rho^2 = \rho\)이고 대각합은 1이다.</p>
+      </details>
+    </div>
+
+    <h3 id="s6-bloch">블로흐 공</h3>
+    <p>두 준위 계의 \(\rho\)를 모두 적어 보자. 2×2 에르미트 행렬은 \(\mathbf 1\)과 세 파울리 행렬의 실수 결합으로 하나로 쓰인다(<a href="../../math-phys/chapters/ch09.html#prob-pauli-expansion">학부 9장의 파울리 전개</a>). \(\operatorname{tr}\boldsymbol\sigma = 0\)이고 \(\operatorname{tr}\rho = 1\)이므로 \(\mathbf 1\)의 계수는 \(\tfrac12\)이다. 나머지를 실수 벡터 \(\mathbf a\)로 쓰면</p>
+    <div class="formula" id="eq-bloch-vector">\[ \begin{aligned} \rho &= \tfrac12(\mathbf 1 + \mathbf a\cdot\boldsymbol\sigma) \\ \mathbf a &= \operatorname{tr}(\rho\,\boldsymbol\sigma) = \tfrac2\hbar\langle\mathbf S\rangle \\ \lvert\mathbf a\rvert &\le 1 \end{aligned} \]</div>
+    <p>이다. 둘째 줄의 첫 등식은 \(\operatorname{tr}(\sigma_i\sigma_j) = 2\delta_{ij}\)에서 나온다. \(\mathbf a\)를 <span class="term">블로흐 벡터</span> <span class="en">(Bloch vector)</span>라 한다. \(\hat{\mathbf a}\cdot\boldsymbol\sigma\)의 고유값이 \(\pm1\)이므로 \(\rho\)의 고유값은 \(\tfrac12(1 \pm \lvert\mathbf a\rvert)\)이고, 이것이 음수가 아니려면 \(\lvert\mathbf a\rvert \le 1\)이어야 한다. 또 \(\operatorname{tr}\rho^2 = \tfrac12(1 + \lvert\mathbf a\rvert^2)\)이다. 순수 상태는 \(\lvert\mathbf a\rvert = 1\)인 구면이고(식 <a class="ref" href="#eq-spin-projector"></a>에서 \(\mathbf a = \hat{\mathbf n}\)), 혼합 상태는 그 안쪽을 채운다. 가운데 점 \(\mathbf a = 0\), 곧 \(\rho = \tfrac12\mathbf 1\)이 어느 방향에서도 반반인 오븐의 빔이다.</p>
+
+    <div class="box ex" id="ex-equal-density-operators"><div class="box-h">섞는 방법이 달라도 같은 밀도 연산자</div>
+      <p>(가) \(\lvert+\rangle\)와 \(\lvert-\rangle\)를 반씩 섞은 빔과 \(\lvert{+}\hat{\mathbf x}\rangle\)와 \(\lvert{-}\hat{\mathbf x}\rangle\)를 반씩 섞은 빔의 \(\rho\)를 구하라. (나) \(\lvert+\rangle\)와 \(\lvert{+}\hat{\mathbf x}\rangle\)를 반씩 섞은 빔의 블로흐 벡터, \(\rho\)의 고유값, \(\operatorname{tr}\rho^2\)을 구하라. (다) (나)와 같은 \(\rho\)를 직교하는 두 상태를 섞어 만들어라.</p>
+      <p><b>풀이.</b> (가) 섞으면 블로흐 벡터도 비율대로 평균된다. \(\rho\)가 \(\mathbf a\)의 일차식이기 때문이다. 두 경우 모두 \(\tfrac12\hat{\mathbf n} + \tfrac12(-\hat{\mathbf n}) = 0\)이므로 \(\rho = \tfrac12\mathbf 1\)이다.</p>
+      <p>(나) \(\mathbf a = \tfrac12\hat{\mathbf z} + \tfrac12\hat{\mathbf x}\)이고 \(\lvert\mathbf a\rvert = 1/\sqrt2\)이다. 고유값은 \(\tfrac12(1 \pm 1/\sqrt2) = 0.854, 0.146\)이고 \(\operatorname{tr}\rho^2 = \tfrac12(1 + \tfrac12) = \tfrac34\)이다.</p>
+      <p>(다) \(\mathbf a\)와 나란한 방향 \(\hat{\mathbf n} = (\hat{\mathbf x} + \hat{\mathbf z})/\sqrt2\)의 두 상태 \(\lvert\pm\hat{\mathbf n}\rangle\)을 고유값 0.854와 0.146의 비율로 섞는다. 블로흐 벡터가 \((0.854 - 0.146)\hat{\mathbf n} = \mathbf a\)이다.</p>
+      <p><b>확인.</b> \(\langle+\vert\rho\vert+\rangle = \tfrac12(1 + a_z) = \tfrac34\)이고, 섞은 비율로 직접 세면 \(\tfrac12\cdot1 + \tfrac12\cdot\tfrac12 = \tfrac34\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 확률은 모두 \(\operatorname{tr}(\rho P)\)이므로 \(\rho\)가 같은 두 빔은 어떤 측정으로도 구별할 수 없다. 1.8절에서 이 사실이 얽힌 짝으로 신호를 보낼 수 없다는 결론을 준다(<a class="ref" href="#prob-no-signalling"></a>). 『함수적 재규격화군』 1장의 앙상블도 이런 \(\rho\)다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 290" role="img" aria-label="블로흐 공의 xz 단면. 안쪽의 점 a = (0, 0, 1/2)를 지나는 현 세 개: z축 위의 현, 수평 현, 기운 현"><text x="12" y="20" class="t">(가) 한 점을 지나는 현들</text><circle cx="190" cy="156" r="108" class="f-surface"/><line x1="64" y1="156" x2="316" y2="156" class="s-grid"/><line x1="190" y1="278" x2="190" y2="34" class="s-grid"/><line x1="190" y1="48" x2="190" y2="264" class="s-acc"/><line x1="96.5" y1="102" x2="283.5" y2="102" class="s-acc2"/><line x1="298" y1="156" x2="125.2" y2="69.6" class="s-line" stroke-dasharray="6 4"/><circle cx="190" cy="48" r="3.5" class="f-dim"/><circle cx="190" cy="264" r="3.5" class="f-dim"/><circle cx="96.5" cy="102" r="3.5" class="f-dim"/><circle cx="283.5" cy="102" r="3.5" class="f-dim"/><circle cx="298" cy="156" r="3.5" class="f-dim"/><circle cx="125.2" cy="69.6" r="3.5" class="f-dim"/><circle cx="190" cy="102" r="5" class="f-acc"/><text x="182" y="122" class="t-math acc" text-anchor="end"><tspan font-weight="700">a</tspan></text><text x="198" y="42" class="t-math acc">¾</text><text x="198" y="281" class="t-math acc">¼</text><text x="87.5" y="108" class="t-math acc2" text-anchor="end">½</text><text x="292.5" y="108" class="t-math acc2">½</text><text x="305" y="148" class="t-math">⅜</text><text x="119.2" y="63.6" class="t-math" text-anchor="end">⅝</text><text x="322" y="172" class="t-math dim" text-anchor="middle"><tspan font-style="italic">x</tspan></text><text x="178" y="38" class="t-math dim" text-anchor="middle"><tspan font-style="italic">z</tspan></text></svg><svg viewBox="0 0 380 290" role="img" aria-label="블로흐 벡터의 길이에 대한 엔트로피와 순수도. 엔트로피는 길이 0에서 0.693, 길이 1에서 0이고 순수도는 0.5에서 1로 오른다"><text x="12" y="20" class="t">(나) 엔트로피와 순수도</text><line x1="56" y1="192.5" x2="346" y2="192.5" class="s-grid"/><text x="48" y="197.5" class="t-math" text-anchor="end" style="font-size:14px">0.25</text><line x1="56" y1="145" x2="346" y2="145" class="s-grid"/><text x="48" y="150" class="t-math" text-anchor="end" style="font-size:14px">0.5</text><line x1="56" y1="97.5" x2="346" y2="97.5" class="s-grid"/><text x="48" y="102.5" class="t-math" text-anchor="end" style="font-size:14px">0.75</text><line x1="56" y1="50" x2="346" y2="50" class="s-grid"/><text x="48" y="55" class="t-math" text-anchor="end" style="font-size:14px">1</text><text x="48" y="245" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="56" y1="240" x2="56" y2="245" class="s-line"/><text x="56" y="260" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="201" y1="240" x2="201" y2="245" class="s-line"/><text x="201" y="260" class="t-math" text-anchor="middle" style="font-size:14px">0.5</text><line x1="346" y1="240" x2="346" y2="245" class="s-line"/><text x="346" y="260" class="t-math" text-anchor="middle" style="font-size:14px">1</text><line x1="56" y1="240" x2="354" y2="240" class="s-line"/><line x1="56" y1="240" x2="56" y2="38" class="s-line"/><path d="M56,108.3 L70.5,108.5 L85,109.3 L99.5,110.4 L114,112.1 L128.5,114.3 L143,117 L157.5,120.2 L172,123.9 L186.5,128.2 L201,133.2 L215.5,138.7 L230,144.9 L244.5,151.9 L259,159.7 L273.5,168.4 L288,178.2 L302.5,189.4 L317,202.3 L322.8,208.1 L324.2,209.6 L325.7,211.2 L327.2,212.8 L328.6,214.4 L330.1,216.1 L331.5,217.8 L333,219.6 L334.4,221.4 L335.8,223.3 L337.3,225.2 L338.8,227.2 L340.2,229.4 L341.6,231.6 L343.1,234 L344.6,236.7 L346,240" class="s-acc" style="stroke-width:3"/><path d="M56,145 L70.5,144.8 L85,144.1 L99.5,142.9 L114,141.2 L128.5,139.1 L143,136.4 L157.5,133.4 L172,129.8 L186.5,125.8 L201,121.2 L215.5,116.3 L230,110.8 L244.5,104.9 L259,98.4 L273.5,91.6 L288,84.2 L302.5,76.4 L317,68 L331.5,59.3 L346,50" class="s-acc2" style="stroke-width:3"/><circle cx="201" cy="133.2" r="4" class="f-acc"/><circle cx="201" cy="121.2" r="4" class="f-acc2"/><text x="264.8" y="183" class="t-math acc" text-anchor="end"><tspan font-style="italic">S</tspan>(ρ)</text><text x="264.8" y="84.2" class="t-math acc2" text-anchor="end">tr ρ<tspan baseline-shift="super" font-size="72%">2</tspan></text><text x="201" y="280" class="t" text-anchor="middle">블로흐 벡터의 길이 |<tspan font-weight="700">a</tspan>|</text></svg></div>
+      <figcaption><b>그림 1-3.</b> (가) 블로흐 공의 \(xz\) 단면. 안쪽 점 \(\mathbf a = (0, 0, \tfrac12)\)를 지나는 현마다 양 끝의 두 순수 상태를 섞어 같은 \(\rho\)를 만드는 방법이 하나씩 있다. 숫자는 섞는 비율이다(<a class="ref" href="#prob-mixture-decompositions"></a>). (나) 블로흐 벡터의 길이에 따른 엔트로피 \(S(\rho)\)와 순수도 \(\operatorname{tr}\rho^2\). 점은 (가)의 상태다.</figcaption>
+    </figure>
+    <div class="callout warn"><strong>중첩과 섞임은 다르다</strong><p>\(\lvert{+}\hat{\mathbf x}\rangle = (\lvert+\rangle + \lvert-\rangle)/\sqrt2\)와 "\(\lvert+\rangle\)와 \(\lvert-\rangle\)를 반씩 섞은 것"은 \(S_z\)를 재면 똑같이 반반이다. \(S_x\)를 재면 앞의 것은 언제나 +이고 뒤의 것은 반반이다. 차이는 \(\rho\)의 비대각 성분 \(\langle+\vert\rho\vert-\rangle\)에 있고, 앞의 것은 \(\tfrac12\), 뒤의 것은 0이다. 비대각 성분은 기저에 따라 달라지므로 "비대각 성분이 있으면 순수하다"고 하면 틀린다. 순수한지는 순수도가 정한다.</p></div>
+
+    <h3 id="s6-entropy">섞인 정도를 재는 수</h3>
+    <p>순수도는 섞였는지를 판정하지만 셈에 쓰기에는 불편하다. 서로 무관한 두 계를 함께 보면 이 값은 곱해진다. 더해지는 양을 원하면 로그를 취해야 한다. \(-\ln\operatorname{tr}\rho^2\)도 그런 양이지만, 여기서는 평균 정보량이라는 뜻이 있고 18장의 열 평형으로 이어지는 쪽을 쓴다. 고유벡터 \(\lvert n\rangle\)로 섞인 비율이 \(p_n\)일 때, 드물게 나오는 상태일수록 나왔을 때 얻는 정보가 크다고 보고 그 크기를 \(-\ln p_n\)으로 재자. 독립인 두 사건의 비율은 곱해지므로 이 수는 더해진다. 그 평균이 다음 양이다.</p>
+    <div class="box def" id="def-von-neumann-entropy"><div class="box-h">폰 노이만 엔트로피</div>
+      <p>밀도 연산자 \(\rho\)의 고유값을 \(p_n\)이라 할 때</p>
+      <div class="formula" id="eq-von-neumann-entropy">\[ S(\rho) = -\operatorname{tr}\rho\ln\rho = -\sum_np_n\ln p_n \]</div>
+      <p>을 <span class="term">폰 노이만 엔트로피</span> <span class="en">(von Neumann entropy)</span>라 한다. \(p\ln p \to 0\)(\(p \to 0^+\))이므로 \(p_n = 0\)인 항은 0으로 둔다. 단위가 없는 수다.</p>
+    </div>
+    <div class="box thm" id="thm-entropy-bounds"><div class="box-h">엔트로피의 범위</div>
+      <p>\(N\)차원 공간의 밀도 연산자는 \(0 \le S(\rho) \le \ln N\)을 만족한다. \(S(\rho) = 0\)은 순수 상태일 때, \(S(\rho) = \ln N\)은 \(\rho = \mathbf 1/N\)일 때, 그리고 그때만 성립한다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(0 \le p_n \le 1\)이므로 모든 항 \(-p_n\ln p_n\)은 음수가 아니고, 0이 되는 것은 \(p_n\)이 0이나 1일 때뿐이다. 합이 0이면 하나가 1이고 나머지가 0이므로 순수 상태다. 위쪽 한계는 \(\ln x \le x - 1\)(등호는 \(x = 1\))에서 나온다. \(p_n > 0\)인 항만 더하면</p>
+        <div class="formula">\[ \begin{aligned} &S(\rho) - \ln N = \sum_np_n\ln\frac1{Np_n} \\ &\quad \le \sum_np_n\Big(\frac1{Np_n} - 1\Big) \le 0 \end{aligned} \]</div>
+        <p>이다. 마지막 부등식은 0이 아닌 고유값이 많아야 \(N\)개라는 것이다. 등호이면 고유값 \(N\)개가 모두 \(1/N\)이다.</p>
+      </details>
+    </div>
+    <p>고르게 섞인 상태가 \(W\)개이면 \(S = \ln W\)이다. 그래서 \(e^S\)는 "고르게 섞였다면 몇 개의 상태가 섞인 것과 같은가"로 읽는다. 두 준위 계에서는 \(\lvert\mathbf a\rvert\)만의 함수이고, 그림 1-3 (나)처럼 가운데 점에서 가장 큰 값 \(\ln2 = 0.693\)을 갖는다. <a class="ref" href="#ex-equal-density-operators"></a>의 (나)는 \(0.416\)이다. 통계역학의 엔트로피는 온도가 정해진 상태의 \(S(\rho)\)에 볼츠만 상수를 곱한 것인데, 그 이야기는 <a href="ch18.html#thm-maximum-entropy-gibbs">18장</a>에서 처음부터 세운다. 이 장에서는 섞인 정도를 재는 수로만 쓴다.</p>
+    <div class="callout deep"><strong>밀도 연산자보다 넓은 상태는 없다: 글리슨 정리</strong><p>확률을 사영에 주는 규칙을 \(\operatorname{tr}(\rho P)\) 말고 다르게 정할 수는 없을까? 차원이 3 이상인 분해 가능한 힐베르트 공간에서, 사영마다 0과 1 사이의 수를 주되 서로 직교하는 (셀 수 있는 개수의) 사영의 합에는 수의 합을 주고 1에는 1을 주는 규칙은 모두 \(\Pr(P) = \operatorname{tr}(\rho P)\) 꼴이다(A. M. Gleason, J. Math. Mech. 6, 885 (1957)). 곧 <a class="ref" href="#post-observable"></a>의 사영이 사건을 나타낸다는 것과 확률의 덧셈만 받아들이면 보른 규칙의 꼴은 정해진다. 2차원에서는 \(P_+(\hat{\mathbf n})\)에 \(\tfrac12(1 + n_z^3)\)을 주는 규칙처럼 \(\operatorname{tr}(\rho P)\) 꼴이 아닌 것이 있다. 이 책은 이 정리를 증명하지 않고 쓰지도 않는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 1.7 -->
+  <section id="s7">
+    <h2>합성계와 얽힘</h2>
+    <p>스핀 ½인 입자 둘을 짝지어 만든 뒤 양쪽으로 멀리 보낸다. 짝을 알맞게 만들면, 한쪽 입자만 재었을 때 어느 방향에서나 반반이라 오븐의 빔과 구별되지 않는다. 그런데 양쪽을 같은 방향으로 재고 나중에 기록을 맞춰 보면 언제나 반대다. 부분은 가장 심하게 섞여 있는데 전체는 순수 상태다. 이런 상태가 어디서 나오고 부분이 얼마나 섞이는지가 이 절의 질문이다. 두 입자가 답을 미리 정해 두었다고 보면 안 되는지는 1.8절에서 묻는다.</p>
+    <h3 id="s7-composite">두 계를 합친 상태 공간</h3>
+    <div class="box def" id="def-composite-system"><div class="box-h">합성계와 얽힘</div>
+      <p>상태 공간이 \(\mathcal H_A\), \(\mathcal H_B\)인 두 계를 합친 계의 상태 공간은 텐서곱 \(\mathcal H_A \otimes \mathcal H_B\)이다. \(\{\lvert i\rangle\}\)과 \(\{\lvert\mu\rangle\}\)가 두 공간의 정규직교 기저이면 \(\lvert i, \mu\rangle = \lvert i\rangle \otimes \lvert\mu\rangle\)가 정규직교 기저이고, 차원은 곱해진다. \(A\)만 재는 양은 \(M \otimes 1\), \(B\)만 재는 양은 \(1 \otimes M'\)으로 작용한다.</p>
+      <div class="formula" id="eq-product-operators">\[ (M \otimes M')\big(\lvert\phi\rangle \otimes \lvert\chi\rangle\big) = M\lvert\phi\rangle \otimes M'\lvert\chi\rangle \]</div>
+      <p>순수 상태가 \(\lvert\phi\rangle \otimes \lvert\chi\rangle\)로 쓰이면 <span class="term">곱 상태</span> <span class="en">(product state)</span>, 그렇게 쓸 수 없으면 <span class="term">얽힌 상태</span> <span class="en">(entangled state)</span>라 한다.</p>
+    </div>
+    <p>텐서곱인 까닭은 둘이다. 따로 준비한 두 계의 결과가 나올 확률은 곱해져야 하고, 곱 상태에서 진폭이 \(\langle i\vert\phi\rangle\langle\mu\vert\chi\rangle\)로 곱해지므로 그렇게 된다. 또 <a class="ref" href="#post-state"></a>에 따라 곱 상태들의 중첩도 상태여야 한다. 이 규칙은 앞의 공준에서 유도되지 않는 가정이다. 공준으로 세는 교재도 있지만, 이 책은 번호를 붙이지 않고 합성계의 정의에 담는다. \(M \otimes 1\)과 \(1 \otimes M'\)은 교환하므로 <b>서로 다른 부분계의 양은 언제나 양립 가능하다.</b></p>
+    <p>스핀 둘의 기저는 \(\lvert{+}{+}\rangle, \lvert{+}{-}\rangle, \lvert{-}{+}\rangle, \lvert{-}{-}\rangle\)이고, 다음 넷도 정규직교 기저다. 이를 <span class="term">벨 상태</span> <span class="en">(Bell states)</span>라 한다.</p>
+    <div class="formula" id="eq-bell-states">\[ \begin{aligned} \lvert\Phi^\pm\rangle &= \tfrac1{\sqrt2}\big(\lvert{+}{+}\rangle \pm \lvert{-}{-}\rangle\big) \\ \lvert\Psi^\pm\rangle &= \tfrac1{\sqrt2}\big(\lvert{+}{-}\rangle \pm \lvert{-}{+}\rangle\big) \end{aligned} \]</div>
+    <p>\(\lvert\Psi^-\rangle\)는 두 스핀을 합친 각운동량이 0인 <a href="../../math-phys-grad/chapters/ch03.html#eq-singlet-triplet">대학원 수리 3장의 단일항</a>이고, 절 첫머리의 짝이 이것이다.</p>
+
+    <h3 id="s7-reduced">한쪽만 볼 때의 상태</h3>
+    <div class="box def" id="def-partial-trace"><div class="box-h">부분 대각합과 환산 밀도 연산자</div>
+      <p>합성계의 밀도 연산자 \(\rho\)에서 \(B\)의 첨자를 같게 놓고 더한 것</p>
+      <div class="formula" id="eq-partial-trace">\[ \langle i\vert\rho_A\vert j\rangle = \sum_\mu\langle i, \mu\vert\rho\vert j, \mu\rangle \]</div>
+      <p>을 \(B\)에 대한 <span class="term">부분 대각합</span> <span class="en">(partial trace)</span> \(\rho_A = \operatorname{tr}_B\rho\)라 하고, \(\rho_A\)를 \(A\)의 <span class="term">환산 밀도 연산자</span> <span class="en">(reduced density operator)</span>라 한다. \(\rho_B = \operatorname{tr}_A\rho\)도 같은 방식으로 정한다.</p>
+    </div>
+    <p>이렇게 정하는 까닭은 \(A\)만 재는 모든 양의 기댓값이 \(\rho_A\)로 나오기 때문이다. \(\langle j, \mu\vert M \otimes 1\vert i, \nu\rangle = \langle j\vert M\vert i\rangle\delta_{\mu\nu}\)이므로</p>
+    <div class="formula" id="eq-reduced-expectation">\[ \begin{aligned} \operatorname{tr}\big[\rho\,(M \otimes 1)\big] &= \sum_{i, j, \mu}\langle i, \mu\vert\rho\vert j, \mu\rangle\langle j\vert M\vert i\rangle \\ &= \operatorname{tr}(\rho_AM) \end{aligned} \]</div>
+    <p>이다. 모든 \(M\)에 대해 이 식을 만족하는 \(\rho_A\)는 하나뿐이므로 다른 정의는 없다. 전체가 순수해도 \(\rho_A\)는 섞여 있을 수 있다. 얼마나 섞이는지는 다음 정리, <span class="term">슈미트 분해</span> <span class="en">(Schmidt decomposition)</span>가 말해 준다.</p>
+    <div class="box thm" id="thm-schmidt-decomposition"><div class="box-h">슈미트 분해</div>
+      <p>유한 차원 합성계의 순수 상태 \(\lvert\psi\rangle\)마다 \(\mathcal H_A\)의 정규직교 벡터 \(\lvert u_k\rangle\), \(\mathcal H_B\)의 정규직교 벡터 \(\lvert v_k\rangle\), 그리고 양수 \(s_k\)(\(\sum_ks_k^2 = 1\))가 있어 다음이 성립한다.</p>
+      <div class="formula" id="eq-schmidt-decomposition">\[ \begin{aligned} \lvert\psi\rangle &= \sum_ks_k\,\lvert u_k\rangle \otimes \lvert v_k\rangle \\ \rho_A &= \sum_ks_k^2\,\lvert u_k\rangle\langle u_k\rvert \\ \rho_B &= \sum_ks_k^2\,\lvert v_k\rangle\langle v_k\rvert \end{aligned} \]</div>
+      <p>따라서 \(\rho_A\)와 \(\rho_B\)는 0이 아닌 고유값이 같고 \(S(\rho_A) = S(\rho_B)\)이다. \(\lvert\psi\rangle\)가 곱 상태인 것은 항이 하나뿐인 것, 곧 \(S(\rho_A) = 0\)인 것과 같다.</p>
+    </div>
+    <p><b>증명.</b> \(\rho_A = \operatorname{tr}_B\lvert\psi\rangle\langle\psi\rvert\)를 대각화해 고유벡터의 정규직교 기저를 \(\lvert u_k\rangle\), 고유값을 \(p_k\)라 하자. \(\lvert\psi\rangle\)를 이 기저로 펼치면 \(\lvert\psi\rangle = \sum_k\lvert u_k\rangle \otimes \lvert w_k\rangle\)이고 \(\lvert w_k\rangle\)는 아직 직교하는지 모른다. 부분 대각합을 계산하면</p>
+    <div class="formula" id="eq-schmidt-proof">\[ \rho_A = \sum_{k, l}\langle w_l\vert w_k\rangle\,\lvert u_k\rangle\langle u_l\rvert \]</div>
+    <p>이다. 그런데 이것이 \(\sum_kp_k\lvert u_k\rangle\langle u_k\rvert\)와 같으므로 \(\langle w_l\vert w_k\rangle = p_k\delta_{kl}\)이다. \(p_k = 0\)인 항은 \(\lvert w_k\rangle = 0\)이라 사라지고, 나머지는 \(s_k = \sqrt{p_k}\), \(\lvert v_k\rangle = \lvert w_k\rangle/s_k\)로 두면 첫 식이다. \(\rho_B\)는 첫 식에서 바로 계산된다. 항이 하나면 곱 상태이고, 곱 상태이면 \(\rho_A\)가 순수하므로 0이 아닌 \(p_k\)가 하나다. ∎</p>
+    <p>순수 상태의 \(S(\rho_A)\)를 <span class="term">얽힘 엔트로피</span> <span class="en">(entanglement entropy)</span>라 한다. 계수를 행렬 \(\psi_{i\mu} = \langle i, \mu\vert\psi\rangle\)로 늘어놓으면 \(\rho_A = \psi\psi^\dagger\)이다. 따라서 \(s_k\)는 이 행렬의 특잇값, 곧 \(\psi\psi^\dagger\)의 고유값의 제곱근이다(<a href="../../math-phys-grad/chapters/ch11.html#def-trace-class">대학원 수리 11장의 특잇값</a>). 코드에서는 이 사실을 쓴다.</p>
+
+    <div class="box calc" id="calc-singlet-reduced-state"><div class="box-h">단일항과 기운 짝: 환산 밀도 연산자, 슈미트 계수, 엔트로피</div>
+      <p>단일항 \(\lvert\Psi^-\rangle = (\lvert{+}{-}\rangle - \lvert{-}{+}\rangle)/\sqrt2\)의 \(\rho_A\), 슈미트 계수, 얽힘 엔트로피를 구한다. 이어서 두 항의 무게가 다른 짝 \(\cos\vartheta\lvert{+}{-}\rangle - \sin\vartheta\lvert{-}{+}\rangle\)(\(0 \le \vartheta \le 45°\))로 넓힌다. \(\vartheta = 45°\)가 단일항이다.</p>
+      <p><b>계산.</b> (1) <i>부분 대각합.</i> \(\lvert\Psi^-\rangle\langle\Psi^-\rvert\)의 네 항 가운데 \(B\)의 첨자가 양쪽에서 같은 것은 \(\tfrac12\lvert{+}{-}\rangle\langle{+}{-}\rvert\)와 \(\tfrac12\lvert{-}{+}\rangle\langle{-}{+}\rvert\)뿐이다. 식 <a class="ref" href="#eq-partial-trace"></a>에서</p>
+      <div class="formula">\[ \rho_A = \tfrac12\lvert+\rangle\langle+\rvert + \tfrac12\lvert-\rangle\langle-\rvert = \tfrac12\mathbf 1 \]</div>
+      <p>이다. \(A\)의 첨자를 같게 놓아도 같은 두 항이 남으므로 \(\rho_B = \tfrac12\mathbf 1\)이다.</p>
+      <p>(2) <i>슈미트 계수와 엔트로피.</i> 둘째 항의 부호를 \(B\)의 벡터에 넣어 \(\lvert v_2\rangle = -\lvert+\rangle\)로 두면 \(\lvert\Psi^-\rangle\)는 이미 슈미트 꼴이고 \(s_1 = s_2 = 1/\sqrt2\)이다. \(\rho_A\)의 고유값이 \(\tfrac12, \tfrac12\)이므로 \(S(\rho_A) = -2\cdot\tfrac12\ln\tfrac12 = \ln2\)이다.</p>
+      <p>(3) <i>기운 짝.</i> 같은 계산에서 \(s_1 = \cos\vartheta\), \(s_2 = \sin\vartheta\)이고 \(\rho_A = \operatorname{diag}(\cos^2\vartheta, \sin^2\vartheta)\), \(\rho_B = \operatorname{diag}(\sin^2\vartheta, \cos^2\vartheta)\)이다. 엔트로피는</p>
+      <div class="formula">\[ \begin{aligned} S(\rho_A) = &-\cos^2\vartheta\ln\cos^2\vartheta \\ &- \sin^2\vartheta\ln\sin^2\vartheta \end{aligned} \]</div>
+      <p>이다. \(30°\)이면 고유값이 \(\tfrac34, \tfrac14\)이고, \(15°\)이면 \(\tfrac12(1 \pm \cos30°) = 0.933013, 0.066987\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 단일항은 \(\rho_A = \rho_B = \tfrac12\mathbf 1\), \(s_1 = s_2 = 1/\sqrt2\), \(S(\rho_A) = \ln2 = 0.693147\)이다. 기운 짝의 \(S(\rho_A)\)는 \(15°\)에서 \(0.245775\), \(30°\)에서 \(0.562335\)이다.</p>
+      <p><b>확인.</b> \(\vartheta = 0\)이면 곱 상태 \(\lvert{+}{-}\rangle\)이고 \(S = 0\)이다. \(\ln2\)는 2차원에서 가장 큰 엔트로피다(<a class="ref" href="#thm-entropy-bounds"></a>). \(\rho_A\)와 \(\rho_B\)는 고유벡터의 순서가 반대지만 고유값이 같다. \(30°\)의 \(\rho_A\)는 그림 1-3에 점으로 표시한 상태와 같은 것이고, 엔트로피도 그 점의 값이다.</p>
+    </div>
+    <p>전체는 순수한데 부분은 섞여 있다. 네 벨 상태는 모두 \(\rho_A = \tfrac12\mathbf 1\)이라, 한쪽만 보아서는 넷 가운데 어느 것인지도 가려낼 수 없다. 그 차이는 두 기록의 상관에만 있다.</p>
+  </section>
+
+  <!-- ============================================================ 1.8 -->
+  <section id="s8">
+    <h2>CHSH 부등식</h2>
+    <p>단일항의 두 스핀을 같은 방향으로 재면 언제나 반대로 나온다. 그것만으로는 이상할 것이 없다. 장갑 한 켤레를 나누어 보내도 그렇다. 그렇다면 짝마다 모든 방향의 답이 미리 적혀 있고 측정은 그것을 읽을 뿐이라고 보면 되지 않을까? 같은 방향만 재어서는 이 생각을 가려낼 수 없다. 이 절은 양쪽에서 두 방향씩 골라 잰 네 상관을 묶어, 미리 적힌 답으로는 넘을 수 없는 한계를 세우고 단일항이 그것을 넘는지 계산한다.</p>
+    <h3 id="s8-bound">미리 정해 둔 답의 한계</h3>
+    <p>\(A\) 쪽은 결과가 \(\pm1\)인 두 양 \(A_1\), \(A_2\) 가운데 하나를, \(B\) 쪽은 \(B_1\), \(B_2\) 가운데 하나를 골라 잰다. 네 조합의 상관을 다음처럼 묶는다.</p>
+    <div class="formula" id="eq-chsh-operator">\[ \begin{aligned} \mathcal C &= A_1 \otimes (B_1 + B_2) \\ &\quad + A_2 \otimes (B_1 - B_2) \end{aligned} \]</div>
+    <div class="box thm" id="thm-chsh-bound"><div class="box-h">CHSH 부등식과 치렐손 한계</div>
+      <ol>
+        <li>짝마다 네 답 \(A_1, A_2, B_1, B_2 = \pm1\)이 미리 정해져 있고, 한쪽의 답이 다른 쪽에서 무엇을 재는지에 달려 있지 않으며, 무엇을 잴지를 짝의 답과 무관하게 고른다고 하자. 그러면 식 <a class="ref" href="#eq-chsh-operator"></a>에서 연산자의 곱을 답의 곱으로 바꾸어 얻는 네 상관의 합 \(\langle\mathcal C\rangle\)는 짝을 어떻게 섞어도 \(\lvert\langle\mathcal C\rangle\rvert \le 2\)를 만족한다.</li>
+        <li>식 <a class="ref" href="#eq-chsh-operator"></a>에서 \(A_i\), \(B_j\)가 제곱이 1인 자기수반 연산자이면(고유값 \(\pm1\)), 모든 양자 상태에서 \(\lvert\langle\mathcal C\rangle\rvert \le 2\sqrt2\)이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) 답이 모두 \(\pm1\)이면 \(B_1 + B_2\)와 \(B_1 - B_2\) 가운데 하나는 0이고 다른 하나는 \(\pm2\)이다. 따라서 짝마다 \(\mathcal C = \pm2\)이고, 평균은 \(-2\)와 2 사이에 있다. 네 상관은 서로 다른 짝들에서 따로 잰다. 무엇을 잴지를 짝의 답과 무관하게 골랐으므로, 조합마다 뽑힌 짝들의 평균은 전체 짝의 평균과 같고 네 평균의 합이 \(\langle\mathcal C\rangle\)이다.</p>
+    <p>(2) \(\mathcal C^2\)을 계산한다. \((B_1 + B_2)^2 + (B_1 - B_2)^2 = 4\)이고, \((B_1 + B_2)(B_1 - B_2) = -[B_1, B_2]\)이며, 순서를 바꾼 곱은 \(+[B_1, B_2]\)이다. \(A_i^2 = 1\)을 쓰면</p>
+    <div class="formula" id="eq-chsh-square">\[ \mathcal C^2 = 4 - [A_1, A_2] \otimes [B_1, B_2] \]</div>
+    <p>이다. 연산자 \(X\)의 노름 \(\lVert X\rVert\)는 크기 1인 벡터에서 \(\lVert X\psi\rVert\)가 가질 수 있는 가장 큰 값이고, \(\lVert XY\rVert \le \lVert X\rVert\lVert Y\rVert\)이다(<a href="../../math-phys-grad/chapters/ch10.html#def-bounded-operator">대학원 수리 10장의 연산자 노름</a>). \(A_i^2 = 1\)이면 \(\lVert A_i\psi\rVert^2 = \langle\psi\vert A_i^2\vert\psi\rangle = 1\)이므로 \(\lVert A_i\rVert = 1\)이고, \(\lVert[A_1, A_2]\rVert \le \lVert A_1A_2\rVert + \lVert A_2A_1\rVert \le 2\)이다. \([B_1, B_2]\)도 같다. \(X \otimes Y = (X \otimes 1)(1 \otimes Y)\)이고 \(\lVert X \otimes 1\rVert = \lVert X\rVert\)이므로, 둘째 항의 기댓값은 크기가 \(2\cdot2\)를 넘지 않고 \(\langle\mathcal C^2\rangle \le 8\)이다. \((\Delta\mathcal C)^2 \ge 0\)에서 \(\langle\mathcal C\rangle^2 \le \langle\mathcal C^2\rangle\)이므로 \(\lvert\langle\mathcal C\rangle\rvert \le 2\sqrt2\)이다. ∎</p>
+    <p>앞의 것은 클라우저, 혼, 시모니, 홀트(Phys. Rev. Lett. 23, 880 (1969)), 뒤의 것은 치렐손(Lett. Math. Phys. 4, 93 (1980))의 결과다. 식 <a class="ref" href="#eq-chsh-square"></a>은 2를 넘는 까닭도 보여 준다. 어느 한쪽의 두 양이 양립 가능하면 \(\mathcal C^2 = 4\)라 2를 넘지 못한다. 양쪽 모두 함께 잴 수 없는 두 양을 골라야 한다.</p>
+    <p>1번의 모형에서는 짝에 적힌 것이 답을 확률로만 정해도 한계가 같다. 짝에 적힌 것이 정해졌을 때 양쪽의 답이 서로 무관하게 뽑힌다면, 상관은 두 답의 평균의 곱이다. \(\mathcal C\)는 \(-1\)과 1 사이에 있는 네 평균 각각에 대해 일차식이므로 가장 큰 값과 가장 작은 값이 끝값 \(\pm1\)에서 나오고, 그 크기는 이미 2를 넘지 않는다. 이 모형들을 묶어 <span class="term">국소 모형</span> <span class="en">(local hidden-variable model)</span>이라 한다.</p>
+
+    <h3 id="s8-singlet">단일항의 상관</h3>
+    <p>단일항이 2번의 한계에 실제로 닿는지 계산한다.</p>
+
+    <div class="box calc" id="calc-singlet-chsh"><div class="box-h">단일항: 상관과 CHSH 값</div>
+      <p>단일항에서 \(A\)를 \(\hat{\mathbf a}\), \(B\)를 \(\hat{\mathbf b}\) 방향으로 잰 상관 \(E(\hat{\mathbf a}, \hat{\mathbf b}) = \langle(\hat{\mathbf a}\cdot\boldsymbol\sigma) \otimes (\hat{\mathbf b}\cdot\boldsymbol\sigma)\rangle\)를 구하고, 네 방향을 골라 CHSH 값을 얻는다. \(\rho_A = \tfrac12\mathbf 1\)(<a class="ref" href="#calc-singlet-reduced-state"></a>)을 쓴다.</p>
+      <p><b>계산.</b> (1) <i>한쪽의 스핀을 다른 쪽으로 옮긴다.</i> \(\sigma_z\)를 \(A\)에 작용하면 \((\lvert{+}{-}\rangle + \lvert{-}{+}\rangle)/\sqrt2\)이고 \(B\)에 작용하면 그 부호를 바꾼 것이다. \(\sigma_x\)는 \(\lvert\pm\rangle\)를 맞바꾸므로 \(A\)에서 \((\lvert{-}{-}\rangle - \lvert{+}{+}\rangle)/\sqrt2\), \(B\)에서 그 부호를 바꾼 것이다. \(\sigma_y\lvert\pm\rangle = \pm i\lvert\mp\rangle\)도 같다. 세 성분을 모으면</p>
+      <div class="formula" id="eq-singlet-transfer">\[ (\hat{\mathbf b}\cdot\boldsymbol\sigma \otimes 1)\lvert\Psi^-\rangle = -(1 \otimes \hat{\mathbf b}\cdot\boldsymbol\sigma)\lvert\Psi^-\rangle \]</div>
+      <p>이다. (2) <i>상관.</i> \(B\)의 연산자를 \(A\)로 옮기고 \(\rho_A = \tfrac12\mathbf 1\)을 쓴다. 파울리 행렬의 곱에서 \((\hat{\mathbf a}\cdot\boldsymbol\sigma)(\hat{\mathbf b}\cdot\boldsymbol\sigma) = \hat{\mathbf a}\cdot\hat{\mathbf b}\,\mathbf 1 + i(\hat{\mathbf a} \times \hat{\mathbf b})\cdot\boldsymbol\sigma\)이고 둘째 항의 대각합은 0이므로</p>
+      <div class="formula" id="eq-singlet-correlation">\[ \begin{aligned} E(\hat{\mathbf a}, \hat{\mathbf b}) &= -\operatorname{tr}\big[\rho_A(\hat{\mathbf a}\cdot\boldsymbol\sigma)(\hat{\mathbf b}\cdot\boldsymbol\sigma)\big] \\ &= -\hat{\mathbf a}\cdot\hat{\mathbf b} \end{aligned} \]</div>
+      <p>이다. (3) <i>CHSH.</i> 그림 1-4 (가)처럼 \(\hat{\mathbf a}_1 = \hat{\mathbf z}\), \(\hat{\mathbf a}_2 = \hat{\mathbf x}\), \(\hat{\mathbf b}_1 = (\hat{\mathbf z} + \hat{\mathbf x})/\sqrt2\), \(\hat{\mathbf b}_2 = (\hat{\mathbf z} - \hat{\mathbf x})/\sqrt2\)로 고른다. \(\hat{\mathbf b}_1 + \hat{\mathbf b}_2 = \sqrt2\,\hat{\mathbf z}\), \(\hat{\mathbf b}_1 - \hat{\mathbf b}_2 = \sqrt2\,\hat{\mathbf x}\)이므로 \(\langle\mathcal C\rangle = -\sqrt2 - \sqrt2\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(E(\hat{\mathbf a}, \hat{\mathbf b}) = -\hat{\mathbf a}\cdot\hat{\mathbf b}\), \(\langle\mathcal C\rangle = -2\sqrt2 = -2.828427\)이다. 크기는 치렐손 한계와 같다.</p>
+      <p><b>확인.</b> \(\hat{\mathbf a} = \hat{\mathbf b}\)이면 \(E = -1\)로 언제나 반대이고, 수직이면 0이다. 상관 넷을 따로 세면 \(-\tfrac1{\sqrt2}\)가 셋, 빼는 자리의 \(+\tfrac1{\sqrt2}\)가 하나라 합이 \(-4/\sqrt2\)이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 290" role="img" aria-label="xz 평면의 네 방향. a1은 z, a2는 x, b1은 둘 사이 45도, b2는 z에서 x 반대쪽으로 45도"><defs><marker id="f0104-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0104-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="12" y="20" class="t">(가) 네 방향</text><line x1="180" y1="200" x2="180" y2="70" class="s-acc" style="stroke-width:3" marker-end="url(#f0104-a)"/><text x="180" y="58.1" class="t-math acc" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><line x1="180" y1="200" x2="310" y2="200" class="s-acc" style="stroke-width:3" marker-end="url(#f0104-a)"/><text x="326.9" y="205" class="t-math acc" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><line x1="180" y1="200" x2="271.9" y2="108.1" class="s-acc2" style="stroke-width:3" marker-end="url(#f0104-b)"/><text x="283.9" y="101.1" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">b</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><line x1="180" y1="200" x2="88.1" y2="108.1" class="s-acc2" style="stroke-width:3" marker-end="url(#f0104-b)"/><text x="76.1" y="101.1" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">b</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text><path d="M151.2,168.2 A42.9,42.9 0 0 1 177.9,157.2" class="s-line"/><text x="156.6" y="148.6" class="t" text-anchor="middle">45°</text><path d="M182.1,157.2 A42.9,42.9 0 0 1 208.8,168.2" class="s-line"/><text x="203.4" y="148.6" class="t" text-anchor="middle">45°</text><path d="M211.8,171.2 A42.9,42.9 0 0 1 222.8,197.9" class="s-line"/><text x="236.4" y="181.6" class="t" text-anchor="middle">45°</text><text x="180" y="234" class="t" text-anchor="middle">네 쌍 가운데 셋은 45°, (<tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan>, <tspan font-style="italic">b</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan>)만 135°</text></svg><svg viewBox="0 0 380 290" role="img" aria-label="두 방향 사이의 각에 대한 상관. 단일항은 마이너스 코사인, 국소 모형은 직선. 45도에서 −0.707과 −0.5, 135도에서 0.707과 0.5"><text x="12" y="20" class="t">(나) 상관 <tspan font-style="italic">E</tspan></text><line x1="56" y1="240" x2="346" y2="240" class="s-grid"/><text x="48" y="245" class="t-math" text-anchor="end" style="font-size:14px">−1</text><line x1="56" y1="192.5" x2="346" y2="192.5" class="s-grid"/><text x="48" y="197.5" class="t-math" text-anchor="end" style="font-size:14px">−0.5</text><line x1="56" y1="97.5" x2="346" y2="97.5" class="s-grid"/><text x="48" y="102.5" class="t-math" text-anchor="end" style="font-size:14px">0.5</text><line x1="56" y1="50" x2="346" y2="50" class="s-grid"/><text x="48" y="55" class="t-math" text-anchor="end" style="font-size:14px">1</text><text x="48" y="150" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="56" y1="246" x2="56" y2="251" class="s-line"/><text x="56" y="267" class="t-math" text-anchor="middle" style="font-size:14px">0°</text><line x1="128.5" y1="246" x2="128.5" y2="251" class="s-line"/><text x="128.5" y="267" class="t-math" text-anchor="middle" style="font-size:14px">45°</text><line x1="201" y1="246" x2="201" y2="251" class="s-line"/><text x="201" y="267" class="t-math" text-anchor="middle" style="font-size:14px">90°</text><line x1="273.5" y1="246" x2="273.5" y2="251" class="s-line"/><text x="273.5" y="267" class="t-math" text-anchor="middle" style="font-size:14px">135°</text><line x1="346" y1="246" x2="346" y2="251" class="s-line"/><text x="346" y="267" class="t-math" text-anchor="middle" style="font-size:14px">180°</text><line x1="56" y1="145" x2="352" y2="145" class="s-line"/><line x1="56" y1="246" x2="56" y2="44" class="s-line"/><line x1="56" y1="246" x2="346" y2="246" class="s-line"/><line x1="56" y1="240" x2="346" y2="50" class="s-line" stroke-dasharray="6 4" style="stroke-width:2.5"/><path d="M56,240 L65.7,239.5 L75.3,237.9 L85,235.4 L94.7,231.8 L104.3,227.3 L114,221.9 L123.7,215.6 L133.3,208.6 L143,200.8 L152.7,192.5 L162.3,183.6 L172,174.4 L181.7,164.8 L191.3,154.9 L201,145 L210.7,135.1 L220.3,125.2 L230,115.6 L239.7,106.4 L249.3,97.5 L259,89.2 L268.7,81.4 L278.3,74.4 L288,68.1 L297.7,62.7 L307.3,58.2 L317,54.6 L326.7,52.1 L336.3,50.5 L346,50" class="s-acc" style="stroke-width:3"/><circle cx="128.5" cy="212.2" r="4.5" class="f-acc"/><circle cx="128.5" cy="192.5" r="4.5" class="f-dim"/><circle cx="273.5" cy="77.8" r="4.5" class="f-acc"/><circle cx="273.5" cy="97.5" r="4.5" class="f-dim"/><text x="242.9" y="70.9" class="t-acc" text-anchor="end">단일항</text><text x="217.1" y="173.5" class="t">국소 모형</text><text x="201" y="286" class="t" text-anchor="middle">두 방향 사이의 각 <tspan class="t-math" font-style="italic">θ</tspan></text></svg></div>
+      <figcaption><b>그림 1-4.</b> (가) 손 계산에서 고른 네 방향(\(xz\) 평면, 위쪽이 \(z\)). (나) 두 방향 사이의 각에 따른 상관. 실선은 단일항이고, 점선은 짝마다 방향이 구면 위에 고르게 퍼진 단위 벡터 \(\boldsymbol\lambda\)를 나누어 갖고 \(\hat{\mathbf a}\cdot\boldsymbol\lambda\)와 \(-\hat{\mathbf b}\cdot\boldsymbol\lambda\)의 부호로 답하는 국소 모형 \(-1 + 2\theta/\pi\)이다. 국소 모형은 \(45°\)에서 \(-\tfrac12\), \(135°\)에서 \(\tfrac12\)이라 CHSH 값이 \(-2\)이고, 단일항은 같은 각에서 \(\mp0.707\)이다.</figcaption>
+    </figure>
+
+    <div class="box code" id="code-partial-trace-chsh" data-run="python" data-packages="numpy" data-check="calc-singlet-reduced-state calc-singlet-chsh">
+      <div class="box-h">부분 대각합, 얽힘 엔트로피, 최대 CHSH 값</div>
+      <p>1.7절의 <a class="ref" href="#calc-singlet-reduced-state"></a>와 앞의 <a class="ref" href="#calc-singlet-chsh"></a>을 행렬로 다시 계산한다. 4×4 행렬의 첨자를 \((i, \mu; j, \nu)\) 네 개로 펴서 식 <a class="ref" href="#eq-partial-trace"></a>를 그대로 짜고, 상관은 행렬 \(T_{ij} = \langle\sigma_i \otimes \sigma_j\rangle\)로 모은다. 이어서 기운 짝마다 가장 큰 CHSH 값을 주는 네 방향을 직접 찾는다. \(\hat{\mathbf b}\) 둘이 정해지면 가장 좋은 \(\hat{\mathbf a}\)는 \(T(\hat{\mathbf b}_1 \pm \hat{\mathbf b}_2)\) 방향이므로 양쪽을 번갈아 고친다.</p>
+      <pre><code class="language-python">import numpy as np
+
+PAULI = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]],
+                  [[1, 0], [0, -1]]])
+
+def partial_trace(rho, keep, dA=2, dB=2):
+    r = rho.reshape(dA, dB, dA, dB)       # 첨자 (i, μ; j, ν)
+    if keep == "A":
+        return np.einsum("imjm-&gt;ij", r)   # μ = ν로 두고 합한다
+    return np.einsum("imin-&gt;mn", r)       # i = j로 두고 합한다
+
+def entropy(rho):             # -tr ρ ln ρ. 고유값 0의 몫은 0
+    p = np.linalg.eigvalsh(rho)
+    p = p[p &gt; 1e-14]
+    return float(-np.sum(p * np.log(p))) + 0.0
+
+def corr_matrix(rho):         # T_ij = &lt;σ_i ⊗ σ_j&gt;
+    return np.array([[np.trace(rho @ np.kron(s, t)).real
+                      for t in PAULI] for s in PAULI])
+
+def chsh(T, a1, a2, b1, b2):
+    return a1 @ T @ (b1 + b2) + a2 @ T @ (b1 - b2)
+
+def tilted(deg):              # 기운 짝. 기저 순서는 ++, +-, -+, --
+    t = np.radians(deg)
+    return np.array([0, np.cos(t), -np.sin(t), 0])
+
+# 1) 손 계산 1.2: 단일항(45°)과 기운 짝의 환산 상태
+rho = np.outer(tilted(45), tilted(45))
+rA, rB = partial_trace(rho, "A"), partial_trace(rho, "B")
+assert np.allclose(rA, np.eye(2) / 2) and np.allclose(rB, rA)
+for deg, want in [(45, 0.693147), (30, 0.562335), (15, 0.245775)]:
+    psi = tilted(deg)
+    rA = partial_trace(np.outer(psi, psi), "A")
+    assert abs(entropy(rA) - want) &lt; 1e-6
+
+# 2) 손 계산 1.3: 상관 E(a,b) = -a·b와 CHSH 값
+T = corr_matrix(rho)
+assert np.allclose(T, -np.eye(3))
+x, z, s2 = np.array([1, 0, 0]), np.array([0, 0, 1]), np.sqrt(2)
+value = chsh(T, z, x, (z + x) / s2, (z - x) / s2)
+assert abs(value + 2.828427) &lt; 1e-6
+
+# 3) 넓히기: 네 방향을 번갈아 고쳐 가장 큰 값을 찾는다
+def unit(v):
+    return v / max(np.linalg.norm(v), 1e-15)
+
+def max_chsh(T, rng, steps=200):
+    b1, b2 = unit(rng.normal(size=3)), unit(rng.normal(size=3))
+    for _ in range(steps):
+        a1, a2 = unit(T @ (b1 + b2)), unit(T @ (b1 - b2))
+        b1, b2 = unit(T.T @ (a1 + a2)), unit(T.T @ (a1 - a2))
+    return chsh(T, a1, a2, b1, b2)
+
+rng = np.random.default_rng(0)
+for deg in [0, 15, 30, 45]:
+    psi = tilted(deg)
+    rho = np.outer(psi, psi)
+    coef = np.linalg.svd(psi.reshape(2, 2), compute_uv=False)
+    S = entropy(partial_trace(rho, "A"))
+    assert np.allclose(sorted(coef**2), sorted(psi[1:3]**2))
+    assert abs(S - entropy(partial_trace(rho, "B"))) &lt; 1e-9
+    best = max_chsh(corr_matrix(rho), rng)
+    exact = 2 * np.sqrt(1 + np.sin(np.radians(2 * deg))**2)
+    assert abs(best - exact) &lt; 1e-9       # 검산: 문제 1.8의 닫힌 식
+    print(f"{deg:2d} {S:.6f} {best:.6f}")</code></pre>
+      <pre class="code-out"><code> 0 0.000000 2.000000
+15 0.245775 2.236068
+30 0.562335 2.645751
+45 0.693147 2.828427</code></pre>
+      <p class="code-note">각 줄은 \(\vartheta\)(도), 얽힘 엔트로피, 찾은 최대 CHSH 값이다. 마지막 줄이 손 계산의 \(\ln2\)와 \(2\sqrt2\)이고, 첫 줄의 곱 상태는 2를 넘지 못한다. 번갈아 고치는 방법이 진짜 최댓값에 닿았는지는 마지막 <code>assert</code>가 닫힌 식 \(2\sqrt{1 + \sin^22\vartheta}\)(<a class="ref" href="#prob-chsh-two-qubit-maximum"></a>)와 견주어 확인한다. 차례로 \(2, \sqrt5, \sqrt7, 2\sqrt2\)이다. 반복문 안의 다른 <code>assert</code> 둘은 특잇값의 제곱이 \(\cos^2\vartheta\), \(\sin^2\vartheta\)이고 \(S(\rho_A) = S(\rho_B)\)임을 확인한다.</p>
+    </div>
+
+    <h3 id="s8-experiment">실험이 고른 쪽</h3>
+    <p>자연은 어느 쪽인가? 1.3 km 떨어진 두 전자 스핀을 얽어 잰 실험에서 CHSH 값은 \(2.42 \pm 0.20\)이었다(B. Hensen 외, Nature 526, 682 (2015), arXiv:1508.05949 (v1)). 한쪽의 선택이 빛의 속력으로도 다른 쪽에 닿기 전에 읽기가 끝나는 배치다. 답이 미리 정해져 있다, 한쪽의 선택이 다른 쪽에 미치지 않는다, 무엇을 잴지는 짝과 무관하게 고를 수 있다는 세 가정을 함께 지킬 수는 없다. 그렇다고 얽힘으로 신호를 보낼 수 있는 것은 아니다. \(A\)가 무엇을 재든 \(\rho_B\)는 바뀌지 않는다(<a class="ref" href="#prob-no-signalling"></a>).</p>
+    <div class="callout deep"><strong>측정이란 무엇인가</strong><p>장치도 물리계라면 장치와 계를 합친 전체는 3장의 <a href="ch03.html#post-evolution">공준 5</a>대로 유니타리하게 변해야 한다. 장치가 \(\lvert+\rangle\)와 \(\lvert-\rangle\)를 구별해 기록하면 전체는 \(c_+\lvert+\rangle\lvert M_+\rangle + c_-\lvert-\rangle\lvert M_-\rangle\)처럼 얽히고, 두 기록 상태가 직교하면 계의 환산 밀도 연산자는 \(\lvert c_+\rvert^2\)과 \(\lvert c_-\rvert^2\)만 대각선에 남는다. 식 <a class="ref" href="#eq-nonselective-measurement"></a>과 같은 결과다. 주변 환경이 이런 기록을 끊임없이 만들어 비대각 성분이 사라지는 것을 <span class="term">결어긋남</span> <span class="en">(decoherence)</span>이라 한다(W. H. Zurek, Rev. Mod. Phys. 75, 715 (2003), arXiv:quant-ph/0105127 (v3)). 간섭이 보이지 않는 까닭은 이것으로 설명되지만, 여러 결과 가운데 왜 하나만 경험하는가는 남는다. 이 물음의 여러 해석은 계산을 바꾸지 않으므로 다루지 않는다. 보조 계와 얽은 뒤 보조 계만 재는 더 넓은 '일반화된 측정'도 있으나, 이 책은 사영 측정만 쓴다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>상태</b>(<a class="ref" href="#post-state"></a>): 순수 상태는 힐베르트 공간의 반직선이다. 전체 위상은 뜻이 없고 상대 위상은 뜻이 있다. 두 준위 계의 상태 \(\lvert{+}\hat{\mathbf n}\rangle = \cos\tfrac\theta2\lvert+\rangle + e^{i\phi}\sin\tfrac\theta2\lvert-\rangle\)는 블로흐 구의 점이고, \(\lvert\langle{+}\hat{\mathbf m}\vert{+}\hat{\mathbf n}\rangle\rvert^2 = \tfrac12(1 + \hat{\mathbf m}\cdot\hat{\mathbf n})\)이다.</li>
+      <li><b>관측 가능량</b>(<a class="ref" href="#post-observable"></a>): 자기수반 연산자 \(A = \sum_aa\,P_a\)이고 측정값은 스펙트럼의 점이다. 축퇴한 고유값에는 벡터가 아니라 사영이 붙는다. 스핀 ½은 \(\mathbf S = \tfrac\hbar2\boldsymbol\sigma\), \(P_\pm(\hat{\mathbf n}) = \tfrac12(\mathbf 1 \pm \hat{\mathbf n}\cdot\boldsymbol\sigma)\), \([S_x, S_y] = i\hbar S_z\)이다.</li>
+      <li><b>측정</b>(<a class="ref" href="#post-born"></a>, <a class="ref" href="#post-collapse"></a>): \(\Pr(a) = \langle\psi\vert P_a\vert\psi\rangle\)이고 측정 뒤의 상태는 \(P_a\lvert\psi\rangle/\sqrt{\Pr(a)}\)이다. 이어서 잰 확률은 \(\lVert P_bP_a\psi\rVert^2\)이다. 중간에 재지 않으면 진폭을 더하고 제곱하며, 재면 제곱하고 더한다.</li>
+      <li>\(A\)와 \(B\)가 <b>양립 가능</b>하다는 것(사영이 모두 교환)은 공통 고유벡터의 기저가 있다는 것, 재는 순서가 확률을 바꾸지 않는다는 것과 같다. 고유값의 목록이 상태를 하나로 정하는 모임이 완전한 가환 관측량 집합이다.</li>
+      <li><b>로버트슨 부등식</b> \(\Delta A\,\Delta B \ge \tfrac12\lvert\langle[A, B]\rangle\rvert\)은 \(\psi \in \mathcal D(AB) \cap \mathcal D(BA)\)일 때 성립한다. 코시-슈바르츠 부등식에서 나오고, 측정의 교란이 아니라 상태의 폭에 대한 정리다.</li>
+      <li><b>밀도 연산자</b> \(\rho \ge 0\), \(\operatorname{tr}\rho = 1\)에서 \(\langle A\rangle = \operatorname{tr}(\rho A)\)이다. 순수 상태는 순수도 \(\operatorname{tr}\rho^2\)이 1인 것이고, 두 준위 계에서는 \(\rho = \tfrac12(\mathbf 1 + \mathbf a\cdot\boldsymbol\sigma)\), \(\lvert\mathbf a\rvert \le 1\)이다. 섞는 방법이 달라도 \(\rho\)가 같으면 구별할 수 없다.</li>
+      <li><b>폰 노이만 엔트로피</b> \(S(\rho) = -\operatorname{tr}\rho\ln\rho\)는 섞인 정도를 재는 수다. 순수 상태에서 0, \(\rho = \mathbf 1/N\)에서 가장 큰 \(\ln N\)이다.</li>
+      <li><b>얽힘</b>: 부분계의 상태는 \(\rho_A = \operatorname{tr}_B\rho\)이고, 순수 상태는 슈미트 분해 \(\sum_ks_k\lvert u_k\rangle \otimes \lvert v_k\rangle\)로 쓰여 \(S(\rho_A) = S(\rho_B)\)이다. 단일항은 \(\rho_A = \tfrac12\mathbf 1\), \(E = -\hat{\mathbf a}\cdot\hat{\mathbf b}\)이고 CHSH 값의 크기가 \(2\sqrt2\)로, 답이 미리 정해진 국소 모형의 한계 2를 넘는다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>3장(스칼라장의 정준 양자화)은 장의 상태를 이 장의 켓으로, 장을 자기수반 연산자로 놓고 시작한다. 진공 기댓값은 \(\langle A\rangle = \langle\psi\vert A\vert\psi\rangle\)를 바닥 상태에서 쓴 것이고, 빛이 오갈 수 없을 만큼 떨어진 두 점의 장이 교환해야 한다는 조건은 <a class="ref" href="#def-compatible-observables"></a>의 양립 가능성이다.</p></div>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>1장(통계역학 속성)의 앙상블은 <a class="ref" href="#def-density-operator"></a>의 \(\rho\)이고, 그 엔트로피는 <a class="ref" href="#def-von-neumann-entropy"></a>의 \(S(\rho)\)이다. 온도가 정해진 계의 \(\rho\)가 평균 에너지를 고정하고 \(S(\rho)\)를 가장 크게 하는 것이라는 계산은 이 책의 <a href="ch18.html#def-canonical-density-operator">18장의 열 평형의 밀도 연산자</a>에서 먼저 한다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>블랙홀 바깥의 복사만 보는 관찰자의 상태는 부분 대각합으로 얻은 환산 밀도 연산자다. 전체가 순수하면 안과 밖의 엔트로피가 같다는 슈미트 분해의 결과와, 무작위 순수 상태의 평균 얽힘 엔트로피(<a class="ref" href="#prob-code-random-entanglement"></a>)가 정보 역설과 페이지 곡선의 출발점이다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. SG(\(\hat{\mathbf z}\))의 + 빔을 \(z\)축에서 \(45°\) 기운 장치에 넣었다. +로 나오는 비율은?</p><div class="opts">
+        <button class="opt">\(0.500\)</button>
+        <button class="opt">\(0.707\)</button>
+        <button class="opt" data-correct>\(0.854\)</button>
+        <button class="opt">\(1\)</button>
+      </div><div class="quiz-exp">\(\cos^2(45°/2) = \tfrac12(1 + \cos45°) = 0.854\)이다. 흔한 실수는 편광판처럼 \(\cos^245° = 0.5\)로 계산하는 것이다. 편광의 각은 블로흐 구에서 두 배가 되지만, 슈테른-게를라흐 장치의 각은 그대로 블로흐 구의 각이다. \(\cos45° = 0.707\)은 평균 \(\langle S_n\rangle\)을 \(\hbar/2\)로 나눈 값이다.</div></div>
+      <div class="quiz-q"><p>2. 규격화 상수를 빼고 적은 다음 두 벡터의 짝 가운데 같은 상태인 것은?</p><div class="opts">
+        <button class="opt">\(\lvert+\rangle + \lvert-\rangle\)와 \(\lvert+\rangle - \lvert-\rangle\)</button>
+        <button class="opt" data-correct>\(\lvert+\rangle + i\lvert-\rangle\)와 \(i\lvert+\rangle - \lvert-\rangle\)</button>
+        <button class="opt">\(\lvert+\rangle + i\lvert-\rangle\)와 \(i\lvert+\rangle + \lvert-\rangle\)</button>
+        <button class="opt">\(\lvert+\rangle\)와 \(\lvert-\rangle\)</button>
+      </div><div class="quiz-exp">\(i(\lvert+\rangle + i\lvert-\rangle) = i\lvert+\rangle - \lvert-\rangle\)이므로 전체 위상만 다르다. 셋째 짝에서 \(i\lvert+\rangle + \lvert-\rangle = i(\lvert+\rangle - i\lvert-\rangle)\)이므로 이것은 \(-\hat{\mathbf y}\) 상태이고 \(+\hat{\mathbf y}\)와 직교한다. 한 항에만 위상을 곱하면 상대 위상이 바뀌어 다른 상태가 된다.</div></div>
+      <div class="quiz-q"><p>3. \(A = \operatorname{diag}(1, 1, -1)\)이고 상태가 \((\lvert1\rangle + i\lvert2\rangle + \lvert3\rangle)/\sqrt3\)이다. \(A\)를 재어 1을 얻은 직후의 상태는?</p><div class="opts">
+        <button class="opt">\(\lvert1\rangle\)이나 \(\lvert2\rangle\)가 반반의 확률로 된다</button>
+        <button class="opt">\((\lvert1\rangle + \lvert2\rangle)/\sqrt2\)</button>
+        <button class="opt" data-correct>\((\lvert1\rangle + i\lvert2\rangle)/\sqrt2\)</button>
+        <button class="opt">\(\tfrac12(\lvert1\rangle\langle1\rvert + \lvert2\rangle\langle2\rvert)\)인 혼합 상태</button>
+      </div><div class="quiz-exp">\(P_{+1}\lvert\psi\rangle\)를 규격화한 것이다. 장치는 \(\lvert1\rangle\)과 \(\lvert2\rangle\)를 구별하지 않았으므로 둘의 중첩은 상대 위상 \(i\)까지 남는다. 첫째와 넷째 답은 두 상태를 구별해 재었을 때의 것이다.</div></div>
+      <div class="quiz-q"><p>4. 상태 \(\lvert{+}\hat{\mathbf x}\rangle\)에서 \(\Delta S_x\,\Delta S_y\)와 로버트슨 부등식에 대한 설명으로 옳은 것은?</p><div class="opts">
+        <button class="opt" data-correct>곱은 0이고, 오른쪽도 0이라 부등식과 맞는다</button>
+        <button class="opt">곱은 0이고, \([S_x, S_y] \ne 0\)이므로 부등식이 깨진다</button>
+        <button class="opt">곱은 \(\hbar^2/4\)이다</button>
+        <button class="opt">\(S_x\)가 정해졌으므로 \(\Delta S_y\)는 무한대다</button>
+      </div><div class="quiz-exp">\(\Delta S_x = 0\), \(\Delta S_y = \hbar/2\)이므로 곱은 0이다. 오른쪽은 연산자의 교환자가 아니라 그 <b>기댓값</b>이고, \(\langle S_z\rangle = 0\)이라 0이다. 위치와 운동량에서는 교환자가 상수라 이런 일이 없지만, 스핀처럼 유계인 연산자에서는 한쪽의 폭이 0이어도 다른 쪽의 폭이 유한하다.</div></div>
+      <div class="quiz-q"><p>5. \(\lvert{+}\hat{\mathbf x}\rangle\)인 빔과, \(\lvert+\rangle\)와 \(\lvert-\rangle\)를 반씩 섞은 빔을 구별하려면 무엇을 재면 되는가?</p><div class="opts">
+        <button class="opt">\(S_z\)</button>
+        <button class="opt">\(S_y\)</button>
+        <button class="opt" data-correct>\(S_x\)</button>
+        <button class="opt">어떤 측정으로도 구별할 수 없다</button>
+      </div><div class="quiz-exp">블로흐 벡터가 앞의 것은 \(\hat{\mathbf x}\), 뒤의 것은 0이다. \(\operatorname{tr}(\rho S_n) = \tfrac\hbar2\hat{\mathbf n}\cdot\mathbf a\)이므로 차이는 \(x\) 성분에만 나타난다. \(S_y\)와 \(S_z\)에서는 두 빔이 모두 반반이다. 구별할 수 없는 것은 \(\rho\)가 같은 두 빔이다.</div></div>
+      <div class="quiz-q"><p>6. 단일항의 한쪽 \(A\)가 \(S_z\)를 쟀지만 결과를 아직 알리지 않았다. \(B\)의 환산 밀도 연산자는?</p><div class="opts">
+        <button class="opt">\(\lvert-\rangle\langle-\rvert\)</button>
+        <button class="opt" data-correct>\(\tfrac12\mathbf 1\)</button>
+        <button class="opt">\(\lvert+\rangle\langle+\rvert\)</button>
+        <button class="opt">\(A\)가 어느 방향을 쟀는지에 따라 다르다</button>
+      </div><div class="quiz-exp">\(A\)의 결과가 +이면 \(B\)는 \(\lvert-\rangle\), −이면 \(\lvert+\rangle\)이고, 결과를 모르면 반씩 섞은 \(\tfrac12\mathbf 1\)이다. 재기 전과 같다. \(A\)가 \(S_x\)를 쟀어도 \(\lvert\pm\hat{\mathbf x}\rangle\)를 반씩 섞은 \(\tfrac12\mathbf 1\)이다. 결과를 전해 들은 뒤에야 \(B\)의 상태를 고쳐 적을 수 있다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-spin-direction-from-ket" data-level="1"><p>스핀 ½이 상태 \(\lvert\psi\rangle = \tfrac15(3\lvert+\rangle + 4i\lvert-\rangle)\)에 있다. (가) 블로흐 구의 어느 방향인가? (나) \(S_x\), \(S_y\), \(S_z\)를 재어 \(+\hbar/2\)를 얻을 확률을 각각 구하라. (다) \(S_y\)의 확률을 켓의 내적으로 직접 계산해 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\cos\tfrac\theta2 = \tfrac35\), \(\sin\tfrac\theta2 = \tfrac45\), \(\phi = 90°\)이다. \(\cos\theta = \tfrac9{25} - \tfrac{16}{25} = -\tfrac7{25}\), \(\sin\theta = 2\cdot\tfrac35\cdot\tfrac45 = \tfrac{24}{25}\)이므로 \(\hat{\mathbf n} = (0, \tfrac{24}{25}, -\tfrac7{25})\)이다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-spin-overlap"></a>에서 확률은 \(\tfrac12(1 + n_i)\)이다. 차례로 \(\tfrac12\), \(\tfrac{49}{50}\), \(\tfrac9{25}\)이다. 마지막 값은 \(\lvert\langle+\vert\psi\rangle\rvert^2 = (3/5)^2\)과 같다.</p>
+        <p>(다) \(\langle{+}\hat{\mathbf y}\rvert = (\langle+\rvert - i\langle-\rvert)/\sqrt2\)이므로 진폭은 \(\tfrac1{5\sqrt2}(3 - i\cdot4i) = \tfrac7{5\sqrt2}\)이고 제곱은 \(\tfrac{49}{50}\)이다. 브라로 바꿀 때 \(i\)의 부호를 뒤집지 않으면 \(\tfrac1{50}\)이 나온다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-spin-tomography" data-level="1"><p>같은 방법으로 준비한 원자들을 셋으로 나누어 \(S_x\), \(S_y\), \(S_z\)를 쟀더니 \(+\hbar/2\)의 비율이 0.80, 0.50, 0.70이었다(통계 오차는 무시한다). (가) \(\rho\)를 구하라. (나) \(\operatorname{tr}\rho^2\)과 \(\rho\)의 고유값을 구하고, 순수 상태인지 판정하라. (다) 엔트로피를 구하라. (라) +가 나올 비율이 가장 큰 방향과 그 비율은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 비율은 \(\tfrac12(1 + a_i)\)이므로 \(\mathbf a = (0.6, 0, 0.4)\)이고, 식 <a class="ref" href="#eq-bloch-vector"></a>에서</p>
+        <div class="formula">\[ \rho = \begin{pmatrix} 0.7 & 0.3 \\ 0.3 & 0.3 \end{pmatrix} \]</div>
+        <p>이다. (나) \(\lvert\mathbf a\rvert^2 = 0.52\)이므로 \(\operatorname{tr}\rho^2 = \tfrac12(1 + 0.52) = 0.76 &lt; 1\)이고 혼합 상태다. \(\lvert\mathbf a\rvert = 0.721\)이므로 고유값은 0.861과 0.139다.</p>
+        <p>(다) \(S = -0.8606\ln0.8606 - 0.1394\ln0.1394 = 0.404\)이다. 최댓값 \(\ln2\)의 58%다.</p>
+        <p>(라) \(\hat{\mathbf n}\) 방향의 비율은 \(\tfrac12(1 + \hat{\mathbf n}\cdot\mathbf a)\)이므로 \(\mathbf a\)와 나란한 방향, 곧 \(z\)축에서 \(x\)축 쪽으로 \(56.3°\) 기운 방향에서 가장 크고, 그 값은 큰 고유값 0.861이다. 방향 셋의 비율만으로 \(\rho\) 전체가 정해진다는 것이 요점이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-spin-watched-rotation" data-level="2"><p>\(\lvert+\rangle\)인 원자를 \(z\)축에서 \(180°/N, 2\cdot180°/N, \ldots, 180°\) 기운(\(\phi = 0\)) 슈테른-게를라흐 장치 \(N\)개에 차례로 넣고, 장치마다 + 빔만 통과시킨다. (가) 끝까지 통과할 확률을 구하고 \(N = 1, 2, 10, 100\)에서 값을 구하라. (나) \(N\)이 클 때의 근사를 구하라. (다) 끝까지 통과한 원자의 상태는 무엇인가? 이 결과를 "측정은 계를 흩뜨리기만 한다"는 말과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 이웃한 두 방향의 각은 언제나 \(180°/N\)이고, 장치를 지날 때마다 상태가 그 방향으로 정해지므로 확률은 \(p_N = \cos^{2N}\big(\pi/(2N)\big)\)이다. \(p_1 = 0\), \(p_2 = (\tfrac12)^2 = 0.25\), \(p_{10} = 0.781\), \(p_{100} = 0.976\)이다. <a href="../../math-phys/chapters/ch09.html#ex-jones-polarization">학부 9장의 편광판 예</a>에서 투과축을 \(90°/N\)씩 돌린 것과 같은 식이다. 편광의 \(90°/N\)이 블로흐 구에서 \(180°/N\)이다.</p>
+        <p>(나) \(\ln p_N = 2N\ln\cos\big(\pi/(2N)\big)\)이고 \(\ln\cos x = -\tfrac{x^2}2 + O(x^4)\)이므로 \(\ln p_N = -\pi^2/(4N) + O(N^{-3})\)이다. 따라서 \(p_N \approx 1 - \pi^2/(4N)\)이고, \(N = 100\)에서 0.975로 (가)와 가깝다. \(N \to \infty\)에서 확률이 1이 된다.</p>
+        <p>(다) 상태는 \(\lvert{-}\hat{\mathbf z}\rangle\), 곧 \(\lvert-\rangle\)이다. 장치가 하나뿐이면 \(\lvert+\rangle\)에서 \(\lvert-\rangle\)는 절대 나오지 않는데, 촘촘히 재면 거의 모든 원자를 \(\lvert-\rangle\)로 끌고 갈 수 있다. 측정 뒤의 상태가 정해진 상태(<a class="ref" href="#post-collapse"></a>)라서 측정으로 상태를 조종할 수 있다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-angle-uncertainty" data-level="2"><p>원 위의 입자의 상태 공간은 \(L^2(0, 2\pi)\)이고, 각운동량 \(L = -i\hbar\,d/d\phi\)의 정의역은 도함수도 제곱 적분 가능하고 \(\psi(0) = \psi(2\pi)\)인 함수들이다. 각 \(\phi\)는 \([0, 2\pi]\)의 값을 곱하는 연산자다. (가) 정의역 안의 크기 1인 함수 \(\psi\)에서 \(\langle\phi\psi\vert L\psi\rangle - \langle L\psi\vert\phi\psi\rangle\)를 계산하라. (나) 이것으로 \(\Delta\phi\,\Delta L\)의 올바른 하한을 구하고, \(e^{im\phi}/\sqrt{2\pi}\)에서 확인하라. (다) \(\psi = \sin(\phi/2)/\sqrt\pi\)에서 곱을 계산해 하한과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 부분적분을 한다. \(\phi\)는 실수이므로</p>
+        <div class="formula">\[ \begin{aligned} &-i\hbar\int_0^{2\pi}\phi\,(\psi^*\psi' + \psi^{*\prime}\psi)\,d\phi \\ &= -i\hbar\Big[\phi\lvert\psi\rvert^2\Big]_0^{2\pi} + i\hbar\int_0^{2\pi}\lvert\psi\rvert^2d\phi \\ &= i\hbar\big(1 - 2\pi\lvert\psi(2\pi)\rvert^2\big) \end{aligned} \]</div>
+        <p>이다. 끝점의 항이 교환자 \(i\hbar\)를 그대로 쓸 때 잃어버린 것이다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-uncertainty-cauchy"></a>까지는 \(\psi\)가 두 정의역에 들기만 하면 되고, \(\lvert z\rvert \ge \lvert\operatorname{Im}z\rvert\)이다. \(z = \langle\phi_0\psi\vert L_0\psi\rangle\)에서 평균을 뺀 상수는 허수부에 들어가지 않으므로 \(\operatorname{Im}z\)는 (가)의 값을 \(2i\)로 나눈 것이다.</p>
+        <div class="formula">\[ \Delta\phi\,\Delta L \ge \frac\hbar2\,\big\lvert1 - 2\pi\lvert\psi(2\pi)\rvert^2\big\rvert \]</div>
+        <p>\(e^{im\phi}/\sqrt{2\pi}\)에서는 \(2\pi\lvert\psi\rvert^2 = 1\)이라 하한이 0이고, 곱도 0이다.</p>
+        <p>(다) \(\psi(2\pi) = 0\)이므로 하한은 \(\hbar/2\)다. \(\psi\)가 실수라 \(\langle L\rangle = 0\)이고 \(\langle L^2\rangle = \hbar^2\int\psi'^2d\phi = \tfrac{\hbar^2}{4\pi}\int_0^{2\pi}\cos^2\tfrac\phi2\,d\phi = \tfrac{\hbar^2}4\)이므로 \(\Delta L = \hbar/2\)이다. \(\lvert\psi\rvert^2\)은 \(\pi\)에 대해 대칭이라 \(\langle\phi\rangle = \pi\)이고, \(u = \phi - \pi\)로 바꾸면</p>
+        <div class="formula">\[ \begin{aligned} (\Delta\phi)^2 &= \frac1\pi\int_{-\pi}^{\pi}u^2\cos^2\tfrac u2\,du \\ &= \frac1{2\pi}\int_{-\pi}^{\pi}u^2(1 + \cos u)\,du \\ &= \frac{\pi^2}3 - 2 = 1.290 \end{aligned} \]</div>
+        <p>이다(\(\int_{-\pi}^{\pi}u^2\cos u\,du = -4\pi\)). 곱은 \(1.136 \times 0.5\,\hbar = 0.568\,\hbar\)로 \(0.5\,\hbar\)보다 크다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-mixture-decompositions" data-level="2"><p>블로흐 벡터가 \(\mathbf a = (0, 0, \tfrac12)\)인 \(\rho\)를 순수 상태 둘을 섞어 만든다. (가) 직교하는 두 상태로 만들어라. (나) 반반으로 섞는 두 상태를 \(xz\) 평면에서 찾아라. (다) 한 상태가 \(\lvert{+}\hat{\mathbf x}\rangle\)일 때 다른 상태와 섞는 비율을 구하라. (라) 세 방법의 \(-\sum_ip_i\ln p_i\)를 견주고, 엔트로피를 왜 고유값으로 정의하는지 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(p\hat{\mathbf n} + (1 - p)\hat{\mathbf m} = \mathbf a\)를 푼다. 기하로는 \(\mathbf a\)를 지나는 현의 양 끝이다(그림 1-3 (가)).</p>
+        <p>(가) \(\hat{\mathbf m} = -\hat{\mathbf n}\)이면 \((2p - 1)\hat{\mathbf n} = \mathbf a\)이므로 \(\lvert+\rangle\)를 \(\tfrac34\), \(\lvert-\rangle\)를 \(\tfrac14\)로 섞는다.</p>
+        <p>(나) \(\tfrac12(\hat{\mathbf n} + \hat{\mathbf m}) = \mathbf a\)이면 두 벡터의 \(z\) 성분이 모두 \(\tfrac12\)이고 \(x\) 성분은 반대다. \(\hat{\mathbf n}, \hat{\mathbf m} = (\pm\tfrac{\sqrt3}2, 0, \tfrac12)\), 곧 \(z\)축에서 양쪽으로 \(60°\) 기운 두 상태다.</p>
+        <p>(다) \(\mathbf a - p\hat{\mathbf x} = (1 - p)\hat{\mathbf m}\)의 크기를 제곱하면 \(\tfrac14 + p^2 = (1 - p)^2\)이고 \(p = \tfrac38\)이다. \(\hat{\mathbf m} = \tfrac85(-\tfrac38, 0, \tfrac12) = (-\tfrac35, 0, \tfrac45)\)이다.</p>
+        <p>(라) 차례로 \(0.562\), \(\ln2 = 0.693\), \(-\tfrac38\ln\tfrac38 - \tfrac58\ln\tfrac58 = 0.662\)이다. 같은 \(\rho\)인데 값이 다르므로 섞는 비율로는 상태의 양을 정의할 수 없다. \(\rho\)만으로 정해지는 비율은 고유값이고, 셋 가운데 가장 작은 값이 나오는 (가)가 그것이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-no-signalling" data-level="2"><p>두 계 \(A\), \(B\)의 상태가 \(\rho\)이다. (가) \(A\)가 자기 쪽의 양을 재고 결과를 알리지 않으면 \(\rho \to \rho' = \sum_a(P_a \otimes 1)\rho(P_a \otimes 1)\)이다. \(\operatorname{tr}_A\rho' = \operatorname{tr}_A\rho\)임을 보여라. (나) 단일항에서 \(A\)가 방향 \(\hat{\mathbf n}\)을 재어 +를 얻은 뒤의 \(B\)의 상태를 구하고, 결과의 확률로 섞어 (가)를 확인하라. (다) 그런데도 \(A\)와 \(B\)의 기록이 상관되어 있는 것은 어떻게 알 수 있는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(B\)의 첨자를 고정하고 \(A\)의 첨자만 보면 \(\rho\)는 \(\mathcal H_A\)의 행렬 \(\rho^{(\mu\nu)}_{ij} = \langle i, \mu\vert\rho\vert j, \nu\rangle\)이고, \(\langle\mu\vert\operatorname{tr}_A\rho\vert\nu\rangle = \operatorname{tr}\rho^{(\mu\nu)}\)이다. 그러면</p>
+        <div class="formula">\[ \begin{aligned} \langle\mu\vert\operatorname{tr}_A\rho'\vert\nu\rangle &= \sum_a\operatorname{tr}\big(P_a\rho^{(\mu\nu)}P_a\big) \\ &= \operatorname{tr}\Big(\rho^{(\mu\nu)}\sum_aP_a\Big) \\ &= \operatorname{tr}\rho^{(\mu\nu)} \end{aligned} \]</div>
+        <p>이다. 대각합 안에서 순서를 돌리고 \(P_a^2 = P_a\), \(\sum_aP_a = 1\)을 썼다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-singlet-transfer"></a>에서 \((P_+(\hat{\mathbf n}) \otimes 1)\lvert\Psi^-\rangle = (1 \otimes P_-(\hat{\mathbf n}))\lvert\Psi^-\rangle\)이다. 이 벡터에 \(P_+(\hat{\mathbf n}) \otimes 1\)을 한 번 더 작용해도 그대로이므로 \(A\)는 \(\lvert{+}\hat{\mathbf n}\rangle\), \(B\)는 \(\lvert{-}\hat{\mathbf n}\rangle\)인 곱 상태다. 확률은 \(\operatorname{tr}(\tfrac12\mathbf 1P_+) = \tfrac12\)이다. −를 얻으면 \(B\)는 \(\lvert{+}\hat{\mathbf n}\rangle\)이므로 섞으면 \(\tfrac12P_-(\hat{\mathbf n}) + \tfrac12P_+(\hat{\mathbf n}) = \tfrac12\mathbf 1\)이다. \(\hat{\mathbf n}\)이 무엇이든 같다.</p>
+        <p>(다) \(B\)의 기록만 보면 언제나 반반이라 \(A\)가 무엇을 했는지 알 수 없다. 두 기록을 한곳에 모아 짝을 맞춘 뒤에야 상관이 보이고, 기록을 모으는 데에는 보통의 통신이 필요하다. 그래서 얽힘은 빛보다 빠른 신호가 되지 않는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-purification" data-level="2"><p>(가) 유한 차원의 밀도 연산자 \(\rho_A = \sum_kp_k\lvert u_k\rangle\langle u_k\rvert\)마다 보조 계 \(B\)를 붙여, \(\operatorname{tr}_B\lvert\psi\rangle\langle\psi\rvert = \rho_A\)인 순수 상태 \(\lvert\psi\rangle\)를 만들어라. (나) 블로흐 벡터가 \((0, 0, \tfrac12)\)인 스핀 ½에 대해 \(\lvert\psi\rangle\)를 적고, 부분 대각합과 얽힘 엔트로피를 확인하라. (다) 같은 보조 계를 쓰는 두 답은 \(B\)에만 작용하는 유니타리 연산자로 이어짐을 보여라. (→ 『블랙홀』)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(B\)를 \(A\)와 차원이 같은 공간으로 두고 정규직교 기저 \(\lvert k\rangle\)로 \(\lvert\psi\rangle = \sum_k\sqrt{p_k}\,\lvert u_k\rangle \otimes \lvert k\rangle\)로 놓는다. 크기의 제곱은 \(\sum_kp_k = 1\)이고, <a class="ref" href="#thm-schmidt-decomposition"></a>의 둘째 식에서 \(\operatorname{tr}_B\lvert\psi\rangle\langle\psi\rvert = \rho_A\)이다. 혼합 상태는 언제나 더 큰 순수 상태의 한 부분으로 볼 수 있다.</p>
+        <p>(나) 고유값은 \(\tfrac34, \tfrac14\)이므로 \(\lvert\psi\rangle = \tfrac{\sqrt3}2\lvert{+}{+}\rangle + \tfrac12\lvert{-}{-}\rangle\)이다. \(\rho_A = \tfrac34\lvert+\rangle\langle+\rvert + \tfrac14\lvert-\rangle\langle-\rvert = \tfrac12(\mathbf 1 + \tfrac12\sigma_z)\)이고, 얽힘 엔트로피는 \(-\tfrac34\ln\tfrac34 - \tfrac14\ln\tfrac14 = 0.562\)이다.</p>
+        <p>(다) 다른 답 \(\lvert\psi'\rangle\)를 같은 고유벡터로 펼치면 \(\sum_k\lvert u_k\rangle \otimes \lvert w_k\rangle\)이고, 식 <a class="ref" href="#eq-schmidt-proof"></a>의 논법으로 \(\langle w_l\vert w_k\rangle = p_k\delta_{kl}\)이다. 따라서 \(p_k > 0\)인 \(k\)마다 \(\lvert w_k\rangle = \sqrt{p_k}\,\lvert k'\rangle\)이고 \(\lvert k'\rangle\)는 정규직교한다. \(\lvert k\rangle \mapsto \lvert k'\rangle\)를 나머지 기저까지 넓히면 유니타리 \(U\)이고 \(\lvert\psi'\rangle = (1 \otimes U)\lvert\psi\rangle\)이다. \(A\)에서 하는 어떤 측정으로도 이 차이를 볼 수 없다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-chsh-two-qubit-maximum" data-level="3"><p>스핀 ½ 둘의 상태 \(\rho\)에 대해 \(T_{ij} = \langle\sigma_i \otimes \sigma_j\rangle\)라 하자. (가) \(\langle\mathcal C\rangle = \hat{\mathbf a}_1\cdot T(\hat{\mathbf b}_1 + \hat{\mathbf b}_2) + \hat{\mathbf a}_2\cdot T(\hat{\mathbf b}_1 - \hat{\mathbf b}_2)\)를 네 방향에 대해 최대로 만들면 \(2\sqrt{t_1^2 + t_2^2}\)임을 보여라. \(t_1 \ge t_2 \ge t_3\)은 \(T\)의 특잇값이다. (나) \(\cos\vartheta\lvert{+}{-}\rangle - \sin\vartheta\lvert{-}{+}\rangle\)(\(0 \le \vartheta \le 45°\))의 \(T\)와 최댓값을 구하라. (다) 한 짝이 확률 \(w\)로 단일항이고 확률 \(1 - w\)로 \(\tfrac14\mathbf 1\)이면, 2를 넘는 데 필요한 \(w\)는 얼마인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 크기가 같은 두 벡터의 합과 차는 수직이고 \(\lvert\hat{\mathbf b}_1 + \hat{\mathbf b}_2\rvert^2 + \lvert\hat{\mathbf b}_1 - \hat{\mathbf b}_2\rvert^2 = 4\)이다. 그러므로 수직인 단위 벡터 \(\hat{\mathbf c}\), \(\hat{\mathbf c}'\)과 각 \(\chi\)로 \(\hat{\mathbf b}_1 + \hat{\mathbf b}_2 = 2\cos\chi\,\hat{\mathbf c}\), \(\hat{\mathbf b}_1 - \hat{\mathbf b}_2 = 2\sin\chi\,\hat{\mathbf c}'\)이고, 거꾸로 이런 셋은 언제나 두 단위 벡터에서 온다. \(\hat{\mathbf a}_1\), \(\hat{\mathbf a}_2\)를 \(T\hat{\mathbf c}\), \(T\hat{\mathbf c}'\)과 나란히 고르고, \(\chi\)에 대해 최대로 하면</p>
+        <div class="formula">\[ \begin{aligned} &2\cos\chi\,\lvert T\hat{\mathbf c}\rvert + 2\sin\chi\,\lvert T\hat{\mathbf c}'\rvert \\ &\le 2\sqrt{\lvert T\hat{\mathbf c}\rvert^2 + \lvert T\hat{\mathbf c}'\rvert^2} \end{aligned} \]</div>
+        <p>이다. 근호 안은 대칭 행렬 \(T^{\mathsf T}T\)의 2차 형식을 수직인 두 방향에서 더한 것이다. 고유값이 \(t_1^2 \ge t_2^2 \ge t_3^2\)이므로, 셋째 방향 \(\hat{\mathbf c} \times \hat{\mathbf c}'\)의 몫 \(\ge t_3^2\)을 대각합에서 빼면 많아야 \(t_1^2 + t_2^2\)이고, \(\hat{\mathbf c}\), \(\hat{\mathbf c}'\)을 앞의 두 고유벡터로 고르면 그 값이 된다. 이 공식은 호로데츠키 세 사람의 결과다(Phys. Lett. A 200, 340 (1995)).</p>
+        <p>(나) \(\sigma_z \otimes \sigma_z\)는 두 항에 모두 \(-1\)이므로 \(T_{zz} = -1\)이다. \(\sigma_x \otimes \sigma_x\)와 \(\sigma_y \otimes \sigma_y\)는 \(\lvert{+}{-}\rangle\)와 \(\lvert{-}{+}\rangle\)를 맞바꾸므로 \(T_{xx} = T_{yy} = -2\cos\vartheta\sin\vartheta = -\sin2\vartheta\)이다. \(\sigma_x \otimes \sigma_y\)의 두 항은 부호가 반대라 상쇄하고, \(z\)가 하나만 있는 것은 두 상태 밖으로 보내므로 0이다. 특잇값은 \(1, \sin2\vartheta, \sin2\vartheta\)이고 최댓값은 \(2\sqrt{1 + \sin^22\vartheta}\)이다. \(\vartheta > 0\)이면 2보다 크다. 순수 상태는 슈미트 분해로 양쪽의 축을 고쳐 잡으면 모두 이 꼴이므로, 얽힌 두 스핀의 순수 상태는 언제나 CHSH 부등식을 어긴다.</p>
+        <p>(다) \(\tfrac14\mathbf 1\)의 \(T\)는 0이므로 \(T = -w\mathbf 1\)이고 최댓값은 \(2\sqrt2\,w\)이다. \(w > 1/\sqrt2 = 0.707\)이어야 한다. 실험에서 얽힌 짝의 순도가 중요한 까닭이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-random-entanglement" data-level="2"><p>[코드] 두 준위 계 \(A\)와 \(d_B\)차원 계 \(B\)를 합친 계의 순수 상태를 무작위로(모든 방향이 고르게) 뽑아 얽힘 엔트로피의 평균을 구하라. (가) \(d_B = 2, 4, 16, 64\)에서 평균을 구하고, \(m \le n\)차원의 두 계에 대한 페이지의 공식 \(\sum_{k=n+1}^{mn}\tfrac1k - \tfrac{m-1}{2n}\)과 견주어라. (나) \(d_B = 2\)에서 \(\rho_A\)의 고유값 \(p\)의 분포가 \([0, 1]\)에서 \(3(1 - 2p)^2\)임을 받아들이고, 평균이 정확히 \(\tfrac13\)임을 보여라. (→ 『블랙홀』)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 실수부와 허수부가 서로 독립인 정규 분포인 복소 벡터는 방향이 고르므로, 규격화해서 쓴다. <a class="ref" href="#code-partial-trace-chsh"></a>처럼 계수 행렬의 특잇값에서 고유값을 얻는다. 혼자 도는 코드다.</p>
+        <pre><code class="language-python">import numpy as np
+
+def entanglement_entropy(psi, dA, dB):   # 특잇값의 제곱이 고유값
+    s = np.linalg.svd(psi.reshape(dA, dB), compute_uv=False)
+    p = s[s &gt; 1e-12]**2
+    return float(-np.sum(p * np.log(p)))
+
+def random_state(d, rng):     # 모든 방향이 고른 크기 1의 복소 벡터
+    v = rng.normal(size=d) + 1j * rng.normal(size=d)
+    return v / np.linalg.norm(v)
+
+def page(m, n):               # m차원 부분계의 평균 엔트로피, m ≤ n
+    tail = sum(1 / k for k in range(n + 1, m * n + 1))
+    return tail - (m - 1) / (2 * n)
+
+rng = np.random.default_rng(0)
+for dB in [2, 4, 16, 64]:
+    S = [entanglement_entropy(random_state(2 * dB, rng), 2, dB)
+         for _ in range(20000)]
+    print(f"{dB:2d} {np.mean(S):.3f} {page(2, dB):.4f}")
+print(f"ln 2 = {np.log(2):.4f}")</code></pre>
+        <pre class="code-out"><code> 2 0.333 0.3333
+ 4 0.509 0.5095
+16 0.646 0.6465
+64 0.681 0.6814
+ln 2 = 0.6931</code></pre>
+        <p>열은 \(d_B\), 표본 평균, 공식의 값이다. 표본 평균의 표준 오차는 0.001 안팎이고, 공식과의 차이(가장 큰 것이 0.0006)는 그 안에 있다. \(d_B\)가 커지면 평균이 최댓값 \(\ln2\)로 다가간다. 큰 계와 함께 무작위 순수 상태에 있는 작은 계는 거의 완전히 섞여 보인다. 공식의 출처는 D. N. Page, Phys. Rev. Lett. 71, 1291 (1993), arXiv:gr-qc/9305007 (v2)이고, 그 글은 이 식을 추측으로 제시했다. 여기서는 \(m = n = 2\)만 확인한다.</p>
+        <p>(나) \(p\)와 \(1 - p\)의 몫이 같으므로 평균은 \(2\int_0^13(1 - 2p)^2(-p\ln p)\,dp\)이다. \(\int_0^1-p^k\ln p\,dp = \tfrac1{(k + 1)^2}\)을 쓰면</p>
+        <div class="formula">\[ 6\Big(\frac14 - \frac49 + \frac4{16}\Big) = 6\cdot\frac1{18} = \frac13 \]</div>
+        <p>이다. 공식도 \(\tfrac13 + \tfrac14 - \tfrac14 = \tfrac13\)이다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 시간 의존 섭동론 · 지식따개</title>
+<meta name="description" content="시간에 기대는 섭동이 일으키는 전이를 다이슨 급수와 페르미 황금률로 계산한다. 수소의 흡수율, 2p의 수명과 선폭, 갑작스러운 변화와 삼중수소의 베타 붕괴, 단열 정리의 증명과 란다우-제너 전이.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch12">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">12</span></div>
+    <h1 data-fill="chapter-title">시간 의존 섭동론</h1>
+    <p class="lead">정상 상태는 그대로 두면 변하지 않는다. 이 장은 해밀토니안에 시간에 기대는 항이 더해질 때 한 정상 상태에서 다른 정상 상태로 옮겨 갈 확률을 구하고, 나중 상태가 연속일 때 그 확률이 시간에 비례한다는 페르미 황금률에서 빛의 흡수와 방출, 들뜬 원자의 수명과 선폭을 계산한다. 끝의 세 절은 섭동이 작지 않아도 답이 나오는 두 극한, 아주 빠른 변화와 아주 느린 변화를 다루고 그 사이를 란다우-제너 공식으로 잇는다.</p>
+    <ul class="objectives">
+      <li>상호작용 묘사의 다이슨 급수를 차수마다 읽고, 1차 전이 진폭을 섭동의 푸리에 성분으로 계산할 수 있다.</li>
+      <li>페르미 황금률을 유도하고, 그것이 성립하는 시간의 아래 한계와 위 한계를 말할 수 있다.</li>
+      <li>전기 쌍극자 상호작용을 게이지 변환으로 유도하고, 수소의 흡수율, 자발 방출률, 수명, 선폭을 숫자로 구할 수 있다.</li>
+      <li>변화가 빠른지 느린지를 판정해 갑작스러운 근사나 단열 정리를 쓰고, 남는 오차를 어림할 수 있다.</li>
+      <li>란다우-제너 공식으로 엇갈림 회피를 지날 때의 전이 확률을 구할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch03.html#def-interaction-picture">3장 정의 3.6</a>의 상호작용 묘사와 <a href="ch03.html#eq-rabi-formula">3장 식 (3.24)</a>의 라비 공식, <a href="ch06.html#thm-dipole-selection-rules">6장 정리 6.4</a>의 전기 쌍극자 선택 규칙, <a href="ch08.html#eq-hydrogen-low-states">8장 식 (8.21)</a>의 수소 파동함수, <a href="ch09.html#eq-gauge-transformation-wavefunction">9장 식 (9.8)</a>의 게이지 변환. '학부'는 『수리물리학』이고, <a href="../../math-phys/chapters/ch19.html#eq-sokhotski">학부 19장의 소호츠키-플레멜 공식</a>을 쓴다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')에서는 <a href="../../math-phys-grad/chapters/ch13.html#thm-dyson-series">13장의 다이슨 급수</a>와 <a href="../../math-phys-grad/chapters/ch09.html#def-berry-connection">9장의 베리 접속</a>을 쓴다. 이 장에서 \(m\)은 자기 양자수이므로 전자의 질량은 \(m_e\), 다른 입자의 질량은 \(M\)으로 쓴다.</p>
+  </header>
+
+  <!-- ============================================================ 12.1 -->
+  <section id="s1">
+    <h2>상호작용 묘사와 다이슨 급수</h2>
+    <p>수소 원자의 1s 상태는 해밀토니안의 고유 상태이므로 그대로 두면 언제까지나 1s인데, 파장 121.6 nm의 자외선을 쬐면 2p로 올라간다(라이먼 알파선, NIST Handbook of Basic Atomic Spectroscopic Data). 파장이 조금만 달라도 거의 아무 일이 없고, 보통의 빛이라면 두 배로 세게 할 때 올라가는 원자도 두 배가 된다. 빛은 해밀토니안에 시간에 기대는 항을 더하고, 그런 슈뢰딩거 방정식은 두 준위 계의 몇 경우를 빼면 정확히 풀리지 않는다. 그러나 보통의 빛의 전기장은 원자 안의 전기장보다 훨씬 약하다. 이 절은 옮겨 갈 확률을 더해진 항의 거듭제곱으로 전개한다.</p>
+    <p>이 장 내내 \(H(t) = H_0 + V(t)\)이고 \(H_0\)은 시간에 기대지 않으며 이미 풀려 있다고 하자. \(H_0\lvert n\rangle = E_n\lvert n\rangle\)이고, 두 준위의 간격은 진동수로 적는다.</p>
+    <div class="formula" id="eq-transition-frequency">\[ \omega_{fi} = \frac{E_f - E_i}\hbar \]</div>
+    <div class="box def" id="def-transition-probability"><div class="box-h">전이 진폭과 전이 확률</div>
+      <p>시각 \(t_0\)에 \(H_0\)의 고유 상태 \(\lvert i\rangle\)에 있던 계가 시각 \(t\)에 고유 상태 \(\lvert f\rangle\)로 발견될 확률</p>
+      <div class="formula" id="eq-transition-probability-definition">\[ \begin{aligned} P_{i\to f}(t) &= \lvert c_f(t)\rvert^2 \\ c_f(t) &= \langle f\vert U_I(t, t_0)\vert i\rangle \end{aligned} \]</div>
+      <p>를 <span class="term">전이 확률</span> <span class="en">(transition probability)</span>, \(c_f\)를 <span class="term">전이 진폭</span> <span class="en">(transition amplitude)</span>이라 한다. \(U_I\)는 <a href="ch03.html#eq-interaction-evolution-operator">3장 식 (3.50)</a>의 상호작용 묘사의 시간 전개 연산자이고, 보통의 \(U\)와는 \(\lvert i\rangle\)와 \(\lvert f\rangle\)에 붙는 위상만 다르다.</p>
+    </div>
+    <p>스핀이라면 \(\lvert i\rangle = \lvert+\rangle\), \(\lvert f\rangle = \lvert-\rangle\)이고, \(P_{+\to-}(t)\)가 3장의 라비 공식이다. <a href="ch03.html#eq-interaction-picture-equation">3장 식 (3.49)</a>의 양쪽에 \(\langle f\rvert\)를 곱하고 가운데에 \(\sum_n\lvert n\rangle\langle n\rvert = 1\)을 넣으면, 진폭들은 다음 연립 방정식을 따른다. \(V_{fn}(t) = \langle f\vert V(t)\vert n\rangle\)이다.</p>
+    <div class="formula" id="eq-coupled-amplitudes">\[ i\hbar\,\frac{dc_f}{dt} = \sum_nV_{fn}(t)\,e^{i\omega_{fn}t}\,c_n(t) \]</div>
+    <p>아직 어림한 것이 없다. \(V_{fn}\)이 두 상태를 잇고, 위상 \(e^{i\omega_{fn}t}\)가 그 이음이 얼마나 빨리 어긋나는지를 정한다.</p>
+
+    <h3 id="s1-dyson">차수마다 읽기</h3>
+    <p><b>유도.</b> <a href="ch03.html#eq-dyson-first-terms">3장 식 (3.51)</a>의 \(n\)차 항에는 \(V_I(t_1)V_I(t_2)\cdots V_I(t_n)\)이 늦은 시각을 왼쪽에 두고 늘어서 있다. \(V_I(t_1) = U_0^\dagger(t_1)V(t_1)U_0(t_1)\)이므로 이웃한 둘 사이에는 \(U_0(t_1)U_0^\dagger(t_2) = U_0(t_1 - t_2)\)가 남는다. 양 끝에 \(U = U_0(t)\,U_I\,U_0^\dagger(t_0)\)을 붙이면</p>
+    <div class="formula" id="eq-dyson-series-qm">\[ \begin{aligned} U(t, t_0) &= U_0(t - t_0) + \sum_{n=1}^\infty\Big(\!-\frac i\hbar\Big)^n \\ &\quad \times \int_{t_0}^tdt_1\int_{t_0}^{t_1}dt_2\cdots\int_{t_0}^{t_{n-1}}dt_n \\ &\quad \times U_0(t - t_1)\,V(t_1)\,U_0(t_1 - t_2) \\ &\quad \times V(t_2)\cdots V(t_n)\,U_0(t_n - t_0) \end{aligned} \]</div>
+    <p>이다. 오른쪽에서 왼쪽으로 읽으면 이야기가 된다. 계는 \(H_0\)만으로 흘러가다가 시각 \(t_n\)에 \(V\)를 한 번 만나고, 다시 흘러가다가 \(t_{n-1}\)에 또 만난다. 만난 시각은 재지 않았으므로 모든 시각의 진폭을 더한다. \(n\)차 항은 \(V\)를 \(n\)번 만난 진폭이다. \(V(t)\)가 유계이면 \(n\)차 항의 노름은 \(\tfrac1{n!}\big(\int_{t_0}^t\lVert V\rVert dt'/\hbar\big)^n\) 이하이고, 연속이면 급수는 언제나 수렴한다. 진동자의 \(x\)처럼 유계가 아니면 수렴이 보장되지 않으므로 차수마다의 어림으로만 쓴다.</p>
+    <p>고유 상태 사이에 넣으면 \(U_0\)은 모두 위상이 된다. 처음 두 차수는 다음과 같다. 첫 식은 \(f \ne i\)일 때다.</p>
+    <div class="formula" id="eq-transition-amplitude-first-order">\[ c_f^{(1)}(t) = -\frac i\hbar\int_{t_0}^tdt'\,V_{fi}(t')\,e^{i\omega_{fi}t'} \]</div>
+    <div class="formula" id="eq-transition-amplitude-second-order">\[ \begin{aligned} c_f^{(2)}(t) &= -\frac1{\hbar^2}\sum_n\int_{t_0}^tdt_1\int_{t_0}^{t_1}dt_2 \\ &\quad \times V_{fn}(t_1)\,e^{i\omega_{fn}t_1}\,V_{ni}(t_2)\,e^{i\omega_{ni}t_2} \end{aligned} \]</div>
+    <p>2차 항의 \(\lvert n\rangle\)을 중간 상태라 한다. 재지 않은 길이므로 확률이 아니라 진폭을 더하고, \(E_n\)이 처음이나 나중의 에너지와 맞을 까닭도 없다. 1차로는 갈 수 없는 상태(\(V_{fi} = 0\))에 가는 길이 여기서 처음 열린다.</p>
+    <p>\(t_0 \to -\infty\), \(t \to \infty\)이면 1차 진폭은 행렬 원소의 푸리에 변환이다. 이 책의 관례 \(\tilde V_{fi}(\omega) = \int V_{fi}(t)\,e^{i\omega t}dt\)로</p>
+    <div class="formula" id="eq-first-order-fourier">\[ P_{i\to f}^{(1)} = \frac{\lvert\tilde V_{fi}(\omega_{fi})\rvert^2}{\hbar^2} \]</div>
+    <p>이다. 펄스가 두 준위의 간격에 해당하는 진동수를 품고 있는 만큼만 전이가 일어난다. 파장이 어긋난 빛이 아무 일도 하지 못하는 까닭이다.</p>
+    <p>처음 상태에 남을 확률에는 2차 항까지 필요하다. \(U_I^\dagger U_I = 1\)을 \(V\)의 차수로 가르면 1차에서 \(\operatorname{Re}c_i^{(1)} = 0\), 2차에서 \(2\operatorname{Re}c_i^{(2)} = -\sum_f\lvert c_f^{(1)}\rvert^2\)이다(합은 \(f = i\)도 포함한다). 이것을 \(\lvert1 + c_i^{(1)} + c_i^{(2)}\rvert^2\)에 넣으면</p>
+    <div class="formula" id="eq-survival-second-order">\[ P_{i\to i}(t) = 1 - \sum_{f\ne i}\lvert c_f^{(1)}(t)\rvert^2 + O(V^3) \]</div>
+    <p>이다. 1차 진폭들만 알면 잃은 확률이 2차까지 맞는다.</p>
+
+    <div class="box ex" id="ex-gaussian-pulse-oscillator"><div class="box-h">가우스 펄스를 받은 진동자</div>
+      <p>바닥 상태의 진동자(질량 \(M\), 진동수 \(\omega\))에 힘의 펄스 \(V(t) = -F_0e^{-t^2/(2\tau^2)}x\)를 건다. (가) \(\lvert1\rangle\)로 갈 확률을 1차로 구하라. (나) \(\lvert2\rangle\)로 갈 확률의 첫 항을 구하라. (다) <a href="ch03.html#prob-forced-oscillator-coherent">3장 문제 3.10</a>의 정확한 답과 견주어라.</p>
+      <p><b>풀이.</b> (가) \(\langle1\vert x\vert0\rangle = \sqrt{\hbar/(2M\omega)}\)이고(<a href="ch03.html#eq-oscillator-matrix-elements">3장 식 (3.28)</a>), 가우스 함수의 푸리에 변환은 \(\sqrt{2\pi}\,\tau e^{-\omega^2\tau^2/2}\)이다. 식 <a class="ref" href="#eq-first-order-fourier"></a>에서</p>
+      <div class="formula" id="eq-gaussian-pulse-probability">\[ P_{0\to1}^{(1)} = \frac{\pi F_0^2\tau^2}{\hbar M\omega}\,e^{-\omega^2\tau^2} \equiv \bar n \]</div>
+      <p>이다. (나) \(x\)는 한 칸씩만 옮기므로 중간 상태는 \(\lvert1\rangle\)뿐이고, \(\omega_{21} = \omega_{10} = \omega\)라서 식 <a class="ref" href="#eq-transition-amplitude-second-order"></a>의 피적분 함수는 \(t_1\)과 \(t_2\)에 대칭이다. 순서를 지킨 적분은 순서 없는 적분의 절반이다. \(\langle2\vert x\vert1\rangle = \sqrt2\,\langle1\vert x\vert0\rangle\)이므로 \(c_2^{(2)} = \big(c_1^{(1)}\big)^2/\sqrt2\)이고 확률은 \(\bar n^2/2\)이다.</p>
+      <p>(다) 펄스가 지나간 뒤의 정확한 상태는 결맞음 상태이고, 준위의 분포는 평균이 바로 이 \(\bar n\)인 푸아송 분포 \(e^{-\bar n}\bar n^n/n!\)이다. 섭동의 답은 그 전개의 첫 항이다. \(F_0 = 0.3\), \(\tau = 1\)(진동자 단위)이면 \(\bar n = 0.1040\)이고, 정확한 확률은 \(n = 0, 1, 2\)에서 0.9012, 0.0937, 0.0049다. 1차 확률 0.1040은 0.0937보다 11% 크고, 식 <a class="ref" href="#eq-survival-second-order"></a>의 \(1 - \bar n = 0.8960\)은 0.9012와 0.6% 다르다.</p>
+      <p><b>확인.</b> \(\omega\tau \ll 1\)이면 \(\hbar\omega\bar n = p^2/(2M)\)이고 \(p = \sqrt{2\pi}\,F_0\tau\)는 고전적인 충격량이다. \(\omega\tau \gg 1\)이면 펄스의 넓이가 아무리 커도 \(e^{-\omega^2\tau^2}\)으로 줄어든다. \(F_0\)을 고정하면 \(\omega\tau = 1\)에서 전이가 가장 많다.</p>
+      <p><b>어디에 쓰이나.</b> 느린 변화가 전이를 일으키지 못하는 까닭이 12.7절의 단열 정리다. 정해진 원천이 장에 만드는 양자의 수도 푸아송 분포이고, 『양자장론』 5장의 \(Z[J]\)가 그때 바닥에 남을 진폭이다.</p>
+    </div>
+    <div class="callout warn"><strong>1차 확률이 1을 넘을 때</strong><p>1차 확률은 상한이 없는 식이다. 앞의 예에서는 0.1에서 이미 11% 어긋났고, 1에 가까우면 아무 뜻이 없다. 세기뿐 아니라 시간이 길어도 그렇게 된다. 약한 섭동이라도 오래 걸면 섭동론이 깨진다. 다음 두 절에서 "언제까지 믿을 수 있는가"를 늘 함께 적는 까닭이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 12.2 -->
+  <section id="s2">
+    <h2>전이 확률과 조화 섭동</h2>
+    <p>세슘 원자시계는 원자의 두 준위 사이를 9 192 631 770 Hz의 마이크로파로 오가게 해서 1초를 정한다(SI의 초의 정의). 마이크로파의 진동수를 조금 비켜 놓아도 원자는 여전히 옮겨 간다. 그 폭은 원자의 성질이 아니라 마이크로파를 쬔 시간이 정하고, 두 배로 오래 쬐면 폭이 절반이 된다. 간격이 분명한 두 준위인데 왜 어긋난 진동수로도 옮겨 가는가? 그리고 시간이 길수록 왜 까다로워지는가? 한 진동수로 떠는 섭동에서 1차 진폭을 끝까지 적분하면 답이 나온다.</p>
+    <p>\(t = 0\)에 켜서 한 진동수 \(\omega > 0\)로 떠는 섭동을 <span class="term">조화 섭동</span> <span class="en">(harmonic perturbation)</span>이라 한다. \(\mathcal V\)는 시간에 기대지 않는 연산자이고, 에르미트일 필요는 없다.</p>
+    <div class="formula" id="eq-harmonic-perturbation">\[ V(t) = \mathcal V\,e^{-i\omega t} + \mathcal V^\dagger e^{i\omega t} \]</div>
+    <p><b>유도.</b> 식 <a class="ref" href="#eq-transition-amplitude-first-order"></a>에 넣고 \(\int_0^te^{iat'}dt' = (e^{iat} - 1)/(ia)\)를 두 번 쓰면</p>
+    <div class="formula" id="eq-harmonic-amplitude">\[ \begin{aligned} c_f^{(1)}(t) = -\frac1\hbar\Big[&\mathcal V_{fi}\,\frac{e^{i(\omega_{fi} - \omega)t} - 1}{\omega_{fi} - \omega} \\ &+ (\mathcal V^\dagger)_{fi}\,\frac{e^{i(\omega_{fi} + \omega)t} - 1}{\omega_{fi} + \omega}\Big] \end{aligned} \]</div>
+    <p>이다. \(\omega\)가 \(\omega_{fi}\)에 가까우면 첫 항의 분모가 작아 첫 항만 크고, \(-\omega_{fi}\)에 가까우면 둘째 항만 크다. 앞의 것은 위 준위로 올라가는 <span class="term">흡수</span> <span class="en">(absorption)</span>이고, 뒤의 것은 아래 준위로 떨어지는 <span class="term">유도 방출</span> <span class="en">(stimulated emission)</span>이다. 흡수를 보자. \(\lvert e^{iat} - 1\rvert = 2\lvert\sin(at/2)\rvert\)이므로</p>
+    <div class="formula" id="eq-transition-probability-harmonic">\[ P_{i\to f}(t) = \frac{4\lvert\mathcal V_{fi}\rvert^2}{\hbar^2}\;\frac{\sin^2\big[\tfrac12(\omega_{fi} - \omega)t\big]}{(\omega_{fi} - \omega)^2} \]</div>
+    <p>이다. 유도 방출은 \(\omega \to -\omega\), \(\mathcal V \to \mathcal V^\dagger\)로 바꾼 것이다. 일정한 섭동 \(V\)를 \(t = 0\)에 켜는 경우는 \(\omega = 0\), \(\mathcal V = V\)인 한 항짜리 식이다.</p>
+    <p>\(\hbar\Omega/2 = \mathcal V_{fi}\), \(\Delta = \omega_{fi} - \omega\)로 쓰면 <a href="ch03.html#eq-rabi-first-order">3장 식 (3.53)</a>이다. 3장 예제 3.9가 이 식을 정확한 라비 공식과 이미 견주었다. 거기서 읽은 조건을 이 장의 기호로 적으면 다음과 같다.</p>
+    <ol>
+      <li><b>확률이 작다.</b> 공명에서는 \(\lvert\mathcal V_{fi}\rvert t \ll \hbar\)인 동안만, 어긋나 있으면 \(\lvert\mathcal V_{fi}\rvert \ll \hbar\lvert\omega_{fi} - \omega\rvert\)일 때 쓸 수 있다.</li>
+      <li><b>한 항만 크다.</b> 버린 항은 크기가 \(\lvert\mathcal V_{fi}\rvert/(\hbar\omega)\) 정도다. \(\omega t \gg 1\)이고 공명에 가까워야 남긴 항에 견주어 작다.</li>
+    </ol>
+
+    <h3 id="s2-shape">봉우리의 높이, 폭, 넓이</h3>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 262" role="img" aria-label="빛의 진동수에 따른 1차 전이 확률. 쬔 시간이 1, 2, 3배가 되면 봉우리의 높이는 1, 4, 9배가 되고 폭은 1, 2분의 1, 3분의 1배가 된다"><defs><marker id="f1201-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="48.0" y1="216.0" x2="432.0" y2="216.0" class="s-line" marker-end="url(#f1201-d)"/><path d="M57.6,215.5 C62.7,215.6 67.7,215.7 72.8,215.8 C77.9,215.9 82.9,216 88,216 C93.1,216 98.1,216 103.2,215.8 C108.3,215.6 113.3,215.4 118.4,215 C123.5,214.6 128.5,214.1 133.6,213.4 C138.7,212.7 143.7,211.9 148.8,211 C153.9,210.1 158.9,209.1 164,208 C169.1,206.9 174.1,205.8 179.2,204.7 C184.3,203.5 189.3,202.4 194.4,201.3 C199.5,200.3 204.5,199.3 209.6,198.5 C214.7,197.7 219.7,197.1 224.8,196.7 C229.9,196.2 234.9,196 240,196 C245.1,196 250.1,196.2 255.2,196.7 C260.3,197.1 265.3,197.7 270.4,198.5 C275.5,199.3 280.5,200.3 285.6,201.3 C290.7,202.4 295.7,203.5 300.8,204.7 C305.9,205.8 310.9,206.9 316,208 C321.1,209.1 326.1,210.1 331.2,211 C336.3,211.9 341.3,212.7 346.4,213.4 C351.5,214.1 356.5,214.6 361.6,215 C366.7,215.4 371.7,215.6 376.8,215.8 C381.9,216 386.9,216 392,216 C397.1,216 402.1,215.9 407.2,215.8 C412.3,215.7 417.3,215.6 422.4,215.5" class="s-line" stroke-dasharray="6 4"/><path d="M57.6,214.7 C60.6,214.7 63.7,214.9 66.7,215 C69.8,215.2 72.8,215.3 75.8,215.5 C78.9,215.7 81.9,215.9 85,215.9 C88,216 91,216 94.1,215.9 C97.1,215.8 100.2,215.6 103.2,215.3 C106.2,214.9 109.3,214.5 112.3,214.1 C115.4,213.7 118.4,213.2 121.4,212.9 C124.5,212.5 127.5,212.3 130.6,212.2 C133.6,212.2 136.6,212.3 139.7,212.6 C142.7,212.9 145.8,213.4 148.8,213.9 C151.8,214.5 154.9,215.1 157.9,215.5 C161,215.9 164,216.1 167,215.9 C170.1,215.7 173.1,215 176.2,213.6 C179.2,212.2 182.2,210 185.3,207.1 C188.3,204.2 191.4,200.5 194.4,196.2 C197.4,191.8 200.5,186.8 203.5,181.5 C206.6,176.2 209.6,170.6 212.6,165.2 C215.7,159.8 218.7,154.7 221.8,150.3 C224.8,145.9 227.8,142.2 230.9,139.8 C233.9,137.3 237,136 240,136 C243,136 246.1,137.3 249.1,139.8 C252.2,142.2 255.2,145.9 258.2,150.3 C261.3,154.7 264.3,159.8 267.4,165.2 C270.4,170.6 273.4,176.2 276.5,181.5 C279.5,186.8 282.6,191.8 285.6,196.2 C288.6,200.5 291.7,204.2 294.7,207.1 C297.8,210 300.8,212.2 303.8,213.6 C306.9,215 309.9,215.7 313,215.9 C316,216.1 319,215.9 322.1,215.5 C325.1,215.1 328.2,214.5 331.2,213.9 C334.2,213.4 337.3,212.9 340.3,212.6 C343.4,212.3 346.4,212.2 349.4,212.2 C352.5,212.3 355.5,212.5 358.6,212.9 C361.6,213.2 364.6,213.7 367.7,214.1 C370.7,214.5 373.8,214.9 376.8,215.3 C379.8,215.6 382.9,215.8 385.9,215.9 C389,216 392,216 395,215.9 C398.1,215.9 401.1,215.7 404.2,215.5 C407.2,215.3 410.2,215.2 413.3,215 C416.3,214.9 419.4,214.7 422.4,214.7" class="s-acc2" style="stroke-width:2.4"/><path d="M57.6,214.8 C59.6,214.7 61.7,214.6 63.7,214.5 C65.7,214.5 67.7,214.5 69.8,214.6 C71.8,214.7 73.8,214.9 75.8,215.1 C77.9,215.3 79.9,215.5 81.9,215.6 C83.9,215.8 86,216 88,216 C90,216 92.1,216 94.1,215.8 C96.1,215.6 98.1,215.4 100.2,215.1 C102.2,214.7 104.2,214.4 106.2,214 C108.3,213.7 110.3,213.4 112.3,213.2 C114.3,213 116.4,213 118.4,213.1 C120.4,213.2 122.5,213.4 124.5,213.8 C126.5,214.1 128.5,214.5 130.6,214.9 C132.6,215.3 134.6,215.7 136.6,215.9 C138.7,216 140.7,216.1 142.7,215.8 C144.7,215.5 146.8,215 148.8,214.3 C150.8,213.6 152.9,212.7 154.9,211.7 C156.9,210.8 158.9,209.8 161,209 C163,208.2 165,207.7 167,207.5 C169.1,207.4 171.1,207.7 173.1,208.4 C175.1,209 177.2,210.1 179.2,211.3 C181.2,212.5 183.3,213.9 185.3,214.8 C187.3,215.8 189.3,216.3 191.4,215.8 C193.4,215.3 195.4,213.7 197.4,210.5 C199.5,207.4 201.5,202.6 203.5,196.1 C205.5,189.5 207.6,181.2 209.6,171.3 C211.6,161.5 213.7,150.2 215.7,138.3 C217.7,126.3 219.7,113.7 221.8,101.6 C223.8,89.6 225.8,78 227.8,68.1 C229.9,58.2 231.9,50.1 233.9,44.5 C235.9,38.9 238,36 240,36 C242,36 244.1,38.9 246.1,44.5 C248.1,50.1 250.1,58.2 252.2,68.1 C254.2,78 256.2,89.6 258.2,101.6 C260.3,113.7 262.3,126.3 264.3,138.3 C266.3,150.2 268.4,161.5 270.4,171.3 C272.4,181.2 274.5,189.5 276.5,196.1 C278.5,202.6 280.5,207.4 282.6,210.5 C284.6,213.7 286.6,215.3 288.6,215.8 C290.7,216.3 292.7,215.8 294.7,214.8 C296.7,213.9 298.8,212.5 300.8,211.3 C302.8,210.1 304.9,209 306.9,208.4 C308.9,207.7 310.9,207.4 313,207.5 C315,207.7 317,208.2 319,209 C321.1,209.8 323.1,210.8 325.1,211.7 C327.1,212.7 329.2,213.6 331.2,214.3 C333.2,215 335.3,215.5 337.3,215.8 C339.3,216.1 341.3,216 343.4,215.9 C345.4,215.7 347.4,215.3 349.4,214.9 C351.5,214.5 353.5,214.1 355.5,213.8 C357.5,213.4 359.6,213.2 361.6,213.1 C363.6,213 365.7,213 367.7,213.2 C369.7,213.4 371.7,213.7 373.8,214 C375.8,214.4 377.8,214.7 379.8,215.1 C381.9,215.4 383.9,215.6 385.9,215.8 C387.9,216 390,216 392,216 C394,216 396.1,215.8 398.1,215.6 C400.1,215.5 402.1,215.3 404.2,215.1 C406.2,214.9 408.2,214.7 410.2,214.6 C412.3,214.5 414.3,214.5 416.3,214.5 C418.3,214.6 420.4,214.7 422.4,214.8" class="s-acc" style="stroke-width:3"/><line x1="89.2" y1="216.0" x2="89.2" y2="221.0" class="s-line"/><text x="89.2" y="238.0" class="t-math" text-anchor="middle">−2π</text><line x1="390.8" y1="216.0" x2="390.8" y2="221.0" class="s-line"/><text x="390.8" y="238.0" class="t-math" text-anchor="middle">2π</text><line x1="240.0" y1="216.0" x2="240.0" y2="221.0" class="s-line"/><text x="240.0" y="238.0" class="t-math" text-anchor="middle">0</text><text x="253.2" y="52.0" class="t-math acc">3<tspan font-style="italic">T</tspan></text><text x="271.2" y="161.0" class="t-math acc2">2<tspan font-style="italic">T</tspan></text><text x="314.4" y="196.0" class="t-math dim"><tspan font-style="italic">T</tspan></text><text x="14.0" y="22.0" class="t">전이 확률 (시간 T의 봉우리 = 1)</text><text x="428.0" y="206.0" class="t-math" text-anchor="end">(<tspan font-style="italic">ω</tspan> − <tspan font-style="italic">ω</tspan><tspan baseline-shift="sub" font-size="72%">fi</tspan>)<tspan font-style="italic">T</tspan></text></svg>
+      <figcaption><b>그림 12-1.</b> 같은 세기의 조화 섭동을 시간 \(T\), \(2T\), \(3T\) 동안 걸었을 때의 1차 전이 확률. 세로축의 단위는 \(\lvert\mathcal V_{fi}\rvert^2T^2/\hbar^2\)이다. 높이는 1, 4, 9이고, 처음 0이 되는 곳은 \(2\pi\), \(\pi\), \(\tfrac{2\pi}3\)이다.</figcaption>
+    </figure>
+    <p>쬔 시간이 길어지면 봉우리가 어떻게 바뀌는지 세 가지를 읽어 두자.</p>
+    <ul>
+      <li><b>높이</b>는 \(\lvert\mathcal V_{fi}\rvert^2t^2/\hbar^2\)로 \(t^2\)에 비례한다.</li>
+      <li><b>폭</b>은 \(1/t\)에 비례한다. 봉우리 옆의 첫 0은 \(\omega - \omega_{fi} = \pm2\pi/t\)이고, 높이가 절반인 두 점의 사이는 \(\sin^2x = \tfrac12x^2\)의 해 \(x = 1.3916\)에서 \(4x/t = 5.566/t\)이다.</li>
+      <li><b>넓이</b>는 높이와 폭의 곱이라 \(t\)에 비례한다. 다음 절의 황금률이 이것이다.</li>
+    </ul>
+    <p>위아래의 비대칭은 없다. \(\lvert\mathcal V_{fi}\rvert^2 = \lvert(\mathcal V^\dagger)_{if}\rvert^2\)이므로</p>
+    <div class="formula" id="eq-absorption-emission-symmetry">\[ P_{i\to f}(t) = P_{f\to i}(t) \]</div>
+    <p>이다. 같은 빛 속에서 아래에 있는 원자가 올라갈 확률과 위에 있는 원자가 떨어질 확률은 같다. 12.5절에서 이 대칭과, 빛이 없을 때도 떨어지는 현상을 함께 다룬다.</p>
+    <div class="box ex" id="ex-clock-linewidth"><div class="box-h">원자시계의 폭</div>
+      <p>진동수 \(\nu_0 = 9\,192\,631\,770\) Hz로 떨어진 두 준위에 마이크로파를 \(t = 10\) ms 동안 쬔다. (가) 약한 마이크로파에서 전이 확률이 최댓값의 절반을 넘는 진동수의 폭 \(\Delta\nu\)를 구하라. (나) \(\nu_0\)에 대한 비는 얼마인가? (다) 원자를 완전히 뒤집을 만큼 세게 쬐면(\(\Omega t = \pi\)) 폭이 어떻게 바뀌는가?</p>
+      <p><b>풀이.</b> (가) 각진동수의 폭이 \(5.566/t\)이므로</p>
+      <div class="formula" id="eq-interaction-time-width">\[ \Delta\nu = \frac{5.566}{2\pi t} = \frac{0.886}t \]</div>
+      <p>이고, \(t = 0.010\) s를 넣으면 88.6 Hz다. (나) \(88.6/(9.193 \times 10^9) = 9.6 \times 10^{-9}\)이다. (다) 확률이 1에 이르므로 1차 식은 쓸 수 없다. 라비 공식 \(\tfrac{\Omega^2}{\Omega^2 + \Delta^2}\sin^2\big(\tfrac12\sqrt{\Omega^2 + \Delta^2}\,t\big)\)에 \(\Omega = \pi/t\)를 넣고 \(\tfrac12\)이 되는 \(\Delta\)를 수치로 풀면 폭은 \(0.799/t\), 79.9 Hz다.</p>
+      <p><b>확인.</b> 폭에는 \(\mathcal V\)도 원자의 성질도 들어 있지 않다. 두 결과가 10%밖에 다르지 않은 것은 폭을 정하는 것이 세기가 아니라 시간이기 때문이다. 봉우리의 가운데는 많은 원자로 되풀이해 재면 폭보다 훨씬 정확하게 정할 수 있다.</p>
+      <p><b>어디에 쓰이나.</b> 쬐는 시간 대신 준위의 수명이 시간을 자르면 12.5절의 자연 선폭이 되고, <a href="ch14.html#eq-breit-wigner">14장 식 (14.35)</a>의 브라이트-위그너 공식에서는 같은 폭이 산란 단면적의 봉우리로 나타난다.</p>
+    </div>
+    <div class="callout warn"><strong>어긋난 전이가 에너지 보존을 깨는 것은 아니다</strong><p>식 <a class="ref" href="#eq-transition-probability-harmonic"></a>에서 \(E_f \ne E_i + \hbar\omega\)인 상태로도 갈 수 있는 것을 "짧은 시간에는 에너지가 보존되지 않아도 된다"고 읽으면 틀린다. \(V(t)\)가 시간에 기대므로 처음부터 보존될 양이 없다. 시간 \(t\) 동안만 켠 사인파는 한 진동수가 아니라 폭 \(1/t\)쯤의 진동수를 품고, 계는 그 가운데 자기 간격에 맞는 성분을 골라 쓴다. 정확히 \(\omega\)인 성분만 있는 것은 \(t \to \infty\)일 때뿐이고, 그때 \(E_f = E_i + \hbar\omega\)가 남는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 12.3 -->
+  <section id="s3">
+    <h2>페르미 황금률</h2>
+    <p>방사성 핵 가운데 1초에 무너지는 비율은 언제 재도 같고, 오래된 핵이라고 더 잘 무너지지 않는다. 그런데 앞 절의 확률은 공명에서 \(t^2\)에 비례하고 어긋나면 진동할 뿐이라, 어느 쪽도 일정한 비율이 아니다. 다른 점은 나중 상태의 수다. 무너진 핵에서 나온 입자는 어느 방향으로든, 연속인 여러 에너지로 날아갈 수 있다. 나중 상태가 연속이면 무엇이 달라지는가? 그림 12-1의 셋째 성질, 넓이가 \(t\)에 비례한다는 것이 열쇠다.</p>
+    <h3 id="s3-delta">봉우리가 델타 함수가 되는 곳</h3>
+    <p>나중 상태에 대해 확률을 더하면 봉우리에 매끄러운 함수를 곱해 적분하게 된다. 시간이 길면 봉우리는 좁고 높아져 가운데의 값만 골라낸다.</p>
+    <div class="formula" id="eq-sine-squared-delta">\[ \frac{\sin^2(\omega t/2)}{\omega^2} \;\to\; \frac{\pi t}2\,\delta(\omega) \;\;(t \to \infty) \]</div>
+    <p>정확한 뜻은 이렇다. 유계이고 \(\omega = 0\)에서 연속인 함수 \(g(\omega)\)를 양쪽에 곱해 적분하고 \(t\)로 나누면, 왼쪽이 \(\tfrac\pi2g(0)\)으로 간다. <b>유도.</b> \(x = \omega t/2\)로 바꾸면</p>
+    <div class="formula" id="eq-sine-squared-integral">\[ \begin{aligned} &\frac1t\int_{-\infty}^\infty g(\omega)\,\frac{\sin^2(\omega t/2)}{\omega^2}\,d\omega \\ &= \frac12\int_{-\infty}^\infty g\Big(\frac{2x}t\Big)\frac{\sin^2x}{x^2}\,dx \end{aligned} \]</div>
+    <p>이다. \(g\)가 유계이고 \(\sin^2x/x^2\)이 적분 가능하므로 극한을 적분 안으로 넣을 수 있고, \(g(2x/t) \to g(0)\)이다. 남는 적분은 부분적분으로 \(\int\tfrac{\sin^2x}{x^2}dx = \int\tfrac{\sin2x}xdx = \pi\)다(<a href="../../math-phys/chapters/ch19.html#ex-sinc-integral">학부 19장의 \(\sin x/x\)의 적분</a>).</p>
+
+    <h3 id="s3-rule">황금률</h3>
+    <p>나중 상태를 \(\lvert\beta\rangle\)라 하자. \(\beta\)는 연속인 이름표이고(자유 입자라면 파수 벡터), 규격화는 \(\int d\beta\,\lvert\beta\rangle\langle\beta\rvert\)가 나중 상태들이 이루는 공간의 항등 연산자가 되게 한다. 자유 입자라면 \(\int d\beta = \int d^3k/(2\pi)^3\)이다. 필요한 것은 처음 상태가 에너지 \(E\)인 나중 상태들과 얼마나 강하게 이어져 있는가이다.</p>
+    <div class="formula" id="eq-coupling-spectral-function">\[ \mathcal J(E) = \int d\beta\,\lvert\langle\beta\vert\mathcal V\vert i\rangle\rvert^2\,\delta(E_\beta - E) \]</div>
+    <p>이것을 결합 세기라 부르자. 차원은 에너지다. \(\beta\)의 적분을 한 방향이나 한 채널로 좁히면 그쪽으로 가는 몫만 셀 수 있다.</p>
+    <div class="box thm" id="thm-fermi-golden-rule"><div class="box-h">페르미 황금률</div>
+      <p>\(t = 0\)에 \(H_0\)의 고유 상태 \(\lvert i\rangle\)에 조화 섭동 식 <a class="ref" href="#eq-harmonic-perturbation"></a>의 \(\mathcal V\,e^{-i\omega t}\) 항을 켠다. 식 <a class="ref" href="#eq-coupling-spectral-function"></a>의 \(\mathcal J(E)\)가 유계이고 \(E = E_i + \hbar\omega\)에서 연속이면, 나중 상태들로 옮겨 간 1차 전이 확률 \(P^{(1)}(t) = \int d\beta\,\lvert c_\beta^{(1)}(t)\rvert^2\)은 오랜 시간 뒤에 \(t\)에 비례하고, 그 비율은 다음과 같다.</p>
+      <div class="formula" id="eq-golden-rule-rate">\[ \begin{aligned} w &= \lim_{t\to\infty}\frac{P^{(1)}(t)}t \\ &= \frac{2\pi}\hbar\,\mathcal J(E_i + \hbar\omega) \end{aligned} \]</div>
+      <p>일정한 섭동 \(V\)를 켰을 때는 \(\omega = 0\), \(\mathcal V = V\)이다. \(\mathcal V^\dagger e^{i\omega t}\) 항에는 \(\mathcal V \to \mathcal V^\dagger\), \(\omega \to -\omega\)로 바꾼 식을 쓴다.</p>
+    </div>
+    <p><b>증명.</b> 식 <a class="ref" href="#eq-transition-probability-harmonic"></a>를 \(\beta\)에 대해 더한다. 확률은 \(\beta\)에 대해 \(\lvert\mathcal V_{\beta i}\rvert^2\)과 \(E_\beta\)로만 기대므로 \(\mathcal J\)로 모을 수 있다. \(\omega' = (E - E_i - \hbar\omega)/\hbar\), \(dE = \hbar\,d\omega'\)로 두면</p>
+    <div class="formula">\[ \begin{aligned} P^{(1)}(t) &= \frac4\hbar\int d\omega'\,\mathcal J(E_i + \hbar\omega + \hbar\omega') \\ &\quad \times \frac{\sin^2(\omega't/2)}{\omega'^2} \end{aligned} \]</div>
+    <p>이다. \(t\)로 나누고 식 <a class="ref" href="#eq-sine-squared-delta"></a>를 쓰면 \(\tfrac4\hbar\cdot\tfrac\pi2\mathcal J(E_i + \hbar\omega)\)이다. ∎</p>
+    <p>\(w\)를 <span class="term">전이율</span> <span class="en">(transition rate)</span>이라 한다. 나중 상태 하나에 대한 식으로 줄여 쓰고 나중 상태에 대해 더하는 꼴이 널리 쓰인다.</p>
+    <div class="formula" id="eq-golden-rule-delta">\[ w_{i\to f} = \frac{2\pi}\hbar\,\lvert\mathcal V_{fi}\rvert^2\,\delta(E_f - E_i - \hbar\omega) \]</div>
+    <p>행렬 원소가 에너지로만 정해지면 델타 함수를 적분해 \(w = \tfrac{2\pi}\hbar\lvert\mathcal V_{fi}\rvert^2\rho(E_f)\)가 된다. \(\rho(E) = \int d\beta\,\delta(E_\beta - E)\)는 단위 에너지마다의 상태 수, 곧 <span class="term">상태 밀도</span> <span class="en">(density of states)</span>다. 밀도 연산자 \(\rho\)와 글자가 같지만 여기서는 언제나 인수 \(E\)를 붙인다. 가장 자주 쓰는 것은 자유 입자다. \(\tfrac{d^3k}{(2\pi)^3} = \tfrac{k^2dk\,d\Omega}{(2\pi)^3}\)와 \(dE = \hbar^2k\,dk/M\)에서, 입체각 \(d\Omega\)로 가는 단위 부피의 상태 밀도는</p>
+    <div class="formula" id="eq-density-of-states-free">\[ \rho(E)\,d\Omega = \frac{Mk}{(2\pi)^3\hbar^2}\,d\Omega \]</div>
+    <p>이다. 스핀을 가리지 않으면 스핀 상태의 수를 곱한다.</p>
+
+    <h3 id="s3-window">언제 성립하는가</h3>
+    <p>증명에서 \(t \to \infty\)로 보냈지만, 1차 확률은 1보다 훨씬 작을 때만 뜻이 있다. 두 요구는 서로 반대쪽에서 시간을 묶는다. \(\mathcal J(E)\)가 눈에 띄게 변하는 에너지의 폭을 \(W\)라 하자.</p>
+    <ul>
+      <li><b>아래 한계.</b> 봉우리의 폭 \(\hbar/t\)가 \(W\)보다 훨씬 좁아야 가운데의 값만 골라낸다. 그 전의 확률은 \(t^2\)에 비례한다.</li>
+      <li><b>위 한계.</b> 1차 확률 \(wt\)가 1보다 훨씬 작아야 한다.</li>
+    </ul>
+    <div class="formula" id="eq-golden-rule-window">\[ \frac\hbar W \ll t \ll \frac1w \]</div>
+    <p>두 한계 사이에 자리가 있으려면 \(\hbar w \ll W\), 곧 \(2\pi\mathcal J \ll W\)여야 한다. 섭동이 약하다는 말의 정확한 뜻이다. 위 한계를 넘어도 황금률이 버려지지는 않는다. 12.5절은 같은 \(w\)로 \(P = e^{-wt}\)가 됨을 보인다. 상자 속처럼 나중 상태가 촘촘할 뿐 띄엄띄엄 있으면 한계가 하나 더 있다. 준위의 간격이 \(\delta\)이면 \(t \ll 2\pi\hbar/\delta\)인 동안만 연속처럼 보인다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 268" role="img" aria-label="짧은 시간의 떠날 확률. 처음에는 시간의 제곱에 비례하고, 곧 황금률의 직선과 나란해졌다가 아래로 휘어진다"><line x1="52.0" y1="222.0" x2="366.0" y2="222.0" class="s-line"/><line x1="52.0" y1="222.0" x2="52.0" y2="36.0" class="s-line"/><path d="M52,222 C54.5,222 57,221.8 59.5,221.5 C62,221.2 64.5,220.8 67,220.2 C69.5,219.6 72,218.8 74.5,218 C77,217.1 79.5,216.1 82,214.9 C84.5,213.8 87,212.5 89.5,211.2 C92,209.8 94.5,208.3 97,206.8 C99.5,205.2 102,203.6 104.5,201.9 C107,200.2 109.5,198.4 112,196.6 C114.5,194.7 117,192.9 119.5,191 C122,189.1 124.5,187.1 127,185.2 C129.5,183.2 132,181.3 134.5,179.3 C137,177.4 139.5,175.4 142,173.5 C144.5,171.5 147,169.6 149.5,167.7 C152,165.9 154.5,164 157,162.2 C159.5,160.3 162,158.6 164.5,156.8 C167,155.1 169.5,153.4 172,151.7 C174.5,150.1 177,148.4 179.5,146.9 C182,145.3 184.5,143.8 187,142.3 C189.5,140.8 192,139.4 194.5,138 C197,136.6 199.5,135.3 202,134 C204.5,132.7 207,131.4 209.5,130.2 C212,128.9 214.5,127.7 217,126.5 C219.5,125.3 222,124.2 224.5,123 C227,121.9 229.5,120.8 232,119.7 C234.5,118.6 237,117.5 239.5,116.4 C242,115.3 244.5,114.2 247,113.2 C249.5,112.1 252,111 254.5,109.9 C257,108.8 259.5,107.8 262,106.7 C264.5,105.6 267,104.5 269.5,103.4 C272,102.3 274.5,101.2 277,100.1 C279.5,99 282,97.9 284.5,96.8 C287,95.7 289.5,94.6 292,93.4 C294.5,92.3 297,91.2 299.5,90.1 C302,88.9 304.5,87.8 307,86.7 C309.5,85.6 312,84.4 314.5,83.3 C317,82.2 319.5,81.1 322,80 C324.5,78.9 327,77.8 329.5,76.7 C332,75.6 334.5,74.5 337,73.4 C339.5,72.4 342,71.3 344.5,70.3 C347,69.3 349.5,68.3 352,67.3" class="s-acc" style="stroke-width:3"/><line x1="52.0" y1="222.0" x2="292.0" y2="42.0" class="s-line" stroke-dasharray="6 4"/><path d="M52,222 C56,222 60,221.6 64,220.8 C68,220 72,218.9 76,217.3 C80,215.7 84,213.8 88,211.4 C92,209.1 96,206.3 100,203.2 C104,200.1 108,196.6 112,192.6 C116,188.7 120,184.4 124,179.7" class="s-acc2" stroke-dasharray="3 3" style="stroke-width:2.2"/><line x1="112.0" y1="222.0" x2="112.0" y2="227.0" class="s-line"/><text x="112.0" y="243.0" class="t-math" text-anchor="middle">0.1</text><line x1="172.0" y1="222.0" x2="172.0" y2="227.0" class="s-line"/><text x="172.0" y="243.0" class="t-math" text-anchor="middle">0.2</text><line x1="232.0" y1="222.0" x2="232.0" y2="227.0" class="s-line"/><text x="232.0" y="243.0" class="t-math" text-anchor="middle">0.3</text><line x1="292.0" y1="222.0" x2="292.0" y2="227.0" class="s-line"/><text x="292.0" y="243.0" class="t-math" text-anchor="middle">0.4</text><line x1="352.0" y1="222.0" x2="352.0" y2="227.0" class="s-line"/><text x="352.0" y="243.0" class="t-math" text-anchor="middle">0.5</text><line x1="47.0" y1="162.0" x2="52.0" y2="162.0" class="s-line"/><text x="43.0" y="167.0" class="t-math" text-anchor="end">0.2</text><line x1="47.0" y1="102.0" x2="52.0" y2="102.0" class="s-line"/><text x="43.0" y="107.0" class="t-math" text-anchor="end">0.4</text><line x1="47.0" y1="42.0" x2="52.0" y2="42.0" class="s-line"/><text x="43.0" y="47.0" class="t-math" text-anchor="end">0.6</text><text x="300.0" y="44.0" class="t-math dim">Γ<tspan font-style="italic">t</tspan>/ħ</text><text x="83.2" y="177.7" class="t-math acc2">∝ <tspan font-style="italic">t</tspan>²</text><text x="268.0" y="132.0" class="t-acc">정확한 값</text><text x="10.0" y="20.0" class="t">(가) 처음: 떠날 확률</text><text x="366.0" y="262.0" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan> (ħ/<tspan font-style="italic">δ</tspan> 단위)</text></svg><svg viewBox="0 0 380 268" role="img" aria-label="긴 시간의 남을 확률. 지수 함수를 따라 줄다가 시각 2파이 h바 나누기 델타를 지나면 되살아난다"><line x1="44.0" y1="222.0" x2="362.0" y2="222.0" class="s-line"/><line x1="44.0" y1="222.0" x2="44.0" y2="36.0" class="s-line"/><path d="M44,52 C44.8,51.8 45.6,54.2 46.4,58.1 C47.2,62 48,67.4 48.8,72.9 C49.5,78.4 50.3,84 51.1,88.9 C51.9,93.9 52.7,98.2 53.5,101.9 C54.3,105.6 55.1,108.8 55.9,111.8 C56.7,114.9 57.5,117.9 58.2,121.1 C59,124.2 59.8,127.4 60.6,130.6 C61.4,133.8 62.2,136.9 63,139.7 C63.8,142.5 64.6,145 65.4,147.3 C66.2,149.6 67,151.7 67.8,153.7 C68.5,155.7 69.3,157.7 70.1,159.6 C70.9,161.6 71.7,163.6 72.5,165.5 C73.3,167.5 74.1,169.4 74.9,171.1 C75.7,172.8 76.5,174.3 77.2,175.7 C78,177.2 78.8,178.4 79.6,179.7 C80.4,181 81.2,182.2 82,183.4 C82.8,184.7 83.6,185.9 84.4,187.1 C85.2,188.3 86,189.4 86.8,190.5 C87.5,191.5 88.3,192.5 89.1,193.3 C89.9,194.2 90.7,195 91.5,195.8 C92.3,196.6 93.1,197.4 93.9,198.1 C94.7,198.9 95.5,199.7 96.2,200.4 C97,201.2 97.8,201.9 98.6,202.5 C99.4,203.2 100.2,203.7 101,204.3 C101.8,204.8 102.6,205.3 103.4,205.8 C104.2,206.3 105,206.7 105.8,207.2 C106.5,207.7 107.3,208.2 108.1,208.7 C108.9,209.1 109.7,209.6 110.5,209.9 C111.3,210.3 112.1,210.7 112.9,211 C113.7,211.3 114.5,211.6 115.2,211.9 C116,212.2 116.8,212.6 117.6,212.9 C118.4,213.2 119.2,213.5 120,213.7 C120.8,214 121.6,214.3 122.4,214.5 C123.2,214.8 124,215 124.8,215.2 C125.5,215.4 126.3,215.6 127.1,215.8 C127.9,216 128.7,216.1 129.5,216.3 C130.3,216.5 131.1,216.7 131.9,216.9 C132.7,217.1 133.5,217.2 134.2,217.4 C135,217.5 135.8,217.7 136.6,217.8 C137.4,217.9 138.2,218 139,218.1 C139.8,218.3 140.6,218.4 141.4,218.5 C142.2,218.6 143,218.7 143.8,218.8 C144.5,219 145.3,219.1 146.1,219.2 C146.9,219.2 147.7,219.3 148.5,219.4 C149.3,219.5 150.1,219.5 150.9,219.6 C151.7,219.7 152.5,219.8 153.2,219.8 C154,219.9 154.8,220 155.6,220.1 C156.4,220.1 157.2,220.2 158,220.2 C158.8,220.3 159.6,220.3 160.4,220.4 C161.2,220.4 162,220.5 162.8,220.5 C163.5,220.6 164.3,220.6 165.1,220.7 C165.9,220.7 166.7,220.8 167.5,220.8 C168.3,220.8 169.1,220.9 169.9,220.9 C170.7,220.9 171.5,221 172.2,221 C173,221 173.8,221 174.6,221.1 C175.4,221.1 176.2,221.1 177,221.2 C177.8,221.2 178.6,221.2 179.4,221.3 C180.2,221.3 181,221.3 181.8,221.3 C182.5,221.3 183.3,221.4 184.1,221.4 C184.9,221.4 185.7,221.4 186.5,221.4 C187.3,221.4 188.1,221.5 188.9,221.5 C189.7,221.5 190.5,221.5 191.2,221.5 C192,221.6 192.8,221.6 193.6,221.6 C194.4,221.6 195.2,221.6 196,221.6 C196.8,221.6 197.6,221.6 198.4,221.6 C199.2,221.7 200,221.7 200.8,221.7 C201.5,221.7 202.3,221.7 203.1,221.7 C203.9,221.7 204.7,221.7 205.5,221.7 C206.3,221.8 207.1,221.8 207.9,221.8 C208.7,221.8 209.5,221.8 210.2,221.8 C211,221.8 211.8,221.8 212.6,221.8 C213.4,221.8 214.2,221.8 215,221.8 C215.8,221.8 216.6,221.8 217.4,221.8 C218.2,221.8 219,221.8 219.8,221.8 C220.5,221.8 221.3,221.9 222.1,221.9 C222.9,221.9 223.7,221.9 224.5,221.9 C225.3,221.9 226.1,221.9 226.9,221.9 C227.7,221.9 228.5,221.9 229.2,221.9 C230,221.9 230.8,221.9 231.6,221.9 C232.4,221.9 233.2,221.9 234,221.9 C234.8,221.9 235.6,221.9 236.4,221.9 C237.2,221.9 238,221.9 238.8,221.9 C239.5,221.9 240.3,221.9 241.1,221.9 C241.9,221.9 242.7,221.9 243.5,221.9 C244.3,221.9 245.1,221.9 245.9,221.9 C246.7,221.9 247.5,222 248.2,222 C249,222 249.8,222 250.6,222 C251.4,222 252.2,222 253,222 C253.8,222 254.6,222 255.4,222 C256.2,222 257,222 257.8,222 C258.5,222 259.3,222 260.1,222 C260.9,222 261.7,222 262.5,222 C263.3,222 264.1,222 264.9,222 C265.7,222 266.5,222 267.2,222 C268,222 268.8,222 269.6,222 C270.4,222 271.2,222 272,222 C272.8,222 273.6,222 274.4,222 C275.2,222 276,222 276.8,222 C277.5,222 278.3,221.9 279.1,221.9 C279.9,222 280.7,222 281.5,222 C282.3,222 283.1,222 283.9,221.7 C284.7,221.4 285.5,220.8 286.2,219.6 C287,218.5 287.8,216.8 288.6,214.8 C289.4,212.8 290.2,210.4 291,208.1 C291.8,205.7 292.6,203.4 293.4,201.1 C294.2,198.8 295,196.5 295.8,194.1 C296.5,191.7 297.3,189.1 298.1,186.4 C298.9,183.8 299.7,181 300.5,178.2 C301.3,175.5 302.1,172.8 302.9,170.4 C303.7,167.9 304.5,165.6 305.2,163.5 C306,161.4 306.8,159.4 307.6,157.5 C308.4,155.5 309.2,153.5 310,151.5 C310.8,149.6 311.6,147.6 312.4,145.8 C313.2,144 314,142.3 314.8,140.9 C315.5,139.5 316.3,138.2 317.1,137.2 C317.9,136.1 318.7,135.2 319.5,134.2 C320.3,133.3 321.1,132.4 321.9,131.5 C322.7,130.6 323.5,129.8 324.2,129.1 C325,128.4 325.8,127.8 326.6,127.4 C327.4,127.1 328.2,126.9 329,126.7 C329.8,126.6 330.6,126.6 331.4,126.6 C332.2,126.6 333,126.5 333.8,126.5 C334.5,126.5 335.3,126.5 336.1,126.7 C336.9,126.8 337.7,127 338.5,127.4 C339.3,127.7 340.1,128.2 340.9,128.8 C341.7,129.3 342.5,129.9 343.2,130.4 C344,131 344.8,131.5 345.6,132 C346.4,132.6 347.2,133.1 348,133.7" class="s-acc" style="stroke-width:3"/><path d="M44,52 C47.2,73.1 50.3,90.5 53.5,105.2 C56.7,119.8 59.8,131.7 63,141.7 C66.2,151.7 69.3,159.9 72.5,166.8 C75.7,173.7 78.8,179.3 82,184.1 C85.2,188.8 88.3,192.7 91.5,195.9 C94.7,199.2 97.8,201.8 101,204.1 C104.2,206.3 107.3,208.1 110.5,209.7 C113.7,211.2 116.8,212.5 120,213.5 C123.2,214.6 126.3,215.5 129.5,216.2 C132.7,216.9 135.8,217.5 139,218 C142.2,218.5 145.3,218.9 148.5,219.3 C151.7,219.6 154.8,219.9 158,220.1 C161.2,220.3 164.3,220.5 167.5,220.7 C170.7,220.9 173.8,221 177,221.1 C180.2,221.2 183.3,221.3 186.5,221.4 C189.7,221.5 192.8,221.5 196,221.6 C199.2,221.6 202.3,221.7 205.5,221.7 C208.7,221.7 211.8,221.8 215,221.8 C218.2,221.8 221.3,221.8 224.5,221.9 C227.7,221.9 230.8,221.9 234,221.9 C237.2,221.9 240.3,221.9 243.5,221.9 C246.7,221.9 249.8,222 253,222 C256.2,222 259.3,222 262.5,222 C265.7,222 268.8,222 272,222 C275.2,222 278.3,222 281.5,222 C284.7,222 287.8,222 291,222 C294.2,222 297.3,222 300.5,222 C303.7,222 306.8,222 310,222 C313.2,222 316.3,222 319.5,222 C322.7,222 325.8,222 329,222 C332.2,222 335.3,222 338.5,222 C341.7,222 344.8,222 348,222" class="s-line" stroke-dasharray="6 4"/><line x1="120.0" y1="222.0" x2="120.0" y2="227.0" class="s-line"/><text x="120.0" y="243.0" class="t-math" text-anchor="middle">2</text><line x1="196.0" y1="222.0" x2="196.0" y2="227.0" class="s-line"/><text x="196.0" y="243.0" class="t-math" text-anchor="middle">4</text><line x1="272.0" y1="222.0" x2="272.0" y2="227.0" class="s-line"/><text x="272.0" y="243.0" class="t-math" text-anchor="middle">6</text><line x1="348.0" y1="222.0" x2="348.0" y2="227.0" class="s-line"/><text x="348.0" y="243.0" class="t-math" text-anchor="middle">8</text><line x1="39.0" y1="137.0" x2="44.0" y2="137.0" class="s-line"/><text x="35.0" y="142.0" class="t-math" text-anchor="end">½</text><line x1="39.0" y1="52.0" x2="44.0" y2="52.0" class="s-line"/><text x="35.0" y="57.0" class="t-math" text-anchor="end">1</text><line x1="282.8" y1="222.0" x2="282.8" y2="60.0" class="s-faint" stroke-dasharray="4 4"/><text x="276.8" y="56.0" class="t-math dim" text-anchor="middle">2πħ/<tspan font-style="italic">δ</tspan></text><text x="82.0" y="150.6" class="t-math dim"><tspan font-style="italic">e</tspan><tspan baseline-shift="super" font-size="72%">−Γ<tspan font-style="italic">t</tspan>/ħ</tspan></text><text x="10.0" y="20.0" class="t">(나) 나중: 남을 확률</text><text x="366.0" y="262.0" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan> (ħ/<tspan font-style="italic">δ</tspan> 단위)</text></svg></div>
+      <figcaption><b>그림 12-2.</b> 준위 하나가 간격 \(\delta\)로 고르게 늘어선 준위 41개에 똑같은 세기로 이어진 모형의 정확한 답(폭 \(W = 40\delta\), \(\Gamma = \hbar w = 1.5\delta\)). (가) 처음에는 \(t^2\)에 비례하고, 곧 기울기가 황금률의 직선과 같아졌다가 1에 가까워지며 휜다. (나) 점선은 \(e^{-\Gamma t/\hbar}\)이다. \(t = 2\pi\hbar/\delta\)를 지나면 나간 진폭이 되돌아온다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-golden-rule-born"><div class="box-h">황금률로 얻는 보른 단면적</div>
+      <p>파수 \(\mathbf k\)인 질량 \(M\)의 입자가 퍼텐셜 \(V(\mathbf r)\)를 만난다. (가) 방향 \(\hat{\mathbf k}'\)의 입체각 \(d\Omega\)로 가는 전이율을 구하라. (나) 입사 흐름으로 나누어 미분 단면적을 구하라.</p>
+      <p><b>풀이.</b> (가) 처음 상태 \(e^{i\mathbf k\cdot\mathbf r}\)은 단위 부피에 입자가 하나 있는 상태다. \(V\)는 일정하므로 \(\omega = 0\)이고 \(k' = k\)다. 행렬 원소는 \(\langle\mathbf k'\vert V\vert\mathbf k\rangle = \tilde V(\mathbf q)\), \(\mathbf q = \mathbf k' - \mathbf k\)이므로</p>
+      <div class="formula">\[ dw = \frac{2\pi}\hbar\,\lvert\tilde V(\mathbf q)\rvert^2\,\frac{Mk}{(2\pi)^3\hbar^2}\,d\Omega \]</div>
+      <p>이다. (나) 입사 흐름은 \(j = \hbar k/M\)이다(<a href="ch02.html#eq-probability-current">2장 식 (2.32)</a>). \(d\sigma = dw/j\)이므로</p>
+      <div class="formula" id="eq-born-from-golden-rule">\[ \frac{d\sigma}{d\Omega} = \Big(\frac M{2\pi\hbar^2}\Big)^2\lvert\tilde V(\mathbf q)\rvert^2 \]</div>
+      <p>이다. \(k\)는 상태 밀도와 흐름에서 상쇄된다.</p>
+      <p><b>확인.</b> <a href="ch13.html#eq-born-amplitude">13장 식 (13.10)</a>의 진폭 \(-\tfrac{M}{2\pi\hbar^2}\tilde V(\mathbf q)\)의 크기를 제곱한 것과 같다(13장은 질량을 \(m\)으로 쓴다). 13장은 리프만-슈윙거 방정식에서 출발해 상태 밀도를 쓰지 않고 이 식에 이른다. 차원은 \(\tilde V\)가 에너지 × 부피이므로 넓이다.</p>
+      <p><b>어디에 쓰이나.</b> 진폭의 위상은 이 방법으로 알 수 없다. 여러 산란의 간섭이나 광학 정리에는 13장의 진폭이 필요하다. 『양자장론』 6장은 나중 상태의 입자 수가 처음과 다른 산란과 붕괴를 같은 두 재료, 행렬 원소와 상태 밀도로 센다.</p>
+    </div>
+    <div class="callout warn"><strong>켓의 규격화와 상태 밀도는 한 벌이다</strong><p>부피 \(L^3\)인 상자에서 크기 1로 규격화한 \(e^{i\mathbf k\cdot\mathbf r}/L^{3/2}\)을 쓰면 상태 밀도에 \(L^3\)이 붙는다. 처음과 나중 상태에서 나온 \(\lvert\mathcal V_{fi}\rvert^2\)의 \(1/L^6\)과 흐름의 \(1/L^3\)까지 넣으면 모두 상쇄된다. \((2\pi)^3\delta^3\)으로 규격화하면 \(L\)이 처음부터 없다. 한쪽의 켓에 다른 쪽의 상태 밀도를 곱하는 것이 가장 흔한 실수다.</p></div>
+  </section>
+
+  <!-- ============================================================ 12.4 -->
+  <section id="s4">
+    <h2>빛과 원자: 전기 쌍극자 근사</h2>
+    <p>수소의 1s에서 2p로 가는 빛의 파장은 121.6 nm이고 원자의 크기는 0.053 nm쯤이다. 파장이 원자보다 2300배 길다. 원자의 눈으로 보면 빛은 공간에서는 균일하고 시간에 따라서만 떠는 전기장이다. 그렇다면 원자는 전기장 속의 쌍극자처럼 \(-\mathbf d\cdot\boldsymbol{\mathcal E}\)로 반응할 것이다. 그런데 9장의 해밀토니안에는 전기장이 아니라 벡터 퍼텐셜이 들어 있다. 이 절은 둘이 같은 것임을 게이지 변환 하나로 보이고, 앞 절의 셈법을 진동수가 연속인 빛에 써서 흡수율을 구한다.</p>
+    <h3 id="s4-gauge">벡터 퍼텐셜에서 전기장으로</h3>
+    <p>전자(전하 \(-e\)) 하나가 원점의 핵이 만드는 퍼텐셜 에너지 \(U(\mathbf r)\) 속에 있고 빛이 지나간다. 빛은 스칼라 퍼텐셜 없이 벡터 퍼텐셜 \(\mathbf A(\mathbf r, t)\)로만 적고, 전기장은 \(\boldsymbol{\mathcal E} = -\partial_t\mathbf A\)다. 빛은 양자가 아니라 시간에 따라 정해진 고전적인 장으로 다룬다. <a href="ch09.html#eq-minimal-coupling-hamiltonian">9장 식 (9.3)</a>의 최소 결합 해밀토니안에 \(q = -e\)를 넣으면</p>
+    <div class="formula" id="eq-atom-light-hamiltonian">\[ H = \frac{\big(\mathbf p + e\mathbf A(\mathbf r, t)\big)^2}{2m_e} + U(\mathbf r) \]</div>
+    <p>이다. 스핀과 자기장의 상호작용은 여기서 다루지 않는다.</p>
+    <p><b>유도.</b> (1) <i>긴 파장.</i> 원자 안에서 \(\mathbf A\)의 위상은 \(\mathbf k\cdot\mathbf r\)만큼 달라진다. 1s → 2p 전이에서 \(ka_0 = \omega a_0/c = \tfrac38\alpha = 0.0027\)이므로 \(\mathbf A(\mathbf r, t)\)를 원점의 값 \(\mathbf A(t)\)로 바꾼다. 이것이 <span class="term">전기 쌍극자 근사</span> <span class="en">(electric dipole approximation)</span>다. (2) <i>게이지 변환.</i> <a href="ch09.html#eq-gauge-transformation-potentials">9장 식 (9.7)</a>과 <a href="ch09.html#eq-gauge-transformation-wavefunction">식 (9.8)</a>의 게이지 변환 \(\mathbf A \to \mathbf A + \nabla\chi\), \(\phi \to \phi - \partial_t\chi\), \(\psi \to e^{iq\chi/\hbar}\psi\)에서 \(\chi = -\mathbf r\cdot\mathbf A(t)\)를 고른다. 새 벡터 퍼텐셜은 \(\mathbf A - \mathbf A = 0\)이고, 새 스칼라 퍼텐셜은 \(\mathbf r\cdot\partial_t\mathbf A = -\mathbf r\cdot\boldsymbol{\mathcal E}(t)\)이다. (3) <i>결과.</i> \(H = \mathbf p^2/(2m_e) + U + q\phi\)에 \(q = -e\)를 넣으면 앞의 두 항이 원자의 \(H_0\)이고, 나머지가</p>
+    <div class="formula" id="eq-electric-dipole-interaction">\[ \begin{aligned} V(t) &= -\mathbf d\cdot\boldsymbol{\mathcal E}(t) \\ &= e\,\mathbf r\cdot\boldsymbol{\mathcal E}(t) \end{aligned} \]<div class="where">\(\mathbf d = -e\mathbf r\)은 전자의 전기 쌍극자 모멘트, \(\boldsymbol{\mathcal E}(t)\)는 원자가 있는 자리의 전기장</div></div>
+    <p>이다. 전자가 여럿이면 \(\mathbf d = -e\sum_j\mathbf r_j\)다. 빛이 켜지기 전과 꺼진 뒤에는 \(\mathbf A = 0\)이라 \(\chi = 0\)이고, 두 게이지의 상태가 같다. 그래서 전이 확률은 어느 쪽으로 계산해도 같다.</p>
+    <p>변환하지 않고 \(\mathbf A\)의 1차 항 \(\tfrac e{m_e}\mathbf A\cdot\mathbf p\)를 그대로 쓰는 책도 많다. 둘을 잇는 것은 \([\mathbf r, H_0] = i\hbar\,\mathbf p/m_e\)다. 양쪽을 \(H_0\)의 두 고유 상태 사이에 넣으면</p>
+    <div class="formula" id="eq-momentum-position-element">\[ \langle f\vert\mathbf p\vert i\rangle = im_e\omega_{fi}\,\langle f\vert\mathbf r\vert i\rangle \]</div>
+    <p>이다. 공명 \(\omega = \omega_{fi}\)에서는 \(\boldsymbol{\mathcal E}\)의 진폭이 \(\mathbf A\)의 \(\omega\)배이므로 두 꼴의 1차 전이 확률이 같다. 상태가 \(H_0\)의 정확한 고유 상태가 아니면 이 등식이 깨지고 두 꼴이 다른 답을 준다(<a class="ref" href="#prob-photoelectric-angle"></a>).</p>
+    <p>어떤 전이가 열려 있는지는 \(\langle f\vert\mathbf r\vert i\rangle\)이 정한다. <a href="ch06.html#thm-dipole-selection-rules">6장 정리 6.4</a>의 선택 규칙 \(l' = l \pm 1\), \(m' = m + q\)(\(q = 0, \pm1\)은 여기서 전하가 아니라 \(\mathbf r\)의 구면 성분의 번호)가 그대로 쓰인다. 닫힌 전이는 (1)에서 버린 \(\mathbf k\cdot\mathbf r\) 항이나 스핀 항으로 일어나는데, 진폭이 \(\alpha\)쯤 작아 전이율은 \(10^{-5}\)배 안팎이 된다.</p>
+
+    <h3 id="s4-absorption">흡수율</h3>
+    <p>편광이 \(\hat{\mathbf e}\)이고 진폭이 \(\mathcal E_0\)인 단색광 \(\boldsymbol{\mathcal E} = \mathcal E_0\hat{\mathbf e}\cos\omega t\)는 식 <a class="ref" href="#eq-harmonic-perturbation"></a>에서 \(\mathcal V = \tfrac12e\mathcal E_0\,\hat{\mathbf e}\cdot\mathbf r\)인 조화 섭동이다. 나중 상태가 이어져 있지 않으므로 단색광만으로는 일정한 비율이 나오지 않는다. 등불이나 별빛은 반대로 빛의 진동수가 이어져 있다. 단위 부피, 단위 각진동수마다의 에너지를 \(u(\omega)\)라 하고, 진동수가 다른 성분의 위상은 서로 무관해서 확률끼리 더하면 된다고 가정하자.</p>
+    <p><b>유도.</b> 단색광의 평균 에너지 밀도는 \(\tfrac12\varepsilon_0\mathcal E_0^2\)이므로(전기장과 자기장이 절반씩이다) 폭 \(d\omega\)의 성분에서 \(\mathcal E_0^2 = 2u(\omega)\,d\omega/\varepsilon_0\)이다. 식 <a class="ref" href="#eq-transition-probability-harmonic"></a>에 \(\lvert\mathcal V_{fi}\rvert^2 = \tfrac14e^2\mathcal E_0^2\lvert\hat{\mathbf e}\cdot\mathbf r_{fi}\rvert^2\)을 넣어 더하고 식 <a class="ref" href="#eq-sine-squared-delta"></a>를 쓰면</p>
+    <div class="formula">\[ \begin{aligned} P &= \frac{2e^2}{\varepsilon_0\hbar^2}\lvert\hat{\mathbf e}\cdot\mathbf r_{fi}\rvert^2 \\ &\quad \times \int d\omega\,u(\omega)\,\frac{\sin^2[\frac12(\omega_{fi} - \omega)t]}{(\omega_{fi} - \omega)^2} \\ &\to \frac{\pi e^2}{\varepsilon_0\hbar^2}\lvert\hat{\mathbf e}\cdot\mathbf r_{fi}\rvert^2\,u(\omega_{fi})\,t \end{aligned} \]</div>
+    <p>이다. 황금률과 같은 셈이고, 연속인 것이 나중 상태에서 빛의 진동수로 바뀌었을 뿐이다. 모든 방향에서 편광이 섞여 들어오는 빛이면 \(\hat{\mathbf e}\)의 방향 평균 \(\overline{\lvert\hat{\mathbf e}\cdot\mathbf r_{fi}\rvert^2} = \tfrac13\lvert\mathbf r_{fi}\rvert^2\)을 쓴다.</p>
+    <div class="formula" id="eq-absorption-rate">\[ \begin{aligned} w &= \frac{\pi e^2}{\varepsilon_0\hbar^2}\,\lvert\hat{\mathbf e}\cdot\mathbf r_{fi}\rvert^2\,u(\omega_{fi}) \\ \bar w &= \frac{\pi e^2}{3\varepsilon_0\hbar^2}\,\lvert\mathbf r_{fi}\rvert^2\,u(\omega_{fi}) \end{aligned} \]<div class="where">첫 줄은 편광이 정해진 빛, 둘째 줄은 등방이고 편광이 없는 빛. \(\lvert\mathbf r_{fi}\rvert^2 = \lvert x_{fi}\rvert^2 + \lvert y_{fi}\rvert^2 + \lvert z_{fi}\rvert^2\)</div></div>
+    <p>식 <a class="ref" href="#eq-absorption-emission-symmetry"></a>에 따라 유도 방출률도 같은 식이다. 쓸 수 있는 조건도 앞 절과 같다. \(u(\omega)\)가 거의 일정한 폭을 \(\Delta\omega\)라 하면 \(1/\Delta\omega \ll t \ll 1/w\)여야 한다.</p>
+    <div class="box ex" id="ex-lyman-alpha-absorption"><div class="box-h">라이먼 알파를 쬔 수소</div>
+      <p>세기 \(I = 1\) W/m²인 직선 편광의 자외선이 1s → 2p의 파장 \(\lambda = 121.6\) nm 둘레의 폭 \(\Delta\lambda = 0.1\) nm에 고르게 퍼져 있다. (가) 나중 상태는 무엇인가? (나) 원자 하나가 1초에 올라가는 비율을 구하라. (다) 섭동론을 써도 되는가?</p>
+      <p><b>풀이.</b> (가) 편광 방향을 \(z\)축으로 잡으면 \(z\)는 \(m\)을 바꾸지 않으므로 나중 상태는 \(2p_0\)뿐이다. 행렬 원소는 \(z_{fi} = 0.7449\,a_0\)이다(다음 절의 손 계산에서 구한다).</p>
+      <p>(나) 한 방향으로 가는 빛에서 \(I = c\,u\,\Delta\omega\)이고 \(\Delta\omega = 2\pi c\,\Delta\lambda/\lambda^2\)이다. 따라서</p>
+      <div class="formula">\[ w = \frac{\pi e^2\lvert z_{fi}\rvert^2}{\varepsilon_0\hbar^2}\cdot\frac I{c\,\Delta\omega} \]</div>
+      <p>이다. \(\Delta\omega = 1.27 \times 10^{13}\) s⁻¹, \(u = 2.62 \times 10^{-22}\) J·s/m³을 넣으면 \(w = 0.33\) s⁻¹이다. 원자 하나가 3초에 한 번쯤 흡수한다.</p>
+      <p>(다) 같은 세기의 단색광이면 전기장의 진폭은 \(\sqrt{2I/(\varepsilon_0c)} = 27\) V/m이고, 원자 안의 전기장 \(e/(4\pi\varepsilon_0a_0^2) = 5.1 \times 10^{11}\) V/m의 200억분의 1쯤이다. 두 시간의 한계는 \(1/\Delta\omega \approx 10^{-13}\) s와 \(1/w \approx 3\) s로 멀리 떨어져 있다.</p>
+      <p><b>확인.</b> 편광 방향을 어떻게 잡아도 1s에서 떠나는 비율은 같다. 1s가 구대칭이라 \(\sum_m\lvert\hat{\mathbf e}\cdot\mathbf r_{fi}\rvert^2\)이 \(\hat{\mathbf e}\)의 방향에 기대지 않기 때문이다. \(w\)의 단위는 \(\tfrac{\mathrm{C^2m^2}}{\mathrm{(C^2/(J\,m))\,J^2s^2}}\cdot\tfrac{\mathrm{J\,s}}{\mathrm{m^3}} = \mathrm s^{-1}\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 올라간 원자는 1.6 ns 만에 스스로 떨어지므로(12.5절), 이런 빛으로는 원자의 20억분의 1쯤만 2p에 있게 된다. 『전자기학 (대학원)』 9장은 같은 쌍극자가 내는 복사를 고전적으로 다룬다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 12.5 -->
+  <section id="s5">
+    <h2>자발 방출과 선폭</h2>
+    <p>2p로 올라간 수소 원자는 캄캄한 곳에 혼자 두어도 1.6 ns 만에 빛을 내고 1s로 돌아온다. 그런데 앞 절의 식에서 \(u = 0\)이면 전이율도 0이다. 밖에서 건 고전적인 장으로는 이 방출을 설명할 수 없고, 장까지 양자로 다루는 일은 『양자장론』의 몫이다. 그래도 방출률의 값은 여기서 얻을 수 있다. 빛과 원자가 열 평형에 이를 수 있으려면 흡수와 방출의 비율이 맞아야 한다는 아인슈타인의 논법이 그것이다. 이어서 수명이 유한한 준위의 에너지에 왜 폭이 생기는지를 계산한다.</p>
+    <h3 id="s5-einstein">아인슈타인의 논법</h3>
+    <div class="box math" id="math-thermal-light"><div class="box-h">열 평형에서 빌려 쓰는 두 식</div>
+      <p>온도 \(T\)의 열 평형에서 원자들이 에너지 \(E_a > E_b\)인 두 상태에 있는 수의 비는 \(N_a/N_b = e^{-(E_a - E_b)/(k_BT)}\)이고, 빛의 에너지 밀도는 다음과 같다.</p>
+      <div class="formula" id="eq-planck-energy-density">\[ u(\omega) = \frac{\hbar\omega^3}{\pi^2c^3}\cdot\frac1{e^{\hbar\omega/(k_BT)} - 1} \]</div>
+      <p>두 식 모두 18장에서 유도하고(<a href="ch18.html#eq-boltzmann-ratio">18장 식 (18.10)</a>의 두 상태의 비, <a href="ch18.html#eq-black-body-density">18장 식 (18.19)</a>의 빛의 에너지 밀도), 여기서는 식만 빌려 쓴다. 뒤의 인수 \(1/(e^{\hbar\omega/(k_BT)} - 1)\)은 빛의 진동 방식(모드) 하나에 들어 있는 광자의 평균 수, 곧 <a href="ch18.html#eq-planck-distribution">18장 식 (18.18)</a>의 플랑크 분포다. 온도 \(T\)는 이 논법에서만 쓴다.</p>
+    </div>
+    <p>위 상태 \(a\)와 아래 상태 \(b\)를 하나씩 보자. 식 <a class="ref" href="#eq-absorption-rate"></a>의 둘째 줄을 \(\bar w = B\,u(\omega_{ab})\)로 쓰면 흡수와 유도 방출의 \(B\)는 같다. 여기에 빛이 없어도 일어나는 <span class="term">자발 방출</span> <span class="en">(spontaneous emission)</span>의 비율 \(A\)를 더한다. 평형에서는 1초에 올라가는 수와 떨어지는 수가 같으므로</p>
+    <div class="formula" id="eq-einstein-balance">\[ N_b\,B\,u = N_a\,(A + B\,u) \]</div>
+    <p>이고, 수의 비를 넣으면 \(A = B\,u(\omega_{ab})\,(e^{\hbar\omega_{ab}/(k_BT)} - 1)\)이다. 식 <a class="ref" href="#eq-planck-energy-density"></a>을 넣으면 온도가 사라진다.</p>
+    <div class="formula" id="eq-einstein-coefficients">\[ \begin{aligned} B &= \frac{\pi e^2}{3\varepsilon_0\hbar^2}\,\lvert\mathbf r_{ab}\rvert^2 \\ A &= \frac{\hbar\omega_{ab}^3}{\pi^2c^3}\,B \end{aligned} \]</div>
+    <p>\(A\)와 \(B\)를 <span class="term">아인슈타인 계수</span> <span class="en">(Einstein coefficients)</span>라 한다. 준위에 상태가 여럿이면 나중 상태에 대해 더하고 처음 상태에 대해 평균하므로, 상태 수가 \(g_a\), \(g_b\)일 때 \(g_aB_{a\to b} = g_bB_{b\to a}\)가 된다. 온도가 사라진 것이 중요하다. \(A\)는 원자의 성질이므로, 평형에서 정한 값이 평형이 아닌 어디서나 쓰인다. 두 식을 합치면 이 절의 목표인 자발 방출률이 나온다.</p>
+    <div class="formula" id="eq-spontaneous-emission-rate">\[ \begin{aligned} A_{i\to f} &= \frac{\omega^3\,\lvert\mathbf d_{fi}\rvert^2}{3\pi\varepsilon_0\hbar c^3} \\ &= \frac{4\alpha\,\omega^3}{3c^2}\,\lvert\mathbf r_{fi}\rvert^2 \end{aligned} \]<div class="where">\(\omega = (E_i - E_f)/\hbar > 0\), \(\mathbf d = -e\mathbf r\), \(\alpha = e^2/(4\pi\varepsilon_0\hbar c)\). 나중 상태가 여럿이면 더한다</div></div>
+    <p>\(\omega^3\)이 붙으므로 같은 크기의 쌍극자라도 가시광선이 마이크로파보다 훨씬 빨리 나온다. 수소의 21 cm 전파는 자기 쌍극자 전이라 \(\mathbf d\) 자리에 \(\mu_B/c\)가 들어가는데, 그 식으로 어림한 수명은 1100만 년이다. 2p의 수명과의 비 \(2 \times 10^{23}\) 가운데 \(5 \times 10^{18}\)이 이 세제곱에서 온다. 준위의 <span class="term">수명</span> <span class="en">(lifetime)</span>은 갈 수 있는 모든 나중 상태의 \(A\)를 더한 것의 역수 \(\tau = 1/\sum_fA_{i\to f}\)이다. \(m\)이 다른 처음 상태들의 수명이 같다는 것은 <a href="ch06.html#prob-lifetime-m-independent">6장 문제 6.5</a>에서 보였다.</p>
+    <div class="callout deep" data-later="qft"><strong>빛이 없는데 무엇이 원자를 떨어뜨리는가</strong><p>식 <a class="ref" href="#eq-einstein-coefficients"></a>의 둘째 줄은 \(A\)가 "모드마다 광자가 정확히 하나씩 있는 빛"이 일으키는 유도 방출률과 같다는 뜻이다. 장을 양자화하면 모드마다 진동자가 하나 있고, 광자를 내는 행렬 원소는 \(a^\dagger\lvert n\rangle = \sqrt{n + 1}\,\lvert n + 1\rangle\)이라 비율이 \(n + 1\)에 비례한다. \(n\)이 유도 방출, 1이 자발 방출이다. 이 유도와, 붕괴의 지수 법칙을 장까지 넣어 다시 얻는 위그너-바이스코프 이론은 여기서 다루지 않는다.</p></div>
+
+    <h3 id="s5-lifetime">수소 2p의 수명</h3>
+    <div class="box calc" id="calc-hydrogen-2p-lifetime"><div class="box-h">수소 \(2p \to 1s\): 쌍극자 행렬 원소, 방출률, 수명</div>
+      <p>식 <a class="ref" href="#eq-spontaneous-emission-rate"></a>을 가장 간단한 전이에 쓴다. 처음 상태는 \(\lvert210\rangle\), 나중 상태는 \(\lvert100\rangle\) 하나뿐이다. 길이의 단위를 \(a_0\)으로 두고, 파동함수는 <a href="ch08.html#eq-hydrogen-low-states">8장 식 (8.21)</a>을 쓴다.</p>
+      <p><b>계산.</b> (1) <i>각 적분.</i> \(\mathbf r\)의 성분 가운데 \(m\)을 바꾸지 않는 \(z = r\cos\theta\)만 남는다. \(\psi_{100}\,z\,\psi_{210} = \tfrac1{\pi\sqrt{32}}\,r^2\cos^2\theta\,e^{-3r/2}\)이고 \(\int\cos^2\theta\,d\Omega = \tfrac{4\pi}3\)이다.</p>
+      <p>(2) <i>지름 적분.</i> \(\int_0^\infty r^4e^{-3r/2}dr = 4!\,(\tfrac23)^5 = \tfrac{256}{81}\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \langle100\vert z\vert210\rangle &= \frac1{\pi\sqrt{32}}\cdot\frac{4\pi}3\cdot\frac{256}{81} \\ &= \frac{2^7\sqrt2}{3^5} \end{aligned} \]</div>
+      <p>이다. 제곱하면 \(\lvert\mathbf r_{fi}\rvert^2 = \tfrac{2^{15}}{3^{10}} = 0.554929\)다.</p>
+      <p>(3) <i>진동수.</i> \(\hbar\omega = \mathrm{Ry}\,(1 - \tfrac14) = \tfrac34\mathrm{Ry} = 10.2043\) eV, \(\omega = 1.55030 \times 10^{16}\) s⁻¹이다.</p>
+      <p>(4) <i>방출률.</i> 하트리 \(E_h = 2\,\mathrm{Ry}\)로는 \(\hbar\omega = \tfrac38E_h\)이고 \(\omega a_0/c = \tfrac38\alpha\)다. \(A = \tfrac43\alpha\,\omega\,(\omega a_0/c)^2\lvert\mathbf r_{fi}\rvert^2/a_0^2\)으로 묶으면</p>
+      <div class="formula">\[ \begin{aligned} A &= \frac43\,\alpha^3\Big(\frac38\Big)^3\frac{2^{15}}{3^{10}}\,\frac{E_h}\hbar \\ &= \Big(\frac23\Big)^8\alpha^3\,\frac{E_h}\hbar \end{aligned} \]</div>
+      <p>이다. \((\tfrac23)^8 = 0.0390184\), \(\alpha^3 = 3.88594 \times 10^{-7}\), \(E_h/\hbar = 4.13414 \times 10^{16}\) s⁻¹을 곱한다.</p>
+      <p class="calc-result"><b>결과.</b> \(\langle100\vert z\vert210\rangle = \tfrac{2^7\sqrt2}{3^5}a_0 = 0.744936\,a_0\), \(A = 6.268 \times 10^8\) s⁻¹, \(\tau = 1/A = 1.595\) ns.</p>
+      <p><b>확인.</b> NIST Handbook의 값은 \(6.2649 \times 10^8\) s⁻¹(\(2p_{1/2} \to 1s\))로 0.05% 작다. 핵이 무한히 무겁다고 본 탓이다. 환산 질량 \(m_r\)로 \(\omega \propto m_r\), \(\lvert\mathbf r_{fi}\rvert \propto 1/m_r\)이므로 \(A \propto m_r\)이고, \(m_r/m_e = 0.99946\)을 곱하면 \(6.265 \times 10^8\) s⁻¹이 된다.</p>
+    </div>
+    <p>수명은 원자의 시간 \(\hbar/E_h = 0.024\) fs의 6600만 배다. 이 비 \((\tfrac32)^8\alpha^{-3}\)에서 \(\alpha^{-3}\)이 260만이다. 결합 상수 \(\alpha\)가 작기 때문에 들뜬 준위가 뚜렷한 준위로 남는다.</p>
+    <div class="box code" id="code-dipole-transitions" data-run="python" data-packages="sympy" data-check="calc-hydrogen-2p-lifetime">
+      <div class="box-h">수소의 쌍극자 행렬 원소와 \(A\) 계수</div>
+      <p>지름 함수의 다항식과 구면 조화 함수를 정의에서 만들고, \(\mathbf r\)의 세 구면 성분의 행렬 원소를 유리수로 적분한다. <a class="ref" href="#calc-hydrogen-2p-lifetime"></a>의 값을 확인한 뒤 \(n = 3\)의 세 준위에서 떨어지는 전이로 넓힌다. 선택 규칙은 넣지 않고 적분이 0이 되는지 본다.</p>
+      <pre><code class="language-python">import sympy as sp
+
+r, x = sp.symbols("r x", real=True)      # x = cosθ
+Q, fac = sp.Rational, sp.factorial
+
+def radial(n, l):            # R_nl(r) e^{r/n}의 다항식 (원자 단위)
+    c = sp.sqrt(Q(2, n)**3 * fac(n - l - 1) / (2 * n * fac(n + l)))
+    L = sum((-2 * r / n)**k * sp.binomial(n + l, n - l - 1 - k)
+            / fac(k) for k in range(n - l))
+    return c * (2 * r / n)**l * L
+
+def radial_int(b, a):        # ∫R_b R_a r³dr (항마다 k!/s^{k+1})
+    p = sp.Poly(sp.expand(radial(*b) * radial(*a) * r**3), r)
+    s = Q(1, a[0]) + Q(1, b[0])
+    return sum(c * fac(k) / s**(k + 1) for (k,), c in p.terms())
+
+def theta(l, m):             # Y_l^m = theta (1-x²)^{|m|/2} e^{imφ}
+    M = abs(m)
+    N = sp.sqrt((2 * l + 1) * fac(l - M) / fac(l + M) / (4 * sp.pi))
+    sign = -1 if m &gt; 0 and m % 2 else 1
+    return sign * N * sp.diff(sp.legendre(l, x), x, M)
+
+def angular(l2, l1, m, q):   # ∫(Y_l2^{m+q})* n_q Y_l1^m dΩ
+    if abs(m + q) &gt; l2:
+        return sp.Integer(0)
+    w = (abs(m) + abs(m + q) + abs(q)) // 2
+    n_q = x if q == 0 else -q / sp.sqrt(2)
+    f = theta(l2, m + q) * n_q * theta(l1, m) * (1 - x**2)**w
+    return 2 * sp.pi * sp.integrate(sp.expand(f), (x, -1, 1))
+
+def strength(a, b):          # 나중 상태에 대해 더한 |r_ba|²
+    R, S = radial_int(b, a), set()
+    for m in range(-a[1], a[1] + 1):
+        S.add(sp.nsimplify(sp.expand(R**2 * sum(
+            angular(b[1], a[1], m, q)**2 for q in (-1, 0, 1)))))
+    assert len(S) == 1       # 처음 m에 무관하다
+    return S.pop()
+
+# 1) 손 계산 12.1: ⟨100|z|210⟩과 2p의 수명
+z = sp.simplify(radial_int((1, 0), (2, 1)) * angular(0, 1, 0, 0))
+assert z == 2**7 * sp.sqrt(2) / 3**5
+ALPHA, RATE = 1 / 137.035999, 27.211386 / 6.582120e-16  # RATE = E_h/ħ
+def einstein_a(a, b):        # A = (4/3) α³ ω³ |r|² (원자 단위)
+    w = Q(1, 2 * b[0]**2) - Q(1, 2 * a[0]**2)
+    return float(Q(4, 3) * w**3 * strength(a, b)) * ALPHA**3 * RATE
+A = einstein_a((2, 1), (1, 0))
+assert abs(A / 6.268e8 - 1) &lt; 1e-4
+print(f"z = {float(z):.6f}, A = {A:.4e}, tau = {1e9 / A:.4f} ns")
+
+# 2) 넓히기: n = 3에서 떨어지는 전이
+name = {0: "s", 1: "p", 2: "d"}
+for a in ((3, 0), (3, 1), (3, 2)):
+    total = 0
+    for b in ((1, 0), (2, 0), (2, 1)):
+        S, A = strength(a, b), einstein_a(a, b)
+        assert (S == 0) == (abs(a[1] - b[1]) != 1)  # 검산: 선택 규칙
+        total += A
+        print(f"3{name[a[1]]} -&gt; {b[0]}{name[b[1]]}: "
+              f"{float(S):8.6f} {A:.3e}")
+    print(f"tau(3{name[a[1]]}) = {1e9 / total:.2f} ns")</code></pre>
+      <pre class="code-out"><code>z = 0.744936, A = 6.2683e+08, tau = 1.5953 ns
+3s -&gt; 1s: 0.000000 0.000e+00
+3s -&gt; 2s: 0.000000 0.000e+00
+3s -&gt; 2p: 0.880603 6.317e+06
+tau(3s) = 158.30 ns
+3p -&gt; 1s: 0.088989 1.673e+08
+3p -&gt; 2s: 3.131031 2.246e+07
+3p -&gt; 2p: 0.000000 0.000e+00
+tau(3p) = 5.27 ns
+3d -&gt; 1s: 0.000000 0.000e+00
+3d -&gt; 2s: 0.000000 0.000e+00
+3d -&gt; 2p: 9.017370 6.469e+07
+tau(3d) = 15.46 ns</code></pre>
+      <p class="code-note">첫 줄은 행렬 원소(\(a_0\) 단위), 방출률(s⁻¹), 수명이다. 그 아래는 전이마다 나중 상태에 대해 더한 \(\lvert\mathbf r_{fi}\rvert^2\)(\(a_0^2\) 단위)과 \(A\)(s⁻¹)이고, tau 줄이 준위의 수명이다. 0이 나온 다섯은 모두 \(l' \ne l \pm 1\)이다. 처음 상태의 \(m\)을 바꾸어도 값이 같다는 것은 함수 <code>strength</code>의 <code>assert</code>가 확인한다. 3d의 \(m = 2, 1, 0\)에서 2p의 \(m = 1\)로 가는 세 몫만 떼어 보면 <a href="ch06.html#eq-two-one-top">6장 식 (6.8)</a>에서 읽은 6:3:1이다. 3p → 2s는 행렬 원소의 제곱이 3p → 1s의 35배인데도 \(\omega^3\) 때문에 방출률은 7분의 1이다. 3p → 1s의 NIST 값은 \(1.6725 \times 10^8\) s⁻¹이다.</p>
+    </div>
+
+    <h3 id="s5-decay">지수 붕괴와 로런츠 선 모양</h3>
+    <p>1차 확률 \(wt\)는 \(t \ll 1/w\)에서만 맞는다. 그 뒤를 보려면 처음 상태가 줄어드는 것을 넣어야 한다. 준위 \(\lvert i\rangle\) 하나가 일정한 \(V\)로 연속 상태 \(\lvert\beta\rangle\)들과 이어져 있고, \(V_{ii} = 0\)이며 연속 상태끼리는 직접 이어져 있지 않다고 하자.</p>
+    <p><b>유도.</b> (1) <i>한 준위의 식으로 줄이기.</i> 식 <a class="ref" href="#eq-coupled-amplitudes"></a>에서 \(c_\beta\)의 식을 적분해 \(c_i\)의 식에 넣고 \(\mathcal J\)로 모으면</p>
+    <div class="formula" id="eq-memory-kernel">\[ \begin{aligned} \frac{dc_i}{dt} &= -\frac1{\hbar^2}\int_0^tds\,\kappa(s)\,c_i(t - s) \\ \kappa(s) &= \int dE\,\mathcal J(E)\,e^{-i(E - E_i)s/\hbar} \end{aligned} \]</div>
+    <p>이다. 아직 정확하다. (2) <i>기억이 짧다.</i> \(\mathcal J\)의 폭이 \(W\)이면 \(\kappa(s)\)는 \(\hbar/W\)쯤의 시간에 사라진다. 그동안 \(c_i\)가 거의 변하지 않으면(식 <a class="ref" href="#eq-golden-rule-window"></a>의 조건 \(\hbar w \ll W\)) \(c_i(t - s)\)를 \(c_i(t)\)로 바꾸고 적분을 무한대까지 늘려도 된다. 이 두 곳이 근사다. (3) <i>적분.</i> \(\int_0^\infty e^{-i(E - E_i)s/\hbar}ds = \tfrac{-i\hbar}{E - E_i - i0}\)이고, <a href="../../math-phys/chapters/ch19.html#eq-sokhotski">학부 19장의 소호츠키-플레멜 공식</a>으로 나누면</p>
+    <div class="formula" id="eq-decay-rate-shift">\[ \begin{aligned} \frac{dc_i}{dt} &= -\Big(\frac i\hbar\,\delta E + \frac\Gamma{2\hbar}\Big)c_i \\ \delta E &= \mathcal P\!\int dE\,\frac{\mathcal J(E)}{E_i - E} \\ \Gamma &= 2\pi\,\mathcal J(E_i) = \hbar w \end{aligned} \]</div>
+    <p>이다. 주값에서 나온 \(\delta E\)는 <a href="ch10.html#eq-perturbation-second-order">10장 식 (10.7)</a>의 2차 에너지 보정이고, 델타 함수에서 나온 \(\Gamma\)가 황금률의 전이율이다. (4) <i>나간 쪽.</i> \(c_i = e^{-i\delta E\,t/\hbar - \Gamma t/(2\hbar)}\)를 \(c_\beta\)의 식에 넣어 \(t \to \infty\)까지 적분하면 \(E_0 = E_i + \delta E\)로</p>
+    <div class="formula">\[ \lvert c_\beta(\infty)\rvert^2 = \frac{\lvert V_{\beta i}\rvert^2}{(E_\beta - E_0)^2 + \Gamma^2/4} \]</div>
+    <p>이다. 나중 에너지의 확률 밀도 \(p(E)\)는 여기에 \(\mathcal J\)를 곱한 것이고, \(\Gamma\)의 폭 안에서 \(\mathcal J = \Gamma/(2\pi)\)로 일정하다고 보면 다음이 된다.</p>
+    <div class="formula" id="eq-decay-lorentzian">\[ \begin{aligned} P_{i\to i}(t) &= e^{-\Gamma t/\hbar} = e^{-t/\tau} \\ p(E) &= \frac1{2\pi}\,\frac\Gamma{(E - E_0)^2 + \Gamma^2/4} \end{aligned} \]<div class="where">\(\Gamma = \hbar/\tau\)는 로런츠 함수의 반치폭(높이가 절반인 두 점의 사이). \(\int p\,dE = 1\)</div></div>
+    <p>\(\Gamma\)를 준위의 <span class="term">폭</span> <span class="en">(width)</span>이라 한다. 나간 확률의 합이 1이므로 (2)의 근사가 스스로 앞뒤가 맞는다. 빛을 내는 전이에서는 \(E\)가 광자와 나중 상태의 에너지의 합이고, 나중 상태가 바닥 상태이면 빛의 스펙트럼이 그대로 이 모양이 된다. 이 폭을 <span class="term">자연 선폭</span> <span class="en">(natural linewidth)</span>이라 한다. <a href="ch03.html#thm-mandelstam-tamm">3장 정리 3.2</a>에서 본 에너지-시간 관계의 다른 얼굴이다. 짧게 사는 상태는 에너지가 하나로 정해질 만큼 오래 있지 못한다.</p>
+    <div class="box ex" id="ex-natural-linewidth"><div class="box-h">라이먼 알파선의 자연 선폭</div>
+      <p>(가) 수소 2p의 폭 \(\Gamma\)를 에너지와 진동수로 구하라. (나) 라이먼 알파선의 파장으로는 얼마인가? (다) 원자가 속력 \(v = 2\) km/s로 다가오며 빛을 내면 진동수가 \(v/c\)의 비율로 바뀐다(도플러 효과). 자연 선폭과 견주어라.</p>
+      <p><b>풀이.</b> (가) \(\Gamma = \hbar A = 6.582 \times 10^{-16} \times 6.268 \times 10^8 = 4.13 \times 10^{-7}\) eV이고, 진동수로는 \(A/(2\pi) = 99.8\) MHz다. (나) 전이 에너지 10.20 eV에 대한 비가 \(4.04 \times 10^{-8}\)이므로 \(\Delta\lambda\)는 121.6 nm에 \(4.04 \times 10^{-8}\)을 곱한 \(4.9 \times 10^{-6}\) nm다. (다) \(v/c = 6.7 \times 10^{-6}\)으로 자연 선폭의 비율보다 165배 크다.</p>
+      <p><b>확인.</b> 1차 근사의 조건 \(\hbar w \ll W\)는 어떤가? 쌍극자 방출의 \(\mathcal J\)는 \(\omega^3\)처럼 변하므로 \(W\)는 전이 에너지 정도이고, \(\Gamma/W\)는 \(10^{-8}\)쯤이다. 지수 법칙과 로런츠 모양이 원자에서 이렇게 잘 맞는 까닭이다.</p>
+      <p><b>어디에 쓰이나.</b> 자연 선폭을 보려면 원자의 속도에서 오는 폭을 없애야 한다. 같은 로런츠 함수가 <a href="ch14.html#eq-breit-wigner">14장 식 (14.35)</a>의 브라이트-위그너 공식에서 산란 단면적으로 나오고, 『양자장론』 6장에서는 불안정한 입자의 질량의 폭이 된다.</p>
+    </div>
+    <div class="callout warn"><strong>지수 법칙은 처음과 끝에서 어긋난다</strong><p>\(t \lesssim \hbar/W\)에서는 식 <a class="ref" href="#eq-survival-second-order"></a>대로 \(1 - P_{i\to i} \propto t^2\)이다(그림 12-2의 (가)). 아주 오랜 뒤에도, 에너지에 아래 한계가 있으면 \(\mathcal J\)가 문턱에서 0이 되는 모양이 드러나 지수 함수보다 느리게 준다(여기서는 증명 없이 적는다). 원자의 보통 전이에서는 두 어긋남 모두 재기 어려울 만큼 작다.</p></div>
+  </section>
+
+  <!-- ============================================================ 12.6 -->
+  <section id="s6">
+    <h2>갑작스러운 변화</h2>
+    <p>삼중수소의 핵은 베타 붕괴를 해서 헬륨 3의 핵이 되고, 전하가 1에서 2로 바뀌면서 최대 18.6 keV의 전자가 튀어나간다(끝점 에너지, arXiv:1806.00369v2). 원자에 묶여 있던 전자에게는 핵이 끌어당기는 힘이 한순간에 두 배가 된 것이다. 전자는 새 핵의 어느 상태에 있게 되는가? 바뀐 크기가 원래의 힘과 같으므로 섭동론은 쓸 수 없다. 그러나 변화가 전자의 움직임보다 훨씬 빠르다는 것만으로 답이 정해진다. 전자의 파동함수는 바뀔 틈이 없다.</p>
+    <div class="box thm" id="thm-sudden-approximation"><div class="box-h">갑작스러운 근사와 그 오차</div>
+      <p>해밀토니안이 시간 \(T\) 동안 \(H(t) = H_1 + s(t)\,(H_2 - H_1)\)으로 바뀐다고 하자. \(s(t)\)는 0에서 1까지 가는 조각마다 매끄러운 함수이고 \(0 \le s \le 1\)이다. 처음 상태는 \(H_1\lvert i\rangle = E_i\lvert i\rangle\)이고 \((H_2 - H_1)\lvert i\rangle\)의 크기가 유한하면</p>
+      <div class="formula" id="eq-sudden-error">\[ \begin{aligned} &\big\lVert\lvert\psi(T)\rangle - e^{-iE_iT/\hbar}\lvert i\rangle\big\rVert \\ &\quad \le \frac T\hbar\,\big\lVert(H_2 - H_1)\lvert i\rangle\big\rVert \end{aligned} \]</div>
+      <p>이다. 오른쪽이 1보다 훨씬 작으면 상태는 그대로이고, \(H_2\)의 고유 상태 \(\lvert n'\rangle\)에 있을 확률은 다음과 같다.</p>
+      <div class="formula" id="eq-sudden-approximation">\[ P_{i\to n'} = \lvert\langle n'\vert i\rangle\rvert^2 \]</div>
+      <p>등호는 \(T \to 0\)의 극한이고, 유한한 \(T\)에서 두 쪽의 차이는 식 <a class="ref" href="#eq-sudden-error"></a>의 오른쪽의 두 배 이하다.</p>
+    </div>
+    <p><b>증명.</b> \(\lvert\psi(t)\rangle = U(t, 0)\lvert i\rangle\)이고 \(\lvert\phi(t)\rangle = e^{-iE_it/\hbar}\lvert i\rangle\)로 두자. \(\lvert\phi\rangle\)는 \(H(t)\)의 해가 아니라 \(i\hbar\,\partial_t\lvert\phi\rangle = E_i\lvert\phi\rangle\)이다. \(U^\dagger\lvert\phi\rangle\)를 미분하면</p>
+    <div class="formula">\[ \begin{aligned} \frac d{dt}\,U^\dagger\lvert\phi\rangle &= \frac i\hbar\,U^\dagger\big(H(t) - E_i\big)\lvert\phi\rangle \\ &= \frac i\hbar\,s(t)\,U^\dagger(H_2 - H_1)\lvert\phi\rangle \end{aligned} \]</div>
+    <p>이다. 0에서 \(T\)까지 적분하면 왼쪽은 \(U^\dagger(T)\lvert\phi(T)\rangle - \lvert i\rangle\)이고, \(U\)를 작용시켜도 크기가 같으므로 그 크기는 \(\lVert\lvert\phi(T)\rangle - \lvert\psi(T)\rangle\rVert\)이다. 오른쪽의 크기는 \(U^\dagger\)가 유니타리이고 \(s \le 1\)이므로 정리의 상한을 넘지 않는다. ∎</p>
+    <p>이것을 <span class="term">갑작스러운 근사</span> <span class="en">(sudden approximation)</span>라 한다. 섭동의 크기가 아니라 섭동의 크기에 시간을 곱한 것이 작으면 되므로, 짧기만 하면 아무리 큰 변화에도 쓸 수 있다. 이때 에너지는 보존되지 않는다. 변화 직후 에너지의 평균은 \(\langle i\vert H_2\vert i\rangle = E_i + \langle i\vert H_2 - H_1\vert i\rangle\)이고, 차이는 해밀토니안을 바꾼 쪽이 낸다.</p>
+    <div class="box calc" id="calc-sudden-tritium"><div class="box-h">삼중수소의 베타 붕괴: 1s와 2s에 있을 확률</div>
+      <p>핵전하가 1에서 2로 갑자기 바뀔 때, 수소의 1s에 있던 전자가 He⁺의 1s와 2s에 있을 확률을 식 <a class="ref" href="#eq-sudden-approximation"></a>로 구한다. 원자 단위를 쓰고 핵의 되튐은 무시한다.</p>
+      <p><b>계산.</b> (1) <i>파동함수.</i> 핵전하 \(Z\)의 상태는 수소의 상태에서 길이를 \(1/Z\)로 줄인 것이다. 지름 함수는</p>
+      <div class="formula">\[ \begin{aligned} R_{1s}^{Z=1} &= 2e^{-r} \\ R_{1s}^{Z=2} &= 4\sqrt2\,e^{-2r} \\ R_{2s}^{Z=2} &= 2(1 - r)\,e^{-r} \end{aligned} \]</div>
+      <p>이다. \(l\)이 다른 상태와의 겹침은 각 적분에서 0이다.</p>
+      <p>(2) <i>1s.</i> \(\int_0^\infty r^2e^{-3r}dr = \tfrac2{27}\)이므로 겹침은 \(8\sqrt2 \times \tfrac2{27} = \tfrac{16\sqrt2}{27} = 0.838052\)다.</p>
+      <p>(3) <i>2s.</i> \(4\int_0^\infty(r^2 - r^3)e^{-2r}dr = 4\big(\tfrac14 - \tfrac38\big) = -\tfrac12\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(P_{1s} = \big(\tfrac{16\sqrt2}{27}\big)^2 = \tfrac{512}{729} = 0.702332\), \(P_{2s} = \tfrac14\).</p>
+      <p><b>확인.</b> 둘의 합은 0.9523이고, \(n \ge 3\)의 \(s\) 상태까지 모두 더하면 0.9737이다(겹침을 \(n = 80\)까지 더하고 꼬리는 \(1/n^3\)로 어림한 값). 남은 2.6%는 전자가 떨어져 나가는 몫이다. 에너지의 평균은 \(-\tfrac12 + \langle{-1/r}\rangle = -\tfrac32\)이고 He⁺의 바닥 \(-2\)보다 \(\tfrac12E_h = 13.6\) eV 높다.</p>
+    </div>
+    <p>시간은 정말 짧은가? 18.6 keV 전자의 속력은 \(0.263c\)이고 거리 \(a_0\)을 지나는 데 0.67 as(1 as = 10⁻¹⁸ s)가 걸린다. \(H_2 - H_1 = -1/r\)이고 1s에서 \(\lVert r^{-1}\lvert i\rangle\rVert = \sqrt{\langle1/r^2\rangle} = \sqrt2\)이므로(<a href="ch08.html#eq-hydrogen-expectation-values">8장 식 (8.25)</a>), 식 <a class="ref" href="#eq-sudden-error"></a>의 상한은 \(\hbar/E_h = 24\) as를 단위로 \(\sqrt2 \times 0.028 = 0.04\)다. 근사가 잘 맞는다. 변화에 걸리는 시간을 늘리면 어떻게 되는지는 그림 12-3에 있다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 250" role="img" aria-label="핵전하가 바뀌는 데 걸리는 시간에 따라 전자가 헬륨 이온의 1s에 있을 확률. 10 아토초보다 짧으면 0.70, 수백 아토초이면 1에 가깝다"><line x1="62.0" y1="206.0" x2="452.0" y2="206.0" class="s-line"/><line x1="62.0" y1="206.0" x2="62.0" y2="34.0" class="s-line"/><path d="M62,181.9 C66.3,181.9 70.5,181.9 74.8,181.9 C79.1,181.8 83.3,181.8 87.6,181.8 C91.9,181.8 96.1,181.8 100.4,181.8 C104.7,181.7 108.9,181.7 113.2,181.7 C117.5,181.6 121.7,181.6 126,181.5 C130.3,181.5 134.5,181.4 138.8,181.3 C143.1,181.2 147.3,181.1 151.6,181 C155.9,180.9 160.1,180.7 164.4,180.5 C168.7,180.4 172.9,180.1 177.2,179.9 C181.5,179.6 185.7,179.3 190,178.9 C194.3,178.5 198.5,178 202.8,177.4 C207.1,176.9 211.3,176.2 215.6,175.4 C219.9,174.6 224.1,173.6 228.4,172.5 C232.7,171.4 236.9,170 241.2,168.4 C245.5,166.9 249.7,165 254,162.9 C258.3,160.7 262.5,158.3 266.8,155.4 C271.1,152.5 275.3,149.3 279.6,145.5 C283.9,141.8 288.1,137.7 292.4,133 C296.7,128.4 300.9,123.3 305.2,117.8 C309.5,112.3 313.7,106.5 318,100.5 C322.3,94.6 326.5,88.5 330.8,83 C335.1,77.4 339.3,72.2 343.6,68.2 C347.9,64.1 352.1,61.2 356.4,59.6 C360.7,58 364.9,57.8 369.2,57.7 C373.5,57.6 377.7,57.8 382,56.6 C386.3,55.3 390.5,52.6 394.8,51.4 C399.1,50.1 403.3,50.2 407.6,49.8 C411.9,49.3 416.1,48.4 420.4,48 C424.7,47.5 428.9,47.6 433.2,47.5 C437.5,47.5 441.7,47.4 446,46.7" class="s-acc" style="stroke-width:3"/><line x1="62.0" y1="181.9" x2="305.2" y2="181.9" class="s-line" stroke-dasharray="6 4"/><line x1="228.4" y1="45.0" x2="452.0" y2="45.0" class="s-line" stroke-dasharray="6 4"/><text x="311.2" y="186.9" class="t-math dim">512/729</text><text x="222.4" y="50.0" class="t-math dim" text-anchor="end">1</text><line x1="57.0" y1="183.0" x2="62.0" y2="183.0" class="s-line"/><text x="53.0" y="188.0" class="t-math" text-anchor="end">0.7</text><line x1="57.0" y1="137.0" x2="62.0" y2="137.0" class="s-line"/><text x="53.0" y="142.0" class="t-math" text-anchor="end">0.8</text><line x1="57.0" y1="91.0" x2="62.0" y2="91.0" class="s-line"/><text x="53.0" y="96.0" class="t-math" text-anchor="end">0.9</text><line x1="57.0" y1="45.0" x2="62.0" y2="45.0" class="s-line"/><text x="53.0" y="50.0" class="t-math" text-anchor="end">1.0</text><line x1="76.9" y1="206.0" x2="76.9" y2="211.0" class="s-line"/><text x="76.9" y="228.0" class="t-math" text-anchor="middle">1</text><line x1="204.9" y1="206.0" x2="204.9" y2="211.0" class="s-line"/><text x="204.9" y="228.0" class="t-math" text-anchor="middle">10</text><line x1="332.9" y1="206.0" x2="332.9" y2="211.0" class="s-line"/><text x="332.9" y="228.0" class="t-math" text-anchor="middle">100</text><line x1="254.0" y1="206.0" x2="254.0" y2="70.0" class="s-acc2" stroke-dasharray="4 4"/><text x="248.0" y="84.0" class="t-math acc2" text-anchor="end">ħ/<tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">h</tspan> = 24 as</text><text x="14.0" y="20.0" class="t">He⁺의 1s에 있을 확률</text><text x="452.0" y="244.0" class="t" text-anchor="end">핵전하가 바뀌는 시간 (as)</text></svg>
+      <figcaption><b>그림 12-3.</b> 핵전하를 시간 \(T\) 동안 1에서 2로 고르게 키웠을 때, 수소의 1s에 있던 전자가 He⁺의 1s에 있을 확률(\(s\) 상태만의 기저 45개로 슈뢰딩거 방정식을 푼 값). \(T\)가 \(\hbar/E_h\)보다 훨씬 짧으면 갑작스러운 근사의 512/729이고, 훨씬 길면 1로 간다. 오른쪽 끝을 다루는 것이 다음 절이다.</figcaption>
+    </figure>
+    <p>KATRIN 실험은 이 붕괴에서 나온 전자의 에너지로 중성미자의 질량을 잰다. 남은 이온이 들뜨면 전자가 그만큼 에너지를 잃으므로 이런 확률표가 꼭 필요하다. 실제로 쓰는 것은 분자 T₂이고, 이온의 전자가 바닥 상태에 남는 비율은 약 57%로 계산되어 있다(같은 글의 본문이 이론 계산의 값으로 인용한다).</p>
+    <div class="box ex" id="ex-sudden-trap-stiffening"><div class="box-h">갑자기 조인 덫</div>
+      <p>진동수 \(\omega_1\)인 조화 덫의 바닥에 이온이 있다. 덫의 진동수를 갑자기 \(\omega_2\)로 바꾼다. (가) 새 바닥 상태에 있을 확률을 구하라. (나) \(\omega_2 = 4\omega_1\)일 때의 확률과 평균 에너지를 구하라. (다) 아주 천천히 바꾸었다면 에너지는 얼마인가?</p>
+      <p><b>풀이.</b> (가) 두 가우스 함수 \(\big(\tfrac{M\omega_j}{\pi\hbar}\big)^{1/4}e^{-M\omega_jx^2/(2\hbar)}\)의 겹침을 제곱하면</p>
+      <div class="formula" id="eq-trap-overlap">\[ P_0 = \frac{2\sqrt{\omega_1\omega_2}}{\omega_1 + \omega_2} \]</div>
+      <p>이다. (나) \(P_0 = \tfrac45\)이다. 옛 바닥 상태에서 운동 에너지와 \(\tfrac12M\omega_1^2x^2\)의 평균은 둘 다 \(\tfrac14\hbar\omega_1\)이다. 퍼텐셜만 16배가 되므로 새 에너지의 평균은 \(\big(\tfrac14 + \tfrac{16}4\big)\hbar\omega_1 = \tfrac{17}4\hbar\omega_1\)이다. (다) 바닥에 머물므로 \(\tfrac12\hbar\omega_2 = 2\hbar\omega_1\)이다.</p>
+      <p><b>확인.</b> (가)는 \(\omega_1 = \omega_2\)에서 1이고, 둘을 바꾸어도 같다. 홀수 준위의 확률은 <a href="ch07.html#thm-parity-selection-rule">7장 정리 7.4</a>의 패리티 선택 규칙에 따라 0이고, 직접 적분하면 \(n = 2\)는 0.144, \(n = 4\)는 0.039다. 세기가 아니라 자리를 갑자기 바꾸면 <a href="../../math-phys/chapters/ch13.html#ex-sudden-displacement">학부 13장의 덫이 갑자기 옮겨진 진동자</a>이고, 옮긴 뒤의 상태가 <a href="ch03.html#def-coherent-state">3장 정의 3.4</a>의 결맞음 상태다.</p>
+      <p><b>어디에 쓰이나.</b> 바뀐 뒤의 파동함수는 새 덫의 바닥보다 넓어서 폭이 새 덫의 반 주기마다 오르내린다. <a href="ch03.html#prob-code-squeezed-state">3장 문제 3.11</a>의 압착 상태다. 『양자장론』 3장에서는 장이 파수마다 하나씩 있는 진동자의 모임이므로, 진동수를 갑자기 바꾸는 배경은 모드마다 이 확률로 입자를 짝지어 만든다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 12.7 -->
+  <section id="s7">
+    <h2>단열 정리</h2>
+    <p>원자로에서 나온 편극된 중성자를 방향이 천천히 돌아가는 자기장 속으로 보내면, 스핀은 장의 방향을 따라 돌아 나온다. 장의 방향이 정반대로 바뀌어도 스핀은 여전히 그 장에 나란하다(이상적인 장치로 얻는 결과다). 해밀토니안이 크게 바뀌었으니 섭동론으로는 다룰 수 없고, 그림 12-3의 오른쪽 끝처럼 느릴수록 결과가 단순해진다. 얼마나 느려야 하는가? 9장은 이런 변화에서 베리 위상이 남는다는 것을 보이면서 증명을 이 장에 맡겼다. 이 절은 그 증명을 오차의 상한까지 하고, 그 상한에서 느림의 기준을 읽는다.</p>
+    <p>정해진 길을 따라 해밀토니안을 \(H(s)\), \(0 \le s \le 1\)로 적고, 실제로는 시간 \(T\)에 걸쳐 \(s = t/T\)로 지나간다. 길은 그대로 두고 \(T\)만 키우는 것이 느리게 한다는 뜻이다. 이 절에서 \(k\)는 파수가 아니라 준위의 번호다.</p>
+    <div class="box thm" id="thm-adiabatic"><div class="box-h">단열 정리</div>
+      <p>유한 차원의 에르미트 연산자 \(H(s)\)가 \(0 \le s \le 1\)에서 두 번 연속 미분 가능하고, 준위 \(E_n(s)\)가 축퇴하지 않으며 다른 준위와의 거리가 언제나 \(g_0 > 0\) 이상이라고 하자. \(\lvert n(s)\rangle\)는 매끄럽게 고른 크기 1의 고유 상태다. \(\lvert\psi(0)\rangle = \lvert n(0)\rangle\)에서 출발해 \(H(t/T)\)로 전개한 상태는 모든 \(t = sT\)에서</p>
+      <div class="formula" id="eq-adiabatic-error-bound">\[ \begin{aligned} &\Big\lVert\lvert\psi(t)\rangle - e^{-\frac i\hbar\int_0^tE_n\,dt'}\,e^{i\gamma_n(s)}\,\lvert n(s)\rangle\Big\rVert \\ &\quad \le \frac{\hbar\,C_n}T \\ &\gamma_n(s) = \int_0^si\,\langle n\vert\partial_{s'}n\rangle\,ds' \end{aligned} \]</div>
+      <p>이다. \(C_n\)은 \(H(s)\)로만 정해지고 \(T\)에 기대지 않는다. 특히 다른 준위로 옮겨 갈 확률은 \((\hbar C_n/T)^2\) 이하다.</p>
+    </div>
+    <p>첫 지수가 동역학적 위상이고, \(\gamma_n\)이 <a href="ch09.html#thm-adiabatic-berry-phase">9장 정리 9.3</a>의 위상이다. 매개변수 \(\mathbf R(s)\)로 쓰면 <a href="ch09.html#eq-berry-connection-vector">9장 식 (9.51)</a>의 베리 접속 \(\mathbf A_{\mathrm B} = i\langle n\vert\nabla_{\mathbf R}n\rangle\)로 \(\gamma_n = \int\mathbf A_{\mathrm B}\cdot d\mathbf R\)이고, 닫힌 고리이면 베리 위상이다. <a href="ch09.html#ex-rotating-field-exact">9장 예제 9.8</a>의 원뿔을 그리며 도는 자기장은 이 정리를 정확한 풀이로 확인한 예다. 거기서 베리 위상에 붙은 보정과 반대쪽 스핀의 진폭은 모두 도는 빠르기, 곧 \(1/T\)에 비례했다.</p>
+    <p><b>증명.</b> (1) <i>위상 고르기.</i> \(\lvert\tilde n\rangle = e^{i\gamma_n}\lvert n\rangle\)로 두면 \(\langle\tilde n\vert\partial_s\tilde n\rangle = i\gamma_n' + \langle n\vert\partial_sn\rangle = 0\)이다. 프라임은 \(s\)의 미분이다. 곧 \(\lvert\tilde n'\rangle\)는 \(\lvert\tilde n\rangle\)에 직교한다. 베리 위상은 이 직교 조건에서 나온다.</p>
+    <p>(2) <i>후보와 나머지.</i> \(\lvert\phi(t)\rangle = e^{i\theta(t)}\lvert\tilde n(s)\rangle\), \(\theta = -\tfrac1\hbar\int_0^tE_n\,dt'\)로 두면 \(i\hbar\,\partial_t\lvert\phi\rangle = H\lvert\phi\rangle + \tfrac{i\hbar}T\,e^{i\theta}\lvert\tilde n'\rangle\)이다. 슈뢰딩거 방정식에서 마지막 항만큼 벗어난다. 시간 전개 연산자 \(U(t)\)로 \(U^\dagger\lvert\phi\rangle\)를 미분해 적분하면</p>
+    <div class="formula" id="eq-adiabatic-remainder">\[ U^\dagger(t)\lvert\phi(t)\rangle - \lvert\phi(0)\rangle = \frac1T\int_0^tdt'\,U^\dagger e^{i\theta}\,\lvert\tilde n'\rangle \]</div>
+    <p>이다. 왼쪽의 크기가 정리에서 어림하려는 차이다. \(1/T\)이 있지만 적분 구간의 길이가 \(T\)라, 크기만 재면 0으로 가지 않는다.</p>
+    <p>(3) <i>간격을 쓴다.</i> \(\lvert\tilde n'\rangle\)는 \(\lvert\tilde n\rangle\)에 직교하고 다른 준위와는 떨어져 있으므로 다음과 같이 쓸 수 있다.</p>
+    <div class="formula" id="eq-adiabatic-chi">\[ \begin{aligned} \lvert\tilde n'\rangle &= (H - E_n)\lvert\chi\rangle \\ \lvert\chi\rangle &= \sum_{k\ne n}\frac{\lvert k\rangle\langle k\vert\tilde n'\rangle}{E_k - E_n} \end{aligned} \]</div>
+    <p>분모가 0이 되지 않는 것이 간격의 가정이다. \(\lvert\chi\rangle\)는 \(\lvert\tilde n\rangle\)에 직교하는 공간에서 \(H - E_n\)의 역을 \(\lvert\tilde n'\rangle\)에 작용한 것이므로, 다른 준위들끼리 만나더라도 한 번 연속 미분 가능하다(\(H\)가 두 번 연속 미분 가능하기 때문이다). 한편 \(\partial_t(U^\dagger e^{i\theta}) = \tfrac i\hbar U^\dagger e^{i\theta}(H - E_n)\)이다. 그러므로 피적분 함수는 \(-i\hbar\,\partial_{t'}(U^\dagger e^{i\theta})\lvert\chi\rangle\)이고, 빠르게 도는 위상의 미분이 드러났다.</p>
+    <p>(4) <i>부분적분.</i> 미분을 \(\lvert\chi\rangle\)로 넘기면 \(\partial_{t'}\lvert\chi\rangle = \tfrac1T\lvert\chi'\rangle\)에서 \(1/T\)이 하나 더 나온다.</p>
+    <div class="formula">\[ \begin{aligned} &\frac1T\int_0^tdt'\,U^\dagger e^{i\theta}\lvert\tilde n'\rangle \\ &= -\frac{i\hbar}T\Big[U^\dagger e^{i\theta}\lvert\chi\rangle\Big]_0^t + \frac{i\hbar}T\int_0^sds'\,U^\dagger e^{i\theta}\lvert\chi'\rangle \end{aligned} \]</div>
+    <p>\(U^\dagger\)는 크기를 바꾸지 않으므로 오른쪽의 크기는 \(\tfrac\hbar T\big(\lVert\chi(0)\rVert + \lVert\chi(s)\rVert + \int_0^s\lVert\chi'\rVert ds'\big)\) 이하다. 괄호를 \(0 \le s \le 1\)에서 가장 크게 잡은 것이 \(C_n\)이다. 옮겨 갈 확률은 \(\lvert\psi\rangle\)에서 \(\lvert n\rangle\)에 직교하는 성분의 제곱이고, 그 성분은 두 벡터의 차이보다 클 수 없다. ∎</p>
+    <p>\(H\lvert n\rangle = E_n\lvert n\rangle\)을 미분하고 \(\langle k\rvert\)를 곱하면 \(\langle k\vert\partial_tn\rangle = \langle k\vert\partial_tH\vert n\rangle/(E_n - E_k)\)이다. 그래서 \(\tfrac\hbar T\lVert\chi\rVert\)의 성분은 다음 비로 정해지고, 이것이 1보다 훨씬 작다는 것을 단열 조건이라 부른다.</p>
+    <div class="formula" id="eq-adiabatic-condition">\[ \frac{\hbar\,\lvert\langle k\vert\partial_tH\vert n\rangle\rvert}{(E_k - E_n)^2} \ll 1 \]</div>
+    <p>간격이 제곱으로 들어간다. 가장 위험한 곳은 간격이 가장 좁은 곳이다. 옮겨 갈 확률은 \(H\)의 미분과 간격 \(g(s)\)만으로 적은 상한도 알려져 있다. 준위 하나가 축퇴 없이 떨어져 있을 때 \(s = 1\)에서 옮겨 갈 확률은 \(\eta_{\mathrm{ad}}^2\) 이하이고</p>
+    <div class="formula" id="eq-adiabatic-gap-bound">\[ \begin{aligned} \eta_{\mathrm{ad}} = \frac\hbar T\Big[&\frac{\lVert H'(0)\rVert}{g(0)^2} + \frac{\lVert H'(1)\rVert}{g(1)^2} \\ &+ \int_0^1\Big(\frac{\lVert H''\rVert}{g^2} + \frac{7\lVert H'\rVert^2}{g^3}\Big)ds\Big] \end{aligned} \]</div>
+    <p>이다. 이것은 증명 없이 적는다. 증명은 S. Jansen, M.-B. Ruskai, R. Seiler, J. Math. Phys. 48, 102111 (2007)(arXiv:quant-ph/0603175v3)의 정리 3이고, 여기서는 그 글의 \(m = 1\)(준위 하나)을 쓰고 \(\hbar\)를 되살렸다. 그 정리는 옮겨 갈 확률만 다루고 위상은 말하지 않는다. 같은 글의 정리 1에 따르면 무한 차원에서도 \(H(s)\)가 두 번 연속 미분 가능하고, 정의역이 \(s\)에 기대지 않으며 간격이 있으면 이 확률은 \(1/T^2\)으로 줄어든다.</p>
+    <div class="callout warn"><strong>단열 조건을 만족하는데도 뒤집히는 스핀</strong><p>자기장 속의 스핀에 약한 가로 장을 공명 진동수로 돌리면(<a href="ch03.html#eq-rotating-drive-hamiltonian">3장 식 (3.22)</a>), 순간마다 식 <a class="ref" href="#eq-adiabatic-condition"></a>의 왼쪽은 \(\Omega/(2\omega_0)\)쯤으로 아주 작다. 그런데도 \(t = \pi/\Omega\) 뒤에는 완전히 뒤집힌다. 정리와 어긋나지 않는다. 오래 기다릴수록 장이 더 여러 번 도는 것이라, 정해진 길 \(H(s)\)를 느리게 지나는 것이 아니기 때문이다. 순간마다의 조건만으로는 모자라고, \(\lvert\chi'\rangle\)의 적분, 곧 길 전체에 쌓이는 몫까지 작아야 한다.</p></div>
+
+    <div class="box ex" id="ex-adiabatic-trap"><div class="box-h">덫을 얼마나 천천히 조여야 하는가</div>
+      <p><a class="ref" href="#ex-sudden-trap-stiffening"></a>의 덫을 \(\omega_1\)에서 \(4\omega_1\)까지 천천히 조인다. (가) 바닥 상태에 대한 단열 조건의 비를 구하라. (나) 이 비를 내내 일정하게 두려면 \(\omega(t)\)를 어떻게 바꾸어야 하는가? \(\dot\omega/\omega^2 = 0.1\)이고 \(\omega_1 = 2\pi \times 1\) MHz이면 얼마나 걸리는가? (다) 바닥을 떠날 확률을 어림하라.</p>
+      <p><b>풀이.</b> (가) \(\partial_tH = M\omega\dot\omega x^2\)이고, 바닥에서 이어지는 준위는 \(\lvert2\rangle\)뿐이다. \(\langle2\vert x^2\vert0\rangle = \tfrac{\hbar}{\sqrt2\,M\omega}\), 간격은 \(2\hbar\omega\)이므로</p>
+      <div class="formula" id="eq-trap-adiabatic-ratio">\[ \frac{\hbar\,\lvert\langle2\vert\partial_tH\vert0\rangle\rvert}{(2\hbar\omega)^2} = \frac1{4\sqrt2}\,\frac{\dot\omega}{\omega^2} \]</div>
+      <p>이다. (나) \(\tfrac d{dt}\tfrac1\omega = -\dot\omega/\omega^2\)이 일정하면 되므로 \(1/\omega\)를 시간에 대해 고르게 줄인다. 처음에는 천천히, 나중에는 빨리 조이는 셈이다. 걸리는 시간은 \(T = \big(\tfrac1{\omega_1} - \tfrac1{4\omega_1}\big)/0.1 = 7.5/\omega_1 = 1.2\) μs로, 처음 덫의 한 주기 남짓이다. (다) 비는 0.0177이고, 증명의 (4)처럼 양 끝의 몫이 더해질 때 가장 크므로 확률은 \((2 \times 0.0177)^2 = 1.25 \times 10^{-3}\)을 넘지 않는다고 어림한다.</p>
+      <p><b>확인.</b> 이 훑기는 고전 진동자의 방정식 \(\ddot x = -\omega(t)^2x\)를 풀어 정확히 계산할 수 있고, 수치로 구한 확률은 \(1.1 \times 10^{-3}\)이다. 갑자기 조였을 때는 \(\tfrac15\)이었다. 진동자는 무한 차원이지만 \(\omega > 0\)이면 \(H\)의 정의역이 모두 같아 앞에 적은 확장이 쓰인다.</p>
+      <p><b>어디에 쓰이나.</b> "느리다"의 기준은 초가 아니라 준위 간격의 역수다. <a href="ch18.html#thm-dilute-instanton-gas">18장 정리 18.3</a>의 이중 우물처럼 간격이 지수적으로 작은 계에서는 단열적으로 움직이는 데 지수적으로 긴 시간이 든다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 12.8 -->
+  <section id="s8">
+    <h2>란다우-제너 전이</h2>
+    <p>두 원자가 부딪칠 때, 자기장을 훑을 때, 큐비트를 조작할 때 두 준위가 서로 다가갔다가 만나지 않고 비켜 가는 일이 흔하다. 비켜 가는 곳에서 간격이 가장 좁고, 단열 조건은 간격의 제곱에 반비례하므로 전이는 거의 그곳에서만 일어난다. 충분히 천천히 지나면 계는 낮은 준위에 머물고, 충분히 빨리 지나면 준위의 모양이 바뀐 것을 모르는 것처럼 원래의 상태에 머문다. 앞의 두 절이 다룬 두 극한이다. 그 사이의 빠르기에서는 어떻게 되는가? 다행히 가장 간단한 모형은 모든 빠르기에서 정확히 풀린다.</p>
+    <p>엇갈리는 곳 근처에서는 대개 두 준위만 보면 되고, 대각 성분의 차이는 시간에 비례한다고 볼 수 있다. 이 절의 \(\Delta\)는 어긋남이 아니라 두 상태를 잇는 에너지이고, \(v > 0\)는 두 대각 성분의 차이가 변하는 빠르기(에너지/시간)다.</p>
+    <div class="formula" id="eq-landau-zener-hamiltonian">\[ H(t) = \begin{pmatrix} vt/2 & \Delta \\ \Delta & -vt/2 \end{pmatrix} \]</div>
+    <p>\(\Delta = 0\)이면 \(\lvert1\rangle\)과 \(\lvert2\rangle\)의 에너지가 \(t = 0\)에서 교차한다. \(\Delta \ne 0\)이면 준위는 \(E_\pm = \pm\sqrt{(vt/2)^2 + \Delta^2}\)이고 간격 \(2\Delta\)를 남기고 비켜 간다(그림 12-4의 (가)). 이것이 <span class="term">엇갈림 회피</span> <span class="en">(avoided crossing)</span>다. \(t \to -\infty\)의 \(\lvert1\rangle\)은 낮은 준위이고 \(t \to \infty\)의 \(\lvert1\rangle\)은 높은 준위다. 그러므로 단열적으로 따라간다는 것은 \(\lvert1\rangle\)에서 \(\lvert2\rangle\)로 옮겨 가는 것이고, \(\lvert1\rangle\)에 그대로 남는 것이 다른 준위로 뛰는 것이다. 뛸 확률은 정확히 알려져 있다.</p>
+    <div class="formula" id="eq-landau-zener">\[ P_{\mathrm{LZ}} = e^{-2\pi\Delta^2/(\hbar v)} \]<div class="where">\(t = -\infty\)에 \(\lvert1\rangle\)이던 계가 \(t = \infty\)에 \(\lvert1\rangle\)일 확률. 란다우-제너 공식</div></div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 268" role="img" aria-label="시간에 따른 두 준위. 점선 두 개는 교차하고, 실제 준위 두 곡선은 간격 2델타를 두고 비켜 간다"><defs><marker id="f1204-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="24.0" y1="222.0" x2="336.0" y2="54.0" class="s-line" stroke-dasharray="6 4"/><line x1="24.0" y1="54.0" x2="336.0" y2="222.0" class="s-line" stroke-dasharray="6 4"/><path d="M24,49.5 C28.3,51.7 32.7,53.9 37,56.1 C41.3,58.3 45.7,60.4 50,62.6 C54.3,64.8 58.7,66.9 63,69.1 C67.3,71.2 71.7,73.3 76,75.4 C80.3,77.5 84.7,79.5 89,81.6 C93.3,83.6 97.7,85.6 102,87.5 C106.3,89.5 110.7,91.4 115,93.2 C119.3,95 123.7,96.8 128,98.4 C132.3,100.1 136.7,101.6 141,103 C145.3,104.4 149.7,105.7 154,106.7 C158.3,107.7 162.7,108.6 167,109.1 C171.3,109.7 175.7,110 180,110 C184.3,110 188.7,109.7 193,109.1 C197.3,108.6 201.7,107.7 206,106.7 C210.3,105.7 214.7,104.4 219,103 C223.3,101.6 227.7,100.1 232,98.4 C236.3,96.8 240.7,95 245,93.2 C249.3,91.4 253.7,89.5 258,87.5 C262.3,85.6 266.7,83.6 271,81.6 C275.3,79.5 279.7,77.5 284,75.4 C288.3,73.3 292.7,71.2 297,69.1 C301.3,66.9 305.7,64.8 310,62.6 C314.3,60.4 318.7,58.3 323,56.1 C327.3,53.9 331.7,51.7 336,49.5" class="s-acc2" style="stroke-width:3"/><path d="M24,226.5 C28.3,224.3 32.7,222.1 37,219.9 C41.3,217.7 45.7,215.6 50,213.4 C54.3,211.2 58.7,209.1 63,206.9 C67.3,204.8 71.7,202.7 76,200.6 C80.3,198.5 84.7,196.5 89,194.4 C93.3,192.4 97.7,190.4 102,188.5 C106.3,186.5 110.7,184.6 115,182.8 C119.3,181 123.7,179.2 128,177.6 C132.3,175.9 136.7,174.4 141,173 C145.3,171.6 149.7,170.3 154,169.3 C158.3,168.3 162.7,167.4 167,166.9 C171.3,166.3 175.7,166 180,166 C184.3,166 188.7,166.3 193,166.9 C197.3,167.4 201.7,168.3 206,169.3 C210.3,170.3 214.7,171.6 219,173 C223.3,174.4 227.7,175.9 232,177.6 C236.3,179.2 240.7,181 245,182.8 C249.3,184.6 253.7,186.5 258,188.5 C262.3,190.4 266.7,192.4 271,194.4 C275.3,196.5 279.7,198.5 284,200.6 C288.3,202.7 292.7,204.8 297,206.9 C301.3,209.1 305.7,211.2 310,213.4 C314.3,215.6 318.7,217.7 323,219.9 C327.3,222.1 331.7,224.3 336,226.5" class="s-acc" style="stroke-width:3"/><line x1="180.0" y1="112.0" x2="180.0" y2="164.0" class="s-line" marker-start="url(#f1204-d)" marker-end="url(#f1204-d)"/><text x="205.0" y="143.0" class="t-math">2Δ</text><text x="340.0" y="72.0" class="t-math dim">|1⟩</text><text x="340.0" y="214.0" class="t-math dim">|2⟩</text><text x="20.0" y="214.0" class="t-math dim" text-anchor="end">|1⟩</text><text x="20.0" y="72.0" class="t-math dim" text-anchor="end">|2⟩</text><text x="180.0" y="94.2" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">+</tspan></text><text x="180.0" y="191.8" class="t-math acc" text-anchor="middle"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">−</tspan></text><line x1="20.0" y1="252.0" x2="340.0" y2="252.0" class="s-line" marker-end="url(#f1204-d)"/><text x="348.0" y="257.0" class="t-math"><tspan font-style="italic">t</tspan></text><text x="10.0" y="20.0" class="t">(가) 두 준위: 엇갈림 회피</text></svg><svg viewBox="0 0 380 268" role="img" aria-label="훑는 빠르기가 다른 세 경우의 확률. 교차점을 지나며 떨어진 뒤 0.21, 0.68, 0.91 둘레에서 진동한다"><line x1="48.0" y1="222.0" x2="350.0" y2="222.0" class="s-line"/><line x1="48.0" y1="222.0" x2="48.0" y2="40.0" class="s-line"/><path d="M40.2,52.1 C41,52.1 41.8,52.1 42.7,52.1 C43.5,52.1 44.3,52.1 45.2,52.1 C46.1,52.1 46.9,52.1 47.8,52.1 C48.7,52.1 49.6,52.1 50.5,52.1 C51.4,52.1 52.3,52.1 53.2,52.1 C54.2,52.1 55.1,52.1 56.1,52.1 C57,52.1 58,52.1 59,52.1 C60,52.1 61,52.1 62,52.1 C63.1,52.1 64.1,52.1 65.2,52.1 C66.2,52.1 67.3,52.1 68.5,52.1 C69.6,52.1 70.7,52.1 71.9,52.2 C73,52.2 74.2,52.2 75.5,52.2 C76.7,52.2 77.9,52.2 79.2,52.2 C80.5,52.2 81.9,52.2 83.2,52.2 C84.6,52.2 86,52.2 87.5,52.2 C89,52.3 90.5,52.3 92.1,52.3 C93.7,52.3 95.4,52.3 97.2,52.3 C99,52.4 100.9,52.4 102.8,52.4 C104.7,52.4 106.6,52.5 109.3,52.5 C111.9,52.6 115.3,52.7 117.2,52.8 C119.1,52.9 119.6,52.9 120.8,52.9 C122,53 124,53.1 125.8,53.2 C127.6,53.3 129.2,53.5 130.9,53.6 C132.5,53.8 134.2,54 135.9,54.2 C137.6,54.4 139.3,54.7 141,55 C142.6,55.3 144.3,55.6 146,56.1 C147.7,56.5 149.4,57 151,57.6 C152.7,58.1 154.4,58.8 156.1,59.5 C157.8,60.3 159.5,61.1 161.1,62 C162.8,62.9 164.4,63.9 166.2,65 C168,66.1 170,67.4 171.2,68.2 C172.4,69 172.9,69.4 174.8,70.4 C176.7,71.4 180.1,72.9 182.7,73.4 C185.4,74 187.3,73.5 189.2,72.7 C191.1,71.9 193,70.8 194.8,69.6 C196.6,68.4 198.3,67.1 199.9,66.2 C201.5,65.3 203,64.7 204.5,64.5 C206,64.3 207.4,64.6 208.8,65.1 C210.1,65.6 211.5,66.5 212.8,67.4 C214.1,68.2 215.3,69.1 216.5,69.8 C217.8,70.5 219,70.9 220.1,71 C221.3,71 222.4,70.8 223.5,70.3 C224.7,69.8 225.8,69.1 226.8,68.3 C227.9,67.6 228.9,66.9 230,66.3 C231,65.8 232,65.5 233,65.5 C234,65.4 235,65.7 235.9,66.1 C236.9,66.6 237.8,67.2 238.8,67.9 C239.7,68.5 240.6,69.1 241.5,69.6 C242.4,70 243.3,70.2 244.2,70.2 C245.1,70.2 245.9,69.9 246.8,69.5 C247.7,69.1 248.5,68.5 249.3,67.9 C250.2,67.3 251,66.8 251.8,66.4 C252.6,66.1 253.4,65.9 254.2,65.9 C255,65.9 255.8,66.2 256.6,66.6 C257.4,67 258.2,67.6 258.9,68.1 C259.7,68.6 260.5,69.1 261.2,69.4 C261.9,69.8 262.7,69.9 263.4,69.8 C264.2,69.8 264.9,69.5 265.6,69.1 C266.3,68.7 267.1,68.1 267.8,67.7 C268.5,67.2 269.2,66.7 269.9,66.5 C270.6,66.2 271.3,66.1 271.9,66.2 C272.6,66.3 273.3,66.6 274,67 C274.7,67.4 275.3,67.9 276,68.3 C276.7,68.7 277.3,69.1 278,69.4 C278.6,69.6 279.3,69.7 279.9,69.5 C280.6,69.4 281.2,69.1 281.8,68.8 C282.5,68.4 283.1,67.9 283.7,67.5 C284.4,67.1 285,66.7 285.6,66.5 C286.2,66.3 286.8,66.3 287.5,66.4 C288.1,66.6 288.7,66.9 289.3,67.2 C289.9,67.6 290.5,68.1 291.1,68.4 C291.7,68.8 292.3,69.1 292.9,69.3 C293.4,69.5 294,69.5 294.6,69.3 C295.2,69.2 295.8,68.9 296.3,68.5 C296.9,68.1 297.5,67.7 298.1,67.4 C298.6,67 299.2,66.7 299.7,66.6 C300.3,66.4 300.9,66.5 301.4,66.6 C302,66.8 302.5,67.1 303.1,67.5 C303.6,67.8 304.2,68.2 304.7,68.5 C305.3,68.9 305.8,69.1 306.4,69.2 C306.9,69.4 307.4,69.3 308,69.1 C308.5,69 309,68.6 309.6,68.3 C310.1,67.9 310.6,67.6 311.1,67.3 C311.7,66.9 312.2,66.7 312.7,66.6 C313.2,66.5 313.7,66.6 314.2,66.8 C314.8,67 315.3,67.3 315.8,67.6" class="s-line"/><text x="322.0" y="72.9" class="t-math dim">0.91</text><path d="M40.2,52.3 C41,52.3 41.8,52.3 42.7,52.3 C43.5,52.3 44.3,52.3 45.2,52.3 C46.1,52.3 46.9,52.3 47.8,52.4 C48.7,52.4 49.6,52.4 50.5,52.4 C51.4,52.4 52.3,52.4 53.2,52.4 C54.2,52.4 55.1,52.4 56.1,52.4 C57,52.4 58,52.4 59,52.4 C60,52.5 61,52.5 62,52.5 C63.1,52.5 64.1,52.5 65.2,52.5 C66.2,52.5 67.3,52.5 68.5,52.6 C69.6,52.6 70.7,52.6 71.9,52.6 C73,52.6 74.2,52.6 75.5,52.7 C76.7,52.7 77.9,52.7 79.2,52.7 C80.5,52.8 81.9,52.8 83.2,52.8 C84.6,52.9 86,52.9 87.5,53 C89,53 90.5,53.1 92.1,53.1 C93.7,53.2 95.4,53.2 97.2,53.3 C99,53.4 100.9,53.5 102.8,53.6 C104.7,53.8 106.6,53.9 109.3,54.1 C111.9,54.4 115.3,54.8 117.2,55.1 C119.1,55.3 119.6,55.4 120.8,55.7 C122,55.9 124,56.3 125.8,56.7 C127.6,57.2 129.2,57.7 130.9,58.2 C132.5,58.8 134.2,59.5 135.9,60.3 C137.6,61.1 139.3,62.1 141,63.2 C142.6,64.3 144.3,65.6 146,67.2 C147.7,68.7 149.4,70.4 151,72.5 C152.7,74.5 154.4,76.8 156.1,79.4 C157.8,82 159.5,85 161.1,88.1 C162.8,91.2 164.4,94.4 166.2,98.2 C168,101.9 170,106.1 171.2,108.8 C172.4,111.5 172.9,112.8 174.8,115.8 C176.7,118.8 180.1,123.4 182.7,124.8 C185.4,126.1 187.3,124.1 189.2,121.2 C191.1,118.2 193,114.3 194.8,110.5 C196.6,106.6 198.3,102.7 199.9,100.1 C201.5,97.4 203,95.9 204.5,95.7 C206,95.6 207.4,96.9 208.8,99 C210.1,101.1 211.5,104 212.8,106.9 C214.1,109.7 215.3,112.5 216.5,114.3 C217.8,116.1 219,117.1 220.1,116.9 C221.3,116.8 222.4,115.6 223.5,113.7 C224.7,111.8 225.8,109.3 226.8,107 C227.9,104.6 228.9,102.4 230,101 C231,99.6 232,99 233,99.2 C234,99.5 235,100.7 235.9,102.4 C236.9,104.1 237.8,106.3 238.8,108.4 C239.7,110.4 240.6,112.2 241.5,113.3 C242.4,114.5 243.3,114.9 244.2,114.5 C245.1,114.1 245.9,112.9 246.8,111.3 C247.7,109.7 248.5,107.7 249.3,105.9 C250.2,104.1 251,102.5 251.8,101.6 C252.6,100.7 253.4,100.5 254.2,100.9 C255,101.4 255.8,102.6 256.6,104.1 C257.4,105.6 258.2,107.5 258.9,109.1 C259.7,110.7 260.5,112.1 261.2,112.8 C261.9,113.5 262.7,113.6 263.4,113.1 C264.2,112.5 264.9,111.3 265.6,109.9 C266.3,108.4 267.1,106.7 267.8,105.2 C268.5,103.8 269.2,102.6 269.9,102 C270.6,101.4 271.3,101.4 271.9,102 C272.6,102.7 273.3,103.8 274,105.2 C274.7,106.6 275.3,108.2 276,109.6 C276.7,110.9 277.3,111.9 278,112.4 C278.6,112.8 279.3,112.7 279.9,112.1 C280.6,111.4 281.2,110.2 281.8,108.9 C282.5,107.5 283.1,106 283.7,104.8 C284.4,103.6 285,102.7 285.6,102.3 C286.2,102 286.8,102.2 287.5,102.9 C288.1,103.6 288.7,104.8 289.3,106.1 C289.9,107.4 290.5,108.8 291.1,109.9 C291.7,111 292.3,111.8 292.9,112 C293.4,112.3 294,112 294.6,111.3 C295.2,110.5 295.8,109.3 296.3,108.1 C296.9,106.8 297.5,105.5 298.1,104.5 C298.6,103.5 299.2,102.8 299.7,102.7 C300.3,102.5 300.9,102.9 301.4,103.6 C302,104.4 302.5,105.5 303.1,106.8 C303.6,108 304.2,109.2 304.7,110.1 C305.3,111 305.8,111.6 306.4,111.7 C306.9,111.8 307.4,111.4 308,110.6 C308.5,109.8 309,108.6 309.6,107.5 C310.1,106.3 310.6,105.1 311.1,104.3 C311.7,103.5 312.2,103 312.7,103 C313.2,103 313.7,103.5 314.2,104.3 C314.8,105 315.3,106.1 315.8,107.3" class="s-acc2" style="stroke-width:2.4"/><text x="322.0" y="112.2" class="t-math acc2">0.68</text><path d="M40.2,53.2 C41,53.2 41.8,53.2 42.7,53.3 C43.5,53.3 44.3,53.3 45.2,53.3 C46.1,53.3 46.9,53.4 47.8,53.4 C48.7,53.4 49.6,53.4 50.5,53.5 C51.4,53.5 52.3,53.5 53.2,53.5 C54.2,53.6 55.1,53.6 56.1,53.6 C57,53.7 58,53.7 59,53.7 C60,53.8 61,53.8 62,53.9 C63.1,53.9 64.1,54 65.2,54 C66.2,54.1 67.3,54.1 68.5,54.2 C69.6,54.2 70.7,54.3 71.9,54.4 C73,54.4 74.2,54.5 75.5,54.6 C76.7,54.7 77.9,54.8 79.2,54.9 C80.5,55 81.9,55.1 83.2,55.2 C84.6,55.3 86,55.5 87.5,55.6 C89,55.8 90.5,56 92.1,56.2 C93.7,56.4 95.4,56.7 97.2,57 C99,57.3 100.9,57.7 102.8,58.1 C104.7,58.5 106.6,58.9 109.3,59.8 C111.9,60.7 115.3,62.1 117.2,62.9 C119.1,63.8 119.6,64.1 120.8,64.9 C122,65.7 124,67 125.8,68.3 C127.6,69.7 129.2,71.2 130.9,73 C132.5,74.8 134.2,76.8 135.9,79.2 C137.6,81.6 139.3,84.3 141,87.4 C142.6,90.6 144.3,94.2 146,98.2 C147.7,102.3 149.4,106.9 151,112.1 C152.7,117.2 154.4,122.9 156.1,129.1 C157.8,135.3 159.5,142.1 161.1,149 C162.8,155.9 164.4,163 166.2,170.4 C168,177.7 170,185.4 171.2,190.5 C172.4,195.6 172.9,198.1 174.8,202.1 C176.7,206 180.1,211.4 182.7,210.9 C185.4,210.4 187.3,204.1 189.2,197.2 C191.1,190.3 193,182.9 194.8,177 C196.6,171 198.3,166.4 199.9,164.5 C201.5,162.7 203,163.5 204.5,166.4 C206,169.3 207.4,174.2 208.8,179.4 C210.1,184.6 211.5,190.1 212.8,194.2 C214.1,198.3 215.3,201.1 216.5,201.8 C217.8,202.4 219,201.1 220.1,198.3 C221.3,195.5 222.4,191.3 223.5,187 C224.7,182.8 225.8,178.6 226.8,175.7 C227.9,172.8 228.9,171.1 230,171.2 C231,171.2 232,173 233,175.8 C234,178.6 235,182.5 235.9,186.2 C236.9,189.9 237.8,193.4 238.8,195.6 C239.7,197.9 240.6,198.9 241.5,198.5 C242.4,198 243.3,196.1 244.2,193.4 C245.1,190.7 245.9,187.2 246.8,184 C247.7,180.8 248.5,177.9 249.3,176.2 C250.2,174.5 251,173.9 251.8,174.7 C252.6,175.4 253.4,177.5 254.2,180.1 C255,182.8 255.8,186.1 256.6,188.9 C257.4,191.8 258.2,194.3 258.9,195.6 C259.7,196.9 260.5,197.1 261.2,196.2 C261.9,195.2 262.7,193.1 263.4,190.6 C264.2,188 264.9,185 265.6,182.4 C266.3,179.9 267.1,177.8 267.8,176.8 C268.5,175.8 269.2,175.9 269.9,177.1 C270.6,178.2 271.3,180.4 271.9,182.9 C272.6,185.3 273.3,188.2 274,190.5 C274.7,192.8 275.3,194.5 276,195.2 C276.7,195.9 277.3,195.6 278,194.3 C278.6,193.1 279.3,190.9 279.9,188.5 C280.6,186.1 281.2,183.5 281.8,181.5 C282.5,179.4 283.1,178 283.7,177.5 C284.4,177 285,177.6 285.6,179 C286.2,180.3 286.8,182.5 287.5,184.8 C288.1,187.1 288.7,189.6 289.3,191.4 C289.9,193.2 290.5,194.5 291.1,194.7 C291.7,195 292.3,194.2 292.9,192.8 C293.4,191.4 294,189.2 294.6,187 C295.2,184.8 295.8,182.5 296.3,180.9 C296.9,179.3 297.5,178.3 298.1,178.2 C298.6,178.2 299.2,179 299.7,180.5 C300.3,182 300.9,184.2 301.4,186.3 C302,188.5 302.5,190.6 303.1,192 C303.6,193.4 304.2,194.2 304.7,194.1 C305.3,194 305.8,193 306.4,191.5 C306.9,189.9 307.4,187.8 308,185.8 C308.5,183.7 309,181.8 309.6,180.5 C310.1,179.3 310.6,178.7 311.1,178.9 C311.7,179.2 312.2,180.3 312.7,181.9 C313.2,183.5 313.7,185.6 314.2,187.5 C314.8,189.5 315.3,191.3 315.8,192.3" class="s-acc" style="stroke-width:3"/><text x="322.0" y="191.7" class="t-math acc">0.21</text><text x="52.4" y="201.6" class="t-math acc">Δ²/(ħ<tspan font-style="italic">v</tspan>) = 1/4</text><text x="218.0" y="133.6" class="t-math acc2">1/16</text><text x="218.0" y="51.0" class="t-math dim">1/64</text><line x1="43.0" y1="222.0" x2="48.0" y2="222.0" class="s-line"/><text x="39.0" y="227.0" class="t-math" text-anchor="end">0</text><line x1="43.0" y1="137.0" x2="48.0" y2="137.0" class="s-line"/><text x="39.0" y="142.0" class="t-math" text-anchor="end">½</text><line x1="43.0" y1="52.0" x2="48.0" y2="52.0" class="s-line"/><text x="39.0" y="57.0" class="t-math" text-anchor="end">1</text><line x1="56.0" y1="222.0" x2="56.0" y2="227.0" class="s-line"/><text x="56.0" y="243.0" class="t-math" text-anchor="middle">−5</text><line x1="146.0" y1="222.0" x2="146.0" y2="227.0" class="s-line"/><text x="146.0" y="243.0" class="t-math" text-anchor="middle">0</text><line x1="236.0" y1="222.0" x2="236.0" y2="227.0" class="s-line"/><text x="236.0" y="243.0" class="t-math" text-anchor="middle">5</text><text x="10.0" y="20.0" class="t">(나) |1⟩에 남아 있을 확률</text><text x="350.0" y="262.0" class="t-math" text-anchor="end">√(<tspan font-style="italic">v</tspan>/ħ) <tspan font-style="italic">t</tspan></text></svg></div>
+      <figcaption><b>그림 12-4.</b> (가) 점선은 \(\Delta = 0\)일 때의 두 에너지, 굵은 선은 실제 준위다. (나) \(\lvert1\rangle\)에서 출발한 계가 \(\lvert1\rangle\)에 남아 있을 확률을 수치로 푼 것. 먼 과거(\(\sqrt{v/\hbar}\,t = -60\))에 낮은 준위의 상태로 출발시켰다. 분수는 \(\Delta^2/(\hbar v)\)이고, 오른쪽 끝의 숫자는 식 <a class="ref" href="#eq-landau-zener"></a>가 주는 마지막 값이다. 곡선은 그 둘레에서 진동한다. 빠를수록 \(\lvert1\rangle\)에 남는다.</figcaption>
+    </figure>
+    <p>빠른 쪽은 1차 섭동으로 확인된다. 대각 성분을 \(H_0(t)\)로, \(\Delta\)를 섭동으로 보면 위상 \(e^{i\omega_{fi}t}\) 대신 \(\exp\big(\tfrac i\hbar\int_0^t(E_2 - E_1)dt'\big) = e^{-ivt^2/(2\hbar)}\)이 들어간다. 옮겨 갈 확률은 <a href="../../math-phys/chapters/ch19.html#ex-fresnel-integral">학부 19장의 프레넬 적분</a>으로</p>
+    <div class="formula" id="eq-landau-zener-first-order">\[ \frac{\Delta^2}{\hbar^2}\,\Big\lvert\int_{-\infty}^\infty e^{-ivt^2/(2\hbar)}dt\Big\rvert^2 = \frac{2\pi\Delta^2}{\hbar v} \]</div>
+    <p>이고, \(1 - P_{\mathrm{LZ}}\)의 첫 항과 같다. 모든 차수의 합이 지수 함수라는 것은 이 방정식이 포물 기둥 함수로 풀리기 때문에 안다.</p>
+    <details class="proof"><summary>증명의 생각</summary>
+      <p>\(\lvert1\rangle\)의 진폭 \(c_1\)의 연립 방정식에서 \(c_2\)를 없애면</p>
+      <div class="formula">\[ \ddot c_1 + \Big(\frac{v^2t^2}{4\hbar^2} + \frac{\Delta^2}{\hbar^2} + \frac{iv}{2\hbar}\Big)c_1 = 0 \]</div>
+      <p>이다. \(z = e^{-3\pi i/4}\sqrt{v/\hbar}\;t\)로 바꾸면 포물 기둥 함수의 방정식 \(w'' + (\nu + \tfrac12 - \tfrac14z^2)w = 0\)이 되고 \(\nu = -i\Delta^2/(\hbar v)\)다. \(\lvert\arg z\rvert &lt; \tfrac{3\pi}4\)에서 \(D_\nu(z) \sim z^\nu e^{-z^2/4}\) (\(z \to \infty\))이고, \(\arg z = -\tfrac{3\pi}4\)에서는 \(e^{+z^2/4}\) 꼴의 항이 더해지지만 앞 항 \(z^\nu e^{-z^2/4}\)의 계수는 그대로다(NIST DLMF 12.9절의 식 12.9.1, 12.9.3. 거기서는 \(D_\nu(z) = U(-\tfrac12 - \nu, z)\)로 쓴다).</p>
+      <p>\(t \to -\infty\)에서 \(\arg z = \tfrac\pi4\)이고 \(c_1 = D_\nu(z)\)는 위상 \(e^{-ivt^2/(4\hbar)}\) 하나만 가진다. \(\lvert1\rangle\)에서 출발한다는 조건 그대로다. \(t \to +\infty\)에서는 \(\arg z = -\tfrac{3\pi}4\)이고, 더해진 항은 \(1/t\)로 줄어든다. 남은 항의 크기는 \(\lvert z^\nu\rvert = e^{(\Delta^2/(\hbar v))\arg z}\)이므로 양 끝의 비는</p>
+      <div class="formula">\[ \Big\lvert\frac{c_1(\infty)}{c_1(-\infty)}\Big\rvert = e^{\frac{\Delta^2}{\hbar v}\big(-\frac{3\pi}4 - \frac\pi4\big)} = e^{-\pi\Delta^2/(\hbar v)} \]</div>
+      <p>이고, 제곱하면 식 <a class="ref" href="#eq-landau-zener"></a>이다. 여기서 쓴 점근 꼴의 증명은 인용으로 대신하고, 결과는 아래 코드에서 수치로 확인한다.</p>
+    </details>
+    <div class="box code" id="code-landau-zener" data-run="python" data-packages="numpy" data-check="calc-sudden-tritium eq-landau-zener">
+      <div class="box-h">두 준위의 훑기와 갑작스러운 극한</div>
+      <p>식 <a class="ref" href="#eq-landau-zener-hamiltonian"></a>의 시간 전개를 짧은 조각의 곱으로 풀어 식 <a class="ref" href="#eq-landau-zener"></a>와 견주고(\(\hbar = 1\), \(\Delta = 0.5\)), 끝에서 <a class="ref" href="#calc-sudden-tritium"></a>의 겹침을 수치 적분으로 다시 얻는다. 구간 \(\lvert t\rvert \le T\)의 끝에서 상태 \(\lvert1\rangle\)로 재는 것과 순간의 준위로 재는 것을 나란히 찍고, 이어서 \(v\)를 바꾸어 느린 극한에서 빠른 극한까지 간다.</p>
+      <pre><code class="language-python">import numpy as np
+
+D = 0.5                      # 대각선 밖의 성분 Δ (ħ = 1)
+
+def sweep(v, T, n=2**16):    # t = -T에서 T까지의 U를 조각 n개의 곱으로
+    dt = 2 * T / n
+    t = -T + (np.arange(n) + 0.5) * dt   # 조각의 가운데 시각
+    W = np.hypot(v * t / 2, D)           # H(t)의 고유값은 ±W
+    c, s = np.cos(W * dt), np.sin(W * dt) / W
+    U = np.empty((n, 2, 2), dtype=complex)
+    U[:, 0, 0] = c - 1j * s * v * t / 2
+    U[:, 1, 1] = c + 1j * s * v * t / 2
+    U[:, 0, 1] = U[:, 1, 0] = -1j * s * D
+    while len(U) &gt; 1:                    # 이웃한 둘씩: 늦은 것이 왼쪽
+        U = U[1::2] @ U[::2]
+    return U[0]
+
+def hop(v, T):               # (|1⟩에 남을 확률, 다른 준위로 옮겨 갈 확률)
+    U = sweep(v, T)
+    H = lambda t: np.array([[v * t / 2, D], [D, -v * t / 2]])
+    low = np.linalg.eigh(H(-T))[1][:, 0]     # 처음의 낮은 준위
+    high = np.linalg.eigh(H(T))[1][:, 1]     # 나중의 높은 준위
+    return abs(U[0, 0])**2, abs(high @ U @ low)**2
+
+# 1) 란다우-제너 공식 e^{-2πΔ²/v}: Δ = 0.5, v = 1
+exact = np.exp(-np.pi / 2)
+print(f"공식 {exact:.5f}")
+for T in (20, 50, 100, 200):
+    p, q = hop(1.0, T)
+    print(f"{T:3d} {p:.4f} {q:.5f}")
+# 검산: 공식 (순간의 준위로 재면 1e-6 안에서 같다)
+assert abs(q - exact) &lt; 1e-6 and abs(p - exact) &lt; 3e-3
+
+# 2) 넓히기: 느린 훑기에서 빠른 훑기까지
+print("---")
+for v in (0.25, 1, 4, 16, 64):
+    q, f = hop(v, 200 / np.sqrt(v))[1], np.exp(-2 * np.pi * D**2 / v)
+    assert abs(q - f) &lt; 1e-6             # 검산: 공식
+    print(f"{v:5.2f} {f:.4f} {1 - 2 * np.pi * D**2 / v:7.4f}")
+
+# 3) 손 계산 12.2: 핵전하가 1에서 2로 갑자기 바뀔 때
+h = 1e-3
+r = np.arange(1, 40001) * h              # 사다리꼴 공식. 양 끝은 0
+R1 = 2 * np.exp(-r)                      # 수소의 1s
+R2 = 2 * 2**1.5 * np.exp(-2 * r)         # He+의 1s
+S2 = 2 * (1 - r) * np.exp(-r)            # He+의 2s
+P = [(np.sum(R1 * R * r**2) * h)**2 for R in (R2, S2)]
+print("---")
+print(f"{P[0]:.6f} {P[1]:.6f}")
+# 검산: 손 계산 12.2
+assert abs(P[0] - 512 / 729) &lt; 1e-9 and abs(P[1] - 1 / 4) &lt; 1e-9</code></pre>
+      <pre class="code-out"><code>공식 0.20788
+ 20 0.2160 0.20798
+ 50 0.1948 0.20788
+100 0.2059 0.20788
+200 0.2059 0.20788
+---
+ 0.25 0.0019 -5.2832
+ 1.00 0.2079 -0.5708
+ 4.00 0.6752  0.6073
+16.00 0.9065  0.9018
+64.00 0.9758  0.9755
+---
+0.702332 0.250000</code></pre>
+      <p class="code-note">첫 묶음은 \(T\), \(\lvert1\rangle\)에 남은 확률, 낮은 준위에서 높은 준위로 뛴 확률이다. 앞의 것은 끝에서도 두 상태가 조금 섞여 있어 \(1/T\)로 진동하며 다가가지만, 뒤의 것은 \(T = 50\)에서 이미 다섯 자리가 맞는다. 둘째 묶음은 \(v\), 공식의 값, 1차 섭동 \(1 - 2\pi\Delta^2/v\)이다. \(v = 0.25\)에서는 거의 뛰지 않고, 이 쪽에서 1차 섭동은 음수가 되어 뜻을 잃는다. \(v = 64\)에서는 두 값이 0.0003 차이다. 마지막 줄은 1s와 2s에 있을 확률 512/729와 1/4이다.</p>
+    </div>
+    <div class="box ex" id="ex-ammonia-sweep"><div class="box-h">암모니아를 뒤집는 전기장</div>
+      <p><a href="ch07.html#ex-ammonia-stark">7장 예제 7.4</a>의 전기장 속 암모니아에서 N 원자가 왼쪽, 오른쪽인 두 상태의 에너지는 \(\pm d\mathcal E\)이고 둘을 잇는 성분은 크기가 7.91 × 10⁻²⁴ J이다. \(d = 4.910 \times 10^{-30}\) C·m다. 전기장을 큰 음수에서 큰 양수까지 일정한 빠르기 \(\dot{\mathcal E}\)로 훑는다. (가) 분자가 뒤집히지 못할 확률을 적어라. (나) 그 확률이 \(\tfrac12\)이 되는 \(\dot{\mathcal E}\)를 구하라. (다) \(\pm1.6 \times 10^7\) V/m 사이를 1 μs에 훑으면 어떻게 되는가?</p>
+      <p><b>풀이.</b> (가) 대각 성분의 차이는 \(2d\mathcal E\)이므로 \(v = 2d\dot{\mathcal E}\)이고 \(\Delta = 7.91 \times 10^{-24}\) J이다(7장의 \(\Delta\)는 갈라짐이라 이 값의 두 배다). 식 <a class="ref" href="#eq-landau-zener"></a>에서 \(P = e^{-\pi\Delta^2/(\hbar d\dot{\mathcal E})}\)다. (나) 지수가 \(\ln2\)가 되는 곳은</p>
+      <div class="formula">\[ \dot{\mathcal E} = \frac{\pi\Delta^2}{\hbar d\ln2} = 5.5 \times 10^{17}\ \mathrm{V/(m\,s)} \]</div>
+      <p>이다. (다) \(\dot{\mathcal E} = 3.2 \times 10^{13}\) V/(m·s)로 (나)의 1만 7천분의 1이다. 뒤집히지 못할 확률 \(2^{-17000}\)은 0으로 보아도 된다.</p>
+      <p><b>확인.</b> \(\Delta/\hbar\)의 역수 13 ps가 이 분자의 시계다. (나)의 빠르기로 두 준위가 갈리는 장 1.6 × 10⁶ V/m를 지나는 시간은 3 ps로 그 시계와 비슷하다. 보통의 전기 회로로 바꾸는 장은 이 분자에게 언제나 느리다.</p>
+      <p><b>어디에 쓰이나.</b> 쌍극자가 장을 따라 뒤집히는 것이 "단열적"이라는 말의 뜻이다. \(\Delta\)가 \(e^{-S_0/\hbar}\)처럼 아주 작은 이중 우물(<a href="ch18.html#eq-instanton-splitting">18장 식 (18.48)</a>)에서는 반대로 거의 언제나 빠른 쪽이라, 입자가 제 우물에 남는다.</p>
+    </div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>다이슨 급수</b>의 \(n\)차 항은 \(H_0\)으로 흘러가다가 \(V\)를 \(n\)번 만나는 진폭이다. 1차 진폭 \(c_f^{(1)} = -\tfrac i\hbar\int V_{fi}(t')e^{i\omega_{fi}t'}dt'\)은 섭동의 진동수 \(\omega_{fi}\) 성분이고, 처음 상태에 남을 확률은 2차까지 \(1 - \sum_{f\ne i}\lvert c_f^{(1)}\rvert^2\)이다.</li>
+      <li><b>조화 섭동</b>의 전이 확률은 \(\omega = \omega_{fi}\)에 높이 \(\propto t^2\), 폭 \(\propto 1/t\)인 봉우리를 갖는다. 흡수와 유도 방출의 확률은 같다. 확률이 1보다 훨씬 작을 때만 쓴다.</li>
+      <li><b>페르미 황금률</b>(<a class="ref" href="#thm-fermi-golden-rule"></a>): 나중 상태가 연속이면 \(w_{i\to f} = \tfrac{2\pi}\hbar\lvert\mathcal V_{fi}\rvert^2\delta(E_f - E_i - \hbar\omega)\)이고 나중 상태에 대해 더한다. \(\hbar/W \ll t \ll 1/w\)에서 성립한다. 자유 입자의 상태 밀도 \(Mk/((2\pi)^3\hbar^2)\)을 넣으면 보른 단면적이 나온다.</li>
+      <li><b>전기 쌍극자 상호작용</b> \(V = -\mathbf d\cdot\boldsymbol{\mathcal E}(t)\)는 긴 파장의 빛에서 최소 결합과 게이지 변환으로 이어진다. 등방이고 편광이 없는 빛의 흡수율은 \(\tfrac{\pi e^2}{3\varepsilon_0\hbar^2}\lvert\mathbf r_{fi}\rvert^2u(\omega_{fi})\)이다.</li>
+      <li><b>자발 방출률</b>은 \(A = \tfrac{4\alpha\omega^3}{3c^2}\lvert\mathbf r_{fi}\rvert^2\)이다. 수소 \(2p \to 1s\)에서 \(A = (\tfrac23)^8\alpha^3E_h/\hbar = 6.268 \times 10^8\) s⁻¹, 수명 1.595 ns다.</li>
+      <li><b>붕괴와 폭</b>: 약하게 이어진 준위는 \(e^{-\Gamma t/\hbar}\)로 줄고, 나중 에너지는 반치폭 \(\Gamma = \hbar/\tau = 2\pi\mathcal J(E_i)\)인 로런츠 함수를 따른다.</li>
+      <li><b>갑작스러운 변화</b>에서는 상태가 그대로이고 \(P_{i\to n'} = \lvert\langle n'\vert i\rangle\rvert^2\)이다. 오차는 \(\tfrac T\hbar\lVert(H_2 - H_1)\lvert i\rangle\rVert\) 이하다. 삼중수소의 베타 붕괴에서 1s에 남을 확률은 512/729다.</li>
+      <li><b>단열 정리</b>(<a class="ref" href="#thm-adiabatic"></a>): 간격이 있는 준위는 느린 변화를 따라가며 동역학적 위상과 베리 위상을 얻고, 차이는 \(1/T\)에 비례해 준다. 엇갈림 회피를 지나며 다른 준위로 뛸 확률은 \(e^{-2\pi\Delta^2/(\hbar v)}\)이다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>6장(상호작용과 파인만 도형)은 식 <a class="ref" href="#eq-dyson-series-qm"></a>에서 \(H_0\)을 자유장, \(V\)를 상호작용으로 두고 \(t_0 \to -\infty\), \(t \to \infty\)로 보낸 것에서 출발한다. 만날 때마다 꼭짓점 하나, 그 사이의 \(U_0\)이 전파 함수가 된다. 산란 단면적과 붕괴율은 황금률의 두 재료인 행렬 원소와 상태 밀도로 센다. 13장(양자 전기역학)은 빛을 양자로 다루므로, 여기서 열 평형으로 얻은 자발 방출이 꼭짓점 하나짜리 과정으로 바로 나온다.</p></div>
+    <div class="callout deep" data-later="em-grad"><strong>다음에 쓰이는 곳: 『전자기학 (대학원)』</strong><p>9장(국소 원천의 복사)은 진동하는 고전 쌍극자의 복사 일률을 구한다. 쌍극자 \(\mathbf d_0\cos\omega t\)의 일률 \(\omega^4\mathbf d_0^2/(12\pi\varepsilon_0c^3)\)에 \(\mathbf d_0 = 2\mathbf d_{fi}\)를 넣고 광자 하나의 에너지 \(\hbar\omega\)로 나누면 식 <a class="ref" href="#eq-spontaneous-emission-rate"></a>이다. 자기 쌍극자와 전기 사중극의 방출률도 같은 방법으로 고전론에서 옮겨 온다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 넓이 \(\int F\,dt\)가 같은 힘의 펄스를 바닥 상태의 진동자에 건다. 펄스의 길이 \(\tau\)를 \(1/\omega\)보다 훨씬 길게 늘이면 들뜰 확률은?</p><div class="opts">
+        <button class="opt">\(\tau^2\)에 비례해 커진다</button>
+        <button class="opt">넓이가 같으므로 변하지 않는다</button>
+        <button class="opt" data-correct>아주 작아진다</button>
+        <button class="opt">1에 가까워진다</button>
+      </div><div class="quiz-exp">1차 확률은 힘의 푸리에 성분 \(\lvert\tilde F(\omega)\rvert^2\)에 비례한다. 넓이는 진동수 0의 성분일 뿐이다. 매끄럽고 느린 펄스에는 \(\omega\) 성분이 거의 없다. 섭동을 "얼마나 세게, 얼마나 오래"로만 재고 진동수를 잊는 것이 흔한 실수다.</div></div>
+      <div class="quiz-q"><p>2. 황금률의 전이율 \(w\)로 구한 \(wt\)를 확률로 읽을 수 있는 시간은? \(W\)는 결합 세기 \(\mathcal J(E)\)가 변하는 에너지의 폭이다.</p><div class="opts">
+        <button class="opt">\(t \to \infty\)일 때만</button>
+        <button class="opt">\(t \ll \hbar/W\)</button>
+        <button class="opt" data-correct>\(\hbar/W \ll t \ll 1/w\)</button>
+        <button class="opt">\(t \gg 1/w\)</button>
+      </div><div class="quiz-exp">\(\sin^2\) 봉우리가 \(W\)보다 좁아지려면 시간이 충분히 지나야 하고, 1차 확률이 뜻을 가지려면 \(wt\)가 1보다 훨씬 작아야 한다. 유도에서 \(t \to \infty\)라고 쓴 것은 \(\hbar/W\)에 견주어 길다는 뜻이다.</div></div>
+      <div class="quiz-q"><p>3. 수소에서 전기 쌍극자 근사로 자발 방출률이 0이 아닌 것은?</p><div class="opts">
+        <button class="opt">2s → 1s</button>
+        <button class="opt">3d → 1s</button>
+        <button class="opt" data-correct>3d → 2p</button>
+        <button class="opt">3d → 2s</button>
+      </div><div class="quiz-exp">\(\mathbf r\)은 \(l\)을 1만큼 바꾼다. 3d(\(l = 2\))에서 갈 수 있는 것은 \(l = 1\)뿐이다. 에너지 차이가 클수록 \(\omega^3\) 때문에 빠르지만, 행렬 원소가 0이면 소용이 없다. 3d는 1s로 바로 가지 못하고 2p를 거친다.</div></div>
+      <div class="quiz-q"><p>4. 어떤 준위의 수명이 10 ns에서 5 ns로 줄었다. 자연 선폭 \(\Gamma/h\)는?</p><div class="opts">
+        <button class="opt">15.9 MHz에서 8.0 MHz로 준다</button>
+        <button class="opt" data-correct>15.9 MHz에서 31.8 MHz로 는다</button>
+        <button class="opt">100 MHz에서 200 MHz로 는다</button>
+        <button class="opt">변하지 않는다</button>
+      </div><div class="quiz-exp">\(\Gamma/h = 1/(2\pi\tau)\)이고 \(\tau = 10\) ns이면 15.9 MHz다. \(1/\tau\)는 각진동수의 폭이다. \(2\pi\)를 빠뜨리면 100 MHz라고 답하게 된다.</div></div>
+      <div class="quiz-q"><p>5. 해밀토니안이 \(H_1\)에서 \(H_2\)로 갑자기 바뀌었다. 바뀐 직후에 대한 설명으로 옳은 것은?</p><div class="opts">
+        <button class="opt">\(H_1\)의 바닥 상태는 \(H_2\)의 바닥 상태가 된다</button>
+        <button class="opt">에너지의 평균은 변하지 않는다</button>
+        <button class="opt" data-correct>상태 벡터는 그대로이고, 에너지의 평균은 \(\langle H_2 - H_1\rangle\)만큼 바뀐다</button>
+        <button class="opt">변화가 약할 때만 쓸 수 있는 근사다</button>
+      </div><div class="quiz-exp">바닥에서 바닥으로 가는 것은 아주 느릴 때의 이야기다. 갑작스러운 근사의 조건은 변화의 크기와 시간의 곱이 \(\hbar\)보다 작다는 것이라 큰 변화에도 쓸 수 있다. 에너지는 해밀토니안을 바꾼 쪽과 주고받는다.</div></div>
+      <div class="quiz-q"><p>6. 란다우-제너 문제에서 훑는 빠르기 \(v\)를 두 배로 하자 \(\lvert1\rangle\)에 남을 확률이 0.04에서 바뀌었다. 새 값은?</p><div class="opts">
+        <button class="opt">0.0016</button>
+        <button class="opt">0.02</button>
+        <button class="opt">0.08</button>
+        <button class="opt" data-correct>0.20</button>
+      </div><div class="quiz-exp">\(P = e^{-2\pi\Delta^2/(\hbar v)}\)에서 \(v\)가 두 배이면 지수가 절반이므로 \(\sqrt{0.04} = 0.20\)이다. 빠르게 지날수록 \(\lvert1\rangle\)에 남는다. \(\lvert1\rangle\)에 남는 것이 단열적으로 따라가는 것이라고 여기면 방향을 거꾸로 답하게 된다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-two-pulses" data-level="1"><p>두 준위 원자에 진동수 \(\omega\)의 약한 조화 섭동을 짧은 시간 \(\tau\) 동안 걸고, 끈 채로 시간 \(T \gg \tau\)를 기다렸다가 다시 \(\tau\) 동안 건다. 두 번째 펄스의 위상은 첫 번째에서 끊기지 않고 이어진 것과 같다. 어긋남은 \(\delta = \omega_{fi} - \omega\)이고 \(\lvert\delta\rvert\tau \ll 1\)이다. (가) 1차 전이 확률을 구하라. (나) \(\delta\)를 바꿀 때 가운데 봉우리의 반치폭을 진동수로 구하고, 시간 \(T\) 내내 쬐는 경우(식 <a class="ref" href="#eq-interaction-time-width"></a>)와 견주어라. \(T = 10\) ms이면 얼마인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 펄스마다 \(e^{i\delta t'}\)이 거의 일정하므로 적분은 \(\tau\)와 \(\tau e^{i\delta T}\)이다.</p>
+        <div class="formula">\[ \begin{aligned} c_f^{(1)} &= -\frac i\hbar\,\mathcal V_{fi}\,\tau\,(1 + e^{i\delta T}) \\ P &= \frac{4\lvert\mathcal V_{fi}\rvert^2\tau^2}{\hbar^2}\cos^2\frac{\delta T}2 \end{aligned} \]</div>
+        <p>(나) \(\cos^2 = \tfrac12\)은 \(\delta T/2 = \pm\pi/4\)이므로 각진동수의 폭은 \(\pi/T\), 진동수로는 \(\Delta\nu = 1/(2T) = 0.5/T\)다. 내내 쬐면 \(0.886/T\)이다. \(T = 10\) ms에서 50 Hz와 88.6 Hz다. 두 펄스의 진폭이 두 슬릿처럼 간섭해서 폭이 더 좁고, 그 사이에는 빛을 쬘 필요가 없다. 원자시계가 이 방법(램지 분광)을 쓴다. 옆의 봉우리가 \(\Delta\nu = 1/T\) 간격으로 되풀이되므로 어느 것이 가운데인지는 따로 가려야 한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-expanding-box" data-level="1"><p>폭 \(L\)인 무한 우물의 바닥 상태에 입자가 있다. 오른쪽 벽이 \(2L\)로 옮겨진다. (가) 벽이 순식간에 옮겨지면 새 우물의 바닥 상태와 첫째 들뜬 상태에 있을 확률은 얼마인가? 에너지의 평균은? (나) 벽이 아주 천천히 옮겨지면 어떻게 되는가? 에너지의 차이는 어디로 갔는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 겹침은 \(\int_0^L\sqrt{\tfrac2L}\sin\tfrac{\pi x}L\,\sqrt{\tfrac1L}\sin\tfrac{n\pi x}{2L}\,dx\)이다. 곱을 합으로 바꾸어 적분하면</p>
+        <div class="formula">\[ \begin{aligned} P_n &= \frac{32}{\pi^2(n^2 - 4)^2} \;\;(n = 1, 3, 5, \ldots) \\ P_2 &= \frac12 \end{aligned} \]</div>
+        <p>이고 나머지 짝수 \(n\)에서는 0이다. \(P_1 = \tfrac{32}{9\pi^2} = 0.360\), \(P_2 = 0.5\)다. 새 바닥보다 들뜬 상태에 있기 쉽다. 새 우물의 둘째 상태는 \(0 &lt; x &lt; L\)에서 옛 바닥 상태와 모양이 똑같기 때문이다. 파동함수가 바뀌지 않았고 벽 안쪽의 퍼텐셜은 0이므로 에너지의 평균은 \(E_1 = \tfrac{\pi^2\hbar^2}{2ML^2}\) 그대로다. 빈 곳으로 퍼지는 기체처럼 벽에 일을 하지 않는다.</p>
+        <p>(나) 바닥에 머물고 에너지는 \(E_1/4\)이 된다. 줄어든 \(\tfrac34E_1\)은 입자가 벽을 밀며 한 일이다. 벽이 받는 힘은 \(-dE_1/dL = 2E_1/L\)이고 \(L\)에서 \(2L\)까지 적분하면 \(\tfrac34E_1\)이 맞다. 느리다는 것은 벽의 속력이 입자의 속력 \(\pi\hbar/(ML)\)보다 훨씬 작다는 뜻이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-one-dim-golden-rule" data-level="1"><p>질량 \(M\), 파수 \(k > 0\)인 입자가 1차원 퍼텐셜 \(V(x)\)를 만난다. (가) 왼쪽으로 가는 나중 상태에 황금률을 써서 반사 계수를 1차로 구하라. (나) \(V = -g\,\delta(x)\)에서 <a href="ch02.html#eq-delta-well-amplitudes">2장 식 (2.45)</a>의 정확한 값과 견주고, 언제 믿을 수 있는지 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 나중 상태는 \(\int\tfrac{dk'}{2\pi}\)로 세고, \(k' &lt; 0\)인 쪽의 상태 밀도는 \(\tfrac1{2\pi}\tfrac{dk}{dE} = \tfrac M{2\pi\hbar^2k}\)이다. 행렬 원소는 \(\langle{-k}\vert V\vert k\rangle = \tilde V(-2k)\)이고 입사 흐름은 \(\hbar k/M\)이므로</p>
+        <div class="formula">\[ \begin{aligned} R^{(1)} &= \frac{2\pi}\hbar\,\lvert\tilde V(-2k)\rvert^2\,\frac M{2\pi\hbar^2k}\cdot\frac M{\hbar k} \\ &= \Big(\frac M{\hbar^2k}\Big)^2\lvert\tilde V(-2k)\rvert^2 \end{aligned} \]</div>
+        <p>이다. 되튀려면 운동량이 \(2\hbar k\)만큼 바뀌어야 하므로 \(V\)의 그 푸리에 성분만 남는다.</p>
+        <p>(나) \(\tilde V = -g\)이고 \(\kappa = Mg/\hbar^2\)로 \(R^{(1)} = \kappa^2/k^2\)이다. 정확한 값은 \(\kappa^2/(k^2 + \kappa^2)\)이다. \(k \gg \kappa\), 곧 들어온 에너지가 속박 에너지보다 훨씬 클 때 맞는다. 느린 입자에서는 1을 넘어 버린다. \(g^2\)만 나오므로 우물과 장벽을 가리지 못하는 것도 1차 근사의 특징이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-oscillator-strength-sum" data-level="2"><p>전자 하나가 퍼텐셜 \(U(\mathbf r)\) 속에 있다. \(i \to f\) 전이의 진동자 세기를 \(f_{fi} = \tfrac{2m_e\omega_{fi}}\hbar\lvert z_{fi}\rvert^2\)로 정의한다. (가) \([z, [H_0, z]]\)를 계산해 \(\sum_ff_{fi} = 1\)임을 보여라(합은 연속 상태까지 포함한다). (나) 수소 \(1s \to 2p\)의 진동자 세기를 구하라. (다) 식 <a class="ref" href="#eq-absorption-rate"></a>에서, \(z\) 방향으로 편광된 빛에 대한 흡수 단면적을 진동수에 대해 적분하면 \(\int\sigma\,d\omega = \tfrac{\pi e^2}{2\varepsilon_0m_ec}f_{fi}\)임을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(U\)는 \(z\)와 교환하므로 \([H_0, z] = -i\hbar p_z/m_e\)이고 \([z, [H_0, z]] = \hbar^2/m_e\)다. 한편 풀어 쓰면 \(2zH_0z - z^2H_0 - H_0z^2\)이다. \(\lvert i\rangle\)의 기댓값을 취하고 가운데에 완비성 관계를 넣으면</p>
+        <div class="formula">\[ 2\sum_f(E_f - E_i)\,\lvert z_{fi}\rvert^2 = \frac{\hbar^2}{m_e} \]</div>
+        <p>이다. 양쪽에 \(m_e/\hbar^2\)을 곱하면 된다. 퍼텐셜이 무엇이든 합이 같다. \(\lvert i\rangle\)가 바닥 상태가 아니면 음수인 항도 있다.</p>
+        <p>(나) 원자 단위로 \(\hbar\omega = \tfrac38\), \(\lvert z_{fi}\rvert^2 = \tfrac{2^{15}}{3^{10}}\)이므로 \(f = 2 \cdot \tfrac38 \cdot \tfrac{2^{15}}{3^{10}} = \tfrac{2^{13}}{3^9} = 0.4162\)다. 흡수의 42%가 이 선 하나에 몰려 있다.</p>
+        <p>(다) 1초에 흡수하는 에너지는 \(\hbar\omega_{fi}w\)이고, 단면적으로 쓰면 \(\int\sigma(\omega)\,c\,u(\omega)\,d\omega = c\,u(\omega_{fi})\int\sigma\,d\omega\)이다. 따라서</p>
+        <div class="formula">\[ \begin{aligned} \int\sigma\,d\omega &= \frac{\pi e^2\omega_{fi}}{\varepsilon_0\hbar c}\,\lvert z_{fi}\rvert^2 \\ &= \frac{\pi e^2}{2\varepsilon_0m_ec}\,f_{fi} \end{aligned} \]</div>
+        <p>이다. 모든 전이를 더하면 \(\hbar\)도 원자의 구조도 사라진다. 용수철에 매인 고전적인 전자 하나의 흡수와 같은 값이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-beta-spectrum" data-level="2"><p>핵이 정지한 채 전자와 중성미자를 내보내는 베타 붕괴에서 쓸 수 있는 에너지가 \(E_0\)이다. \(E_0\)이 전자의 정지 에너지보다 훨씬 커서 두 입자의 에너지를 모두 \(E = \hbar kc\)로 보고, 행렬 원소가 일정하다고 하자. (가) 전자의 에너지가 \(E\)와 \(E + dE\) 사이인 전이율의 모양을 구하라. (나) 전체 전이율이 \(E_0^5\)에 비례함을 보여라. (→ 『양자장론』 6장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 핵이 운동량을 받아 주므로 두 입자의 방향은 자유롭다. 나중 상태의 셈은 \(\int\tfrac{d^3k}{(2\pi)^3}\int\tfrac{d^3q}{(2\pi)^3}\)이고 \(k^2dk \propto E^2dE\)이다. 황금률의 델타 함수 \(\delta(E_0 - E - E_\nu)\)가 중성미자의 에너지를 정하므로</p>
+        <div class="formula">\[ \frac{dw}{dE} \propto E^2(E_0 - E)^2 \]</div>
+        <p>이다. 에너지가 하나로 정해지지 않고 0에서 \(E_0\)까지 퍼지며 가운데에서 가장 크다.</p>
+        <p>(나) \(\int_0^{E_0}E^2(E_0 - E)^2dE = \tfrac1{30}E_0^5\)이다. \(E_0\)이 두 배이면 32배 빠르다. 행렬 원소를 몰라도 상태 밀도만으로 나오는 결과다. 삼중수소의 \(E_0 = 18.6\) keV는 전자의 정지 에너지보다 작으므로 이 어림을 쓸 수 없다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-quenching-2s" data-level="2"><p>수소의 \(2s_{1/2}\)는 쌍극자 전이로 떨어지지 못한다. 7장에서 인용한 붕괴율은 8.229 s⁻¹이다. 그런데 정전기장 \(\mathcal E\)를 걸면 금방 떨어진다. \(2s_{1/2}\)는 \(2p_{1/2}\)보다 1057.8 MHz만큼 높다(램 이동. 측정값은 S. R. Lundeen, F. M. Pipkin, Phys. Rev. Lett. 46, 232 (1981), arXiv:0809.2985v1에서 재인용). (가) 약한 전기장에서 \(2s_{1/2}\)에 섞이는 \(2p_{1/2}\)의 확률을 1차 섭동으로 구하라. \(\langle2s\vert z\vert2p_0\rangle = -3a_0\)이고, \(2p_{1/2}\), \(m_j = \tfrac12\) 상태에서 \(2p_0\)의 비율은 \(\tfrac13\)이다. (나) \(\mathcal E = 1000\) V/m에서 수명을 구하라. (다) 어느 정도의 전기장이면 붕괴율이 두 배가 되는가? (→ <a href="ch10.html#eq-stark-linear">10장 식 (10.31)</a>의 선형 슈타르크 효과)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 섭동 \(e\mathcal Ez\)의 행렬 원소의 제곱은 \(\tfrac13(3ea_0\mathcal E)^2 = 3(ea_0\mathcal E)^2\)이다. 준위 차이를 \(\delta E = 4.375 \times 10^{-6}\) eV라 하면 섞인 확률은 \(3(ea_0\mathcal E/\delta E)^2\)이다.</p>
+        <p>(나) \(\sqrt3\,ea_0\mathcal E = 9.17 \times 10^{-8}\) eV이므로 섞인 확률은 \(4.39 \times 10^{-4}\)이고, 붕괴율은 여기에 2p의 \(A\)를 곱한 \(2.75 \times 10^5\) s⁻¹이다. 수명은 0.12 s에서 3.6 μs로 줄어든다. 9.9 GHz 떨어진 \(2p_{3/2}\)의 몫은 비율이 두 배여도 거리의 제곱 때문에 2%뿐이다.</p>
+        <p>(다) 붕괴율은 \(\mathcal E^2\)에 비례하므로 \(1000\sqrt{8.229/(2.75 \times 10^5)} = 5.5\) V/m이다. 섞인 상태의 진폭 두 몫은 간섭하지 않는다고 보았다(다른 길은 광자 둘을 낸다). 준안정 상태를 지키려면 이만큼 전기장을 없애야 하고, 거꾸로 일부러 전기장을 걸어 2s 원자를 세기도 한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-photoelectric-angle" data-level="2"><p>편광 \(\hat{\mathbf e}\)인 빛이 수소의 1s 전자를 떼어 낸다. \(ka_0 \gg 1\)이고 나온 전자를 평면파 \(\lvert\mathbf k\rangle\)로 어림한다. (가) \(\tfrac e{m_e}\mathbf A\cdot\mathbf p\) 꼴과 황금률로 미분 단면적을 구하라. 1s의 푸리에 변환은 \(\tilde\psi(k) = 8\sqrt\pi\,a_0^{3/2}/(1 + k^2a_0^2)^2\)이다. (나) \(e\,\mathbf r\cdot\boldsymbol{\mathcal E}\) 꼴로 하면 네 배가 된다. 왜 다르고, 어느 쪽을 믿어야 하는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\mathcal V = \tfrac{eA_0}{2m_e}\hat{\mathbf e}\cdot\mathbf p\)이고 \(A_0 = \mathcal E_0/\omega\)다. 나중 상태 \(\langle\mathbf k\rvert\)에서 \(\mathbf p\)는 \(\hbar\mathbf k\)이므로 행렬 원소는 \(\tfrac{e\hbar A_0}{2m_e}(\hat{\mathbf e}\cdot\mathbf k)\tilde\psi(k)\)이다. 황금률의 \(dw\)를 광자의 흐름 \(\tfrac12\varepsilon_0c\,\mathcal E_0^2/(\hbar\omega)\)로 나누고 \(\hbar\omega = \tfrac{\hbar^2}{2m_e}(k^2 + a_0^{-2})\)를 넣으면</p>
+        <div class="formula">\[ \frac{d\sigma}{d\Omega} = \frac{64\,\alpha\,a_0^2\,(ka_0)^3}{(1 + k^2a_0^2)^5}\,\cos^2\theta \]</div>
+        <p>이다. \(\theta\)는 전자가 나온 방향과 편광 사이의 각이다. 전자는 빛이 가는 쪽이 아니라 전기장이 흔드는 쪽으로 나온다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-momentum-position-element"></a>는 두 상태가 \(H_0\)의 고유 상태일 때만 맞는데 평면파는 아니다. \(\mathbf r\) 꼴의 행렬 원소는 \(i\nabla_{\mathbf k}\tilde\psi\)이고, \(m_e\omega_{fi}\)를 곱해 견주면 \(\hbar\mathbf k\tilde\psi\)의 두 배다. \(ka_0 \gg 1\)이면 큰 운동량은 핵 가까이에서 오는데, \(\mathbf r\) 꼴에서는 나온 전자에 핵이 주는 1차 효과를 빠뜨릴 수 없다. 정확한 연속 상태로 구한 단면적의 높은 에너지 극한 \(\tfrac{2^8\pi}3\alpha a_0^2(ka_0)^{-7}\)과 맞는 것은 (가)다(정확한 식은 증명 없이 인용해 수치로 견주었다). 다만 \(ka_0 = 10\)에서도 (가)는 32% 크다. \(\cos^2\theta\)는 정확하다. 1s에서 쌍극자로 갈 수 있는 것은 \(l = 1\)뿐이고, 편광 방향으로 \(m = 0\)이기 때문이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-sweep-endpoints" data-level="3"><p>식 <a class="ref" href="#eq-landau-zener-hamiltonian"></a>의 두 준위를 무한한 시간이 아니라 유한한 시간 \(T\) 동안만 훑는다. 대각 성분 \(\varepsilon = vt/2\)가 \(-\varepsilon_{\mathrm m}\)에서 \(\varepsilon_{\mathrm m}\)까지 일정한 빠르기로 변하고 양 끝에서 갑자기 멈춘다. (가) 식 <a class="ref" href="#eq-adiabatic-chi"></a>의 \(\tfrac\hbar T\lVert\chi\rVert\)를 양 끝에서 구하라. (나) \(\hbar = 1\), \(\Delta = 0.5\), \(\varepsilon_{\mathrm m} = 1\), \(T = 80\)일 때 양 끝이 만드는 전이 확률의 상한을 어림하고, 란다우-제너 공식의 값과 견주어라. (다) 수치로 풀면 전이 확률은 \(5.3 \times 10^{-6}\)이다. 전이를 더 줄이려면 어떻게 훑어야 하는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(H = \varepsilon\sigma_z + \Delta\sigma_x\)의 고유 상태는 \(\tan\vartheta = \Delta/\varepsilon\)인 방향의 스핀이고, \(\varepsilon\)이 변하면 상태는 각 \(\vartheta\)의 절반의 빠르기로 돈다. \(\lvert\langle k\vert\partial_\varepsilon n\rangle\rvert = \tfrac{\Delta}{2(\varepsilon^2 + \Delta^2)}\)이고 간격은 \(2\sqrt{\varepsilon^2 + \Delta^2}\), \(d\varepsilon/dt = v/2\)이므로</p>
+        <div class="formula">\[ \frac\hbar T\lVert\chi\rVert = \frac{\hbar v\Delta}{8(\varepsilon_{\mathrm m}^2 + \Delta^2)^{3/2}} \]</div>
+        <p>이다. (나) \(v = 4\varepsilon_{\mathrm m}/T = 0.05\)에서 \(0.05 \times 0.5/(8 \times 1.3975) = 2.24 \times 10^{-3}\)이다. 양 끝의 두 몫이 더해질 때 가장 크므로 확률은 \((2 \times 2.24 \times 10^{-3})^2 = 2.0 \times 10^{-5}\)까지 될 수 있다. 란다우-제너 공식은 \(e^{-2\pi \times 0.25/0.05} = 2 \times 10^{-14}\)이다. 유한한 시간의 훑기에서 남는 전이는 가운데의 엇갈림이 아니라 양 끝에서 온다. <a class="ref" href="#thm-adiabatic"></a>의 \(1/T\)이 바로 이 끝의 항이다.</p>
+        <p>(다) 끝에서 \(H'\)이 0이 되도록 매끄럽게 출발하고 멈추면 된다. 같은 \(T = 80\)에서 \(\varepsilon = \varepsilon_{\mathrm m}(-1 + 20s^3 - 30s^4 + 12s^5)\)으로 훑으면 수치로 \(8.7 \times 10^{-8}\)이 되어 60분의 1로 준다. 가운데를 더 빨리 지나게 되므로(\(v\)가 \(\tfrac{15}8\)배) 이번에는 란다우-제너 공식의 \(5.3 \times 10^{-8}\)이 절반을 넘는다. 끝에서 남은 진폭이 여기에 간섭하므로, \(T\)를 78에서 82로 바꾸면 값이 \(1.4 \times 10^{-7}\)에서 \(6 \times 10^{-8}\)까지 흔들린다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-cascade-linewidth" data-level="3"><p>발머 알파선 가운데 \(3d \to 2p\)의 선폭을 구하려고 한다. 나중 준위 2p도 수명이 유한하다. 위 준위 \(a\)가 \(\gamma_a\), 아래 준위 \(b\)가 \(\gamma_b\)의 비율로 무너지고(\(\gamma = 1/\tau\)), \(b\)의 진폭에 \(e^{-\gamma_bt/2}\)가 붙는다고 하자. (가) 어긋남이 \(\delta\)인 광자를 내고 \(b\)에 있을 진폭 \(c_b(t)\)를 구하라. (나) 그 광자가 나올 확률은 \(\gamma_b\int_0^\infty\lvert c_b\rvert^2dt\)이다. 선의 모양이 반치폭 \(\gamma_a + \gamma_b\)인 로런츠 함수임을 보여라. (다) <a class="ref" href="#code-dipole-transitions"></a>의 값으로 \(3d \to 2p\)의 폭을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\dot c_b = -\tfrac i\hbar\mathcal V\,e^{i\delta t - \gamma_at/2} - \tfrac12\gamma_bc_b\)를 \(c_b(0) = 0\)에서 풀면</p>
+        <div class="formula">\[ c_b = -\frac{i\mathcal V}\hbar\,\frac{e^{(i\delta - \gamma_a/2)t} - e^{-\gamma_bt/2}}{i\delta - \frac12(\gamma_a - \gamma_b)} \]</div>
+        <p>이다. (나) 분자의 크기를 제곱해 적분하면 \(\tfrac1{\gamma_a} + \tfrac1{\gamma_b} - 2\operatorname{Re}\tfrac1{\frac12(\gamma_a + \gamma_b) - i\delta}\)이고, 통분하면</p>
+        <div class="formula">\[ \frac{\gamma_a + \gamma_b}{\gamma_a\gamma_b}\cdot\frac{\delta^2 + \frac14(\gamma_a - \gamma_b)^2}{\delta^2 + \frac14(\gamma_a + \gamma_b)^2} \]</div>
+        <p>이다. 분자가 (가)의 분모의 제곱과 상쇄되어 \(\delta\)에는 \(1/\big(\delta^2 + \tfrac14(\gamma_a + \gamma_b)^2\big)\)만 남는다. 두 준위의 폭이 더해진다. 전이 에너지의 불확정도에는 양쪽 준위가 모두 들어가기 때문이다.</p>
+        <p>(다) \(\gamma_a = 6.47 \times 10^7\), \(\gamma_b = 6.268 \times 10^8\) s⁻¹이므로 합은 \(6.92 \times 10^8\) s⁻¹, 진동수로 110 MHz다. 3d는 2p보다 열 배 오래 살지만, 선은 2p 때문에 넓다. 방출률이 작다고 선이 좁은 것이 아니다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-second-order-golden-rule" data-level="3"><p>일정한 섭동 \(V\)를 \(V e^{\eta t}\)(\(\eta > 0\))로 먼 과거부터 천천히 켜고 끝에 \(\eta \to 0^+\)로 보낸다. (가) 1차 진폭으로 황금률을 다시 얻어라. (나) 2차까지의 진폭을 더하면 황금률의 \(V_{fi}\)가 무엇으로 바뀌는가? <a href="ch13.html#eq-scattering-amplitude-t-matrix">13장 식 (13.8)</a>의 \(T\) 연산자와 견주어라. (→ 『양자장론』 6장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(t_0 = -\infty\)에서 식 <a class="ref" href="#eq-transition-amplitude-first-order"></a>는 \(c_f^{(1)} = -\tfrac i\hbar V_{fi}\,\tfrac{e^{(i\omega_{fi} + \eta)t}}{i\omega_{fi} + \eta}\)이다. 확률을 시간으로 미분하면</p>
+        <div class="formula">\[ \frac d{dt}\lvert c_f^{(1)}\rvert^2 = \frac{\lvert V_{fi}\rvert^2}{\hbar^2}\,\frac{2\eta\,e^{2\eta t}}{\omega_{fi}^2 + \eta^2} \]</div>
+        <p>이고, \(\tfrac{2\eta}{\omega^2 + \eta^2} \to 2\pi\delta(\omega) = 2\pi\hbar\,\delta(E_f - E_i)\)이므로 식 <a class="ref" href="#eq-golden-rule-delta"></a>가 된다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-transition-amplitude-second-order"></a>의 안쪽 적분은 \(\tfrac{e^{(i\omega_{ni} + \eta)t_1}}{i\omega_{ni} + \eta}\)이고, 바깥 적분은 \(\omega_{fn} + \omega_{ni} = \omega_{fi}\)를 만든다. \(-\tfrac i\hbar\cdot\tfrac1{i\omega_{ni} + \eta} = \tfrac1{E_i - E_n + i\hbar\eta}\)이므로 1차 진폭과 묶으면 \(\eta \to 0^+\)에서 \(V_{fi}\)가</p>
+        <div class="formula">\[ V_{fi} + \sum_n\frac{V_{fn}V_{ni}}{E_i - E_n + i0} \]</div>
+        <p>으로 바뀐다. \(T(E_i + i0) = V + VG_0(E_i + i0)V + \cdots\)의 행렬 원소다. 모든 차수를 더하면 황금률의 \(V\)가 \(T\)가 되고, 산란에서는 보른 근사가 정확한 단면적이 된다. 처음과 나중의 에너지만 같으면 되고 중간 상태의 에너지는 아무것이나 된다. 『양자장론』에서는 분모 \(1/(E_i - E_n + i0)\)들이 시간 순서마다 더해져 전파 함수의 \(i\varepsilon\)이 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-quasi-continuum" data-level="2"><p>[코드] 준위 하나(에너지 0)가 간격 \(\delta = 1\)로 늘어선 준위 \(2K + 1\)개에 모두 같은 크기 \(v_0\)로 이어져 있다(\(\hbar = 1\), 그림 12-2의 모형). (가) 황금률의 \(\Gamma\)를 \(v_0\)로 적어라. (나) \(\Gamma = 1.5\)로 두고 해밀토니안을 대각화해 남을 확률을 \(e^{-\Gamma t}\)와 견주어라. \(K = 20\)과 200을 함께 보라. (다) \(t = 6\)에 나간 확률의 분포를 식 <a class="ref" href="#eq-decay-lorentzian"></a>과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 상태 밀도가 \(1/\delta = 1\)이므로 \(\mathcal J = v_0^2\)이고 \(\Gamma = 2\pi v_0^2\)이다.</p>
+        <pre><code class="language-python">import numpy as np
+
+def decay(K, G, t):          # 준위 하나와 간격 1인 준위 2K+1개
+    k = np.arange(-K, K + 1.0)
+    H = np.diag(np.concatenate(([0.0], k)))
+    H[0, 1:] = H[1:, 0] = np.sqrt(G / (2 * np.pi))
+    E, V = np.linalg.eigh(H)
+    c = V @ (np.exp(-1j * E * t) * V[0])
+    return k, abs(c)**2
+
+G = 1.5                      # Γ = 2πv² (ħ = δ = 1)
+for t in (0.01, 0.1, 1, 2, 4, 7):
+    p20, p200 = (decay(K, G, t)[1][0] for K in (20, 200))
+    print(f"{t:4.2f} {p20:.4f} {p200:.4f} {np.exp(-G * t):.4f}")
+k, p = decay(200, G, 6.0)
+for E in (0, 1, 2, 5):       # 로런츠 함수와 견주기
+    lor = G / (2 * np.pi) / (E**2 + G**2 / 4)
+    print(f"{E} {p[1:][k == E][0]:.4f} {lor:.4f}")</code></pre>
+        <pre class="code-out"><code>0.01 0.9990 0.9914 0.9851
+0.10 0.9152 0.8647 0.8607
+1.00 0.2269 0.2234 0.2231
+2.00 0.0485 0.0497 0.0498
+4.00 0.0023 0.0025 0.0025
+7.00 0.4145 0.3907 0.0000
+0 0.4151 0.4244
+1 0.1500 0.1528
+2 0.0516 0.0523
+5 0.0094 0.0093</code></pre>
+        <p>(나) 앞의 여섯 줄은 \(t\), \(K = 20\), \(K = 200\), \(e^{-\Gamma t}\)이다. 짧은 시간에는 \(K = 20\)이 지수 함수보다 훨씬 천천히 줄기 시작한다. \(\hbar/W\)가 0.025로 더 길기 때문이다. \(t = 1\)부터는 둘 다 지수 함수를 따른다. \(t = 7\)은 되돌아오는 시각 \(2\pi\)를 지난 뒤라 황금률이 맞지 않는다.</p>
+        <p>(다) 뒤의 네 줄은 에너지, 그 준위에 있을 확률, 로런츠 함수다. \(E = 0\)에서 2% 낮은 것은 아직 다 무너지지 않았기 때문이다. 진폭에 \(1 - e^{-\Gamma t/2}\)가 곱해지고, 그 제곱이 \((1 - e^{-4.5})^2 = 0.978\)이다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

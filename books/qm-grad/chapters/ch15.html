@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 동일 입자 · 지식따개</title>
+<meta name="description" content="같은 종류의 입자를 맞바꾸어도 아무것도 달라지지 않는다는 사실을 공준으로 세우고, 헬륨의 단일항·삼중항 갈라짐, 동일 입자의 산란, 슬레이터 행렬식, 자유 페르미 기체의 압력과 교환 구멍을 계산한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch15">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">15</span></div>
+    <h1 data-fill="chapter-title">동일 입자</h1>
+    <p class="lead">전자 둘을 맞바꾸어도 아무것도 달라지지 않는다. 이 장은 이 사실이 상태 벡터에 거는 조건을 공준으로 적고, 해밀토니안의 식 어디에도 없는 결과가 거기서 얼마나 나오는지 계산한다. 헬륨의 준위가 스핀에 따라 갈라지는 것, 같은 원자핵끼리 부딪힐 때 단면적에 무늬가 생기는 것, 구리 속의 전자가 38 GPa의 압력으로 벽을 미는 것이 모두 그 결과다.</p>
+    <ul class="objectives">
+      <li>순열 연산자로 \(N\)입자 상태를 대칭화·반대칭화하고 규격화할 수 있다.</li>
+      <li>두 전자의 상태를 공간 부분과 스핀 부분으로 나누고, 직접 적분과 교환 적분으로 단일항과 삼중항의 에너지를 쓸 수 있다.</li>
+      <li>헬륨 \(1s2s\)의 갈라짐을 손으로 계산하고, 1차 섭동의 값이 측정값과 다른 까닭을 설명할 수 있다.</li>
+      <li>같은 입자끼리의 산란 단면적을 스핀에 따라 쓰고, \(90°\)의 값과 낮은 에너지의 거동을 예측할 수 있다.</li>
+      <li>슬레이터 행렬식의 기댓값 공식을 유도하고, 자유 페르미 기체의 에너지, 압력, 교환 구멍을 구할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch01.html#def-composite-system">1장 정의 1.7</a>의 합성계와 <a href="ch01.html#post-collapse">공준 4</a>, <a href="ch06.html#eq-clebsch-gordan-symmetry">6장 식 (6.10)</a>의 클렙시-고든 계수의 대칭성, <a href="ch08.html#eq-hydrogen-low-states">8장 식 (8.21)</a>의 수소 원자의 파동함수, <a href="ch11.html#eq-helium-hamiltonian">11장의 헬륨 해밀토니안</a>, <a href="ch13.html#thm-scattering-amplitude">13장 정리 13.1</a>의 산란 진폭. '학부'는 『수리물리학』으로, <a href="../../math-phys/chapters/ch13.html#def-spherical-bessel">학부 13장의 구면 베셀 함수</a>를 쓴다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')에서는 <a href="../../math-phys-grad/chapters/ch01.html#def-permutation-sign">대학원 수리 1장의 순열의 부호</a>, <a href="../../math-phys-grad/chapters/ch02.html#thm-irrep-projector">대학원 수리 2장의 사영 연산자</a>, <a href="../../math-phys-grad/chapters/ch03.html#eq-singlet-triplet">대학원 수리 3장의 단일항과 삼중항</a>을 쓴다.</p>
+  </header>
+
+  <!-- ============================================================ 15.1 -->
+  <section id="s1">
+    <h2>구별할 수 없는 입자와 교환</h2>
+    <p>0.5 μK로 식힌 헬륨 원자 구름을 놓아 63 cm 아래의 검출기에 떨어뜨리고, 원자가 하나씩 닿는 자리와 시각을 적은 실험이 있다. 두 원자가 가까이 함께 닿는 일은, 원자들이 서로 상관없이 떨어진다고 셀 때보다 ⁴He에서는 더 잦고 ³He에서는 더 드물었다(T. Jeltes 외, Nature 445, 402 (2007), arXiv:cond-mat/0612278 (v2)). 두 구름의 크기와 온도는 같고, 원자 사이의 힘은 무시할 만큼 약하다. 힘이 없는데도 ⁴He는 모이고 ³He는 서로 피한다. 남은 단서는 구름 속의 원자가 모두 같은 종류라는 것뿐이다. 입자가 같은 종류라는 사실은 상태 벡터에 어떤 조건을 거는가?</p>
+    <p>입자 하나의 상태 공간을 \(\mathcal H_1\)이라 하면 입자 둘의 공간은 <a href="ch01.html#def-composite-system">1장 정의 1.7</a>의 합성계 \(\mathcal H_1 \otimes \mathcal H_1\)이다. 두 자리에 1번, 2번이라는 번호를 붙이고, 1번 자리가 \(\lvert a\rangle\), 2번 자리가 \(\lvert b\rangle\)인 곱 상태를 \(\lvert ab\rangle = \lvert a\rangle \otimes \lvert b\rangle\)로 줄여 쓴다. 이 장에서 \(a, b, i, j\)는 정규직교인 한 입자 상태의 이름표다. 파동함수에서는 위치와 스핀 성분을 묶어 \(x = (\mathbf r, s_z)\)로 쓰고, \(\int dx\)는 위치로 적분하고 스핀에 대해 더한다는 뜻이다.</p>
+
+    <h3 id="s1-exchange">교환 연산자</h3>
+    <div class="box def" id="def-exchange-operator"><div class="box-h">교환 연산자와 순열 연산자</div>
+      <p>두 자리의 상태를 맞바꾸는 연산자 \(P_{12}\lvert ab\rangle = \lvert ba\rangle\)를 <span class="term">교환 연산자</span> <span class="en">(exchange operator)</span>라 한다. 입자가 \(N\)개이고 \(\sigma\)가 순열(\(\sigma \in S_N\))이면 <span class="term">순열 연산자</span> <span class="en">(permutation operator)</span> \(P_\sigma\)를 다음으로 정한다.</p>
+      <div class="formula" id="eq-permutation-operator">\[ \begin{aligned} &(P_\sigma\psi)(x_1, \ldots, x_N) \\ &\quad= \psi\big(x_{\sigma(1)}, \ldots, x_{\sigma(N)}\big) \end{aligned} \]</div>
+      <p>곱 상태에서는 \(k\)번 자리의 상태가 \(\sigma(k)\)번 자리로 옮겨 간다. \(P_{12}\)는 1과 2의 호환이다.</p>
+    </div>
+    <p><a href="../../math-phys-grad/chapters/ch01.html#eq-particle-permutation">대학원 수리 1장의 동일 입자의 순열</a>과 같은 정의이고, \(P_\sigma P_\tau = P_{\sigma\tau}\)임을 거기서 보였다. \(P_\sigma\)는 정규직교 기저를 정규직교 기저로 옮기므로 유니타리이고 \(P_\sigma^\dagger = P_{\sigma^{-1}}\)이다. 교환을 두 번 하면 제자리이므로 \(P_{12}^2 = 1\), \(P_{12}^\dagger = P_{12}\)이고, 고유값은 \(+1\)과 \(-1\)뿐이다. \(\lvert ab\rangle\)와 \(\lvert ba\rangle\)로 만든 고유 상태는 \((\lvert ab\rangle \pm \lvert ba\rangle)/\sqrt2\)다.</p>
+
+    <h3 id="s1-identical">같은 종류라는 말의 뜻</h3>
+    <p>질량, 전하, 스핀을 비롯한 내부 성질이 모두 같은 입자를 <span class="term">동일 입자</span> <span class="en">(identical particles)</span>라 한다. 번호는 우리가 붙인 것이고 입자에 새겨져 있지 않으므로, 번호를 바꾸어 붙였는지 알아낼 측정이 없어야 한다. 식으로 쓰면 동일 입자 계의 관측 가능량 \(A\)는 모든 순열에서 다음을 만족한다.</p>
+    <div class="formula" id="eq-identical-observable">\[ P_\sigma^\dagger\,A\,P_\sigma = A \]</div>
+    <p>해밀토니안도 그 하나다. 바깥 힘과 두 입자 사이의 힘이 있는 계라면 다음 꼴이고, \(h\)가 모든 자리에서 같은 연산자이고 \(v(i, j) = v(j, i)\)인 것이 곧 동일 입자라는 말이다.</p>
+    <div class="formula" id="eq-identical-hamiltonian">\[ H = \sum_{i=1}^Nh(i) + \frac12\sum_{i \ne j}v(i, j) \]</div>
+    <p>"1번 입자의 위치" \(\mathbf r_1\)은 식 <a class="ref" href="#eq-identical-observable"></a>를 만족하지 않으므로 잴 수 있는 양이 아니다. 물을 수 있는 것은 "이 자리에 입자가 몇 개 있는가"이고, 그 연산자는 \(\sum_i\delta^3(\mathbf r - \mathbf r_i)\)처럼 모든 번호에 대해 더한 꼴이다. 또 \([H, P_\sigma] = 0\)이므로 <a href="ch07.html#thm-symmetry-conservation">7장 정리 7.2</a>의 대칭과 보존량에 따라, 처음에 \(P_{12} = +1\)인 상태는 언제까지나 \(+1\)이다.</p>
+
+    <h3 id="s1-degeneracy">번호가 남기는 모호함</h3>
+    <p>"입자 하나는 \(a\)에, 하나는 \(b\)에 있다"는 것까지 재었다고 하자. 더 잴 것이 없는데도 상태는 정해지지 않는다. \(\lvert c_1\rvert^2 + \lvert c_2\rvert^2 = 1\)인 모든 \(c_1\lvert ab\rangle + c_2\lvert ba\rangle\)가 이 말에 맞기 때문이다. 이것을 <span class="term">교환 축퇴</span> <span class="en">(exchange degeneracy)</span>라 한다. 어느 것이든 결과가 같다면 신경 쓸 일이 없지만, 그렇지 않다. 식 <a class="ref" href="#eq-identical-observable"></a>에서 \(\langle ba\vert A\vert ba\rangle = \langle ab\vert A\vert ab\rangle\)이고 \(\langle ba\vert A\vert ab\rangle = \langle ab\vert A\vert ba\rangle\)(따라서 실수)이므로</p>
+    <div class="formula" id="eq-exchange-degeneracy">\[ \begin{aligned} \langle A\rangle &= \langle ab\vert A\vert ab\rangle \\ &\quad + 2\operatorname{Re}(c_1^*c_2)\,\langle ab\vert A\vert ba\rangle \end{aligned} \]</div>
+    <p>이다. 둘째 항은 \(c_1, c_2\)에 따라 달라지고, 1장의 공준은 이 수를 정해 주지 않는다. 크기를 보자.</p>
+    <div class="box ex" id="ex-box-pair-distance"><div class="box-h">상자 속 두 입자의 평균 거리</div>
+      <p>길이 \(L\)인 1차원 상자에 서로 힘을 미치지 않는 두 입자가 있고, 하나는 \(\phi_1\), 하나는 \(\phi_2\)에 있다(\(\phi_n = \sqrt{2/L}\sin(n\pi x/L)\)). (가) 상태 \(\lvert12\rangle\)와 \((\lvert12\rangle \pm \lvert21\rangle)/\sqrt2\)에서 \(\langle(x_1 - x_2)^2\rangle\)을 구하라. (나) 두 입자가 같은 자리에 있을 확률 밀도를 견주어라.</p>
+      <p><b>풀이.</b> (가) \((x_1 - x_2)^2 = x_1^2 + x_2^2 - 2x_1x_2\)에서 앞의 두 항은 \(\langle x\rangle_n = \tfrac L2\), \(\langle x^2\rangle_n = L^2\big(\tfrac13 - \tfrac1{2n^2\pi^2}\big)\)로 정해진다. 식 <a class="ref" href="#eq-exchange-degeneracy"></a>의 둘째 항에서는 \(\phi_1\)과 \(\phi_2\)가 직교하므로 \(-2x_1x_2\)만 남고, \(\langle1\vert x\vert2\rangle = -\tfrac{16L}{9\pi^2}\)이다. \(2\operatorname{Re}(c_1^*c_2)\)는 차례로 \(0, \pm1\)이다.</p>
+      <div class="formula" id="eq-box-pair-distance">\[ \begin{aligned} \langle(x_1 - x_2)^2\rangle &= L^2\Big(\frac16 - \frac5{8\pi^2}\Big) \\ &\quad \mp 2L^2\Big(\frac{16}{9\pi^2}\Big)^2 \end{aligned} \]</div>
+      <p>둘째 항은 곱 상태에서는 없고, 대칭인 상태에서 음수, 반대칭인 상태에서 양수다. 제곱근은 곱 상태 \(0.321L\), 대칭 \(0.196L\), 반대칭 \(0.410L\)이다.</p>
+      <p>(나) \(x_1 = x_2 = x\)에서 대칭인 상태의 밀도는 \(2\phi_1^2\phi_2^2\)으로 곱 상태의 두 배이고, 반대칭인 상태는 모든 \(x\)에서 0이다.</p>
+      <p><b>확인.</b> 대칭과 반대칭의 값을 평균하면 곱 상태의 값이다. \(\lvert12\rangle\)는 두 상태를 같은 크기로 겹친 것이고 \(x_1x_2\)가 둘을 섞지 않으므로 그래야 한다.</p>
+      <p><b>어디에 쓰이나.</b> 반대칭인 상태에서 비는 대각선 둘레가 15.7절의 교환 구멍이다. 같은 양을 입자 수의 연산자로 쓰는 법은 <a href="ch16.html#eq-number-density-operator">16장의 밀도 연산자</a>에서 본다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 206" role="img" aria-label="상자 속 두 입자의 확률 밀도 등고선 세 장. 구별 가능한 입자는 대각선과 상관없이 두 봉우리, 보손은 대각선 위에 두 봉우리, 페르미온은 대각선에서 0이고 양쪽에 봉우리가 있다"><rect x="34" y="34" width="124" height="124" class="s-line" fill="none"/><line x1="34" y1="158" x2="158" y2="34" class="s-line" stroke-dasharray="4 4"/><path d="M52.6,130.4 L52.4,125.4 L53.3,120.8 L55.8,116.2 L58.8,113 L63.5,110.2 L69.7,107.9 L77.4,106.4 L85.2,105.5 L97.6,105.1 L108.4,105.6 L117.7,106.9 L125.5,108.9 L131,111.5 L134.9,114.6 L138.1,119.2 L139.4,123.6 L139.6,128.6 L138.7,133.2 L136.2,137.8 L133.2,140.9 L128.6,143.8 L122.4,146.1 L114.6,147.6 L106.9,148.5 L94.5,148.9 L83.6,148.4 L74.3,147.1 L66.6,145.1 L61,142.5 L57.1,139.4 L53.9,134.8 L52.6,130.4M52.6,68.4 L52.4,63.4 L53.3,58.8 L55.8,54.1 L58.8,51 L63.5,48.2 L69.7,45.9 L77.4,44.4 L85.2,43.5 L97.6,43.1 L108.4,43.6 L117.7,44.9 L125.5,46.9 L131,49.5 L134.9,52.6 L138.1,57.2 L139.4,61.6 L139.6,66.5 L138.7,71.2 L136.2,75.8 L133.2,78.9 L128.6,81.8 L122.4,84.1 L114.6,85.6 L106.9,86.5 L94.5,86.9 L83.6,86.4 L74.3,85.1 L66.6,83.1 L61,80.5 L57.1,77.4 L53.9,72.8 L52.6,68.4" class="s-faint" fill="none"/><path d="M65,127 L65.5,123.9 L67.1,120.8 L69.7,118.1 L72.8,116.1 L77.4,114.1 L82.1,112.8 L88.2,111.9 L96,111.5 L103.8,111.9 L110,112.8 L114.6,114.1 L119.2,116.1 L122.4,118.1 L124.9,120.8 L126.5,123.9 L127,127 L126.5,130.1 L124.9,133.2 L122.4,135.9 L119.2,137.9 L114.6,139.9 L110,141.2 L103.8,142.1 L96,142.5 L88.2,142.1 L82.1,141.2 L77.4,139.9 L72.8,137.9 L69.7,135.9 L67.1,133.2 L65.5,130.1 L65,127M65,65 L65.5,61.9 L67.1,58.8 L69.7,56.1 L72.8,54.1 L77.4,52.1 L82.1,50.8 L88.2,49.9 L96,49.5 L103.8,49.9 L110,50.8 L114.6,52.1 L119.2,54.1 L122.4,56.1 L124.9,58.8 L126.5,61.9 L127,65 L126.5,68.1 L124.9,71.2 L122.4,73.9 L119.2,75.9 L114.6,77.9 L110,79.2 L103.8,80.1 L96,80.5 L88.2,80.1 L82.1,79.2 L77.4,77.9 L72.8,75.9 L69.7,73.9 L67.1,71.2 L65.5,68.1 L65,65" class="s-acc2" fill="none"/><path d="M79,130.4 L78,128.6 L77.7,127 L78.7,123.9 L80.1,122.3 L82.3,120.8 L88.2,118.7 L96,117.9 L103.8,118.7 L109.7,120.8 L113.1,123.6 L114,125.4 L114.3,127 L113.3,130.1 L111.9,131.7 L109.7,133.2 L103.8,135.3 L96,136.1 L88.2,135.3 L82.3,133.2 L79,130.4M79,68.4 L78,66.5 L77.7,65 L78.7,61.9 L80.1,60.3 L82.3,58.8 L88.2,56.7 L96,55.9 L103.8,56.7 L109.7,58.8 L113.1,61.6 L114,63.4 L114.3,65 L113.3,68.1 L111.9,69.6 L109.7,71.2 L103.8,73.3 L96,74.1 L88.2,73.3 L82.3,71.2 L79,68.4" class="s-acc" fill="none"/><text x="96" y="22" class="t" text-anchor="middle">구별 가능</text><text x="96" y="180" class="t-math" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><rect x="186" y="34" width="124" height="124" class="s-line" fill="none"/><line x1="186" y1="158" x2="310" y2="34" class="s-line" stroke-dasharray="4 4"/><path d="M196.8,127.8 L196.1,122.3 L195.9,114.6 L196.6,106.8 L197.9,100.7 L199.5,96 L202.2,91.4 L205.3,88.2 L209.2,86.2 L212.3,85.7 L217,86.2 L221.7,87.7 L227.8,91.1 L234.1,95.6 L240.2,101.1 L245.7,106.8 L250.8,113 L254.7,119.2 L256.9,123.9 L258.1,128.6 L258.1,133.2 L256.4,137.8 L253.7,140.9 L249.6,143.8 L243.3,146.1 L234.1,147.8 L224.8,148.1 L215.4,147 L209.2,145.2 L204.7,142.5 L201.5,139.3 L198.8,134.8 L196.8,127.8M238.7,66.8 L237.9,63.4 L237.7,60.3 L238.8,55.7 L241.8,51.5 L246.4,48.2 L254.2,45.5 L263.5,44.1 L272.8,44 L282.1,45.3 L286.8,46.8 L291.3,49.5 L294.4,52.6 L296.4,55.7 L298.3,60.3 L299.6,66.5 L300.1,74.3 L299.8,82 L298.8,88.2 L297.1,94.4 L294.9,99.1 L292.9,101.7 L289.9,104.4 L286.8,105.8 L283.6,106.3 L279,105.8 L274.4,104.3 L268.1,100.9 L261.9,96.4 L255.8,90.9 L248.9,83.6 L244.1,77.4 L241.3,72.8 L238.7,66.8" class="s-faint" fill="none"/><path d="M203.1,122.9 L202.6,117.7 L202.9,113 L203.7,108.4 L205.5,103.8 L207.5,100.7 L209.2,98.8 L212.3,96.9 L215.4,96.1 L218.6,96.1 L223.2,97.2 L226.3,98.6 L230.9,101.4 L235.6,105.2 L238.8,108.4 L242.6,113 L244.9,116.7 L246.8,120.8 L247.9,125.4 L247.6,130.1 L246.4,133 L244.9,135.1 L241.5,137.8 L237.2,139.8 L232.5,140.9 L226.3,141.4 L221.7,141 L217,140 L212.3,137.9 L208.4,134.8 L206.1,131.7 L204,127 L203.1,122.9M248,65 L248.9,60.3 L250.8,57.2 L254.2,54.4 L257.3,52.8 L261.9,51.4 L268.1,50.6 L274.4,51 L279,52 L282.1,53.2 L286,55.7 L288.9,58.8 L290.8,61.9 L292.4,66.5 L293.2,71.2 L293.4,75.8 L292.9,80.3 L291.8,85.1 L289.9,89.5 L288.3,91.6 L285.2,94.3 L282.1,95.6 L279,96 L275.9,95.7 L272.8,94.8 L268.1,92.6 L263.5,89.4 L258.9,85.3 L255.8,82 L252.4,77.4 L249.8,72.8 L248.3,68.1 L248,65" class="s-acc2" fill="none"/><path d="M209.2,122.4 L208.8,116.2 L209.4,113 L210.5,109.9 L212.3,107.1 L213.9,105.7 L215.4,104.8 L218.6,104 L223.2,104.4 L226.3,105.7 L229.4,107.5 L234.1,111.6 L236.5,114.6 L238.3,117.7 L239.6,120.8 L240.1,123.9 L239.8,127 L239.2,128.6 L237.2,131.4 L235.6,132.6 L232.5,134.2 L229.4,135 L223.2,135 L220.1,134.4 L217,133 L213.9,130.8 L211.9,128.6 L210.2,125.4 L209.2,122.4M257.3,73.5 L256.4,71.2 L255.9,68.1 L256.2,65 L257.3,62.6 L259.1,60.3 L261.4,58.8 L266.6,57 L272.8,57 L275.9,57.6 L279,59 L282.1,61.2 L284.1,63.4 L285.8,66.5 L286.8,69.6 L287.2,75.8 L286.6,78.9 L285.5,82 L283.6,84.9 L282.1,86.3 L280.6,87.2 L277.4,88 L272.8,87.6 L269.7,86.3 L266.6,84.5 L263.5,82 L260.7,78.9 L257.3,73.5" class="s-acc" fill="none"/><text x="248" y="22" class="t" text-anchor="middle">보손 (+)</text><text x="248" y="180" class="t-math" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><rect x="338" y="34" width="124" height="124" class="s-line" fill="none"/><line x1="338" y1="158" x2="462" y2="34" class="s-line" stroke-dasharray="4 4"/><path d="M348.9,86.6 L348,78.9 L348,71.2 L348.7,65 L350.2,58.8 L352.5,54.1 L355.1,50.9 L358.1,48.5 L362.8,46.2 L370.6,44.4 L379.9,43.9 L389.1,44.6 L393.8,45.5 L398.4,46.9 L401.6,48.2 L404.6,50.2 L408.4,54.1 L410.1,58.8 L410.1,63.4 L408.9,68.1 L405.9,74.3 L401.6,80.5 L396.3,86.7 L389.1,93.7 L382.9,98.8 L376.8,102.7 L372.1,104.9 L367.4,106.1 L362.8,106.1 L359.7,105.2 L356.6,103.3 L354.2,100.7 L351.9,97 L349.9,91.4 L348.9,86.6M390.7,136 L389.7,131.7 L390.2,127 L391.7,122.3 L395.1,116.2 L399.6,109.9 L406.2,102.7 L412.4,96.9 L420.1,91.1 L426.4,87.7 L431,86.2 L435.6,85.7 L438.8,86.2 L441.9,87.6 L444.9,90.3 L447.8,94.4 L449.6,99.1 L451.1,105.3 L452,113 L452,120.8 L451.3,127 L450.3,131.7 L448.1,137 L445.1,140.9 L441.9,143.5 L435.6,146.3 L429.4,147.6 L420.1,148.1 L410.9,147.4 L403.1,145.6 L396.9,142.9 L392.7,139.4 L390.7,136" class="s-faint" fill="none"/><path d="M355.1,80.3 L354.6,75.8 L354.8,71.2 L355.6,66.5 L357.2,61.9 L359.1,58.8 L362,55.7 L365.9,53.2 L369,52 L373.6,51 L379.9,50.6 L386.1,51.4 L390.7,52.8 L393.8,54.4 L397.2,57.2 L399.1,60.3 L400,65 L399.7,68.1 L398.2,72.8 L395.6,77.4 L392.2,82 L389.1,85.3 L384.5,89.4 L379.9,92.6 L375.2,94.8 L372.1,95.7 L369,96 L365.9,95.6 L362.8,94.3 L359.7,91.6 L358.1,89.5 L356.2,85.1 L355.1,80.3M400,127 L400.3,123.9 L401.8,119.2 L404.4,114.6 L407.8,109.9 L410.9,106.7 L415.5,102.6 L420.1,99.4 L424.8,97.2 L427.9,96.3 L431,96 L434.1,96.4 L437.2,97.7 L440.3,100.4 L441.9,102.5 L443.4,105.8 L444.6,109.9 L445.3,114.6 L445.3,119.2 L444.8,123.9 L443.4,128.6 L441.9,131.8 L439.6,134.8 L435.8,137.8 L432.6,139.4 L427.9,140.8 L421.7,141.4 L415.5,140.9 L409.8,139.4 L406.2,137.6 L402.8,134.8 L400.9,131.7 L400,127" class="s-acc2" fill="none"/><path d="M361.2,78.5 L360.8,72.8 L361.2,69.6 L362.2,66.5 L363.9,63.4 L365.9,61.2 L370.6,58.2 L373.6,57.2 L376.8,56.8 L381.4,57 L384.5,57.8 L386.6,58.8 L389.1,60.6 L390.7,62.6 L391.8,65 L392.1,68.1 L391.6,71.2 L390.3,74.3 L388.5,77.4 L386,80.5 L382.9,83.3 L377.5,86.7 L375.2,87.6 L372.1,88.1 L369,87.8 L367.4,87.2 L364.6,85.1 L363.4,83.6 L361.2,78.5M409.3,129.4 L408.2,127 L407.9,123.9 L408.4,120.8 L409.7,117.7 L411.5,114.6 L414,111.5 L417.1,108.7 L420.1,106.5 L423.2,105 L426.4,104.1 L431,104.2 L433.4,105.3 L435.4,106.8 L437.2,109.4 L438.2,111.5 L439,114.6 L439.2,117.7 L438.4,123.9 L437,127 L435.6,129.1 L433.1,131.7 L431,133 L427.9,134.4 L424.8,135 L418.6,135 L413.4,133.2 L411.1,131.7 L409.3,129.4" class="s-acc" fill="none"/><text x="400" y="22" class="t" text-anchor="middle">페르미온 (−)</text><text x="400" y="180" class="t-math" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><text x="16" y="101" class="t-math" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text></svg>
+      <figcaption><b>그림 15-1.</b> <a class="ref" href="#ex-box-pair-distance"></a>의 세 상태에서 \(\lvert\psi(x_1, x_2)\rvert^2\)의 등고선(안쪽일수록 높고, 세 그림의 높이는 같다). 점선은 \(x_1 = x_2\)이다. 대칭인 상태의 봉우리는 점선 위에 있고, 반대칭인 상태는 점선 위에서 0이다.</figcaption>
+    </figure>
+    <p>같은 준비에서 나온 세 상태의 예측이 이렇게 다르다. 떨어지는 헬륨 원자의 자료는 ⁴He에서 대칭인 쪽을, ³He에서 반대칭인 쪽을 가리킨다. 두 원자가 함께 떨어진 구름의 크기와 이 상관이 미치는 거리의 관계는 <a class="ref" href="#prob-hbt-two-sources"></a>에서 계산한다.</p>
+    <div class="callout warn"><strong>모이고 피하는 것은 힘이 아니다</strong><p><a class="ref" href="#ex-box-pair-distance"></a>의 해밀토니안에는 두 입자 사이의 힘이 없다. 세 상태의 에너지는 똑같이 \(\varepsilon_1 + \varepsilon_2\)다. 거리가 달라진 것은 확률 진폭 둘을 더했는지 뺐는지의 차이다. "같은 상태를 피하려는 힘"이라는 말은 비유일 뿐이고, 에너지까지 달라지려면 실제의 힘이 있어야 한다(15.3절).</p></div>
+  </section>
+
+  <!-- ============================================================ 15.2 -->
+  <section id="s2">
+    <h2>대칭화 공준</h2>
+    <p>구리에 전류를 흘려 새 전자를 계속 넣어 주면서, 이미 둘이 차 있는 \(1s\) 준위로 셋째 전자가 떨어질 때 나올 엑스선을 찾은 실험이 있다. 신호는 없었고, 그런 일이 일어날 확률은 \(3.4 \times 10^{-29}\)보다 작다(H. Shi 외, Eur. Phys. J. C 78, 319 (2018), arXiv:1804.04446 (v3)). 에너지로 보면 떨어지는 쪽이 훨씬 낮은데도 그렇다. 앞 절의 말로 하면, 허용될 것 같은 상태 가운데 대부분이 자연에 없다. 그러면 남은 상태는 무엇이고, 그것을 어떻게 만들며, 어느 입자가 어느 쪽인가?</p>
+
+    <h3 id="s2-projectors">대칭화와 반대칭화</h3>
+    <div class="box def" id="def-symmetrizer-antisymmetrizer"><div class="box-h">대칭화와 반대칭화</div>
+      <p>입자 \(N\)개의 공간에서 다음 두 연산자를 <span class="term">대칭화</span> <span class="en">(symmetrizer)</span>와 <span class="term">반대칭화</span> <span class="en">(antisymmetrizer)</span>라 한다.</p>
+      <div class="formula" id="eq-symmetrizer-antisymmetrizer">\[ \begin{aligned} \mathcal S &= \frac1{N!}\sum_{\sigma \in S_N}P_\sigma \\ \mathcal A &= \frac1{N!}\sum_{\sigma \in S_N}\operatorname{sgn}(\sigma)\,P_\sigma \end{aligned} \]</div>
+      <p>모든 \(\sigma\)에서 \(P_\sigma\lvert\psi\rangle = \lvert\psi\rangle\)인 상태를 완전 대칭, \(P_\sigma\lvert\psi\rangle = \operatorname{sgn}(\sigma)\lvert\psi\rangle\)인 상태를 완전 반대칭이라 한다.</p>
+    </div>
+    <div class="box math" id="math-permutation-recap"><div class="box-h">순열군의 1차원 표현과 사영</div>
+      <p>순열을 호환의 곱으로 쓰는 방법은 여럿이지만 호환의 수의 홀짝은 하나로 정해진다. 짝수면 \(\operatorname{sgn}(\sigma) = 1\), 홀수면 \(-1\)이고 \(\operatorname{sgn}(\sigma\tau) = \operatorname{sgn}(\sigma)\operatorname{sgn}(\tau)\)다(<a href="../../math-phys-grad/chapters/ch01.html#def-permutation-sign">대학원 수리 1장의 순열의 부호</a>). 순열마다 0이 아닌 수 \(\eta(\sigma)\)를 정해 \(\eta(\sigma\tau) = \eta(\sigma)\eta(\tau)\)가 되게 하는 방법은 \(\eta = 1\)과 \(\eta = \operatorname{sgn}\)뿐이다(<a href="../../math-phys-grad/chapters/ch01.html#eq-boson-fermion">대학원 수리 1장의 동일 입자의 순열과 부호</a>). \(\mathcal S\)와 \(\mathcal A\)는 <a href="../../math-phys-grad/chapters/ch02.html#thm-irrep-projector">대학원 수리 2장의 사영 연산자</a>에 이 두 1차원 표현을 넣은 것이므로 다음을 만족한다.</p>
+      <div class="formula">\[ \begin{aligned} \mathcal S^2 &= \mathcal S = \mathcal S^\dagger \\ \mathcal A^2 &= \mathcal A = \mathcal A^\dagger \\ \mathcal S\mathcal A &= 0 \;\;(N \ge 2) \end{aligned} \]</div>
+      <p>이 장에서 쓰는 뜻은 \(\mathcal S\)의 상이 완전 대칭인 상태 전체, \(\mathcal A\)의 상이 완전 반대칭인 상태 전체라는 것이다.</p>
+    </div>
+    <p>합의 순서만 바꾸면 되는 다음 성질을 자주 쓴다.</p>
+    <div class="formula" id="eq-symmetrizer-absorbs">\[ \begin{aligned} P_\tau\mathcal S &= \mathcal SP_\tau = \mathcal S \\ P_\tau\mathcal A &= \mathcal AP_\tau = \operatorname{sgn}(\tau)\,\mathcal A \end{aligned} \]</div>
+    <p>\(N = 2\)이면 \(\mathcal S = \tfrac12(1 + P_{12})\), \(\mathcal A = \tfrac12(1 - P_{12})\)이고 \(\mathcal S + \mathcal A = 1\)이다. \(N \ge 3\)이면 합이 1이 아니다. 한 입자 상태가 \(d\)개일 때 완전 대칭인 상태의 수는 이름표 \(N\)개를 되풀이를 허용해 고르는 수 \(\binom{d + N - 1}N\), 완전 반대칭인 상태의 수는 서로 다른 \(N\)개를 고르는 수 \(\binom dN\)이다. \(d = N = 3\)이면 27차원 가운데 10과 1이고, 나머지 16차원은 어느 쪽도 아니다(<a href="../../math-phys-grad/chapters/ch02.html#ex-three-particle-decomposition">대학원 수리 2장의 동일 입자 세 개의 상태 공간</a>).</p>
+    <p>곱 상태에 \(\mathcal S\)나 \(\mathcal A\)를 작용한 것은 크기가 1이 아니다. 이름표가 모두 다르면 \(N!\)개의 항이 서로 직교하므로 \(\lVert\mathcal A\lvert i_1\cdots i_N\rangle\rVert^2 = \langle i_1\cdots i_N\vert\mathcal A\vert i_1\cdots i_N\rangle = 1/N!\)이다. 이름표 \(i\)가 \(n_i\)번씩 나오면 곱 상태를 그대로 두는 순열이 \(\prod_in_i!\)개라 \(\lVert\mathcal S\lvert i_1\cdots i_N\rangle\rVert^2 = \prod_in_i!/N!\)이다. 그래서 크기 1인 상태는 다음과 같다.</p>
+    <div class="formula" id="eq-symmetrized-states">\[ \begin{aligned} \lvert i_1\cdots i_N\rangle_+ &= \sqrt{\frac{N!}{\prod_in_i!}}\;\mathcal S\,\lvert i_1\cdots i_N\rangle \\ \lvert i_1\cdots i_N\rangle_- &= \sqrt{N!}\;\mathcal A\,\lvert i_1\cdots i_N\rangle \end{aligned} \]</div>
+    <p>\(N = 2\), \(a \ne b\)이면 \(\lvert ab\rangle_\pm = (\lvert ab\rangle \pm \lvert ba\rangle)/\sqrt2\)이고, \(\lvert aa\rangle_+ = \lvert aa\rangle\)다. \(\lvert ab\rangle_+ = \lvert ba\rangle_+\)이지만 \(\lvert ab\rangle_- = -\lvert ba\rangle_-\)이므로, 반대칭인 상태에는 이름표의 <b>순서</b>가 부호로 남는다. 16장은 상태마다 순서를 정해 이 부호를 관리한다(<a href="ch16.html#def-occupation-number-state">16장의 점유수 상태</a>).</p>
+
+    <h3 id="s2-postulate">공준</h3>
+    <p>번호를 바꾼 상태가 물리적으로 같은 상태라면 둘은 같은 반직선이고(<a href="ch01.html#post-state">공준 1</a>), 상태 벡터에는 수 \(\eta(\sigma)\)가 곱해질 뿐이다. \(P_\sigma P_\tau = P_{\sigma\tau}\)이므로 <a class="ref" href="#math-permutation-recap"></a>에서 후보는 완전 대칭과 완전 반대칭 둘이다. 두 후보 가운데 실험은 언제나 하나를 골랐다. ⁴He 원자는 모이고 ³He 원자는 피하며, 구리의 \(1s\)에는 셋째 전자가 들어가지 않는다. 같은 종류의 입자가 어떤 때는 대칭, 어떤 때는 반대칭으로 나타난 일은 없다. 번호를 바꾼 상태가 같은 반직선이어야 한다는 요구도, 둘 가운데 어느 쪽인지도 앞의 다섯 공준에서는 나오지 않는다. 식 <a class="ref" href="#eq-identical-observable"></a>만으로는 \(d = N = 3\)에서 본 16차원도 막지 못한다. 그래서 새 공준으로 받아들인다.</p>
+    <div class="box post" id="post-symmetrization" data-n="6"><div class="box-h">대칭화</div>
+      <p>같은 종류의 입자 \(N\)개의 상태는 완전 대칭이거나 완전 반대칭이고, 어느 쪽인지는 입자의 종류가 정한다. 대칭인 종류를 <span class="term">보손</span> <span class="en">(boson)</span>, 반대칭인 종류를 <span class="term">페르미온</span> <span class="en">(fermion)</span>이라 한다.</p>
+      <div class="formula" id="eq-symmetrization-postulate">\[ P_\sigma\lvert\psi\rangle = \begin{cases} \lvert\psi\rangle & (\text{보손}) \\ \operatorname{sgn}(\sigma)\,\lvert\psi\rangle & (\text{페르미온}) \end{cases} \]</div>
+      <p>여러 종류가 섞인 계에서는 종류마다 그 입자들끼리의 순열에 이 조건을 건다.</p>
+    </div>
+    <p><b>공준이 말하는 것.</b> \(N\)입자의 상태 공간은 \(\mathcal H_1^{\otimes N}\) 전체가 아니라 \(\mathcal S\)나 \(\mathcal A\)의 상이다. 교환 축퇴는 사라진다. \(a\)와 \(b\)에 하나씩 있는 상태는 \(\lvert ab\rangle_+\)나 \(\lvert ab\rangle_-\) 하나다. \([H, P_\sigma] = 0\)이므로 이 조건은 <a href="ch03.html#post-evolution">공준 5</a>의 시간 전개와 어긋나지 않고, 식 <a class="ref" href="#eq-identical-observable"></a> 때문에 <a href="ch01.html#post-collapse">공준 4</a>의 측정과도 어긋나지 않는다. 여러 입자가 단단히 묶인 것도 하나의 입자처럼 이 공준을 따른다. 페르미온 \(n_F\)개를 품은 두 덩어리를 맞바꾸면 페르미온의 호환이 \(n_F\)번 일어나 부호는 \((-1)^{n_F}\)이다. 그래서 전자 둘, 양성자 둘, 중성자 둘인 ⁴He 원자는 보손이고 중성자가 하나 적은 ³He 원자는 페르미온이다. 다만 두 덩어리가 겹쳐 속이 드러나는 일이 없을 때의 이야기다.</p>
+    <p><b>공준이 말하지 않는 것.</b> 어느 입자가 어느 쪽인지는 말하지 않는다. 전자, 양성자, 중성자는 페르미온이고 광자는 보손이라는 것은 이 책에서 실험 사실로 받아들인다. 지금까지 본 모든 입자에서 정수 스핀은 보손, 반정수 스핀은 페르미온이다. 비상대론적 양자역학은 이 관계를 설명하지 못한다. 스핀 0인 페르미온의 슈뢰딩거 방정식을 써도 모순이 없다. 상대론을 더해야 이유가 나온다.</p>
+    <div class="box thm" id="thm-spin-statistics"><div class="box-h">스핀-통계 정리</div>
+      <p>민코프스키 시공간의 양자장론에서 다음을 가정한다. 상태 공간의 내적이 양의 정부호이고, 병진과 로런츠 변환이 유니타리로 나타나며 진공은 변하지 않는다. 어느 관성계에서 보아도 에너지는 음수가 아니다. 장 \(\Phi \ne 0\)는 성분의 수가 유한한 스핀 \(J\)의 장이고, 공간꼴로 떨어진 두 점에서 \(\Phi(x)\)와 \(\Phi^\dagger(y)\)는 교환하거나 반교환한다. 그러면 그런 두 점에서</p>
+      <div class="formula" id="eq-spin-statistics">\[ \Phi(x)\,\Phi^\dagger(y) = (-1)^{2J}\,\Phi^\dagger(y)\,\Phi(x) \]</div>
+      <p>이다. 곧 정수 스핀이면 교환하고(보손) 반정수 스핀이면 반교환한다(페르미온).</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>교환하면 \(p = 0\), 반교환하면 \(p = 1\)이라 하자. 에너지의 조건 덕분에 진공 기댓값 \(\langle\Phi(x)\Phi^\dagger(y)\rangle\)를 복소 좌표로 해석적으로 연장할 수 있고, 복소 로런츠 변환에는 \(x \to -x\)가 항등원과 이어진 채로 들어 있다. 스핀 \(J\)의 장은 그때 부호 \((-1)^{2J}\)를 얻는다. 두 순서를 견주면 \(\Phi\)와 \(\Phi^\dagger\)를 진공에 작용한 벡터의 크기 제곱이 \((-1)^{p + 2J}\)배로 이어지고, 둘 다 양수여야 하므로 \(p + 2J\)는 짝수다. 부르고인의 이 증명은 C. J. Fewster, arXiv:1603.01036 (v2) 3.1절에 정리되어 있다(거기의 \(P\)가 여기의 \(p\)다). 상대론적 장에서 이 관계를 일반적으로 다룬 초기의 논문은 W. Pauli, Phys. Rev. 58, 716 (1940)이다. 『양자장론』 4장에서 다시 다룬다.</p>
+      </details>
+    </div>
+
+    <h3 id="s2-pauli">배타 원리</h3>
+    <div class="box thm" id="thm-pauli-exclusion"><div class="box-h">파울리 배타 원리</div>
+      <p>\(\lvert\psi\rangle\)가 페르미온 \(N\)개의 상태이고 \(\phi\)가 크기 1인 임의의 한 입자 상태(스핀까지 정한 것)라 하자. 두 자리 \(k \ne l\)이 함께 \(\phi\)에 있을 확률은 0이다. \(P_\phi = \lvert\phi\rangle\langle\phi\rvert\)로 쓰면</p>
+      <div class="formula" id="eq-pauli-exclusion">\[ P_\phi(k)\,P_\phi(l)\,\lvert\psi\rangle = 0 \]</div>
+      <p>이다. 특히 \(\mathcal A\lvert i_1\cdots i_N\rangle\)은 같은 이름표가 두 번 나오면 0이고, 연속인 파동함수는 두 변수 \(x_k = x_l\)(위치와 스핀이 모두 같음)에서 0이다.</p>
+    </div>
+    <p><b>증명.</b> \(P_\phi(k)P_\phi(l)\)이 만드는 벡터에서는 \(k\)번과 \(l\)번 자리가 둘 다 \(\phi\)이므로 두 자리의 교환 \(P_{kl}\)이 아무 일도 하지 않는다. 곧 \(P_{kl}P_\phi(k)P_\phi(l) = P_\phi(k)P_\phi(l)\)이다. 이 곱은 \(k\)와 \(l\)에 대칭이라 \(P_{kl}\)과 교환하므로 \(P_\phi(k)P_\phi(l)\lvert\psi\rangle = P_\phi(k)P_\phi(l)P_{kl}\lvert\psi\rangle = -P_\phi(k)P_\phi(l)\lvert\psi\rangle\)이고, 0이다. 이름표의 말은 \(\lvert i_1\cdots i_N\rangle\)이 \(P_{kl}\)에 불변일 때 식 <a class="ref" href="#eq-symmetrizer-absorbs"></a>에서 \(\mathcal A = -\mathcal A\)가 되는 것이고, 파동함수의 말은 \(\psi(\ldots x \ldots x \ldots) = -\psi(\ldots x \ldots x \ldots)\)다. ∎</p>
+    <p>\(\phi\)는 아무 상태나 된다. 에너지 고유 상태에 둘이 들어가지 못하는 것과 같은 자리에 둘이 있지 못하는 것이 한 정리의 두 얼굴이다. 보손에는 이런 금지가 없고, 도리어 같은 상태에 모이는 쪽의 확률이 커진다.</p>
+    <div class="box ex" id="ex-beam-splitter-pair"><div class="box-h">빔 가르개에 함께 들어간 두 입자</div>
+      <p>반만 비치는 거울의 두 입구 \(a\), \(b\)로 같은 입자 둘이 하나씩, 같은 때에 같은 스핀으로 들어간다. 입자 하나는 다음과 같이 두 출구 \(c\), \(d\)로 간다.</p>
+      <div class="formula">\[ \begin{aligned} \lvert a\rangle &\to \tfrac1{\sqrt2}\big(\lvert c\rangle + i\lvert d\rangle\big) \\ \lvert b\rangle &\to \tfrac1{\sqrt2}\big(i\lvert c\rangle + \lvert d\rangle\big) \end{aligned} \]</div>
+      <p>두 출구에 하나씩 나올 확률을 구별 가능한 입자, 보손, 페르미온에서 구하라.</p>
+      <p><b>풀이.</b> 자리마다 위의 변환을 하면</p>
+      <div class="formula">\[ \begin{aligned} \lvert ab\rangle &\to \tfrac12\big(i\lvert cc\rangle + \lvert cd\rangle - \lvert dc\rangle + i\lvert dd\rangle\big) \\ \lvert ba\rangle &\to \tfrac12\big(i\lvert cc\rangle - \lvert cd\rangle + \lvert dc\rangle + i\lvert dd\rangle\big) \end{aligned} \]</div>
+      <p>이다. 구별 가능한 입자(\(\lvert ab\rangle\))라면 확률은 \(\tfrac14 + \tfrac14 = \tfrac12\)이다. 더하고 빼면</p>
+      <div class="formula" id="eq-beam-splitter-pair">\[ \begin{aligned} \lvert ab\rangle_+ &\to \tfrac i{\sqrt2}\big(\lvert cc\rangle + \lvert dd\rangle\big) \\ \lvert ab\rangle_- &\to \tfrac1{\sqrt2}\big(\lvert cd\rangle - \lvert dc\rangle\big) = \lvert cd\rangle_- \end{aligned} \]</div>
+      <p>이다. 보손은 언제나 같은 출구로 함께 나오고(확률 0), 페르미온은 언제나 갈라져 나온다(확률 1).</p>
+      <p><b>확인.</b> 한 입자 변환이 유니타리이므로 두 결과 모두 크기가 1이다. 페르미온의 결과는 거울의 반사율과 상관없다. 출구가 둘뿐이면 반대칭인 상태는 \(\lvert cd\rangle_-\) 하나이기 때문이다.</p>
+      <p><b>어디에 쓰이나.</b> 두 광자가 도착하는 때를 맞추면 두 출구의 동시 검출이 사라지는 것을 이용해, 때의 차이를 1조분의 1초보다 짧은 단위로 잰 실험이 있다(C. K. Hong, Z. Y. Ou, L. Mandel, Phys. Rev. Lett. 59, 2044 (1987)). 자리마다 변환하는 대신 연산자를 변환해 같은 계산을 한 줄로 줄이는 법이 <a href="ch16.html#eq-basis-change-operators">16장의 기저 변환</a>이다.</p>
+    </div>
+    <div class="callout tip"><strong>언제 잊어도 되는가</strong><p>내 앞의 전자를 다룰 때 다른 은하의 전자까지 반대칭화해야 할까? \(a\)와 \(b\)가 겹치지 않는 두 영역에 있으면, 한 입자 연산자에서 교환이 만드는 항은 \(\langle a\vert o\vert b\rangle\langle b\vert a\rangle = 0\)이고, 두 입자 사이의 힘에서도 \(\phi_a^*\phi_b = 0\)이라 없다. 결과는 구별 가능한 입자로 계산한 것과 같다. 반대칭화는 언제나 옳지만, 파동함수가 겹칠 때에만 결과를 바꾼다.</p></div>
+    <div class="callout deep"><strong>2차원의 입자</strong><p>공간이 2차원이면 두 입자를 맞바꾸는 길이 시계 방향인지 반대 방향인지 구별된다. 교환을 두 번 한 것이 아무것도 하지 않은 것과 이어지지 않으므로, 교환의 위상이 \(\pm1\)이 아닌 \(e^{i\vartheta}\)일 수 있다(증명 없이 쓴다). 이런 입자를 <span class="term">애니온</span> <span class="en">(anyon)</span>이라 한다. 가능성은 J. M. Leinaas와 J. Myrheim(Nuovo Cimento B 37, 1 (1977))이, 모형은 F. Wilczek(Phys. Rev. Lett. 49, 957 (1982))이 다루었다. 이 책의 입자는 모두 3차원에 산다.</p></div>
+  </section>
+
+  <!-- ============================================================ 15.3 -->
+  <section id="s3">
+    <h2>두 전자: 스핀과 교환 상호작용</h2>
+    <p>헬륨 원자의 전자 하나를 \(1s\)에 두고 하나를 \(2s\)로 올리면 준위가 하나 생길 것 같지만 둘이 생긴다. 아래 준위는 세 겹이고 위 준위는 한 겹이며, 둘은 0.796 eV 떨어져 있다(NIST Atomic Spectra Database). 겹친 수로 보아 두 스핀이 만드는 삼중항과 단일항이다. 그런데 원자의 해밀토니안에서 가장 큰 항들, 곧 운동 에너지와 쿨롱 힘에는 스핀이 들어 있지 않다. 1 Å 떨어진 두 전자의 자기 모멘트 사이의 에너지는 \(10^{-4}\) eV쯤이라 네 자릿수 가까이 모자란다. 스핀이 없는 해밀토니안에서 스핀에 따른 갈라짐이 어떻게 나오는가?</p>
+
+    <h3 id="s3-spin-space">스핀과 공간의 짝</h3>
+    <p>전자의 교환은 위치와 스핀을 함께 맞바꾼다. 따로 맞바꾸는 연산자의 곱 \(P_{12} = P_{12}^{\text{공간}}\,P_{12}^{\text{스핀}}\)으로 쓰자. 스핀 쪽은 <a href="ch06.html#prob-triplet-projector">6장 문제 6.2</a>에서 본 대로</p>
+    <div class="formula" id="eq-spin-exchange-operator">\[ \begin{aligned} P_{12}^{\text{스핀}} &= \tfrac12\big(1 + \boldsymbol\sigma_1\cdot\boldsymbol\sigma_2\big) \\ &= \begin{cases} +1 & (S = 1) \\ -1 & (S = 0) \end{cases} \end{aligned} \]</div>
+    <p>이다. 삼중항 \(\lvert1, m\rangle\)은 대칭, 단일항 \(\lvert0, 0\rangle\)은 반대칭이다. 전자는 페르미온이라 \(P_{12} = -1\)이어야 하므로 한쪽의 대칭성이 다른 쪽을 정한다.</p>
+    <div class="box thm" id="thm-two-electron-symmetry"><div class="box-h">두 전자의 공간 상태와 스핀 상태</div>
+      <p>두 전자의 해밀토니안 \(H\)가 스핀에 기대지 않고 교환에 불변이면, 에너지 고유 상태를 다음 두 꼴 가운데 하나로 고를 수 있다.</p>
+      <div class="formula" id="eq-two-electron-states">\[ \begin{aligned} \Psi_{\text{단일항}} &= \Phi_+(\mathbf r_1, \mathbf r_2)\,\lvert0, 0\rangle \\ \Psi_{\text{삼중항}} &= \Phi_-(\mathbf r_1, \mathbf r_2)\,\lvert1, m\rangle \\ \Phi_\pm(\mathbf r_2, \mathbf r_1) &= \pm\,\Phi_\pm(\mathbf r_1, \mathbf r_2) \end{aligned} \]</div>
+      <p>\(\Phi_\pm\)는 위치에만 작용하는 같은 \(H\)의 고유함수이고, 삼중항의 에너지는 \(m = 1, 0, -1\)에서 같다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(H\)는 전체 스핀의 \(\mathbf S^2\), \(S_z\), 그리고 \(P_{12}\)와 교환하고 이 셋도 서로 교환하므로, 고유 상태를 \((S, m)\)이 정해진 것으로 고를 수 있다. (2) 두 스핀의 공간은 4차원이고 \((S, m)\)마다 상태가 하나뿐이다. 따라서 \(S, m\)이 정해진 상태는 공간의 함수 하나와 \(\lvert S, m\rangle\)의 곱이다. (3) \(P_{12} = -1\)과 식 <a class="ref" href="#eq-spin-exchange-operator"></a>에서 \(P_{12}^{\text{공간}}\)은 \(S = 0\)이면 \(+1\), \(S = 1\)이면 \(-1\)이다. (4) \(H\)는 스핀에 손대지 않으므로 \(H\Phi_\pm = E\Phi_\pm\)이고 \(m\)이 나타나지 않는다. ∎</p>
+    <p>여기에 답의 절반이 있다. 스핀이 에너지를 직접 바꾸는 것이 아니라, 스핀이 공간 함수의 대칭성을 정하고 그 대칭성이 쿨롱 에너지를 바꾼다. 남은 것은 크기다.</p>
+
+    <h3 id="s3-integrals">직접 적분과 교환 적분</h3>
+    <p>전자끼리의 힘을 뺀 해밀토니안 \(h(1) + h(2)\)의 한 입자 궤도 \(\phi_a \ne \phi_b\)에 전자가 하나씩 있다고 하자. 공간의 상태 \(\lvert ab\rangle\)와 \(\lvert ba\rangle\)는 에너지 \(\varepsilon_a + \varepsilon_b\)에서 두 겹이다. 두 전자 사이의 힘 \(v(1, 2) = \kappa/\lvert\mathbf r_1 - \mathbf r_2\rvert\)(\(\kappa = e^2/(4\pi\varepsilon_0)\), <a href="ch08.html#eq-coulomb-strength">8장 식 (8.13)</a>)를 작은 섭동으로 보면, <a href="ch10.html#thm-degenerate-perturbation">10장의 축퇴 섭동론</a>에 따라 이 두 상태 사이의 행렬을 대각화하면 된다. 행렬 원소는 두 가지다.</p>
+    <div class="formula" id="eq-direct-integral">\[ \begin{aligned} J &= \langle ab\vert v\vert ab\rangle \\ &= \iint\lvert\phi_a(\mathbf r_1)\rvert^2\,v(1, 2)\,\lvert\phi_b(\mathbf r_2)\rvert^2 \end{aligned} \]</div>
+    <div class="formula" id="eq-exchange-integral">\[ \begin{aligned} K &= \langle ab\vert v\vert ba\rangle \\ &= \iint\phi_a^*(\mathbf r_1)\,\phi_b(\mathbf r_1)\,v(1, 2) \\ &\quad \times \phi_b^*(\mathbf r_2)\,\phi_a(\mathbf r_2) \end{aligned} \]</div>
+    <p>적분은 \(d^3r_1\,d^3r_2\)로 한다. \(J\)를 <span class="term">직접 적분</span> <span class="en">(direct integral)</span>, \(K\)를 <span class="term">교환 적분</span> <span class="en">(exchange integral)</span>이라 한다. \(J\)는 두 전하 구름의 고전적인 정전 에너지다. \(K\)는 <span class="term">겹침 밀도</span> <span class="en">(overlap density)</span> \(\phi_a^*\phi_b\)가 자기 자신과 갖는 정전 에너지이고, 고전적인 대응물이 없다. 두 적분 변수의 이름을 맞바꾸면 \(K^* = K\)이므로 \(K\)는 실수다. 행렬은 \(\begin{pmatrix}J & K\\ K & J\end{pmatrix}\)이고 고유벡터는 \(\Phi_\pm = (\phi_a\phi_b \pm \phi_b\phi_a)/\sqrt2\)이므로, 1차 에너지는 다음과 같다.</p>
+    <div class="formula" id="eq-exchange-energies">\[ \begin{aligned} E_{\text{단일항}} &= \varepsilon_a + \varepsilon_b + J + K \\ E_{\text{삼중항}} &= \varepsilon_a + \varepsilon_b + J - K \end{aligned} \]</div>
+    <div class="box thm" id="thm-exchange-integral-positive"><div class="box-h">교환 적분의 부호와 한계</div>
+      <p>\(\phi_a\), \(\phi_b\)가 크기 1이고 유계인 함수이고 \(v = \kappa/\lvert\mathbf r_1 - \mathbf r_2\rvert\)(\(\kappa > 0\))라 하자. 겹침 밀도 \(\rho_{ab} = \phi_a^*\phi_b\)의 푸리에 변환을 \(\tilde\rho_{ab}(\mathbf q)\)라 하면</p>
+      <div class="formula" id="eq-exchange-integral-fourier">\[ K = \int\!\frac{d^3q}{(2\pi)^3}\,\frac{4\pi\kappa}{q^2}\,\lvert\tilde\rho_{ab}(\mathbf q)\rvert^2 \]</div>
+      <p>이고 \(0 \le K \le J\)이다. \(K = 0\)인 것은 두 궤도가 어디에서도 겹치지 않을 때(\(\phi_a^*\phi_b\)가 거의 모든 점에서 0)뿐이다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(K = \iint\rho_{ab}(\mathbf r_1)\,v\,\rho_{ab}^*(\mathbf r_2)\)이다. 먼저 \(v\)를 \(\kappa e^{-\mu r}/r\)로 바꾸면 그 푸리에 변환은 <a href="../../math-phys/chapters/ch15.html#eq-yukawa-ft">학부 15장의 유카와 변환</a>에서 \(4\pi\kappa/(q^2 + \mu^2)\)이고, \(v\)를 되돌려 적분하면 \(e^{\pm i\mathbf q\cdot\mathbf r}\)이 \(\rho_{ab}\)와 \(\rho_{ab}^*\)를 변환해 \(\int\tfrac{d^3q}{(2\pi)^3}\tfrac{4\pi\kappa}{q^2 + \mu^2}\lvert\tilde\rho_{ab}\rvert^2\)이 된다. (2) \(\rho_{ab}\)는 유계이고 적분 가능하므로(코시-슈바르츠) \(\iint\lvert\rho_{ab}\rvert\lvert\rho_{ab}\rvert/r_{12}\)는 유한하다. \(\mu \to 0^+\)에서 왼쪽은 \(K\)로 가고, 오른쪽의 피적분 함수는 커지기만 하므로 적분과 극한을 바꿀 수 있다. (3) 피적분 함수가 음수가 아니므로 \(K \ge 0\)이고, 0이면 \(\tilde\rho_{ab} = 0\), 곧 \(\rho_{ab} = 0\)이다. (4) 다음 적분도 음수가 아니다.</p>
+    <div class="formula">\[ \begin{aligned} 0 &\le \frac12\iint v\,\big\lvert\phi_a(\mathbf r_1)\phi_b(\mathbf r_2) \\ &\quad - \phi_b(\mathbf r_1)\phi_a(\mathbf r_2)\big\rvert^2 = J - K \end{aligned} \]</div>
+    <p>제곱을 펼치면 \(J\)가 두 번, \(-K\)가 두 번 나온다. ∎</p>
+    <p>쿨롱 힘이 아니어도 증명의 일부는 남는다. (4)의 \(K \le J\)는 \(v \ge 0\)인 모든 힘에서, (1)~(3)의 \(K \ge 0\)은 \(v\)의 푸리에 변환이 음수가 아닌 힘에서 성립한다. 따라서 쿨롱 힘의 1차 섭동에서는 언제나 삼중항이 아래다. 삼중항의 \(\Phi_-\)는 두 전자가 가까이 있는 것을 피하므로 쿨롱 에너지가 작다고 읽을 수 있다.</p>
+
+    <h3 id="s3-spin-form">스핀으로 쓴 꼴</h3>
+    <p>단일항과 삼중항에서 \(\mathbf S_1\cdot\mathbf S_2\)는 \(-\tfrac34\hbar^2\)과 \(+\tfrac14\hbar^2\)이다(<a href="ch06.html#eq-coupling-eigenvalues">6장 식 (6.5)</a>). 식 <a class="ref" href="#eq-exchange-energies"></a>의 두 값을 이것의 일차식으로 쓰면, 네 스핀 상태 위의 유효 해밀토니안이 된다.</p>
+    <div class="formula" id="eq-exchange-spin-form">\[ \begin{aligned} H_{\text{유효}} &= \varepsilon_a + \varepsilon_b + J - \tfrac12K \\ &\quad - \frac{2K}{\hbar^2}\,\mathbf S_1\cdot\mathbf S_2 \end{aligned} \]</div>
+    <p>이것을 <span class="term">교환 상호작용</span> <span class="en">(exchange interaction)</span>이라 한다. 꼴은 <a href="ch06.html#ex-hydrogen-two-spins">6장 예제 6.1</a>의 수소 원자의 두 스핀과 같지만, 자기 모멘트의 힘이 아니라 쿨롱 힘과 반대칭화에서 나왔고 세기는 전자볼트의 크기다. 이웃한 원자의 전자 사이에 이런 항이 있으면 스핀이 나란해지거나 엇갈린다. 자석이 실온에서도 자석인 것은 자기적인 힘이 아니라 이 힘 덕분이다. 이웃한 원자 사이에서는 부호가 반대로 되어 단일항이 낮은 일도 많다. 이 절의 \(K\)는 직교하는 두 궤도에 전자를 하나씩 붙박아 둔 값이라 음수가 되지 않지만, 전자가 옆 원자로 건너뛸 수 있으면 그 과정이 단일항만 낮춘다. <a href="ch16.html#def-hubbard-model">16장의 허버드 모형</a>에서 건너뛰는 진폭이 \(t\), 한 자리에 둘이 있을 때의 에너지가 \(U\)이면 자리 둘의 단일항이 \(4t^2/U\)쯤(\(U \gg t\)) 낮은 것이 그 예다.</p>
+    <div class="box ex" id="ex-contact-interaction-pair"><div class="box-h">닿을 때만 미는 두 페르미온</div>
+      <p>길이 \(L\)인 1차원 상자의 \(\phi_1\)과 \(\phi_2\)에 스핀 ½ 페르미온이 하나씩 있고 힘은 \(v = g\,\delta(x_1 - x_2)\)(\(g > 0\), 에너지 × 길이)이다. (가) \(J\)와 \(K\)를 구하고 1차 에너지를 적어라. (나) 삼중항의 에너지를 정확히 구하라.</p>
+      <p><b>풀이.</b> (가) 델타 함수가 \(x_1 = x_2\)로 묶으므로 식 <a class="ref" href="#eq-direct-integral"></a>와 식 <a class="ref" href="#eq-exchange-integral"></a>의 두 적분이 같아진다.</p>
+      <div class="formula">\[ \begin{aligned} J = K &= g\int_0^L\phi_1^2\,\phi_2^2\,dx \\ &= \frac{4g}{L^2}\int_0^L\sin^2\frac{\pi x}L\,\sin^2\frac{2\pi x}L\,dx = \frac gL \end{aligned} \]</div>
+      <p>단일항은 \(\varepsilon_1 + \varepsilon_2 + 2g/L\), 삼중항은 \(\varepsilon_1 + \varepsilon_2\)다. (나) \(\Phi_-(x, x) = 0\)이므로 \(v\,\Phi_- = 0\)이다. 삼중항의 에너지는 \(g\)가 아무리 커도 \(\varepsilon_1 + \varepsilon_2\)이고, 이것은 근사가 아니다.</p>
+      <p><b>확인.</b> <a class="ref" href="#thm-exchange-integral-positive"></a>의 증명에서 (4)는 \(v \ge 0\)이면 성립하므로 이 힘에도 쓸 수 있고, \(J = K\)는 그 한계 \(K \le J\)에서 등호인 경우다. 닿을 때만 작용하는 힘은 만나지 않는 두 입자에게 없는 것과 같다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 스핀의 페르미온끼리는 짧은 거리의 힘을 느끼지 못한다는 이 사실이 15.5절에서 낮은 에너지의 단면적이 사라지는 까닭이고, <a href="ch16.html#def-hubbard-model">16장의 허버드 모형</a>에서 스핀이 다른 두 전자에만 \(U\)를 붙이는 까닭이다.</p>
+    </div>
+    <div class="box ex" id="ex-equivalent-p-electrons"><div class="box-h">같은 \(p\) 껍질의 두 전자</div>
+      <p>탄소의 바닥 배치에서는 \(2p\) 껍질에 전자가 둘 있다. 허용되는 전체 궤도 각운동량 \(L\)과 스핀 \(S\)의 짝을 모두 구하라.</p>
+      <p><b>풀이.</b> 지름 함수가 같으므로 공간의 대칭성은 각 부분이 정한다. \(l \otimes l\)을 \(L\)로 묶은 상태는 <a href="ch06.html#eq-clebsch-gordan-symmetry">6장 식 (6.10)</a>에서 교환에 \((-1)^{2l - L} = (-1)^L\)을 얻는다. \(L\)이 짝수면 공간이 대칭이라 \(S = 0\), 홀수면 \(S = 1\)이다. \(l = 1\)에서 \(L = 0, 1, 2\)이므로 \((L, S) = (0, 0), (1, 1), (2, 0)\)이다. 분광학의 이름 \({}^{2S+1}L\)로는 \({}^1S\), \({}^3P\), \({}^1D\)다.</p>
+      <p><b>확인.</b> 상태의 수는 \(1 + 9 + 5 = 15\)이고, 스핀까지 센 한 전자 상태 여섯 가운데 둘을 고르는 수 \(\binom62 = 15\)와 같다. NIST의 표에서 탄소의 이 배치의 준위는 \({}^3P\)(0 근처의 셋), \({}^1D\)(1.264 eV), \({}^1S\)(2.684 eV)뿐이다. \({}^3S\)나 \({}^1P\)는 없다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 셈을 반정수 \(j\)인 껍질에 하면 허용되는 전체 각운동량은 짝수뿐이고(<a class="ref" href="#prob-j-shell-pairs"></a>), 그 가운데 0이 <a href="ch06.html#ex-scalar-pair">6장 예제 6.3</a>의 짝이다. 그런 짝에 여러 전자를 담는 데에는 <a href="ch16.html#def-fock-space">16장의 포크 공간</a>이 편하다.</p>
+    </div>
+    <div class="callout warn"><strong>\(J\), \(K\)와 부호의 관례</strong><p>교환을 말할 때의 \(J\)와 \(K\)는 직접 적분과 교환 적분이다. 각운동량 연산자 \(\mathbf J\)나 전파 인자 \(K\)가 아니다. <a class="ref" href="#prob-j-shell-pairs"></a>와 <a class="ref" href="#prob-ortho-para-hydrogen"></a>에서는 \(J\)가 각운동량의 양자수이고, 그 자리에서 밝힌다. 자성을 다루는 책은 식 <a class="ref" href="#eq-exchange-spin-form"></a>의 계수를 \(J\)라 부르며 \(-J\,\mathbf S_1\cdot\mathbf S_2\), \(-2J\,\mathbf S_1\cdot\mathbf S_2\), \(+J\,\mathbf S_1\cdot\mathbf S_2\)를 모두 쓴다. 값을 옮길 때는 삼중항과 단일항의 에너지 차가 얼마인지로 확인한다. 이 책에서는 단일항이 \(2K\)만큼 높다.</p></div>
+  </section>
+
+  <!-- ============================================================ 15.4 -->
+  <section id="s4">
+    <h2>헬륨의 들뜬 상태</h2>
+    <p>앞 절의 이론에는 숫자가 하나도 없다. 헬륨은 전자가 둘뿐인 원자라 모든 적분을 손으로 할 수 있고, 준위는 분광학으로 열 자리 가까이 재어 놓았다. 전자 사이의 힘을 1차 섭동으로 넣은 <a href="ch11.html#eq-helium-first-order">11장의 헬륨 바닥 에너지</a>는 측정값과 5%쯤 어긋났다. 전자끼리의 힘은 작은 섭동이 아니다. 그래도 준위의 순서와 갈라짐은 맞게 줄 것인가? 이 절은 \(1s2s\)의 두 적분을 끝까지 계산해 측정값 옆에 놓고, 어긋난 만큼을 어디서 찾아야 하는지 본다.</p>
+
+    <h3 id="s4-setup">배치와 1차 에너지</h3>
+    <p>원자 단위(\(\hbar = m_e = \kappa = 1\), 에너지는 하트리 \(E_h = 27.211\) eV)에서 핵전하 \(Z\)인 원자의 해밀토니안은 <a href="ch11.html#eq-helium-hamiltonian">11장의 헬륨 해밀토니안</a>이다. 전자 사이의 힘 \(1/r_{12}\)을 빼면 전자마다 수소꼴 원자이고, \(1snl\) 배치의 에너지는 \(-\tfrac12Z^2(1 + 1/n^2)\)이다. \(n = 2\)이면 \(-\tfrac58Z^2\), 헬륨에서 \(-2.5\,E_h = -68.03\) eV다. \(2s\)와 \(2p\)가 겹쳐 있지만 \(1/r_{12}\)는 전체 궤도 각운동량을 바꾸지 않으므로 \(1s2s\)(\(L = 0\))와 \(1s2p\)(\(L = 1\))를 섞지 않는다. 식 <a class="ref" href="#eq-exchange-energies"></a>을 그대로 쓰면</p>
+    <div class="formula" id="eq-helium-1s2s-splitting">\[ \begin{aligned} E_\pm &= -\tfrac58Z^2 + J \pm K \\ E(2\,{}^1S) - E(2\,{}^3S) &= 2K \end{aligned} \]</div>
+    <p>이다. \(+\)가 단일항 \(2\,{}^1S\), \(-\)가 삼중항 \(2\,{}^3S\)다. 단일항만 있는 준위들을 <span class="term">파라헬륨</span> <span class="en">(parahelium)</span>, 삼중항만 있는 준위들을 <span class="term">오르토헬륨</span> <span class="en">(orthohelium)</span>이라 한다. 바닥 배치 \(1s^2\)은 공간이 대칭일 수밖에 없어 파라헬륨에만 있다.</p>
+    <p>계산을 위해 두 적분을 지름 방향의 적분으로 줄여 두자. \(a\)가 \(s\) 궤도 \(R_a/\sqrt{4\pi}\)이고 \(b\)가 각운동량 \(l\)인 궤도 \(R_bY_l^m\)이면 겹침 밀도는 \(R_aR_b\,Y_l^m/\sqrt{4\pi}\)다. <a href="../../math-phys/chapters/ch12.html#eq-multipole-expansion">학부 12장의 다중극 전개</a>로 \(1/r_{12}\)를 \(P_{l'}(\cos\gamma)\)의 합으로 쓰고, (\(\gamma\)는 두 방향 사이의 각) \(P_{l'}\)를 <a href="ch05.html#eq-addition-theorem-d">5장 식 (5.40)</a>의 덧셈 정리로 두 방향의 구면 조화 함수로 나눈다. 그러면 인수 \(\tfrac{4\pi}{2l'+1}\)이 붙는다. 방향으로 적분하면 겹침 밀도의 \(Y_l^m\)과 직교하지 않는 \(l' = l\)인 항 하나만 남고, 인수는 \(\tfrac{4\pi}{2l+1}\cdot\tfrac1{4\pi}\)이다. 두 반지름 가운데 작은 것을 \(r_&lt;\), 큰 것을 \(r_>\)로 쓰면 다음과 같다.</p>
+    <div class="formula" id="eq-exchange-integral-radial">\[ \begin{aligned} K &= \frac1{2l + 1}\int_0^\infty\!\!\int_0^\infty\rho(r_1)\,\rho(r_2) \\ &\quad \times \frac{r_&lt;^l}{r_>^{l+1}}\,r_1^2r_2^2\,dr_1dr_2 \\ \rho(r) &= R_a(r)R_b(r) \end{aligned} \]</div>
+    <p>직접 적분에서는 \(\lvert\phi_a\rvert^2\)이 구대칭이라 \(l' = 0\)인 항 \(1/r_>\)만 남는다. \(l = 0\)인 식에서 \(\rho(r_1)\rho(r_2)\)를 \(R_a(r_1)^2R_b(r_2)^2\)으로 바꾼 것이 \(J\)다.</p>
+    <div class="box calc" id="calc-helium-exchange"><div class="box-h">헬륨의 들뜬 배치: 직접 적분과 교환 적분</div>
+      <p>원자 단위에서 식 <a class="ref" href="#eq-direct-integral"></a>와 식 <a class="ref" href="#eq-exchange-integral"></a>을 계산한다. 길이를 \(1/Z\) 단위로 재면 두 적분 모두 \(Z\)에 비례하므로 \(Z = 1\)에서 구하고 끝에 \(Z\)를 곱한다. 지름 함수는 \(R_{1s} = 2e^{-r}\), \(R_{2s} = \tfrac1{\sqrt2}(1 - \tfrac r2)e^{-r/2}\)이고, 식 <a class="ref" href="#eq-exchange-integral-radial"></a>에서 \(l = 0\)이므로 \(1/r_{12}\)는 큰 쪽 반지름의 역수로 바뀐다. 필요한 적분은 \(\int_0^\infty r^ke^{-cr}dr = k!/c^{k+1}\)뿐이다.</p>
+      <p><b>계산.</b> (1) <i>\(1s\) 구름의 퍼텐셜.</i> 반지름 \(r\) 안의 전하가 만드는 몫과 밖의 전하가 만드는 몫을 더한다. <a href="ch11.html#eq-helium-cloud-potential">11장의 구름 퍼텐셜</a>에 \(Z' = 1\)을 넣은 것이다.</p>
+      <div class="formula">\[ \begin{aligned} &\frac1r\int_0^r4s^2e^{-2s}ds + \int_r^\infty4s\,e^{-2s}ds \\ &\quad= \frac1r - e^{-2r}\Big(1 + \frac1r\Big) \end{aligned} \]</div>
+      <p>(2) <i>직접 적분.</i> \(2s\) 구름에서 평균한다. 첫 항은 \(\langle1/r\rangle_{2s} = \tfrac14\)이다.</p>
+      <div class="formula">\[ \begin{aligned} J &= \frac14 - \frac12\int_0^\infty\Big(1 - \frac r2\Big)^2(r^2 + r)\,e^{-3r}dr \\ &= \frac14 - \frac12\int_0^\infty\Big(r - \frac{3r^3}4 + \frac{r^4}4\Big)e^{-3r}dr \\ &= \frac14 - \frac12\Big(\frac19 - \frac1{18} + \frac2{81}\Big) = \frac{17}{81} \end{aligned} \]</div>
+      <p>(3) <i>겹침 전하.</i> 교환 적분은 전하 밀도 \(R_{1s}R_{2s}\)의 정전 에너지다. 반지름 \(r\) 안의 겹침 전하 \(q(r)\)은 미분해 보면 확인되듯이</p>
+      <div class="formula">\[ \begin{aligned} q(r) &= \int_0^rR_{1s}R_{2s}\,s^2ds \\ &= \frac{\sqrt2}3\,r^3e^{-3r/2} \end{aligned} \]</div>
+      <p>이고, 두 상태가 직교하므로 \(q(\infty) = 0\)이다. (4) <i>교환 적분.</i> 바깥쪽 전자가 \(r\)에 있을 때 안쪽 전하는 \(q(r)\)이다. 두 전자의 역할을 바꾼 몫까지 두 배를 하고 부분적분한다.</p>
+      <div class="formula">\[ \begin{aligned} K &= 2\int_0^\infty\frac{q\,q'}r\,dr = \int_0^\infty\frac{q^2}{r^2}\,dr \\ &= \frac29\int_0^\infty r^4e^{-3r}dr = \frac29\cdot\frac{24}{243} = \frac{16}{729} \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> \(J = \tfrac{17}{81}Z\), \(K = \tfrac{16}{729}Z\)(하트리). \(Z = 2\)이면 \(J = 11.422\) eV, \(K = 1.194\) eV이고 갈라짐은 \(2K = 2.389\) eV다. 1차 에너지는 단일항 \(-55.41\) eV, 삼중항 \(-57.80\) eV다.</p>
+      <p><b>확인.</b> \(K = \int(q/r)^2dr\)은 제곱의 적분이라 양수이고, \(K/J = 0.105 \lt 1\)이다. 둘 다 <a class="ref" href="#thm-exchange-integral-positive"></a>와 맞는다. \(J\)는 \(1s\) 구름을 원점의 점전하로 보았을 때의 \(\tfrac14\)보다 조금 작다. 바깥 전자가 구름 속으로 들어가는 만큼이다.</p>
+    </div>
+    <div class="box code" id="code-exchange-integrals" data-run="python" data-packages="sympy" data-check="calc-helium-exchange eq-screened-exchange">
+      <div class="box-h">수소꼴 궤도의 직접 적분과 교환 적분</div>
+      <p><a class="ref" href="#calc-helium-exchange"></a>의 두 유리수를 식 <a class="ref" href="#eq-exchange-integral-radial"></a>의 지름 적분으로 다시 얻고 \(1s2p\)로 넓힌다. 이중 적분은 함수 <code>slater</code>가 맡는다. 마지막 줄은 바깥 전자가 핵전하를 1로 느낀다고 본 값이다.</p>
+      <pre><code class="language-python">from sympy import (symbols, exp, sqrt, integrate, expand,
+                   simplify, oo, Rational as Q)
+
+r, s = symbols("r s", positive=True)
+
+def hydrogenic(Z):       # 지름 함수 (원자 단위, 핵전하 Z)
+    x, c = Z * r, sqrt(Z)**3
+    return {"1s": 2 * c * exp(-x),
+            "2s": c * (1 - x / 2) * exp(-x / 2) / sqrt(2),
+            "2p": c * x * exp(-x / 2) / sqrt(24)}
+
+def slater(l, f, g):     # f(r) g(s) (작은 쪽)^l/(큰 쪽)^(l+1)의 적분
+    g = expand(g.subs(r, s))
+    inside = integrate(expand(g * s**(l + 2)), (s, 0, r))
+    outside = integrate(expand(g * s**(1 - l)), (s, r, oo))
+    phi = inside / r**(l + 1) + r**l * outside
+    return simplify(integrate(expand(f * r**2 * phi), (r, 0, oo)))
+
+def direct_exchange(a, b, l):      # a는 s 상태, b의 각운동량은 l
+    J = slater(0, a * a, b * b)
+    K = slater(l, a * b, a * b) / (2 * l + 1)
+    return J, K
+
+# 1) 손 계산 15.1: Z = 1에서 J = 17/81, K = 16/729
+R = hydrogenic(1)
+J, K = direct_exchange(R["1s"], R["2s"], 0)
+assert (J, K) == (Q(17, 81), Q(16, 729))
+print("1s2s", J, K)
+
+# 2) 넓히기: 1s2p
+J, K = direct_exchange(R["1s"], R["2p"], 1)
+print("1s2p", J, K)
+
+# 3) 넓히기: 헬륨의 J와 2K (eV). 안쪽 전하 2, 바깥쪽 전하 Zo
+Eh = 27.211386
+inner = hydrogenic(2)["1s"]
+for name, l, Zo in [("2s", 0, 2), ("2p", 1, 2), ("2p", 1, 1)]:
+    J, K = direct_exchange(inner, hydrogenic(Zo)[name], l)
+    print(f"1s{name} Zo={Zo} J={float(J * Eh):.3f}"
+          f" 2K={float(2 * K * Eh):.3f}")
+# 검산: 1s2p의 닫힌 식 K = (7/24) 2³ Zo⁵/(2 + Zo/2)⁷
+assert K == Q(7, 24) * 8 / Q(5, 2)**7</code></pre>
+      <pre class="code-out"><code>1s2s 17/81 16/729
+1s2p 59/243 112/6561
+1s2s Zo=2 J=11.422 2K=2.389
+1s2p Zo=2 J=13.214 2K=1.858
+1s2p Zo=1 J=6.775 2K=0.208</code></pre>
+      <p class="code-note">첫 줄이 손 계산의 \(\tfrac{17}{81}\)과 \(\tfrac{16}{729}\)이다. <code>Zo</code>는 바깥 전자의 궤도에 넣은 핵전하이고, 뒤의 두 수는 \(J\)와 갈라짐 \(2K\)(eV)다. 넷째 줄과 다섯째 줄의 차이는 <a class="ref" href="#ex-helium-screened-2p"></a>에서 읽는다.</p>
+    </div>
+
+    <h3 id="s4-compare">측정값과 견주기</h3>
+    <p>NIST Atomic Spectra Database의 준위는 바닥 상태에서 잰 것이다. 두 전자를 모두 떼어 내는 데 드는 \(24.587 + 54.418 = 79.005\) eV를 빼어 같은 기준으로 옮겼다. \(2\,{}^3P\)는 아주 가까운 세 준위의 무게 평균이다. \(1s2p\)의 1차 섭동 값은 <a class="ref" href="#code-exchange-integrals"></a>의 \(J = 13.214\) eV, \(2K = 1.858\) eV에서 왔다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>준위</th><th>1차 섭동 (\(Z = 2\))</th><th>측정값</th><th>차이</th></tr></thead>
+      <tbody>
+        <tr><td>\(2\,{}^3S\) (\(1s2s\))</td><td>\(-57.80\)</td><td>\(-59.19\)</td><td>\(+1.38\)</td></tr>
+        <tr><td>\(2\,{}^1S\) (\(1s2s\))</td><td>\(-55.41\)</td><td>\(-58.39\)</td><td>\(+2.98\)</td></tr>
+        <tr><td>\(2\,{}^3P\) (\(1s2p\))</td><td>\(-55.74\)</td><td>\(-58.04\)</td><td>\(+2.30\)</td></tr>
+        <tr><td>\(2\,{}^1P\) (\(1s2p\))</td><td>\(-53.89\)</td><td>\(-57.79\)</td><td>\(+3.90\)</td></tr>
+        <tr><td>갈라짐 \(1s2s\)</td><td>2.389</td><td>0.796</td><td>\(+1.593\)</td></tr>
+        <tr><td>갈라짐 \(1s2p\)</td><td>1.858</td><td>0.254</td><td>\(+1.604\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>단위는 eV다. 준위의 순서와 삼중항이 아래라는 것은 맞고, 준위 자체는 2~7% 안에서 맞는다. 그러나 갈라짐은 세 배에서 일곱 배까지 크다. 두 큰 수의 차이라서 작은 잘못이 그대로 드러난다. 잘못은 바깥 전자에게 핵전하 2를 준 데 있다. \(1s\) 전자가 핵을 가려서 바깥 전자가 느끼는 전하는 1에 가깝고, 실제 궤도는 두 배쯤 크게 퍼져 있다. 그러면 안쪽 전자와 겹치는 몫이 크게 준다.</p>
+    <div class="box ex" id="ex-helium-screened-2p"><div class="box-h">가려진 전하로 다시 쓴 \(1s2p\)</div>
+      <p>안쪽 \(1s\)에는 전하 2, 바깥쪽 \(2p\)에는 전하 1인 수소꼴 함수를 쓰고 헬륨의 정확한 해밀토니안의 기댓값을 구하라. (가) 갈라짐 \(2K\)와 (나) 두 준위를 측정값과 견주어라.</p>
+      <p><b>풀이.</b> (가) 안쪽 전하가 \(Z_i\), 바깥쪽 전하가 \(Z_o\)이면 \(R_{1s}R_{2p} = C\,re^{-\beta r}\), \(C^2 = \tfrac16Z_i^3Z_o^5\), \(\beta = Z_i + \tfrac12Z_o\)다. 식 <a class="ref" href="#eq-exchange-integral-radial"></a>에 \(l = 1\)을 넣으면 이중 적분은 \(\tfrac{21}4C^2/\beta^7\)이고, \(\tfrac13\)을 곱해 다음을 얻는다.</p>
+      <div class="formula" id="eq-screened-exchange">\[ K = \frac7{24}\,\frac{Z_i^3Z_o^5}{(Z_i + \frac12Z_o)^7} \]</div>
+      <p>\(Z_i = 2\), \(Z_o = 1\)이면 \(K = 0.003823\)이고 \(2K = 0.208\) eV다. 측정값은 0.254 eV다. (나) 전하 1인 \(2p\)에서 운동 에너지는 \(\tfrac18\), 핵과의 에너지는 \(-2\langle1/r\rangle = -\tfrac12\)이다. 안쪽 전자의 \(-2\)와 \(J = \tfrac{778}{3125} = 0.24896\)(코드의 6.775 eV)을 더하면 \(-2.12604 \pm K\)이고, 단일항 \(-57.75\) eV, 삼중항 \(-57.96\) eV다. 측정값 \(-57.79\)와 \(-58.04\)에서 0.1 eV 안에 든다.</p>
+      <p><b>확인.</b> \(Z_i = Z_o = Z\)를 넣으면 \(\tfrac7{24}(\tfrac23)^7Z = \tfrac{112}{6561}Z\)로 코드의 둘째 줄과 같다. \(1s\)와 \(2p\)는 전하가 달라도 각 부분 때문에 직교하고, 두 준위는 각각 \((L, S) = (1, 0)\)과 \((1, 1)\)에서 가장 낮은 것이다. \(H\)가 \(\mathbf L\), \(\mathbf S\)와 교환하고 시험 함수가 그 부분 공간 안에 있으므로, \(H\)를 그 부분 공간으로 제한해 <a href="ch11.html#thm-variational-principle">11장의 변분 원리</a>를 쓸 수 있다. 계산값은 측정값보다 위에 있어야 하고, 그렇다.</p>
+      <p><b>어디에 쓰이나.</b> 가리는 정도를 손으로 넣는 대신 다른 전자들의 구름에서 스스로 정하게 하는 것이 <a href="ch16.html#eq-hartree-fock-equations">16장의 하트리-폭 방정식</a>이다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" aria-label="헬륨 들뜬 상태의 준위 그림. 왼쪽은 1s2s, 오른쪽은 1s2p. J만 넣은 값에서 K만큼 위아래로 갈라지고, 측정값에서는 갈라짐이 더 작다"><line x1="44" y1="233.4" x2="466" y2="233.4" class="s-grid"/><text x="38" y="237.9" class="t-dim" text-anchor="end">−59</text><line x1="44" y1="197.8" x2="466" y2="197.8" class="s-grid"/><text x="38" y="202.3" class="t-dim" text-anchor="end">−58</text><line x1="44" y1="162.1" x2="466" y2="162.1" class="s-grid"/><text x="38" y="166.6" class="t-dim" text-anchor="end">−57</text><line x1="44" y1="126.4" x2="466" y2="126.4" class="s-grid"/><text x="38" y="130.9" class="t-dim" text-anchor="end">−56</text><line x1="44" y1="90.7" x2="466" y2="90.7" class="s-grid"/><text x="38" y="95.2" class="t-dim" text-anchor="end">−55</text><line x1="44" y1="55" x2="466" y2="55" class="s-grid"/><text x="38" y="59.5" class="t-dim" text-anchor="end">−54</text><text x="14" y="18" class="t-dim">eV</text><line x1="54" y1="148" x2="90" y2="148" class="s-line" style="stroke-width:2.4"/><line x1="90" y1="148" x2="104" y2="105.4" class="s-line" stroke-dasharray="3 3"/><line x1="90" y1="148" x2="104" y2="190.6" class="s-line" stroke-dasharray="3 3"/><line x1="104" y1="105.4" x2="144" y2="105.4" class="s-acc" style="stroke-width:2.4"/><line x1="104" y1="190.6" x2="144" y2="190.6" class="s-acc2" style="stroke-width:2.4"/><line x1="144" y1="105.4" x2="160" y2="211.7" class="s-line" stroke-dasharray="3 3"/><line x1="144" y1="190.6" x2="160" y2="240.1" class="s-line" stroke-dasharray="3 3"/><line x1="160" y1="211.7" x2="200" y2="211.7" class="s-acc" style="stroke-width:2.4"/><line x1="160" y1="240.1" x2="200" y2="240.1" class="s-acc2" style="stroke-width:2.4"/><line x1="234" y1="84.1" x2="270" y2="84.1" class="s-line" style="stroke-width:2.4"/><line x1="270" y1="84.1" x2="284" y2="50.9" class="s-line" stroke-dasharray="3 3"/><line x1="270" y1="84.1" x2="284" y2="117.2" class="s-line" stroke-dasharray="3 3"/><line x1="284" y1="50.9" x2="324" y2="50.9" class="s-acc" style="stroke-width:2.4"/><line x1="284" y1="117.2" x2="324" y2="117.2" class="s-acc2" style="stroke-width:2.4"/><line x1="324" y1="50.9" x2="342" y2="188.8" class="s-line" stroke-dasharray="3 3"/><line x1="324" y1="117.2" x2="342" y2="196.2" class="s-line" stroke-dasharray="3 3"/><line x1="342" y1="188.8" x2="388" y2="188.8" class="s-acc" style="stroke-width:2.4"/><line x1="342" y1="196.2" x2="388" y2="196.2" class="s-acc2" style="stroke-width:2.4"/><line x1="406" y1="190.2" x2="452" y2="190.2" class="s-acc" style="stroke-width:2.4"/><line x1="406" y1="199.2" x2="452" y2="199.2" class="s-acc2" style="stroke-width:2.4"/><text x="124" y="98.4" class="t" text-anchor="middle">단일항</text><text x="124" y="207.6" class="t" text-anchor="middle">삼중항</text><text x="304" y="43.9" class="t" text-anchor="middle">단일항</text><text x="304" y="134.2" class="t" text-anchor="middle">삼중항</text><text x="72" y="288" class="t" text-anchor="middle"><tspan font-style="italic">J</tspan></text><text x="124" y="288" class="t" text-anchor="middle">±<tspan font-style="italic">K</tspan></text><text x="180" y="288" class="t" text-anchor="middle">측정</text><text x="252" y="288" class="t" text-anchor="middle"><tspan font-style="italic">J</tspan></text><text x="304" y="288" class="t" text-anchor="middle">±<tspan font-style="italic">K</tspan></text><text x="365" y="288" class="t" text-anchor="middle">가림</text><text x="429" y="288" class="t" text-anchor="middle">측정</text><text x="127" y="18" class="t-b" text-anchor="middle">1s2s</text><text x="343" y="18" class="t-b" text-anchor="middle">1s2p</text><line x1="217" y1="26" x2="217" y2="270" class="s-line"/></svg>
+      <figcaption><b>그림 15-2.</b> 헬륨의 \(1s2s\)와 \(1s2p\) 준위(두 전자를 모두 떼어 낸 상태가 0). 왼쪽부터 1차 섭동에서 \(J\)만 넣은 값, \(\pm K\)로 갈라진 값, 측정값이다. '가림'은 <a class="ref" href="#ex-helium-screened-2p"></a>의 값이다. 모든 갈라짐에서 위가 단일항, 아래가 삼중항이다.</figcaption>
+    </figure>
+
+    <h3 id="s4-hund">왜 삼중항이 낮은가</h3>
+    <p>1차 섭동의 답은 "삼중항의 전자들이 서로 피하므로 밀어내는 에너지가 작다"였다. 두 전자를 모두 \(l = 0\)인 궤도 여덟 개로 전개해 해밀토니안을 대각화하면(<a class="ref" href="#prob-code-helium-ci"></a>) 갈라짐은 0.82 eV로 측정값에 가까워진다. 그런데 그 상태에서 잰 \(\langle1/r_{12}\rangle\)는 삼중항이 0.269, 단일항이 0.250이다. 삼중항의 전자들이 도리어 더 세게 밀어낸다. 삼중항이 낮은 진짜 까닭은 핵과의 에너지다. 같은 자리를 피하는 전자들은 핵을 서로 덜 가리고, 그만큼 핵에 가까이 모인다. 1차 섭동은 궤도의 모양을 바꾸지 못하므로 부호는 맞히고 이유는 틀렸다.</p>
+    <p>원자의 바닥 배치가 만드는 준위 가운데 전체 스핀이 가장 큰 것이 가장 낮다는 규칙을 <span class="term">훈트 규칙</span> <span class="en">(Hund's rule)</span>이라 한다. <a class="ref" href="#ex-equivalent-p-electrons"></a>에서 탄소의 바닥 준위가 \({}^3P\)인 것이 그 예다. 규칙의 근거를 가림의 차이에서 찾은 것은 R. J. Boyd, Nature 310, 480 (1984)이다. 이 책은 규칙을 경험칙으로만 쓴다.</p>
+    <p>두 무리의 준위는 빛으로 거의 이어지지 않는다. 전기 쌍극자는 스핀에 작용하지 않아 \(S\)를 바꾸지 못하기 때문이다. \(2\,{}^3S\)는 바닥으로 갈 길이 거의 막혀 있어 7870초를 산다(S. S. Hodgman 외, Phys. Rev. Lett. 103, 053002 (2009)). 15.1절의 헬륨 원자가 바로 이 상태였다. 19.8 eV를 품은 채 떨어지므로 검출기에 하나씩 자국을 남긴다.</p>
+  </section>
+
+  <!-- ============================================================ 15.5 -->
+  <section id="s5">
+    <h2>동일 입자의 산란</h2>
+    <p>⁴⁰K 원자(페르미온)를 모두 같은 스핀 상태로 모아 식히면, 온도가 내려갈수록 원자끼리 거의 부딪히지 않는다. 30 μK 아래에서 단면적은 온도의 \(2.0 \pm 0.3\)제곱에 비례해 줄어든다. 스핀 상태가 둘 섞인 구름에서는 단면적이 온도에 거의 기대지 않는다(B. DeMarco 외, Phys. Rev. Lett. 82, 4208 (1999), arXiv:cond-mat/9812350 (v1)). 원자 사이의 퍼텐셜은 두 경우에 거의 같다. 13장의 이론은 퍼텐셜만으로 진폭을 정했으므로 이 차이를 설명하지 못한다. 부딪힌 두 입자가 같은 종류일 때 단면적의 식에서 무엇을 고쳐야 하는가?</p>
+
+    <h3 id="s5-derivation">두 과정의 진폭을 더한다</h3>
+    <p>질량이 같은 두 입자의 충돌을 질량 중심계에서 보면 둘은 언제나 서로 반대 방향으로 날아간다. 검출기가 \(\theta\) 방향에서 입자를 하나 잡았을 때, 그것은 왼쪽에서 온 입자가 \(\theta\)만큼 꺾인 것일 수도 있고, 오른쪽에서 온 입자가 \(\theta\) 방향으로 나온 것일 수도 있다. 뒤의 경우에 왼쪽에서 온 입자가 꺾인 각은 \(\pi - \theta\)다(그림 15-3 (가)). 구별 가능한 입자라면 두 과정의 확률을 더하고, 같은 입자라면 진폭을 더하거나 뺀다.</p>
+    <p><b>유도.</b> 상대 위치 \(\mathbf r = \mathbf r_1 - \mathbf r_2\)(<a href="ch08.html#eq-relative-coordinates">8장 식 (8.1)</a>)에서 교환은 \(\mathbf r \to -\mathbf r\)이고, 질량 중심의 위치는 그대로다. (1) 환산 질량 \(m_r\)로 푼 산란 상태는 <a href="ch13.html#eq-scattering-asymptotic-form">13장 식 (13.3)</a>에서 \(\psi_{\mathbf k}^+(\mathbf r) \sim e^{ikz} + f(\theta)\,e^{ikr}/r\)(\(r \to \infty\))이다. 공간의 상태를 대칭(\(+\))이나 반대칭(\(-\))으로 만들면</p>
+    <div class="formula" id="eq-symmetrized-scattering-state">\[ \begin{aligned} \psi_\pm &= \tfrac1{\sqrt2}\big[\psi_{\mathbf k}^+(\mathbf r) \pm \psi_{\mathbf k}^+(-\mathbf r)\big] \\ &\sim \tfrac1{\sqrt2}\big[e^{ikz} \pm e^{-ikz}\big] \\ &\quad + \tfrac1{\sqrt2}\big[f(\theta) \pm f(\pi - \theta)\big]\frac{e^{ikr}}r \end{aligned} \]</div>
+    <p>이다. (2) 둘째 줄의 평면파 둘은 1번이 왼쪽에서 오는 경우와 2번이 왼쪽에서 오는 경우다. 확률이 \(\tfrac12\)씩이므로 왼쪽에서 오는 흐름은 모두 합쳐 13장의 입사 흐름과 같다. (3) 질량 중심에서 보아 1번은 \(\mathbf r/2\)에, 2번은 \(-\mathbf r/2\)에 있다. \(\theta\) 방향의 검출기에는 \(\mathbf r\)이 그 방향일 때 1번이, 반대 방향일 때 2번이 자국을 남긴다. 두 경우의 비율은 똑같이 \(\tfrac12\lvert f(\theta) \pm f(\pi - \theta)\rvert^2\)이다. 더하면</p>
+    <div class="formula" id="eq-exchange-amplitudes">\[ \Big(\frac{d\sigma}{d\Omega}\Big)_\pm = \big\lvert f(\theta) \pm f(\pi - \theta)\big\rvert^2 \]</div>
+    <p>이다. 스핀에 기대지 않는 힘이면 스핀 상태는 충돌로 바뀌지 않는다. 스핀이 \(s\)인 두 입자의 스핀 상태 \((2s+1)^2\)개 가운데 대칭인 것은 \((2s+1)(s+1)\)개, 반대칭인 것은 \((2s+1)s\)개다. 보손은 스핀과 공간의 대칭성이 같고 페르미온은 반대이므로, 스핀을 고르지 않은 빔에서는 두 단면적을 이 비율로 섞는다.</p>
+    <div class="box thm" id="thm-identical-scattering"><div class="box-h">동일 입자의 탄성 단면적</div>
+      <p>스핀 \(s\)인 동일 입자 둘이 스핀에 기대지 않는 중심 퍼텐셜로 산란하고, 스핀의 방향이 고르게 섞여 있다고 하자. \(f(\theta)\)가 질량 \(m_r\)인 입자 하나의 산란 진폭(<a href="ch13.html#thm-scattering-amplitude">13장 정리 13.1</a>의 조건)이면, 질량 중심계에서 둘 가운데 아무 입자나 하나를 \(\theta\) 방향에서 잡는 단면적은 다음과 같다.</p>
+      <div class="formula" id="eq-identical-cross-section-spin">\[ \begin{aligned} \frac{d\sigma}{d\Omega} &= \lvert f(\theta)\rvert^2 + \lvert f(\pi - \theta)\rvert^2 \\ &\quad + \frac{2(-1)^{2s}}{2s + 1}\operatorname{Re}\big[f^*(\theta)f(\pi - \theta)\big] \end{aligned} \]</div>
+    </div>
+    <p>보손이면 섞는 비율이 \(\tfrac{s+1}{2s+1}\)(\(+\))과 \(\tfrac s{2s+1}\)(\(-\))이고 페르미온이면 거꾸로다. 간섭항의 계수는 그 차이 \(\pm\tfrac1{2s+1}\)의 두 배다. 가장 자주 쓰는 스핀 ½에서는 단일항과 삼중항의 비율 1:3이 그대로 보인다.</p>
+    <div class="formula" id="eq-identical-scattering-cross-section">\[ \begin{aligned} \frac{d\sigma}{d\Omega} &= \tfrac14\,\lvert f(\theta) + f(\pi - \theta)\rvert^2 \\ &\quad + \tfrac34\,\lvert f(\theta) - f(\pi - \theta)\rvert^2 \end{aligned} \]</div>
+    <p>\(\theta = 90°\)에서는 두 진폭이 같으므로 답이 힘과 상관없다. 구별 가능한 두 입자의 합 \(2\lvert f(90°)\rvert^2\)에 견주어 \(1 + \tfrac{(-1)^{2s}}{2s+1}\)배이다. 스핀 0이면 2배, 스핀 ½이면 절반, 스핀 1이면 \(\tfrac43\)배다. 같은 스핀으로 나란히 세운 페르미온이면 0이다.</p>
+    <div class="callout warn"><strong>전체 단면적을 두 번 세지 않는다</strong><p>충돌 한 번에 입자 둘이 나오므로, 위의 \(d\sigma/d\Omega\)를 모든 방향에서 적분하면 충돌 한 번을 두 번 센다. 충돌의 횟수를 주는 단면적은 \(\sigma = \tfrac12\int\tfrac{d\sigma}{d\Omega}\,d\Omega\)이다. 반쪽 구면에서만 적분해도 된다. 이 인수 \(\tfrac12\)은 장론의 단면적 공식에도 나오는 동일 입자의 인수다.</p></div>
+
+    <h3 id="s5-low-energy">낮은 에너지: 짝수 \(l\)과 홀수 \(l\)</h3>
+    <p>진폭을 <a href="ch14.html#eq-partial-wave-amplitude">14장의 부분파</a> \(f(\theta) = \sum_l(2l+1)f_lP_l(\cos\theta)\)로 나누면 \(P_l(-\cos\theta) = (-1)^lP_l(\cos\theta)\)이므로, 공간이 대칭이면 짝수 \(l\)만, 반대칭이면 홀수 \(l\)만 남고 남은 것은 두 배가 된다. 짧은 거리의 힘에서 \(k \to 0\)이면 \(f_l\)은 \(k^{2l}\)에 비례해 작아진다(14장). 그래서 두 경우가 전혀 다르게 움직인다.</p>
+    <ul>
+      <li><b>대칭인 공간 상태</b>(스핀 0 보손, 페르미온의 단일항)에는 \(l = 0\)이 남는다. 산란 길이 \(a_s\)로 \(f \to -a_s\)이므로 \(d\sigma/d\Omega = 4a_s^2\)이고, 충돌의 단면적은 \(\sigma = 8\pi a_s^2\)이다. 구별 가능한 입자의 \(4\pi a_s^2\)의 두 배다.</li>
+      <li><b>반대칭인 공간 상태</b>(스핀을 나란히 세운 페르미온)에는 \(l = 1\)부터 남는다. \(f \propto k^2\)이므로 \(\sigma \propto k^4 \propto E^2\)이다. 닿을 때만 작용하는 힘이면 아예 0이다(<a class="ref" href="#ex-contact-interaction-pair"></a>).</li>
+    </ul>
+    <p>이 절 첫머리의 실험에서 본 온도의 2제곱이 바로 \(E^2\)이다. 스핀 상태가 둘 섞이면 서로 다른 스핀끼리는 \(l = 0\)으로 부딪히므로 단면적이 줄지 않는다.</p>
+
+    <h3 id="s5-mott">같은 원자핵의 쿨롱 산란</h3>
+    <p><a href="ch13.html#thm-coulomb-scattering">13장 정리 13.6</a>의 쿨롱 진폭에서 각에 기대는 위상 \(-\eta\ln\sin^2\tfrac\theta2\)는 단면적에 보이지 않았다. 두 입자가 같으면 보인다. <a href="ch13.html#eq-coulomb-amplitude">13장 식 (13.37)</a>을 식 <a class="ref" href="#eq-identical-cross-section-spin"></a>에 넣으면 공통 위상 \(e^{2i\sigma_0}\)이 지워지고 다음이 남는다. \(\eta\)는 <a href="ch13.html#eq-sommerfeld-parameter">13장 식 (13.34)</a>의 조머펠트 매개변수이고 15.2절의 \(\eta(\sigma)\)와 다르다. 쿨롱 힘은 정리의 조건을 벗어나지만, 산란파에 더 붙는 위상 \(-\eta\ln2kr\)은 \(r\)에만 기대어 두 과정에 똑같이 붙으므로 유도는 그대로 성립한다.</p>
+    <div class="formula" id="eq-mott-cross-section">\[ \begin{aligned} \frac{d\sigma}{d\Omega} &= \frac{\eta^2}{4k^2}\Big[\frac1{\sin^4\frac\theta2} + \frac1{\cos^4\frac\theta2} \\ &\quad + \frac{2(-1)^{2s}}{2s + 1}\,\frac{\cos\big(\eta\ln\tan^2\frac\theta2\big)}{\sin^2\frac\theta2\cos^2\frac\theta2}\Big] \end{aligned} \]</div>
+    <p>이것을 <span class="term">모트 단면적</span> <span class="en">(Mott cross section)</span>이라 한다(N. F. Mott, Proc. R. Soc. Lond. A 126, 259 (1930)). 앞의 두 항은 두 과정의 러더퍼드 단면적이고, 셋째 항이 간섭이다. 고전역학에 가까운 큰 \(\eta\)에서 간섭항은 사라지지 않고 각에 따라 빠르게 진동한다. 검출기의 창이 진동보다 넓으면 평균이 0이 되어 고전적인 합만 보인다.</p>
+    <div class="box ex" id="ex-carbon-mott-scattering"><div class="box-h">¹²C끼리의 산란과 ¹³C끼리의 산란</div>
+      <p>질량 중심계의 에너지 \(E = 3\) MeV에서 ¹²C 핵(스핀 0) 둘을 부딪친다. 이 에너지에서 고전적인 두 핵은 17 fm보다 가까워지지 못하므로 핵력은 무시한다. (가) \(\theta = 90°\)의 단면적을 구하라. (나) \(90°\) 둘레의 무늬 간격을 구하라. (다) 같은 \(\eta\)와 \(k\)에서 ¹³C 핵(스핀 ½)끼리라면 \(90°\)에서 어떻게 되는가?</p>
+      <p><b>풀이.</b> (가) 가장 가까운 거리는 \(d = 36\,e^2/(4\pi\varepsilon_0E) = 36 \times 1.440/3 = 17.3\) fm이고, \(\lvert f(90°)\rvert^2 = d^2/4 = 74.6\) fm²이다(\(\eta/(2k) = d/4\)). 스핀 0이면 \(4\lvert f\rvert^2 = 299\) fm² \(= 2.99\) b이다. 구별 가능한 핵이라면 \(1.49\) b다. (나) 환산 질량의 에너지는 \(m_rc^2 = 6 \times 931.5 = 5589\) MeV이므로 \(\eta = 36\alpha\sqrt{m_rc^2/(2E)} = 8.02\)이다. 간섭항의 위상 \(2\eta\ln\tan\tfrac\theta2\)를 \(\theta\)로 미분하면 \(2\eta/\sin\theta\)이고, \(90°\)에서 한 주기는 \(\Delta\theta = \pi/\eta = 22.4°\)다. (다) 간섭항의 부호가 바뀌고 크기가 반이 된다. \(90°\)는 봉우리가 아니라 골이고, 값은 구별 가능한 핵의 절반인 \(0.75\) b다.</p>
+      <p><b>확인.</b> 그림 15-3 (나)에서 \(90°\)의 봉우리에 이웃한 봉우리는 \(67.4°\)와 \(112.6°\)에 있어 간격이 \(22.6°\)다. 단면적은 모든 경우에 \(\theta \to \pi - \theta\)에 대칭이다. ¹²C와 ¹³C를 부딪치면 두 핵이 달라 간섭항이 없다. 중성자 하나가 무늬를 지운다.</p>
+      <p><b>어디에 쓰이나.</b> 무늬의 자리는 \(\eta\)만으로 정해지므로, 쿨롱 힘에서 벗어나는 작은 몫을 찾는 자로 쓰인다(L. F. Canto 외, arXiv:quant-ph/0003112 (v1)의 머리말). 『양자장론』 8장에서 페르미온 둘이 나가는 선을 맞바꾼 두 도형에 상대 부호 \(-1\)이 붙는 것도 식 <a class="ref" href="#eq-exchange-amplitudes"></a>의 \(-\)와 같은 까닭이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 250" role="img" aria-label="질량 중심계의 두 과정. 왼쪽 그림: 왼쪽에서 온 입자가 각 세타로 꺾여 검출기에 간다. 오른쪽 그림: 오른쪽에서 온 입자가 검출기에 가고 왼쪽에서 온 입자는 파이 빼기 세타로 꺾인다"><defs><marker id="f1503-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f1503-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><line x1="11" y1="128" x2="86" y2="128" class="s-acc" marker-end="url(#f1503-a)"/><line x1="179" y1="128" x2="104" y2="128" class="s-acc2" marker-end="url(#f1503-b)"/><line x1="100.8" y1="121.1" x2="142.6" y2="71.3" class="s-acc" marker-end="url(#f1503-a)"/><line x1="89.2" y1="134.9" x2="47.4" y2="184.7" class="s-acc2" marker-end="url(#f1503-b)"/><rect x="-14" y="-7" width="28" height="14" rx="2" class="f-acc-soft" transform="translate(154.1,57.5) rotate(40)"/><text x="95" y="226" class="t-math" text-anchor="middle"><tspan font-style="italic">f</tspan>(θ)</text><path d="M125,128 L124.8,124.7 L124.3,121.5 L123.4,118.4 L122.2,115.3 L120.6,112.4 L118.8,109.7 L116.7,107.3 L114.3,105" class="s-line" fill="none"/><text x="137" y="114" class="t-math" text-anchor="middle">θ</text><line x1="201" y1="128" x2="276" y2="128" class="s-acc" marker-end="url(#f1503-a)"/><line x1="369" y1="128" x2="294" y2="128" class="s-acc2" marker-end="url(#f1503-b)"/><line x1="290.8" y1="121.1" x2="332.6" y2="71.3" class="s-acc2" marker-end="url(#f1503-b)"/><line x1="279.2" y1="134.9" x2="237.4" y2="184.7" class="s-acc" marker-end="url(#f1503-a)"/><rect x="-14" y="-7" width="28" height="14" rx="2" class="f-acc-soft" transform="translate(344.1,57.5) rotate(40)"/><text x="285" y="226" class="t-math" text-anchor="middle"><tspan font-style="italic">f</tspan>(π − θ)</text><path d="M315,128 L314.5,133.6 L312.9,139.1 L310.3,144.1 L306.8,148.6 L302.6,152.3 L297.7,155.2 L292.3,157.1 L286.7,157.9 L281.1,157.7 L275.6,156.5 L270.4,154.2 L265.7,151" class="s-line" fill="none"/><text x="311" y="172" class="t-math" text-anchor="middle">π − θ</text><text x="190" y="34" class="t" text-anchor="middle">검출기</text></svg><svg viewBox="0 0 380 250" role="img" aria-label="같은 원자핵의 쿨롱 산란 단면적. 스핀 0 보손은 90도에서 봉우리, 스핀 1/2 페르미온은 90도에서 골이고, 간섭이 없는 합은 매끈하다"><defs><clipPath id="f1503-c"><rect x="48" y="20" width="318" height="186"/></clipPath></defs><line x1="48" y1="206" x2="366" y2="206" class="s-grid"/><text x="42" y="210.5" class="t-dim" text-anchor="end">0.5</text><line x1="48" y1="176.6" x2="366" y2="176.6" class="s-grid"/><text x="42" y="181.1" class="t-dim" text-anchor="end">1</text><line x1="48" y1="147.2" x2="366" y2="147.2" class="s-grid"/><text x="42" y="151.7" class="t-dim" text-anchor="end">2</text><line x1="48" y1="117.7" x2="366" y2="117.7" class="s-grid"/><text x="42" y="122.2" class="t-dim" text-anchor="end">4</text><line x1="48" y1="88.3" x2="366" y2="88.3" class="s-grid"/><text x="42" y="92.8" class="t-dim" text-anchor="end">8</text><line x1="48" y1="58.9" x2="366" y2="58.9" class="s-grid"/><text x="42" y="63.4" class="t-dim" text-anchor="end">16</text><line x1="48" y1="206" x2="48" y2="211" class="s-line"/><text x="48" y="226" class="t-dim" text-anchor="middle">50°</text><line x1="127.5" y1="206" x2="127.5" y2="211" class="s-line"/><text x="127.5" y="226" class="t-dim" text-anchor="middle">70°</text><line x1="207" y1="206" x2="207" y2="211" class="s-line"/><text x="207" y="226" class="t-dim" text-anchor="middle">90°</text><line x1="286.5" y1="206" x2="286.5" y2="211" class="s-line"/><text x="286.5" y="226" class="t-dim" text-anchor="middle">110°</text><line x1="366" y1="206" x2="366" y2="211" class="s-line"/><text x="366" y="226" class="t-dim" text-anchor="end">130°</text><line x1="48" y1="206" x2="366" y2="206" class="s-line"/><g clip-path="url(#f1503-c)"><path d="M48,87.2 L66.9,100.6 L76.8,106.9 L86.8,112.7 L96.7,118.1 L106.6,123 L117.6,127.9 L127.5,131.9 L137.4,135.4 L147.4,138.5 L157.3,141.1 L167.2,143.3 L177.2,145 L187.1,146.2 L197.1,146.9 L207,147.2 L216.9,146.9 L226.9,146.2 L236.8,145 L246.8,143.3 L256.7,141.1 L266.6,138.5 L276.6,135.4 L286.5,131.9 L296.4,127.9 L307.4,123 L317.3,118.1 L327.2,112.7 L337.2,106.9 L347.1,100.6 L366,87.2" class="s-line" fill="none" stroke-dasharray="5 4"/><path d="M48,96.5 L51,97.7 L55,98.1 L67.9,96.1 L72.8,96.1 L75.8,96.7 L78.8,97.7 L83.8,100.6 L86.8,103 L89.7,106 L95.7,113.6 L100.7,121.2 L110.6,138.1 L114.6,143.9 L118.6,148.1 L121.5,149.8 L123.5,150.1 L125.5,149.9 L127.5,149.1 L129.5,147.9 L133.5,144.4 L144.4,133.4 L148.4,130.2 L152.3,127.8 L156.3,126.4 L160.3,126 L164.3,126.5 L167.2,127.7 L170.2,129.4 L173.2,131.7 L179.2,138 L185.1,146.6 L196.1,165.6 L199,170.3 L203,174.9 L205,176.1 L207,176.6 L209,176.1 L211,174.9 L215,170.3 L217.9,165.6 L228.9,146.6 L234.8,138 L240.8,131.7 L243.8,129.4 L246.8,127.7 L249.7,126.5 L253.7,126 L257.7,126.4 L261.7,127.8 L265.6,130.2 L269.6,133.4 L280.5,144.4 L284.5,147.9 L286.5,149.1 L288.5,149.9 L290.5,150.1 L292.5,149.8 L295.4,148.1 L299.4,143.9 L303.4,138.1 L313.3,121.2 L318.3,113.6 L324.3,106 L327.2,103 L330.2,100.6 L335.2,97.7 L338.2,96.7 L341.2,96.1 L346.1,96.1 L359,98.1 L363,97.7 L366,96.5" class="s-acc2" fill="none"/><path d="M48,73.2 L51,76.6 L54,81.1 L58.9,90.5 L64.9,105.2 L75.8,136.2 L78.8,142.2 L80.8,144.7 L81.8,145.3 L83.8,145.5 L84.8,145 L86.8,143.1 L89.7,138.6 L97.7,123.1 L101.7,116.4 L106.6,110 L110.6,106.6 L112.6,105.5 L115.6,104.7 L118.6,104.7 L120.5,105.2 L123.5,106.7 L125.5,108.3 L128.5,111.4 L130.5,114 L135.4,122.7 L139.4,132.1 L143.4,144.2 L146.4,155.4 L149.4,169 L152.3,185.3 L155.3,205 L158.3,227.7 L168.2,227.7 L169.2,222.6 L173.2,195.2 L177.2,173.7 L182.2,153.9 L185.1,144.8 L188.1,137.3 L192.1,129.6 L194.1,126.5 L197.1,122.9 L199,121 L202,119 L204,118.2 L207,117.7 L210,118.2 L212,119 L215,121 L216.9,122.9 L219.9,126.5 L221.9,129.6 L225.9,137.3 L228.9,144.8 L231.8,153.9 L236.8,173.7 L240.8,195.2 L244.8,222.6 L245.8,227.7 L255.7,227.7 L258.7,205 L261.7,185.3 L264.6,169 L267.6,155.4 L270.6,144.2 L274.6,132.1 L278.5,122.7 L283.5,114 L285.5,111.4 L288.5,108.3 L290.5,106.7 L293.5,105.2 L295.4,104.7 L298.4,104.7 L301.4,105.5 L303.4,106.6 L307.4,110 L312.3,116.4 L316.3,123.1 L324.3,138.6 L327.2,143.1 L329.2,145 L330.2,145.5 L332.2,145.3 L333.2,144.7 L335.2,142.2 L338.2,136.2 L349.1,105.2 L355.1,90.5 L360,81.1 L363,76.6 L366,73.2" class="s-acc" fill="none" style="stroke-width:2.6"/></g><line x1="150" y1="30" x2="174" y2="30" class="s-acc" style="stroke-width:2.6"/><text x="180" y="35" class="t">스핀 0 보손</text><line x1="150" y1="50" x2="174" y2="50" class="s-acc2"/><text x="180" y="55" class="t">스핀 ½ 페르미온</text><line x1="150" y1="70" x2="174" y2="70" class="s-line" stroke-dasharray="5 4"/><text x="180" y="75" class="t">간섭 없음</text><text x="207" y="246" class="t" text-anchor="middle">질량 중심계의 산란각 θ</text></svg></div>
+      <figcaption><b>그림 15-3.</b> (가) 질량 중심계에서 같은 검출기가 잡는 두 과정. 두 화살표 색은 왼쪽에서 온 입자와 오른쪽에서 온 입자다. 같은 종류이면 둘을 구별할 수 없다. (나) \(\eta = 8.02\)인 쿨롱 산란에서 \(\lvert f(90°)\rvert^2\)을 단위로 한 단면적(세로축은 로그 눈금이고 0.5 아래는 잘랐다). \(90°\)의 값은 스핀 0에서 4, 스핀 ½에서 1, 간섭이 없으면 2다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 15.6 -->
+  <section id="s6">
+    <h2>여러 입자: 슬레이터 행렬식</h2>
+    <p>두 전자에서는 공간과 스핀을 따로 떼어 한쪽을 대칭, 한쪽을 반대칭으로 두면 되었다. 전자가 셋이면 이 방법이 막힌다. 스핀 ½의 상태는 둘뿐이라 완전 반대칭인 스핀 상태가 하나도 없고(\(\binom23 = 0\)), 리튬의 바닥 상태는 공간 하나와 스핀 하나의 곱으로 쓸 수 없다. 전자가 \(10^{23}\)개인 금속에서는 말할 것도 없다. 공간과 스핀을 묶은 한 입자 상태로 돌아가면 길이 있다. 이 절은 그런 상태 \(N\)개로 만든 반대칭 상태의 성질을 정리하고, 기댓값을 한 입자 상태의 합으로 줄이는 공식을 유도한다.</p>
+
+    <h3 id="s6-definition">슬레이터 상태</h3>
+    <div class="box def" id="def-slater-determinant-state"><div class="box-h">\(N\)입자 슬레이터 상태</div>
+      <p>한 입자 상태(스핀까지 정한 것)의 정규직교 기저에 순서를 정하고, 서로 다른 이름표 \(i_1 &lt; i_2 &lt; \cdots &lt; i_N\)을 고른다. 다음 상태를 <span class="term">슬레이터 상태</span> <span class="en">(Slater determinant state)</span>라 한다.</p>
+      <div class="formula" id="eq-slater-state">\[ \begin{aligned} &\lvert i_1\cdots i_N\rangle_- = \sqrt{N!}\,\mathcal A\,\lvert i_1\cdots i_N\rangle \\ &\quad= \frac1{\sqrt{N!}}\sum_\sigma\operatorname{sgn}(\sigma)\,\lvert i_{\sigma(1)}\cdots i_{\sigma(N)}\rangle \end{aligned} \]</div>
+      <p>파동함수로는 행렬식이다.</p>
+      <div class="formula" id="eq-slater-wavefunction">\[ \Psi(x_1, \ldots, x_N) = \frac1{\sqrt{N!}}\det\big[\phi_{i_k}(x_l)\big] \]</div>
+    </div>
+    <p>둘째 줄은 \(P_\sigma\)가 이름표를 \(\sigma^{-1}\)로 섞는데 모든 \(\sigma\)에 대해 더하면 \(\sigma\)와 \(\sigma^{-1}\)을 바꾸어 불러도 되고 부호가 같다는 데서 나온다. <a href="../../math-phys-grad/chapters/ch01.html#eq-slater-determinant">대학원 수리 1장의 슬레이터 행렬식</a>과 규격화까지 같다. 성질은 행렬식에서 바로 읽힌다.</p>
+    <ul>
+      <li><b>기저.</b> 이름표의 조합마다 하나씩, 모두 \(\binom dN\)개의 슬레이터 상태가 페르미온 \(N\)개의 공간의 정규직교 기저다.</li>
+      <li><b>부호.</b> 이웃한 두 이름표를 바꾸면 부호가 바뀐다. 순서를 정해 두는 까닭이다. 16장의 생성 연산자로는 \(\lvert i_1\cdots i_N\rangle_- = a_{i_1}^\dagger\cdots a_{i_N}^\dagger\lvert0\rangle\)이다.</li>
+      <li><b>겹침.</b> 다른 한 입자 상태 \(\phi_1', \ldots, \phi_N'\)으로 만든 것과의 내적은 \(\det[\langle\phi_k'\vert\phi_l\rangle]\)이다.</li>
+      <li><b>중요한 것은 채운 공간뿐이다.</b> 채운 상태들을 유니타리 행렬 \(u\)로 섞어 \(\phi_k' = \sum_lu_{lk}\phi_l\)로 바꾸면 행렬식의 곱셈 규칙에서 상태에 \(\det u\)가 곱해질 뿐이다. 전체 위상이므로 같은 상태다. "전자가 어느 궤도에 하나씩 있다"는 말은 여러 전자의 상태에서는 고르는 방식의 하나다.</li>
+    </ul>
+    <p>서로 힘을 미치지 않는 페르미온의 해밀토니안 \(\sum_ih(i)\)에서는 \(h\)의 고유 상태로 만든 슬레이터 상태가 고유 상태이고 에너지는 \(\sum_k\varepsilon_{i_k}\)다. 바닥 상태는 낮은 쪽부터 하나씩 채운 것이다.</p>
+    <div class="box ex" id="ex-oscillator-vandermonde"><div class="box-h">조화 진동자 속의 페르미온 \(N\)개</div>
+      <p>1차원 조화 진동자에 스핀이 모두 같고 서로 힘을 미치지 않는 페르미온 \(N\)개가 있다. 진동자 단위에서 바닥 에너지와 파동함수를 구하라.</p>
+      <p><b>풀이.</b> 에너지는 \(\sum_{n=0}^{N-1}(n + \tfrac12) = \tfrac12N^2\)이다. 보손이라면 \(\tfrac12N\)이다. \(\phi_n\)은 <a href="ch03.html#thm-oscillator-spectrum">3장 정리 3.3</a>에서 \(n\)차 다항식과 \(e^{-x^2/2}\)의 곱이다. 행렬식에서 낮은 차수의 행의 배수를 빼면 값이 바뀌지 않으므로 다항식마다 가장 높은 차수 \(x^n\)만 남고, 그 행렬식은 방데르몽드 행렬식이다.</p>
+      <div class="formula" id="eq-oscillator-vandermonde">\[ \begin{aligned} \Psi(x_1, \ldots, x_N) &\propto \prod_{k &lt; l}(x_l - x_k) \\ &\quad \times \exp\Big({-\frac12\sum_kx_k^2}\Big) \end{aligned} \]</div>
+      <p><b>확인.</b> 어느 두 좌표가 같아지면 0이고, 맞바꾸면 부호가 바뀐다. \(N = 2\)이면 \((x_2 - x_1)e^{-(x_1^2 + x_2^2)/2}\)이다. 질량 중심은 바닥 상태, 상대 운동은 첫 들뜬 상태이고 에너지는 \(\tfrac12 + \tfrac32 = 2\)로 맞다.</p>
+      <p><b>어디에 쓰이나.</b> 마디가 \(x_k = x_l\)에만 있으므로, 무한히 센 닿는 힘 \(g\,\delta(x_k - x_l)\)로 밀어내는 <b>보손</b>의 바닥 상태는 이 함수의 절댓값이다(증명 없이 적는다). <a href="ch09.html#ex-lll-disk-count">9장의 가장 낮은 란다우 준위</a>를 안쪽부터 채운 상태도 같은 방데르몽드 꼴이다. 점유수로 쓰면 이 상태는 아래 준위 \(N\)개가 찬 것 하나로 적힌다(<a href="ch16.html#def-occupation-number-state">16장의 점유수 상태</a>).</p>
+    </div>
+
+    <h3 id="s6-expectation">기댓값의 공식</h3>
+    <p>행렬식에는 항이 \(N!\)개다. 그러나 해밀토니안은 한 번에 많아야 두 입자에만 손대므로 거의 모든 항이 직교성으로 사라진다. <a href="ch16.html#thm-one-body-operator">16장의 한 입자 연산자</a>에 앞서 여기서 직접 센다.</p>
+    <div class="box thm" id="thm-slater-expectation"><div class="box-h">슬레이터 상태의 기댓값</div>
+      <p>\(\lvert\Phi\rangle\)를 정규직교인 한 입자 상태들을 채운 슬레이터 상태라 하고, \(v(i, j) = v(j, i)\)라 하자. 합은 채운 상태에 대한 것이다.</p>
+      <div class="formula" id="eq-slater-one-body">\[ \Big\langle\sum_{k=1}^Nh(k)\Big\rangle = \sum_i\langle i\vert h\vert i\rangle \]</div>
+      <div class="formula" id="eq-slater-two-body">\[ \begin{aligned} &\Big\langle\frac12\sum_{k \ne l}v(k, l)\Big\rangle \\ &\quad= \frac12\sum_{i, j}\big[\langle ij\vert v\vert ij\rangle - \langle ij\vert v\vert ji\rangle\big] \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) \(O\)가 번호에 대칭인 연산자이면 \(O\mathcal A = \mathcal AO\)이고 \(\mathcal A^2 = \mathcal A\)이므로</p>
+    <div class="formula">\[ \begin{aligned} \langle\Phi\vert O\vert\Phi\rangle &= N!\,\langle i_1\cdots i_N\vert O\,\mathcal A\vert i_1\cdots i_N\rangle \\ &= \sum_\sigma\operatorname{sgn}(\sigma)\,\langle i_1\cdots i_N\vert O\,P_\sigma\vert i_1\cdots i_N\rangle \end{aligned} \]</div>
+    <p>이다. (2) \(O = h(k)\)이면 \(k\)번이 아닌 자리는 직교성으로 이름표가 그대로여야 하므로 \(\sigma\)는 항등원뿐이고, \(\langle i_k\vert h\vert i_k\rangle\)가 남는다. (3) \(O = v(k, l)\)이면 나머지 \(N - 2\)자리가 그대로여야 하므로 항등원과 호환 \((k\,l)\)이 남는다. 항등원은 \(\langle i_ki_l\vert v\vert i_ki_l\rangle\), 호환은 부호 \(-1\)과 함께 \(\langle i_ki_l\vert v\vert i_li_k\rangle\)를 준다. \(k \ne l\)에 대해 더하고 반으로 나눈다. \(i = j\)인 항은 두 몫이 상쇄하므로 합에 넣어도 된다. ∎</p>
+    <p>첫 항이 직접 에너지, 둘째 항이 교환 에너지다. \(v\)가 스핀에 기대지 않으면 교환 항 \(\langle ij\vert v\vert ji\rangle\)는 \(i\)와 \(j\)의 스핀이 같을 때만 0이 아니다. 스핀이 다른 두 전자에게는 교환 에너지가 없다.</p>
+    <div class="box ex" id="ex-open-shell-determinants"><div class="box-h">\(1s2s\)의 행렬식 넷</div>
+      <p>공간 궤도 \(a, b\)에 전자가 하나씩 있는 슬레이터 상태는 스핀을 고르는 방법에 따라 넷이다. 각각의 두 입자 에너지를 식 <a class="ref" href="#eq-slater-two-body"></a>로 구하고 식 <a class="ref" href="#eq-exchange-energies"></a>과 견주어라.</p>
+      <p><b>풀이.</b> 한 입자 상태를 \(a\uparrow\)처럼 쓰자. \(\lvert a{\uparrow}\,b{\uparrow}\rangle_-\)와 \(\lvert a{\downarrow}\,b{\downarrow}\rangle_-\)에서는 \(J - K\)이다. 삼중항의 \(m = \pm1\)이고 값이 맞는다. \(\lvert a{\uparrow}\,b{\downarrow}\rangle_-\)와 \(\lvert a{\downarrow}\,b{\uparrow}\rangle_-\)에서는 스핀이 달라 \(J\)이다. 단일항의 \(J + K\)도 삼중항의 \(J - K\)도 아니다. 두 행렬식 하나하나는 전체 스핀의 고유 상태가 아니기 때문이다. 둘 사이의 행렬 원소는 곱 상태 네 쌍 가운데 스핀이 맞는 엇갈린 두 쌍만 남아 \(\tfrac12\big[{-\langle ab\vert v\vert ba\rangle} - \langle ba\vert v\vert ab\rangle\big] = -K\)이다(일반 규칙은 <a class="ref" href="#prob-slater-matrix-elements"></a>). 따라서 \(m = 0\)인 상태는</p>
+      <div class="formula" id="eq-open-shell-states">\[ \begin{aligned} \text{삼중항:}\;\; &\tfrac1{\sqrt2}\big(\lvert a{\uparrow}\,b{\downarrow}\rangle_- + \lvert a{\downarrow}\,b{\uparrow}\rangle_-\big) \\ \text{단일항:}\;\; &\tfrac1{\sqrt2}\big(\lvert a{\uparrow}\,b{\downarrow}\rangle_- - \lvert a{\downarrow}\,b{\uparrow}\rangle_-\big) \end{aligned} \]</div>
+      <p>이다. 에너지는 \(J \mp K\)로 식 <a class="ref" href="#eq-exchange-energies"></a>과 같다.</p>
+      <p><b>확인.</b> 네 행렬식의 에너지의 합은 \(2(J - K) + 2J = 4J - 2K\)이고, 삼중항 셋과 단일항 하나의 합 \(3(J - K) + (J + K)\)와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 채워지지 않은 껍질의 상태는 행렬식 하나로 적을 수 없는 일이 많다. 행렬식 하나로 가장 낮은 에너지를 찾는 <a href="ch16.html#eq-hartree-fock-energy">16장의 하트리-폭 에너지</a>가 놓치는 몫, 상관 에너지가 여기서 시작된다.</p>
+    </div>
+
+    <h3 id="s6-atoms">원자의 껍질</h3>
+    <p>주기율표의 주기 길이 2, 8, 8, 18, 18, …은 이 절의 셈에 가림을 더한 것이다. 각운동량 \(l\)인 껍질에는 \(m\)과 스핀이 다른 상태가 \(2(2l+1)\)개 있어 \(s\)에 2개, \(p\)에 6개, \(d\)에 10개가 들어간다. 가득 찬 껍질의 슬레이터 상태는 회전해도 채운 공간이 그대로이므로 앞의 넷째 성질에서 위상만 바뀐다. 어떻게 돌려도 위상만 바뀌는 상태는 각운동량이 0인 것뿐이므로 전체 \(L\)과 \(S\)가 모두 0이다. 수소에서는 \(n\)이 같은 \(l\)이 모두 겹쳤지만, 안쪽 전자가 핵을 가리면 핵 가까이 들어가는 작은 \(l\)이 낮아진다(<a href="ch08.html#code-radial-schrodinger">8장 코드 8.1</a>의 가려진 쿨롱 퍼텐셜). 그래서 칼륨에서 \(4s\)가 \(3d\)보다 먼저 차고, 헬륨 다음의 닫힌 배치는 10, 18, 36개에서 온다. 껍질의 간격이 다르면 수도 달라진다. <a href="ch08.html#ex-oscillator-n2-shell">8장 예제 8.6</a>의 진동자 껍질에 양성자나 중성자를 같은 규칙으로 채운 2, 8, 20이 가벼운 원자핵의 마법수다. 원자의 크기가 전자 수와 함께 줄어 버리지 않는 것도 배타 원리 덕분이다. 전자가 보손이라면 모두 \(1s\)로 떨어질 것이다.</p>
+  </section>
+
+  <!-- ============================================================ 15.7 -->
+  <section id="s7">
+    <h2>자유 페르미 기체</h2>
+    <p>구리를 누르면 버틴다. 부피를 1% 줄이는 데 1.35 GPa가 든다(H. M. Ledbetter, E. R. Naimon, J. Phys. Chem. Ref. Data 3, 897 (1974), 905쪽의 권장 압축률 \(0.741 \times 10^{-11}\) m²/N의 역수 135 GPa에서). 원자 하나에 하나씩 풀려나온 전도 전자가 금속 속을 떠도는데, 이 전자들이 가장 낮은 상태에 모일 수 있다면 밀어낼 까닭이 없다. 그러나 전자는 같은 상태에 둘이 들어가지 못하므로, 부피를 줄이면 모든 전자의 에너지가 오른다. 이 절은 힘을 모두 무시하고 배타 원리만 남긴 가장 단순한 계산으로 이 압력을 구한다. 전자끼리의 힘을 무시한 기체가 135 GPa의 몇 분의 일을 설명하는가?</p>
+    <p>이 장은 에너지가 가장 낮은 상태만 다룬다. 온도가 있을 때의 분포는 18장에서 온도를 정의한 뒤 『함수적 재규격화군』 1장의 몫이다.</p>
+
+    <h3 id="s7-sea">페르미 바다</h3>
+    <p>한 변이 \(L\)이고 부피가 \(V = L^3\)인 상자에 주기 경계 조건을 걸자. 한 입자 상태는 \(\phi_{\mathbf ks}(\mathbf r) = e^{i\mathbf k\cdot\mathbf r}/\sqrt V\)에 스핀 \(s = \uparrow, \downarrow\)를 붙인 것이고, \(\mathbf k\)는 \(2\pi/L\)의 정수배를 성분으로 갖는다. 상자의 규격화이므로 <a href="ch02.html#eq-plane-wave-ket-3d">2장 식 (2.30)</a>의 켓과 \(1/\sqrt V\)만큼 다르다. \(\mathbf k\) 공간에서 상태 하나가 차지하는 부피가 \((2\pi)^3/V\)이므로, 상자가 크면</p>
+    <div class="formula" id="eq-box-sum-integral">\[ \sum_{\mathbf k} \to V\int\frac{d^3k}{(2\pi)^3} \]</div>
+    <p>이다. 에너지 \(\hbar^2k^2/(2m_e)\)가 낮은 순서로 \(N\)개를 채우면 원점을 중심으로 한 공이 찬다. 이것을 <span class="term">페르미 바다</span> <span class="en">(Fermi sea)</span>, 공의 반지름 \(k_F\)를 <span class="term">페르미 파수</span> <span class="en">(Fermi wavevector)</span>, 표면의 에너지 \(E_F\)를 <span class="term">페르미 에너지</span> <span class="en">(Fermi energy)</span>라 한다. 스핀이 둘이므로 \(N = 2V\cdot\tfrac43\pi k_F^3/(2\pi)^3\)이고, 밀도 \(n = N/V\)로 쓰면</p>
+    <div class="formula" id="eq-fermi-wavevector">\[ k_F = (3\pi^2n)^{1/3} \]</div>
+    <div class="formula" id="eq-fermi-energy">\[ E_F = \frac{\hbar^2k_F^2}{2m_e} = \frac{\hbar^2}{2m_e}(3\pi^2n)^{2/3} \]</div>
+    <p>이다. 전체 에너지는 공 속의 \(k^2\)의 평균이 \(\tfrac35k_F^2\)이라는 것에서 나온다.</p>
+    <div class="formula" id="eq-fermi-gas-energy">\[ \begin{aligned} \frac EN &= \frac{\int_0^{k_F}k^4\,dk}{\int_0^{k_F}k^2\,dk}\,\frac{\hbar^2}{2m_e} \\ &= \frac35\,E_F \end{aligned} \]</div>
+    <p>결정 속에서는 공 대신 <a href="ch07.html#eq-bloch-function">7장 식 (7.13)</a>의 블로흐 상태를 낮은 띠부터 채운다. 단위 칸이 \(N_c\)개인 결정의 띠 하나에는 결정 운동량이 \(N_c\)개 있으므로 전자 \(2N_c\)개가 들어간다. 다 찬 띠 바로 위가 띠틈이면 전류가 흐르지 못하고, 띠의 중간까지만 차면 금속이다.</p>
+    <p>자유 전자로 돌아오자. \(N\)을 고정하면 \(E \propto n^{2/3} \propto V^{-2/3}\)이다. 부피를 \(dV\)만큼 바꿀 때 바깥에 하는 일이 \(P\,dV = -dE\)이므로 압력은 다음과 같다(압력 \(P\)는 순열 \(P_\sigma\), 사영 \(P_\phi\)와 첨자로 구별한다).</p>
+    <div class="formula" id="eq-degeneracy-pressure">\[ \begin{aligned} P &= -\frac{\partial E}{\partial V} = \frac{2E}{3V} \\ &= \frac25\,n\,E_F \propto n^{5/3} \end{aligned} \]</div>
+    <p>이것이 <span class="term">축퇴 압력</span> <span class="en">(degeneracy pressure)</span>이다. 힘도 온도도 들어 있지 않다. 가벼운 입자일수록 세고(\(1/m_e\)), 스핀이 없는 보손이라면 모두 \(\mathbf k = 0\)에 들어가 0이다. 밀도를 전자 하나가 차지하는 공의 반지름으로 적기도 한다. \(\tfrac43\pi(r_sa_0)^3 = 1/n\)으로 무차원 수 \(r_s\)를 정하면 \(k_Fa_0 = (9\pi/4)^{1/3}/r_s = 1.919/r_s\)이고 \(E/N = 2.210/r_s^2\) Ry다. 전자끼리의 힘을 더하는 <a href="ch16.html#eq-electron-gas-first-order">16장의 전자 기체</a>가 이 항에서 출발한다.</p>
+    <div class="box calc" id="calc-fermi-gas-copper"><div class="box-h">구리의 전도 전자: 페르미 파수, 에너지, 속력, 압력</div>
+      <p>구리의 결정은 한 변 0.3615 nm인 정육면체마다 원자가 넷이다(H. E. Swanson, E. Tatge, NBS Circular 539, vol. 1 (1953), 15쪽의 25°C 값). 원자마다 전도 전자가 하나라고 보아 식 <a class="ref" href="#eq-fermi-wavevector"></a>, 식 <a class="ref" href="#eq-fermi-energy"></a>, 식 <a class="ref" href="#eq-degeneracy-pressure"></a>에 넣는다.</p>
+      <p><b>계산.</b> (1) <i>밀도.</i> \(n = 4/(3.615 \times 10^{-10})^3 = 8.47 \times 10^{28}\) m⁻³. (2) <i>페르미 파수.</i> \(3\pi^2n = 2.508 \times 10^{30}\) m⁻³이고 세제곱근은 \(k_F = 1.359 \times 10^{10}\) m⁻¹이다. 파장으로는 \(2\pi/k_F = 0.462\) nm로 원자 사이의 거리와 비슷하다. (3) <i>페르미 에너지.</i> \(\hbar k_F = 1.433 \times 10^{-24}\) kg·m/s이므로 \(E_F = (\hbar k_F)^2/(2m_e) = 1.127 \times 10^{-18}\) J \(= 7.03\) eV다. (4) <i>속력.</i> \(v_F = \hbar k_F/m_e = 1.573 \times 10^6\) m/s로 빛의 0.5%다. (5) <i>압력.</i> \(P = 0.4 \times 8.47 \times 10^{28} \times 1.127 \times 10^{-18}\) J/m³ \(= 3.82 \times 10^{10}\) Pa다.</p>
+      <p class="calc-result"><b>결과.</b> \(n = 8.47 \times 10^{28}\) m⁻³이면 \(k_F = 1.359 \times 10^{10}\) m⁻¹, \(E_F = 7.03\) eV, \(v_F = 1.573 \times 10^6\) m/s, \(P = 38.2\) GPa다. \(E_F\)를 볼츠만 상수로 나누면 \(8.16 \times 10^4\) K다.</p>
+      <p><b>확인.</b> 전자의 압력만으로 버틴다면 압축률의 역수는 \(-V\,\partial P/\partial V = \tfrac53P = 63.6\) GPa다. 측정값 135 GPa의 절반이다. 이온과의 끌어당김, 전자끼리의 힘, 안쪽 껍질의 밀어냄을 모두 뺀 계산이 크기를 맞혔다. \(r_s = 2.67\)로 1보다 크므로 전자끼리의 쿨롱 에너지는 실제로 운동 에너지에 견줄 만하다.</p>
+    </div>
+    <p>온도라는 말은 18장에서 정의하지만, 에너지를 볼츠만 상수로 나눈 눈금으로만 읽어도 뜻은 분명하다. 실온의 300 K는 \(8 \times 10^4\) K에 견주어 아주 작다. 실온의 구리 속 전자가 거의 바닥 상태에 있다고 보아도 되는 까닭이다.</p>
+    <div class="box code" id="code-fermi-sea-counting" data-run="python" data-packages="numpy" data-check="calc-fermi-gas-copper eq-exchange-hole">
+      <div class="box-h">페르미 바다를 하나씩 채우기</div>
+      <p><a class="ref" href="#calc-fermi-gas-copper"></a>의 네 값을 확인한 뒤, 식 <a class="ref" href="#eq-box-sum-integral"></a>로 합을 적분으로 바꾸는 대신 정수 격자의 점을 에너지 순서로 정말로 채운다. \(N\)이 커지면 \(E/N\)이 \(\tfrac35E_F\)로 가는지 본다. 끝으로 같은 채운 점들의 합으로 같은 스핀의 쌍 상관을 계산한다. 이것은 다음 소절의 식 <a class="ref" href="#eq-exchange-hole"></a>을 미리 확인하는 것이다.</p>
+      <pre><code class="language-python">import numpy as np
+
+hbar, m_e, e = 1.054572e-34, 9.109384e-31, 1.602177e-19
+
+# 1) 손 계산 15.2: 구리
+n = 8.47e28                                 # 1/m³
+kF = (3 * np.pi**2 * n)**(1 / 3)
+EF = hbar**2 * kF**2 / (2 * m_e)
+assert abs(kF / 1.359e10 - 1) &lt; 1e-3
+assert abs(EF / e - 7.03) &lt; 5e-3
+assert abs(hbar * kF / m_e / 1.573e6 - 1) &lt; 1e-3
+assert abs(0.4 * n * EF / 1e9 - 38.2) &lt; 0.05
+
+# 2) 주기 상자: k = (2π/L)(정수 셋). |k|²을 (2π/L)² 단위로 센다
+M = 30
+ax = np.arange(-M, M + 1)
+kx, ky, kz = np.meshgrid(ax, ax, ax, indexing="ij")
+kx = kx.ravel()
+k2 = kx**2 + ky.ravel()**2 + kz.ravel()**2
+levels, deg = np.unique(k2[k2 &lt;= M * M], return_counts=True)
+filled = 2 * np.cumsum(deg)                 # 스핀 둘
+print("closed", *filled[:8])
+
+def energy_ratio(N):    # 낮은 준위부터 N개를 채운 E/N을 3E_F/5로 나눔
+    i = np.searchsorted(filled, N)
+    below = filled[i - 1] if i else 0
+    E = 2 * np.sum(deg[:i] * levels[:i]) + (N - below) * levels[i]
+    kF2 = (3 * N / (8 * np.pi))**(2 / 3)
+    return E / N / (0.6 * kF2)
+
+for N in [2, 14, 20, 54, 100, 1000, 100000]:
+    print(f"{N:6d} {energy_ratio(N):.4f}")
+assert abs(energy_ratio(100000) - 1) &lt; 1e-4   # 검산: 식 (15.37)
+
+# 3) 넓히기: 같은 스핀의 쌍 상관 g = 1 - |exp(ik·r)의 평균|²
+occ = kx[k2 &lt;= 20**2]                       # |k| &lt;= 20을 모두 채움
+kF_box = (3 * occ.size / (4 * np.pi))**(1 / 3)
+for x in [0.5, 1.0, 2.0, 3.2, 4.5]:         # x = k_F r, r은 x축 방향
+    g = 1 - abs(np.mean(np.exp(1j * occ * x / kF_box)))**2
+    j1 = np.sin(x) / x**2 - np.cos(x) / x
+    exact = 1 - 9 * (j1 / x)**2             # 검산: 닫힌 식
+    assert abs(g - exact) &lt; 1e-3
+    print(f"{x:.1f} {g:.4f} {exact:.4f}")</code></pre>
+      <pre class="code-out"><code>closed 2 14 38 54 66 114 162 186
+     2 0.0000
+    14 1.0144
+    20 1.1197
+    54 0.9624
+   100 1.0403
+  1000 1.0003
+100000 1.0000
+0.5 0.0489 0.0489
+1.0 0.1837 0.1837
+2.0 0.5736 0.5735
+3.2 0.9178 0.9176
+4.5 1.0000 1.0000</code></pre>
+      <p class="code-note">첫 줄은 에너지가 같은 점들을 다 채우는 전자 수다. 주기 상자의 '껍질'이고, 원자의 껍질처럼 이 수에서 다음 전자를 넣는 데 드는 에너지가 뛴다. 둘째 묶음은 \(N\)과 \(E/N\)을 \(\tfrac35E_F\)로 나눈 값이다. 전자가 적을 때는 1의 위아래로 흔들리고 1000개에서 0.03%, 10만 개에서 표시한 자리까지 맞는다. 마지막 묶음은 \(k_Fr\), 격자 합, 닫힌 식이다.</p>
+    </div>
+
+    <h3 id="s7-exchange-hole">교환 구멍</h3>
+    <p>서로 힘을 미치지 않아도 전자들의 자리는 무관하지 않다. \(\mathbf r\)에 스핀 \(s\)인 전자가 있을 때 \(\mathbf r'\)에 스핀 \(s'\)인 전자가 있을 확률을, 밀도로 나누어 무관하면 1이 되도록 정한 것이 <span class="term">쌍 상관 함수</span> <span class="en">(pair correlation function)</span> \(g_{ss'}(\mathbf r - \mathbf r')\)다(15.3절에서 힘의 세기로 쓴 \(g\)와는 첨자로 구별한다). 두 자리를 찍는 두 입자 연산자 \(\sum_{k \ne l}\delta(\mathbf r - \mathbf r_k)\,\delta(\mathbf r' - \mathbf r_l)\)(스핀도 함께 찍는다)에 식 <a class="ref" href="#eq-slater-two-body"></a>를 쓰면 다음과 같다. \(n_s = n/2\)는 스핀 하나의 밀도다.</p>
+    <div class="formula" id="eq-slater-pair-density">\[ \begin{aligned} n_sn_{s'}\,g_{ss'} &= n_sn_{s'} - \delta_{ss'}\,\lvert\rho_1(\mathbf r - \mathbf r')\rvert^2 \\ \rho_1(\mathbf r) &= \sum_{\text{채운 }\mathbf k}\frac{e^{i\mathbf k\cdot\mathbf r}}V \end{aligned} \]</div>
+    <p>첫 항은 직접 항, 둘째 항은 교환 항이고 스핀이 같을 때만 있다. \(\rho_1\)은 공 위의 적분이다. 방향을 적분하면 \(\tfrac{\sin kr}{kr}\)이 남고</p>
+    <div class="formula">\[ \begin{aligned} \rho_1(r) &= \frac1{2\pi^2r}\int_0^{k_F}k\sin kr\,dk \\ &= \frac{\sin x - x\cos x}{2\pi^2r^3} = n_s\,\frac{3j_1(x)}x \end{aligned} \]</div>
+    <p>이다. \(x = k_Fr\), \(n_s = k_F^3/(6\pi^2)\)이고 \(j_1(x) = \tfrac{\sin x}{x^2} - \tfrac{\cos x}x\)는 <a href="../../math-phys/chapters/ch13.html#def-spherical-bessel">학부 13장의 구면 베셀 함수</a>다. 따라서</p>
+    <div class="formula" id="eq-exchange-hole">\[ g_{\uparrow\uparrow}(r) = 1 - 9\Big[\frac{j_1(k_Fr)}{k_Fr}\Big]^2 \]</div>
+    <p>이고 \(g_{\uparrow\downarrow} = 1\)이다. \(r \to 0\)이면 \(g_{\uparrow\uparrow} \sim \tfrac15(k_Fr)^2\)으로 0이 된다. <a class="ref" href="#ex-box-pair-distance"></a>에서 대각선 둘레가 비어 있던 것의 3차원 꼴이다. 전자마다 같은 스핀의 전자가 드문 둘레를 끌고 다니는 셈이고, 이것을 <span class="term">교환 구멍</span> <span class="en">(exchange hole)</span>이라 한다. 구멍의 크기는 정확히 전자 하나다.</p>
+    <div class="formula" id="eq-exchange-hole-sum">\[ n_s\int\big[1 - g_{\uparrow\uparrow}(r)\big]\,d^3r = 1 \]</div>
+    <p>왼쪽은 \(\tfrac1{n_s}\int\lvert\rho_1\rvert^2d^3r\)이고, 플랑슈렐 정리로 \(\tfrac1{n_s}\int_{k &lt; k_F}\tfrac{d^3k}{(2\pi)^3} = 1\)이다. 같은 스핀의 전자는 모두 \(N_s\)개이지만 한 전자가 보는 다른 전자는 \(N_s - 1\)개라는 말이기도 하다. 이 구멍 덕분에 전자끼리의 쿨롱 에너지는 고르게 퍼진 전하보다 작고, 그 이득이 식 <a class="ref" href="#eq-slater-two-body"></a>의 교환 항이다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 256" role="img" aria-label="주기 상자의 파수 격자의 한 단면. 반지름 k_F인 원 안의 점은 채워지고 밖의 점은 비어 있다"><path d="M65,31h0M65,50h0M65,69h0M65,88h0M65,107h0M65,126h0M65,145h0M65,164h0M65,183h0M65,202h0M65,221h0M84,31h0M84,50h0M84,69h0M84,183h0M84,202h0M84,221h0M103,31h0M103,50h0M103,202h0M103,221h0M122,31h0M122,221h0M141,31h0M141,221h0M160,31h0M160,221h0M179,31h0M179,221h0M198,31h0M198,221h0M217,31h0M217,50h0M217,202h0M217,221h0M236,31h0M236,50h0M236,69h0M236,183h0M236,202h0M236,221h0M255,31h0M255,50h0M255,69h0M255,88h0M255,107h0M255,126h0M255,145h0M255,164h0M255,183h0M255,202h0M255,221h0" class="s-line" style="stroke-width:3.6;stroke-linecap:round"/><path d="M84,88h0M84,107h0M84,126h0M84,145h0M84,164h0M103,69h0M103,88h0M103,107h0M103,126h0M103,145h0M103,164h0M103,183h0M122,50h0M122,69h0M122,88h0M122,107h0M122,126h0M122,145h0M122,164h0M122,183h0M122,202h0M141,50h0M141,69h0M141,88h0M141,107h0M141,126h0M141,145h0M141,164h0M141,183h0M141,202h0M160,50h0M160,69h0M160,88h0M160,107h0M160,126h0M160,145h0M160,164h0M160,183h0M160,202h0M179,50h0M179,69h0M179,88h0M179,107h0M179,126h0M179,145h0M179,164h0M179,183h0M179,202h0M198,50h0M198,69h0M198,88h0M198,107h0M198,126h0M198,145h0M198,164h0M198,183h0M198,202h0M217,69h0M217,88h0M217,107h0M217,126h0M217,145h0M217,164h0M217,183h0M236,88h0M236,107h0M236,126h0M236,145h0M236,164h0" class="s-acc" style="stroke-width:7;stroke-linecap:round"/><circle cx="160" cy="126" r="87.4" class="s-acc2" fill="none"/><line x1="234.5" y1="80.3" x2="294" y2="44" class="s-acc2" style="stroke-width:1.3"/><text x="300" y="46" class="t-math"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%">F</tspan></text><line x1="160" y1="234" x2="179" y2="234" class="s-line" style="stroke-width:2.4"/><text x="187" y="239" class="t-math">2π/<tspan font-style="italic">L</tspan></text><text x="269" y="131" class="t-math"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%">x</tspan></text><text x="160" y="17" class="t-math" text-anchor="middle"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%">y</tspan></text></svg><svg viewBox="0 0 380 256" role="img" aria-label="페르미 기체의 쌍 상관. 같은 스핀은 거리 0에서 0이고 k_F r이 4.5쯤에서 1이 된다. 스핀을 평균하면 거리 0에서 0.5다"><line x1="44" y1="206" x2="362" y2="206" class="s-line"/><text x="38" y="210.5" class="t-dim" text-anchor="end">0</text><line x1="44" y1="126.9" x2="362" y2="126.9" class="s-grid"/><text x="38" y="131.4" class="t-dim" text-anchor="end">0.5</text><line x1="44" y1="47.7" x2="362" y2="47.7" class="s-grid"/><text x="38" y="52.2" class="t-dim" text-anchor="end">1</text><line x1="44" y1="206" x2="44" y2="211" class="s-line"/><text x="44" y="226" class="t-dim" text-anchor="middle">0</text><line x1="123.5" y1="206" x2="123.5" y2="211" class="s-line"/><text x="123.5" y="226" class="t-dim" text-anchor="middle">2</text><line x1="203" y1="206" x2="203" y2="211" class="s-line"/><text x="203" y="226" class="t-dim" text-anchor="middle">4</text><line x1="282.5" y1="206" x2="282.5" y2="211" class="s-line"/><text x="282.5" y="226" class="t-dim" text-anchor="middle">6</text><line x1="362" y1="206" x2="362" y2="211" class="s-line"/><text x="362" y="226" class="t-dim" text-anchor="middle">8</text><path d="M44,126.9 L51,126.4 L58.9,124.7 L66.9,121.8 L74.8,117.8 L82.8,113 L90.7,107.4 L99.7,100.6 L125.5,80 L134.4,73.4 L142.4,68.1 L151.3,62.9 L160.3,58.5 L169.2,54.9 L179.2,52 L187.1,50.3 L195.1,49.1 L204,48.3 L213.9,47.8 L226.9,47.8 L273.6,48.3 L330.2,47.8 L362,47.8" class="s-acc2" fill="none"/><path d="M44,206 L47,205.8 L51,205 L54.9,203.6 L58.9,201.6 L62.9,199 L66.9,195.8 L70.8,192.1 L74.8,187.9 L82.8,178.2 L90.7,167.1 L99.7,153.4 L125.5,112.2 L134.4,99.1 L142.4,88.5 L151.3,78 L156.3,72.9 L160.3,69.2 L164.2,65.8 L169.2,62.1 L174.2,58.9 L179.2,56.2 L187.1,52.8 L195.1,50.4 L204,48.8 L213.9,47.9 L226.9,47.8 L257.7,48.7 L273.6,48.9 L330.2,47.9 L362,47.8" class="s-acc" fill="none" style="stroke-width:2.6"/><text x="113.6" y="158.5" class="t">같은 스핀</text><text x="61.9" y="82.6" class="t" text-anchor="start">스핀 평균</text><text x="203" y="246" class="t-math" text-anchor="middle"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%">F</tspan><tspan font-style="italic">r</tspan></text><text x="50" y="18" class="t-math"><tspan font-style="italic">g</tspan>(<tspan font-style="italic">r</tspan>)</text></svg></div>
+      <figcaption><b>그림 15-4.</b> (가) 주기 상자의 파수 격자를 \(k_z = 0\)에서 자른 단면. 점 하나에 스핀이 다른 전자 둘이 들어가고, 바닥 상태에서는 반지름 \(k_F\) 안의 점이 찬다. (나) 식 <a class="ref" href="#eq-exchange-hole"></a>의 쌍 상관과, 스핀을 가리지 않고 평균한 \(1 - \tfrac92[j_1(k_Fr)/(k_Fr)]^2\).</figcaption>
+    </figure>
+    <div class="callout deep" data-later="frg"><strong>온도가 있을 때</strong><p>온도가 0이 아니면 표면 둘레의 전자가 위로 올라가 공의 가장자리가 흐려진다. 평균 점유수를 주는 페르미-디랙 분포와 보손의 보스-아인슈타인 분포는 앙상블을 세워야 얻으므로 『함수적 재규격화군』 1장(통계역학 속성)으로 넘긴다. 이 책의 18장은 그 준비로 온도와 분배 함수를 자유도 하나에서 정의한다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>동일 입자</b>: 관측 가능량은 모든 순열과 교환한다(\(P_\sigma^\dagger AP_\sigma = A\)). 번호를 붙인 상태 \(c_1\lvert ab\rangle + c_2\lvert ba\rangle\)의 모호함(교환 축퇴)은 결과를 바꾸므로 새 공준이 필요하다.</li>
+      <li><b>대칭화</b>(<a class="ref" href="#post-symmetrization"></a>): 보손의 상태는 완전 대칭, 페르미온의 상태는 완전 반대칭이다. 크기 1인 상태는 \(\sqrt{N!/\prod_in_i!}\,\mathcal S\)와 \(\sqrt{N!}\,\mathcal A\)로 만들고, 반대칭인 상태에는 이름표의 순서가 부호로 남는다. 스핀과의 관계는 상대론적 장론의 정리다.</li>
+      <li><b>배타 원리</b>(<a class="ref" href="#thm-pauli-exclusion"></a>): 페르미온 둘이 같은 한 입자 상태에 있을 확률은 0이다. 스핀이 같은 두 페르미온은 같은 자리에도 있지 못한다.</li>
+      <li><b>두 전자</b>: 공간이 대칭이면 단일항, 반대칭이면 삼중항이다. 1차 에너지는 \(\varepsilon_a + \varepsilon_b + J \pm K\)이고 \(0 \le K \le J\)이다. 스핀으로 쓰면 \(-\tfrac{2K}{\hbar^2}\mathbf S_1\cdot\mathbf S_2\)이지만 근원은 쿨롱 힘이다.</li>
+      <li><b>헬륨 \(1s2s\)</b>: \(J = \tfrac{17}{81}Z\), \(K = \tfrac{16}{729}Z\)(하트리)에서 갈라짐은 2.39 eV, 측정값은 0.80 eV다. 순서는 맞고 크기는 세 배다. 바깥 전자가 가려진 핵전하를 느끼는 것을 넣어야 맞는다.</li>
+      <li><b>산란</b>: 동일 입자의 진폭은 \(f(\theta) \pm f(\pi - \theta)\)이다. 스핀 ½이 고르게 섞이면 \(\tfrac14\lvert f + f'\rvert^2 + \tfrac34\lvert f - f'\rvert^2\)(\(f' = f(\pi - \theta)\))이다. 스핀을 나란히 세운 페르미온은 홀수 \(l\)로만 산란해 \(E \to 0\)에서 \(\sigma \propto E^2\)이다.</li>
+      <li><b>슬레이터 상태</b> \(\tfrac1{\sqrt{N!}}\det[\phi_{i_k}(x_l)]\)에서 한 입자 연산자의 기댓값은 \(\sum_i\langle i\vert h\vert i\rangle\), 두 입자 연산자의 기댓값은 \(\tfrac12\sum_{ij}(\langle ij\vert v\vert ij\rangle - \langle ij\vert v\vert ji\rangle)\)이다. 상태를 정하는 것은 채운 한 입자 상태들이 펼치는 공간이다.</li>
+      <li><b>자유 페르미 기체</b>: \(k_F = (3\pi^2n)^{1/3}\), \(E/N = \tfrac35E_F\), \(P = \tfrac25nE_F\)이다. 같은 스핀끼리는 \(g_{\uparrow\uparrow} = 1 - 9[j_1(k_Fr)/(k_Fr)]^2\)이고 구멍에서 빠진 전자는 정확히 하나다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>3장(스칼라장의 정준 양자화)의 여러 입자 상태는 이 장의 대칭인 상태이고, 4장(디랙장과 벡터장의 양자화)은 디랙장에 반교환 관계를 주지 않으면 에너지가 아래로 유계가 아니게 된다는 것으로 <a class="ref" href="#thm-spin-statistics"></a>을 스핀 ½에서 직접 확인한다. 8장의 페르미온 고리에 붙는 음의 부호도 반대칭화의 부호다. 그 전에 16장이 이 장의 상태들을 생성·소멸 연산자로 다시 쓴다.</p></div>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>21장(페르미온과 유카와 계)의 초대각합에서 페르미온의 몫이 음수인 것은 교환의 부호가 고리에 남은 것이다. 1장은 식 <a class="ref" href="#eq-fermi-gas-energy"></a>의 바닥 상태 결과를 온도가 있는 분포의 한 극한으로 다시 얻는다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 한 입자 상태가 셋이다. 같은 종류의 보손 둘이 가질 수 있는 일차 독립인 상태는 몇 개인가?</p><div class="opts">
+        <button class="opt">3</button>
+        <button class="opt" data-correct>6</button>
+        <button class="opt">8</button>
+        <button class="opt">9</button>
+      </div><div class="quiz-exp">둘 다 같은 상태인 것 셋과 다른 두 상태에 하나씩인 것 셋이다. \(\binom{3 + 2 - 1}2 = 6\)이다. 9는 구별 가능한 입자의 수, 3은 페르미온의 수이고 \(9 = 6 + 3\)이다. \(\lvert ab\rangle\)와 \(\lvert ba\rangle\)를 따로 세는 것이 흔한 실수다.</div></div>
+      <div class="quiz-q"><p>2. 두 전자의 공간 파동함수가 \(\phi_a(\mathbf r_1)\phi_b(\mathbf r_2) - \phi_b(\mathbf r_1)\phi_a(\mathbf r_2)\)에 비례한다. 스핀 상태로 가능한 것은?</p><div class="opts">
+        <button class="opt">단일항뿐이다</button>
+        <button class="opt">\(\lvert{+}{+}\rangle\)와 \(\lvert{-}{-}\rangle\)뿐이다</button>
+        <button class="opt" data-correct>삼중항 셋과 그 중첩이다</button>
+        <button class="opt">\(\lvert{+}{-}\rangle\)도 된다</button>
+      </div><div class="quiz-exp">공간이 반대칭이므로 스핀은 대칭이어야 한다. 대칭인 것은 \(\lvert{+}{+}\rangle\), \(\lvert{-}{-}\rangle\)과 \((\lvert{+}{-}\rangle + \lvert{-}{+}\rangle)/\sqrt2\)다. \(\lvert{+}{-}\rangle\)는 대칭도 반대칭도 아니어서 이 공간 함수와 곱하면 공준에 어긋난다. '삼중항은 두 스핀이 나란하다'는 말에서 \(m = 0\)인 상태를 빠뜨리기 쉽다.</div></div>
+      <div class="quiz-q"><p>3. 헬륨 \(1s2s\)의 1차 섭동 갈라짐 \(2K\)가 측정값의 세 배인 가장 큰 까닭은?</p><div class="opts">
+        <button class="opt">스핀끼리의 자기적인 힘을 뺐기 때문이다</button>
+        <button class="opt">상대론적 보정을 뺐기 때문이다</button>
+        <button class="opt" data-correct>바깥 전자의 궤도에 가려지지 않은 핵전하 2를 썼기 때문이다</button>
+        <button class="opt">\(1s2s\)와 \(1s2p\)가 섞이는 것을 뺐기 때문이다</button>
+      </div><div class="quiz-exp">가려진 전하를 느끼는 바깥 궤도는 더 넓게 퍼지고, 안쪽 전자와의 겹침 밀도가 작아져 \(K\)가 크게 준다. \(1s2p\)에서 전하 1을 쓰면 1.858 eV가 0.208 eV가 되어 측정값 0.254 eV에 가까워진다. 자기적인 힘은 \(10^{-4}\) eV쯤이고, \(L\)이 다른 두 배치는 섞이지 않는다.</div></div>
+      <div class="quiz-q"><p>4. 스핀 방향이 고르게 섞인 중양자(스핀 1인 보손)끼리의 산란에서 \(\theta = 90°\)의 단면적은 구별 가능한 입자로 계산한 합 \(2\lvert f(90°)\rvert^2\)의 몇 배인가?</p><div class="opts">
+        <button class="opt">2배</button>
+        <button class="opt">1배</button>
+        <button class="opt" data-correct>\(\tfrac43\)배</button>
+        <button class="opt">\(\tfrac23\)배</button>
+      </div><div class="quiz-exp">식 <a class="ref" href="#eq-identical-cross-section-spin"></a>에서 \(1 + \tfrac{(-1)^{2s}}{2s + 1} = 1 + \tfrac13\)이다. 보손이라고 언제나 두 배가 되지는 않는다. 두 스핀이 만드는 아홉 상태 가운데 반대칭인 셋에서는 공간도 반대칭이라 \(90°\)에서 0이다. \(\tfrac69\cdot4 = \tfrac83 = \tfrac43\cdot2\)로도 확인된다.</div></div>
+      <div class="quiz-q"><p>5. 슬레이터 상태 \(\lvert a{\uparrow}\,b{\downarrow}\rangle_-\)에서 두 전자의 쿨롱 에너지의 기댓값은?</p><div class="opts">
+        <button class="opt">\(J - K\)</button>
+        <button class="opt" data-correct>\(J\)</button>
+        <button class="opt">\(J + K\)</button>
+        <button class="opt">\(\tfrac12J\)</button>
+      </div><div class="quiz-exp">교환 항 \(\langle ij\vert v\vert ji\rangle\)에는 스핀의 내적 \(\langle\uparrow\vert\downarrow\rangle\)이 붙어 0이다. 이 행렬식은 단일항과 삼중항을 반반 섞은 것이므로 \(J + K\)와 \(J - K\)의 평균 \(J\)로도 읽을 수 있다. 단일항이라고 읽어 \(J + K\)로 답하는 것이 흔한 실수다.</div></div>
+      <div class="quiz-q"><p>6. 전자의 수를 그대로 두고 자유 페르미 기체의 부피를 반으로 줄였다. 압력은 몇 배가 되는가?</p><div class="opts">
+        <button class="opt">\(2^{1/3} = 1.26\)배</button>
+        <button class="opt">\(2^{2/3} = 1.59\)배</button>
+        <button class="opt">2배</button>
+        <button class="opt" data-correct>\(2^{5/3} = 3.17\)배</button>
+      </div><div class="quiz-exp">\(P = \tfrac25nE_F\)에서 \(n\)이 2배, \(E_F \propto n^{2/3}\)이 \(2^{2/3}\)배다. \(2^{1/3}\)은 \(k_F\)의, \(2^{2/3}\)은 전자 하나의 에너지의 배수다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-three-particle-states" data-level="1"><p>한 입자 상태가 \(\lvert1\rangle, \lvert2\rangle, \lvert3\rangle\)일 때 입자 셋을 생각하자. (가) 완전 대칭, 완전 반대칭인 상태의 수를 구하고, 27에서 남는 것이 몇 개인지 적어라. (나) \(\lvert112\rangle_+\)를 곱 상태로 풀어 쓰고 크기가 1인지 확인하라. (다) \(\lvert112\rangle_+\)에서 \(\sum_kh(k)\)의 기댓값이 \(2\langle1\vert h\vert1\rangle + \langle2\vert h\vert2\rangle\)임을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\binom53 = 10\), \(\binom33 = 1\)이고 \(27 - 11 = 16\)이다. 남는 16차원에는 \(S_3\)의 2차원 기약 표현이 여덟 번 들어 있다. 어느 상태도 공준을 만족하지 않으므로 동일 입자의 상태가 아니다.</p>
+        <p>(나) \(\mathcal S\lvert112\rangle = \tfrac16\cdot2\,(\lvert112\rangle + \lvert121\rangle + \lvert211\rangle)\)이다. 1을 맞바꾸는 순열 때문에 항마다 두 번 나온다. 식 <a class="ref" href="#eq-symmetrized-states"></a>의 계수는 \(\sqrt{3!/2!} = \sqrt3\)이므로</p>
+        <div class="formula">\[ \lvert112\rangle_+ = \frac{\lvert112\rangle + \lvert121\rangle + \lvert211\rangle}{\sqrt3} \]</div>
+        <p>이고 직교하는 세 항의 크기 제곱의 합은 1이다.</p>
+        <p>(다) 자리마다 기댓값이 같으므로 1번 자리의 세 배다. 1번 자리만 보면 앞의 두 항에서 \(\lvert1\rangle\), 마지막 항에서 \(\lvert2\rangle\)이고, 나머지 두 자리의 상태 \(\lvert12\rangle, \lvert21\rangle, \lvert11\rangle\)이 서로 직교하므로 섞인 항이 없다. \(3\big(\tfrac23\langle1\vert h\vert1\rangle + \tfrac13\langle2\vert h\vert2\rangle\big)\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-j-shell-pairs" data-level="1"><p>같은 지름 함수를 갖는 각운동량 \(j\)의 껍질에 같은 입자 둘이 있다. 이 문제에서 \(J\)는 직접 적분이 아니라 둘의 전체 각운동량의 양자수다. (가) 반정수 \(j\)의 페르미온이면 허용되는 \(J\)가 짝수뿐임을 보여라. (나) \(j = \tfrac72\)에서 허용되는 값을 모두 적고 상태의 수를 확인하라. (다) \(l = 2\)인 스핀 0 보손이면 어떻게 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(j \otimes j\)를 \(J\)로 묶은 상태는 교환에 \((-1)^{2j - J}\)를 얻는다(<a href="ch06.html#eq-clebsch-gordan-symmetry">6장 식 (6.10)</a>). \(2j\)가 홀수이므로 \(-1\)이려면 \(J\)가 짝수여야 한다.</p>
+        <p>(나) \(J = 0, 2, 4, 6\)이고 상태의 수는 \(1 + 5 + 9 + 13 = 28 = \binom82\)이다. 가장 큰 \(J = 7\)은 두 입자가 모두 \(m = \tfrac72\)인 상태를 품으므로 배타 원리로도 없어야 한다.</p>
+        <p>(다) \((-1)^{4 - L} = +1\)이어야 하므로 이번에도 \(L = 0, 2, 4\)다. 수는 \(1 + 5 + 9 = 15\)이고, 되풀이를 허용해 다섯에서 둘을 고르는 \(\binom62\)와 같다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-harmonic-repulsion-pair" data-level="2"><p>1차원 조화 진동자 속의 두 전자가 \(v = -\tfrac12\gamma(x_1 - x_2)^2\)(\(0 &lt; \gamma &lt; \tfrac12\))으로 서로 밀어낸다(진동자 단위). (가) 질량 중심과 상대 좌표로 나누어, 힘이 없을 때 에너지가 2인 준위에서 갈라져 나오는 단일항과 삼중항의 에너지를 정확히 구하라. (나) \(\phi_0\)과 \(\phi_1\)로 \(J\)와 \(K\)를 구해 1차 에너지를 적고, (가)의 전개와 견주어라. (다) \(\gamma = 0.1\)에서 두 값을 비교하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(X = (x_1 + x_2)/\sqrt2\), \(y = (x_1 - x_2)/\sqrt2\)로 두면 \(H = \tfrac12(P_X^2 + X^2) + \tfrac12(p_y^2 + \omega^2y^2)\), \(\omega = \sqrt{1 - 2\gamma}\)이다. 교환은 \(y \to -y\)이므로 \(y\)의 들뜬 수가 짝수면 단일항, 홀수면 삼중항이다. 단일항은 \(X\)를 한 번 들뜨게 한 \(\tfrac32 + \tfrac12\omega\), 삼중항은 \(y\)를 한 번 들뜨게 한 \(\tfrac12 + \tfrac32\omega\)다. 갈라짐은 \(1 - \omega > 0\)이다.</p>
+        <p>(나) \(\langle x\rangle_n = 0\), \(\langle x^2\rangle_0 = \tfrac12\), \(\langle x^2\rangle_1 = \tfrac32\), \(\langle0\vert x\vert1\rangle = \tfrac1{\sqrt2}\)에서</p>
+        <div class="formula">\[ \begin{aligned} J &= -\tfrac12\gamma\big(\tfrac12 + \tfrac32\big) = -\gamma \\ K &= -\tfrac12\gamma\big({-2}\cdot\tfrac12\big) = \tfrac12\gamma \end{aligned} \]</div>
+        <p>이다. 1차 에너지는 단일항 \(2 - \tfrac12\gamma\), 삼중항 \(2 - \tfrac32\gamma\)다. \(\omega = 1 - \gamma - \tfrac12\gamma^2 - \cdots\)를 (가)에 넣은 1차와 같다.</p>
+        <p>(다) \(\omega = \sqrt{0.8} = 0.894427\)이다. 단일항 1.947214(1차 1.95), 삼중항 1.841641(1차 1.85), 갈라짐 0.105573(1차 0.1)이다. 갈라짐의 오차 0.0056은 다음 항 \(\tfrac12\gamma^2 = 0.005\)의 크기다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-hbt-two-sources" data-level="2"><p>질량 \(m\)인 같은 입자 둘이 \(t = 0\)에 높이 \(z_A\)와 \(z_B\)의 두 점에서 나와, 시간 \(t\) 뒤에 높이가 \(d\)만큼 다른 두 검출기 1, 2에 하나씩 닿는다. 높이 방향만 생각하고, 한 점에서 한 점으로 가는 진폭은 <a href="ch03.html#eq-free-particle-propagator">3장 식 (3.44)</a>의 자유 전파 인자에 비례한다고 하자. (가) 함께 닿을 확률이 \(1 \pm \cos\big(\tfrac{md(z_A - z_B)}{\hbar t}\big)\)에 비례함을 보여라(\(+\)는 보손, \(-\)는 스핀을 나란히 세운 페르미온). (나) \(z_A\), \(z_B\)가 각각 표준편차 \(\sigma\)인 정규분포를 따르면 평균이 \(1 \pm e^{-d^2/\ell^2}\), \(\ell = \hbar t/(m\sigma)\)임을 보여라. (다) 15.1절의 실험에서 \(\sigma = 12\) μm, 낙하 거리는 63 cm다. ⁴He와 ³He의 \(\ell\)과 그 비를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 자유 전파 인자의 위상은 \(m(z - z')^2/(2\hbar t)\)이다. A → 1, B → 2의 진폭과 A → 2, B → 1의 진폭의 위상차에서 제곱항은 상쇄하고 \(-\tfrac m{\hbar t}(z_1 - z_2)(z_A - z_B)\)가 남는다. 크기가 같은 두 진폭을 더하거나 뺀 것의 제곱은 \(2(1 \pm \cos)\)에 비례한다.</p>
+        <p>(나) \(z_A - z_B\)는 분산이 \(2\sigma^2\)인 정규분포를 따른다. \(\langle\cos qu\rangle = e^{-q^2\langle u^2\rangle/2}\)에 \(q = md/(\hbar t)\)를 넣으면 \(e^{-q^2\sigma^2} = e^{-d^2/\ell^2}\)이다. \(d = 0\)에서 보손은 2배, 페르미온은 0이다.</p>
+        <p>(다) \(t = \sqrt{2 \times 0.63/9.81} = 0.358\) s이고 \(\ell\)은 ⁴He에서 0.47 mm, ³He에서 0.63 mm다. 비는 질량의 역비 \(4.0026/3.0160 = 1.33\)이고, 논문이 잰 비는 \(1.3 \pm 0.2\)다. 실제로 잰 봉우리와 골의 높이는 검출기의 분해능 때문에 이상적인 값 2와 0보다 훨씬 얕다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-ortho-para-hydrogen" data-level="2"><p>수소 분자 H₂의 두 양성자(스핀 ½)를 맞바꾼다. 이 문제에서 \(J\)는 분광학의 관례대로 분자의 회전 양자수이고 직접 적분이 아니다. 분자의 바닥 전자 상태와 진동 상태는 이 교환에 변하지 않는다고 하자. (가) 회전 상태 \(J\)와 핵스핀 상태의 짝을 정하라. (나) 가장 낮은 두 회전 준위의 간격을 구하라. 진동의 바닥 상태에서 \(E_J = B_0J(J+1) - DJ^2(J+1)^2\)이고 \(B_0 = B_e - \tfrac12\alpha_e\)이며, NIST Chemistry WebBook의 값은 \(B_e = 60.853\), \(\alpha_e = 3.0622\), \(D = 0.0471\) cm⁻¹이다. (다) D₂(중양자, 스핀 1)에서 짝수 \(J\)와 홀수 \(J\)의 핵스핀 상태의 수를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 두 핵을 맞바꾸면 \(\mathbf r \to -\mathbf r\)이고 회전 상태 \(Y_J^M\)은 \((-1)^J\)를 얻는다(<a href="ch07.html#eq-parity-spherical-harmonics">7장 식 (7.5)</a>). 양성자는 페르미온이므로 짝수 \(J\)는 핵스핀 단일항(파라수소, 상태 1개), 홀수 \(J\)는 삼중항(오르토수소, 상태 3개)과 짝을 짓는다.</p>
+        <p>(나) \(B_0 = 59.322\) cm⁻¹이고 \(E_1 - E_0 = 2B_0 - 4D = 118.46\) cm⁻¹ \(= 14.69\) meV다. 볼츠만 상수로 나누면 170 K다. 핵스핀을 뒤집는 일이 드물어 오르토수소는 식혀도 \(J = 1\)에 오래 머문다.</p>
+        <p>(다) 중양자는 보손이므로 짝이 거꾸로다. 짝수 \(J\)는 대칭인 핵스핀(\(I = 0, 2\), \(1 + 5 = 6\)개), 홀수 \(J\)는 반대칭인 핵스핀(\(I = 1\), 3개)이다. 스핀 \(I\)인 핵이면 수의 비가 언제나 \((I + 1) : I\)이므로, 이 비를 재면 핵의 스핀을 안다. 스핀 0인 핵이면 한쪽 \(J\)가 통째로 없다. <a href="ch05.html#eq-symmetric-top-levels">5장 식 (5.46)</a>의 대칭 팽이인 NF₃에서 \(k\)가 3의 배수인 준위와 아닌 준위의 무게가 다른 것도, F 핵 셋의 순열에 같은 조건을 건 결과다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-mott-isotropy" data-level="2"><p>식 <a class="ref" href="#eq-mott-cross-section"></a>에서 간섭항의 계수를 \(2C\), \(C = \tfrac{(-1)^{2s}}{2s+1}\)이라 쓰자. (가) \(y = \cos\theta\)로 바꾸어 \(\theta = 90°\) 둘레에서 단면적을 \(y^2\)까지 전개하라. (나) 보손에서 \(90°\)가 골에서 봉우리로 바뀌는 \(\eta\)가 \(\sqrt{3s + 2}\)임을 보이고, 페르미온에서는 언제나 골임을 보여라. (다) 알파 입자끼리(\(m_\alpha c^2 = 3727.4\) MeV)의 산란에서 이 조건이 되는 질량 중심계의 에너지를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\sin^2\tfrac\theta2 = \tfrac12(1 - y)\), \(\cos^2\tfrac\theta2 = \tfrac12(1 + y)\)이므로 괄호 안은</p>
+        <div class="formula">\[ \begin{aligned} &\frac{8(1 + y^2)}{(1 - y^2)^2} + \frac{8C}{1 - y^2}\cos\Big(\eta\ln\frac{1 - y}{1 + y}\Big) \\ &\approx 8(1 + C) \\ &\quad + 8\big[3 + C(1 - 2\eta^2)\big]y^2 \end{aligned} \]</div>
+        <p>이다. \(\ln\tfrac{1-y}{1+y} \approx -2y\)를 썼다.</p>
+        <p>(나) \(y^2\)의 계수가 0인 것은 \(2\eta^2 = 1 + 3/C\)일 때다. 보손이면 \(C = \tfrac1{2s+1}\)이라 \(\eta^2 = 3s + 2\)이고, \(\eta\)가 이보다 크면 계수가 음수, 곧 봉우리다. 페르미온이면 \(C &lt; 0\)이고 계수는 \(3 - \lvert C\rvert + 2\lvert C\rvert\eta^2 > 0\)이라 언제나 골이다. 보손의 결과는 L. F. Canto 외, arXiv:quant-ph/0003112 (v1)에 있다.</p>
+        <p>(다) \(\eta = 4\alpha\sqrt{m_rc^2/(2E)} = \sqrt2\)에서 \(E = 4\alpha^2m_rc^2\)이고, \(m_rc^2 = 1863.7\) MeV를 넣으면 \(0.397\) MeV다. 이때 \(60°\)와 \(90°\)의 단면적은 12%밖에 다르지 않다. 구별 가능한 입자의 합이라면 2.2배 다르다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-slater-matrix-elements" data-level="2"><p>같은 정규직교 기저로 만든 두 슬레이터 상태 사이의 행렬 원소를 구하자. \(\lvert\Phi\rangle\)는 \(i\)를 포함하고, \(\lvert\Phi_i^p\rangle\)는 그 자리의 \(i\)를 채우지 않은 \(p\)로 바꾼 것, \(\lvert\Phi_{ij}^{pq}\rangle\)는 \(i, j\)를 \(p, q\)로 바꾼 것이다(이름표의 순서는 바꾼 자리 그대로 둔다). (가) \(\langle\Phi_i^p\vert\sum_kh(k)\vert\Phi\rangle\)와 (나) \(\tfrac12\sum_{k \ne l}v(k, l)\)의 두 행렬 원소 \(\langle\Phi_i^p\vert\cdot\vert\Phi\rangle\), \(\langle\Phi_{ij}^{pq}\vert\cdot\vert\Phi\rangle\)를 구하라. (다) 셋 이상 다르면 어떻게 되는가? (→ 16장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p><a class="ref" href="#thm-slater-expectation"></a>의 증명 (1)은 왼쪽 상태가 달라도 성립한다. \(\langle\Phi'\vert O\vert\Phi\rangle = \sum_\sigma\operatorname{sgn}(\sigma)\langle i_1'\cdots i_N'\vert O\,P_\sigma\vert i_1\cdots i_N\rangle\)이다.</p>
+        <p>(가) \(p\)가 있는 자리에 \(h\)가 작용해야 0이 아니고, 나머지 자리는 그대로여야 하므로 \(\sigma\)는 항등원이다. \(\langle p\vert h\vert i\rangle\)이다.</p>
+        <p>(나) 하나가 다르면 \(v\)는 \(p\)의 자리와 다른 한 자리 \(j\)에 작용한다. 항등원과 두 자리의 호환이 남고, \(\tfrac12\)은 두 순서 \((k, l)\), \((l, k)\)와 상쇄한다.</p>
+        <div class="formula">\[ \sum_j\big[\langle pj\vert v\vert ij\rangle - \langle pj\vert v\vert ji\rangle\big] \]</div>
+        <p>\(j\)는 \(\Phi\)에 채운 상태 전체로 더한다(\(j = i\)인 항은 0). 둘이 다르면 \(v\)가 바로 그 두 자리에 작용해야 하므로</p>
+        <div class="formula">\[ \langle pq\vert v\vert ij\rangle - \langle pq\vert v\vert ji\rangle \]</div>
+        <p>이다. (다) 두 입자 연산자로는 두 자리만 바꿀 수 있으므로 0이다. 이 세 규칙을 부호까지 저절로 주는 것이 16장의 \(\tfrac12\sum\langle pq\vert v\vert ij\rangle a_p^\dagger a_q^\dagger a_ja_i\)다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-two-dimensional-gas" data-level="1"><p>넓이 \(A\)인 2차원 상자에 전자 \(N\)개의 자유 페르미 기체가 있다. \(n = N/A\)다. (가) \(k_F\)와 \(E/N\)을 구하라. (나) \(n = 10^{16}\) m⁻², 질량 \(m_e\)에서 \(E_F\)를 meV로 구하라. (다) 단위 에너지에 있는 상태의 수가 에너지와 무관함을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(N = 2A\cdot\pi k_F^2/(2\pi)^2\)에서 \(k_F = \sqrt{2\pi n}\)이다. \(k^2\)의 평균은 \(\int k^3dk/\int k\,dk = \tfrac12k_F^2\)이므로 \(E/N = \tfrac12E_F\)다.</p>
+        <p>(나) \(E_F = \pi\hbar^2n/m_e = 3.835 \times 10^{-22}\) J \(= 2.39\) meV다.</p>
+        <p>(다) 에너지가 \(E\) 아래인 상태의 수는 (가)의 식에서 \(Am_eE/(\pi\hbar^2)\)으로 \(E\)에 비례하므로 미분은 상수 \(Am_e/(\pi\hbar^2)\)이다. 3차원에서는 상태의 수가 \(E^{3/2}\)에 비례해 \(\sqrt E\)로 는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-white-dwarf" data-level="3"><p>백색 왜성은 타고 남은 별이 전자의 축퇴 압력으로 제 무게를 버티는 것이다. 질량 \(M\), 반지름 \(R\)이고 밀도가 고른 공으로 어림하자. 핵자 둘에 전자가 하나이므로 \(N_e = M/(2m_u)\)이고, 중력 에너지는 \(-\tfrac35GM^2/R\)이다. (가) 비상대론적인 전자의 에너지를 더해 \(R\)을 구하라. (나) 별 40 Eri B의 질량은 태양의 0.573배, 반지름은 태양의 0.01308배다(H. E. Bond 외, arXiv:1709.00478 (v1)). (가)의 값과 견주고 \(\hbar k_F/(m_ec)\)를 구하라. \(G = 6.674 \times 10^{-11}\) N·m²/kg², \(m_u = 1.6605 \times 10^{-27}\) kg, 태양은 \(1.988 \times 10^{30}\) kg, \(6.957 \times 10^8\) m다. (다) 전자가 거의 빛의 속력이면 \(\varepsilon = \hbar ck\)다. 이때 질량에 한계가 생김을 보이고 어림하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(k_F = (3\pi^2n)^{1/3} = (9\pi N_e/4)^{1/3}/R\)이므로 전자의 에너지는 \(\tfrac35N_e\tfrac{\hbar^2k_F^2}{2m_e} \propto R^{-2}\)이다. \(E = a/R^2 - b/R\)의 최소는 \(R = 2a/b\)이고</p>
+        <div class="formula">\[ R = \Big(\frac{9\pi}4\Big)^{2/3}\frac{\hbar^2N_e^{5/3}}{Gm_eM^2} \propto M^{-1/3} \]</div>
+        <p>이다. 무거울수록 작다.</p>
+        <p>(나) \(N_e = 3.43 \times 10^{56}\)이고 \(R = 8.7 \times 10^3\) km다. 관측값은 \(0.01308 \times 6.957 \times 10^5 = 9.1 \times 10^3\) km로 5% 안에서 맞는다. 실제보다 잘 맞은 것이다. 밀도가 고르다는 어림은 반지름을 작게, 비상대론은 크게 만들어 두 잘못이 서로 지운다. \(n = 1.23 \times 10^{35}\) m⁻³에서 \(\hbar k_F/(m_ec) = 0.59\)로, 비상대론은 이미 겨우 쓸 만하다.</p>
+        <p>(다) \(k\)의 평균은 \(\tfrac34k_F\)이므로 전자의 에너지는 \(\tfrac34N_e\hbar ck_F \propto M^{4/3}/R\)이고, 중력 에너지 \(\propto M^2/R\)과 \(R\)의 거듭제곱이 같다. \(M\)이 크면 어떤 \(R\)에서도 중력이 이겨 버티지 못한다. 두 계수가 같은 질량은</p>
+        <div class="formula">\[ \begin{aligned} N_e^{2/3} &= \frac54\Big(\frac{9\pi}4\Big)^{1/3}\frac{\hbar c}{G(2m_u)^2} \\ M_{\max} &= 2m_uN_e = 1.7\,M_\odot \end{aligned} \]</div>
+        <p>이다. 압력과 중력이 층마다 맞서는 방정식을 수치로 풀어 밀도의 분포까지 넣으면 \(1.46\,M_\odot\)(찬드라세카르 한계)이다(계산은 적지 않는다). \(\hbar\)와 \(c\), \(G\), 그리고 핵자의 질량만으로 별의 질량이 정해졌다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-helium-ci" data-level="3"><p>[코드] 헬륨의 두 전자가 모두 \(l = 0\)인 상태만으로 \(2\,{}^3S\)와 \(2\,{}^1S\)를 계산하라. 지름 함수 \(u = r^pe^{-ar}\)(\(p = 1, \ldots, 4\), \(a = 2, 0.6\)) 여덟 개로 한 입자 기저를 만들고, 구대칭인 구름에서는 \(1/r_{12}\)가 큰 반지름의 역수라는 것을 써서 64×64 해밀토니안을 대각화한다. (가) 갈라짐을 1차 섭동의 값, 측정값과 견주어라. (나) 두 상태의 \(\langle1/r_{12}\rangle\)를 구하라. (다) 삼중항이 낮은 까닭이 전자끼리의 밀어냄이 작아서인지 판정하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p><a class="ref" href="#code-exchange-integrals"></a>과 따로 도는 새 코드다. 필요한 적분은 모두 \(\int_0^\infty r^pe^{-ar}dr\)과, 한쪽 반지름을 다른 쪽까지만 적분한 유한 합이다. 교환 연산자 <code>swap</code>으로 만든 항을 크게 더해 대칭성이 맞지 않는 상태를 위로 밀어 올린다. 단일항에서는 바닥 상태가 첫째이므로 둘째를 고른다.</p>
+        <pre><code class="language-python">import numpy as np
+from math import factorial
+
+# 두 전자 모두 l = 0. 기저 u = r^p e^(-ar), 원자 단위
+basis = [(p, a) for a in (2.0, 0.6) for p in (1, 2, 3, 4)]
+M, Zc = len(basis), 2
+
+def mono(p, a):                  # r^p e^(-ar)의 적분
+    return factorial(p) / a**(p + 1)
+
+def half(p, a, q, b):            # 1/r12 가운데 r2 &lt; r1인 몫
+    s = sum(a**k * factorial(q + k) / factorial(k)
+            / (a + b)**(q + k + 1) for k in range(p))
+    return factorial(p - 1) / a**p * s
+
+S, h = np.zeros((M, M)), np.zeros((M, M))
+v = np.zeros((M,) * 4)           # v[a, b, c, d] = &lt;ab|1/r12|cd&gt;
+for i, (p, a) in enumerate(basis):
+    for j, (q, b) in enumerate(basis):
+        P, A = p + q, a + b
+        S[i, j] = mono(P, A)
+        T = (p * q * mono(P - 2, A) + a * b * mono(P, A)
+             - (p * b + q * a) * mono(P - 1, A)) / 2
+        h[i, j] = T - Zc * mono(P - 1, A)
+        for k, (p2, a2) in enumerate(basis):
+            for l, (q2, b2) in enumerate(basis):
+                Q, B = p2 + q2, a2 + b2
+                v[i, k, j, l] = half(P, A, Q, B) + half(Q, B, P, A)
+
+w, U = np.linalg.eigh(S)         # 정규직교 기저로 바꾼다
+X, I = U / np.sqrt(w), np.eye(M)
+h = X.T @ h @ X
+v = np.einsum("abcd,ai,bj,ck,dl", v, X, X, X, X, optimize=True)
+V = v.reshape(M * M, -1)
+H = np.kron(h, I) + np.kron(I, h) + V
+swap = np.eye(M * M).reshape(M, M, -1).transpose(1, 0, 2)
+swap = swap.reshape(M * M, -1)   # 교환 연산자 P12
+
+E = {}
+for name, sign, n in [("triplet", -1, 0), ("singlet", 1, 1)]:
+    # P12 = -sign인 쪽을 위로 밀어 올리고 n번째 준위를 고른다
+    vals, W = np.linalg.eigh(H + 100 * (np.eye(M * M) - sign * swap))
+    psi = W[:, n]
+    E[name] = vals[n]
+    print(name, f"{vals[n]:.4f} {psi @ V @ psi:.4f}")
+print(f"{27.211386 * (E['singlet'] - E['triplet']):.2f} eV")</code></pre>
+        <pre class="code-out"><code>triplet -2.1743 0.2690
+singlet -2.1442 0.2498
+0.82 eV</code></pre>
+        <p>(가) 갈라짐은 0.82 eV로(기저를 늘리면 0.818 eV에서 멈춘다), 1차 섭동의 2.389 eV에서 측정값 0.796 eV 가까이 왔다. 남은 차이는 \(l \ge 1\)인 궤도 둘을 \(L = 0\)으로 묶은 몫이다. (나) 삼중항 0.2690, 단일항 0.2498(하트리)이다. (다) 아니다. 삼중항의 밀어내는 에너지가 도리어 크다. 두 전자가 서로 피하면 핵을 덜 가려서 핵 가까이 모이고, 핵과의 에너지에서 얻는 것이 밀어냄에서 잃는 것보다 크다. 궤도를 고정한 1차 섭동은 이 변화를 볼 수 없다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

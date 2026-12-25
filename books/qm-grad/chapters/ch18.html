@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 유클리드 경로적분과 분배 함수 · 지식따개</title>
+<meta name="description" content="시간을 허수로 돌려 경로적분을 분배 함수로 바꾸고, 온도와 깁스 상태를 처음부터 세운 뒤 전달 행렬로 준위를 계산하고, 순간자로 이중 우물의 갈라짐을 앞 인자까지 구한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch18">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">18</span></div>
+    <h1 data-fill="chapter-title">유클리드 경로적분과 분배 함수</h1>
+    <p class="lead">시간을 허수로 돌리면 경로마다 붙던 위상이 양수의 무게로 바뀌고, 경로의 합은 온도가 있는 계의 분배 함수가 된다. 이 장은 온도와 분배 함수를 처음부터 정의하고, 주기 경로의 적분에서 바닥 에너지와 준위의 간격을 읽으며, 시간을 격자로 자른 전달 행렬로 그 값을 수치로 확인한다. 끝으로 섭동론에 보이지 않는 이중 우물의 갈라짐을 순간자라는 고전 해 하나에서 앞 인자까지 계산한다.</p>
+    <ul class="objectives">
+      <li>\(t = -i\tau\)에서 유클리드 작용과 측도를 유도하고, 파인만-카츠 공식이 경로적분에 주는 뜻을 말할 수 있다.</li>
+      <li>엔트로피를 최대로 하는 조건에서 \(\rho = e^{-\beta H}/Z\)를 얻고, 분배 함수에서 자유 에너지, 평균 에너지와 요동, 플랑크 분포를 계산할 수 있다.</li>
+      <li>분배 함수를 주기 경로의 적분으로 쓰고, 유클리드 상관 함수가 줄어드는 빠르기에서 준위의 간격을 읽을 수 있다.</li>
+      <li>전달 행렬로 격자 위의 경로적분을 정확히 계산하고, 간격을 0으로 보내는 외삽을 할 수 있다.</li>
+      <li>순간자의 작용, 영모드, 행렬식을 모아 이중 우물의 준위 갈라짐을 구하고, 근사의 오차를 수치 대각화와 견줄 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch04.html#def-path-integral">4장 정의 4.1의 경로적분</a>과 <a href="ch04.html#eq-short-time-propagator">4장 식 (4.4)의 짧은 시간의 전파 인자</a>, <a href="ch01.html#def-density-operator">1장 정의 1.5의 밀도 연산자</a>와 <a href="ch01.html#def-von-neumann-entropy">1장 정의 1.6의 폰 노이만 엔트로피</a>, <a href="ch03.html#eq-oscillator-spectrum">3장 식 (3.27)의 진동자의 준위</a>. '학부'는 『수리물리학』, '대학원 수리'는 『수리물리학 (대학원)』이다. <a href="../../math-phys-grad/chapters/ch11.html#eq-euclidean-semigroup">대학원 수리 11장의 허수 시간 반군</a>, <a href="../../math-phys-grad/chapters/ch16.html#thm-double-well-splitting">대학원 수리 16장의 이중 우물의 갈라짐</a>, <a href="../../math-phys-grad/chapters/ch19.html#ex-poschl-teller-determinant">대학원 수리 19장의 푀슐-텔러 행렬식</a>을 가져다 쓴다. 통계역학은 몰라도 된다. 18.2절에서 처음부터 세운다.</p>
+  </header>
+
+  <!-- ============================================================ 18.1 -->
+  <section id="s1">
+    <h2>허수 시간과 유클리드 작용</h2>
+    <p>4장의 경로적분은 정확하지만 그대로는 계산하기 어렵다. 경로마다 크기가 같은 진폭을 더하므로, 답은 거의 완전한 상쇄 끝에 남는 작은 나머지다. 컴퓨터로 경로를 뽑아 더하면 그 나머지는 오차에 묻힌다. 4장은 적분을 수렴시키려고 시간에 허수를 조금 섞었다. 그렇다면 조금이 아니라 전부 돌리면 어떤가? 이 절은 시간이 순허수일 때 경로의 합이 무엇이 되는지, 그 대가로 무엇을 잃는지를 본다.</p>
+    <h3 id="s1-rotation">시간을 돌리기</h3>
+    <p>\(H = \hat p^2/(2m) + V(\hat x)\)이고 \(V\)는 연속이며 아래로 유계라 하자. \(H\)의 스펙트럼에는 아래 끝 \(E_0\)이 있다. \(e^{-iHz/\hbar}\)에 복소수 \(z = t - i\tau\)를 넣으면 에너지 \(E\)인 성분에 \(e^{-iEt/\hbar}e^{-E\tau/\hbar}\)가 곱해진다. \(\tau \ge 0\)이면 이 수의 크기는 아무리 큰 \(E\)에서도 \(e^{-E_0\tau/\hbar}\)을 넘지 않는다. 그래서 시간 전개 연산자는 \(z\) 평면의 아래쪽 절반으로 이어지고, 거기서 \(t = 0\)으로 둔 것이 다음이다.</p>
+    <div class="formula" id="eq-wick-rotation-time">\[ \begin{gathered} t = -i\tau \\ U(-i\tau) = e^{-H\tau/\hbar} \;\; (\tau \ge 0) \end{gathered} \]</div>
+    <p>이 바꿈을 <span class="term">윅 회전</span> <span class="en">(Wick rotation)</span>, \(\tau\)를 <span class="term">허수 시간</span> 또는 유클리드 시간 <span class="en">(imaginary, Euclidean time)</span>이라 한다. 민코프스키 계량 \(-c^2dt^2 + dx^2\)에서 \(dt = -i\,d\tau\)로 두면 \(c^2d\tau^2 + dx^2\)이라는 유클리드 거리가 되어 붙은 이름이다. \(e^{-H\tau/\hbar}\)는 <a href="../../math-phys-grad/chapters/ch11.html#eq-euclidean-semigroup">대학원 수리 11장의 허수 시간 반군</a>이다. \(\tau &lt; 0\)에서는 \(E\)가 클수록 커져 유계가 아니므로, 위쪽 절반으로는 돌릴 수 없다.</p>
+    <p>잃는 것은 시간이다. \(e^{-H\tau/\hbar}\)는 유니타리가 아니라서 확률을 보존하지 않는다. 시계로 재는 어떤 과정도 아니다. 얻는 것은 두 가지다. 오래 보내면 \(E_0\)의 성분만 남고(18.4절), \(\tau\)를 온도의 역수로 읽으면 열 평형의 상태가 된다(18.2절).</p>
+
+    <h3 id="s1-action">유클리드 작용</h3>
+    <p>4장의 시간 분할을 허수 시간에서 되풀이한다. \(\tau\)를 \(N\)조각으로 나누고, 조각의 길이를 이 장부터 \(a = \tau/N\)으로 쓴다(4장의 \(\varepsilon = -ia\)에 해당한다).</p>
+    <p><b>유도.</b> (1) 대칭으로 나눈 조각 \(e^{-aV/(2\hbar)}e^{-a\hat p^2/(2m\hbar)}e^{-aV/(2\hbar)}\)의 핵에서 운동량 적분은 이제 보통의 가우스 적분이다. \(\Delta = x - y\)로 쓰면</p>
+    <div class="formula">\[ \begin{aligned} &\int\frac{dp}{2\pi\hbar}\,e^{ip\Delta/\hbar - ap^2/(2m\hbar)} \\ &= \sqrt{\frac m{2\pi\hbar a}}\;e^{-m\Delta^2/(2\hbar a)} \end{aligned} \]</div>
+    <p>이다. (2) 양 끝의 퍼텐셜 인자를 곱하면 조각 하나의 핵은</p>
+    <div class="formula" id="eq-euclidean-short-time">\[ \begin{aligned} K_a(x, y) &= \sqrt{\frac m{2\pi\hbar a}}\;\exp\Big\{-\frac1\hbar\Big[\frac{m(x - y)^2}{2a} \\ &\quad + a\,\frac{V(x) + V(y)}2\Big]\Big\} \end{aligned} \]</div>
+    <p>이다. <a href="ch04.html#eq-short-time-propagator">4장 식 (4.4)</a>에 \(\varepsilon = -ia\)를 넣은 것과 같다. 지수 안에서 두 항의 부호가 같아졌다. \((dx/dt)^2 = -(dx/d\tau)^2\)이라 운동 항의 부호가 뒤집혔기 때문이다. (3) 조각을 이으면 대괄호 안의 양이 더해진다. 그 극한을 다음과 같이 부른다.</p>
+    <div class="box def" id="def-euclidean-action"><div class="box-h">유클리드 작용</div>
+      <p>허수 시간 \(0 \le \tau' \le \tau\)의 경로 \(x(\tau')\)의 <span class="term">유클리드 작용</span> <span class="en">(Euclidean action)</span>은</p>
+      <div class="formula" id="eq-euclidean-action-functional">\[ S_E[x] = \int_0^\tau d\tau'\,\Big[\frac m2\,\dot x^2 + V(x)\Big] \]</div>
+      <p>이다. 점은 \(\tau'\)에 대한 미분이다. 운동 에너지와 퍼텐셜의 <b>합</b>을 적분한 것이고, 실시간 작용 \(S\)와는 \(iS \to -S_E\)로 이어진다.</p>
+    </div>
+    <div class="formula" id="eq-euclidean-propagator-kernel">\[ \begin{aligned} &K_E(x, x'; \tau) = \langle x\vert e^{-H\tau/\hbar}\vert x'\rangle \\ &= \int_{x(0) = x'}^{x(\tau) = x}\mathcal Dx\;e^{-S_E[x]/\hbar} \\ &\mathcal Dx = \lim_{N\to\infty}\Big(\frac m{2\pi\hbar a}\Big)^{N/2}\prod_{j=1}^{N-1}dx_j \end{aligned} \]</div>
+    <p>이것이 <span class="term">유클리드 전파 인자</span> <span class="en">(Euclidean propagator)</span>다. 실시간과 달라진 점은 셋이다. 첫째, 피적분 함수가 양수다. 상쇄가 없고, \(V\)가 아래로 유계이면 적분이 절대 수렴해 \(T \to T - i\eta\) 같은 조절이 필요 없다. 둘째, 작용이 큰 경로는 지수적으로 작은 무게를 받으므로, \(\hbar\)가 작을 때 답을 정하는 것은 작용이 <b>가장 작은</b> 경로다. 그 운동 방정식은 \(m\ddot x = +V'(x)\)로, 퍼텐셜을 뒤집은 \(-V\) 속의 뉴턴 방정식이다. 18.6절이 이것을 쓴다. 셋째, \(K_E\)는 \(\hbar\,\partial_\tau K_E = -HK_E\)를 만족한다. 슈뢰딩거 방정식에서 \(i\)가 사라진 확산 방정식이다.</p>
+    <div class="box ex" id="ex-free-euclidean-kernel"><div class="box-h">자유 입자와 열 핵</div>
+      <p>\(V = 0\)이다. (가) \(K_E\)를 구하고 <a href="../../math-phys/chapters/ch20.html#eq-heat-kernel">학부 20장의 열 핵</a>과 견주어라. (나) 전자의 확산 계수는 얼마인가? (다) 이것은 진짜 확산인가?</p>
+      <p><b>풀이.</b> (가) 폭이 다른 가우스 함수를 합성하면 분산이 더해지므로 \(N\)조각을 이어도 꼴이 그대로다.</p>
+      <div class="formula" id="eq-free-euclidean-kernel">\[ K_E(x, x'; \tau) = \sqrt{\frac m{2\pi\hbar\tau}}\;e^{-m(x - x')^2/(2\hbar\tau)} \]</div>
+      <p>열 핵 \((4\pi D\tau)^{-1/2}e^{-(x - x')^2/(4D\tau)}\)에서 \(D = \hbar/(2m)\)으로 둔 것이다. (나) \(\hbar/(2m_e) = 1.055\times10^{-34}/(1.822\times10^{-30}) = 5.79\times10^{-5}\) m²/s이다. (다) 아니다. 입자는 흩어지지 않는다. \(\hbar\tau/m\)은 경로의 합에서 무게를 갖는 경로들의 폭의 제곱일 뿐이다.</p>
+      <p><b>확인.</b> \(\tau = it\)로 되돌리면 <a href="ch04.html#eq-free-path-integral">4장 식 (4.12)의 자유 입자의 전파 인자</a>다. 조각 하나의 분산 \(\hbar a/m\)은 <a href="ch04.html#eq-step-variance">4장 식 (4.11)</a>의 \(i\hbar\varepsilon/m\)에 \(\varepsilon = -ia\)를 넣은 값이고, 여기서는 진짜 분산이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\tau\)를 \(\beta\hbar\)(18.2절의 역온도)로 읽으면 이 폭이 그 온도의 입자가 양자적으로 퍼진 크기가 된다(18.3절). 『양자장론』 19장은 같은 회전을 공간 3차원과 함께 한다.</p>
+    </div>
+    <div class="callout warn"><strong>부호 셋</strong><p>(1) \(iS/\hbar\)가 \(-S_E/\hbar\)가 된다. \(S_E\)의 부호를 반대로 정의하는 글도 있으니 무게가 \(e^{-S_E}\)인지 먼저 본다. (2) \(S_E\) 안에서 \(V\)의 부호는 \(+\)이고, 운동 방정식에서는 \(-V\) 속의 운동이 된다. 둘은 모순이 아니다. (3) \(t = +i\tau\)로 돌리면 \(e^{+H\tau/\hbar}\)가 되어 아무것도 수렴하지 않는다.</p></div>
+
+    <h3 id="s1-feynman-kac">진짜 확률이 된 경로</h3>
+    <p>여기서부터 6부 끝까지 \(\hbar = m = 1\)로 쓰고, 작용의 첨자 \(E\)도 뗀다. \(S\)는 유클리드 작용이다. 18.6절과 18.7절에서만 \(\hbar\)를 작은 매개변수로 다시 적는다.</p>
+    <p>4장은 실시간의 경로적분에 측도가 없다고 했다. 허수 시간에서는 있다. 자유 입자의 무게 \(\prod_jK_a(x_j, x_{j-1})\)은 양수이고 규격화할 수 있으므로 꺾인 경로의 확률 밀도다. 조각을 끝없이 늘린 극한이 <span class="term">위너 측도</span> <span class="en">(Wiener measure)</span>이고, 두 끝을 묶은 것을 <span class="term">브라운 다리</span> <span class="en">(Brownian bridge)</span>라 한다.</p>
+    <div class="box thm" id="thm-feynman-kac"><div class="box-h">파인만-카츠 공식</div>
+      <p>\(V\)가 \(\mathbb R\)에서 연속이고 아래로 유계이며 \(H = \tfrac12\hat p^2 + V(\hat x)\)라 하자. \(b(s)\)(\(0 \le s \le \tau\))는 \(x'\)에서 \(x\)로 가는 브라운 다리, 곧 평균이 \(x' + (x - x')s/\tau\)이고 공분산이 \(s(\tau - s')/\tau\)(\(s \le s'\))인 연속 경로의 가우스 확률 분포이고, \(\mathbb E\)는 그 평균이다. 그러면 \(\tau > 0\)에서 식 <a class="ref" href="#eq-euclidean-propagator-kernel"></a>의 \(K_E\)는</p>
+      <div class="formula" id="eq-feynman-kac">\[ \begin{aligned} K_E(x, x'; \tau) &= \frac{e^{-(x - x')^2/(2\tau)}}{\sqrt{2\pi\tau}} \\ &\times \mathbb E\Big[e^{-\int_0^\tau V(b(s))\,ds}\Big] \end{aligned} \]</div>
+      <p>이다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>(1) 식 <a class="ref" href="#eq-euclidean-propagator-kernel"></a>를 \(N\)조각으로 자르고 \(V\)가 없는 무게를 자유 입자의 \(K_E\)로 나누면, 중간 점들의 결합 확률 밀도가 된다. 가우스 분포이고, 평균과 공분산을 구하면 다리의 것을 시각 \(ja\)에서 읽은 것이다. (2) 나머지 인자는 \(e^{-a\sum_jV(x_j)}\) 꼴이고(양 끝은 절반씩), 연속 경로에서는 \(N \to \infty\)일 때 \(e^{-\int V}\)로 간다. (3) \(V \ge V_{\min}\)이면 이 인자는 \(e^{-\tau V_{\min}}\)을 넘지 않으므로, 우세 수렴 정리로 극한과 평균을 바꿀 수 있다. (4) 왼쪽이 \(e^{-H\tau}\)로 간다는 것은 허수 시간의 트로터 곱 공식이다. 브라운 다리가 연속 경로 위의 확률 분포로 있다는 것과 (4)는 증명 없이 쓴다.</p>
+        <p>출처: B. Simon, <i>A Feynman-Kac Formula for Unbounded Semigroups</i>(arXiv:math-ph/9907022 v1)의 정리 1.1이 같은 내용을 모든 \(\varphi, \psi \in L^2\)에 대한 \(\langle\varphi, e^{-tH}\psi\rangle\)의 식 (1.3)으로 적는다. 핵으로 읽은 것이 위의 식이다. 그 글의 \(H\)도 \(-\tfrac12\Delta + V\)이고, 다리는 길이 1인 것을 \(\sqrt\tau\)배 해서 쓴다.</p>
+      </details>
+    </div>
+    <p>오른쪽에는 연산자도 극한 기호도 없다. 뽑을 수 있는 경로와 그 위의 평균뿐이다. 4장에서 잰 거칠기(<a href="ch04.html#ex-path-roughness">4장 예제 4.2</a>)는 이 분포의 성질이었다. 한 걸음의 분산이 시간에 비례하므로 거의 모든 경로가 이어져 있되 미분할 수 없다. 그래서 \(S\)의 운동 항은 따로는 뜻이 없고(무한대다), 언제나 측도와 묶어 읽는다.</p>
+    <div class="box ex" id="ex-feynman-kac-first-order"><div class="box-h">짧은 허수 시간의 첫 보정</div>
+      <p>\(V = \tfrac12\omega^2x^2\)이고 \(x = x' = 0\)이다. (가) 파인만-카츠 공식에서 \(\omega^2\)의 1차까지 \(K_E(0, 0; \tau)\)를 구하라. (나) 정확한 값과 견주어라.</p>
+      <p><b>풀이.</b> (가) 지수를 1차까지 펼치면 \(\mathbb E[\int V] = \tfrac{\omega^2}2\int_0^\tau\mathbb E[b(s)^2]\,ds\)만 필요하다. 다리의 분산은 \(s(\tau - s)/\tau\)이므로</p>
+      <div class="formula" id="eq-bridge-average">\[ \begin{aligned} \int_0^\tau\frac{s(\tau - s)}\tau\,ds &= \frac{\tau^2}6 \\ K_E(0, 0; \tau) &\approx \frac1{\sqrt{2\pi\tau}}\Big(1 - \frac{\omega^2\tau^2}{12}\Big) \end{aligned} \]</div>
+      <p>이다. (나) <a href="../../math-phys-grad/chapters/ch11.html#eq-mehler-kernel">대학원 수리 11장의 멜러 핵</a>은 \(\sqrt{\omega/(2\pi\sinh\omega\tau)}\)이고, \(\sinh u = u(1 + \tfrac{u^2}6 + \cdots)\)를 넣으면 같은 식이다.</p>
+      <p><b>확인.</b> \(\omega\tau = \tfrac12\)에서 자유 입자와의 정확한 비 \(\sqrt{\omega\tau/\sinh(\omega\tau)}\)는 \(0.97955\), 1차 식은 \(0.97917\)이다. \(V \ge 0\)이면 언제나 \(K_E\)가 자유 입자의 값보다 작다는 것도 공식에서 바로 보인다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 계산을 모든 출발점에 대해 더하면 높은 온도에서 고전 통계역학으로부터 벗어나는 첫 보정이 나온다(<a class="ref" href="#prob-classical-limit-correction"></a>). 『함수적 재규격화군』 5장은 무게 \(e^{-S}\)를 처음부터 확률로 읽는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 18.2 -->
+  <section id="s2">
+    <h2>열 평형과 분배 함수</h2>
+    <p>뜨거운 커피를 방에 두면 식다가 방과 같은 온도에서 멈춘다. 그 뒤로는 아무리 기다려도 달라지지 않는다. 분자 하나하나는 여전히 바쁘게 움직이고, 어느 순간의 양자 상태를 아는 사람은 없다. 그런데도 커피의 성질은 온도라는 수 하나로 정해진다. 상태를 다 알지 못할 때 쓰는 말은 1장의 밀도 연산자다. 그렇다면 이 멈춘 상태의 \(\rho\)는 무엇이고, 온도는 그 안의 어디에 들어 있는가?</p>
+    <h3 id="s2-gibbs">가장 모르는 상태</h3>
+    <p>둘레와 에너지를 주고받으며 오래 지나 더는 변하지 않는 상태를 <span class="term">열 평형</span> <span class="en">(thermal equilibrium)</span>이라 한다. \(\rho = \sum_ip_i\lvert\psi_i\rangle\langle\psi_i\rvert\)의 켓마다 \(U(t)\)가 걸리므로 \(\rho(t) = U(t)\,\rho\,U^\dagger(t)\)이고, 이것이 모든 \(t\)에서 같으려면 \(\rho\)가 \(H\)와 교환해야 한다. 이런 \(\rho\)는 많다. 하나를 고르려면 원리가 필요하다.</p>
+    <p>통계역학은 다음을 출발점으로 삼는다. <b>가정이다.</b> 평형에 이른 계에 대해 아는 것이 평균 에너지 \(\bar E = \operatorname{Tr}\rho H\)뿐이라면, 그 상태는 이 조건을 만족하는 밀도 연산자 가운데 폰 노이만 엔트로피 \(S_{\mathrm{vN}}(\rho) = -\operatorname{Tr}\rho\ln\rho\)가 가장 큰 것이다. 이 장에서는 작용 \(S\)와 구별해 첨자를 붙인다. 엔트로피는 모르는 정도를 재는 수이므로, 더 작은 것을 고르면 알지도 못하는 것을 안다고 하는 셈이다. 정당화는 결국 실험이 한다.</p>
+    <p>에너지 고유 상태에 있을 확률 \(p_n\)만 고려하면 답은 <a href="../../math-phys/chapters/ch03.html#ex-boltzmann-max-entropy">학부 3장의 엔트로피 최대 예제</a>가 라그랑주 승수로 구했다(거기서는 \(k_B\)를 곱한 엔트로피를 썼다). \(-\sum p_n\ln p_n - \alpha(\sum p_n - 1) - \beta(\sum p_nE_n - \bar E)\)를 \(p_n\)으로 미분하면 \(\ln p_n = -1 - \alpha - \beta E_n\), 곧 \(p_n \propto e^{-\beta E_n}\)이다. 규격화 상수에 이름을 붙이고, 이것을 연산자로 적는다.</p>
+    <div class="box def" id="def-partition-function"><div class="box-h">분배 함수</div>
+      <p>\(\beta > 0\)이고 \(e^{-\beta H}\)의 대각합이 유한할 때</p>
+      <div class="formula" id="eq-partition-function">\[ Z(\beta) = \operatorname{Tr}e^{-\beta H} = \sum_ne^{-\beta E_n} \]</div>
+      <p>를 <span class="term">분배 함수</span> <span class="en">(partition function)</span>라 한다. 합은 에너지 고유 상태마다 하나씩이고, 축퇴한 준위는 축퇴도만큼 센다.</p>
+    </div>
+    <p>대각합이 유한하면 \(H\)의 스펙트럼은 띄엄띄엄한 고유값뿐이고 바닥이 있다. \(\lvert x\rvert \to \infty\)에서 \(V\)가 \(x^2\) 이상으로 커지면 조건이 맞는다. 무한한 공간의 자유 입자에서는 맞지 않아 유한한 상자에 넣어야 한다.</p>
+    <div class="box def" id="def-canonical-density-operator"><div class="box-h">열 평형의 밀도 연산자</div>
+      <p>\(\beta > 0\)에서 분배 함수가 유한할 때</p>
+      <div class="formula" id="eq-canonical-density-operator">\[ \rho_\beta = \frac{e^{-\beta H}}{Z(\beta)} \]</div>
+      <p>를 역온도 \(\beta\)의 <span class="term">깁스 상태</span> <span class="en">(Gibbs state)</span>라 한다. 에너지가 \(E_a\), \(E_b\)인 두 고유 상태에 있을 확률의 비는</p>
+      <div class="formula" id="eq-boltzmann-ratio">\[ \frac{p_a}{p_b} = e^{-\beta(E_a - E_b)} = e^{-(E_a - E_b)/(k_BT)} \]</div>
+      <p>이다. \(e^{-\beta E}\)를 <span class="term">볼츠만 인자</span> <span class="en">(Boltzmann factor)</span>라 한다. 온도와의 관계 \(\beta = 1/(k_BT)\)는 식 <a class="ref" href="#eq-inverse-temperature"></a>에서 정한다.</p>
+    </div>
+    <div class="box thm" id="thm-maximum-entropy-gibbs"><div class="box-h">깁스 상태는 엔트로피가 가장 크다</div>
+      <p>\(\beta > 0\)에서 \(Z(\beta)\)가 유한하고 \(\bar E = \operatorname{Tr}\rho_\beta H\)라 하자. \(\operatorname{Tr}\rho H = \bar E\)인 모든 밀도 연산자 \(\rho\)에 대해</p>
+      <div class="formula" id="eq-gibbs-entropy-maximum">\[ S_{\mathrm{vN}}(\rho) \le S_{\mathrm{vN}}(\rho_\beta) = \beta\bar E + \ln Z(\beta) \]</div>
+      <p>이고, 등호는 \(\rho = \rho_\beta\)일 때만 성립한다. \(\rho\)가 \(H\)와 교환하지 않아도 된다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(-\ln\rho_\beta = \beta H + \ln Z\)이고 이 연산자는 \(H\)만의 함수이므로, 평균 에너지가 \(\bar E\)인 어떤 \(\rho\)로 평균해도 \(-\operatorname{Tr}\rho\ln\rho_\beta = \beta\bar E + \ln Z\)이다. \(\rho = \rho_\beta\)로 두면 이것이 \(S_{\mathrm{vN}}(\rho_\beta)\)다. (2) \(\rho\)의 고유값과 고유벡터를 \(r_i\), \(\lvert i\rangle\), \(\rho_\beta\)의 것을 \(p_n\), \(\lvert n\rangle\)이라 하고 \(P_{in} = \lvert\langle i\vert n\rangle\rvert^2\)이라 하자. \(\sum_nP_{in} = \sum_iP_{in} = 1\)이다. 두 엔트로피의 차는</p>
+    <div class="formula">\[ \begin{aligned} &S_{\mathrm{vN}}(\rho_\beta) - S_{\mathrm{vN}}(\rho) \\ &= \operatorname{Tr}\rho(\ln\rho - \ln\rho_\beta) \\ &= \sum_{i,n}P_{in}\,r_i\ln\frac{r_i}{p_n} \\ &\ge \sum_{i,n}P_{in}(r_i - p_n) = 1 - 1 = 0 \end{aligned} \]</div>
+    <p>이다. 부등식은 \(u\ln\tfrac uv \ge u - v\)(\(u \ge 0\), \(v > 0\), 등호는 \(u = v\))에서 온다. (3) 등호이면 \(P_{in} \ne 0\)인 짝마다 \(r_i = p_n\)이므로 두 연산자가 같다. ∎</p>
+
+    <h3 id="s2-free-energy">분배 함수에서 읽는 것</h3>
+    <p>\(Z\)는 규격화 상수로 들어왔지만 평형의 모든 것이 그 안에 있다. \(\beta\)로 미분하면 \(\partial_\beta Z = -\sum_nE_ne^{-\beta E_n}\)이고, 이것을 \(Z\)로 나누면 \(-\sum_np_nE_n\)이다. 한 번 더 미분한 \(\partial_\beta^2\ln Z = Z''/Z - (Z'/Z)^2\)은 제곱의 평균에서 평균의 제곱을 뺀 것이다. 에너지의 요동은 3장처럼 \(\Delta H\)로 쓴다.</p>
+    <div class="formula" id="eq-thermal-energy-fluctuation">\[ \begin{aligned} \bar E &= -\frac{\partial\ln Z}{\partial\beta} \\ (\Delta H)^2 &= \langle H^2\rangle - \langle H\rangle^2 \\ &= \frac{\partial^2\ln Z}{\partial\beta^2} = -\frac{\partial\bar E}{\partial\beta} \end{aligned} \]</div>
+    <p>준위가 둘 이상이면 요동은 0이 아니므로, \(\bar E\)는 \(\beta\)가 커질수록 줄기만 한다. 그래서 평균 에너지를 정하면 \(\beta\)는 하나로 정해진다. 요동과 반응이 같은 양이라는 이 사실은 뒤에서 여러 번 다시 나온다.</p>
+    <p><span class="term">자유 에너지</span> <span class="en">(free energy)</span>는</p>
+    <div class="formula" id="eq-free-energy">\[ \begin{aligned} F(\beta) &= -\frac1\beta\ln Z(\beta) \\ &= \bar E - \frac1\beta\,S_{\mathrm{vN}}(\rho_\beta) \end{aligned} \]</div>
+    <p>로 정의한다. 둘째 줄은 식 <a class="ref" href="#eq-gibbs-entropy-maximum"></a>을 옮겨 적은 것이다. 엔트로피가 있는 만큼 평균 에너지보다 낮고, \(\beta \to \infty\)에서는 바닥 에너지가 된다.</p>
+
+    <h3 id="s2-temperature">온도</h3>
+    <p>승수 \(\beta\)는 무엇인가? 두 계를 맞대어 보면 드러난다. 해밀토니안이 \(H_1\), \(H_2\)인 두 계가 저마다 \(\beta_1\), \(\beta_2\)의 깁스 상태에 있었다. 둘을 약하게 맞대어, 에너지는 오가지만 전체의 해밀토니안은 \(H_1 + H_2\)로 보아도 되게 한다. 오래 지난 뒤의 평형은 두 계를 합친 전체에 <a class="ref" href="#thm-maximum-entropy-gibbs"></a>를 쓴 것, 곧 전체의 깁스 상태다. \(H_1\)과 \(H_2\)는 교환하므로</p>
+    <div class="formula">\[ \frac{e^{-\beta(H_1 + H_2)}}{Z_1(\beta)Z_2(\beta)} = \frac{e^{-\beta H_1}}{Z_1(\beta)}\otimes\frac{e^{-\beta H_2}}{Z_2(\beta)} \]</div>
+    <p>이고, 두 계는 같은 \(\beta\)의 깁스 상태에 있다. 맞댄 두 계가 평형에서 나누어 갖는 수, 곧 온도의 역할을 하는 것이 \(\beta\)다.</p>
+    <p>에너지가 어느 쪽으로 옮겨 갔는지도 정해진다. \(\beta_1 > \beta_2\)라 하자. 전체의 평균 에너지는 그대로이므로 \(\bar E_1(\beta) + \bar E_2(\beta) = \bar E_1(\beta_1) + \bar E_2(\beta_2)\)이다. 두 함수가 모두 \(\beta\)가 커질수록 줄기만 하므로, \(\beta \ge \beta_1\)이면 왼쪽이 작고 \(\beta \le \beta_2\)이면 왼쪽이 크다. 공통의 \(\beta\)는 둘 사이에 있다. 따라서 \(\bar E_1\)은 늘고 \(\bar E_2\)는 줄었다. 에너지는 \(\beta\)가 작은 쪽에서 큰 쪽으로 옮겨 가고, 작은 \(\beta\)가 뜨거운 쪽이다. 전체 에너지가 보존된다는 것과 평형이 엔트로피의 최대라는 것 말고 더 가정한 것은 없다.</p>
+    <p>눈금은 열역학에 맞춘다. 식 <a class="ref" href="#eq-gibbs-entropy-maximum"></a>을 \(\beta\)로 미분하면 식 <a class="ref" href="#eq-thermal-energy-fluctuation"></a>의 첫 줄 때문에 \(\bar E\,d\beta\)가 지워지고</p>
+    <div class="formula" id="eq-entropy-energy-slope">\[ dS_{\mathrm{vN}} = \beta\,d\bar E \]</div>
+    <p>만 남는다. 열역학은 부피가 고정된 계의 온도를 "엔트로피의 변화는 들어온 에너지를 온도로 나눈 것"으로 정한다. 열역학의 엔트로피를 \(k_BS_{\mathrm{vN}}\)으로 읽으면(<a href="../../math-phys/chapters/ch03.html#ex-boltzmann-max-entropy">학부 3장의 엔트로피 최대 예제</a>가 쓴 대응이다) 둘을 견주어 다음을 얻는다.</p>
+    <div class="formula" id="eq-inverse-temperature">\[ \beta = \frac1{k_BT} \]</div>
+    <p>온도계가 재는 온도가 이것이다. \(k_B = 8.617\times10^{-5}\) eV/K는 켈빈을 에너지로 바꾸는 상수일 뿐이고, 300 K는 25.9 meV이다. 이 책에서 온도는 늘 \(k_BT\)로 붙여 쓴다. 맨 \(T\)는 4장처럼 실시간의 전체 시간이다.</p>
+    <div class="box ex" id="ex-spin-thermal-polarization"><div class="box-h">자기장 속 전자 스핀의 편극</div>
+      <p>세기 \(B\)인 자기장 속의 전자 스핀은 <a href="ch09.html#eq-spin-magnetic-moment">9장 식 (9.48)의 스핀 자기 모멘트</a>에 따라 두 준위 \(\pm\mu_BB\)를 가진다(\(g_s = 2\)). (가) \(Z\), \(\bar E\), \((\Delta H)^2\)을 구하라. (나) 아래 준위와 위 준위에 있을 확률의 차, 곧 편극을 구하라. (다) \(B = 1\) T일 때 300 K, 4.2 K, 0.1 K의 편극은?</p>
+      <p><b>풀이.</b> (가) \(b = \mu_BB\)로 줄이면</p>
+      <div class="formula" id="eq-two-level-thermal">\[ \begin{aligned} Z &= 2\cosh\beta b \\ \bar E &= -b\tanh\beta b \\ (\Delta H)^2 &= \frac{b^2}{\cosh^2\beta b} \end{aligned} \]</div>
+      <p>이다. (나) \((e^{\beta b} - e^{-\beta b})/Z = \tanh\beta b\)이다. (다) \(\mu_BB = 5.788\times10^{-5}\) eV이고 \(\beta b\)는 차례로 \(2.24\times10^{-3}\), \(0.160\), \(6.72\)이다. 편극은 0.22%, 15.9%, 99.9997%다.</p>
+      <p><b>확인.</b> \(\langle H^2\rangle = b^2\)이므로 \((\Delta H)^2 = b^2(1 - \tanh^2\beta b)\)로도 같다. \(\beta \to 0\)이면 두 확률이 같아져 1장의 \(\rho = \mathbf 1/2\)가 되고, \(S_{\mathrm{vN}} = \ln2\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 자석으로 스핀을 정렬하려면 실온에서는 소용이 없고 극저온이 필요한 까닭이다. 스핀이 서로 맞물린 사슬에서는 같은 \(2\times2\) 계산이 <a class="ref" href="#prob-ising-transfer-matrix"></a>의 전달 행렬이 되고, 『함수적 재규격화군』 2장이 이것으로 상전이를 다룬다.</p>
+    </div>
+
+    <h3 id="s2-planck">조화 진동자와 플랑크 분포</h3>
+    <p>준위가 \(\omega(n + \tfrac12)\)이므로 \(Z\)는 등비급수다(<a href="../../math-phys-grad/chapters/ch11.html#ex-oscillator-heat-trace">대학원 수리 11장의 열 대각합</a>).</p>
+    <div class="formula" id="eq-oscillator-partition-function">\[ \begin{aligned} Z(\beta) &= \sum_{n=0}^\infty e^{-\beta\omega(n + \frac12)} \\ &= \frac{e^{-\beta\omega/2}}{1 - e^{-\beta\omega}} = \frac1{2\sinh(\beta\omega/2)} \end{aligned} \]</div>
+    <p>\(q = e^{-\beta\omega}\)로 쓰면 \(q^{1/2}/(1 - q)\)이다. <a href="ch03.html#prob-coherent-state-trace">3장 문제 3.9</a>가 결맞음 상태로 취한 대각합과 <a href="ch04.html#prob-oscillator-levels-from-propagator">4장 문제 4.4</a>가 전파 인자로 취한 대각합이 이 급수였다. \(\ln Z\)를 미분하면 \(\bar E = \tfrac\omega2 + \omega/(e^{\beta\omega} - 1)\)이다. \(H = \omega(N + \tfrac12)\)과 견주면 둘째 항은 들뜬 양자의 평균 수 \(\langle N\rangle\)에 \(\omega\)를 곱한 것이다. 단위를 되살려 적으면 다음과 같다.</p>
+    <div class="formula" id="eq-planck-distribution">\[ \langle N\rangle = \frac1{e^{\beta\omega} - 1} = \frac1{e^{\hbar\omega/(k_BT)} - 1} \]</div>
+    <p>이것이 <span class="term">플랑크 분포</span> <span class="en">(Planck distribution)</span>다. \(k_BT \gg \hbar\omega\)이면 \(\langle N\rangle \approx k_BT/(\hbar\omega)\)이고 평균 에너지는 진동수와 무관한 \(k_BT\)가 된다. 고전역학의 답이다. \(k_BT \ll \hbar\omega\)이면 \(\langle N\rangle \approx e^{-\hbar\omega/(k_BT)}\)로, 양자 하나를 들뜨게 할 에너지가 모자라 진동자가 얼어붙는다(그림 18-1).</p>
+    <figure class="diagram fig-narrow">
+      <svg viewBox="0 0 440 266" role="img" aria-label="조화 진동자의 평균 에너지를 온도에 대해 그린 것. 낮은 온도에서 2분의 1에 머물고 높은 온도에서 고전 직선에 다가간다"><defs><marker id="f1801-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="58.0" y1="216.0" x2="428.0" y2="216.0" class="s-line" marker-end="url(#f1801-a)"/><line x1="58.0" y1="216.0" x2="58.0" y2="16.0" class="s-line" marker-end="url(#f1801-a)"/><line x1="58.0" y1="216.0" x2="415.0" y2="52.2" class="s-line" stroke-dasharray="6 4"/><line x1="58.0" y1="177.0" x2="287.5" y2="177.0" class="s-faint" stroke-dasharray="3 4"/><path d="M58.0,177.0 L64.8,177.0 L70.7,177.0 L76.7,177.0 L82.6,176.9 L88.5,176.7 L94.5,176.3 L100.4,175.6 L106.3,174.6 L112.3,173.4 L118.2,172.1 L124.2,170.5 L130.1,168.9 L136.0,167.0 L142.0,165.1 L147.9,163.1 L153.8,161.1 L159.8,158.9 L165.7,156.7 L171.6,154.5 L177.6,152.2 L183.5,149.9 L189.4,147.5 L195.4,145.1 L201.3,142.7 L207.3,140.3 L213.2,137.8 L219.1,135.3 L225.1,132.8 L231.0,130.3 L236.9,127.8 L242.9,125.3 L248.8,122.7 L254.7,120.2 L260.7,117.6 L266.6,115.0 L272.5,112.5 L278.5,109.9 L284.4,107.3 L290.4,104.7 L296.3,102.1 L302.2,99.5 L308.2,96.8 L314.1,94.2 L320.0,91.6 L326.0,89.0 L331.9,86.3 L337.8,83.7 L343.8,81.0 L349.7,78.4 L355.6,75.7 L361.6,73.1 L367.5,70.4 L373.5,67.8 L379.4,65.1 L385.3,62.5 L391.3,59.8 L397.2,57.1 L403.1,54.5 L409.1,51.8 L415.0,49.1" class="s-acc" style="stroke-width:3"/><line x1="228.0" y1="216.0" x2="228.0" y2="221.0" class="s-line"/><text x="228.0" y="236.0" class="t-dim" text-anchor="middle">1</text><line x1="53.0" y1="138.0" x2="58.0" y2="138.0" class="s-line"/><text x="48.0" y="142.0" class="t-dim" text-anchor="end">1</text><line x1="398.0" y1="216.0" x2="398.0" y2="221.0" class="s-line"/><text x="398.0" y="236.0" class="t-dim" text-anchor="middle">2</text><line x1="53.0" y1="60.0" x2="58.0" y2="60.0" class="s-line"/><text x="48.0" y="64.0" class="t-dim" text-anchor="end">2</text><text x="48.0" y="181.0" class="t-dim" text-anchor="end">½</text><text x="48.0" y="220.0" class="t-dim" text-anchor="end">0</text><text x="400.0" y="256.0" class="t-dim" text-anchor="end">온도 <tspan font-style="italic">k</tspan><tspan font-size="11" dy="4">B</tspan><tspan dy="-4"><tspan font-style="italic">T</tspan></tspan>/(ħ<tspan font-style="italic">ω</tspan>)</text><text x="70.0" y="24.0" class="t-dim" text-anchor="start">평균 에너지/(ħ<tspan font-style="italic">ω</tspan>)</text><text x="299.4" y="77.2" class="t" text-anchor="end">양자</text><text x="333.4" y="114.6" class="t-dim" text-anchor="start">고전</text></svg>
+      <figcaption><b>그림 18-1.</b> 조화 진동자의 평균 에너지. 파선은 고전 통계역학의 \(k_BT\)다. 낮은 온도에서는 영점 에너지 \(\tfrac12\hbar\omega\)에 머물고, \(k_BT = \hbar\omega\)에서 이미 \(1.082\,\hbar\omega\)로 고전 값과 8%만 다르다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-black-body-radiation"><div class="box-h">빛의 에너지 밀도</div>
+      <p>온도가 일정한 벽으로 둘러싸인 부피 \(\mathcal V\)의 빈 공간에 빛이 평형을 이루고 있다. 전자기장의 파수와 편광마다 진동수 \(\omega = ck\)인 조화 진동자가 하나씩 있다는 것은 『양자장론』 4장이 보인다. 여기서는 사실로 받아들인다. (가) 단위 부피, 단위 각진동수의 에너지 \(u(\omega)\)를 구하라. (나) 300 K에서 \(\hbar\omega = 10.2\) eV(수소의 \(1s\)–\(2p\) 간격)와 5772 K(태양 표면)에서 2.5 eV(초록빛)인 모드의 \(\langle N\rangle\)은?</p>
+      <p><b>풀이.</b> (가) 부피 \(\mathcal V\)의 모드는 파수 공간에 \(\mathcal V\,d^3k/(2\pi)^3\)의 밀도로 있고 편광이 둘이다. \(d^3k = 4\pi k^2dk\)와 \(k = \omega/c\)를 넣으면 단위 부피의 모드 수는 \(\tfrac{\omega^2}{\pi^2c^3}d\omega\)이다. 모드마다 \(\hbar\omega\langle N\rangle\)을 곱한다.</p>
+      <div class="formula" id="eq-black-body-density">\[ u(\omega) = \frac{\omega^2}{\pi^2c^3}\cdot\frac{\hbar\omega}{e^{\hbar\omega/(k_BT)} - 1} \]</div>
+      <p>영점 에너지는 온도와 무관하고 벽과 주고받을 수 없으므로 세지 않는다. (나) \(\hbar\omega/(k_BT)\)는 394.6과 5.03이고, \(\langle N\rangle\)은 \(4\times10^{-172}\)과 \(6.6\times10^{-3}\)이다.</p>
+      <p><b>확인.</b> \(\hbar \to 0\)이면 \(u = \omega^2k_BT/(\pi^2c^3)\)이다. 모든 \(\omega\)로 적분하면 무한대가 되는 이 고전식의 실패가 양자론의 출발이었다. 식 <a class="ref" href="#eq-black-body-density"></a>의 적분은 유한하다.</p>
+      <p><b>어디에 쓰이나.</b> <a href="ch12.html#math-thermal-light">12장의 아인슈타인의 논법</a>이 빌려 쓴 두 식이 식 <a class="ref" href="#eq-boltzmann-ratio"></a>과 (가)다. 식 <a class="ref" href="#eq-boltzmann-ratio"></a>에 같은 지수 \(e^{-394.6}\)을 넣으면 방 안의 수소는 모두 \(1s\)에 있고, (나)에 따르면 그것을 들뜨게 할 빛도 없다. 『양자장론』 20장은 이 모드의 합을 허수 시간의 장으로 다시 계산한다.</p>
+    </div>
+    <div class="callout deep" data-later="frg"><strong>이 절이 하지 않은 것</strong><p>입자 수까지 주고받는 앙상블, 입자가 많아질 때 요동이 평균에 비해 사라져 온도가 날카로워지는 것, 상전이는 『함수적 재규격화군』 1부의 주제다. 평균 에너지만 아는 상태를 최대 엔트로피로 고르는 것이 왜 큰 환경에 붙은 작은 계의 실제 상태와 같은지도 그 책의 1장이 다룬다. 이 책은 자유도 하나인 계의 \(Z(\beta)\)만 있으면 된다.</p></div>
+  </section>
+
+  <!-- ============================================================ 18.3 -->
+  <section id="s3">
+    <h2>분배 함수의 경로적분 표현</h2>
+    <p>분배 함수를 얻었지만 정의는 준위의 합이다. 준위를 모르면 쓸 수 없고, 준위를 안다면 물을 것이 별로 남지 않는다. 그런데 18.1절과 18.2절을 나란히 놓으면 이상한 일치가 눈에 띈다. 시간 전개를 허수로 돌린 연산자와 열 평형의 밀도 연산자가 같은 지수 함수다. 앞의 것은 이미 경로의 적분으로 썼다. 그러면 분배 함수도 준위를 모른 채 경로를 더해 얻을 수 있어야 한다. 어떤 경로를 더해야 하는가?</p>
+    <h3 id="s3-periodic">한 바퀴 돌아오는 경로</h3>
+    <p>\(e^{-\beta H}\)는 양의 연산자이고 핵 \(K_E(x, x'; \beta)\)는 연속이므로, 대각합은 핵의 대각선을 적분한 것이다(<a href="../../math-phys-grad/chapters/ch11.html#eq-trace-kernel">대학원 수리 11장의 대각합과 핵</a>). 대각선은 \(x\)에서 떠나 허수 시간 \(\beta\) 뒤에 \(x\)로 돌아오는 경로의 합이고, 그것을 모든 \(x\)에 대해 더하면 출발점이 특별하지 않게 된다.</p>
+    <div class="formula" id="eq-partition-function-path-integral">\[ \begin{aligned} Z(\beta) &= \int dx\,K_E(x, x; \beta) \\ &= \int_{x(0) = x(\beta)}\mathcal Dx\;e^{-S[x]} \\ S[x] &= \int_0^\beta d\tau\,\Big[\frac12\dot x^2 + V(x)\Big] \end{aligned} \]<div class="where">주기 경로의 측도는 \(\displaystyle\mathcal Dx = \lim_{N\to\infty}(2\pi a)^{-N/2}\prod_{j=1}^Ndx_j\), \(a = \beta/N\)이다. 적분이 식 <a class="ref" href="#eq-euclidean-propagator-kernel"></a>보다 하나 많아 인수와 적분의 수가 같다.</div></div>
+    <p>양자역학에서 역온도 \(\beta\)는 허수 시간의 길이이고(단위를 되살리면 \(\beta\hbar\)), 분배 함수는 둘레가 \(\beta\)인 원 위의 경로를 모두 더한 것이다. 주기성은 계의 성질이 아니라 대각합의 성질이다. 어떤 \(V\)에서나 성립하고, 페르미온이면 대각합이 부호를 하나 더 만들어 반주기가 된다(<a href="../../math-phys-grad/chapters/ch20.html#thm-fermion-coherent-states">대학원 수리 20장의 페르미온 결맞음 상태</a>).</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 216" role="img" aria-label="짧은 허수 시간 0.5의 주기 경로 셋. 저마다 거의 제자리에 있다"><line x1="46.0" y1="104.0" x2="358.0" y2="104.0" class="s-faint"/><line x1="46.0" y1="16.0" x2="46.0" y2="190.0" class="s-line"/><line x1="346.0" y1="16.0" x2="346.0" y2="190.0" class="s-line" stroke-dasharray="4 4"/><path d="M46,127.5l3,6.5 3,-2.4 3,1.2 3,0.1 3,0 3,1.8 3,-3.3 3,-1.7 3,-6.5 3,3.5 3,1.9 3,0.7 3,0.8 3,0.1 3,-1.8 3,-2.3 3,-0.4 3,-2.2 3,0.7 3,-1.1 3,-2.4 3,1.3 3,1.7 3,-0.5 3,-1.5 3,-1.7 3,3.4 3,0.9 3,-0.6 3,2.9 3,-0.3 3,-1.4 3,0.9 3,1.8 3,1.2 3,5.3 3,-3.7 3,2.5 3,0.9 3,-3.1 3,-1.1 3,1.4 3,0.6 3,-2.2 3,-1.3 3,-2.6 3,0.5 3,1.1 3,-0.2 3,2.8 3,1.8 3,-1.2 3,0.7 3,2.3 3,2 3,0.1 3,3.7 3,-3.7 3,0.3 3,3.1 3,-1.6 3,1 3,-1.7 3,3.3 3,-1.9 3,-3.2 3,-0.8 3,4.2 3,-2.4 3,-2.1 3,-0.1 3,-3.1 3,2.9 3,-1.8 3,0.8 3,-3.5 3,1.4 3,0.7 3,0.7 3,-5.3 3,-0.1 3,-0.1 3,0.2 3,2.3 3,2.8 3,1.3 3,0.1 3,-2.2 3,3.8 3,-0.6 3,-0.7 3,-1.1 3,-0.2 3,2.7 3,0.3 3,-3.6 3,-3.2 3,-0.1 3,0.6 3,-1" class="s-acc" style="stroke-width:1.6"/><circle cx="46.0" cy="127.5" r="3" class="f-dim"/><circle cx="346.0" cy="127.5" r="3" class="f-dim"/><path d="M46,37l3,-0.6 3,0.4 3,-1.2 3,1.8 3,-1.4 3,-0.6 3,-1.7 3,-0.9 3,-3.4 3,1.8 3,2.5 3,6.6 3,-0.3 3,0.7 3,-0.7 3,3.1 3,-4.5 3,0 3,3.4 3,-0.1 3,-1.4 3,-2.8 3,-2.8 3,-2.7 3,2.1 3,-1.1 3,0.2 3,-2 3,1.5 3,0.8 3,4.5 3,0.1 3,0.7 3,-2.9 3,1.5 3,2.3 3,1 3,-0.5 3,1.9 3,0.2 3,-2.5 3,-2.5 3,4.4 3,2.3 3,1.8 3,0 3,-3.1 3,-1.1 3,1 3,0 3,0.9 3,1 3,2.6 3,-1.1 3,-1 3,0.7 3,-0.7 3,-0.6 3,-2 3,-2.8 3,0.3 3,-1.6 3,-2.6 3,-0.9 3,-1.2 3,4.3 3,-3.7 3,0.2 3,-2 3,-2.5 3,-1.5 3,-0.6 3,0.7 3,-1.6 3,2.5 3,-0.1 3,-1.5 3,0.5 3,-4 3,0.8 3,-0.4 3,4.2 3,2.1 3,0.2 3,0 3,2.2 3,-0.6 3,0.5 3,-1.2 3,3.5 3,-0.5 3,3.3 3,1.7 3,0.2 3,0.1 3,-2.8 3,-2.1 3,0.5 3,-0.4 3,1.2" class="s-acc2" style="stroke-width:1.6"/><circle cx="46.0" cy="37.0" r="3" class="f-dim"/><circle cx="346.0" cy="37.0" r="3" class="f-dim"/><path d="M46,83l3,2 3,1.4 3,2.1 3,2.4 3,-2.1 3,2.7 3,-3 3,0.2 3,-1 3,2.3 3,1.9 3,-0.7 3,1.6 3,0.1 3,0.3 3,0.8 3,1.1 3,1.6 3,0.2 3,2.5 3,-2.7 3,-0.1 3,-3.9 3,-0.2 3,4.3 3,-2.1 3,0.1 3,1 3,-2 3,1.3 3,1.5 3,-2.6 3,-1.4 3,-1.1 3,0.6 3,-3.4 3,-0.9 3,1.9 3,-1.2 3,-2.1 3,-1.3 3,-4.1 3,1.2 3,1.3 3,-1.3 3,-3.1 3,-4.6 3,2 3,-0.8 3,-1.3 3,-0.6 3,-3.2 3,3.1 3,-1.2 3,0.6 3,-0.2 3,1.9 3,-3.7 3,2.2 3,0.4 3,1.2 3,-1.2 3,-3.2 3,-2.1 3,-0.8 3,-1 3,0.6 3,1 3,-0.9 3,0.5 3,0.9 3,-1.1 3,-0.5 3,2 3,1.2 3,-1.2 3,-0.9 3,3.7 3,1.3 3,0.8 3,-0.5 3,4.2 3,-2.3 3,-1.1 3,2.5 3,-2.1 3,2 3,2.7 3,0.5 3,2.7 3,-1.5 3,-3.3 3,2.8 3,-2.8 3,2.8 3,0.3 3,3 3,4.2 3,-2 3,-3.1" class="s-line" style="stroke-width:1.6"/><circle cx="46.0" cy="83.0" r="3" class="f-dim"/><circle cx="346.0" cy="83.0" r="3" class="f-dim"/><text x="46.0" y="207.0" class="t-math" text-anchor="middle">0</text><text x="346.0" y="207.0" class="t-math" text-anchor="middle"><tspan font-style="italic">β</tspan></text><text x="196.0" y="207.0" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan></text><text x="36.0" y="108.0" class="t-dim" text-anchor="end">0</text><text x="40.0" y="26.0" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="196.0" y="14.0" class="t" text-anchor="middle">(가) <tspan font-style="italic">β</tspan> = 0.5</text></svg><svg viewBox="0 0 380 216" role="img" aria-label="긴 허수 시간 10의 주기 경로 둘. 여러 번 오르내리며 넓은 범위를 다닌다"><line x1="46.0" y1="104.0" x2="358.0" y2="104.0" class="s-faint"/><line x1="46.0" y1="16.0" x2="46.0" y2="190.0" class="s-line"/><line x1="346.0" y1="16.0" x2="346.0" y2="190.0" class="s-line" stroke-dasharray="4 4"/><path d="M46,97.9l3,29.4 3,-10.8 3,5.7 3,1.1 3,0.5 3,8.3 3,-13.9 3,-7.2 3,-28 3,16.2 3,8.7 3,3.6 3,4.1 3,1.4 3,-7.5 3,-9.7 3,-1.1 3,-9.3 3,3.3 3,-4.3 3,-10.5 3,5.9 3,7.8 3,-2.1 3,-7 3,-7.5 3,14.7 3,3.7 3,-3.5 3,12.6 3,-2 3,-6.7 3,3.3 3,7 3,4.7 3,22.8 3,-17.1 3,10.8 3,3.5 3,-14.3 3,-5.6 3,5.9 3,2.2 3,-9.9 3,-6.1 3,-12.3 3,2 3,4.1 3,-1.5 3,11.6 3,7.5 3,-6.4 3,2.3 3,9.5 3,8.1 3,0 3,15.7 3,-17.1 3,1 3,13.3 3,-7.3 3,4.1 3,-7.5 3,14.8 3,-8.4 3,-14.2 3,-2.9 3,18.6 3,-9.9 3,-9.1 3,0 3,-13.1 3,13.5 3,-7.6 3,3.8 3,-15 3,6.6 3,3.6 3,3.7 3,-23.5 3,-0.1 3,-0.1 3,0.9 3,10.2 3,12.4 3,5.7 3,0.6 3,-9.9 3,17 3,-2.5 3,-3.2 3,-4.6 3,-0.5 3,12.3 3,1.5 3,-15.8 3,-13.6 3,-0.5 3,3.1 3,-4" class="s-acc" style="stroke-width:1.6"/><circle cx="46.0" cy="97.9" r="3" class="f-dim"/><circle cx="346.0" cy="97.9" r="3" class="f-dim"/><path d="M46,93.1l3,-2.9 3,1.7 3,-5.5 3,7.8 3,-6.2 3,-2.8 3,-7.9 3,-4.4 3,-15.4 3,7.5 3,10.7 3,29.1 3,-1.8 3,2.7 3,-3.7 3,13.7 3,-20.4 3,-0.5 3,15.4 3,-0.8 3,-5.8 3,-12.5 3,-12.2 3,-12.4 3,9.7 3,-5.2 3,0.5 3,-9.2 3,6.6 3,3.1 3,19.3 3,0.1 3,2.3 3,-13.3 3,5.8 3,9.6 3,4 3,-2.6 3,7.9 3,0.4 3,-12 3,-11.2 3,19.3 3,9.8 3,7.7 3,-0.2 3,-14.1 3,-5 3,4.5 3,0.3 3,3.9 3,4.6 3,12.3 3,-4.8 3,-3.9 3,4.1 3,-2.4 3,-1.5 3,-8.1 3,-11.3 3,2.5 3,-5.6 3,-10.3 3,-3.2 3,-4 3,20.7 3,-15.7 3,2.4 3,-8 3,-9.9 3,-5.8 3,-1.4 3,3.8 3,-6.4 3,11.4 3,0 3,-6.4 3,2.8 3,-17.9 3,3.5 3,-1.9 3,18.5 3,8.7 3,0.3 3,-0.2 3,9.2 3,-3.3 3,1.6 3,-6.4 3,15.1 3,-3 3,14.4 3,6.9 3,0.4 3,-0.2 3,-12.5 3,-9.8 3,2.2 3,-2.1 3,5.2" class="s-acc2" style="stroke-width:1.6"/><circle cx="46.0" cy="93.1" r="3" class="f-dim"/><circle cx="346.0" cy="93.1" r="3" class="f-dim"/><text x="46.0" y="207.0" class="t-math" text-anchor="middle">0</text><text x="346.0" y="207.0" class="t-math" text-anchor="middle"><tspan font-style="italic">β</tspan></text><text x="196.0" y="207.0" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan></text><text x="36.0" y="108.0" class="t-dim" text-anchor="end">0</text><text x="40.0" y="26.0" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="196.0" y="14.0" class="t" text-anchor="middle">(나) <tspan font-style="italic">β</tspan> = 10</text></svg></div>
+      <figcaption><b>그림 18-2.</b> 조화 진동자(\(\omega = 1\))의 무게 \(e^{-S}\)로 뽑은 주기 경로. \(\beta\)를 100조각으로 나누고 모드마다 가우스 분포(식 <a class="ref" href="#eq-lattice-mode-eigenvalue"></a>)에서 뽑아 더했다(NumPy의 <code>default_rng(3)</code>, 솎지 않음). 양 끝의 점은 같은 자리다. (가) 뜨거우면 허수 시간이 짧아 경로가 출발점을 거의 떠나지 못한다. (나) 차가우면 여러 번 오르내리며 바닥 상태의 폭 전체를 다닌다.</figcaption>
+    </figure>
+
+    <h3 id="s3-classical">뜨거우면 고전역학</h3>
+    <p>\(\beta\)가 작으면 경로는 움직일 틈이 없다. 파인만-카츠 공식에서 다리의 폭은 \(\sqrt\beta\)쯤이므로, 그 사이에 \(V\)가 거의 변하지 않으면 \(\int V \approx \beta V(x)\)로 두어도 된다.</p>
+    <div class="formula" id="eq-classical-partition-function">\[ \begin{aligned} Z(\beta) &\approx \int\frac{dx}{\sqrt{2\pi\beta}}\,e^{-\beta V(x)} \\ &= \int\frac{dx\,dp}{2\pi}\,e^{-\beta(p^2/2 + V(x))} \end{aligned} \]</div>
+    <p>둘째 줄은 앞의 인수를 \(p\)의 가우스 적분으로 되돌려 쓴 것이다. 위상 공간에서 볼츠만 인자를 적분한 고전 통계역학의 분배 함수이고, 넓이 \(2\pi\hbar\)마다 상태를 하나로 세라는 규칙까지 따라 나왔다. 운동 에너지의 평균은 \(1/(2\beta)\), 단위를 되살리면 \(\langle p^2/(2m)\rangle = \tfrac12k_BT\)다(<a href="../../math-phys/chapters/ch03.html#ex-equipartition">학부 3장의 에너지 등분배</a>). 묽은 기체의 압력을 정하는 것이 이 평균이므로, 기체 온도계가 재는 온도도 18.2절의 것이다. 고전 극한은 여기서 \(\hbar \to 0\)이 아니라 "허수 시간이 짧다"는 말이다.</p>
+    <div class="box ex" id="ex-thermal-path-width"><div class="box-h">누가 고전적인가: 전자, 아르곤, 헬륨</div>
+      <p>단위를 되살리면 주기 경로가 퍼지는 폭은 1쯤의 수를 빼고 \(w_T = \hbar/\sqrt{mk_BT}\)이다. (가) 이것을 유도하라. (나) 300 K의 전자, 녹는점 84 K 근처의 아르곤 원자(39.95 u), 4.2 K의 헬륨 원자(4.003 u)에서 값을 구하라. (다) 고체와 액체에서 원자 사이의 거리 0.3 nm쯤과 견주어 어느 것을 고전적으로 다루어도 되는지 말하라.</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-free-euclidean-kernel"></a>의 분산 \(\hbar\tau/m\)에 허수 시간의 길이 \(\tau = \beta\hbar\)를 넣고 제곱근을 취한다. (나)</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>입자</th><th>온도</th><th>\(w_T\)</th></tr></thead>
+        <tbody>
+          <tr><td>전자</td><td>300 K</td><td>1.72 nm</td></tr>
+          <tr><td>아르곤</td><td>84 K</td><td>0.012 nm</td></tr>
+          <tr><td>헬륨</td><td>4.2 K</td><td>0.17 nm</td></tr>
+        </tbody>
+      </table></div>
+      <p>(다) 아르곤은 거리의 25분의 1만 퍼지므로 고전적으로 다루어도 된다. 전자는 이웃 원자 여럿에 걸쳐 퍼지므로 실온에서도 안 된다. 헬륨은 그 사이에 있어 양자 효과를 빼면 틀린다.</p>
+      <p><b>확인.</b> \(\hbar/\sqrt{mE}\)에서 \(E\)가 에너지이면 길이의 차원이 맞다. 질량이 전자의 약 7300배인 헬륨에서 온도까지 70분의 1로 낮추면 \(\sqrt{7300/71} \approx 10\)배 작아진다. 표와 맞는다. 원자 사이의 거리는 크기를 견주기 위한 어림이다.</p>
+      <p><b>어디에 쓰이나.</b> 통계역학의 책들이 고전 입자의 적분으로 시작해도 되는 범위를 정한다. 『함수적 재규격화군』 1장이 이 범위에서 출발한다.</p>
+    </div>
+
+    <h3 id="s3-matsubara">허용되는 진동수</h3>
+    <p>주기가 \(\beta\)인 함수는 푸리에 급수로 쓴다. 시간의 부호 관례를 따라 \(x(\tau) = \beta^{-1/2}\sum_nx_ne^{-i\omega_n\tau}\)로 두면 \(e^{-i\omega_n\beta} = 1\)에서</p>
+    <div class="formula" id="eq-matsubara-frequencies-boson">\[ \omega_n = \frac{2\pi n}\beta \;\; (n \in \mathbb Z) \]</div>
+    <p>만 허용된다. 이것이 보손의 <span class="term">마쓰바라 진동수</span> <span class="en">(Matsubara frequency)</span>다. \(x\)가 실수이므로 \(x_{-n} = x_n^*\)이다. \(n = 0\)인 모드는 경로의 평균 위치이고, 뜨거울수록 나머지 모드의 진동수가 높아져 얼어붙는다. 그림 18-2의 (가)가 이것이다. 조화 진동자에서는 모드가 모두 따로 떨어진다.</p>
+    <div class="box ex" id="ex-oscillator-matsubara"><div class="box-h">모드의 곱으로 얻는 진동자의 분배 함수</div>
+      <p>\(V = \tfrac12\omega^2x^2\)이다. (가) \(S\)를 \(x_n\)으로 적고 \(\langle\lvert x_n\rvert^2\rangle\)을 구하라. (나) \(\langle x^2\rangle\)을 구하고 플랑크 분포와 견주어라. (다) 규격화 상수를 몰라도 \(Z\)가 정해짐을 보여라.</p>
+      <p><b>풀이.</b> (가) 직교성에서</p>
+      <div class="formula" id="eq-matsubara-action">\[ S = \frac12\sum_{n\in\mathbb Z}(\omega_n^2 + \omega^2)\,\lvert x_n\rvert^2 \]</div>
+      <p>이다. 가우스 분포이므로 \(\langle\lvert x_n\rvert^2\rangle = 1/(\omega_n^2 + \omega^2)\)이다. (나) 모드의 합은 <a href="../../math-phys-grad/chapters/ch19.html#ex-zeta-circle-oscillator">대학원 수리 19장의 원 위의 진동자</a>가 구했다.</p>
+      <div class="formula" id="eq-thermal-position-variance">\[ \begin{aligned} \langle x^2\rangle &= \frac1\beta\sum_n\frac1{\omega_n^2 + \omega^2} \\ &= \frac1{2\omega}\coth\frac{\beta\omega}2 = \frac{\langle N\rangle + \frac12}\omega \end{aligned} \]</div>
+      <p>퍼텐셜 에너지 \(\tfrac12\omega^2\langle x^2\rangle\)이 \(\bar E\)의 절반이다. (다) \(Z\)를 \(\omega\)로 미분하면 지수에서 \(-\omega\int x^2\)이 내려오므로 \(\partial_\omega\ln Z = -\omega\beta\langle x^2\rangle = -\tfrac\beta2\coth\tfrac{\beta\omega}2\)이고, 적분하면 \(\ln Z = -\ln\sinh\tfrac{\beta\omega}2 + C\)이다. 상수는 \(\omega \to 0\)에서 정한다. 그때 우물이 다리의 폭보다 훨씬 넓어져 식 <a class="ref" href="#eq-classical-partition-function"></a>이 정확해지고, 값은 \(1/(\beta\omega)\)다. 따라서 \(C = -\ln2\)이고 식 <a class="ref" href="#eq-oscillator-partition-function"></a>과 같다.</p>
+      <p><b>확인.</b> 같은 답을 행렬식으로 쓰면 \(Z = \big[\det(-\partial_\tau^2 + \omega^2)\big]^{-1/2}\)이고, 제타 함수로 정한 값 \((2\sinh\tfrac{\beta\omega}2)^2\)과 상수까지 맞는다(같은 예제). (나)의 합에서 \(n = 0\)인 항 \(1/(\beta\omega^2)\)만 남기면 고전 통계역학의 값이다. 나머지가 모두 양자 효과다.</p>
+      <p><b>어디에 쓰이나.</b> 보통의 푸리에 변환 \(\int_0^\beta e^{i\omega_n\tau}x\,d\tau\)는 \(\sqrt\beta\,x_n\)이다. 이것으로 적으면 허수 시간 진동수의 적분 \(\int d\omega'/(2\pi)\)가 온도가 있을 때 \(\beta^{-1}\sum_n\)으로 바뀐다. 『양자장론』 20장의 모든 계산이 이 바꿈에서 시작한다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 18.4 -->
+  <section id="s4">
+    <h2>바닥 상태와 유클리드 상관 함수</h2>
+    <p>계를 알려면 먼저 두 숫자, 바닥 에너지와 첫 들뜬 상태까지의 간격을 묻는다. 장론에서는 진공 에너지와 입자의 질량이라 부르고, 이 책의 20장은 흐름 방정식으로 앞의 것을 구하고 뒤의 것을 어림한다. 두 숫자 모두 파동함수를 구해야 얻을 수 있을 것 같지만, 자유도가 많으면 파동함수를 적을 수조차 없다. 유클리드 경로적분에서는 두 숫자가 저절로 떠오른다. 차가운 계에서는 바닥 상태만 살아남고, 떨어진 두 시각의 상관은 간격이 정하는 빠르기로 줄어들기 때문이다. 이 절은 그 두 가지 읽는 법을 식으로 만든다.</p>
+    <h3 id="s4-ground">바닥 에너지</h3>
+    <p>\(Z = \sum e^{-\beta E_n}\)에서 바닥 준위의 축퇴도가 \(d_0\)이면 \(Z = d_0e^{-\beta E_0}\big(1 + O(e^{-\beta(E_1 - E_0)})\big)\)이므로</p>
+    <div class="formula" id="eq-ground-energy-from-partition">\[ E_0 = -\lim_{\beta\to\infty}\frac1\beta\ln Z(\beta) \]</div>
+    <p>이다. 자유 에너지의 차가운 극한이다. 끝점을 고정한 \(K_E(x, x'; \beta)\)로 해도 같은 극한을 얻고, 그것이 <a href="../../math-phys-grad/chapters/ch11.html#eq-ground-state-projection">대학원 수리 11장의 바닥 상태로의 사영</a>이다. 꿰는 예 \(g = 0.1\)에서 얼마나 빨리 다가가는지 준위 200개를 더해 보면, \(-\tfrac1\beta\ln Z\)는 \(\beta = 1, 2, 4, 8\)에서 0.22608, 0.51381, 0.55717, 0.55914다. 정확한 값 0.55915에 아래에서 다가가고, 모자란 양은 \(\beta^{-1}e^{-\beta(E_1 - E_0)}\)이다. \(\beta\)가 간격의 역수보다 몇 배만 길어도 바닥 상태만 남는다.</p>
+
+    <h3 id="s4-correlator">허수 시간의 상관 함수</h3>
+    <p>경로적분에 \(x(\tau_1)x(\tau_2)\)를 끼우면 무엇이 되는지는 <a href="ch04.html#thm-time-ordered-path-integral">4장 정리 4.5의 시간 순서 곱</a>가 답했다. 증명은 조각 사이에 \(\int dx_j\,\lvert x_j\rangle x_j\langle x_j\rvert = \hat x\)를 끼우는 것뿐이라 허수 시간에서도 한 글자 바꾸지 않고 통한다. 허수 시간의 하이젠베르크 연산자를 \(\hat x(\tau) = e^{H\tau}\,\hat x\,e^{-H\tau}\)로 쓰면</p>
+    <div class="formula" id="eq-thermal-correlator">\[ \begin{aligned} &\frac1Z\int_{x(0) = x(\beta)}\mathcal Dx\;x(\tau_1)\,x(\tau_2)\,e^{-S} \\ &= \frac1Z\operatorname{Tr}\big[e^{-\beta H}\,\mathcal T\{\hat x(\tau_1)\,\hat x(\tau_2)\}\big] \end{aligned} \]</div>
+    <p>이다(\(0 \le \tau_1, \tau_2 \le \beta\)). \(\mathcal T\)는 \(\tau\)가 큰 것을 왼쪽에 놓는다. 이것을 \(\langle x(\tau_1)x(\tau_2)\rangle\)로 줄여 쓴다. 여기서 \(\hat x(\tau)^\dagger = \hat x(-\tau)\)라서 \(\hat x(\tau)\)는 에르미트가 아니다. 시간 순서가 아니면 \(e^{+H\tau}\)가 남아 식이 발산하므로, 허수 시간에서는 순서를 고를 자유가 없다.</p>
+    <p>에너지 고유 상태로 펼치자. \(\tau = \tau_1 - \tau_2 > 0\)이고 \(\beta \to \infty\)이면 대각합에서 바닥 상태만 남고, 가운데에 \(\sum_n\lvert n\rangle\langle n\rvert\)를 끼우면</p>
+    <div class="formula" id="eq-euclidean-correlator-spectral">\[ \begin{aligned} G(\tau) &= \langle x(\tau)\,x(0)\rangle \\ &= \sum_n\lvert\langle n\vert\hat x\vert0\rangle\rvert^2\,e^{-(E_n - E_0)\lvert\tau\rvert} \end{aligned} \]</div>
+    <p>이다. 이것이 유클리드 <span class="term">상관 함수</span> <span class="en">(correlation function)</span>의 스펙트럼 표현이다. 실시간에서는 항마다 \(e^{-i(E_n - E_0)t}\)로 진동만 하므로 어느 것이 앞서는지 가려지지 않는다. 허수 시간에서는 낮은 준위의 항일수록 오래 남는다. \(\langle0\vert\hat x\vert0\rangle = 0\)이고 \(\langle1\vert\hat x\vert0\rangle \ne 0\)이면 큰 \(\tau\)에서 \(\ln G\)의 기울기가 \(-(E_1 - E_0)\)이다(그림 18-3). \(\langle0\vert\hat x\vert0\rangle \ne 0\)이면 그 제곱인 상수를 먼저 뺀다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 520 262" role="img" aria-label="유클리드 상관 함수의 로그를 허수 시간에 대해 그린 것. 결합 상수가 클수록 기울기가 가파르다"><defs><marker id="f1803-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="62.0" y1="224.0" x2="452.0" y2="224.0" class="s-line" marker-end="url(#f1803-a)"/><line x1="62.0" y1="224.0" x2="62.0" y2="10.0" class="s-line" marker-end="url(#f1803-a)"/><line x1="146.0" y1="224.0" x2="146.0" y2="229.0" class="s-line"/><text x="146.0" y="243.0" class="t-dim" text-anchor="middle">1</text><line x1="230.0" y1="224.0" x2="230.0" y2="229.0" class="s-line"/><text x="230.0" y="243.0" class="t-dim" text-anchor="middle">2</text><line x1="314.0" y1="224.0" x2="314.0" y2="229.0" class="s-line"/><text x="314.0" y="243.0" class="t-dim" text-anchor="middle">3</text><line x1="398.0" y1="224.0" x2="398.0" y2="229.0" class="s-line"/><text x="398.0" y="243.0" class="t-dim" text-anchor="middle">4</text><line x1="57.0" y1="20.0" x2="62.0" y2="20.0" class="s-line"/><text x="52.0" y="24.0" class="t-dim" text-anchor="end">0</text><line x1="57.0" y1="74.0" x2="62.0" y2="74.0" class="s-line"/><text x="52.0" y="78.0" class="t-dim" text-anchor="end">−2</text><line x1="57.0" y1="128.0" x2="62.0" y2="128.0" class="s-line"/><text x="52.0" y="132.0" class="t-dim" text-anchor="end">−4</text><line x1="57.0" y1="182.0" x2="62.0" y2="182.0" class="s-line"/><text x="52.0" y="186.0" class="t-dim" text-anchor="end">−6</text><path d="M62.0,38.7 L70.4,41.4 L78.8,44.1 L87.2,46.8 L95.6,49.5 L104.0,52.2 L112.4,54.9 L120.8,57.6 L129.2,60.3 L137.6,63.0 L146.0,65.7 L154.4,68.4 L162.8,71.1 L171.2,73.8 L179.6,76.5 L188.0,79.2 L196.4,81.9 L204.8,84.6 L213.2,87.3 L221.6,90.0 L230.0,92.7 L238.4,95.4 L246.8,98.1 L255.2,100.8 L263.6,103.5 L272.0,106.2 L280.4,108.9 L288.8,111.6 L297.2,114.3 L305.6,117.0 L314.0,119.7 L322.4,122.4 L330.8,125.1 L339.2,127.8 L347.6,130.5 L356.0,133.2 L364.4,135.9 L372.8,138.6 L381.2,141.3 L389.6,144.0 L398.0,146.7 L406.4,149.4 L414.8,152.1 L423.2,154.8 L431.6,157.5 L440.0,160.2" class="s-line" style="stroke-width:2.6"/><text x="444.2" y="162.2" class="t-math" text-anchor="start"><tspan font-style="italic">g</tspan> = 0</text><path d="M62.0,43.9 L70.4,47.2 L78.8,50.5 L87.2,53.7 L95.6,57.0 L104.0,60.3 L112.4,63.5 L120.8,66.8 L129.2,70.1 L137.6,73.3 L146.0,76.6 L154.4,79.9 L162.8,83.1 L171.2,86.4 L179.6,89.7 L188.0,92.9 L196.4,96.2 L204.8,99.5 L213.2,102.7 L221.6,106.0 L230.0,109.3 L238.4,112.6 L246.8,115.8 L255.2,119.1 L263.6,122.4 L272.0,125.6 L280.4,128.9 L288.8,132.2 L297.2,135.4 L305.6,138.7 L314.0,142.0 L322.4,145.2 L330.8,148.5 L339.2,151.8 L347.6,155.0 L356.0,158.3 L364.4,161.6 L372.8,164.8 L381.2,168.1 L389.6,171.4 L398.0,174.6 L406.4,177.9 L414.8,181.2 L423.2,184.4 L431.6,187.7 L440.0,191.0" class="s-acc" style="stroke-width:2.6"/><text x="444.2" y="199.0" class="t-math" text-anchor="start"><tspan font-style="italic">g</tspan> = 0.1</text><path d="M62.0,56.7 L70.4,61.9 L78.8,67.1 L87.2,72.4 L95.6,77.6 L104.0,82.8 L112.4,88.1 L120.8,93.3 L129.2,98.5 L137.6,103.7 L146.0,108.9 L154.4,114.2 L162.8,119.4 L171.2,124.6 L179.6,129.8 L188.0,135.1 L196.4,140.3 L204.8,145.5 L213.2,150.7 L221.6,155.9 L230.0,161.2 L238.4,166.4 L246.8,171.6 L255.2,176.8 L263.6,182.1 L272.0,187.3 L280.4,192.5 L288.8,197.7 L297.2,202.9 L305.6,208.2 L314.0,213.4 L322.4,218.6" class="s-acc2" style="stroke-width:2.6"/><text x="282.1" y="210.5" class="t-math" text-anchor="end"><tspan font-style="italic">g</tspan> = 1</text><text x="446.0" y="256.0" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan></text><text x="74.0" y="20.0" class="t-math" text-anchor="start">ln <tspan font-style="italic">G</tspan>(<tspan font-style="italic">τ</tspan>)</text></svg>
+      <figcaption><b>그림 18-3.</b> \(H = \tfrac12p^2 + \tfrac12x^2 + gx^4\)의 바닥 상태에서 \(\ln G(\tau)\). 준위와 행렬 원소를 대각화로 구해 식 <a class="ref" href="#eq-euclidean-correlator-spectral"></a>로 그렸다. 기울기는 \(-1\), \(-1.210\), \(-1.934\)로 간격 \(E_1 - E_0\)이고, 세 곡선 모두 처음부터 거의 직선이다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-euclidean-oscillator-correlator"><div class="box-h">진동자의 상관 함수</div>
+      <p>진동자에서 (가) \(\beta = \infty\)의 \(G(\tau)\)를 구하고 <a href="ch04.html#eq-oscillator-two-point">4장 식 (4.40)</a>과 견주어라. (나) \(G\)가 만족하는 미분방정식을 적어라. (다) \(\beta\)가 유한할 때 \(0 \le \tau \le \beta\)에서 구하라.</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-euclidean-correlator-spectral"></a>에서 \(\langle n\vert\hat x\vert0\rangle\)은 \(n = 1\)일 때만 \(1/\sqrt{2\omega}\)이므로</p>
+      <div class="formula" id="eq-oscillator-euclidean-correlator">\[ G(\tau) = \frac{e^{-\omega\lvert\tau\rvert}}{2\omega} \]</div>
+      <p>이다. 4장의 \(\tfrac\hbar{2m\omega}e^{-i\omega\lvert t\rvert}\)에 \(t = -i\tau\)를 넣은 것과 같다. (나) \(S = \tfrac12\int x\,(-\partial_\tau^2 + \omega^2)\,x\,d\tau\)이므로 가우스 적분의 평균은 이 연산자의 역이다.</p>
+      <div class="formula" id="eq-euclidean-green-equation">\[ \Big(-\frac{d^2}{d\tau^2} + \omega^2\Big)G(\tau) = \delta(\tau) \]</div>
+      <p>(다) 식 <a class="ref" href="#eq-euclidean-green-equation"></a>의 해 가운데 주기가 \(\beta\)인 것을 찾는다. \(0 &lt; \tau &lt; \beta\)에서 \(G'' = \omega^2G\)이고 \(\tau \to \beta - \tau\)에 대칭이므로 \(G = C\cosh\omega(\tfrac\beta2 - \tau)\)다. \(\tau = 0\)에서 도함수가 1만큼 줄어야 하므로 \(G'(0^+) = -\tfrac12\)이고</p>
+      <div class="formula" id="eq-thermal-oscillator-correlator">\[ G(\tau) = \frac{\cosh\omega(\frac\beta2 - \tau)}{2\omega\sinh\frac{\beta\omega}2} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> (다)는 \(\tau = 0\)에서 식 <a class="ref" href="#eq-thermal-position-variance"></a>의 분산이 되고, \(\beta \to \infty\)에서 (가)가 된다. (가)를 푸리에 변환하면 \(1/(p^2 + \omega^2)\)로 <a href="../../math-phys-grad/chapters/ch12.html#eq-euclidean-propagator">대학원 수리 12장의 유클리드 전파 함수</a>다. 실시간의 \(i0\)가 필요 없다.</p>
+      <p><b>어디에 쓰이나.</b> 『함수적 재규격화군』과 『양자장론』의 전파 함수 \(1/(p^2 + m^2)\)은 (가)를 공간까지 넓힌 것이고, \(\omega\)의 자리에 입자의 질량이 온다. 비조화 항이 있을 때 이 극이 어떻게 움직이는지는 <a href="ch19.html#eq-two-point-spectral">19장의 두 점 함수의 스펙트럼 표현</a>에서 본다.</p>
+    </div>
+    <p>그림 18-3의 곡선이 처음부터 직선에 가까운 것은 우연이 아니다. 기울기를 \(\Delta_{\mathrm{eff}}(\tau) = -\tfrac{d}{d\tau}\ln G\)라 하면, 이것은 \(E_n - E_0\)을 양의 무게 \(\lvert\langle n\vert\hat x\vert0\rangle\rvert^2e^{-(E_n - E_0)\tau}\)로 평균한 것이다. 평균은 가장 작은 것보다 작을 수 없고, \(\tau\)가 커지면 낮은 준위에 무게가 몰리므로 줄기만 한다. \(\tau = 0^+\)의 값은 \(-\dot G(0^+)/G(0)\)이다.</p>
+    <div class="box ex" id="ex-gap-upper-bound"><div class="box-h">바닥 상태의 폭이 주는 간격의 상한</div>
+      <p>\(V(-x) = V(x)\)라 하자. (가) \(-\dot G(0^+) = \tfrac12\)임을 보여라. (나) 간격의 상한을 바닥 상태의 \(\langle x^2\rangle\)만으로 적어라. (다) \(g = 0.1\)과 \(1\)에서 \(\langle x^2\rangle = 0.412525\), \(0.257150\)이다. 상한을 정확한 간격 \(1.210356\), \(1.934122\)와 견주어라.</p>
+      <p><b>풀이.</b> (가) \(-\dot G(0^+) = \sum_n(E_n - E_0)\lvert\langle n\vert\hat x\vert0\rangle\rvert^2\)은 이중 교환자의 평균 \(\tfrac12\langle0\vert[[\hat x, H], \hat x]\vert0\rangle\)이다. \([\hat x, H] = i\hat p\)이고 \([i\hat p, \hat x] = 1\)이므로 퍼텐셜이 무엇이든 \(\tfrac12\)이다. (나) \(G(0) = \langle x^2\rangle\)으로 나누면</p>
+      <div class="formula" id="eq-gap-upper-bound">\[ E_1 - E_0 \le \frac1{2\langle x^2\rangle} \]</div>
+      <p>이다. (다) 상한은 \(1.212047\)과 \(1.944391\)이다. 0.14%와 0.53% 높다.</p>
+      <p><b>확인.</b> 진동자에서는 \(\langle x^2\rangle = 1/(2\omega)\)이라 등호다. \(\hat x\lvert0\rangle\)이 거의 첫 들뜬 상태일수록 상한이 정확하다. (가)의 합이 퍼텐셜과 무관한 것은 <a href="ch12.html#prob-oscillator-strength-sum">12장의 진동자 세기의 합</a>과 같은 사실이다.</p>
+      <p><b>어디에 쓰이나.</b> 바닥 상태만 알고 들뜬 상태를 어림하는 방법이다. 이중 우물에서는 \(\hat x\lvert0\rangle\)에 높은 준위가 더 섞여 상한이 느슨해진다(<a class="ref" href="#prob-code-double-well-correlator"></a>). 연산자를 \(\hat x\) 말고 더 잘 골라 상한을 낮추는 것이 격자 장론에서 입자의 질량을 재는 방법이다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 18.5 -->
+  <section id="s5">
+    <h2>격자 위의 경로적분과 전달 행렬</h2>
+    <p>지금까지의 경로적분은 두 가지 경우에만 끝까지 계산되었다. 2차식이거나, 온도가 아주 높거나. 비조화 진동자의 답을 숫자로 얻으려면 시간 조각의 수 \(N\)을 유한하게 두고 적분을 실제로 해야 한다. \(N\)이 100이면 적분이 100겹이라 곧바로 하기는 어려워 보인다. 그런데 이산 작용에는 이웃한 두 시각만 함께 나온다. 이 사실 하나로 100겹의 적분이 행렬의 100제곱이 된다. 이 절은 그 행렬을 만들고, 격자의 오차가 얼마나 빨리 사라지는지 정확히 구한다.</p>
+    <h3 id="s5-lattice">격자 작용</h3>
+    <p>식 <a class="ref" href="#eq-partition-function-path-integral"></a>을 \(N\)조각에서 멈춘 것을 \(Z_N\)이라 하자. \(a = \beta/N\)이고 \(x_0 = x_N\)이다.</p>
+    <div class="formula" id="eq-lattice-action">\[ \begin{aligned} Z_N &= \int\prod_{j=1}^N\frac{dx_j}{\sqrt{2\pi a}}\;e^{-S_N} \\ S_N &= \sum_{j=1}^N\Big[\frac{(x_j - x_{j-1})^2}{2a} + a\,V(x_j)\Big] \end{aligned} \]</div>
+    <p>원 위에서는 양 끝에 반씩 나눈 퍼텐셜이 모여 점마다 \(aV(x_j)\)가 된다. 이 적분은 다른 그림으로도 읽힌다. 구슬 \(N\)개가 용수철로 이웃과 이어져 고리를 이루고, 구슬마다 퍼텐셜 \(V\)를 느낀다. \(S_N\)을 이 고리의 에너지로 보면 \(Z_N\)은 고전 통계역학의 분배 함수다. 양자 입자 하나는 고전 구슬의 고리와 같다. 자유도 하나인 양자역학이 1차원 고전 통계역학과 같은 것이고, 『함수적 재규격화군』 5장은 이 대응을 \(d\)차원으로 넓힌다.</p>
+    <div class="box def" id="def-transfer-matrix"><div class="box-h">전달 행렬</div>
+      <p>허수 시간을 한 칸 보내는 연산자</p>
+      <div class="formula" id="eq-transfer-matrix">\[ \begin{aligned} \mathsf T &= e^{-aV(\hat x)/2}\,e^{-a\hat p^2/2}\,e^{-aV(\hat x)/2} \\ \langle x\vert\mathsf T\vert y\rangle &= \frac{e^{-(x - y)^2/(2a) - a[V(x) + V(y)]/2}}{\sqrt{2\pi a}} \end{aligned} \]</div>
+      <p>를 <span class="term">전달 행렬</span> <span class="en">(transfer matrix)</span>이라 한다. 고유값 \(\lambda_0 > \lambda_1 \ge \cdots > 0\)으로 격자의 준위를 \(\lambda_n = e^{-aE_n(a)}\)라 정의한다.</p>
+    </div>
+    <p>핵은 식 <a class="ref" href="#eq-euclidean-short-time"></a>의 \(K_a\)이고, 곱해서 적분하면 행렬의 곱이다. 따라서 근사 없이</p>
+    <div class="formula" id="eq-lattice-trace">\[ Z_N = \operatorname{Tr}\mathsf T^N = \sum_ne^{-\beta E_n(a)} \]</div>
+    <p>이다. \(a\)가 유한해도 \(Z_N\)은 준위 \(E_n(a)\)를 가진 진짜 양자계의 분배 함수다. \(\mathsf T\)가 \(e^{-aV/2}e^{-a\hat p^2/4}\)와 그 수반의 곱이라 양의 연산자이기 때문이다. 핵이 어디서나 양수라는 것도 쓸모가 있다. 바닥 상태 \(\varphi\)의 절댓값 \(\lvert\varphi\rvert\)는 \(\langle\varphi\vert\mathsf T\vert\varphi\rangle\)를 줄이지 않으므로, 가장 큰 고유값의 고유함수는 마디가 없고 하나뿐이다(페론-프로베니우스 정리의 연속판). 바닥 상태에 축퇴가 없다는 것을 경로의 무게가 양수라는 사실에서 읽은 것이다.</p>
+    <p>격자의 오차는 준위가 옮겨지는 양이다. 대칭으로 나눈 곱이라 \(a\)의 짝수 차수만 나오고, 첫 항은 닫힌 꼴로 구할 수 있다.</p>
+    <div class="formula" id="eq-lattice-energy-shift">\[ E_n(a) = E_n - \frac{a^2}{24}\,\langle n\vert V'(\hat x)^2\vert n\rangle + O(a^4) \]</div>
+    <details class="proof"><summary>계산의 세부</summary>
+      <p>\(Q = \tfrac12\hat p^2\)이라 하자. <a href="../../math-phys-grad/chapters/ch03.html#eq-bch-formula">대학원 수리 3장의 베이커-캠벨-하우스도르프 공식</a>을 두 번 쓰면 \(e^{X/2}e^Ye^{X/2}\)의 로그는 \(X + Y - \tfrac1{24}[X, [X, Y]] + \tfrac1{12}[Y, [Y, X]]\)이고 다음은 5차다. \(X = -aV\), \(Y = -aQ\)를 넣고 \(-a\)로 나누면 격자의 해밀토니안은</p>
+      <div class="formula">\[ \begin{aligned} H_a &= H - \frac{a^2}{24}[V, [V, Q]] \\ &\quad + \frac{a^2}{12}[Q, [Q, V]] + O(a^4) \end{aligned} \]</div>
+      <p>이다. \([V, \hat p] = iV'\)에서 \([V, [V, Q]] = -V'^2\)이다. 둘째 항은 \(Q = H - V\)를 넣어 \([Q, [Q, V]] = [H, [H, V]] - [V, [Q, V]] = [H, [H, V]] - V'^2\)으로 바꾼다. \(H\)의 고유 상태로 평균하면 \([H, \cdot]\)은 0이므로 두 항의 합은 \(a^2\big(\tfrac1{24} - \tfrac1{12}\big)\langle V'^2\rangle\)이다. 1차 섭동론에 따라 이것이 준위의 이동이다. \(V\)가 다항식이면 연산자가 유계가 아니어서 이 전개는 점근 전개로 읽고, 아래 코드가 수치로 확인한다.</p>
+    </details>
+    <p>\(V'^2 \ge 0\)이므로 격자의 준위는 언제나 정확한 값보다 낮다(작은 \(a\)에서). 두 간격에서 잰 값으로 \(a^2\) 항을 지우면 오차가 \(a^4\)으로 줄어든다. 이렇게 \(a \to 0\)으로 보내는 것을 <span class="term">연속 극한</span> <span class="en">(continuum limit)</span>이라 한다.</p>
+
+    <h3 id="s5-oscillator">격자 위의 진동자</h3>
+    <p>진동자에서는 \(Z_N\)까지 닫힌 식으로 나온다. <b>유도.</b> (1) \(S_N\)은 2차식이고 한 칸 옮겨도 그대로이므로 평면파 \(e^{2\pi ikj/N}\)(\(k = 0, \ldots, N - 1\))로 대각화된다. \(\tfrac1{2a}\sum_kb_k\lvert\tilde x_k\rvert^2\)로 쓰면</p>
+    <div class="formula" id="eq-lattice-mode-eigenvalue">\[ \begin{aligned} b_k &= a^2\omega^2 + 4\sin^2\frac{\pi k}N \\ &= 2\cosh\theta - 2\cos\frac{2\pi k}N \\ \cosh\theta &= 1 + \tfrac12a^2\omega^2 \end{aligned} \]</div>
+    <p>이다. (2) 모드마다 가우스 적분이 \(\sqrt{2\pi a/b_k}\)이고 측도의 인수가 \(\sqrt{2\pi a}\)를 지우므로 \(Z_N = \prod_kb_k^{-1/2}\)이다. (3) \(2\cosh\theta - 2\cos\phi = e^{-\theta}(e^\theta - e^{i\phi})(e^\theta - e^{-i\phi})\)이고 \(\prod_k(z - e^{2\pi ik/N}) = z^N - 1\)이므로 곱은 \(e^{-N\theta}(e^{N\theta} - 1)^2 = 4\sinh^2(N\theta/2)\)이다.</p>
+    <div class="formula" id="eq-lattice-oscillator-partition">\[ Z_N = \frac1{2\sinh(N\theta/2)} \]</div>
+    <p>식 <a class="ref" href="#eq-oscillator-partition-function"></a>과 같은 꼴이고 \(\beta\omega\)가 \(N\theta\)로 바뀌었다. 이것으로 진동자의 분배 함수를 준위의 합, 모드의 적분, 격자의 세 가지로 얻었다. 격자의 진동자는 진동수가 \(\theta/a\)인 진동자다. \(\theta = 2\operatorname{arsinh}\tfrac{a\omega}2 &lt; a\omega\)이므로 준위가 낮고, 실시간의 조각이 준위를 높인 것과 반대다(<a href="ch04.html#prob-sliced-oscillator-exact">4장 문제 4.5</a>). \(b_k\)에는 진동수가 \(\omega_k = 2\pi k/\beta\)로 들어 있는데, \(k\)를 \(N\)만큼 바꾸어도, 곧 진동수를 \(2\pi/a\)만큼 바꾸어도 같다. 간격 \(a\)의 격자는 \(\pi/a\)보다 빠른 떨림을 구별하지 못한다. 공간의 격자에서 결정 운동량이 갖던 성질이다(<a href="ch07.html#def-crystal-momentum">7장 정의 7.3의 결정 운동량</a>).</p>
+    <div class="box calc" id="calc-oscillator-partition-lattice"><div class="box-h">두 조각과 네 조각의 진동자: \(\theta\), 모드의 곱, \(Z_N\)</div>
+      <p>\(\beta\omega = 2\)이고 \(\omega = 1\)이다. \(N = 2, 4\)에서 \(Z_N\)을 모드의 곱과 닫힌 식 <a class="ref" href="#eq-lattice-oscillator-partition"></a>의 두 가지로 구해 연속 극한과 견준다.</p>
+      <p><b>계산.</b> (1) <i>모드의 곱, \(N = 2\).</i> \(a = 1\)이므로 \(b_0 = 1\), \(b_1 = 1 + 4 = 5\)이고 \(Z_2 = 1/\sqrt5\)이다.</p>
+      <p>(2) <i>모드의 곱, \(N = 4\).</i> \(a = \tfrac12\), \(a^2\omega^2 = \tfrac14\)이다. \(4\sin^2\tfrac{\pi k}4 = 0, 2, 4, 2\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \prod_kb_k &= \frac14\cdot\frac94\cdot\frac{17}4\cdot\frac94 = \frac{1377}{256} \\ Z_4 &= \frac{16}{\sqrt{1377}} \end{aligned} \]</div>
+      <p>이다. (3) <i>닫힌 식, \(N = 4\).</i> \(\cosh\theta = \tfrac98\)이다. 배각 공식 \(\cosh2u = 2\cosh^2u - 1\)을 두 번 쓰면 \(\cosh2\theta = \tfrac{49}{32}\), \(\cosh4\theta = \tfrac{1889}{512}\)이고, \(4\sinh^2(2\theta) = 2\cosh4\theta - 2 = \tfrac{1889 - 512}{256} = \tfrac{1377}{256}\)이다.</p>
+      <p>(4) <i>연속 극한.</i> \(1/(2\sinh1)\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(Z_2 = 1/\sqrt5 = 0.447214\), \(Z_4 = 16/\sqrt{1377} = 0.431174\), 연속 극한 \(0.425459\). 격자의 바닥 에너지는 \(E_0(a) = \theta/(2a)\)이고 \(N = 4\)에서 \(\theta = 0.494933\), \(E_0 = 0.494933\)이다.</p>
+      <p><b>확인.</b> 오차 \(0.021755\)와 \(0.005715\)의 비는 3.8로, \(a\)를 반으로 줄이면 4분의 1이 된다는 \(a^2\)의 규칙에 가깝다. \(E_0(a)\)의 오차 \(-0.0051\)은 식 <a class="ref" href="#eq-lattice-energy-shift"></a>의 \(-\tfrac{a^2}{24}\langle x^2\rangle = -\tfrac1{192} = -0.0052\)와 맞는다.</p>
+    </div>
+    <div class="box code" id="code-transfer-matrix" data-run="python" data-packages="numpy" data-check="calc-oscillator-partition-lattice">
+      <div class="box-h">전달 행렬의 대각화와 연속 극한</div>
+      <p>식 <a class="ref" href="#eq-transfer-matrix"></a>의 핵을 위치 격자 201점에 놓은 행렬을 만든다. <a class="ref" href="#calc-oscillator-partition-lattice"></a>의 \(Z_2\), \(Z_4\)를 확인하고, 비조화 진동자 \(g = 0.1\)의 바닥 에너지와 간격을 \(a = 0.4, 0.2, 0.1\)에서 구해 \(a \to 0\)으로 보낸다. 위치 격자의 간격 \(h\)는 \(\sqrt a\)보다 훨씬 작아 그 오차는 보이지 않는다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 위치 격자(간격 h)에서 전달 행렬 T를 만든다. a는 허수 시간의 간격
+x = np.linspace(-6, 6, 201)
+h = x[1] - x[0]
+
+def transfer(V, a):
+    v = V(x)
+    kin = (x[:, None] - x[None, :])**2 / (2 * a)
+    pot = a * (v[:, None] + v[None, :]) / 2
+    return h * np.exp(-kin - pot) / np.sqrt(2 * np.pi * a)
+
+def levels(V, a):               # E_n(a) = -ln(고유값)/a, 아래부터
+    return -np.log(np.linalg.eigvalsh(transfer(V, a))[::-1][:3]) / a
+
+def oscillator(x):
+    return x**2 / 2
+
+def anharmonic(x):              # 꿰는 예, g = 0.1
+    return x**2 / 2 + 0.1 * x**4
+
+# 1) 손 계산 18.1: βω = 2를 N조각으로
+def Z(V, beta, N):              # Tr T^N
+    return np.sum(np.linalg.eigvalsh(transfer(V, beta / N))**N)
+
+assert abs(Z(oscillator, 2, 2) - 1 / 5**0.5) &lt; 1e-9
+assert abs(Z(oscillator, 2, 4) - 16 / 1377**0.5) &lt; 1e-9
+print("  N   Tr T^N    1/(2 sinh(Nθ/2))")
+for N in (2, 4, 16, 64):
+    theta = np.arccosh(1 + (2 / N)**2 / 2)
+    exact = 1 / (2 * np.sinh(N * theta / 2))
+    assert abs(Z(oscillator, 2, N) - exact) &lt; 1e-9
+    print(f"{N:3d}  {Z(oscillator, 2, N):.6f}  {exact:.6f}")
+print(f"  ∞            {1 / (2 * np.sinh(1)):.6f}")
+
+# 2) 넓히기: 비조화 진동자의 준위와 a → 0의 외삽
+print("  a   진동자 E_0   g=0.1 E_0   E_1 - E_0")
+E = {}
+for a in (0.4, 0.2, 0.1):
+    E[a] = levels(anharmonic, a)
+    e0 = levels(oscillator, a)[0]
+    assert abs(e0 - np.arccosh(1 + a * a / 2) / (2 * a)) &lt; 1e-9
+    gap = E[a][1] - E[a][0]
+    print(f"{a:.1f}  {e0:.6f}    {E[a][0]:.6f}   {gap:.5f}")
+ext = (4 * E[0.1] - E[0.2]) / 3         # a² 항을 없앤다
+print(f"외삽              {ext[0]:.6f}   {ext[1] - ext[0]:.5f}")
+
+# 검산: 해밀토니안을 대각화한 값, a²항의 계수 -&lt;V'^2&gt;/24
+assert abs(ext[0] - 0.5591463) &lt; 5e-6
+assert abs(ext[1] - ext[0] - 1.2103563) &lt; 2e-5
+u = np.linalg.eigh(transfer(anharmonic, 0.025))[1][:, -1]
+slope = -np.sum(u**2 * (x + 0.4 * x**3)**2) / 24
+print(f"a² 계수: {(E[0.1][0] - ext[0]) / 0.01:.4f}, "
+      f"-&lt;V'^2&gt;/24 = {slope:.4f}")</code></pre>
+      <pre class="code-out"><code>  N   Tr T^N    1/(2 sinh(Nθ/2))
+  2  0.447214  0.447214
+  4  0.431174  0.431174
+ 16  0.425822  0.425822
+ 64  0.425482  0.425482
+  ∞            0.425459
+  a   진동자 E_0   g=0.1 E_0   E_1 - E_0
+0.4  0.496725    0.553053   1.19327
+0.2  0.499170    0.557576   1.20592
+0.1  0.499792    0.558751   1.20923
+외삽              0.559142   1.21034
+a² 계수: -0.0391, -&lt;V'^2&gt;/24 = -0.0397</code></pre>
+      <p class="code-note">첫 표는 행렬의 대각합과 닫힌 식이다. 둘째 표에서 \(a\)를 반으로 줄이면 \(g = 0.1\)의 \(E_0\)과 정확한 값 0.559146의 차이가 0.0061, 0.0016, 0.0004로 4분의 1씩 준다. \(a^2\) 항을 지운 외삽은 차이를 0.000004로 줄인다. 마지막 줄은 그 \(a^2\) 항의 계수를 두 방법으로 구한 것이다. 왼쪽은 \(a = 0.1\)의 준위와 외삽한 값의 차에서, 오른쪽은 식 <a class="ref" href="#eq-lattice-energy-shift"></a>의 평균을 \(a = 0.025\) 격자의 바닥 상태로 구해 얻었다. 1%쯤의 차이는 왼쪽에 남은 \(a^4\) 항이다. 정확한 값은 해밀토니안을 진동자 기저 200차원에서 대각화한 것이다(\(x^4\)의 행렬은 더 큰 기저에서 만든 뒤 잘랐다).</p>
+    </div>
+    <div class="callout deep" data-later="qft"><strong>왜 여기서는 \(a \to 0\)이 쉬운가</strong><p>연속 극한에서 \(V\)를 손볼 필요가 없었다. \(\langle x^2\rangle\)이 유한하기 때문이다. 공간이 있는 장론에서는 한 점의 \(\langle\varphi^2\rangle\)이 \(a \to 0\)에서 발산해, 격자의 결합 상수를 \(a\)에 따라 바꾸어야 극한이 있다. 그것이 재규격화이고 『양자장론』 9~11장의 주제다. 0+1차원은 이 어려움 없이 나머지 구조를 모두 연습할 수 있는 곳이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 18.6 -->
+  <section id="s6">
+    <h2>이중 우물의 순간자</h2>
+    <p>암모니아 분자의 질소 원자는 수소 세 개가 이루는 면의 위나 아래에 있고, 바닥 준위는 그 때문에 둘로 갈라져 있다(<a href="ch07.html#ex-double-well-parity">7장 예제 7.2</a>). 한쪽 우물에서 섭동론을 하면 이 갈라짐이 나오지 않는다. 두 우물에서 얻는 급수가 모든 차수에서 똑같기 때문이다. 갈라짐은 벽을 넘나드는 데서 오는데, 실시간의 고전역학에는 에너지가 벽보다 낮으면서 벽을 넘는 경로가 없다. 허수 시간이라면 어떨까? 퍼텐셜이 뒤집히면 벽은 골짜기가 된다. 이 절은 그 골짜기를 지나는 고전 해를 찾고, 그것이 경로의 합에 주는 몫을 앞 인자까지 계산한다.</p>
+    <h3 id="s6-solution">뒤집힌 퍼텐셜의 고전 해</h3>
+    <p>여기서부터 \(\hbar\)를 되살린다(\(m = 1\)). <a href="../../math-phys-grad/chapters/ch16.html#calc-double-well-splitting">대학원 수리 16장의 이중 우물 손 계산</a>과 같은 퍼텐셜</p>
+    <div class="formula" id="eq-double-well-potential-instanton">\[ \begin{aligned} H &= -\frac{\hbar^2}2\frac{d^2}{dx^2} + V(x) \\ V(x) &= \frac12(x^2 - 1)^2 \end{aligned} \]</div>
+    <p>을 쓴다. 우물의 바닥은 \(x = \pm1\)이고 거기서 \(V'' = 4\)이므로 진동수는 \(\omega = 2\), 벽의 높이는 \(\tfrac12\)이다. 재는 양은 허수 시간 동안 왼쪽 바닥에서 오른쪽 바닥으로 가는 \(K_E(1, -1; \ell)\)이다. 허수 시간의 길이는 \(\ell = \beta\hbar\)로 쓴다. 무게가 \(e^{-S/\hbar}\)이므로 \(\hbar\)가 작으면 작용이 가장 작은 경로가 답을 정한다.</p>
+    <div class="box def" id="def-instanton"><div class="box-h">순간자</div>
+      <p>\(V\)의 최솟값이 0이고 그 자리가 둘 이상이라 하자. 유클리드 운동 방정식 \(\ddot x = V'(x)\)의 해 가운데 \(\tau \to -\infty\)에서 한 최소점, \(\tau \to +\infty\)에서 이웃한 최소점으로 가고 작용이 유한한 것을 <span class="term">순간자</span> <span class="en">(instanton)</span>라 하고, 거꾸로 가는 것을 <span class="term">반순간자</span> <span class="en">(anti-instanton)</span>라 한다.</p>
+    </div>
+    <p>방정식을 풀기 전에 작용의 아래 한계부터 보자. \(\ell \to \infty\)에서 완전제곱으로 바꾸면</p>
+    <div class="formula" id="eq-instanton-action">\[ \begin{aligned} S[x] &= \int d\tau\,\Big[\frac12\big(\dot x - \sqrt{2V}\big)^2 + \sqrt{2V}\,\dot x\Big] \\ &\ge \int_{-1}^1\sqrt{2V(x)}\,dx \\ &= \int_{-1}^1(1 - x^2)\,dx = \frac43 = S_0 \end{aligned} \]</div>
+    <p>이다. 둘째 항은 \(\tau\)의 적분이 \(x\)의 적분으로 바뀌어 경로의 모양을 잊는다. 등호는 \(\dot x = \sqrt{2V} = 1 - x^2\)일 때이고, 변수를 나누어 적분하면 해가 나온다.</p>
+    <div class="formula" id="eq-instanton-solution">\[ x_c(\tau) = \tanh(\tau - \tau_0) \]</div>
+    <p>\(\dot x_c = \sqrt{2V}\)를 한 번 더 미분하면 \(\ddot x_c = V'(x_c)\)이므로 운동 방정식의 해다. 뒤집힌 퍼텐셜 \(-V\)에서 읽으면 꼭대기 \(-1\)에 거의 멈춰 있던 공이 굴러 내려가 꼭대기 \(1\)에 겨우 이르는 운동이다(그림 18-4). 끝없이 긴 시간이 걸리지만 움직이는 것은 \(\tau_0\) 둘레의 \(1/\omega\)쯤뿐이다. 멀리서는 \(1 - \lvert x_c\rvert \approx 2e^{-\omega\lvert\tau - \tau_0\rvert}\)로 바닥에 달라붙는다. 허수 시간의 한순간에 일어나는 일이라 순간자라 부른다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 236" role="img" aria-label="이중 우물 퍼텐셜과 그것을 뒤집은 것. 뒤집은 퍼텐셜에서는 왼쪽 꼭대기에서 굴러 내려가 오른쪽 꼭대기에 이르는 운동이 있다"><defs><marker id="f1804-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f1804-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><line x1="20.0" y1="118.0" x2="362.0" y2="118.0" class="s-line" marker-end="url(#f1804-a)"/><path d="M27.2,33.4 L32.5,50.8 L37.8,65.7 L43.0,78.4 L48.2,88.9 L53.5,97.5 L58.8,104.4 L64.0,109.7 L69.3,113.5 L74.5,116.1 L79.8,117.5 L85.0,118.0 L90.2,117.6 L95.5,116.4 L100.8,114.7 L106.0,112.4 L111.2,109.8 L116.5,106.8 L121.8,103.7 L127.0,100.4 L132.2,97.1 L137.5,93.8 L142.8,90.7 L148.0,87.7 L153.2,84.9 L158.5,82.4 L163.8,80.2 L169.0,78.4 L174.2,76.9 L179.5,75.9 L184.8,75.2 L190.0,75.0 L195.2,75.2 L200.5,75.9 L205.8,76.9 L211.0,78.4 L216.2,80.2 L221.5,82.4 L226.8,84.9 L232.0,87.7 L237.2,90.7 L242.5,93.8 L247.8,97.1 L253.0,100.4 L258.2,103.7 L263.5,106.8 L268.8,109.8 L274.0,112.4 L279.2,114.7 L284.5,116.4 L289.8,117.6 L295.0,118.0 L300.2,117.5 L305.5,116.1 L310.8,113.5 L316.0,109.7 L321.2,104.4 L326.5,97.5 L331.8,88.9 L337.0,78.4 L342.2,65.7 L347.5,50.8 L352.8,33.4" class="s-line" stroke-dasharray="6 4"/><path d="M27.2,202.6 L32.5,185.2 L37.8,170.3 L43.0,157.6 L48.2,147.1 L53.5,138.5 L58.8,131.6 L64.0,126.3 L69.3,122.5 L74.5,119.9 L79.8,118.5 L85.0,118.0 L90.2,118.4 L95.5,119.6 L100.8,121.3 L106.0,123.6 L111.2,126.2 L116.5,129.2 L121.8,132.3 L127.0,135.6 L132.2,138.9 L137.5,142.2 L142.8,145.3 L148.0,148.3 L153.2,151.1 L158.5,153.6 L163.8,155.8 L169.0,157.6 L174.2,159.1 L179.5,160.1 L184.8,160.8 L190.0,161.0 L195.2,160.8 L200.5,160.1 L205.8,159.1 L211.0,157.6 L216.2,155.8 L221.5,153.6 L226.8,151.1 L232.0,148.3 L237.2,145.3 L242.5,142.2 L247.8,138.9 L253.0,135.6 L258.2,132.3 L263.5,129.2 L268.8,126.2 L274.0,123.6 L279.2,121.3 L284.5,119.6 L289.8,118.4 L295.0,118.0 L300.2,118.5 L305.5,119.9 L310.8,122.5 L316.0,126.3 L321.2,131.6 L326.5,138.5 L331.8,147.1 L337.0,157.6 L342.2,170.3 L347.5,185.2 L352.8,202.6" class="s-acc" style="stroke-width:3"/><circle cx="85.0" cy="111.0" r="6.5" class="f-acc2"/><text x="85.0" y="138.0" class="t-math" text-anchor="middle">−1</text><text x="295.0" y="138.0" class="t-math" text-anchor="middle">1</text><text x="190.0" y="65.0" class="t-math" text-anchor="middle"><tspan font-style="italic">V</tspan></text><text x="190.0" y="183.0" class="t-math" text-anchor="middle">−<tspan font-style="italic">V</tspan></text><text x="362.0" y="136.0" class="t-math" text-anchor="middle"><tspan font-style="italic">x</tspan></text><line x1="97.0" y1="96.0" x2="145.9" y2="96.0" class="s-acc2" marker-end="url(#f1804-b)"/><text x="24.0" y="20.0" class="t" text-anchor="start">(가)</text></svg><svg viewBox="0 0 380 236" role="img" aria-label="순간자 해. 허수 시간 0 둘레에서 −1에서 1로 건너가고, 작용 밀도는 그 둘레에만 몰려 있다"><defs><marker id="f1804-c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="20.0" y1="118.0" x2="364.0" y2="118.0" class="s-line" marker-end="url(#f1804-c)"/><line x1="190.0" y1="222.0" x2="190.0" y2="14.0" class="s-line" marker-end="url(#f1804-c)"/><line x1="26.0" y1="48.0" x2="354.0" y2="48.0" class="s-faint" stroke-dasharray="4 4"/><line x1="26.0" y1="188.0" x2="354.0" y2="188.0" class="s-faint" stroke-dasharray="4 4"/><path d="M26.2,118.0 L26.2,118.0 L30.4,118.0 L34.6,118.0 L38.8,118.0 L43.0,118.0 L47.2,118.0 L51.4,118.0 L55.6,118.0 L59.8,118.0 L64.0,118.0 L68.2,118.0 L72.4,118.0 L76.6,118.0 L80.8,118.0 L85.0,118.0 L89.2,117.9 L93.4,117.9 L97.6,117.8 L101.8,117.8 L106.0,117.7 L110.2,117.5 L114.4,117.2 L118.6,116.9 L122.8,116.4 L127.0,115.7 L131.2,114.7 L135.4,113.4 L139.6,111.5 L143.8,109.0 L148.0,105.7 L152.2,101.4 L156.4,96.1 L160.6,89.8 L164.8,82.6 L169.0,74.7 L173.2,66.8 L177.4,59.4 L181.6,53.3 L185.8,49.4 L190.0,48.0 L194.2,49.4 L198.4,53.3 L202.6,59.4 L206.8,66.8 L211.0,74.7 L215.2,82.6 L219.4,89.8 L223.6,96.1 L227.8,101.4 L232.0,105.7 L236.2,109.0 L240.4,111.5 L244.6,113.4 L248.8,114.7 L253.0,115.7 L257.2,116.4 L261.4,116.9 L265.6,117.2 L269.8,117.5 L274.0,117.7 L278.2,117.8 L282.4,117.8 L286.6,117.9 L290.8,117.9 L295.0,118.0 L299.2,118.0 L303.4,118.0 L307.6,118.0 L311.8,118.0 L316.0,118.0 L320.2,118.0 L324.4,118.0 L328.6,118.0 L332.8,118.0 L337.0,118.0 L341.2,118.0 L345.4,118.0 L349.6,118.0 L353.8,118.0 L353.8,118.0 Z" class="f-acc2-soft"/><path d="M26.2,187.9 L30.4,187.9 L34.6,187.9 L38.8,187.9 L43.0,187.9 L47.2,187.8 L51.4,187.8 L55.6,187.8 L59.8,187.7 L64.0,187.7 L68.2,187.6 L72.4,187.5 L76.6,187.4 L80.8,187.2 L85.0,187.1 L89.2,186.9 L93.4,186.6 L97.6,186.3 L101.8,185.9 L106.0,185.5 L110.2,184.9 L114.4,184.3 L118.6,183.5 L122.8,182.5 L127.0,181.4 L131.2,180.0 L135.4,178.3 L139.6,176.4 L143.8,174.0 L148.0,171.3 L152.2,168.1 L156.4,164.5 L160.6,160.3 L164.8,155.6 L169.0,150.3 L173.2,144.6 L177.4,138.4 L181.6,131.8 L185.8,125.0 L190.0,118.0 L194.2,111.0 L198.4,104.2 L202.6,97.6 L206.8,91.4 L211.0,85.7 L215.2,80.4 L219.4,75.7 L223.6,71.5 L227.8,67.9 L232.0,64.7 L236.2,62.0 L240.4,59.6 L244.6,57.7 L248.8,56.0 L253.0,54.6 L257.2,53.5 L261.4,52.5 L265.6,51.7 L269.8,51.1 L274.0,50.5 L278.2,50.1 L282.4,49.7 L286.6,49.4 L290.8,49.1 L295.0,48.9 L299.2,48.8 L303.4,48.6 L307.6,48.5 L311.8,48.4 L316.0,48.3 L320.2,48.3 L324.4,48.2 L328.6,48.2 L332.8,48.2 L337.0,48.1 L341.2,48.1 L345.4,48.1 L349.6,48.1 L353.8,48.1" class="s-acc" style="stroke-width:3"/><line x1="106.0" y1="118.0" x2="106.0" y2="123.0" class="s-line"/><text x="106.0" y="138.0" class="t-dim" text-anchor="middle">−2</text><line x1="274.0" y1="118.0" x2="274.0" y2="123.0" class="s-line"/><text x="274.0" y="138.0" class="t-dim" text-anchor="middle">2</text><text x="182.0" y="53.0" class="t-dim" text-anchor="end">1</text><text x="200.0" y="193.0" class="t-dim" text-anchor="start">−1</text><text x="352.0" y="138.0" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan></text><text x="261.4" y="71.6" class="t-math" text-anchor="start"><tspan font-style="italic">x</tspan><tspan font-size="11" dy="4">c</tspan></text><text x="150.1" y="81.6" class="t-dim" text-anchor="end">작용 밀도</text><text x="24.0" y="20.0" class="t" text-anchor="start">(나)</text></svg></div>
+      <figcaption><b>그림 18-4.</b> (가) 이중 우물 \(V\)(파선)와 뒤집은 \(-V\)(실선). 실시간에는 막혀 있던 두 바닥 사이가 허수 시간에는 골짜기다. (나) 순간자 \(x_c = \tanh\tau\)와 그 작용 밀도 \(\tfrac12\dot x_c^2 + V = \operatorname{sech}^4\tau\). 밀도 아래의 넓이가 \(S_0 = \tfrac43\)이다.</figcaption>
+    </figure>
+    <p>\(S_0 = \int\sqrt{2V}\,dx\)는 <a href="../../math-phys-grad/chapters/ch16.html#eq-double-well-ground-splitting">대학원 수리 16장의 갈라짐 공식</a>에 있는 WKB의 지수와 같은 적분이다. 거기서는 금지 영역에서 파동함수가 줄어드는 양이었고, 여기서는 허수 시간의 고전 경로가 드는 작용이다. 터널링의 지수를 고전 해로 읽는 이 방법은 파동함수가 없는 장론에서도 통한다.</p>
+    <div class="box ex" id="ex-instanton-units"><div class="box-h">벽의 높이, 진동수, 작용의 관계</div>
+      <p>질량이 \(m\)이고 \(V = V_b\,(x^2/b^2 - 1)^2\)이다. (가) \(\omega\)와 \(S_0\)을 구하라. (나) \(S_0/\hbar\)를 \(V_b/(\hbar\omega)\)로 적어라. (다) 퍼텐셜은 그대로 두고 질량만 \(q^2\)배가 되면 \(\omega\)와 \(S_0\)은 어떻게 변하는가?</p>
+      <p><b>풀이.</b> (가) \(V''(\pm b) = 8V_b/b^2 = m\omega^2\)이고, 완전제곱을 다시 하면 \(S_0 = \int_{-b}^b\sqrt{2mV}\,dx = \tfrac43\,b\sqrt{2mV_b}\)이다. (나) 두 식에서 \(b\)와 \(m\)을 지우면</p>
+      <div class="formula" id="eq-instanton-barrier-relation">\[ \frac{S_0}\hbar = \frac{16}3\,\frac{V_b}{\hbar\omega} \]</div>
+      <p>이다. 순간자의 지수는 벽의 높이를 양자 하나로 센 것이다. (다) \(\omega\)는 \(1/q\)배, \(S_0\)은 \(q\)배가 된다. 지수에 들어 있는 \(S_0\)이 변하므로 갈라짐은 훨씬 크게 변한다.</p>
+      <p><b>확인.</b> \(V_b = \tfrac12\), \(b = m = 1\)이면 \(\omega = 2\), \(S_0 = \tfrac43\)이고 (나)의 오른쪽은 \(\tfrac{16}3\cdot\tfrac1{4\hbar} = \tfrac4{3\hbar}\)이다.</p>
+      <p><b>어디에 쓰이나.</b> (다)를 <a class="ref" href="#ex-ammonia-isotope"></a>이 암모니아의 수소를 중수소로 바꾼 실험에 쓴다. 『양자장론』에서는 결합 상수의 역수가 \(S_0/\hbar\)의 자리에 온다.</p>
+    </div>
+
+    <h3 id="s6-amplitude">순간자 하나의 기여</h3>
+    <p>안장점 공식을 경로 공간에서 되풀이한다. 도구 둘은 대학원 수리 19장이 만들어 두었다.</p>
+    <div class="box math" id="math-instanton-zero-mode-recap"><div class="box-h">영모드가 있는 요동의 적분</div>
+      <p>\(x_c(\tau)\)가 한곳에 모인 고전 해이고, 그 둘레의 요동 연산자 \(A = -\tfrac{d^2}{d\tau^2} + V''(x_c)\)를 긴 구간에서 본다. 해를 옮긴 것도 해이므로 \(\dot x_c\)가 고유값 0인 <span class="term">영모드</span> <span class="en">(zero mode)</span>다. 요동을 규격화된 고유함수로 전개하고 모드마다 \(dc_n/\sqrt{2\pi}\)로 적분하면 고유값이 양수인 모드는 \(\lambda_n^{-1/2}\)을 준다.</p>
+      <p>(1) 영모드의 계수 \(c_0\)에 대한 적분은 해의 자리 \(\tau_0\)에 대한 적분이다(<a href="../../math-phys-grad/chapters/ch19.html#eq-collective-coordinate">대학원 수리 19장의 집단 좌표</a>).</p>
+      <div class="formula">\[ \begin{aligned} \int\frac{dc_0}{\sqrt{2\pi}} &= \sqrt{\frac{\lVert\dot x_c\rVert^2}{2\pi}}\int d\tau_0 \\ \lVert\dot x_c\rVert^2 &= \int\dot x_c^2\,d\tau \end{aligned} \]</div>
+      <p>(2) \(V''(x_c) = 4b^2 - 6b^2/\cosh^2b\tau\)이면, 고유값 0을 뺀 곱 \(\det'\)의 비는</p>
+      <div class="formula">\[ \frac{\det'A}{\det\big(-\frac{d^2}{d\tau^2} + 4b^2\big)} = \frac1{48b^2} \]</div>
+      <p>이다. 구간을 먼저 무한히 늘리고 영모드를 떼어 낸 값이다(<a href="../../math-phys-grad/chapters/ch19.html#eq-kink-determinant">대학원 수리 19장의 꺾인 해의 행렬식</a>). 그 장은 \(\hbar = 1\)이다. 여기서는 \(x = x_c + \sqrt\hbar\,y\)로 두므로 (1)에 \(1/\sqrt\hbar\)이 붙는다.</p>
+    </div>
+    <p><b>유도.</b> (1) <i>견줄 대상.</i> 순간자가 없는 경로, 곧 한 우물에 머무는 경로의 합은 우물을 진동자로 보아 멜러 핵에서 읽는다. \(\ell \gg 1/\omega\)이면</p>
+    <div class="formula" id="eq-single-well-amplitude">\[ K_E(1, 1; \ell) \approx \sqrt{\frac\omega{\pi\hbar}}\;e^{-\omega\ell/2} \]</div>
+    <p>이다. (2) <i>요동.</i> \(x = x_c + \sqrt\hbar\,y\)로 두면</p>
+    <div class="formula" id="eq-instanton-fluctuation">\[ \begin{aligned} \frac S\hbar &= \frac{S_0}\hbar + \frac12\int y\,A\,y\,d\tau + O(\sqrt\hbar) \\ A &= -\frac{d^2}{d\tau^2} + V''(x_c) \\ &= -\frac{d^2}{d\tau^2} + 4 - \frac6{\cosh^2(\tau - \tau_0)} \end{aligned} \]</div>
+    <p>이다. 한 우물에 머무는 경로의 연산자는 \(A_0 = -d^2/d\tau^2 + 4\)다. 두 적분의 측도의 인수는 같은 격자 위에 있으므로 비를 취하면 지워지고, \(A\)의 고유값이 양수인 모드들은 <a class="ref" href="#math-instanton-zero-mode-recap"></a>의 (2)에 \(b = 1\)을 넣은 \((\det'A/\det A_0)^{-1/2} = \sqrt{48}\)을 준다.</p>
+    <p>(3) <i>영모드.</i> \(x_c\)를 \(\tau_0\)만큼 옮겨도 작용이 같으므로 \(A\,\dot x_c = 0\)이다. 이 방향은 가우스 적분이 아니라 순간자의 자리에 대한 적분이다. \(x\)를 \(\sqrt\hbar\,dc_0\)만큼 옮기는 것이 \(\lVert\dot x_c\rVert\,d\tau_0\)이다. 순간자에서는 \(\dot x_c^2 = \tfrac12\dot x_c^2 + V\)이므로 \(\lVert\dot x_c\rVert^2 = S_0\)이고, 수학 상자의 (1)은</p>
+    <div class="formula" id="eq-instanton-zero-mode">\[ \int\frac{dc_0}{\sqrt{2\pi}} = \sqrt{\frac{S_0}{2\pi\hbar}}\int_0^\ell d\tau_0 = \sqrt{\frac{S_0}{2\pi\hbar}}\;\ell \]</div>
+    <p>이다. (4) <i>모으기.</i> 모두 곱하면 순간자 하나인 경로들의 몫이 나온다.</p>
+    <div class="formula" id="eq-single-instanton-amplitude">\[ \begin{aligned} K_E^{(1)}(1, -1; \ell) &= \sqrt{\frac\omega{\pi\hbar}}\;e^{-\omega\ell/2}\,R\,\ell \\ R &= \sqrt{\frac{S_0}{2\pi\hbar}}\,\Big(\frac{\det'A}{\det A_0}\Big)^{-1/2}e^{-S_0/\hbar} \\ &= 4\sqrt{\frac2{\pi\hbar}}\;e^{-4/(3\hbar)} \end{aligned} \]</div>
+    <p>\(R\)은 허수 시간의 단위 길이에 순간자가 놓이는 무게다. 순간자의 <b>밀도</b>라고 읽어도 된다. \(e^{-S_0/\hbar}\)은 \(\hbar\)의 어떤 거듭제곱보다도 빨리 0으로 가므로 섭동급수에는 보이지 않고, 앞의 \(\hbar^{-1/2}\)은 영모드 하나가 남긴 것이다.</p>
+    <p>\(\tfrac1{48}\)은 겔판트-야글롬 정리에서 나왔지만 스펙트럼으로도 읽을 수 있다. \(A\)의 우물은 고유값 0과 3인 속박 상태 둘을 만들고, 그만큼 연속 상태의 밀도를 위상 이동의 도함수만큼 줄인다(<a href="ch14.html#thm-levinson">14장 정리 14.6의 레빈슨 정리</a>). 이 셈으로 같은 수를 얻는 것이 <a class="ref" href="#prob-kink-determinant-phase-shift"></a>이다.</p>
+  </section>
+
+  <!-- ============================================================ 18.7 -->
+  <section id="s7">
+    <h2>묽은 순간자 기체와 준위 갈라짐</h2>
+    <p>순간자 하나의 몫에는 \(\ell\)이 곱해져 있다. 허수 시간이 길어지면 순간자가 없는 몫보다 커지므로, 하나에서 멈춘 전개는 바닥 상태를 읽어야 할 \(\ell \to \infty\)에서 무너진다. 섭동론의 영년항과 같은 병이고, 고치는 법도 같다. 하나가 들어갈 자리가 있으면 둘도 셋도 들어갈 수 있으므로 모두 더해야 한다. 그 합이 지수 함수로 묶이면 지수에서 에너지를 읽을 수 있다. 이 절은 그 합을 구하고, 얼마나 믿을 수 있는지를 수치 대각화와 견주어 잰다.</p>
+    <h3 id="s7-gas">여러 번 건너가기</h3>
+    <div class="box thm" id="thm-dilute-instanton-gas"><div class="box-h">묽은 순간자 기체</div>
+      <p>\(H\)는 식 <a class="ref" href="#eq-double-well-potential-instanton"></a>, \(R\)은 식 <a class="ref" href="#eq-single-instanton-amplitude"></a>다. 순간자와 반순간자가 서로 영향을 주지 않는다고 보고 \(\hbar \to 0^+\)의 선도 차수만 남기면, \(\ell \gg 1/\omega\)에서</p>
+      <div class="formula" id="eq-dilute-gas-kernels">\[ \begin{aligned} K_E(1, 1; \ell) &\approx \sqrt{\frac\omega{\pi\hbar}}\;e^{-\omega\ell/2}\cosh R\ell \\ K_E(1, -1; \ell) &\approx \sqrt{\frac\omega{\pi\hbar}}\;e^{-\omega\ell/2}\sinh R\ell \end{aligned} \]</div>
+      <p>이다. 가장 낮은 두 준위는 \(\tfrac12\hbar\omega \mp \hbar R\)이고, 아래쪽이 짝함수다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>자리.</i> 순간자와 반순간자는 번갈아 나올 수밖에 없다. 오른쪽에 온 경로는 왼쪽으로만 갈 수 있기 때문이다. \(n\)개가 \(\tau_1 &lt; \tau_2 &lt; \cdots &lt; \tau_n\)에 멀리 떨어져 있으면 작용은 \(nS_0\)이다. (2) <i>요동.</i> 행렬식의 비는 왼쪽 끝에서 0인 해가 \(A_0\)의 해에 견주어 몇 배가 되었는가다(<a href="../../math-phys-grad/chapters/ch19.html#eq-jost-ratio">대학원 수리 19장의 긴 구간의 행렬식 비</a>). \(V''(x)\)가 4와 다른 곳은 순간자나 반순간자마다 그 둘레의 \(1/\omega\)쯤뿐이고, 둘의 \(V''(x_c)\)는 같다. 그래서 해는 하나를 지날 때마다 같은 배수를 얻고 그 사이에서는 \(A_0\)의 해와 똑같이 자란다. 영모드를 가려내려고 \(A\)에 작은 \(s\)를 더하면 배수는 하나마다 \(s/48\)이고, 0 가까이 있던 고유값 \(n\)개가 \(s\)가 된다. 이것을 떼어 낸 비는 하나의 것의 \(n\)제곱이다. 영모드 \(n\)개는 저마다 자리의 적분이 된다. 따라서 인자 \(R\)이 하나씩 붙고, 남는 것은 길이 \(\ell\) 전체의 \(\det A_0\), 곧 식 <a class="ref" href="#eq-single-well-amplitude"></a>의 인자 하나다. (3) <i>적분.</i> 순서가 정해진 자리의 부피는 \(\ell^n/n!\)이다. 따라서 \(n\)개인 몫은</p>
+    <div class="formula" id="eq-n-instanton-term">\[ K_E^{(n)} = \sqrt{\frac\omega{\pi\hbar}}\;e^{-\omega\ell/2}\,\frac{(R\ell)^n}{n!} \]</div>
+    <p>이다. (4) <i>합.</i> 떠난 우물로 돌아오려면 \(n\)이 짝수, 건너편에서 끝나려면 홀수여야 한다. 짝수 항의 합이 \(\cosh\), 홀수 항의 합이 \(\sinh\)이다. (5) <i>읽기.</i> 두 식을 지수로 풀고 고유 상태의 전개 \(\sum_n\varphi_n(x)\varphi_n(x')e^{-E_n\ell/\hbar}\)과 견준다.</p>
+    <div class="formula">\[ \begin{aligned} K_E(1, \pm1; \ell) &\approx \frac12\sqrt{\frac\omega{\pi\hbar}}\,\Big[e^{-(\omega/2 - R)\ell} \\ &\quad \pm e^{-(\omega/2 + R)\ell}\Big] \end{aligned} \]</div>
+    <p>첫 항은 \(\varphi_0(1)\varphi_0(\pm1) > 0\)이므로 짝함수이고 에너지가 \(\tfrac12\hbar\omega - \hbar R\)이다. 둘째 항은 부호가 바뀌므로 홀함수이고 \(\tfrac12\hbar\omega + \hbar R\)이다. ∎</p>
+    <p>두 준위의 차가 이 장의 목표였던 식이다.</p>
+    <div class="formula" id="eq-instanton-splitting">\[ \begin{aligned} E_1 - E_0 &\sim 2\hbar R \\ &= 8\sqrt{\frac{2\hbar}\pi}\;e^{-4/(3\hbar)} \;\; (\hbar \to 0^+) \end{aligned} \]</div>
+    <p><a href="../../math-phys-grad/chapters/ch16.html#eq-quartic-double-well">대학원 수리 16장의 4차 이중 우물의 갈라짐</a>, 곧 파동함수를 맞추어 얻은 WKB의 결과와 앞 인자까지 같다. \(\lvert\varphi_{0,1}(\pm1)\rvert^2\)이 한 우물에 갇힌 진동자 값의 절반이라는 것도 함께 나왔다. 두 상태 모두 양쪽 우물에 반씩 있다. \(R\)은 <a href="ch07.html#eq-double-well-hamiltonian">7장 식 (7.6)</a>의 두 준위 모형에서 건너가는 행렬 원소를 \(\hbar\)로 나눈 것이다.</p>
+    <div class="box calc" id="calc-instanton-double-well"><div class="box-h">순간자의 네 재료: 작용, 영모드, 행렬식, 갈라짐</div>
+      <p>식 <a class="ref" href="#eq-single-instanton-amplitude"></a>의 재료를 하나씩 손으로 구해 \(\hbar = 0.2\)와 \(0.1\)의 갈라짐을 얻는다. \(\tau_0 = 0\)으로 둔다.</p>
+      <p><b>계산.</b> (1) <i>작용과 영모드의 노름.</i> \(\dot x_c = \operatorname{sech}^2\tau\)이고 \(x_c = \tanh\tau\)로 변수를 바꾸면 \(\int\operatorname{sech}^4\tau\,d\tau = \int_{-1}^1(1 - x^2)\,dx = \tfrac43\)이다. \(S_0\)과 \(\lVert\dot x_c\rVert^2\)이 모두 이 값이다.</p>
+      <p>(2) <i>영모드의 확인.</i> \(v = \operatorname{sech}^2\tau\)이면 \(v' = -2v\tanh\tau\)이고, \(v'' = 4v\tanh^2\tau - 2v\operatorname{sech}^2\tau = (4 - 6\operatorname{sech}^2\tau)\,v\)이므로 \(Av = 0\)이다. \(v\)에는 마디가 없으므로 0이 가장 낮은 고유값이고, 나머지는 모두 양수다.</p>
+      <p>(3) <i>행렬식.</i> \(V''(x_c) = 4 - 6\operatorname{sech}^2\tau\)이므로 <a class="ref" href="#math-instanton-zero-mode-recap"></a>의 (2)에 \(b = 1\)을 넣으면 \(\det'A/\det A_0 = \tfrac1{48}\)이고, \(R\)에 들어가는 인자는 \(\sqrt{48} = 4\sqrt3\)이다.</p>
+      <p>(4) <i>모으기.</i></p>
+      <div class="formula">\[ \begin{aligned} 2\hbar R &= 2\hbar\sqrt{\frac{4/3}{2\pi\hbar}}\cdot4\sqrt3\;e^{-4/(3\hbar)} \\ &= 8\sqrt{\frac{2\hbar}\pi}\;e^{-4/(3\hbar)} \end{aligned} \]</div>
+      <p>\(\hbar = 0.2\)이면 \(2.8546 \times 1.2726\times10^{-3}\), \(\hbar = 0.1\)이면 \(2.0185 \times 1.6196\times10^{-6}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(S_0 = \lVert\dot x_c\rVert^2 = \tfrac43\), \(\det'A/\det A_0 = \tfrac1{48}\). 갈라짐은 \(\hbar = 0.2\)에서 \(3.633\times10^{-3}\), \(\hbar = 0.1\)에서 \(3.269\times10^{-6}\)이다.</p>
+      <p><b>확인.</b> 행렬식의 비에서는 분자에서 고유값을 하나 뺐으므로 차원이 (시간)²이고, \(\sqrt{S_0/\hbar}\)는 차원이 없으므로 \(R\)은 (시간)⁻¹이다. \(\hbar R\)은 에너지다.</p>
+    </div>
+    <div class="box code" id="code-instanton-splitting" data-run="python" data-packages="numpy" data-check="calc-instanton-double-well">
+      <div class="box-h">격자의 행렬식과 정확한 갈라짐</div>
+      <p><a class="ref" href="#calc-instanton-double-well"></a>의 재료를 격자에서 다시 얻는다. 길이 16인 허수 시간의 원에 점을 놓아 \(A\)와 \(A_0\)의 행렬을 만들고, 가장 낮은 고유값을 뺀 행렬식의 비를 \(a \to 0\)으로 외삽한다. 이어서 해밀토니안을 sinc 격자 201점에서 대각화해 갈라짐을 공식과 견주고, 비가 1로 가는 빠르기를 읽는다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 1) 손 계산 18.2: 순간자의 작용, 영모드, 행렬식
+def instanton(n, ell=16):       # 길이 ell인 허수 시간의 원, 점 n개
+    a = ell / n
+    t = a * (np.arange(n) - n // 2)
+    xc, v = np.tanh(t), 1 / np.cosh(t)**2       # v = dx_c/dτ
+    S0 = np.sum(v**2 / 2 + (xc**2 - 1)**2 / 2) * a
+    one = np.eye(n)             # 격자 작용의 -d²/dτ² (주기 조건)
+    D = 2 * one - np.roll(one, 1, axis=0) - np.roll(one, -1, axis=0)
+    lam = np.linalg.eigvalsh(D / a**2 + np.diag(6 * xc**2 - 2))
+    lam0 = np.linalg.eigvalsh(D / a**2 + 4 * one)
+    log_det = np.sum(np.log(lam[1:])) - np.sum(np.log(lam0))
+    return S0, np.sum(v**2) * a, lam[:2], np.exp(-log_det)
+
+for n in (160, 320):
+    S0, norm2, low, inv = instanton(n)
+    print(f"n={n}: S_0 = {S0:.6f}, 노름² = {norm2:.6f}, "
+          f"고유값 {low[0]:+.4f} {low[1]:.4f}, det/det' = {inv:.3f}")
+inv = (4 * inv - instanton(160)[3]) / 3         # a² 오차를 외삽
+print(f"외삽한 det/det' = {inv:.3f}")
+assert abs(S0 - 4 / 3) &lt; 1e-6 and abs(norm2 - S0) &lt; 1e-6
+assert abs(inv - 48) &lt; 0.01
+
+def rate(hb):                   # 단위 허수 시간의 순간자 수 R
+    return np.sqrt(S0 / (2 * np.pi * hb) * inv) * np.exp(-S0 / hb)
+
+assert abs(2 * 0.2 * rate(0.2) - 3.633e-3) &lt; 1e-6
+assert abs(2 * 0.1 * rate(0.1) - 3.269e-6) &lt; 1e-9
+
+# 2) 넓히기: 해밀토니안을 대각화한 갈라짐과 견준다
+x = np.linspace(-2.6, 2.6, 201)
+d = np.subtract.outer(np.arange(201), np.arange(201))
+D2 = np.where(d == 0, np.pi**2 / 3,             # -d²/dx² (sinc)
+              2 * (-1.0)**d / np.where(d == 0, 1, d)**2)
+D2, V = D2 / (x[1] - x[0])**2, np.diag((x**2 - 1)**2 / 2)
+print("  ħ    2ħR         ΔE(대각화)  비      (1 - 비)/ħ")
+hs, slope = (0.2, 0.15, 0.1, 0.08), []
+for hb in hs:
+    e = np.linalg.eigvalsh(hb**2 / 2 * D2 + V)
+    dE = e[1] - e[0]
+    gas = 8 * np.sqrt(2 * hb / np.pi) * np.exp(-4 / (3 * hb))
+    slope.append((1 - dE / gas) / hb)
+    print(f"{hb:.2f}  {gas:.4e}  {dE:.4e}  {dE / gas:.4f}"
+          f"  {slope[-1]:.4f}")
+
+# 3) ħ → 0: (1 - 비)/ħ를 ħ의 2차식으로 외삽한다
+c = np.polyfit(hs[1:], slope[1:], 2)[-1]
+print(f"ħ → 0에서 {c:.3f} (71/96 = {71 / 96:.3f})")
+assert abs(c - 71 / 96) &lt; 0.01</code></pre>
+      <pre class="code-out"><code>n=160: S_0 = 1.333333, 노름² = 1.333333, 고유값 -0.0019 2.9963, det/det' = 47.483
+n=320: S_0 = 1.333333, 노름² = 1.333333, 고유값 -0.0005 2.9991, det/det' = 47.870
+외삽한 det/det' = 47.999
+  ħ    2ħR         ΔE(대각화)  비      (1 - 비)/ħ
+0.20  3.6329e-03  3.0176e-03  0.8306  0.8469
+0.15  3.4094e-04  2.9960e-04  0.8788  0.8083
+0.10  3.2692e-06  3.0141e-06  0.9220  0.7802
+0.08  1.0431e-07  9.7879e-08  0.9383  0.7708
+ħ → 0에서 0.744 (71/96 = 0.740)</code></pre>
+      <p class="code-note">처음 두 줄에서 가장 낮은 고유값은 격자에서 0보다 조금 낮고, 격자를 촘촘하게 하면 0으로 간다(영모드). 둘째 고유값은 3으로 간다. 행렬식의 비의 역수는 외삽하면 48이 된다. 표의 비는 \(\hbar\)가 줄면 1에 다가가고, 1과의 차이를 \(\hbar\)로 나눈 마지막 열은 유한한 수로 간다. 곧 식 <a class="ref" href="#eq-instanton-splitting"></a>의 상대 오차는 \(\hbar\)의 1차다. 마지막 줄의 \(\tfrac{71}{96}\)은 다음 소절에서 설명한다.</p>
+    </div>
+
+    <h3 id="s7-validity">언제 맞는가</h3>
+    <p>정리에는 "영향을 주지 않는다고 보고"와 "선도 차수"라는 두 가정이 있었다. 둘은 크기가 전혀 다르다.</p>
+    <p><b>묽음.</b> 떨어진 거리가 \(s\)인 순간자와 반순간자를 더한 경로의 작용은 \(s \gg 1/\omega\)에서 \(2S_0 - 16e^{-2s}\)이다(겹친 꼬리의 몫. \(\tanh(\tau + \tfrac s2) - \tanh(\tau - \tfrac s2) - 1\)의 작용을 수치로 적분하면 \(s = 4, 5, 6\)에서 계수가 15.90, 15.98, 16.00이다). 서로 끌어당기지만, 이 힘이 \(\hbar\)만큼 되는 것은 \(s \lesssim \tfrac12\ln(16/\hbar)\)에서다. \(\hbar = 0.2\)이면 2.2이고, 순간자 사이의 평균 거리는 \(1/R = 110\)이다. 이웃이 이렇게 가까이 놓일 확률은 \(R\)에 비례하는 작은 수라, 무시한 것은 두 준위에 똑같이 들어가는 \(R^2\) 크기의 이동이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 212" role="img" aria-label="이중 우물에서 뽑은 유클리드 경로 하나. −1과 1 둘레에서 떨다가 몇 번 갑자기 건너간다"><defs><marker id="f1805-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="44.0" y1="98.0" x2="456.0" y2="98.0" class="s-faint"/><line x1="44.0" y1="52.0" x2="444.0" y2="52.0" class="s-line" stroke-dasharray="4 4"/><text x="36.0" y="56.0" class="t-dim" text-anchor="end">1</text><line x1="44.0" y1="144.0" x2="444.0" y2="144.0" class="s-line" stroke-dasharray="4 4"/><text x="36.0" y="148.0" class="t-dim" text-anchor="end">−1</text><text x="36.0" y="102.0" class="t-dim" text-anchor="end">0</text><path d="M44,50.2l1,7.3 1,-2.7 1,-6.5 1,-2.7 1,-9.2 1,-2.8 1,-4.6 1,26.7 1,1.8 1,0 1,14.7 1,25.8 1,-12.9 1,-26.7 1,-7.3 1,6.4 1,-5.5 1,6.4 1,-6.4 1,7.4 1,-8.3 1,-18.4 1,-10.1 1,2.7 1,0 1,6.5 1,7.3 1,-6.4 1,20.2 1,4.6 1,-2.7 1,0.9 1,-7.4 1,11.1 1,14.7 1,9.2 1,-23 1,10.1 1,5.5 1,0 1,-6.4 1,-10.1 1,13.8 1,-18.4 1,-6.5 1,7.4 1,9.2 1,-4.6 1,-2.8 1,6.5 1,8.2 1,-10.1 1,-5.5 1,-7.4 1,10.2 1,-6.5 1,15.7 1,24.8 1,10.1 1,-8.3 1,-1.8 1,-5.5 1,-5.5 1,-7.4 1,1.8 1,-10.1 1,21.2 1,0.9 1,18.4 1,16.6 1,-11.1 1,0 1,-6.4 1,-0.9 1,0 1,-8.3 1,-4.6 1,-1.9 1,-3.6 1,-5.6 1,1 1,-8.3 1,-0.9 1,-7.4 1,-1.8 1,-8.3 1,-4.6 1,19.3 1,-11 1,-12.9 1,7.3 1,-4.6 1,-7.3 1,4.6 1,13.8 1,-6.5 1,-8.2 1,8.2 1,8.3 1,-8.3 1,1 1,22 1,6.5 1,5.5 1,-5.5 1,-5.5 1,-3.7 1,0.9 1,0 1,-3.7 1,-4.6 1,-3.7 1,-7.3 1,-23 1,2.7 1,7.4 1,-12.9 1,19.3 1,-12.8 1,6.4 1,4.6 1,-6.4 1,2.7 1,-3.7 1,8.3 1,1.9 1,-1.9 1,9.2 1,-6.4 1,11 1,10.1 1,3.7 1,-12.9 1,-0.9 1,17.5 1,6.4 1,-5.5 1,14.7 1,5.6 1,11 1,-2.8 1,15.7 1,6.4 1,2.8 1,-12 1,5.5 1,13.8 1,1 1,1.8 1,-2.8 1,10.2 1,-1.9 1,-7.3 1,0.9 1,-16.6 1,6.5 1,-10.2 1,7.4 1,4.6 1,-4.6 1,0.9 1,-13.8 1,-10.1 1,9.2 1,8.3 1,-0.9 1,-5.6 1,16.6 1,-12 1,7.4 1,12.9 1,4.6 1,-10.1 1,6.4 1,9.2 1,-6.4 1,-15.7 1,6.5 1,0 1,2.7 1,-15.6 1,-9.2 1,3.7 1,-20.3 1,10.1 1,5.6 1,1.8 1,-4.6 1,-2.8 1,5.6 1,-15.7 1,-25.7 1,-13.8 1,0.9 1,-9.2 1,7.3 1,9.2 1,12.9 1,-12.9 1,-21.1 1,8.3 1,-4.6 1,8.2 1,-7.3 1,11 1,-1.8 1,-8.3 1,-15.6 1,2.7 1,1.9 1,7.3 1,12 1,-9.2 1,15.6 1,-9.2 1,4.6 1,15.7 1,8.2 1,-4.6 1,1.9 1,10.1 1,4.6 1,-11 1,-10.2 1,-2.7 1,0 1,-26.7 1,2.8 1,-1.9 1,-6.4 1,4.6 1,0 1,4.6 1,-7.4 1,-1.8 1,6.4 1,-6.4 1,11 1,4.6 1,-4.6 1,12 1,-15.7 1,22.1 1,-17.5 1,6.5 1,-12.9 1,7.4 1,-6.5 1,1.9 1,3.6 1,0 1,-22 1,-2.8 1,13.8 1,11 1,-12.8 1,15.6 1,13.8 1,-7.4 1,7.4 1,24.8 1,-5.5 1,13.8 1,11.1 1,-3.7 1,-18.4 1,0 1,-0.9 1,18.4 1,2.7 1,12.9 1,1.8 1,14.8 1,4.6 1,-12.9 1,5.5 1,-8.3 1,-2.7 1,14.7 1,0 1,-1.9 1,0 1,7.4 1,1.8 1,-10.1 1,-2.7 1,2.7 1,0.9 1,0 1,-0.9 1,-1.8 1,-12.9 1,23.9 1,-5.5 1,12 1,6.4 1,-23 1,-3.7 1,0.9 1,-8.2 1,1.8 1,-10.1 1,-10.1 1,-24 1,16.6 1,5.5 1,12.9 1,-2.8 1,0 1,7.4 1,13.8 1,-0.9 1,11.9 1,-10.1 1,0 1,12 1,-11.1 1,5.6 1,-2.8 1,-6.4 1,2.7 1,7.4 1,-3.7 1,-7.4 1,-10.1 1,11.1 1,2.7 1,-5.5 1,12.9 1,14.7 1,-19.3 1,1.8 1,-11.9 1,-8.3 1,-2.8 1,-20.2 1,11 1,4.6 1,12 1,11 1,5.5 1,1.9 1,5.5 1,-5.5 1,-13.8 1,0.9 1,11 1,7.4 1,-11 1,2.7 1,12 1,-14.7 1,-17.5 1,0 1,18.4 1,5.5 1,-8.3 1,-6.4 1,14.7 1,-21.2 1,13.8 1,-29.4 1,0 1,4.6 1,-6.4 1,-7.4 1,17.5 1,12.9 1,-14.8 1,-13.8 1,-11 1,36.8 1,0.9 1,7.4 1,-1.9 1,12 1,-9.2 1,11 1,1.9 1,2.7 1,-16.5 1,3.7 1,5.5 1,1.8 1,-1.8 1,-3.7 1,-4.6 1,2.8 1,-5.6 1,-4.6 1,1.9 1,8.3 1,-9.2 1,2.7 1,2.8 1,1.8 1,-11 1,-4.6 1,-12.9 1,18.4" class="s-acc" style="stroke-width:1.2"/><line x1="44.0" y1="190.0" x2="44.0" y2="195.0" class="s-line"/><text x="44.0" y="208.0" class="t-dim" text-anchor="middle">0</text><line x1="144.0" y1="190.0" x2="144.0" y2="195.0" class="s-line"/><text x="144.0" y="208.0" class="t-dim" text-anchor="middle">20</text><line x1="244.0" y1="190.0" x2="244.0" y2="195.0" class="s-line"/><text x="244.0" y="208.0" class="t-dim" text-anchor="middle">40</text><line x1="344.0" y1="190.0" x2="344.0" y2="195.0" class="s-line"/><text x="344.0" y="208.0" class="t-dim" text-anchor="middle">60</text><line x1="444.0" y1="190.0" x2="444.0" y2="195.0" class="s-line"/><text x="444.0" y="208.0" class="t-dim" text-anchor="middle">80</text><line x1="44.0" y1="190.0" x2="452.0" y2="190.0" class="s-line" marker-end="url(#f1805-a)"/><text x="464.0" y="195.0" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan></text></svg>
+      <figcaption><b>그림 18-5.</b> 이중 우물의 유클리드 경로 하나(\(\hbar = 0.3\), \(\ell = 80\), \(a = 0.2\)). 첫 점은 바닥 상태의 분포에서, 다음 점은 전달 행렬이 주는 조건부 확률에서 차례로 뽑아 400걸음을 이었다(NumPy의 <code>default_rng(9)</code>, 솎지 않음). 격자 위에서는 근사가 없는 표본이다. 우물 안에서 떨다가 순간자와 반순간자가 번갈아 나타난다. \(\hbar = 0.3\)에서 정확한 갈라짐으로 구한 평균 개수는 \(\ell\,(E_1 - E_0)/(2\hbar) \approx 3.9\)이다.</figcaption>
+    </figure>
+    <p>아래 실험은 이런 경로를 메트로폴리스 방법으로 계속 뽑는다. \(\hbar\)를 0.5에서 0.2로 줄이며 건너간 횟수의 평균이 묽은 기체의 값에 다가가는지 본다.</p>
+    <div data-sim="euclidean-paths" data-preset="well"></div>
+    <p><b>고리 보정.</b> 순간자 하나의 둘레에서 버린 \(O(\sqrt\hbar)\) 항들이 모이면 \(R\)에 \(1 + c_1\hbar + \cdots\)가 곱해진다. 진-쥐스탱과 옌츠슈라의 결과로는</p>
+    <div class="formula" id="eq-instanton-splitting-correction">\[ E_1 - E_0 \sim 2\hbar R\,\Big(1 - \frac{71}{96}\hbar + \cdots\Big) \;\; (\hbar \to 0^+) \]</div>
+    <p>이다(J. Zinn-Justin, U. D. Jentschura, Ann. Phys. 313, 197 (2004), arXiv:quant-ph/0501136 v2의 식 (2.13)과 (2.18a)). 그 글의 해밀토니안은 \(-\tfrac{g_s}2\tfrac{d^2}{dq^2} + \tfrac1{2g_s}q^2(1 - q)^2\)이고 보정은 \(1 - \tfrac{71}{12}g_s\)다. \(x = 2q - 1\)로 바꾸면 이 장의 \(H\)는 \(g_s = \hbar/8\)로 둔 그 해밀토니안의 \(2\hbar\)배이므로 계수가 \(\tfrac{71}{96} = 0.740\)이 된다. <a class="ref" href="#code-instanton-splitting"></a>가 대각화만으로 읽은 0.744와 맞는다. \(\hbar = 0.1\)에서 보정까지 넣은 비 0.926은 정확한 비 0.922와 0.4% 다르다.</p>
+    <div class="box ex" id="ex-ammonia-isotope"><div class="box-h">암모니아의 수소를 중수소로 바꾸면</div>
+      <p>암모니아의 뒤집힘을 질량 \(m_r = 3m_Hm_N/(3m_H + m_N)\)인 입자 하나가 4차 이중 우물에 있는 것으로 본다. NH₃의 갈라짐은 23694 MHz(\(= 0.7904\) cm⁻¹)이고, 뒤집힘 진동의 양자는 \(\hbar\omega = 950\) cm⁻¹이다. (가) \(S_0/\hbar\)를 구하라. (나) 수소를 중수소로 바꾼 ND₃의 갈라짐을 예측하라. 원자량은 H 1.0078, D 2.0141, N 14.003이다.</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-instanton-splitting"></a>을 \(\omega\)와 \(S_0\)으로 적으면 이 꼴의 퍼텐셜 전체에 통하는 식이 된다.</p>
+      <div class="formula" id="eq-instanton-splitting-scaled">\[ E_1 - E_0 \approx 2\hbar\omega\sqrt{\frac{6S_0}{\pi\hbar}}\;e^{-S_0/\hbar} \]</div>
+      <p>왼쪽을 \(\hbar\omega\)로 나눈 \(8.32\times10^{-4}\)에서 \(S_0/\hbar = 9.22\)이다. (나) 전자가 만드는 퍼텐셜은 핵의 질량과 무관하므로 <a class="ref" href="#ex-instanton-units"></a>의 (다)를 쓴다. 질량은 2.487에서 4.221로, \(q = \sqrt{1.697} = 1.303\)이다. \(\omega\)는 \(1/q\)배, \(S_0/\hbar\)는 12.01이 되어 갈라짐은 0.0424 cm⁻¹, 곧 1270 MHz다.</p>
+      <p><b>확인.</b> 측정값은 1589 MHz로 예측보다 25% 크다. 측정에서 갈라짐은 14.9분의 1로, 모형에서는 18.6분의 1로 줄었다. 질량이 1.7배가 되었을 뿐인데 갈라짐이 열 배 넘게 줄어든 것은 지수 \(e^{-S_0/\hbar}\)이 16분의 1로 준 덕분이다. 남은 차이는 퍼텐셜이 정확히 4차식이 아니고, 움직이면서 결합의 길이와 각이 함께 변하는 것을 질량 하나로 줄인 탓이다. (NH₃와 ND₃의 갈라짐은 회전 상태 \(J = K = 1\)의 값으로 A. Owens 외, arXiv:1505.05989 v1의 표에 있다. 갈라짐은 회전 상태마다 조금 다르다. 7장은 \(J = K = 3\)의 23870 MHz를 썼고, 여기서는 두 분자를 같은 상태끼리 견준다. 진동의 양자는 NIST Chemistry WebBook의 두 준위 932.5와 968.3 cm⁻¹의 평균이다.)</p>
+      <p><b>어디에 쓰이나.</b> 터널링이 끼어드는 화학 반응은 수소를 중수소로 바꾸면 크게 느려진다. 이 동위원소 효과가 터널링의 증거로 쓰인다. 장론에서 순간자의 효과가 결합 상수에 지수적으로 민감한 것도 같은 구조다.</p>
+    </div>
+
+    <h3 id="s7-bounce">빠져나가는 입자: 튕김 해</h3>
+    <p>같은 방법은 준위가 갈라지는 대신 붕괴하는 문제에도 통한다. 11장은 \(V = \tfrac12x^2 - gx^4\)의 우물에 갇힌 입자가 새어 나가는 폭의 지수가 \(1/(3g)\)임을 WKB로 구했다(<a href="ch11.html#ex-inverted-anharmonic-decay">11장의 거꾸로 휜 비조화 진동자</a>). 건너갈 다른 우물은 없지만, 허수 시간에서는 벽 너머까지 갔다가 되돌아오는 고전 해가 있다. 이것을 <span class="term">튕김 해</span> <span class="en">(bounce)</span>라 한다.</p>
+    <div class="box ex" id="ex-bounce-inverted-quartic"><div class="box-h">거꾸로 휜 4차 퍼텐셜의 튕김 해</div>
+      <p>\(\hbar = m = 1\)이고 \(V = \tfrac12x^2 - gx^4\)(\(g > 0\))이다. (가) \(\tau \to \pm\infty\)에서 \(x = 0\)인 튕김 해와 그 작용 \(S_b\)를 구하라. (나) 요동 연산자의 고유값의 부호를 조사하라. (다) 순간자 기체와 같은 셈으로 바닥 상태의 폭 \(\Gamma\)를 구하라.</p>
+      <p><b>풀이.</b> (가) 에너지 보존 \(\dot x^2 = 2V = x^2(1 - 2gx^2)\)의 해는</p>
+      <div class="formula" id="eq-bounce-solution">\[ \begin{aligned} x_b(\tau) &= \frac1{\sqrt{2g}}\,\frac1{\cosh(\tau - \tau_0)} \\ S_b &= 2\int_0^{1/\sqrt{2g}}x\sqrt{1 - 2gx^2}\,dx = \frac1{3g} \end{aligned} \]</div>
+      <p>이다. 작용에 2가 붙은 것은 갔다가 돌아오기 때문이다. (나) \(V''(x_b) = 1 - 6\operatorname{sech}^2\tau\)이므로 \(A\)는 이중 우물의 것에서 상수 4를 1로 바꾼 것이고, 속박 상태의 고유값은 \(-3\)과 \(0\)이다. 영모드 \(\dot x_b\)는 돌아서는 순간에 0을 지나 마디가 하나 있으므로, 그보다 낮은 고유값이 꼭 하나 있다. 튕김 해는 작용의 최소가 아니라 안장점이다. 대학원 수리 19장의 <a href="../../math-phys-grad/chapters/ch19.html#eq-poschl-teller-determinant">푀슐-텔러 행렬식</a>에서 \(\kappa \to 1\), \(b = 1\)로 영모드를 빼면 \(\det'A/\det A_0 = -\tfrac1{12}\)이다.</p>
+      <p>(다) 음의 고유값 때문에 \(R\)이 허수가 된다. 그 방향의 가우스 적분은 발산하고, 해석 접속으로 뜻을 주면 \(\pm\tfrac i2\)배의 값이 남는다(C. G. Callan, S. Coleman, Phys. Rev. D 16, 1762 (1977). 증명 없이 쓴다). 오른쪽과 왼쪽으로 가는 튕김 해가 둘이므로</p>
+      <div class="formula" id="eq-bounce-decay-width">\[ \begin{aligned} \Gamma &= 2\lvert\operatorname{Im}E_0\rvert \\ &\sim 2\cdot2\cdot\frac12\sqrt{\frac{S_b}{2\pi}}\,\sqrt{12}\;e^{-S_b} \\ &= 2\sqrt{\frac2{\pi g}}\;e^{-1/(3g)} \;\; (g \to 0^+) \end{aligned} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> <a href="ch10.html#eq-anharmonic-imaginary-part">10장 식 (10.19)의 허수부</a>와 앞 인자까지 같다. 좌표를 복소평면으로 돌려 대각화한 폭과의 비는 \(g = 0.06, 0.04, 0.025\)에서 0.67, 0.81, 0.89로 1에 다가간다.</p>
+      <p><b>어디에 쓰이나.</b> 이 \(\Gamma\)가 비조화 진동자의 섭동급수가 \(3^kk!\)처럼 자라는 까닭이었다(<a href="ch10.html#eq-anharmonic-large-order">10장 식 (10.21)의 계수의 증가</a>). 『양자장론』에서는 거짓 진공의 붕괴가 같은 해로 계산된다.</p>
+    </div>
+    <div class="callout deep"><strong>섭동급수와 순간자는 남이 아니다</strong><p>이중 우물에서는 섭동급수의 계수가 둘째 항부터 모두 같은 부호로 자라, 보렐 합의 값이 적분 경로를 양의 실수축의 위로 잡느냐 아래로 잡느냐에 따라 달라진다. 차이는 \(e^{-2S_0/\hbar}\) 크기의 허수다(<a href="../../math-phys-grad/chapters/ch14.html#eq-lateral-borel-difference">대학원 수리 14장의 옆쪽 보렐 합</a>). 에너지는 실수여야 하므로 이 모호함은 어딘가에서 지워져야 한다. 순간자와 반순간자가 가까이 있는 몫을 제대로 계산하면 똑같은 크기의 허수가 반대 부호로 나온다. 급수만으로는 뜻이 정해지지 않고 순간자까지 더해야 값이 된다는 뜻이다. 진술은 위에 든 진-쥐스탱과 옌츠슈라의 글 2.1절에 있고, 이런 구조를 리서전스라 한다. 이 책은 여기까지만 적는다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>허수 시간</b>: \(t = -i\tau\)이면 \(e^{iS/\hbar} \to e^{-S_E/\hbar}\)이고 \(S_E = \int d\tau\,[\tfrac m2\dot x^2 + V]\)다. 무게가 양수라 상쇄가 없고, 자유 입자 부분은 진짜 확률 측도다(<a class="ref" href="#thm-feynman-kac"></a>). 고전 해는 뒤집힌 퍼텐셜 \(-V\) 속의 운동이다.</li>
+      <li><b>열 평형</b>: 평균 에너지만 아는 상태 가운데 엔트로피가 가장 큰 것이 \(\rho_\beta = e^{-\beta H}/Z\)다. \(\beta = 1/(k_BT)\)는 맞닿은 두 계가 평형에서 나누어 갖는 수이고, 두 상태의 확률의 비는 \(e^{-\beta(E_a - E_b)}\)다.</li>
+      <li><b>분배 함수</b> \(Z = \operatorname{Tr}e^{-\beta H}\)에서 \(F = -\beta^{-1}\ln Z\), \(\bar E = -\partial_\beta\ln Z\), \((\Delta H)^2 = \partial_\beta^2\ln Z\)를 읽는다. 진동자는 \(Z = 1/(2\sinh\tfrac{\beta\omega}2)\), \(\langle N\rangle = 1/(e^{\beta\omega} - 1)\)이다.</li>
+      <li><b>주기 경로</b>: \(Z(\beta) = \int_{x(0) = x(\beta)}\mathcal Dx\,e^{-S}\). 원의 둘레가 역온도 \(\beta\)이고, 허용되는 진동수는 \(\omega_n = 2\pi n/\beta\)다. 둘레가 짧으면 고전 통계역학이 된다.</li>
+      <li><b>바닥 에너지와 간격</b>: \(E_0 = -\lim\beta^{-1}\ln Z\)이고, \(\langle x(\tau)x(0)\rangle = \sum_n\lvert\langle n\vert\hat x\vert0\rangle\rvert^2e^{-(E_n - E_0)\lvert\tau\rvert}\)가 줄어드는 빠르기가 간격이다. 진동자에서는 \(e^{-\omega\lvert\tau\rvert}/(2\omega)\)다.</li>
+      <li><b>전달 행렬</b>: 이산 작용에는 이웃한 시각만 있으므로 \(Z_N = \operatorname{Tr}\mathsf T^N\)이 정확하다. 격자의 준위는 \(\tfrac{a^2}{24}\langle V'^2\rangle\)만큼 낮고, 두 간격의 값으로 이것을 지운다.</li>
+      <li><b>순간자</b>: 이중 우물 \(\tfrac12(x^2 - 1)^2\)에서 \(x_c = \tanh(\tau - \tau_0)\), \(S_0 = \tfrac43\)이다. 단위 허수 시간의 무게 \(R = \sqrt{S_0/(2\pi\hbar)}\,(\det'A/\det A_0)^{-1/2}e^{-S_0/\hbar}\)에서 제곱근은 영모드, 행렬식은 나머지 요동의 몫이다.</li>
+      <li><b>묽은 순간자 기체</b>: 번갈아 놓인 순간자를 모두 더하면 \(\cosh R\ell\), \(\sinh R\ell\)이 되고 \(E_1 - E_0 \sim 2\hbar R = 8\sqrt{2\hbar/\pi}\,e^{-4/(3\hbar)}\)(\(\hbar \to 0^+\))이다. 상대 오차 \(\tfrac{71}{96}\hbar\)는 순간자 둘레의 고리 보정에서 온다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>19장(유클리드 장론)은 식 <a class="ref" href="#eq-wick-rotation-time"></a>을 장의 작용에 쓴다. \(\tfrac12\dot x^2 + V\)가 \(\tfrac12(\partial\varphi)^2 + U\)로 바뀔 뿐이다. 20장(유한 온도)은 식 <a class="ref" href="#eq-partition-function-path-integral"></a>의 주기 조건과 마쓰바라 합에서 출발하고, 파수마다 이 장의 진동자가 하나씩 있다.</p></div>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>1장은 18.2절의 말(\(Z\), \(F\), 요동과 반응)을 입자가 많은 계로 넓히고, 2장은 <a class="ref" href="#def-transfer-matrix"></a>로 이징 사슬을 푼다. 5장은 \(e^{-S}\)를 통계역학의 무게로 읽어 \(-\ln Z\)를 자유 에너지라 부른다. 그 책의 방정식을 자유도 하나에서 먼저 풀어 보는 것이 이 책의 20장이고, 18.7절의 갈라짐은 거기서 근사의 한계를 재는 자가 된다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>허수 시간의 주기가 역온도라는 한 문장이 호킹 온도를 계산하는 가장 짧은 길이다. 블랙홀의 계량을 허수 시간으로 돌리면 지평선에서 매끄러우려고 특정한 주기를 요구하고, 그 주기가 \(\beta\)다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. \(V = \tfrac12\omega^2x^2\)인 입자의 허수 시간 고전 해 가운데 \(x(0) = 1\)이고 \(\tau \to \infty\)에서 0으로 가는 것은?</p><div class="opts">
+        <button class="opt">\(\cos\omega\tau\)</button>
+        <button class="opt" data-correct>\(e^{-\omega\tau}\)</button>
+        <button class="opt">\(\cosh\omega\tau\)</button>
+        <button class="opt">없다</button>
+      </div><div class="quiz-exp">운동 방정식은 \(\ddot x = +V'(x) = \omega^2x\)다. 뒤집힌 퍼텐셜 \(-\tfrac12\omega^2x^2\)의 꼭대기로 기어 올라가 멈추는 해다. 진동하는 \(\cos\)은 실시간의 해이고, 부호를 바꾸지 않은 흔한 실수다.</div></div>
+      <div class="quiz-q"><p>2. 역온도가 \(\beta_1 > \beta_2\)인 두 계를 맞대었다. 에너지는 어디로 흐르는가?</p><div class="opts">
+        <button class="opt">평균 에너지가 큰 계에서 작은 계로</button>
+        <button class="opt">1에서 2로</button>
+        <button class="opt" data-correct>2에서 1로</button>
+        <button class="opt">\(\beta\)만으로는 알 수 없다</button>
+      </div><div class="quiz-exp">평형에서 두 계가 나누어 갖는 \(\beta\)는 \(\beta_2\)와 \(\beta_1\) 사이에 있고, 평균 에너지는 \(\beta\)가 줄 때 늘어난다. 1의 \(\beta\)가 줄었으므로 1이 에너지를 얻었다. \(\beta\)가 작은 2가 뜨거운 쪽이다. 에너지의 양은 상관없다. 바닷물은 끓는 주전자보다 에너지가 훨씬 많지만 열은 주전자에서 바다로 간다.</div></div>
+      <div class="quiz-q"><p>3. \(k_BT = \hbar\omega\)인 진동자에 들뜬 양자는 평균 몇 개인가?</p><div class="opts">
+        <button class="opt">1.58</button>
+        <button class="opt">1.08</button>
+        <button class="opt">1</button>
+        <button class="opt" data-correct>0.58</button>
+      </div><div class="quiz-exp">\(1/(e - 1) = 0.582\)다. 여기에 \(\tfrac12\)을 더한 1.08은 \(\hbar\omega\) 단위의 평균 에너지이고, 1은 고전 통계역학의 평균 에너지다.</div></div>
+      <div class="quiz-q"><p>4. \(Z(\beta)\)를 \(N\)조각으로 자른 적분에서 위치 적분의 수와 인수 \((2\pi a)^{-1/2}\)의 수는?</p><div class="opts">
+        <button class="opt">\(N - 1\)개, \(N\)개</button>
+        <button class="opt" data-correct>\(N\)개, \(N\)개</button>
+        <button class="opt">\(N\)개, \(N - 1\)개</button>
+        <button class="opt">\(N + 1\)개, \(N\)개</button>
+      </div><div class="quiz-exp">인수는 조각마다 하나다. 전파 인자에서는 양 끝이 고정되어 적분이 \(N - 1\)개지만, 대각합은 겹쳐진 끝점까지 적분하므로 하나 늘어난다. 그래서 진동자의 \(Z_N\)이 \(\prod_kb_k^{-1/2}\)로 깨끗하게 떨어진다.</div></div>
+      <div class="quiz-q"><p>5. 대칭인 이중 우물의 바닥 상태에서 \(\ln\langle x(\tau)x(0)\rangle\)을 그렸다. 큰 \(\tau\)에서 기울기의 크기는? (\(\hbar = 1\))</p><div class="opts">
+        <button class="opt">\(E_0\)</button>
+        <button class="opt" data-correct>\(E_1 - E_0\)</button>
+        <button class="opt">우물 바닥의 진동수 \(\omega\)</button>
+        <button class="opt">\(S_0\)</button>
+      </div><div class="quiz-exp">가장 오래 남는 항은 \(\hat x\)가 이어 주는 가장 낮은 들뜬 상태이고, 그것이 갈라진 쌍의 위쪽이다. \(\omega\)는 한 우물 안의 떨림이고 짧은 \(\tau\)에만 보인다. 한 우물만 보고 간격을 \(\omega\)라 하면 지수적으로 틀린다.</div></div>
+      <div class="quiz-q"><p>6. \(\hbar = 0.1\)에서 식 <a class="ref" href="#eq-instanton-splitting"></a>은 정확한 갈라짐보다 8% 크다. 이 차이의 주된 원인은?</p><div class="opts">
+        <button class="opt">순간자와 반순간자가 서로 끌어당기는 것</button>
+        <button class="opt">순간자가 셋 이상인 몫을 버린 것</button>
+        <button class="opt" data-correct>순간자 하나 둘레의 요동을 2차까지만 적분한 것</button>
+        <button class="opt">영모드를 빠뜨린 것</button>
+      </div><div class="quiz-exp">남은 3차와 4차 항이 \(1 - \tfrac{71}{96}\hbar = 0.926\)배의 고리 보정을 준다. 순간자 사이의 평균 거리는 \(1/R \approx 6\times10^4\)이라 끌어당김의 효과는 지수적으로 작다. 셋 이상인 몫은 이미 모두 더했고, 영모드는 \(\ell\)과 \(\sqrt{S_0/(2\pi\hbar)}\)로 들어 있다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+    <div class="prob" id="prob-hydrogen-thermal-population" data-level="1"><p>수소 원자를 \(1s\)(상태 2개)와 \(n = 2\)(상태 8개)의 두 준위만 가진 계로 보자. 간격은 \(\varepsilon_{21} = 10.2\) eV다. (가) \(Z\)와 \(\bar E\)를 \(1s\)의 에너지를 0으로 두고 구하라. (나) 태양 표면(5772 K)에서 \(n = 2\)에 있는 원자의 비율은? (다) 그 비율이 1%가 되는 온도는?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 축퇴도만큼 세면 \(Z = 2 + 8e^{-\beta\varepsilon_{21}}\)이고, \(-\partial_\beta\ln Z\)에서 \(\bar E = \dfrac{4\varepsilon_{21}e^{-\beta\varepsilon_{21}}}{1 + 4e^{-\beta\varepsilon_{21}}}\)이다.</p>
+        <p>(나) \(\beta\varepsilon_{21} = 10.2/(8.617\times10^{-5}\times5772) = 20.51\)이므로 비율은 \(4e^{-20.51} = 5.0\times10^{-9}\)이다. 그래도 태양의 스펙트럼에 발머선이 보이는 것은 수소가 아주 많기 때문이다.</p>
+        <p>(다) \(4e^{-\beta\varepsilon_{21}} \approx 0.01\)에서 \(\beta\varepsilon_{21} = \ln400 = 5.99\)이고, \(k_BT = 1.70\) eV, 곧 \(1.98\times10^4\) K이다. 이 온도에서는 이온화를 무시할 수 없으므로 실제 별의 대기에는 자유 전자까지 넣은 계산이 필요하다. 준위 둘의 모형이 답할 수 있는 것은 여기까지다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-single-slice-classical" data-level="1"><p>(가) \(N = 1\)인 격자의 분배 함수 \(Z_1\)이 고전 통계역학의 식 <a class="ref" href="#eq-classical-partition-function"></a>과 같음을 보여라. (나) 진동자의 \(Z_1\)을 직접 적분과 식 <a class="ref" href="#eq-lattice-oscillator-partition"></a>로 구하라. (다) \(\beta\omega = 2\)에서 \(N = 1, 2, 4, \infty\)의 \(Z_N\)과 자유 에너지를 늘어놓고, 순서를 식 <a class="ref" href="#eq-lattice-energy-shift"></a>로 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(N = 1\)이면 \(x_1 = x_0\)이라 운동 항이 0이고 \(a = \beta\)이므로 \(Z_1 = \int\tfrac{dx}{\sqrt{2\pi\beta}}e^{-\beta V(x)}\)이다. 조각을 하나로 둔 것이 고전 근사이고, 조각을 늘리는 것이 양자 효과를 넣는 일이다.</p>
+        <p>(나) 가우스 적분은 \(1/(\beta\omega)\)다. 닫힌 식에서는 \(2\sinh\tfrac\theta2 = a\omega\)(\(\cosh\theta - 1 = 2\sinh^2\tfrac\theta2\)에서)이므로 \(N = 1\)이면 \(1/(a\omega) = 1/(\beta\omega)\)로 같다.</p>
+        <p>(다) \(Z_N = 0.5, 0.447214, 0.431174, 0.425459\)이고, \(\omega = 1\)이면 \(F_N = -\tfrac12\ln Z_N = 0.3466, 0.4024, 0.4206, 0.4273\)이다. 격자의 준위는 정확한 값보다 낮으므로 \(Z_N = \sum e^{-\beta E_n(a)}\)은 크고 자유 에너지는 낮다. \(N\)을 늘리면 \(Z_N\)은 위에서, \(F_N\)은 아래에서 다가간다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-thermal-oscillator-state" data-level="2"><p>역온도 \(\beta\)인 진동자의 깁스 상태를 본다. (가) 위치의 확률 분포를 구하라. (나) 순수도 \(\operatorname{Tr}\rho_\beta^2\)을 분배 함수만으로 구하라. (다) 엔트로피를 \(\bar n = \langle N\rangle\)으로 적고, \(\beta\omega = 1\)에서 순수도와 엔트로피의 값을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) <a href="../../math-phys-grad/chapters/ch11.html#eq-mehler-kernel">대학원 수리 11장의 멜러 핵</a>의 대각선에서 지수는 \(-\omega x^2(\coth\beta\omega - 1/\sinh(\beta\omega)) = -\omega x^2\tanh\tfrac{\beta\omega}2\)이다. 따라서 분포는 평균 0, 분산 \(\tfrac1{2\omega}\coth\tfrac{\beta\omega}2\)인 가우스 함수이고 식 <a class="ref" href="#eq-thermal-position-variance"></a>와 맞는다. 온도가 있어도 모양은 가우스이고 폭만 넓어진다.</p>
+        <p>(나) \(\rho_\beta^2 = e^{-2\beta H}/Z(\beta)^2\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \operatorname{Tr}\rho_\beta^2 &= \frac{Z(2\beta)}{Z(\beta)^2} \\ &= \frac{4\sinh^2(\beta\omega/2)}{2\sinh\beta\omega} \\ &= \tanh\frac{\beta\omega}2 \end{aligned} \]</div>
+        <p>이다. (다) 확률은 \(p_n = (1 - q)q^n\), \(q = e^{-\beta\omega} = \bar n/(\bar n + 1)\)이다. \(-\sum p_n\ln p_n = -\ln(1 - q) - \bar n\ln q\)에 넣으면</p>
+        <div class="formula">\[ \begin{aligned} S_{\mathrm{vN}} &= (\bar n + 1)\ln(\bar n + 1) \\ &\quad - \bar n\ln\bar n \end{aligned} \]</div>
+        <p>이다. \(\beta\omega = 1\)이면 \(\bar n = 0.5820\), 순수도 \(0.4621\), \(S_{\mathrm{vN}} = 1.0407\)이다. \(e^{S_{\mathrm{vN}}} = 2.83\)이므로 상태 세 개쯤이 고르게 섞인 정도다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-classical-limit-correction" data-level="2"><p>고전 분배 함수 \(Z_{\mathrm{cl}}\)에 대한 첫 양자 보정을 파인만-카츠 공식에서 구한다. (가) \(V(x + b(s))\)를 출발점 \(x\)에서 펼쳐 다리에 대한 평균을 \(\beta^3\)까지 취하라. \(\int_0^\beta\!\!\int_0^\beta\mathbb E[b(s)b(s')]\,ds\,ds' = \beta^3/12\)을 써도 된다. (나) \(x\)로 적분해 \(Z \approx Z_{\mathrm{cl}}\big(1 - \tfrac{\beta^2}{24}\langle V''\rangle_{\mathrm{cl}}\big)\)를 얻고, 진동자에서 확인하라. (다) \(\hbar\)와 \(m\)을 되살려라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\int V \approx \beta V + V'\int b + \tfrac12V''\int b^2\)이고 \(\mathbb E[b] = 0\)이다. 지수를 \(b\)의 2차까지 펼치면 \(-\tfrac12V''\int\mathbb E[b^2] = -\tfrac{\beta^2}{12}V''\)(식 <a class="ref" href="#eq-bridge-average"></a>)과 \(\tfrac12V'^2\,\mathbb E\big[(\int b)^2\big] = \tfrac{\beta^3}{24}V'^2\)이 나온다.</p>
+        <p>(나) \(\int e^{-\beta V}V'^2dx = \tfrac1\beta\int e^{-\beta V}V''dx\)(부분 적분)이므로 두 항의 합은 \(\big(-\tfrac1{12} + \tfrac1{24}\big)\beta^2\langle V''\rangle_{\mathrm{cl}}\)이다.</p>
+        <div class="formula">\[ Z \approx Z_{\mathrm{cl}}\Big(1 - \frac{\beta^2}{24}\langle V''\rangle_{\mathrm{cl}}\Big) \]</div>
+        <p>진동자이면 \(\tfrac1{\beta\omega}\big(1 - \tfrac{\beta^2\omega^2}{24}\big)\)이고 \(1/(2\sinh\tfrac{\beta\omega}2)\)의 전개와 같다. \(g = 0.1\), \(\beta = 0.5\)에서는 준위의 합 1.55295, 고전 값 1.58907, 보정한 값 1.55253이다.</p>
+        <p>(다) 허수 시간의 길이가 \(\beta\hbar\)이고 다리의 분산이 \(\hbar/m\)배이므로 보정은 \(-\tfrac{\hbar^2\beta^2}{24m}\langle V''\rangle_{\mathrm{cl}}\)이다. \(\hbar\)의 1차가 없다. <a class="ref" href="#ex-thermal-path-width"></a>의 \(w_T\)로 쓰면 \(-\tfrac{\beta w_T^2}{24}\langle V''\rangle_{\mathrm{cl}}\)로, 그 폭 안에서 \(V\)가 얼마나 휘는지를 \(k_BT\)와 견준 것이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-jensen-variational" data-level="2"><p>경로의 무게가 양수라는 것만으로 부등식을 얻는다. \(S_0[x]\)는 진동수 \(\Omega\)인 진동자의 작용이고(이 문제에서만 이 뜻이다) \(\langle\cdot\rangle_0\)은 그 무게로 취한 평균이다. (가) \(\mathbb E[e^X] \ge e^{\mathbb E[X]}\)를 써서 \(F \le F_0 + \beta^{-1}\langle S - S_0\rangle_0\)을 보여라. (나) \(\beta \to \infty\)로 보내 \(V = \tfrac12x^2 + gx^4\)의 \(E_0\)의 위쪽 한계를 구하라. (다) \(g = 0.1\)에서 가장 좋은 \(\Omega\)를 고르고 정확한 값 0.559146과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(Z = \int\mathcal Dx\,e^{-S_0}e^{-(S - S_0)} = Z_0\,\langle e^{-(S - S_0)}\rangle_0 \ge Z_0\,e^{-\langle S - S_0\rangle_0}\)이고, 로그를 취해 \(-\beta\)로 나눈다. 실시간에서는 무게가 복소수라 이런 부등식이 없다.</p>
+        <p>(나) \(\langle S - S_0\rangle_0 = \beta\big[\tfrac12(1 - \Omega^2)\langle x^2\rangle_0 + g\langle x^4\rangle_0\big]\)이고, \(\beta \to \infty\)에서 \(\langle x^2\rangle_0 = \tfrac1{2\Omega}\), 가우스 분포이므로 \(\langle x^4\rangle_0 = 3\langle x^2\rangle_0^2 = \tfrac3{4\Omega^2}\)이다.</p>
+        <div class="formula">\[ E_0 \le \frac\Omega4 + \frac1{4\Omega} + \frac{3g}{4\Omega^2} \]</div>
+        <p>(다) \(\Omega\)로 미분하면 \(\Omega^3 - \Omega - 6g = 0\)이고 \(g = 0.1\)에서 \(\Omega = 1.2212\), 한계는 0.560307이다. 정확한 값보다 0.2% 높다. <a href="ch11.html#eq-anharmonic-gaussian-energy">11장의 가우스 시험 함수</a>와 같은 식이다. 여기서는 온도가 있는 계에도 그대로 통한다. 『함수적 재규격화군』 3장의 평균장 근사가 이 부등식에서 나온다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-thermal-correlator-modes" data-level="2"><p>유한한 \(\beta\)의 상관 함수 \(G(\tau)\)(\(0 \le \tau \le \beta\))를 준위에서 구한다. (가) 두 겹의 합으로 적고 \(G(\beta - \tau) = G(\tau)\)를 보여라. (나) 진동자에서 식 <a class="ref" href="#eq-thermal-oscillator-correlator"></a>을 얻어라. (다) 푸리에 계수 \(\int_0^\beta e^{i\omega_n\tau}G(\tau)\,d\tau\)를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-thermal-correlator"></a>에 완비성을 두 번 끼우면</p>
+        <div class="formula">\[ G(\tau) = \frac1Z\sum_{m,n}\lvert x_{mn}\rvert^2e^{-(\beta - \tau)E_m - \tau E_n} \]</div>
+        <p>이다(\(x_{mn} = \langle m\vert\hat x\vert n\rangle\)). \(\lvert x_{mn}\rvert = \lvert x_{nm}\rvert\)이므로 \(\tau \to \beta - \tau\)는 \(m\)과 \(n\)을 맞바꾸는 것이다. 허수 시간이 원이라는 사실의 다른 얼굴이다.</p>
+        <p>(나) \(x_{n,n+1} = \sqrt{(n + 1)/(2\omega)}\)만 있으므로 \(G = \tfrac1{2\omega}\big[(\bar n + 1)e^{-\omega\tau} + \bar ne^{\omega\tau}\big]\)이다. \(u = \tfrac{\beta\omega}2\)로 두면 \(\bar n = e^{-u}/(2\sinh u)\), \(\bar n + 1 = e^u/(2\sinh u)\)이고, 넣으면 \(\cosh(u - \omega\tau)/(2\omega\sinh u)\)다.</p>
+        <p>(다) \(G'' = \omega^2G\), \(G'(0^+) = -\tfrac12\), \(G'(\beta^-) = \tfrac12\)이다. 계수를 \(\hat G_n\)이라 하고 두 번 부분 적분하면 \(\omega^2\hat G_n = 1 - \omega_n^2\hat G_n\)이므로 \(\hat G_n = 1/(\omega_n^2 + \omega^2)\)이다. 식 <a class="ref" href="#eq-matsubara-action"></a>의 \(\langle\lvert x_n\rvert^2\rangle\)과 같다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-ising-transfer-matrix" data-level="2"><p>고리 위의 \(N\)개 자리에 \(s_j = \pm1\)이 있고 무게가 \(\exp\big(\kappa\sum_js_js_{j+1}\big)\)(\(\kappa > 0\))인 사슬을 전달 행렬로 푼다. (가) \(2\times2\) 전달 행렬을 적고 \(Z\)를 구하라. (나) \(N \to \infty\)에서 \(\langle s_0s_r\rangle\)을 구하라. (다) <a href="ch07.html#eq-double-well-hamiltonian">7장 식 (7.6)</a>의 두 준위 계를 허수 시간 간격 \(a\)로 자르면 이 사슬이 됨을 보이고, \(\kappa\)를 \(R\)로 적어라. (→ 『함수적 재규격화군』 2장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\mathsf T_{ss'} = e^{\kappa ss'}\)이고 고유벡터는 \((1, \pm1)\), 고유값은 \(\lambda_+ = 2\cosh\kappa\), \(\lambda_- = 2\sinh\kappa\)이므로 \(Z = \lambda_+^N + \lambda_-^N\)이다.</p>
+        <p>(나) \(s\)는 두 고유벡터를 맞바꾸는 대각 행렬 \(\sigma_z\)다. 큰 \(N\)에서 \(\lambda_+\)만 남으므로 \(\langle s_0s_r\rangle = (\lambda_-/\lambda_+)^r = (\tanh\kappa)^r\)이다. 유한한 \(\kappa\)에서는 언제나 지수적으로 줄어들고, 사슬 전체가 한 방향으로 서는 일은 없다.</p>
+        <p>(다) \(H = \bar E - \hbar R\,\sigma_x\)이므로 한 칸의 연산자는 \(e^{-a\bar E/\hbar}(\cosh aR + \sigma_x\sinh aR)\)이다. 뒤집힌 성분과 그대로인 성분의 비가 \(\tanh aR = e^{-2\kappa}\)이면 상수배를 빼고 \(\mathsf T\)와 같다. 이때 \(\tanh\kappa = \tfrac{1 - \tanh aR}{1 + \tanh aR} = e^{-2aR}\)이고, 허수 시간 \(\tau = ra\)에서 \(\langle s_0s_r\rangle = e^{-2R\tau} = e^{-(E_1 - E_0)\tau/\hbar}\)이다. 이웃한 자리가 다른 곳이 순간자이고, 상관의 길이가 간격의 역수다. 순간자가 조금이라도 있으면 두 우물이 섞인다는 것과 1차원 사슬에 상전이가 없다는 것이 같은 사실이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-kink-determinant-phase-shift" data-level="3"><p>식 <a class="ref" href="#eq-instanton-fluctuation"></a>의 \(A\)의 행렬식을 스펙트럼으로 구한다. \(A\)에는 고유값 0과 3의 속박 상태가 있고, 연속 상태의 고유값은 \(k^2 + 4\)다. 평면파는 반사 없이 지나가며 위상 \(\delta(k) = 2\arctan\tfrac1k + 2\arctan\tfrac2k\)(\(k > 0\))를 얻는다. (가) 둘레가 \(L\)인 원에 넣어 \(k > 0\)에서 상태 밀도의 변화 \(\Delta\varrho(k) = \delta'(k)/\pi\)를 얻고, 그 적분이 \(-2\)임을 보여라. (나) \(\displaystyle\int_0^\infty\frac{v\ln(k^2 + u^2)}{k^2 + v^2}\,dk = \pi\ln(u + v)\)(\(u, v > 0\))를 보이고 \(\det'A/\det A_0\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 주기 조건은 \(kL + \delta(k) = 2\pi n\)이므로 오른쪽으로 가는 파의 밀도는 \(\tfrac{dn}{dk} = \tfrac L{2\pi} + \tfrac{\delta'(k)}{2\pi}\)다. 왼쪽으로 가는 파도 같으므로 \(k > 0\)에 모으면 변화는 \(\delta'/\pi\)이다. 적분하면 \(\tfrac1\pi[\delta(\infty) - \delta(0^+)] = \tfrac1\pi(0 - 2\pi) = -2\)다. 속박 상태 둘이 연속 상태에서 빠져나간 것이다.</p>
+        <p>(나) 왼쪽을 \(u\)로 미분하면 \(\int_0^\infty\tfrac{2uv\,dk}{(k^2 + u^2)(k^2 + v^2)} = \tfrac\pi{u + v}\)이고, 큰 \(u\)에서 양쪽 모두 \(\pi\ln u\)와의 차가 0으로 가므로 상수가 없다. \(\delta' = -\tfrac2{k^2 + 1} - \tfrac4{k^2 + 4}\)이므로</p>
+        <div class="formula">\[ \begin{aligned} &\ln\frac{\det'A}{\det A_0} \\ &= \ln3 + \int_0^\infty\frac{\delta'(k)}\pi\ln(k^2 + 4)\,dk \\ &= \ln3 - 2\ln(2 + 1) - 2\ln(2 + 2) \\ &= \ln\frac1{48} \end{aligned} \]</div>
+        <p>이다. 고유값 3이 주는 3배를 연속 상태의 빈자리가 \(\tfrac1{144}\)로 누른다. 겔판트-야글롬 정리와 다른 길로 같은 수를 얻었다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-cosine-band" data-level="3"><p>주기 퍼텐셜 \(V = 1 - \cos x\)(\(m = 1\))의 가장 낮은 띠를 순간자로 구한다. (가) \(0\)에서 \(2\pi\)로 가는 순간자와 \(S_0\)을 구하라. (나) 영모드를 뺀 행렬식의 비가 \(\tfrac14\)임을 써서 \(R\)을 구하라. (다) 순간자와 반순간자가 아무 순서로나 나올 수 있음을 써서 합을 구하고, 띠 \(E(K)\)를 <a href="ch07.html#eq-tight-binding-band">7장 식 (7.23)의 강결합 띠</a>와 견주어라(\(K\)는 7장의 결정 운동량이고, 전파 인자 \(K_E\)와는 첨자로 구별한다). (라) \(\hbar = 1\)과 \(0.5\)에서 띠의 폭을 수치 값 \(2.667\times10^{-3}\), \(6.776\times10^{-7}\)과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\dot x = \sqrt{2V} = 2\sin\tfrac x2\)의 해는 \(x_c = 4\arctan e^\tau\)이고, \(S_0 = \int_0^{2\pi}2\sin\tfrac x2\,dx = 8\)이다. (나) \(\omega = 1\)이고 \(R = \sqrt{\tfrac8{2\pi\hbar}}\cdot2\,e^{-8/\hbar} = \tfrac4{\sqrt{\pi\hbar}}\,e^{-8/\hbar}\)이다. (행렬식은 \(V''(x_c) = 1 - 2\operatorname{sech}^2\tau\)에 대학원 수리 19장의 방법을 쓴 것이다.)</p>
+        <p>(다) 순간자 \(n\)개와 반순간자 \(n'\)개를 아무 순서로나 놓는 부피는 \(\ell^{n+n'}/(n!\,n'!)\)이다. 0번 우물에서 \(j\)번 우물로 가려면 \(n - n' = j\)이고, 이 조건을 \(\int_0^{2\pi}\tfrac{d\phi}{2\pi}e^{i\phi(n - n' - j)}\)로 쓰면</p>
+        <div class="formula">\[ \begin{aligned} &K_E(2\pi j, 0; \ell) \\ &\approx \sqrt{\frac1{\pi\hbar}}\int_0^{2\pi}\frac{d\phi}{2\pi}\,e^{-ij\phi} \\ &\quad \times e^{-\ell(1/2 - 2R\cos\phi)} \end{aligned} \]</div>
+        <p>이다. \(\phi = -2\pi K\)로 읽으면 결정 운동량이 \(\hbar K\)인 상태의 에너지가 \(E(K) = \tfrac12\hbar - 2\hbar R\cos2\pi K\)이다. 격자 상수 \(2\pi\), 건너뛰기 진폭 \(t = \hbar R\)인 강결합 띠다. 이중 우물은 이 사슬에서 칸을 둘만 남긴 것이다.</p>
+        <p>(라) 폭 \(4\hbar R = 16\sqrt{\hbar/\pi}\,e^{-8/\hbar}\)은 \(3.028\times10^{-3}\)과 \(7.183\times10^{-7}\)이다. 정확한 값과의 비는 0.881, 0.943이고, 1과의 차이가 0.119, 0.057로 \(\hbar\)에 비례해 준다. 수치 값은 평면파 121개로 \(K = 0\)과 \(K = \tfrac12\)의 준위를 구한 차다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-double-well-correlator" data-level="3"><p>[코드] 이중 우물 \(V = \tfrac12(x^2 - 1)^2\)의 간격을 상관 함수에서 읽는다. \(\hbar = 0.5\)로 두고, <a class="ref" href="#code-transfer-matrix"></a>의 전달 행렬에 \(\hbar\)를 넣어 바닥 상태에서 \(G(\tau) = \langle x(\tau)x(0)\rangle\)을 계산하라. 이웃한 두 시각의 비로 만든 \(\Delta_{\mathrm{eff}}(\tau) = -\hbar\,\tfrac{d}{d\tau}\ln G\)가 큰 \(\tau\)에서 대각화한 간격 0.172946으로 가는지 보라. \(\tau = 0\)의 값이 진동자 때보다 간격에서 훨씬 먼 까닭은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <pre><code class="language-python">import numpy as np
+
+x = np.linspace(-3, 3, 241)
+h, hb = x[1] - x[0], 0.5
+V = (x**2 - 1)**2 / 2
+
+def gap_curve(a, taus):         # -ħ d ln G/dτ (이웃 두 격자 시각의 비)
+    S = ((x[:, None] - x[None, :])**2 / (2 * a)
+         + a * (V[:, None] + V[None, :]) / 2)
+    T = h * np.exp(-S / hb) / np.sqrt(2 * np.pi * a * hb)
+    lam, U = np.linalg.eigh(T)
+    T, phi = T / lam[-1], U[:, -1]      # 가장 큰 고유값을 1로
+    f, out = x * phi, []
+    for n in range(int(round(max(taus) / a)) + 1):
+        G = (x * phi) @ f               # &lt;x T^n x&gt;
+        f = T @ f                       # 한 조각 더 보낸다
+        if any(abs(n * a - t) &lt; 1e-9 for t in taus):
+            out.append(-hb / a * np.log((x * phi) @ f / G))
+    return np.array(out), -hb / a * np.log(lam[-2] / lam[-1])
+
+taus = (0, 0.4, 0.8, 1.6, 3.2)
+c1, g1 = gap_curve(0.1, taus)
+c2, g2 = gap_curve(0.05, taus)
+print("  τ    a=0.1   a=0.05")
+for t, u, w in zip(taus, c1, c2):
+    print(f"{t:.1f}  {u:.4f}  {w:.4f}")
+print(f"고유값의 간격  {g1:.4f}  {g2:.4f}")
+print(f"a → 0 외삽 {(4 * g2 - g1) / 3:.4f}")</code></pre>
+        <pre class="code-out"><code>  τ    a=0.1   a=0.05
+0.0  0.2025  0.2049
+0.4  0.1840  0.1851
+0.8  0.1769  0.1775
+1.6  0.1732  0.1735
+3.2  0.1725  0.1729
+고유값의 간격  0.1725  0.1728
+a → 0 외삽 0.1729</code></pre>
+        <p>파동함수를 고유 상태로 펼치지 않고, 바닥 상태에 \(x\)를 곱한 벡터에 \(\mathsf T\)를 되풀이해 곱하기만 했다. 자유도가 많아 대각화할 수 없는 계에서도 할 수 있는 계산이다. \(\Delta_{\mathrm{eff}}\)는 언제나 줄기만 하고, \(a^2\) 외삽은 0.172946과 네 자리까지 같다. 첫 줄은 한 칸(\(a\))에 걸친 평균이라 \(a \to 0\)에서 식 <a class="ref" href="#eq-gap-upper-bound"></a>의 상한 \(\hbar^2/(2\langle x^2\rangle) = 0.2071\)로 간다.</p>
+        <p>상한이 간격보다 20%나 큰 것은 \(\hat x\lvert0\rangle\)에 우물 안에서 떠는 상태가 섞여 있기 때문이다. 섞인 무게는 \(1 - 0.5867/0.6036 = 2.8\%\)뿐이지만, 그 가운데 가장 낮은 준위도 바닥에서 1.38, 곧 간격의 여덟 배 위에 있어 평균을 크게 끌어올린다. \(\tau\)가 \(\hbar/1.38 \approx 0.36\)의 몇 배가 되면 이 몫이 사라진다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

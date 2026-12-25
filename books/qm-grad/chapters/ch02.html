@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 위치와 운동량 · 지식따개</title>
+<meta name="description" content="위치의 연속 스펙트럼과 위치 켓에서 출발해 운동량을 병진의 생성자로 정의하고, 정준 교환 관계, 두 표현의 푸리에 관계, 가우스 파속, 확률 흐름을 유도한 뒤 1차원 퍼텐셜의 속박 상태와 산란 상태를 손 계산과 코드로 확인한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch02">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">02</span></div>
+    <h1 data-fill="chapter-title">위치와 운동량</h1>
+    <p class="lead">전자를 하나씩 보내면 스크린에는 점이 하나씩 찍히지만, 점이 쌓이면 간섭무늬가 나타난다. 점의 자리는 이어진 값이라 1장처럼 고유벡터로 적을 수 없고, 무늬의 간격은 운동량과 파수를 잇는 \(p = \hbar k\)를 요구한다. 이 장은 위치의 연속 스펙트럼을 위치 켓으로 적고 운동량을 병진의 생성자로 정의해 정준 교환 관계와 두 표현의 푸리에 관계를 유도한 뒤, 가우스 파속과 확률 흐름을 거쳐 1차원 퍼텐셜의 속박 상태와 산란 상태까지 간다.</p>
+    <ul class="objectives">
+      <li>위치와 운동량의 측정 확률을 연속 스펙트럼의 사영으로 쓰고, 위치 켓과 운동량 켓의 완비성 관계로 식을 바꾸어 쓸 수 있다.</li>
+      <li>병진 연산자에서 \(\langle x\vert\hat p\vert\psi\rangle = -i\hbar\,\psi'(x)\)와 \([\hat x, \hat p] = i\hbar\)를 유도할 수 있다.</li>
+      <li>이 책의 규격화 \(\langle x\vert k\rangle = e^{ikx}\)에서 \(2\pi\)가 놓이는 자리를 말하고, 다른 교재의 식과 서로 옮길 수 있다.</li>
+      <li>파속의 평균과 폭을 계산하고, \(\Delta x\,\Delta p = \hbar/2\)인 상태가 가우스 파속뿐임을 증명할 수 있다.</li>
+      <li>확률 흐름 밀도를 유도하고, 1차원 퍼텐셜의 속박 상태를 마디로 세어 준위를 구하며, 전달 행렬로 투과 계수와 반사 계수를 구할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch01.html#post-born">1장의 공준 3</a>과 <a href="ch01.html#thm-robertson-uncertainty">로버트슨 부등식</a>, <a href="../../math-phys/chapters/ch15.html#eq-ft-pair">학부 15장의 푸리에 변환</a>과 <a href="../../math-phys/chapters/ch15.html#thm-delta-fourier">델타 함수의 푸리에 표현</a>. '학부'는 『수리물리학』이다. 스톤 정리와 연속 스펙트럼의 전개는 『수리물리학 (대학원)』(줄여서 '대학원 수리') 11장과 12장의 결과를 진술만 다시 적고 쓴다.</p>
+  </header>
+
+  <!-- ============================================================ 2.1 -->
+  <section id="s1">
+    <h2>연속 스펙트럼과 위치 켓</h2>
+    <p>앞선 전자가 도착한 뒤에야 다음 전자가 나올 만큼 빔을 약하게 해도, 두 갈래로 지나온 전자는 스크린에 점 하나씩으로 쌓여 간섭무늬를 만든다(A. Tonomura 외, Am. J. Phys. 57, 117 (1989)). 스핀을 재면 두 값 가운데 하나가 나왔지만, 점의 자리는 이어진 값이다. 1장은 측정의 규칙을 고유값과 고유 공간으로 적었는데, 위치에는 고유벡터가 하나도 없다. 그래도 규칙은 살아 있다. 값 하나 대신 구간을 쓰면 된다. 이 절은 구간에 대한 사영으로 위치의 확률을 적고, 그것을 스핀의 식처럼 다루게 해 주는 위치 켓을 정의한다.</p>
+    <p>직선 위를 움직이는, 스핀이 없는 입자 하나를 보자. 위치를 알면 더 알 것이 없다고 <b>가정한다.</b> 1장의 <a href="ch01.html#def-csco">완전한 가환 관측량 집합</a>은 공통 고유 공간이 모두 1차원이라는 조건이었다. 위치에는 고유벡터가 없으므로 이 조건을 "위치의 값 하나마다 성분이 하나뿐이다"로 읽는다. 그러면 <a href="../../math-phys-grad/chapters/ch11.html#thm-spectral-unbounded">대학원 수리 11장의 스펙트럼 정리</a>에 따라 상태를 위치의 값 \(x\)의 함수 하나로 쓸 수 있고, 위치는 \(x\)를 곱하는 연산자가 된다. 공간의 모든 점이 같은 자격이므로 적분은 보통의 길이 \(dx\)로 한다. 상태 공간은 <a href="../../math-phys/chapters/ch09.html#def-l2">학부 9장의 제곱 적분 가능 함수</a>의 공간 \(L^2(\mathbb R)\)이다.</p>
+    <div class="formula" id="eq-position-operator">\[ \begin{aligned} \langle\phi\vert\psi\rangle &= \int\phi^*(x)\,\psi(x)\,dx \\ (\hat x\psi)(x) &= x\,\psi(x) \end{aligned} \]<div class="where">끝을 적지 않은 적분은 실수 전체에 대한 것이다. 연산자 \(\hat x\)와 그 값 \(x\)가 한 식에 함께 나오므로 1차원의 위치와 운동량에만 모자를 씌운다.</div></div>
+    <p>\(\hat x\)는 \(x\psi(x)\)도 제곱 적분 가능한 \(\psi\)에만 작용하고, 이 정의역에서 자기수반이다(<a href="../../math-phys-grad/chapters/ch10.html#thm-multiplication-self-adjoint">대학원 수리 10장의 곱셈 연산자</a>). 스펙트럼은 실수 전체이지만 고유값은 없다. \(x\psi(x) = x_0\psi(x)\)이면 \(\psi\)는 \(x_0\) 밖에서 0이고, 한 점에서만 0이 아닌 함수의 크기는 0이기 때문이다(<a href="../../math-phys-grad/chapters/ch11.html#ex-position-multiplication-spectrum">대학원 수리 11장의 곱셈 연산자의 스펙트럼</a>).</p>
+    <p>집합 \(\Omega\)에 대한 스펙트럼 사영 \(E_{\hat x}(\Omega)\)는 "위치가 \(\Omega\)에 있다"를 나타낸다. \(\psi(x)\)를 \(\Omega\) 안에서는 그대로 두고 밖에서는 0으로 만드는 연산자다. <a href="ch01.html#post-born">공준 3</a>의 둘째 줄에 넣으면</p>
+    <div class="formula" id="eq-position-probability">\[ \begin{aligned} \Pr(\hat x \in \Omega) &= \langle\psi\vert E_{\hat x}(\Omega)\vert\psi\rangle \\ &= \int_\Omega\lvert\psi(x)\rvert^2dx \end{aligned} \]</div>
+    <p>이다. \(\psi(x)\)를 <span class="term">파동함수</span> <span class="en">(wave function)</span>, \(\lvert\psi(x)\rvert^2\)을 위치의 <span class="term">확률 밀도</span> <span class="en">(probability density)</span>라 한다. \(\lvert\psi\rvert^2\)의 단위는 1/길이이고, 값이 1보다 커도 된다. 확률은 여기에 구간의 길이를 곱해야 나온다.</p>
+
+    <h3 id="s1-ket">위치 켓</h3>
+    <p>스핀에서는 성분을 \(\langle\pm\vert\psi\rangle\)로 썼다. 같은 모양을 지키려면 \(\psi(x) = \langle x\vert\psi\rangle\)가 되는 기호 \(\lvert x\rangle\)가 있어야 한다. 학부 9장의 심화에서 미루어 둔 '위치 기저'가 이것이다.</p>
+    <div class="box def" id="def-position-ket"><div class="box-h">위치 켓</div>
+      <p>실수 \(x\)마다 <span class="term">위치 켓</span> <span class="en">(position ket)</span> \(\lvert x\rangle\)를 두고, 브라 \(\langle x\rvert\)는 파동함수의 \(x\)에서의 값을 읽는 것으로 정한다.</p>
+      <div class="formula" id="eq-position-ket">\[ \begin{aligned} \langle x\vert\psi\rangle &= \psi(x) \\ \hat x\,\lvert x\rangle &= x\,\lvert x\rangle \\ \langle x\vert x'\rangle &= \delta(x - x') \end{aligned} \]</div>
+      <p>위치 켓은 상태 공간의 벡터가 아니다. 매끄럽고 빨리 줄어드는 \(\psi\)와 짝을 짓거나 \(x\)로 적분한 뒤에만 뜻이 있다.</p>
+    </div>
+    <p>첫 줄이 정의이고 나머지 두 줄은 여기에서 나온다. 먼저 내적은 \(\int\langle\phi\vert x\rangle\langle x\vert\psi\rangle\,dx\)이므로 다음 <span class="term">완비성 관계</span> <span class="en">(completeness relation)</span>가 성립한다.</p>
+    <div class="formula" id="eq-position-completeness">\[ \int dx\,\lvert x\rangle\langle x\rvert = 1 \]</div>
+    <p>이것을 \(\langle x\vert\psi\rangle\)의 가운데에 끼우면 \(\psi(x) = \int dx'\,\langle x\vert x'\rangle\,\psi(x')\)이다. 모든 \(\psi\)에서 성립하려면 \(\langle x\vert x'\rangle\)는 \(x' = x\)에서의 값을 골라내는 것, 곧 <a href="../../math-phys/chapters/ch06.html#def-dirac-delta">학부 6장의 디랙 델타</a>여야 한다. 둘째 줄은 \(\langle x\vert\hat x\vert\psi\rangle = x\psi(x) = x\langle x\vert\psi\rangle\)를 켤레로 읽은 것이다. 사영은 완비성 관계의 적분을 \(\Omega\)로 줄인 것이다.</p>
+    <div class="formula" id="eq-position-projector">\[ E_{\hat x}(\Omega) = \int_\Omega dx\,\lvert x\rangle\langle x\rvert \]</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>고유값 (스핀 등)</th><th>연속 스펙트럼 (위치)</th></tr></thead>
+      <tbody>
+        <tr><td>켓</td><td>\(\lvert a\rangle\): 상태</td><td>\(\lvert x\rangle\): 상태가 아닌 기호</td></tr>
+        <tr><td>규격화</td><td>\(\langle a\vert a'\rangle = \delta_{aa'}\)</td><td>\(\langle x\vert x'\rangle = \delta(x - x')\)</td></tr>
+        <tr><td>완비성</td><td>\(\sum_a\lvert a\rangle\langle a\rvert = 1\)</td><td>\(\int dx\,\lvert x\rangle\langle x\rvert = 1\)</td></tr>
+        <tr><td>성분의 단위</td><td>없음</td><td>\(\psi(x)\): (길이)\(^{-1/2}\)</td></tr>
+        <tr><td>확률</td><td>\(\lvert\langle a\vert\psi\rangle\rvert^2\)</td><td>\(\lvert\langle x\vert\psi\rangle\rvert^2dx\)</td></tr>
+        <tr><td>사영</td><td>\(\lvert a\rangle\langle a\rvert\)</td><td>\(\int_\Omega dx\,\lvert x\rangle\langle x\rvert\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>합을 적분으로, 크로네커 델타를 디랙 델타로 바꾸면 1장의 계산이 그대로 통한다는 것이 이 표기의 쓸모다. 이런 켓에 정확한 뜻을 주는 것이 <a href="../../math-phys-grad/chapters/ch12.html#def-rigged-hilbert-space">대학원 수리 12장의 리그드 힐베르트 공간</a>이다. \(\lvert x\rangle\)는 거기서 \(\hat x\)의 일반화 고유벡터이고, 시험 함수의 공간을 그 안으로 보내는 관측 가능량은 모두 이런 켓으로 전개할 수 있다는 것을 <a href="../../math-phys-grad/chapters/ch12.html#thm-nuclear-spectral">대학원 수리 12장의 핵 스펙트럼 정리</a>가 보장한다.</p>
+    <div class="callout warn"><strong>위치 켓은 상태가 아니다</strong><p>\(\langle x\vert x\rangle = \delta(0)\)은 무한대이므로 \(\lvert x\rangle\)를 규격화해 상태로 만들 수 없다. 그래서 \(\lvert\langle x\vert x'\rangle\rvert^2 = \delta(x - x')^2\)은 뜻이 없는 식이고, "위치가 정확히 \(x\)인 상태"도 없다. <a href="ch01.html#post-collapse">공준 4</a>의 식에 \(P_a = \lvert x\rangle\langle x\rvert\)를 넣어서도 안 된다. 위치를 잰 뒤의 상태는 언제나 식 <a class="ref" href="#eq-position-projector"></a>의 구간 사영으로 구한다.</p></div>
+
+    <h3 id="s1-measurement">위치를 잰 뒤의 상태</h3>
+    <p>장치에는 분해능이 있어서 답은 언제나 "이 구간 안에 있다"이다. <a href="ch01.html#post-collapse">공준 4</a>에 따라 측정 직후의 상태는 \(E_{\hat x}(\Omega)\lvert\psi\rangle\)를 규격화한 것이다. 파동함수로는 구간 밖을 잘라 내고 남은 부분을 키운다.</p>
+    <div class="box ex" id="ex-position-window"><div class="box-h">지수로 줄어드는 파동함수와 구간 하나의 측정</div>
+      <p>전자의 파동함수가 \(\psi(x) = e^{-\lvert x\rvert/L}/\sqrt L\), \(L = 0.10\) nm이다. (가) 구간 \(\lvert x\rvert &lt; L/2\)에서 찾을 확률을 구하라. (나) 원점에 놓은 너비 \(w = 1.0\) pm의 검출기가 전자를 찾을 확률은? (다) \(\lvert x\rvert &lt; L/2\)라는 답을 얻은 직후의 상태를 적고, 측정 전후의 \(\Delta x\)를 견주어라.</p>
+      <p><b>풀이.</b> (가) \(\int\lvert\psi\rvert^2dx = \tfrac2L\int_0^\infty e^{-2x/L}dx = 1\)이므로 규격화되어 있다. 확률은</p>
+      <div class="formula">\[ \frac2L\int_0^{L/2}e^{-2x/L}dx = 1 - e^{-1} = 0.632 \]</div>
+      <p>이다. (나) 같은 적분을 \(w/2\)까지 하면 \(1 - e^{-w/L} = 0.00995\)이다. 밀도에 너비를 곱한 어림 \(\lvert\psi(0)\rvert^2w = w/L = 0.0100\)과 0.5% 차이다. \(\lvert\psi(0)\rvert^2 = 10\) nm⁻¹은 1보다 크지만 확률이 아니라 밀도다.</p>
+      <p>(다) 구간 밖을 0으로 만들고 \(\sqrt{1 - e^{-1}}\)로 나눈다.</p>
+      <div class="formula">\[ \psi_\Omega(x) = \begin{cases} \dfrac{e^{-\lvert x\rvert/L}}{\sqrt{L(1 - e^{-1})}} & (\lvert x\rvert &lt; L/2) \\[4pt] 0 & (\lvert x\rvert > L/2) \end{cases} \]</div>
+      <p>대칭이라 평균은 0이다. 재기 전에는 \((\Delta x)^2 = \tfrac2L\int_0^\infty x^2e^{-2x/L}dx = \tfrac{L^2}2\)이므로 \(\Delta x = 0.707L = 0.071\) nm이다. 잰 뒤에는 \(u = 2x/L\)로 바꾸어</p>
+      <div class="formula">\[ \begin{aligned} (\Delta x)^2 &= \frac{L^2}4\,\frac{\int_0^1u^2e^{-u}du}{1 - e^{-1}} \\ &= \frac{L^2}4\,\frac{2 - 5e^{-1}}{1 - e^{-1}} = 0.0635\,L^2 \end{aligned} \]</div>
+      <p>이고 \(\Delta x = 0.252L = 0.025\) nm이다.</p>
+      <p><b>확인.</b> 구간 안에서 고르게 퍼진 분포라면 \(\Delta x = L/\sqrt{12} = 0.289L\)이다. \(\lvert\psi_\Omega\rvert^2\)은 가운데가 더 높으므로 그보다 조금 작아야 하고, 그렇다. 곧바로 같은 구간을 다시 재면 확률 1로 그 안에 있다.</p>
+      <p><b>어디에 쓰이나.</b> 이 파동함수는 델타 우물의 속박 상태로 2.8절에서 다시 나온다. 구간을 재는 대신 식 <a class="ref" href="#eq-position-completeness"></a>를 중간 시각마다 끼워 넣으면, 지나온 자리마다 진폭을 더하는 <a href="ch04.html#def-path-integral">4장의 경로적분</a>이 된다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 262" role="img" aria-label="재기 전의 확률 밀도. 원점에서 10, 양쪽으로 지수로 준다. 폭 0.1 나노미터 구간의 넓이는 0.632"><text x="12" y="20" class="t">(가) 재기 전</text><path d="M174,214 L174,179.4 L177.1,175.7 L180.2,171.7 L183.3,167.3 L186.4,162.3 L189.5,156.9 L192.6,150.9 L195.7,144.3 L198.8,136.9 L201.9,128.8 L205,119.9 L208.1,128.8 L211.2,136.9 L214.3,144.3 L217.4,150.9 L220.5,156.9 L223.6,162.3 L226.7,167.3 L229.8,171.7 L232.9,175.7 L236,179.4 L236,214 Z" class="f-acc-soft" style="stroke:none"/><text x="42" y="219" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="50" y1="166.9" x2="360" y2="166.9" class="s-grid"/><text x="42" y="171.9" class="t-math" text-anchor="end" style="font-size:14px">5</text><line x1="50" y1="119.9" x2="360" y2="119.9" class="s-grid"/><text x="42" y="124.9" class="t-math" text-anchor="end" style="font-size:14px">10</text><line x1="50" y1="72.8" x2="360" y2="72.8" class="s-grid"/><text x="42" y="77.8" class="t-math" text-anchor="end" style="font-size:14px">15</text><line x1="81" y1="214" x2="81" y2="219" class="s-line"/><text x="81" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−0.2</text><line x1="143" y1="214" x2="143" y2="219" class="s-line"/><text x="143" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−0.1</text><line x1="205" y1="214" x2="205" y2="219" class="s-line"/><text x="205" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="267" y1="214" x2="267" y2="219" class="s-line"/><text x="267" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0.1</text><line x1="329" y1="214" x2="329" y2="219" class="s-line"/><text x="329" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0.2</text><line x1="50" y1="214" x2="360" y2="214" class="s-line"/><line x1="50" y1="214" x2="50" y2="46" class="s-line"/><text x="205" y="254" class="t" text-anchor="middle"><tspan font-style="italic">x</tspan> (nm)</text><path d="M50,213.4 L56.2,213.2 L62.4,213.1 L68.6,212.8 L74.8,212.6 L81,212.3 L87.2,211.9 L93.4,211.4 L99.6,210.9 L105.8,210.2 L112,209.3 L118.2,208.3 L124.4,207 L130.6,205.5 L136.8,203.6 L143,201.3 L149.2,198.4 L155.4,195 L161.6,190.8 L167.8,185.7 L174,179.4 L180.2,171.7 L186.4,162.3 L192.6,150.9 L198.8,136.9 L205,119.9 L211.2,136.9 L217.4,150.9 L223.6,162.3 L229.8,171.7 L236,179.4 L242.2,185.7 L248.4,190.8 L254.6,195 L260.8,198.4 L267,201.3 L273.2,203.6 L279.4,205.5 L285.6,207 L291.8,208.3 L298,209.3 L304.2,210.2 L310.4,210.9 L316.6,211.4 L322.8,211.9 L329,212.3 L335.2,212.6 L341.4,212.8 L347.6,213.1 L353.8,213.2 L360,213.4" class="s-acc" style="stroke-width:3"/><text x="245.3" y="136.8" class="t-acc">넓이 0.632</text><text x="12" y="42" class="t-math" style="font-size:14px">|<tspan font-style="italic">ψ</tspan>|<tspan baseline-shift="super" font-size="72%">2</tspan> (1/nm)</text></svg><svg viewBox="0 0 380 262" role="img" aria-label="측정 직후의 확률 밀도. 구간 밖은 0이고 구간 안은 1/0.632배로 커져 원점에서 15.8"><text x="12" y="20" class="t">(나) |<tspan font-style="italic">x</tspan>| &lt; 0.05 nm를 얻은 직후</text><text x="42" y="219" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="50" y1="166.9" x2="360" y2="166.9" class="s-grid"/><text x="42" y="171.9" class="t-math" text-anchor="end" style="font-size:14px">5</text><line x1="50" y1="119.9" x2="360" y2="119.9" class="s-grid"/><text x="42" y="124.9" class="t-math" text-anchor="end" style="font-size:14px">10</text><line x1="50" y1="72.8" x2="360" y2="72.8" class="s-grid"/><text x="42" y="77.8" class="t-math" text-anchor="end" style="font-size:14px">15</text><line x1="81" y1="214" x2="81" y2="219" class="s-line"/><text x="81" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−0.2</text><line x1="143" y1="214" x2="143" y2="219" class="s-line"/><text x="143" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−0.1</text><line x1="205" y1="214" x2="205" y2="219" class="s-line"/><text x="205" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="267" y1="214" x2="267" y2="219" class="s-line"/><text x="267" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0.1</text><line x1="329" y1="214" x2="329" y2="219" class="s-line"/><text x="329" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0.2</text><line x1="50" y1="214" x2="360" y2="214" class="s-line"/><line x1="50" y1="214" x2="50" y2="46" class="s-line"/><text x="205" y="254" class="t" text-anchor="middle"><tspan font-style="italic">x</tspan> (nm)</text><path d="M50,214 L174,214 L174,159.2 L177.1,153.5 L180.2,147.1 L183.3,140.1 L186.4,132.3 L189.5,123.7 L192.6,114.2 L195.7,103.7 L198.8,92.1 L201.9,79.3 L205,65.1 L208.1,79.3 L211.2,92.1 L214.3,103.7 L217.4,114.2 L220.5,123.7 L223.6,132.3 L226.7,140.1 L229.8,147.1 L232.9,153.5 L236,159.2 L236,214 L360,214" class="s-acc" style="stroke-width:3"/><text x="242.2" y="89.8" class="t-acc">측정 직후</text><text x="12" y="42" class="t-math" style="font-size:14px">|<tspan font-style="italic">ψ</tspan>|<tspan baseline-shift="super" font-size="72%">2</tspan> (1/nm)</text></svg></div>
+      <figcaption><b>그림 2-1.</b> <a class="ref" href="#ex-position-window"></a>의 확률 밀도. (가)의 칠한 넓이가 확률 0.632이다. (나)는 구간 밖을 지우고 넓이가 1이 되도록 \(1/0.632\)배로 키운 것이다. 끝에서 생긴 도약 때문에 \(\Delta p\)가 발산한다는 것은 <a class="ref" href="#code-wave-packet-grid"></a>에서 본다.</figcaption>
+    </figure>
+    <p>구간을 좁힐수록 위치는 더 정확해진다. 공짜는 아니다. 좁게 잘라 낸 파동함수에는 큰 운동량이 섞인다. 그것을 말하려면 먼저 운동량이 무엇인지 정해야 한다.</p>
+  </section>
+
+  <!-- ============================================================ 2.2 -->
+  <section id="s2">
+    <h2>병진과 운동량</h2>
+    <p>니켈 결정의 표면에 54 V로 가속한 전자를 수직으로 쏘면, 되튄 전자가 표면의 수직선에서 50° 기운 방향에 유난히 많다(C. Davisson, L. H. Germer, Phys. Rev. 30, 705 (1927)). 고전적인 입자라면 이런 방향이 따로 있을 까닭이 없다. 전자를 파동으로 보고 표면의 원자 줄을 회절격자로 보면 이 각에서 파장을 읽을 수 있고, 그 값은 드브로이가 제안한 \(p = \hbar k\)와 맞는다. 운동량이 \(p\)인 전자는 파수가 \(k = p/\hbar\)인 평면파 \(e^{ikx}\)라는 뜻이다. 이것은 <b>실험 사실로 받아들인다.</b> 그런데 평면파는 \(L^2(\mathbb R)\)에 없고, 공준은 연산자를 요구한다. 평면파의 어떤 성질이 운동량인지를 알아야 모든 상태에 작용하는 연산자로 넓힐 수 있다.</p>
+    <p>\(e^{ikx}\)을 오른쪽으로 \(a\)만큼 옮기면 \(e^{ik(x - a)} = e^{-ika}e^{ikx}\)이다. 모양은 그대로이고 위상만 \(-ka\)만큼 바뀐다. 다른 함수는 옮기면 다른 함수가 된다. 운동량이 정해진 상태란 <b>옮겨도 같은 상태</b>이고, 옮긴 거리에 비례하는 위상의 비례 상수가 파수다. 그러므로 볼 것은 옮기는 연산이다.</p>
+
+    <h3 id="s2-translation">병진 연산자</h3>
+    <div class="box def" id="def-translation-operator"><div class="box-h">병진 연산자</div>
+      <p>실수 \(a\)에 대해 계를 \(+a\)만큼 옮기는 연산자</p>
+      <div class="formula" id="eq-translation-action">\[ \begin{aligned} T(a)\,\lvert x\rangle &= \lvert x + a\rangle \\ (T(a)\psi)(x) &= \psi(x - a) \end{aligned} \]</div>
+      <p>를 <span class="term">병진 연산자</span> <span class="en">(translation operator)</span>라 한다. 좌표축이 아니라 계를 옮기는 능동 변환이다.</p>
+    </div>
+    <p>두 줄은 같은 말이다. \(T(a)\lvert\psi\rangle = \int dx'\,\psi(x')\lvert x' + a\rangle\)의 \(x\) 성분이 \(\int dx'\,\psi(x')\,\delta(x - x' - a) = \psi(x - a)\)이기 때문이다. \(x_0\)에 있던 봉우리가 \(x_0 + a\)로 가므로 빼기 부호가 맞다. 병진 연산자의 성질은 셋이다.</p>
+    <ol>
+      <li><b>유니타리다.</b> \(\int\lvert\psi(x - a)\rvert^2dx = \int\lvert\psi(x)\rvert^2dx\)이고 \(T(-a)\)가 역이다.</li>
+      <li><b>군을 이룬다.</b> \(T(a)T(b) = T(a + b)\)이고 \(T(0) = 1\)이다.</li>
+      <li><b>위치를 \(a\)만큼 늘린다.</b> \(\hat xT(a)\lvert x\rangle = (x + a)T(a)\lvert x\rangle\)의 왼쪽에 \(T^\dagger(a)\)를 곱하면 다음과 같다.</li>
+    </ol>
+    <div class="formula" id="eq-translated-position">\[ T^\dagger(a)\,\hat x\,T(a) = \hat x + a \]</div>
+    <p>기댓값으로 읽으면, 옮긴 상태에서 \(\langle\hat x\rangle\)는 \(a\)만큼 크다. 유니타리 연산자가 이렇게 실수 하나로 이어진 군을 이루면, 그 군은 자기수반 연산자 하나로 정해진다.</p>
+    <div class="box math" id="math-stone-translation-recap"><div class="box-h">스톤 정리</div>
+      <p>유니타리 연산자 \(U(a)\)가 \(U(a)U(b) = U(a + b)\)이고 모든 \(\psi\)에서 \(a \to 0\)일 때 \(U(a)\psi \to \psi\)이면, 자기수반 연산자 \(A\)가 하나로 정해져 \(U(a) = e^{-iaA}\)이다. \(\psi\)가 \(A\)의 정의역에 있으면 \(i\,\tfrac{d}{da}U(a)\psi\big\vert_{a = 0} = A\psi\)이다(<a href="../../math-phys-grad/chapters/ch11.html#thm-stone">대학원 수리 11장의 스톤 정리</a>). \(A\)를 군의 생성자라 한다.</p>
+      <p>이 책에서 쓰는 뜻: 연속된 대칭마다 관측 가능량이 하나씩 붙는다. 병진에는 운동량, 시간 전개에는 에너지(3장), 회전에는 각운동량(5장)이다. \(L^2(\mathbb R)\)의 병진에서 생성자는 도함수도 제곱 적분 가능한 함수에 작용하는 \(-i\,d/dx\)다(<a href="../../math-phys-grad/chapters/ch11.html#ex-translation-generator">대학원 수리 11장의 병진의 생성자</a>).</p>
+    </div>
+
+    <h3 id="s2-momentum">운동량은 병진의 생성자다</h3>
+    <p>병진의 생성자는 평면파 \(e^{ikx}\)에서 \(k\)라는 값을 갖는다. \(T(a)e^{ikx} = e^{-ika}e^{ikx}\)이기 때문이다. 여기에 실험 사실 \(p = \hbar k\)를 넣으면 운동량은 이 생성자의 \(\hbar\)배다. 이것을 정의로 삼는다.</p>
+    <div class="box def" id="def-momentum-operator"><div class="box-h">운동량 연산자</div>
+      <p>병진 연산자로 정해지는 자기수반 연산자 \(\hat p\),</p>
+      <div class="formula" id="eq-momentum-generator">\[ T(a) = e^{-i\hat pa/\hbar} \]</div>
+      <p>를 운동량 연산자라 한다. 작은 \(\varepsilon\)에서는 \(T(\varepsilon) = 1 - \tfrac{i\varepsilon}\hbar\hat p + O(\varepsilon^2)\)이다.</p>
+    </div>
+    <p>\(\hbar\)는 옮긴 거리마다 위상이 도는 빠르기 \(k\)와, 충돌이나 자기장 속의 휘어짐으로 재는 운동량 \(p\)를 잇는 환산 인자다. 그 크기는 수학이 아니라 단위의 약속과 실험이 정한다(지금의 SI는 \(h\)의 값을 고정해 킬로그램을 정의한다). 이제 정의에서 위치 표현을 끌어낸다.</p>
+    <p><b>유도.</b> (1) 매끄러운 \(\psi\)를 작은 \(\varepsilon\)만큼 옮긴다. 식 <a class="ref" href="#eq-translation-action"></a>의 둘째 줄을 <a href="../../math-phys/chapters/ch01.html#eq-taylor-series">테일러 전개</a>하면</p>
+    <div class="formula">\[ \langle x\vert T(\varepsilon)\vert\psi\rangle = \psi(x) - \varepsilon\,\psi'(x) + O(\varepsilon^2) \]</div>
+    <p>이다. (2) 같은 양을 식 <a class="ref" href="#eq-momentum-generator"></a>로 쓰면</p>
+    <div class="formula">\[ \langle x\vert T(\varepsilon)\vert\psi\rangle = \psi(x) - \frac{i\varepsilon}\hbar\,\langle x\vert\hat p\vert\psi\rangle + O(\varepsilon^2) \]</div>
+    <p>이다. (3) \(\varepsilon\)의 1차 항을 견주면 \(\tfrac i\hbar\langle x\vert\hat p\vert\psi\rangle = \psi'(x)\)이고, \(1/i = -i\)이므로 다음을 얻는다.</p>
+    <div class="formula" id="eq-momentum-position-representation">\[ \langle x\vert\hat p\vert\psi\rangle = -i\hbar\,\frac{d\psi}{dx}(x) \]</div>
+    <p>빼기 부호는 \(\psi(x - a)\)의 빼기에서, \(i\)는 유니타리 연산자의 지수에서 온다. \(\hat p\)의 정의역은 \(\psi\)와 \(\psi'\)이 모두 제곱 적분 가능한 함수들이고, 실수축에서는 이 정의역에서 자기수반이다. \(\hat p\,e^{ikx} = \hbar k\,e^{ikx}\)이므로 출발점의 \(p = \hbar k\)도 되찾는다. \(\psi\)가 실수 함수이면 \(\langle\hat p\rangle = -i\hbar\int\psi\psi'dx = -\tfrac{i\hbar}2[\psi^2]_{-\infty}^{\infty} = 0\)이다. <b>평균 운동량은 파동함수의 크기가 아니라 위상에 들어 있다.</b></p>
+    <p>유한한 병진도 이 식과 맞는다. \(e^{-i\hat pa/\hbar}\)를 급수로 펼치면 \(\sum_n\tfrac{(-a)^n}{n!}\psi^{(n)}(x)\)이고, 테일러 급수가 수렴하는 \(\psi\)에서 이것은 \(\psi(x - a)\)다. \(T(a)\) 자신은 상자 모양처럼 미분할 수 없는 함수도 옮긴다. 지수 함수를 급수가 아니라 스펙트럼 분해로 정의하기 때문이다.</p>
+    <div class="callout warn"><strong>부호가 뒤집히는 두 자리</strong><p>(1) \(\hat p\)는 켓에 작용하는 연산자이고 \(-i\hbar\,d/dx\)는 성분 \(\langle x\vert\psi\rangle\)에 작용하는 미분이다. 위치 켓 자신을 \(x\)로 미분하면 부호가 반대다. \(\lvert x + \varepsilon\rangle = T(\varepsilon)\lvert x\rangle\)에서 \(\hat p\,\lvert x\rangle = +i\hbar\,\tfrac{d}{dx}\lvert x\rangle\)이고, 이것의 켤레가 식 <a class="ref" href="#eq-momentum-position-representation"></a>다. (2) 계를 두고 좌표축을 옮기는 수동 관례에서는 \(\psi(x + a)\)가 되어 지수의 부호가 바뀐다. 이 책은 병진도 회전도 언제나 계를 움직인다.</p></div>
+
+    <div class="box ex" id="ex-davisson-germer"><div class="box-h">니켈 표면에서 되튄 전자</div>
+      <p>운동 에너지 \(E = 54\) eV인 전자가 니켈 표면에 수직으로 들어온다. 표면의 원자는 간격 \(d = 0.215\) nm로 늘어선 줄을 이룬다. (가) 전자의 파수와 파장을 구하라. (나) 줄에 수직이고 표면에 나란한 방향을 \(x\)라 하자. 되튄 전자의 \(x\) 방향 파수로 가능한 값을 병진 연산자로 구하라. (다) 전자가 몰리는 방향을 구하라.</p>
+      <p><b>풀이.</b> (가) \(k = \sqrt{2m_eE}/\hbar\)이다. \(\hbar^2/(2m_e) = 0.03810\) eV·nm²이므로 \(k = \sqrt{54/0.03810} = 37.6\) nm⁻¹, \(\lambda = 2\pi/k = 0.167\) nm이다.</p>
+      <p>(나) 수직으로 들어오는 파동은 \(x\)에 기대지 않으므로 모든 \(T(a)\)에 대해 고유값이 1이다. 표면은 \(d\)만큼 옮겨야 제자리다. 그래서 표면과 부딪친 뒤에도 남는 것은 \(T(d)\)의 고유값 1뿐이다(대칭이 고유값을 지키는 까닭은 <a href="ch07.html#thm-symmetry-conservation">7장의 대칭과 보존량</a>에서 다룬다). 나가는 평면파의 \(x\) 방향 파수를 \(k_x\)라 하면 \(e^{-ik_xd} = 1\)이고</p>
+      <div class="formula">\[ k_x = \frac{2\pi n}d \]</div>
+      <p>이다(\(n\)은 정수). \(2\pi/d = 29.2\) nm⁻¹이다. (다) 수직선에서 잰 각을 \(\theta\)라 하면 \(k_x = k\sin\theta\)이다. \(n = 1\)에서 \(\sin\theta = 29.2/37.6 = 0.776\), \(\theta = 51°\)이다. \(n = 2\)는 \(\sin\theta > 1\)이라 없다.</p>
+      <p><b>확인.</b> 측정한 각은 50°이다. 간격 \(d\)와 측정값은 데이비슨과 거머의 논문의 것이다. 이 계산은 표면의 줄무늬만 쓰므로 방향은 정해 주지만 세기는 정해 주지 않는다. 왜 하필 54 V 근처에서 강한지는 안쪽 원자면들의 간섭이 정한다. (나)의 결과를 파장으로 바꾸면 회절격자의 식 \(d\sin\theta = n\lambda\)다.</p>
+      <p><b>어디에 쓰이나.</b> 운동량이 \(2\pi\hbar/d\)의 정수배만큼만 바뀔 수 있다는 것이 <a href="ch07.html#def-crystal-momentum">7장의 결정 운동량</a>이다. 『양자장론』 3장의 운동량 연산자도 장을 옮기는 병진의 생성자로 정의한다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 2.3 -->
+  <section id="s3">
+    <h2>정준 교환 관계</h2>
+    <p>1장에서 스핀의 두 성분은 재는 순서에 따라 확률이 달랐고, 그 까닭은 교환자에 있었다. 위치와 운동량은 어떤가? 고전역학은 입자의 위치와 운동량을 함께 주어야 앞날을 정한다. 그런데 운동량을 병진의 생성자로 정의한 순간, 둘의 교환자는 이미 정해졌다. 옮기면 위치가 바뀌기 때문이다. 이 절은 그 교환자를 유도하고, 두 양의 폭에 생기는 한계를 1장보다 약한 가정으로 증명하고, 벽이 있는 공간에서 운동량이 왜 관측 가능량이 아닌지 본다.</p>
+    <p><b>유도.</b> 식 <a class="ref" href="#eq-translated-position"></a>에 작은 병진 \(T(\varepsilon) = 1 - \tfrac{i\varepsilon}\hbar\hat p + O(\varepsilon^2)\)을 넣는다. \(T^\dagger(\varepsilon) = 1 + \tfrac{i\varepsilon}\hbar\hat p + O(\varepsilon^2)\)이므로</p>
+    <div class="formula">\[ \begin{aligned} T^\dagger(\varepsilon)\,\hat x\,T(\varepsilon) &= \hat x + \frac{i\varepsilon}\hbar(\hat p\hat x - \hat x\hat p) + O(\varepsilon^2) \\ &= \hat x + \varepsilon \end{aligned} \]</div>
+    <p>이다. \(\varepsilon\)의 1차 항에서 \(\tfrac i\hbar[\hat p, \hat x] = 1\)이고, 순서를 바꾸면 <span class="term">정준 교환 관계</span> <span class="en">(canonical commutation relation)</span>다.</p>
+    <div class="formula" id="eq-canonical-commutation">\[ [\hat x, \hat p] = i\hbar \]</div>
+    <p>위치 표현에서 바로 확인할 수 있다. \(-i\hbar x\psi' + i\hbar(x\psi)' = i\hbar\psi\)이다. 왼쪽을 작용할 수 있는 \(\psi\)에서만 성립하는 식이라는 점은 잊지 말아야 한다. 같은 계산으로 미분할 수 있는 함수 \(F(x)\)에서는</p>
+    <div class="formula" id="eq-commutator-with-function">\[ \begin{aligned} [\hat p, F(\hat x)] &= -i\hbar\,F'(\hat x) \\ [\hat x, G(\hat p)] &= i\hbar\,G'(\hat p) \end{aligned} \]</div>
+    <p>이다. 첫 줄은 \(-i\hbar(F\psi)' + i\hbar F\psi' = -i\hbar F'\psi\)이고, 둘째 줄은 2.4절의 운동량 표현에서 같은 방법으로 나온다.</p>
+    <p>이 관계는 유한한 행렬로는 만들 수 없다. \(N\)차 행렬이면 왼쪽의 대각합은 0이고 오른쪽은 \(i\hbar N\)이다. 위치와 운동량을 담으려면 무한 차원이 필요하다. 컴퓨터에서 행렬을 자르면 이 모순이 어디에 숨는지는 <a href="ch03.html#calc-oscillator-ladder-matrix">3장의 사다리 연산자 행렬</a>에서 본다.</p>
+
+    <h3 id="s3-weyl">옮기기와 밀기</h3>
+    <p>\(\hat p\)가 위치를 옮기듯 \(\hat x\)는 운동량을 옮긴다. 파동함수에 \(e^{iqx}\)를 곱하는 유니타리 연산자 \(e^{iq\hat x}\)를 '밀기'라 부르자. 식 <a class="ref" href="#eq-commutator-with-function"></a>의 첫 줄에 \(F = e^{iqx}\)를 넣으면 \(\hat pe^{iq\hat x} = e^{iq\hat x}(\hat p + \hbar q)\)이므로</p>
+    <div class="formula" id="eq-momentum-kick">\[ e^{-iq\hat x}\,\hat p\,e^{iq\hat x} = \hat p + \hbar q \]</div>
+    <p>이다. 두 연산의 순서를 바꾸면 위상이 생긴다. \(\psi\)를 밀고 나서 옮기면 \(e^{iq(x - a)}\psi(x - a)\)이고, 옮기고 나서 밀면 \(e^{iqx}\psi(x - a)\)이기 때문이다.</p>
+    <div class="formula" id="eq-weyl-phase">\[ T(a)\,e^{iq\hat x} = e^{-iqa}\,e^{iq\hat x}\,T(a) \]</div>
+    <p>유계인 연산자만 있는 이 식을 바일 관계라 하고, 정준 교환 관계는 이 식을 \(a\)와 \(q\)로 한 번씩 미분한 것이다. 정의역 걱정이 없는 쪽이 바일 관계이므로, "위치와 운동량은 하나뿐이다"라는 다음 정리도 이것으로 말한다.</p>
+    <div class="box math" id="math-stone-von-neumann-recap"><div class="box-h">스톤-폰 노이만 정리</div>
+      <p>연속인 유니타리 군 \(T(a)\)와 \(V(q)\)가 \(T(a)V(q) = e^{-iqa}V(q)T(a)\)를 만족하고, 둘을 모두 자기 안으로 보내는 닫힌 부분 공간이 \(\{0\}\)과 전체뿐이면(기약), 두 군은 \(L^2(\mathbb R)\)의 \(e^{-i\hat pa/\hbar}\), \(e^{iq\hat x}\)와 유니타리 변환 하나로 이어진다(<a href="../../math-phys-grad/chapters/ch11.html#thm-stone-von-neumann">대학원 수리 11장의 스톤-폰 노이만 정리</a>. 거기의 \(b\)가 여기의 \(-q\)다).</p>
+      <p>이 책에서 쓰는 뜻: 자유도가 유한하면 위치 표현, 운동량 표현, 진동자 기저 가운데 어느 것으로 계산해도 같은 양자역학이다. 기약이라는 조건은 스핀처럼 \(\hat x\), \(\hat p\)와 교환하는 다른 양이 없다는 것이다. 자유도가 무한한 장에서는 성립하지 않는다.</p>
+    </div>
+    <div class="box ex" id="ex-translated-kicked-state"><div class="box-h">옮기고 민 상태의 평균과 폭</div>
+      <p>실수 파동함수 \(\psi_0\)이 원점에 대해 짝함수이고 폭이 \(\Delta x_0\), \(\Delta p_0\)이다. \(\lvert\psi\rangle = e^{iq\hat x}T(a)\lvert\psi_0\rangle\)에 대해 (가) 파동함수를 적어라. (나) \(\langle\hat x\rangle\), \(\langle\hat p\rangle\), \(\Delta x\), \(\Delta p\)를 구하라. (다) 두 연산이 교환하는 \(q\)와 \(a\)를 구하라.</p>
+      <p><b>풀이.</b> (가) \(\psi(x) = e^{iqx}\psi_0(x - a)\)이다. (나) \(\psi_0\)에서 \(\langle\hat x\rangle = 0\)이고, 실수 함수이므로 \(\langle\hat p\rangle = 0\)이다. \(T(a)\)는 \(\hat p\)와 교환하고 \(e^{iq\hat x}\)는 \(\hat x\)와 교환하므로, 식 <a class="ref" href="#eq-translated-position"></a>과 식 <a class="ref" href="#eq-momentum-kick"></a>에서</p>
+      <div class="formula">\[ \begin{aligned} \langle\hat x\rangle &= a \\ \langle\hat p\rangle &= \hbar q \\ \Delta x &= \Delta x_0 \\ \Delta p &= \Delta p_0 \end{aligned} \]</div>
+      <p>이다. 상수를 더하는 것은 폭을 바꾸지 않는다. (다) 식 <a class="ref" href="#eq-weyl-phase"></a>의 위상이 1이 되는 \(qa = 2\pi n\)(\(n\)은 정수)이다. 운동량의 이동 \(\hbar q\)와 거리 \(a\)의 곱이 \(2\pi\hbar\)의 정수배일 때다.</p>
+      <p><b>확인.</b> 순서를 바꾸어 \(T(a)e^{iq\hat x}\lvert\psi_0\rangle\)로 해도 전체 위상 \(e^{-iqa}\)만 다르므로 같은 상태이고, 평균과 폭도 같다. 위상이 보이는 것은 두 순서로 만든 상태를 겹쳐 간섭시킬 때다.</p>
+      <p><b>어디에 쓰이나.</b> 이렇게 옮기고 민 진동자의 바닥 상태가 <a href="ch03.html#def-coherent-state">3장의 결맞음 상태</a>다. 자기장 속에서는 서로 다른 방향의 병진끼리도 이런 위상만큼 어긋나고, 위상이 \(2\pi\)의 정수배라는 (다)의 조건이 <a href="ch09.html#def-flux-quantum">9장의 플럭스 양자</a>를 준다.</p>
+    </div>
+
+    <h3 id="s3-uncertainty">위치와 운동량의 불확정성 관계</h3>
+    <p>교환자가 상수이므로 <a href="ch01.html#thm-robertson-uncertainty">1장의 로버트슨 부등식</a>의 오른쪽은 상태와 무관한 \(\hbar/2\)이다. 다만 그 정리는 \(\hat x\hat p\)와 \(\hat p\hat x\)를 모두 작용할 수 있는 상태를 요구했고, 원 위의 각처럼 이 가정이 깨지면 결론도 깨졌다. 실수축에서는 가정을 줄일 수 있다.</p>
+    <div class="box thm" id="thm-position-momentum-uncertainty"><div class="box-h">위치와 운동량의 불확정성 관계</div>
+      <p>크기 1인 \(\psi \in L^2(\mathbb R)\)에 \(\hat x\)와 \(\hat p\)를 각각 작용할 수 있으면(\(x\psi\)와 \(\psi'\)이 모두 제곱 적분 가능하면) 다음이 성립한다.</p>
+      <div class="formula" id="eq-heisenberg-uncertainty">\[ \Delta x\,\Delta p \ge \frac\hbar2 \]</div>
+    </div>
+    <p><b>증명.</b> (1) \(x_0 = \langle\hat x\rangle\), \(p_0 = \langle\hat p\rangle\)라 하고 \(z = \langle(\hat x - x_0)\psi\vert(\hat p - p_0)\psi\rangle\)로 둔다. <a href="ch01.html#eq-uncertainty-cauchy">1장 식 (1.25)</a>에서 \(\Delta x\,\Delta p \ge \lvert z\rvert\)이고, 여기까지는 두 연산자를 각각 작용할 수만 있으면 된다.</p>
+    <p>(2) \(z - z^*\)를 구한다. 평균을 뺀 상수에서 나오는 항은 모두 실수라 상쇄되고, 남는 것은</p>
+    <div class="formula" id="eq-uncertainty-boundary">\[ \begin{aligned} z - z^* &= \langle\hat x\psi\vert\hat p\psi\rangle - \langle\hat p\psi\vert\hat x\psi\rangle \\ &= -i\hbar\int x\,\frac{d\lvert\psi\rvert^2}{dx}\,dx \\ &= -i\hbar\Big[x\lvert\psi\rvert^2\Big]_{-\infty}^{\infty} + i\hbar \end{aligned} \]</div>
+    <p>이다. 마지막 줄은 부분적분과 \(\int\lvert\psi\rvert^2dx = 1\)이다.</p>
+    <p>(3) 이제 실수축이라는 것을 쓴다. \(x\psi\)와 \(\psi'\)이 제곱 적분 가능하므로 둘째 줄의 피적분 함수는 적분 가능하고, \(\lvert\psi\rvert^2\)도 적분 가능하다. 따라서 \(x\lvert\psi\rvert^2\)은 \(x \to \pm\infty\)에서 극한을 갖는다. 극한이 0이 아닌 \(c\)이면 \(\lvert\psi\rvert^2\)이 먼 곳에서 \(c/x\)처럼 되어 적분이 발산하므로, 극한은 0이다. 경계의 항이 사라져 \(z - z^* = i\hbar\), 곧 \(\operatorname{Im}z = \hbar/2\)이고 \(\Delta x\,\Delta p \ge \lvert z\rvert \ge \lvert\operatorname{Im}z\rvert = \hbar/2\)이다. ∎</p>
+    <p>원 위에서는 식 <a class="ref" href="#eq-uncertainty-boundary"></a>의 경계 항이 남아 결론이 바뀌었다(<a href="ch01.html#prob-angle-uncertainty">1장 문제 1.4</a>). 교환자의 모양이 같아도 공간의 모양이 다르면 부등식이 다르다.</p>
+    <div class="box ex" id="ex-confinement-energy"><div class="box-h">좁은 곳에 가둔 전자와 진동자의 가장 낮은 에너지</div>
+      <p>(가) 전자를 \(\Delta x = 0.050\) nm에 가두었다. 운동 에너지의 평균은 적어도 얼마인가? (나) 조화 진동자 \(H = \tfrac{\hat p^2}{2m} + \tfrac12m\omega^2\hat x^2\)의 에너지 평균은 어떤 상태에서도 \(\hbar\omega/2\)보다 작을 수 없음을 보여라.</p>
+      <p><b>풀이.</b> (가) \(\langle\hat p^2\rangle = (\Delta p)^2 + \langle\hat p\rangle^2 \ge (\Delta p)^2\)이므로</p>
+      <div class="formula" id="eq-confinement-energy">\[ \Big\langle\frac{\hat p^2}{2m_e}\Big\rangle \ge \frac{\hbar^2}{8m_e(\Delta x)^2} \]</div>
+      <p>이다. \(\hbar^2/(2m_e) = 0.03810\) eV·nm²을 \(4(\Delta x)^2 = 0.0100\) nm²으로 나누면 3.8 eV다.</p>
+      <p>(나) \(\langle\hat p^2\rangle \ge (\Delta p)^2\), \(\langle\hat x^2\rangle \ge (\Delta x)^2\)이고, \(A^2 + B^2 \ge 2AB\)를 쓰면</p>
+      <div class="formula">\[ \begin{aligned} \langle H\rangle &\ge \frac{(\Delta p)^2}{2m} + \frac12m\omega^2(\Delta x)^2 \\ &\ge \omega\,\Delta x\,\Delta p \ge \frac{\hbar\omega}2 \end{aligned} \]</div>
+      <p>이다. 등호는 평균이 모두 0이고, \(\Delta p = m\omega\Delta x\)이고, \(\Delta x\,\Delta p = \hbar/2\)일 때다.</p>
+      <p><b>확인.</b> (가)의 폭은 보어 반지름 정도이고, 3.8 eV는 수소 원자의 결합 에너지 13.6 eV와 견줄 만한 크기다. 하한일 뿐이므로 실제 값은 이보다 크다. (나)의 하한은 진동자의 바닥 상태 에너지와 정확히 같다(<a href="ch03.html#eq-oscillator-spectrum">3장의 진동자의 스펙트럼</a>).</p>
+      <p><b>어디에 쓰이나.</b> 에너지의 하한을 시험 상태의 폭으로 가늠하는 것이 <a href="ch11.html#thm-variational-principle">11장의 변분 원리</a>의 가장 거친 꼴이다. 진동수마다 붙는 \(\hbar\omega/2\)는 『양자장론』 3장에서 진공의 에너지로 다시 나온다.</p>
+    </div>
+
+    <h3 id="s3-walls">벽이 있으면 운동량을 잴 수 없다</h3>
+    <p>운동량이 관측 가능량인 것은 공간을 마음대로 옮길 수 있기 때문이다. 벽이 있으면 옮길 수 없고, 식 \(-i\hbar\,d/dx\)는 그대로인데 관측 가능량이 아니게 된다.</p>
+    <div class="box ex" id="ex-momentum-with-walls"><div class="box-h">반직선, 구간, 고리의 운동량</div>
+      <p>입자가 (가) 반직선 \(x > 0\), (나) 양 끝에 넘을 수 없는 벽이 있는 구간 \([0, L]\), (다) 둘레 \(L\)인 고리에 있다. 각각에서 병진이 유니타리 군을 이루는지, \(-i\hbar\,d/dx\)가 관측 가능량인지 말하라.</p>
+      <p><b>풀이.</b> (가) 오른쪽으로 옮기는 것은 크기를 보존한다. 왼쪽으로 옮기면 벽 너머로 나간 몫만큼 확률을 잃는다. 되돌릴 수 없으므로 유니타리가 아니고, 스톤 정리가 주는 생성자가 없다. 경계 조건을 어떻게 골라도 자기수반인 운동량은 없다(<a href="../../math-phys-grad/chapters/ch10.html#ex-momentum-half-line">대학원 수리 10장의 반직선의 운동량</a>).</p>
+      <p>(나) 벽에서 \(\psi(0) = \psi(L) = 0\)이다. 이 조건에서 \(-i\hbar\,d/dx\)는 대칭이지만 자기수반이 아니다. 고유함수가 될 \(e^{ikx}\)은 어디에서도 0이 아니므로 고유값이 하나도 없고(<a href="../../math-phys-grad/chapters/ch10.html#ex-dirichlet-momentum-adjoint">대학원 수리 10장의 양 끝을 고정한 운동량</a>), 측정값의 확률을 말할 사영이 없다.</p>
+      <p>(다) 고리에서는 옮긴 것이 한 바퀴 돌아 제자리로 온다. 병진은 유니타리 군이고, 주기 조건 \(\psi(L) = \psi(0)\)에서 고유값은 \(p_n = 2\pi\hbar n/L\)이다(<a href="../../math-phys/chapters/ch09.html#ex-momentum-hermitian">학부 9장의 운동량 연산자와 경계 조건</a>).</p>
+      <p><b>확인.</b> (나)에서도 에너지는 관측 가능량이다. \(-\tfrac{\hbar^2}{2m}\tfrac{d^2}{dx^2}\)은 같은 경계 조건에서 자기수반이고 고유함수 \(\sin(n\pi x/L)\)이 기저를 이룬다. 상자의 에너지를 '운동량의 제곱'으로 읽어 \(p = \pm n\pi\hbar/L\)이 나온다고 하면 틀린다. 벽을 갑자기 없애고 실제로 운동량을 재면 이어진 값이 나온다(<a class="ref" href="#prob-well-momentum-distribution"></a>).</p>
+      <p><b>어디에 쓰이나.</b> 3차원의 지름 좌표 \(r > 0\)이 (가)의 반직선이다. 그래서 지름 운동량은 관측 가능량이 아니고, <a href="ch08.html#eq-radial-equation">8장의 지름 방정식</a>은 원점의 경계 조건을 따로 정한다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 2.4 -->
+  <section id="s4">
+    <h2>위치 표현과 운동량 표현</h2>
+    <p>니켈 표면의 실험은 운동량을 재는 장치이기도 하다. 전자가 간 방향이 운동량을 알려 준다. 이때의 확률을 식 <a class="ref" href="#eq-position-probability"></a>처럼 쓰려면 운동량에도 켓이 있어야 한다. 고유함수의 모양은 이미 \(e^{ikx}\)로 정해졌고, 남은 것은 앞에 붙일 상수다. \(e^{ikx}\)도 규격화할 수 없으므로 위치 켓처럼 델타로 규격화하는데, 이때 \(2\pi\) 하나가 반드시 어딘가에 남는다. 교재마다 \(2\pi\)를 두는 자리가 다르다. 이 절은 이 책의 자리를 정하고, 사쿠라이의 자리와 견준 뒤, 같은 상태를 적는 두 파동함수의 관계를 세운다.</p>
+
+    <h3 id="s4-ket">운동량 켓</h3>
+    <div class="box def" id="def-momentum-ket"><div class="box-h">운동량 켓</div>
+      <p>파수 \(k\)로 이름 붙인 <span class="term">운동량 켓</span> <span class="en">(momentum ket)</span> \(\lvert k\rangle\)를, 위치 표현이 <b>인수 없는 평면파</b>인 것으로 정한다. 운동량은 \(p = \hbar k\)이다.</p>
+      <div class="formula" id="eq-plane-wave-ket">\[ \begin{aligned} \langle x\vert k\rangle &= e^{ikx} \\ \hat p\,\lvert k\rangle &= \hbar k\,\lvert k\rangle \\ \langle k\vert k'\rangle &= 2\pi\,\delta(k - k') \\ \int\frac{dk}{2\pi}\,\lvert k\rangle\langle k\rvert &= 1 \end{aligned} \]</div>
+    </div>
+    <p>첫 줄이 정의이고 나머지는 유도한 것이다. 둘째 줄은 식 <a class="ref" href="#eq-momentum-position-representation"></a>를 \(e^{ikx}\)에 쓴 것이다. 셋째 줄은 위치의 완비성 관계를 끼우고 <a href="../../math-phys/chapters/ch15.html#thm-delta-fourier">학부 15장의 델타 함수의 푸리에 표현</a>을 쓴다.</p>
+    <div class="formula">\[ \begin{aligned} \langle k\vert k'\rangle &= \int dx\,\langle k\vert x\rangle\langle x\vert k'\rangle \\ &= \int dx\,e^{-i(k - k')x} = 2\pi\,\delta(k - k') \end{aligned} \]</div>
+    <p>넷째 줄은 양쪽을 위치 켓으로 감싸 확인한다. \(\int\tfrac{dk}{2\pi}\langle x\vert k\rangle\langle k\vert x'\rangle = \int\tfrac{dk}{2\pi}e^{ik(x - x')} = \delta(x - x')\)이다. <b>\(2\pi\)는 언제나 \(dk\)와 함께 나누기로, \(\delta(k)\)와 함께 곱하기로 나타난다.</b> 그래서 \(\int\tfrac{dk}{2\pi}\,2\pi\delta(k - k') = 1\)이 되고, 식을 쓰다가 \(2\pi\)를 잃어버렸는지 바로 알 수 있다.</p>
+
+    <h3 id="s4-convention">\(2\pi\)를 어디에 두는가</h3>
+    <p>사쿠라이를 비롯한 많은 양자역학 교재는 켓을 운동량 \(p\)로 이름 붙이고, 델타와 측도에서 \(2\pi\hbar\)를 없애는 대신 평면파에 \(1/\sqrt{2\pi\hbar}\)를 붙인다. 그 켓을 \(\lvert p\rangle_{\mathrm S}\)로 쓰면</p>
+    <div class="formula" id="eq-sakurai-conversion">\[ \lvert p\rangle_{\mathrm S} = \frac1{\sqrt{2\pi\hbar}}\,\lvert k\rangle \]</div>
+    <p>이다(\(k = p/\hbar\)). 이 책이 드물게 운동량으로 이름을 붙일 때 \(\lvert p\rangle\)는 \(\lvert k = p/\hbar\rangle\)를 다르게 적은 것일 뿐이고, 인수는 붙지 않는다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>이 책</th><th>사쿠라이</th></tr></thead>
+      <tbody>
+        <tr><td>평면파</td><td>\(\langle x\vert k\rangle = e^{ikx}\)</td><td>\(\langle x\vert p\rangle_{\mathrm S} = \dfrac{e^{ipx/\hbar}}{\sqrt{2\pi\hbar}}\)</td></tr>
+        <tr><td>규격화</td><td>\(2\pi\,\delta(k - k')\)</td><td>\(\delta(p - p')\)</td></tr>
+        <tr><td>완비성의 측도</td><td>\(dk/(2\pi)\)</td><td>\(dp\)</td></tr>
+        <tr><td>운동량 파동함수</td><td>\(\tilde\psi(k) = \langle k\vert\psi\rangle\)</td><td>\(\phi(p) = \dfrac{\tilde\psi(p/\hbar)}{\sqrt{2\pi\hbar}}\)</td></tr>
+        <tr><td>확률</td><td>\(\lvert\tilde\psi(k)\rvert^2\,dk/(2\pi)\)</td><td>\(\lvert\phi(p)\rvert^2\,dp\)</td></tr>
+        <tr><td>퍼텐셜의 행렬 원소</td><td>\(\langle k\vert V\vert k'\rangle\)</td><td>\(\dfrac{\langle k\vert V\vert k'\rangle}{2\pi\hbar}\)</td></tr>
+        <tr><td>3차원</td><td>\((2\pi)^3\delta^3\), \(d^3k/(2\pi)^3\)</td><td>\(\delta^3\), \(d^3p\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn"><strong>다른 교재의 식을 옮길 때</strong><p>확률, 기댓값, 준위, 단면적처럼 잴 수 있는 양은 관례와 무관하다. 달라지는 것은 운동량 켓이 짝지어지지 않은 채 남아 있는 식이다. 켓이나 브라 하나마다 \(\sqrt{2\pi\hbar}\)(3차원에서는 \((2\pi\hbar)^{3/2}\))가 붙거나 떨어지고, 산란 진폭과 \(T\) 행렬의 식에서 이 차이가 그대로 보인다(13장). 이 책의 관례는 학부 15장, 대학원 수리 12장, 『양자장론』과 같다. 학부 15장의 심화에 적힌 \(\langle x\vert p\rangle = e^{ipx/\hbar}/\sqrt{2\pi\hbar}\)는 사쿠라이 쪽 관례를 소개한 것이고, 이 책은 쓰지 않는다. 헷갈리면 \(\int\)와 \(\delta\)를 하나씩 넣어 1이 나오는지 본다.</p></div>
+
+    <h3 id="s4-fourier">두 파동함수</h3>
+    <p>\(\tilde\psi(k) = \langle k\vert\psi\rangle\)를 <span class="term">운동량 표현</span> <span class="en">(momentum representation)</span>의 파동함수라 한다. \(\langle k\vert\psi\rangle\)와 \(\langle x\vert\psi\rangle\)에 완비성 관계를 한 번씩 끼우면</p>
+    <div class="formula" id="eq-wavefunction-fourier">\[ \begin{aligned} \tilde\psi(k) &= \int dx\,e^{-ikx}\,\psi(x) \\ \psi(x) &= \int\frac{dk}{2\pi}\,e^{ikx}\,\tilde\psi(k) \end{aligned} \]</div>
+    <p>이다. 학부 15장의 푸리에 변환과 상수까지 같다. 위치 표현과 운동량 표현은 같은 켓의 성분을 다른 기저에서 읽은 것이고, 푸리에 변환은 기저를 바꾸는 유니타리 변환이다. \(\hat p\)의 스펙트럼 사영은 식 <a class="ref" href="#eq-position-projector"></a>와 같은 꼴이므로, 운동량이 \(\hbar k_1\)과 \(\hbar k_2\) 사이에 있을 확률은 다음과 같다.</p>
+    <div class="formula" id="eq-momentum-probability">\[ \Pr(\hbar k_1 &lt; \hat p &lt; \hbar k_2) = \int_{k_1}^{k_2}\frac{dk}{2\pi}\,\lvert\tilde\psi(k)\rvert^2 \]</div>
+    <p>전체 확률이 1이라는 것은 <a href="../../math-phys/chapters/ch15.html#thm-plancherel">학부 15장의 플랑슈렐 정리</a>다. 연산자의 모양은 자리가 뒤바뀐다.</p>
+    <div class="formula" id="eq-momentum-space-operators">\[ \begin{aligned} \langle k\vert\hat p\vert\psi\rangle &= \hbar k\,\tilde\psi(k) \\ \langle k\vert\hat x\vert\psi\rangle &= i\,\frac{d\tilde\psi}{dk}(k) \end{aligned} \]</div>
+    <p>둘째 줄은 \(\int dx\,x\,e^{-ikx}\psi(x) = i\tfrac{d}{dk}\int dx\,e^{-ikx}\psi(x)\)에서 나온다. 부호가 식 <a class="ref" href="#eq-momentum-position-representation"></a>와 반대인 것은 \(\langle k\vert x\rangle = e^{-ikx}\)이 켤레이기 때문이다. 교환 관계는 여기서도 같다. \(i\tfrac{d}{dk}(\hbar k\tilde\psi) - \hbar k\,i\tfrac{d\tilde\psi}{dk} = i\hbar\tilde\psi\)이다.</p>
+    <p>위치의 함수 \(V(\hat x)\)는 운동량 표현에서 곱셈이 아니라 적분이 된다. 완비성 관계를 끼우면</p>
+    <div class="formula" id="eq-potential-momentum-element">\[ \begin{aligned} \langle k\vert V\vert k'\rangle &= \int dx\,e^{-i(k - k')x}\,V(x) \\ &= \tilde V(k - k') \end{aligned} \]</div>
+    <p>이다. 퍼텐셜은 운동량을 \(\hbar(k - k')\)만큼 바꾸고, 그 진폭은 퍼텐셜의 푸리에 변환이다. \(H = \hat p^2/(2m) + V(\hat x)\)의 고유값 방정식을 \(\langle k\rvert\)로 감싸고 \(V\)의 오른쪽에 \(\int\tfrac{dk'}{2\pi}\lvert k'\rangle\langle k'\rvert\)을 끼우면</p>
+    <div class="formula" id="eq-momentum-space-schrodinger">\[ \begin{aligned} &\frac{\hbar^2k^2}{2m}\,\tilde\psi(k) + \int\frac{dk'}{2\pi}\,\tilde V(k - k')\,\tilde\psi(k') \\ &\quad = E\,\tilde\psi(k) \end{aligned} \]</div>
+    <p>이다. 퍼텐셜이 \(x\)의 1차식이면 식 <a class="ref" href="#eq-momentum-space-operators"></a>의 둘째 줄대로 \(\hat x\)를 \(i\,d/dk\)로 바꾸면 되고, 남는 것은 1계 미분방정식이라 바로 풀린다(<a href="../../math-phys-grad/chapters/ch12.html#prob-linear-potential-airy">대학원 수리 12장의 선형 퍼텐셜</a>). 델타 퍼텐셜이면 \(\tilde V\)가 상수라 대수 방정식이 된다(<a class="ref" href="#prob-delta-well-momentum-space"></a>).</p>
+    <div class="box ex" id="ex-exponential-momentum"><div class="box-h">지수로 줄어드는 파동함수의 운동량 분포</div>
+      <p><a class="ref" href="#ex-position-window"></a>의 상태를 \(\kappa = 1/L\)로 써서 \(\psi(x) = \sqrt\kappa\,e^{-\kappa\lvert x\rvert}\)라 하자. (가) \(\tilde\psi(k)\)를 구하라. (나) \(\Delta p\)와 \(\Delta x\,\Delta p\)를 구하라. (다) \(\lvert\hat p\rvert &lt; \hbar\kappa\)일 확률을 구하라. (라) \(\langle\hat p^4\rangle\)은 어떤가?</p>
+      <p><b>풀이.</b> (가) 양쪽 반직선을 따로 적분한다.</p>
+      <div class="formula" id="eq-exponential-momentum">\[ \begin{aligned} \tilde\psi(k) &= \sqrt\kappa\Big(\frac1{\kappa + ik} + \frac1{\kappa - ik}\Big) \\ &= \frac{2\kappa^{3/2}}{k^2 + \kappa^2} \end{aligned} \]</div>
+      <p>(나) \(\langle\hat p\rangle = 0\)이다. \(\langle\hat p^2\rangle = \lVert\hat p\psi\rVert^2 = \hbar^2\int\lvert\psi'\rvert^2dx\)이고 \(\lvert\psi'\rvert = \kappa\lvert\psi\rvert\)이므로 \(\Delta p = \hbar\kappa\)이다. \(\Delta x = L/\sqrt2\)였으므로 \(\Delta x\,\Delta p = \hbar/\sqrt2 = 0.707\,\hbar\)로, 하한 \(0.5\,\hbar\)의 \(\sqrt2\)배다.</p>
+      <p>(다) \(k = \kappa u\)로 바꾸어 식 <a class="ref" href="#eq-momentum-probability"></a>에 넣는다.</p>
+      <div class="formula">\[ \begin{aligned} \frac2\pi\int_{-1}^1\frac{du}{(1 + u^2)^2} &= \frac2\pi\Big(\frac12 + \frac\pi4\Big) \\ &= \frac12 + \frac1\pi = 0.818 \end{aligned} \]</div>
+      <p>(라) \(k\)가 크면 \(\lvert\tilde\psi\rvert^2 \approx 4\kappa^3/k^4\)이므로 \(k^4\)을 곱한 적분은 발산한다. 원점에서 꺾인 파동함수에는 \(\hat p\)를 한 번 작용할 수 있지만 두 번은 작용할 수 없다.</p>
+      <p><b>확인.</b> 플랑슈렐 정리로 \(\int\tfrac{dk}{2\pi}\tfrac{4\kappa^3}{(k^2 + \kappa^2)^2} = \tfrac{4\kappa^3}{2\pi}\cdot\tfrac\pi{2\kappa^3} = 1\)이다. 위치의 폭 \(L\)을 줄이면 운동량의 폭 \(\hbar/L\)이 같은 비율로 는다. \(L = 0.10\) nm인 전자라면 \(\langle\hat p^2\rangle/(2m_e) = \hbar^2\kappa^2/(2m_e) = 3.8\) eV다.</p>
+      <p><b>어디에 쓰이나.</b> \(k^2 + \kappa^2\)이 분모에 놓이는 꼴은 속박 상태의 운동량 파동함수에 언제나 나타난다. 3차원에서 \(1/(q^2 + \mu^2)\)은 <a href="ch13.html#eq-yukawa-born">13장의 유카와 퍼텐셜의 산란 진폭</a>이고, 『양자장론』의 전파 함수도 같은 꼴이다.</p>
+    </div>
+    <p>함수가 매끄러울수록 운동량 파동함수의 꼬리가 빨리 준다. 꺾인 함수는 \(1/k^2\)으로, 끊긴 함수는 \(1/k\)로 준다. 끊긴 함수에서는 \(k^2\lvert\tilde\psi\rvert^2\)의 적분조차 발산해 \(\Delta p\)가 무한대다. 2.1절에서 구간을 잘라 낸 상태가 이 경우다.</p>
+  </section>
+
+  <!-- ============================================================ 2.5 -->
+  <section id="s5">
+    <h2>가우스 파속</h2>
+    <p>평면파는 어디에나 있고 위치 켓은 어떤 운동량이나 가진다. 실험실의 전자는 어느 쪽도 아니다. 거의 정해진 속력으로 나아가면서도 장치 안의 어느 자리에 있다. 이런 상태는 평면파를 좁은 범위의 파수에서 겹쳐 만들고, <span class="term">파속</span> <span class="en">(wave packet)</span>이라 한다. 위치도 운동량도 조금씩 퍼져 있다면 얼마나 좁게 만들 수 있는가? 지수로 줄어드는 파동함수의 \(\Delta x\,\Delta p\)는 하한의 \(\sqrt2\)배였다. 하한에 정확히 닿는 상태가 있는지, 있다면 얼마나 많은지가 이 절의 질문이다.</p>
+    <div class="box def" id="def-gaussian-wave-packet"><div class="box-h">가우스 파속</div>
+      <p>중심 \(x_0\), 파수 \(k_0\), 폭 \(\sigma > 0\)인 <span class="term">가우스 파속</span> <span class="en">(Gaussian wave packet)</span>은 다음 상태다.</p>
+      <div class="formula" id="eq-gaussian-wave-packet">\[ \psi(x) = \frac{e^{ik_0x}}{(2\pi\sigma^2)^{1/4}}\exp\Big[-\frac{(x - x_0)^2}{4\sigma^2}\Big] \]</div>
+      <p>확률 밀도 \(\lvert\psi\rvert^2\)은 평균 \(x_0\), 표준 편차 \(\sigma\)인 정규 분포다. 지수의 분모가 \(2\sigma^2\)이 아니라 \(4\sigma^2\)인 것은 제곱하면 \(2\sigma^2\)이 되게 하려는 것이다. 이 장에서 \(\sigma\)는 폭이고 파울리 행렬이 아니다.</p>
+    </div>
+    <p>운동량 파동함수를 구하자. \(y = x - x_0\)으로 옮기면 식 <a class="ref" href="#eq-wavefunction-fourier"></a>의 지수는 \(-\tfrac{y^2}{4\sigma^2} - i(k - k_0)y - i(k - k_0)x_0\)이다. <a href="../../math-phys/chapters/ch11.html#eq-gaussian-general">학부 11장의 일반 가우스 적분</a>에 \(a = 1/(4\sigma^2)\), \(b = -i(k - k_0)\)을 넣으면 적분은 \(\sqrt{4\pi\sigma^2}\,e^{-\sigma^2(k - k_0)^2}\)이고, 앞의 상수를 합치면 다음과 같다.</p>
+    <div class="formula" id="eq-gaussian-momentum">\[ \begin{aligned} \tilde\psi(k) &= (8\pi\sigma^2)^{1/4}\,e^{-\sigma^2(k - k_0)^2} \\ &\quad\times e^{-i(k - k_0)x_0} \end{aligned} \]</div>
+    <p>운동량 표현에서도 가우스 함수다. 중심은 위상 \(e^{ik_0x}\)에서, 폭은 \(\sigma\)의 역수에서 온다. 위치의 중심 \(x_0\)은 거꾸로 운동량 파동함수의 위상으로 들어간다. 가장 간단한 숫자로 평균과 폭을 끝까지 계산해 보자.</p>
+    <div class="box calc" id="calc-gaussian-packet-moments"><div class="box-h">가우스 파속: 평균, 폭, 운동량 분포</div>
+      <p>\(\hbar = 1\)로 두고 \(x_0 = 1\), \(k_0 = 2\), \(\sigma = \tfrac12\)로 잡는다. 식 <a class="ref" href="#eq-gaussian-wave-packet"></a>는 \(\psi(x) = \big(\tfrac2\pi\big)^{1/4}e^{2ix - (x - 1)^2}\)이다.</p>
+      <p><b>계산.</b> (1) <i>위치.</i> \(\lvert\psi\rvert^2 = \sqrt{2/\pi}\,e^{-2(x - 1)^2}\)이다. \(y = x - 1\)로 옮기고 \(\int e^{-2y^2}dy = \sqrt{\pi/2}\), \(\int y^2e^{-2y^2}dy = \tfrac14\sqrt{\pi/2}\)을 쓰면 규격화 1, \(\langle\hat x\rangle = 1\), \((\Delta x)^2 = \tfrac14\)이다.</p>
+      <p>(2) <i>운동량의 평균.</i> \(\psi' = \big[2i - 2(x - 1)\big]\psi\)이므로 \(\hat p\psi = -i\psi' = \big[2 + 2i(x - 1)\big]\psi\)이다. \(\langle x - 1\rangle = 0\)이라 \(\langle\hat p\rangle = 2\)이다.</p>
+      <p>(3) <i>운동량의 폭.</i> \((\hat p - 2)\psi = 2i(x - 1)\psi\)이므로</p>
+      <div class="formula">\[ (\Delta p)^2 = \lVert(\hat p - 2)\psi\rVert^2 = 4\,(\Delta x)^2 = 1 \]</div>
+      <p>이다. (4) <i>운동량 분포.</i> 식 <a class="ref" href="#eq-gaussian-momentum"></a>에서 \(\tilde\psi(k) = (2\pi)^{1/4}e^{-(k - 2)^2/4}\,e^{-i(k - 2)}\)이고, 확률 밀도는 \(\tfrac1{2\pi}\lvert\tilde\psi\rvert^2 = \tfrac1{\sqrt{2\pi}}e^{-(k - 2)^2/2}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\langle\hat x\rangle = 1\), \(\langle\hat p\rangle = 2\), \(\Delta x = \tfrac12\), \(\Delta p = 1\), \(\Delta x\,\Delta p = \tfrac12\)이다. 운동량 파동함수는 \(\tilde\psi(k) = (2\pi)^{1/4}e^{-(k - 2)^2/4 - i(k - 2)}\)이다.</p>
+      <p><b>확인.</b> (4)의 밀도는 평균 2, 표준 편차 1인 정규 분포이므로 (2), (3)과 맞는다. 두 계산은 서로 다른 표현에서 했다. 일반 \(\sigma\)에서는 (3)이 \(\Delta p = \tfrac{\hbar}{2\sigma^2}\Delta x = \tfrac\hbar{2\sigma}\)가 된다.</p>
+    </div>
+    <p>(3)에서 \((\hat p - \langle\hat p\rangle)\psi\)가 \((\hat x - \langle\hat x\rangle)\psi\)의 순허수배라는 것이 눈에 띈다. 이것이 등호의 조건이고, 아래에서 거꾸로 이 조건이 가우스 함수를 강제한다는 것을 보인다. 그 전에 다른 모양의 파속도 재어 보자.</p>
+    <div class="box code" id="code-wave-packet-grid" data-run="python" data-packages="numpy" data-check="calc-gaussian-packet-moments">
+      <div class="box-h">격자 위의 파속과 고속 푸리에 변환</div>
+      <p>\(\hbar = 1\)로 둔다. 파동함수를 간격 \(h\)의 격자 \(x_j\)에 놓고 운동량 분포를 구한다. 식 <a class="ref" href="#eq-wavefunction-fourier"></a>의 적분은 합 \(h\sum_je^{-ikx_j}\psi(x_j)\)이고, <code>np.fft.fft</code>는 첫 점을 원점으로 보는 합이므로 위상 \(e^{-ikx_{\mathrm{min}}}\)(\(x_{\mathrm{min}}\)은 첫 점)을 곱해 준다. 파수의 간격이 \(2\pi/(Nh)\)이므로 측도 \(dk/(2\pi)\)는 \(1/(Nh)\)이다. 먼저 <a class="ref" href="#calc-gaussian-packet-moments"></a>을 다시 얻고, \(1/\cosh x\), 떨어진 두 봉우리, 상자 모양으로 넓힌다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def grid(N, length=40.0):     # 간격 h, 원점을 포함하는 격자
+    h = length / N
+    return (np.arange(N) - N // 2) * h, h
+
+def analyze(psi, x, h):       # 평균과 폭. ħ = 1이므로 p = k
+    psi = psi / np.sqrt(np.sum(abs(psi)**2) * h)
+    k = 2 * np.pi * np.fft.fftfreq(len(x), h)
+    # ψ~(k) = ∫ e^{-ikx} ψ dx: np.fft.fft도 지수의 부호가 음이다
+    psi_k = h * np.exp(-1j * k * x[0]) * np.fft.fft(psi)
+    wx = abs(psi)**2 * h                  # |ψ|² dx
+    wk = abs(psi_k)**2 / (len(x) * h)     # |ψ~|² dk/(2π)
+    assert abs(wk.sum() - 1) &lt; 1e-12      # 플랑슈렐 정리
+    mx, mk = np.sum(x * wx), np.sum(k * wk)
+    dx = np.sqrt(np.sum((x - mx)**2 * wx))
+    dk = np.sqrt(np.sum((k - mk)**2 * wk))
+    return mx, mk, dx, dk, k, psi_k
+
+# 1) 손 계산 2.1: x0 = 1, k0 = 2, σ = 1/2
+x, h = grid(1024)
+sigma, x0, k0 = 0.5, 1.0, 2.0
+packet = np.exp(-(x - x0)**2 / (4 * sigma**2) + 1j * k0 * x)
+mx, mk, dx, dk, k, psi_k = analyze(packet, x, h)
+assert np.allclose([mx, mk, dx, dk], [1, 2, 0.5, 1], atol=1e-9)
+exact = ((8 * np.pi * sigma**2)**0.25
+         * np.exp(-sigma**2 * (k - k0)**2 - 1j * (k - k0) * x0))
+assert np.max(abs(psi_k - exact)) &lt; 1e-9  # 크기와 위상까지 같다
+print(f"가우스 {dx:.4f} {dk:.4f} {dx * dk:.4f}")
+
+# 2) 넓히기: 다른 모양의 파속
+*_, dx, dk, _, _ = analyze(1 / np.cosh(x), x, h)
+assert abs(dx * dk - np.pi / 6) &lt; 1e-9    # 검산: 닫힌 식 π/6
+print(f"sech   {dx:.4f} {dk:.4f} {dx * dk:.4f}")
+
+d = 4.0                                   # 두 봉우리 사이의 거리
+two = sum(np.exp(-(x - s * d / 2)**2 / (4 * sigma**2))
+          for s in (1, -1))
+*_, dx, dk, k, psi_k = analyze(two, x, h)
+S = np.exp(-d**2 / (8 * sigma**2))        # 두 봉우리의 겹침
+r = d**2 / (4 * sigma**2)
+assert abs(dx - sigma * np.sqrt(1 + r / (1 + S))) &lt; 1e-9     # 검산
+assert abs(dk - np.sqrt(1 - r * S / (1 + S)) / (2 * sigma)) &lt; 1e-9
+print(f"두 봉우리 {dx:.4f} {dk:.4f} {dx * dk:.4f}")
+near = [abs(np.interp(q, np.sort(k), abs(psi_k[np.argsort(k)])))
+        for q in (0, np.pi / d, 2 * np.pi / d)]
+print("무늬", " ".join(f"{v**2:.3f}" for v in near))
+
+# 3) 상자 꼴: 격자를 촘촘히 할수록 Δp가 커진다
+for N in (1024, 4096, 16384):
+    x, h = grid(N)
+    *_, dx, dk, _, _ = analyze((abs(x) &lt; 1) * 1.0, x, h)
+    limit = np.sqrt(2 * np.log(2))
+    assert abs(dk * np.sqrt(h) - limit) &lt; 0.01    # 검산: 극한 √(2 ln 2)
+    print(f"상자 {N:5d} {dx:.3f} {dk:.2f} {dk * np.sqrt(h):.2f}")</code></pre>
+      <pre class="code-out"><code>가우스 0.5000 1.0000 0.5000
+sech   0.9069 0.5774 0.5236
+두 봉우리 2.0612 0.9973 2.0557
+무늬 5.012 0.000 1.459
+상자  1024 0.575 5.97 1.18
+상자  4096 0.578 11.91 1.18
+상자 16384 0.577 23.83 1.18</code></pre>
+      <p class="code-note">첫 세 줄의 숫자는 차례로 \(\Delta x\), \(\Delta p\), 둘의 곱이다. 첫 줄이 손 계산이고 하한 0.5다. \(1/\cosh x\)는 하한보다 4.7% 큰 \(\pi/6\)이다. 두 봉우리는 멀리 떨어져 있어 \(\Delta x\)가 크지만 \(\Delta p\)는 봉우리 하나와 거의 같다. '무늬' 줄은 \(k = 0, \pi/d, 2\pi/d\)에서의 \(\lvert\tilde\psi\rvert^2\)이다. 운동량 분포가 0이 되는 자리가 있다. 상자의 세 줄은 격자점 수, \(\Delta x\), \(\Delta p\), \(\Delta p\sqrt h\)다. 격자를 네 배 촘촘히 할 때마다 \(\Delta p\)가 두 배가 되어 \(1/\sqrt h\)로 발산하고, \(\Delta p\sqrt h\)는 \(\sqrt{2\ln2} = 1.177\)로 간다. 끊긴 파동함수에는 \(\hat p\)를 작용할 수 없다는 것이 수치에서는 이렇게 나타난다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 262" role="img" aria-label="위치의 확률 밀도. 가우스 하나는 원점에 높이 0.80의 봉우리, 두 봉우리는 플러스마이너스 2에 높이 0.40의 봉우리"><text x="12" y="20" class="t">(가) 위치의 확률 밀도</text><text x="42" y="219" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="50" y1="138.7" x2="360" y2="138.7" class="s-grid"/><text x="42" y="143.7" class="t-math" text-anchor="end" style="font-size:14px">0.4</text><line x1="50" y1="63.4" x2="360" y2="63.4" class="s-grid"/><text x="42" y="68.4" class="t-math" text-anchor="end" style="font-size:14px">0.8</text><line x1="50" y1="214" x2="50" y2="219" class="s-line"/><text x="50" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−4</text><line x1="127.5" y1="214" x2="127.5" y2="219" class="s-line"/><text x="127.5" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−2</text><line x1="205" y1="214" x2="205" y2="219" class="s-line"/><text x="205" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="282.5" y1="214" x2="282.5" y2="219" class="s-line"/><text x="282.5" y="234" class="t-math" text-anchor="middle" style="font-size:14px">2</text><line x1="360" y1="214" x2="360" y2="219" class="s-line"/><text x="360" y="234" class="t-math" text-anchor="middle" style="font-size:14px">4</text><line x1="50" y1="214" x2="360" y2="214" class="s-line"/><line x1="50" y1="214" x2="50" y2="46" class="s-line"/><text x="205" y="254" class="t" text-anchor="middle"><tspan font-style="italic">x</tspan></text><path d="M50,214 L53.2,214 L56.5,213.9 L59.7,213.8 L62.9,213.7 L66.1,213.5 L69.4,213.2 L72.6,212.6 L75.8,211.9 L79.1,210.7 L82.3,209.1 L85.5,206.8 L88.8,203.8 L92,200 L95.2,195.3 L98.4,189.6 L101.7,183.1 L104.9,176 L108.1,168.5 L111.4,161 L114.6,153.9 L117.8,147.8 L121,143 L124.3,140 L127.5,138.9 L130.7,140 L134,143 L137.2,147.8 L140.4,153.9 L143.6,161 L146.9,168.5 L150.1,176 L153.3,183.1 L156.6,189.6 L159.8,195.3 L163,200 L166.2,203.8 L169.5,206.8 L172.7,209.1 L175.9,210.7 L179.2,211.8 L182.4,212.6 L185.6,213.1 L188.9,213.5 L192.1,213.7 L195.3,213.8 L198.5,213.9 L201.8,213.9 L205,213.9 L208.2,213.9 L211.5,213.9 L214.7,213.8 L217.9,213.7 L221.1,213.5 L224.4,213.1 L227.6,212.6 L230.8,211.8 L234.1,210.7 L237.3,209.1 L240.5,206.8 L243.8,203.8 L247,200 L250.2,195.3 L253.4,189.6 L256.7,183.1 L259.9,176 L263.1,168.5 L266.4,161 L269.6,153.9 L272.8,147.8 L276,143 L279.3,140 L282.5,138.9 L285.7,140 L289,143 L292.2,147.8 L295.4,153.9 L298.6,161 L301.9,168.5 L305.1,176 L308.3,183.1 L311.6,189.6 L314.8,195.3 L318,200 L321.2,203.8 L324.5,206.8 L327.7,209.1 L330.9,210.7 L334.2,211.9 L337.4,212.6 L340.6,213.2 L343.9,213.5 L347.1,213.7 L350.3,213.8 L353.5,213.9 L356.8,214 L360,214" class="s-acc2" style="stroke-width:3"/><path d="M50,214 L53.2,214 L56.5,214 L59.7,214 L62.9,214 L66.1,214 L69.4,214 L72.6,214 L75.8,214 L79.1,214 L82.3,214 L85.5,214 L88.8,214 L92,214 L95.2,214 L98.4,214 L101.7,214 L104.9,214 L108.1,214 L111.4,214 L114.6,214 L117.8,214 L121,214 L124.3,214 L127.5,213.9 L130.7,213.9 L134,213.8 L137.2,213.7 L140.4,213.4 L143.6,213 L146.9,212.3 L150.1,211.3 L153.3,209.7 L156.6,207.4 L159.8,204.1 L163,199.6 L166.2,193.7 L169.5,186 L172.7,176.5 L175.9,165.2 L179.2,152.3 L182.4,138 L185.6,122.9 L188.9,107.9 L192.1,93.7 L195.3,81.5 L198.5,71.9 L201.8,65.9 L205,63.8 L208.2,65.9 L211.5,71.9 L214.7,81.5 L217.9,93.7 L221.1,107.9 L224.4,122.9 L227.6,138 L230.8,152.3 L234.1,165.2 L237.3,176.5 L240.5,186 L243.8,193.7 L247,199.6 L250.2,204.1 L253.4,207.4 L256.7,209.7 L259.9,211.3 L263.1,212.3 L266.4,213 L269.6,213.4 L272.8,213.7 L276,213.8 L279.3,213.9 L282.5,213.9 L285.7,214 L289,214 L292.2,214 L295.4,214 L298.6,214 L301.9,214 L305.1,214 L308.3,214 L311.6,214 L314.8,214 L318,214 L321.2,214 L324.5,214 L327.7,214 L330.9,214 L334.2,214 L337.4,214 L340.6,214 L343.9,214 L347.1,214 L350.3,214 L353.5,214 L356.8,214 L360,214" class="s-line" style="stroke-width:2.5" stroke-dasharray="6 4"/><text x="226.3" y="89.8" class="t">가우스</text><text x="282.5" y="125.5" class="t-math acc2" text-anchor="middle" style="font-family:var(--font);font-size:13px;font-weight:700">두 봉우리</text><text x="12" y="42" class="t-math" style="font-size:14px">|<tspan font-style="italic">ψ</tspan>(<tspan font-style="italic">x</tspan>)|<tspan baseline-shift="super" font-size="72%">2</tspan></text></svg><svg viewBox="0 0 380 262" role="img" aria-label="파수의 확률 밀도. 가우스 하나는 높이 0.40, 표준 편차 1의 봉우리이고, 두 봉우리의 것은 그 안에 간격 1.57의 줄무늬가 생긴다"><text x="12" y="20" class="t">(나) 파수의 확률 밀도</text><text x="42" y="219" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="50" y1="138.7" x2="360" y2="138.7" class="s-grid"/><text x="42" y="143.7" class="t-math" text-anchor="end" style="font-size:14px">0.4</text><line x1="50" y1="63.4" x2="360" y2="63.4" class="s-grid"/><text x="42" y="68.4" class="t-math" text-anchor="end" style="font-size:14px">0.8</text><line x1="50" y1="214" x2="50" y2="219" class="s-line"/><text x="50" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−4</text><line x1="127.5" y1="214" x2="127.5" y2="219" class="s-line"/><text x="127.5" y="234" class="t-math" text-anchor="middle" style="font-size:14px">−2</text><line x1="205" y1="214" x2="205" y2="219" class="s-line"/><text x="205" y="234" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="282.5" y1="214" x2="282.5" y2="219" class="s-line"/><text x="282.5" y="234" class="t-math" text-anchor="middle" style="font-size:14px">2</text><line x1="360" y1="214" x2="360" y2="219" class="s-line"/><text x="360" y="234" class="t-math" text-anchor="middle" style="font-size:14px">4</text><line x1="50" y1="214" x2="360" y2="214" class="s-line"/><line x1="50" y1="214" x2="50" y2="46" class="s-line"/><text x="205" y="254" class="t" text-anchor="middle"><tspan font-style="italic">k</tspan></text><path d="M50,214 L53.2,214 L56.5,214 L59.7,214 L62.9,214 L66.1,213.9 L69.4,213.8 L72.6,213.7 L75.8,213.5 L79.1,213.3 L82.3,213 L85.5,212.7 L88.8,212.5 L92,212.3 L95.2,212.2 L98.4,212.3 L101.7,212.5 L104.9,213 L108.1,213.5 L111.4,213.9 L114.6,214 L117.8,213.5 L121,212 L124.3,209.4 L127.5,205.3 L130.7,199.8 L134,193.1 L137.2,185.5 L140.4,177.9 L143.6,171.2 L146.9,166.2 L150.1,164 L153.3,165.2 L156.6,169.9 L159.8,177.7 L163,187.7 L166.2,198.2 L169.5,207.4 L172.7,213 L175.9,213.4 L179.2,207.3 L182.4,194.4 L185.6,175.3 L188.9,151.8 L192.1,126.3 L195.3,101.9 L198.5,81.8 L201.8,68.5 L205,63.9 L208.2,68.5 L211.5,81.8 L214.7,101.9 L217.9,126.3 L221.1,151.8 L224.4,175.3 L227.6,194.4 L230.8,207.3 L234.1,213.4 L237.3,213 L240.5,207.4 L243.8,198.2 L247,187.7 L250.2,177.7 L253.4,169.9 L256.7,165.2 L259.9,164 L263.1,166.2 L266.4,171.2 L269.6,177.9 L272.8,185.5 L276,193.1 L279.3,199.8 L282.5,205.3 L285.7,209.4 L289,212 L292.2,213.5 L295.4,214 L298.6,213.9 L301.9,213.5 L305.1,213 L308.3,212.5 L311.6,212.3 L314.8,212.2 L318,212.3 L321.2,212.5 L324.5,212.7 L327.7,213 L330.9,213.3 L334.2,213.5 L337.4,213.7 L340.6,213.8 L343.9,213.9 L347.1,214 L350.3,214 L353.5,214 L356.8,214 L360,214" class="s-acc2" style="stroke-width:3"/><path d="M50,214 L53.2,214 L56.5,214 L59.7,213.9 L62.9,213.9 L66.1,213.9 L69.4,213.8 L72.6,213.8 L75.8,213.7 L79.1,213.6 L82.3,213.5 L85.5,213.4 L88.8,213.2 L92,212.9 L95.2,212.6 L98.4,212.3 L101.7,211.9 L104.9,211.3 L108.1,210.7 L111.4,210 L114.6,209.1 L117.8,208 L121,206.8 L124.3,205.4 L127.5,203.8 L130.7,202 L134,200 L137.2,197.8 L140.4,195.3 L143.6,192.6 L146.9,189.6 L150.1,186.5 L153.3,183.1 L156.6,179.6 L159.8,176 L163,172.2 L166.2,168.5 L169.5,164.7 L172.7,160.9 L175.9,157.3 L179.2,153.9 L182.4,150.7 L185.6,147.7 L188.9,145.1 L192.1,143 L195.3,141.2 L198.5,139.9 L201.8,139.2 L205,138.9 L208.2,139.2 L211.5,139.9 L214.7,141.2 L217.9,143 L221.1,145.1 L224.4,147.7 L227.6,150.7 L230.8,153.9 L234.1,157.3 L237.3,160.9 L240.5,164.7 L243.8,168.5 L247,172.2 L250.2,176 L253.4,179.6 L256.7,183.1 L259.9,186.5 L263.1,189.6 L266.4,192.6 L269.6,195.3 L272.8,197.8 L276,200 L279.3,202 L282.5,203.8 L285.7,205.4 L289,206.8 L292.2,208 L295.4,209.1 L298.6,210 L301.9,210.7 L305.1,211.3 L308.3,211.9 L311.6,212.3 L314.8,212.6 L318,212.9 L321.2,213.2 L324.5,213.4 L327.7,213.5 L330.9,213.6 L334.2,213.7 L337.4,213.8 L340.6,213.8 L343.9,213.9 L347.1,213.9 L350.3,213.9 L353.5,214 L356.8,214 L360,214" class="s-line" style="stroke-width:2.5" stroke-dasharray="6 4"/><text x="152.7" y="157.5" class="t" text-anchor="end">가우스</text><text x="221.3" y="78.5" class="t-math acc2" style="font-family:var(--font);font-size:13px;font-weight:700">두 봉우리</text><text x="12" y="42" class="t-math" style="font-size:14px">|<tspan font-style="italic">ψ̃</tspan>(<tspan font-style="italic">k</tspan>)|<tspan baseline-shift="super" font-size="72%">2</tspan>/(2π)</text></svg></div>
+      <figcaption><b>그림 2-2.</b> \(\sigma = \tfrac12\)인 가우스 파속(점선)과, 같은 파속 둘을 거리 4로 떼어 겹친 상태(실선). (나)의 줄무늬 간격은 \(2\pi/4 = 1.57\)이다. 봉우리 하나하나의 폭이 전체 윤곽을, 두 봉우리의 거리가 무늬의 간격을 정한다. 이 운동량 분포를 먼 스크린에서 읽은 것이 간섭무늬다.</figcaption>
+    </figure>
+    <p>두 봉우리의 무늬는 식으로도 바로 보인다. 파속을 \(\pm d/2\)로 옮기면 운동량 파동함수에 \(e^{\mp ikd/2}\)가 곱해지므로, 합은 \(2\cos(kd/2)\)배다. 2.1절의 전자가 스크린에 만든 무늬가 이것이다.</p>
+    <div class="box thm" id="thm-minimum-uncertainty-gaussian"><div class="box-h">최소 불확정성 상태는 가우스 파속뿐이다</div>
+      <p>크기 1인 \(\psi \in L^2(\mathbb R)\)에 \(\hat x\)와 \(\hat p\)를 각각 작용할 수 있다고 하자. \(\Delta x\,\Delta p = \hbar/2\)이면 \(\psi\)는 전체 위상을 빼고 식 <a class="ref" href="#eq-gaussian-wave-packet"></a>의 가우스 파속이고, \(x_0 = \langle\hat x\rangle\), \(\hbar k_0 = \langle\hat p\rangle\), \(\sigma = \Delta x\)이다. 거꾸로 모든 가우스 파속에서 등호가 성립한다.</p>
+    </div>
+    <p><b>증명.</b> (1) 등호가 성립하려면 <a class="ref" href="#thm-position-momentum-uncertainty"></a>의 증명에 나온 부등호 \(\Delta x\,\Delta p \ge \lvert z\rvert \ge \lvert\operatorname{Im}z\rvert = \hbar/2\)가 모두 등호여야 한다. 앞의 것은 코시-슈바르츠 부등식이므로 두 벡터가 나란하다. \(\Delta x = 0\)이면 \(\psi\)가 \(\hat x\)의 고유벡터인데 그런 벡터는 없으므로 \(\Delta x > 0\)이고, 복소수 \(c\)가 있어</p>
+    <div class="formula" id="eq-minimum-uncertainty-condition">\[ (\hat p - \hbar k_0)\psi = c\,(\hat x - x_0)\psi \]</div>
+    <p>이다. (2) 뒤의 등호에서 \(z\)는 순허수이고 \(z = i\hbar/2\)이다. 식 <a class="ref" href="#eq-minimum-uncertainty-condition"></a>을 넣으면 \(z = c\,(\Delta x)^2\)이므로 \(c = i\hbar/(2\sigma^2)\)이다. \(\sigma = \Delta x\)로 썼다. <b>부호는 교환 관계가 정한다.</b></p>
+    <p>(3) 위치 표현으로 쓰면 1계 미분방정식이다.</p>
+    <div class="formula">\[ \frac{d\psi}{dx} = \Big[ik_0 - \frac{x - x_0}{2\sigma^2}\Big]\psi \]</div>
+    <p>해는 상수배를 빼면 하나뿐이고, \(\psi = Ce^{ik_0x - (x - x_0)^2/(4\sigma^2)}\)이다. 규격화가 \(\lvert C\rvert\)를 정하고 전체 위상만 남는다. (4) 거꾸로 가우스 파속이면 (3)의 식에서 (1)과 (2)가 되짚어지고 \(\Delta p = \lvert c\rvert\Delta x = \hbar/(2\sigma)\)이다. ∎</p>
+    <p>\(c\)의 부호가 반대였다면 해는 \(e^{+(x - x_0)^2/(4\sigma^2)}\)이 되어 규격화할 수 없다. 최소 불확정성 상태는 \(x_0\), \(k_0\), \(\sigma\)의 세 매개변수로 이어진 한 가족이고, <a class="ref" href="#ex-translated-kicked-state"></a>의 옮기기와 밀기가 앞의 둘을 바꾼다. 위상이 \(x\)의 2차식으로 변하는 가우스 함수는 이 가족에 들지 않는다(<a class="ref" href="#prob-chirped-packet"></a>).</p>
+    <div class="box ex" id="ex-electron-packet-numbers"><div class="box-h">에너지 100 eV인 전자의 파속</div>
+      <p>운동 에너지가 \(E = 100\) eV 근처인 전자를 폭 \(\sigma = 1.0\) nm의 가우스 파속으로 만들었다. (가) \(k_0\)과 파장을 구하라. (나) 운동량의 상대적인 폭과 에너지의 폭을 구하라. (다) 질량 1 μg인 먼지를 1 nm까지 자리잡게 하면 속도의 폭은 얼마여야 하는가?</p>
+      <p><b>풀이.</b> (가) \(k_0 = \sqrt{100/0.03810} = 51.2\) nm⁻¹이고 \(\lambda = 2\pi/k_0 = 0.123\) nm이다. 파속 안에 파장이 여러 번 들어간다.</p>
+      <p>(나) \(\Delta k = 1/(2\sigma) = 0.50\) nm⁻¹이므로 \(\Delta p/p = 0.50/51.2 = 0.98\%\)이다. 에너지는 \(k^2\)에 비례하므로 상대적인 폭은 두 배이고</p>
+      <div class="formula">\[ \Delta E \approx \frac{\hbar^2k_0}{m_e}\,\Delta k = 2E\,\frac{\Delta k}{k_0} \]</div>
+      <p>이고 값은 2.0 eV다. (다) \(\Delta v = \hbar/(2m\Delta x)\)에 \(m = 1 \times 10^{-9}\) kg, \(\Delta x = 1 \times 10^{-9}\) m를 넣으면 \(5 \times 10^{-17}\) m/s다. 이 속도로 1년을 가도 2 nm를 채 못 간다.</p>
+      <p><b>확인.</b> (나)의 어림은 \(\Delta k \ll k_0\)일 때 맞는다. 에너지를 \(k_0\) 둘레에서 펼칠 때 뺀 2차 항은 \(\hbar^2(\Delta k)^2/(2m_e) = 0.01\) eV 정도로 \(\Delta E\)의 0.5%다. 이 항은 폭에 제곱으로 더해지므로 결과의 오차는 더 작다. 가우스 분포에서 정확한 폭은 어림에 \(\sqrt{1 + (\Delta k)^2/(2k_0^2)}\)을 곱한 것이고 차이는 0.002%뿐이다. (다)는 큰 물체에서 불확정성 관계가 드러나지 않는 까닭이다. 하한이 0은 아니지만 어떤 측정보다도 작다.</p>
+      <p><b>어디에 쓰이나.</b> 파수가 다른 성분은 빠르기가 다르므로 파속은 시간이 지나면 퍼진다. 그 속도가 여기의 \(\hbar\Delta k/m_e\)이고 <a href="ch03.html#eq-wave-packet-spreading">3장의 파속의 퍼짐</a>에서 계산한다. 산란 실험에서 평면파를 쓰는 것은 \(\Delta k \ll k_0\)인 파속을 간단히 한 것이다(<a href="ch13.html#def-differential-cross-section">13장의 미분 단면적</a>).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 2.6 -->
+  <section id="s6">
+    <h2>3차원과 확률 흐름</h2>
+    <p>산란 실험이 재는 것은 어느 순간의 자리가 아니라, 멀리 놓은 검출기의 창을 1초에 몇 개가 지나가는가이다. 단면적도 전류도 흐름으로 정의한다. 그런데 지금까지의 공준은 한 시각의 확률만 말한다. 확률은 전체가 1로 보존되므로, 한곳에서 줄면 다른 곳에서 늘어야 하고 그 사이를 무언가가 흘러야 한다. 전하의 흐름처럼 확률에도 흐름 밀도가 있는지가 이 절의 질문이다. 먼저 식을 3차원으로 옮긴다.</p>
+
+    <h3 id="s6-three">3차원의 위치와 운동량</h3>
+    <p>스핀 없는 입자 하나에서 세 좌표는 함께 잴 수 있다고 가정한다. 그러면 위치 켓은 \(\lvert\mathbf r\rangle\)이고 상태 공간은 \(L^2(\mathbb R^3)\)이다. 병진 \(T(\mathbf a)\lvert\mathbf r\rangle = \lvert\mathbf r + \mathbf a\rangle\)는 방향마다 생성자를 하나씩 준다.</p>
+    <div class="formula" id="eq-translation-3d">\[ T(\mathbf a) = e^{-i\mathbf p\cdot\mathbf a/\hbar} \]</div>
+    <p>3차원에서는 연산자에도 모자를 쓰지 않고 \(\mathbf r = (x_1, x_2, x_3)\), \(\mathbf p = (p_1, p_2, p_3)\)으로 쓴다. 어느 순서로 옮겨도 같은 자리에 닿으므로 \(T(\mathbf a)T(\mathbf b) = T(\mathbf b)T(\mathbf a)\)이고, 운동량의 성분끼리는 교환한다. 1방향으로 옮기는 것은 \(x_2\)를 바꾸지 않으므로 다른 방향의 위치와 운동량도 교환한다.</p>
+    <div class="formula" id="eq-canonical-commutation-3d">\[ \begin{aligned} [x_i, p_j] &= i\hbar\,\delta_{ij} \\ [x_i, x_j] &= 0 \\ [p_i, p_j] &= 0 \end{aligned} \]</div>
+    <p>회전은 이렇지 않다. 돌리는 순서를 바꾸면 결과가 달라지고, 그래서 각운동량의 성분은 교환하지 않는다(<a href="ch05.html#eq-angular-momentum-commutator">5장의 각운동량의 교환 관계</a>). 켓과 표현은 방향마다 1차원의 식을 곱한 것이다.</p>
+    <div class="formula" id="eq-plane-wave-ket-3d">\[ \begin{aligned} \langle\mathbf r\vert\mathbf p\vert\psi\rangle &= -i\hbar\nabla\psi(\mathbf r) \\ \langle\mathbf r\vert\mathbf k\rangle &= e^{i\mathbf k\cdot\mathbf r} \\ \langle\mathbf k\vert\mathbf k'\rangle &= (2\pi)^3\,\delta^3(\mathbf k - \mathbf k') \\ \int\frac{d^3k}{(2\pi)^3}\,\lvert\mathbf k\rangle\langle\mathbf k\rvert &= 1 \end{aligned} \]</div>
+    <p>\(\tilde\psi(\mathbf k) = \int d^3r\,e^{-i\mathbf k\cdot\mathbf r}\psi(\mathbf r)\)는 <a href="../../math-phys/chapters/ch15.html#eq-ft-3d">학부 15장의 3차원 변환</a>이고, \(2\pi\)는 방향마다 하나씩이다. 사쿠라이의 켓과는 \((2\pi\hbar)^{3/2}\)만큼 다르다.</p>
+
+    <h3 id="s6-current">확률 흐름 밀도</h3>
+    <p>시간에 따른 변화를 말하려면 운동 방정식이 있어야 한다. 다음 슈뢰딩거 방정식은 <a href="ch03.html#eq-schrodinger-position">3장에서 시간 전개의 공준으로부터 적는다.</a> 여기서는 받아들이고 쓴다. \(V(\mathbf r)\)는 실수다.</p>
+    <div class="formula" id="eq-schrodinger-position-space">\[ i\hbar\,\frac{\partial\psi}{\partial t} = -\frac{\hbar^2}{2m}\nabla^2\psi + V\psi \]</div>
+    <p><b>유도.</b> (1) 확률 밀도를 시간으로 미분하면 \(\partial_t\lvert\psi\rvert^2 = \psi^*\partial_t\psi + \psi\,\partial_t\psi^*\)이다. (2) 식 <a class="ref" href="#eq-schrodinger-position-space"></a>에 \(\psi^*/(i\hbar)\)를 곱한 것과 그 켤레를 더한다. \(V\)가 실수이므로 \(V\lvert\psi\rvert^2/(i\hbar)\)는 켤레와 상쇄되고</p>
+    <div class="formula">\[ \frac{\partial\lvert\psi\rvert^2}{\partial t} = -\frac{\hbar}{2mi}\big(\psi^*\nabla^2\psi - \psi\nabla^2\psi^*\big) \]</div>
+    <p>이 남는다. (3) 괄호 안은 \(\nabla\cdot(\psi^*\nabla\psi - \psi\nabla\psi^*)\)와 같다. 곱을 미분할 때 생기는 \(\nabla\psi^*\cdot\nabla\psi\)가 두 항에서 지워지기 때문이다. 그러므로 <span class="term">확률 흐름 밀도</span> <span class="en">(probability current density)</span>를</p>
+    <div class="formula" id="eq-probability-current">\[ \begin{aligned} \mathbf j &= \frac{\hbar}{2mi}\big(\psi^*\nabla\psi - \psi\nabla\psi^*\big) \\ &= \frac\hbar m\operatorname{Im}(\psi^*\nabla\psi) \end{aligned} \]</div>
+    <p>로 정하면 <span class="term">연속 방정식</span> <span class="en">(continuity equation)</span>이 된다.</p>
+    <div class="formula" id="eq-continuity-equation">\[ \frac{\partial\lvert\psi\rvert^2}{\partial t} + \nabla\cdot\mathbf j = 0 \]</div>
+    <p>영역 \(\mathcal V\)에서 적분하고 <a href="../../math-phys/chapters/ch05.html#thm-divergence">학부 5장의 발산 정리</a>를 쓰면 "영역 안의 확률이 줄어드는 빠르기는 경계면으로 빠져나가는 흐름"이 된다. 먼 곳에서 \(\mathbf j\)가 충분히 빨리 0으로 가면 전체 확률은 변하지 않는다.</p>
+    <p><b>흐름의 뜻.</b> \(\mathbf j = \operatorname{Re}\big(\psi^*\tfrac{\mathbf p}m\psi\big)\)이므로 \(\mathbf j\)는 속도 \(\mathbf p/m\)에 밀도를 곱한 것의 양자판이다. 전체 공간에서 적분하면 부분적분으로 \(\int\mathbf j\,d^3r = \langle\mathbf p\rangle/m\)이다. 크기와 위상으로 \(\psi = \lvert\psi\rvert e^{i\vartheta}\)라 쓰면</p>
+    <div class="formula" id="eq-current-phase-gradient">\[ \mathbf j = \lvert\psi\rvert^2\,\frac{\hbar\nabla\vartheta}m \]</div>
+    <p>이다. 크기만 변하는 곳에는 흐름이 없고, <b>위상의 기울기가 흐름의 속도다.</b> 실수 파동함수의 흐름은 언제나 0이다.</p>
+    <div class="box ex" id="ex-current-superposition"><div class="box-h">두 파동이 겹칠 때의 흐름</div>
+      <p>1차원에서 (가) \(\psi = Ae^{ikx} + Be^{-ikx}\), (나) 퍼텐셜이 에너지보다 높은 곳의 \(\psi = Ce^{-\kappa x} + De^{\kappa x}\)(\(\kappa > 0\)), 3차원에서 (다) \(\psi = f\,e^{ikr}/r\)(\(f\)는 상수)의 흐름을 구하라.</p>
+      <p><b>풀이.</b> (가) \(\psi^*\psi' = ik\big(\lvert A\rvert^2 - \lvert B\rvert^2 + AB^*e^{2ikx} - A^*Be^{-2ikx}\big)\)이다. 마지막 두 항은 서로 켤레인 것의 차이라 순허수이고, \(ik\)를 곱하면 실수가 되어 허수부에 들어가지 않는다.</p>
+      <div class="formula" id="eq-current-two-waves">\[ j = \frac{\hbar k}m\big(\lvert A\rvert^2 - \lvert B\rvert^2\big) \]</div>
+      <p>확률 밀도에는 간섭무늬가 있지만 흐름에는 없다. 오른쪽으로 가는 흐름과 왼쪽으로 가는 흐름을 따로 셀 수 있다.</p>
+      <p>(나) \(\psi^*\psi'\)에서 \(-\kappa\lvert C\rvert^2e^{-2\kappa x}\)와 \(\kappa\lvert D\rvert^2e^{2\kappa x}\)은 실수이고, 남는 것은 \(\kappa(C^*D - D^*C) = 2i\kappa\operatorname{Im}(C^*D)\)이다.</p>
+      <div class="formula" id="eq-current-evanescent">\[ j = \frac{2\hbar\kappa}m\operatorname{Im}(C^*D) \]</div>
+      <p>줄어드는 항 하나만으로는 흐름이 없다. 장벽을 뚫고 흐르려면 줄어드는 항과 커지는 항이 함께, 서로 다른 위상으로 있어야 한다.</p>
+      <p>(다) \(\nabla\psi = \hat{\mathbf r}\,\big(ik - \tfrac1r\big)\psi\)이므로 \(\mathbf j = \hat{\mathbf r}\,\tfrac{\hbar k}m\tfrac{\lvert f\rvert^2}{r^2}\)이다.</p>
+      <p><b>확인.</b> 세 흐름 모두 자리에 따라 쌓이지 않는다. (가)와 (나)는 \(x\)와 무관하고, (다)는 반지름 \(r\)인 구면 전체로 모으면 \(4\pi r^2j = 4\pi\hbar k\lvert f\rvert^2/m\)으로 \(r\)과 무관하다. 확률 밀도가 시간에 따라 변하지 않는 상태에서는 연속 방정식이 \(\nabla\cdot\mathbf j = 0\)이 되기 때문이다.</p>
+      <p><b>어디에 쓰이나.</b> (가)와 (나)는 2.8절에서 투과 계수를 구할 때 쓴다. (다)를 들어오는 평면파의 흐름 \(\hbar k/m\)으로 나눈 \(r^2j_r/j_{\mathrm{in}} = \lvert f\rvert^2\)이 <a href="ch13.html#def-differential-cross-section">13장의 미분 단면적</a>이다.</p>
+    </div>
+    <div class="callout warn"><strong>전자기장이 있으면 식이 바뀐다</strong><p>식 <a class="ref" href="#eq-probability-current"></a>는 해밀토니안이 \(\mathbf p^2/(2m) + V\)일 때의 것이다. 벡터 퍼텐셜 \(\mathbf A\)가 있으면 속도가 \((\mathbf p - q\mathbf A)/m\)으로 바뀌고 흐름에도 항이 하나 더 붙는다(<a href="ch09.html#eq-probability-current-gauge">9장의 게이지 불변인 흐름</a>). 또 \(\mathbf j(\mathbf r)\)를 "입자가 \(\mathbf r\)에 있을 때의 속도에 밀도를 곱한 것"으로 읽을 수는 있어도, 한 입자의 자리와 속도를 함께 잰 값은 아니다. 위치와 운동량은 함께 정해지지 않는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 2.7 -->
+  <section id="s7">
+    <h2>1차원 퍼텐셜: 속박 상태</h2>
+    <p>두께가 50 nm도 안 되는 갈륨비소 층의 빛 흡수에는 띄엄띄엄한 봉우리가 나타난다(R. Dingle, W. Wiegmann, C. H. Henry, Phys. Rev. Lett. 33, 827 (1974)). 층이 전자를 가두는 1차원 우물이 되었기 때문이다. 같은 전자도 우물을 벗어날 만큼 에너지가 크면 아무 에너지나 가질 수 있다. 갇힌 상태는 몇 개이고 에너지는 얼마인가? 파동함수의 모양만 보고 몇 번째 상태인지 알 수 있는가? 이 절은 속박 상태를 마디로 세는 정리를 증명하고 유한한 우물에 쓴다. 지나가는 입자는 2.8절에서 다룬다.</p>
+    <p>\(H = \hat p^2/(2m) + V(\hat x)\)의 고유값 방정식을 푼다. 이 절의 증명, 손 계산, 코드는 <b>산란 단위</b> \(\hbar = 2m = 1\)을 쓴다. 그러면 \(-\psi'' + V\psi = E\psi\)이고, 자유 입자의 에너지는 \(E = k^2\)이다. \(V\)가 유한하게 도약하는 곳에서는 \(\psi''\)만 도약하므로 <b>\(\psi\)와 \(\psi'\)은 연속이다.</b></p>
+    <div class="box def" id="def-bound-scattering-states"><div class="box-h">속박 상태와 산란 상태</div>
+      <p>먼 왼쪽과 오른쪽에서 \(V\)가 \(V_-\)와 \(V_+\)로 일정하다고 하자. 두 값 가운데 작은 것이 문턱이다. 에너지가 문턱보다 낮은 고유함수는 양쪽에서 지수로 줄어 규격화된다. 이것이 <span class="term">속박 상태</span> <span class="en">(bound state)</span>다. 문턱보다 높은 에너지의 해는 먼 곳에서 \(e^{\pm ikx}\)로 남아 규격화되지 않는 일반화 고유벡터이고, <span class="term">산란 상태</span> <span class="en">(scattering state)</span>라 한다.</p>
+    </div>
+
+    <h3 id="s7-bound">속박 상태는 마디로 센다</h3>
+    <div class="box thm" id="thm-one-dim-bound-states"><div class="box-h">1차원의 속박 상태</div>
+      <p>실수 퍼텐셜 \(V(x)\)가 조각마다 연속이고 유한한 구간 밖에서는 일정한 값 \(V_-\)(왼쪽), \(V_+\)(오른쪽)라 하자. 문턱보다 낮은 고유값에 대해 다음이 성립한다.</p>
+      <ol>
+        <li>축퇴가 없고, 고유함수를 실수로 고를 수 있다.</li>
+        <li>작은 것부터 \(E_0 &lt; E_1 &lt; \cdots\)로 늘어놓으면 \(E_n\)의 고유함수는 <span class="term">마디</span> <span class="en">(node, 0이 되는 점)</span>가 정확히 \(n\)개다.</li>
+        <li>\(V(-x) = V(x)\)이면 \(n\)이 짝수일 때 짝함수, 홀수일 때 홀함수다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) 왼쪽 먼 곳에서 규격화되는 해는 \(e^{\kappa_-x}\), \(\kappa_- = \sqrt{V_- - E}\)의 상수배뿐이다. 이것을 오른쪽으로 이어 간 실수 해 \(u(x, E)\)는 에너지마다 하나이고, 고유함수는 모두 그 상수배다. 첫째 주장이다.</p>
+    <p>(2) \(u = \rho\sin\theta\), \(u' = \rho\cos\theta\)로 각 \(\theta(x, E)\)를 정하고 왼쪽에서 \(0 &lt; \theta &lt; \tfrac\pi2\)로 시작한다. \(u'' = (V - E)u\)와, \(v = \partial u/\partial E\)가 만족하는 \(v'' = (V - E)v - u\)에서 \((u'v - uv')' = u^2\)이고 왼쪽 끝에서 \(u'v - uv' \to 0\)이므로</p>
+    <div class="formula" id="eq-oscillation-angle">\[ \begin{aligned} \frac{\partial\theta}{\partial x} &= \cos^2\theta + (E - V)\sin^2\theta \\ \frac{\partial\theta}{\partial E} &= \frac{u'v - uv'}{\rho^2} = \frac1{\rho^2}\int_{-\infty}^xu^2\,dx' > 0 \end{aligned} \]</div>
+    <p>이다. 마디는 \(\theta\)가 \(\pi\)의 정수배인 곳이고, 거기서 \(\partial\theta/\partial x = 1\)이라 \(\theta\)는 언제나 위로 지나간다. 그래서 \(x\)까지의 마디 수는 \(\theta(x)\)보다 작은 \(\pi, 2\pi, \ldots\)의 개수다.</p>
+    <p>(3) 퍼텐셜이 일정해지는 오른쪽 끝점을 \(b\)라 하자. \(u\)가 규격화되려면 \(x > b\)에서 \(e^{-\kappa_+x}\)여야 하므로 \(\cot\theta(b) = -\kappa_+\)이다. \(\cot\alpha = \kappa_+\)인 각 \(\alpha(E) \in (0, \tfrac\pi2)\)를 쓰면 조건은</p>
+    <div class="formula" id="eq-total-angle-condition">\[ F(E) = \theta(b, E) + \alpha(E) = (n + 1)\pi \]</div>
+    <p>이다(\(n = 0, 1, 2, \ldots\)). \(E\)가 커지면 \(\kappa_+\)가 줄어 \(\alpha\)도 커지므로 \(F\)는 연속인 증가 함수이고, \(n\)마다 해는 많아야 하나다. 그 해에서 \(\theta(b)\)는 \(n\pi\)와 \((n + 1)\pi\) 사이에 있으므로 마디는 \(n\)개이고, \(b\)의 오른쪽에는 마디가 없다.</p>
+    <p>(4) 건너뛰는 번호가 없다. \(E\)가 \(V\)의 하한보다 낮으면 \(\theta = \tfrac\pi2\)에서 \(\partial\theta/\partial x \le 0\)이라 \(\theta\)가 \(\tfrac\pi2\)를 넘지 못하고 \(F &lt; \pi\)이다. 연속인 \(F\)가 \((n + 1)\pi\)에 닿으려면 그 전에 \(\pi, \ldots, n\pi\)를 지나야 한다. 둘째 주장이다.</p>
+    <p>(5) \(V\)가 짝함수이면 \(u(-x)\)도 같은 에너지의 해이므로 \(u(-x) = \pm u(x)\)이다. 홀함수는 원점에 마디가 하나 있고, 짝함수는 원점에 마디가 없다(\(u(0) = u'(0) = 0\)이면 \(u = 0\)이다). 나머지 마디는 \(\pm x\)로 짝을 이루므로 마디 수의 홀짝이 함수의 홀짝이다. ∎</p>
+    <p>조화 진동자처럼 \(V\)가 끝없이 커지거나 먼 곳에서 천천히 일정해지는 퍼텐셜에서도 줄어드는 해가 양쪽에 하나씩 있으면 같은 논법이 통한다. 이 책은 그런 경우에도 정리의 결론을 증명 없이 쓴다. 유한한 구간에서는 <a href="../../math-phys/chapters/ch16.html#thm-sturm-oscillation">학부 16장의 스투름 진동 정리</a>다(거기서는 번호를 1부터 세어 영점이 \(n - 1\)개다). \(V\)에 델타 함수가 유한 개 더해져도 결론은 같다. 그 점에서 \(u\)는 연속이고 \(\cot\theta = u'/u\)만 유한하게 뛰므로 \(\theta\)는 \(\pi\)의 정수배를 건너뛰지 못한다. 이것도 자세한 증명 없이 쓴다.</p>
+
+    <h3 id="s7-well">유한한 우물</h3>
+    <p>\(\lvert x\rvert &lt; a\)에서 \(V = -V_0\), 밖에서 0인 우물을 풀자(\(a\)는 이 절에서 반폭이다). \(q = \sqrt{E + V_0}\), \(\kappa = \sqrt{-E}\)로 두면 짝함수는 안에서 \(\cos qx\), 홀함수는 \(\sin qx\)이고 밖에서 \(e^{-\kappa\lvert x\rvert}\)이다. \(x = a\)에서 \(\psi'/\psi\)를 맞추면</p>
+    <div class="formula" id="eq-finite-well-quantization">\[ \begin{aligned} \text{짝:}\quad q\tan qa &= \kappa \\ \text{홀:}\quad -q\cot qa &= \kappa \\ q^2 + \kappa^2 &= V_0 \end{aligned} \]</div>
+    <p>이다. \(z = qa\), \(z_0 = a\sqrt{V_0}\)으로 쓰면 짝에서는 \(\lvert\cos z\rvert = z/z_0\), 홀에서는 \(\lvert\sin z\rvert = z/z_0\)이고, 탄젠트의 부호까지 맞추면 두 경우가 한 식이 된다.</p>
+    <div class="formula" id="eq-finite-well-compact">\[ z = \frac{(n + 1)\pi}2 - \arcsin\frac z{z_0} \]</div>
+    <p>\(n = 0, 1, 2, \ldots\)이고 짝수 \(n\)이 짝함수다. 왼쪽에서 오른쪽을 뺀 것은 \(z\)의 증가 함수이고 \(z = z_0\)에서 \(z_0 - n\pi/2\)이다. 이것이 양수일 때만 해가 있으므로 속박 상태의 수는 \(2z_0/\pi\)를 올림한 \(\lceil2z_0/\pi\rceil\)이다. 아무리 얕은 우물에도 하나는 있다. 보통 단위에서는 \(z_0 = a\sqrt{2mV_0}/\hbar\)다.</p>
+    <div class="box calc" id="calc-finite-well-levels"><div class="box-h">깊이 16인 우물: 상태 수와 세 준위</div>
+      <p>산란 단위에서 \(a = 1\), \(V_0 = 16\)인 우물의 속박 상태를 식 <a class="ref" href="#eq-finite-well-compact"></a>으로 모두 구한다.</p>
+      <p><b>계산.</b> (1) <i>상태 수.</i> \(z_0 = 4\)이고 \(2z_0/\pi = 2.546\)이므로 셋이다.</p>
+      <p>(2) <i>\(n = 0\).</i> \(z \leftarrow \tfrac\pi2 - \arcsin\tfrac z4\)를 되풀이한다. 1.25에서 시작하면 1.2530, 1.2522, 1.2524로 곧 멈춘다. \(E_0 = z^2 - 16\)이다.</p>
+      <p>(3) <i>\(n = 1\).</i> \(z \leftarrow \pi - \arcsin\tfrac z4\)이고 2.5에서 시작하면 2.4746으로 모인다.</p>
+      <p>(4) <i>\(n = 2\).</i> \(z \leftarrow \tfrac{3\pi}2 - \arcsin\tfrac z4\)이고 3.6에서 시작하면 3.5926, 3.5968, 3.5944로 오가며 천천히 좁혀져 열 번쯤 뒤에 3.5953으로 모인다. 문턱에 가까운 준위일수록 느리다.</p>
+      <p class="calc-result"><b>결과.</b> 속박 상태는 셋이고 \(E_n = z^2 - 16\)은 차례로 \(-14.4316\), \(-9.8765\), \(-3.0738\)이다. 우물 안은 \(\cos\), \(\sin\), \(\cos\)이므로 짝, 홀, 짝이다.</p>
+      <p><b>확인.</b> \(n = 0\)에서 \(q\tan q = 1.25235\tan1.25235 = 3.799\)이고 \(\kappa = \sqrt{14.4316} = 3.799\)이다. 벽이 무한히 높으면 \(z = (n + 1)\pi/2\)이고 바닥에서 잰 에너지는 2.47, 9.87, 22.2이다. 유한한 벽에서는 1.57, 6.12, 12.93으로 모두 낮다. 파동함수가 벽 속으로 스며들어 파장이 길어지기 때문이다.</p>
+    </div>
+    <div class="box code" id="code-finite-well-diagonalization" data-run="python" data-packages="numpy" data-check="calc-finite-well-levels">
+      <div class="box-h">격자에서 대각화한 우물의 준위와 마디</div>
+      <p>산란 단위에서 격자 \(x_i\) 위의 \(-d^2/dx^2\)을 행렬 \(T_{ii} = \pi^2/(3h^2)\), \(T_{ij} = 2(-1)^{i - j}/\big(h^2(i - j)^2\big)\)로 바꾸고 \(V(x_i)\)를 대각선에 더한다. <a href="../../math-phys-grad/chapters/ch16.html#code-wkb-vs-diagonalization">대학원 수리 16장의 격자 대각화</a>와 같은 방법이다. <a class="ref" href="#calc-finite-well-levels"></a>의 세 준위를 확인하고, 깊이를 바꾸며 상태 수, 마디 수, 짝홀을 <a class="ref" href="#thm-one-dim-bound-states"></a>과 견준다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def hamiltonian(depth, h, N):   # -d²/dx² + V, 산란 단위(ħ = 2m = 1)
+    x = (np.arange(N) - (N - 1) / 2) * h      # 벽 x = ±1은 점 사이에
+    n = np.arange(N)
+    d = n[:, None] - n[None, :]
+    off = 2 * (-1.0)**d / np.where(d == 0, 1, d)**2
+    kinetic = np.where(d == 0, np.pi**2 / 3, off) / h**2
+    return kinetic + np.diag(np.where(abs(x) &lt; 1, -depth, 0.0))
+
+def levels_exact(z0):           # z = (n+1)π/2 - arcsin(z/z0)를 이분법으로
+    levels = []
+    for n in range(int(np.ceil(2 * z0 / np.pi))):
+        lo, hi = 0.0, z0
+        for _ in range(60):
+            z = (lo + hi) / 2
+            over = z + np.arcsin(z / z0) &gt; (n + 1) * np.pi / 2
+            lo, hi = (lo, z) if over else (z, hi)
+        levels.append(z**2 - z0**2)
+    return np.array(levels)
+
+def nodes(psi):                 # 부호가 바뀌는 횟수(아주 작은 꼬리는 뺀다)
+    psi = psi[abs(psi) &gt; 1e-6 * abs(psi).max()]
+    return int(np.sum(psi[1:] * psi[:-1] &lt; 0))
+
+# 1) 손 계산 2.2: a = 1, V0 = 16
+exact = levels_exact(4.0)
+assert np.allclose(exact, [-14.4316, -9.8765, -3.0738], atol=5e-5)
+coarse = np.linalg.eigvalsh(hamiltonian(16, 0.10, 200))[:3]
+fine = np.linalg.eigvalsh(hamiltonian(16, 0.05, 400))[:3]
+better = (4 * fine - coarse) / 3    # 오차가 h²에 비례하므로 외삽
+assert np.max(abs(better - exact)) &lt; 5e-4
+for row in zip(coarse, fine, better, exact):
+    print(" ".join(f"{E:9.3f}" for E in row))
+
+# 2) 넓히기: 깊이를 바꾸며 상태 수와 마디 수를 센다
+print("---")
+for z0 in (1.0, 2.0, 4.0, 6.5, 9.0):
+    E, psi = np.linalg.eigh(hamiltonian(z0**2, 0.05, 400))
+    bound = int(np.sum(E &lt; 0))
+    count = [nodes(psi[:, j]) for j in range(bound)]
+    assert count == list(range(bound))          # 마디 수 = n
+    assert bound == np.ceil(2 * z0 / np.pi)     # 검산: 상태 수
+    parity = [np.sign(psi[:, j] @ psi[::-1, j]) for j in range(bound)]
+    assert np.allclose(parity, (-1.0)**np.arange(bound))
+    print(f"{z0:3.1f} {bound} {E[0]:8.2f} {E[bound - 1]:6.2f}")</code></pre>
+      <pre class="code-out"><code>  -14.439   -14.434   -14.432   -14.432
+   -9.900    -9.882    -9.877    -9.876
+   -3.096    -3.080    -3.074    -3.074
+---
+1.0 1    -0.45  -0.45
+2.0 2    -2.94  -0.41
+4.0 3   -14.43  -3.08
+6.5 5   -40.40  -0.91
+9.0 6   -79.01 -12.81</code></pre>
+      <p class="code-note">위의 세 줄은 간격 0.10과 0.05의 준위, 외삽한 준위, 손 계산 방식의 값이다. 아래 줄은 \(z_0\), 상태 수, 가장 낮은 준위와 가장 높은 준위다. 간격 0.05의 값이라 \(z_0 = 4\)의 줄은 위의 둘째 열을 반올림한 것이다. 마디 수가 \(0, 1, 2, \ldots\)이고 짝홀이 번갈아 온다는 것은 <code>assert</code>가 확인한다. 이 격자의 전체 너비는 20이라, 문턱 바로 아래의 넓게 퍼진 상태는 담지 못한다. \(z_0 = 1.6\)이면 식은 둘이라 하지만(\(E_1 = -0.0021\)) 이 격자는 하나만 센다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 290" role="img" aria-label="깊이 16인 우물의 세 준위 −14.43, −9.88, −3.07과 그 파동함수. 마디는 차례로 0개, 1개, 2개"><text x="12" y="20" class="t">(가) 준위와 파동함수</text><text x="36" y="65.6" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="40" y1="60.6" x2="44" y2="60.6" class="s-line"/><text x="36" y="117.2" class="t-math" text-anchor="end" style="font-size:14px">−5</text><line x1="40" y1="112.2" x2="44" y2="112.2" class="s-line"/><text x="36" y="168.8" class="t-math" text-anchor="end" style="font-size:14px">−10</text><line x1="40" y1="163.8" x2="44" y2="163.8" class="s-line"/><text x="36" y="220.4" class="t-math" text-anchor="end" style="font-size:14px">−15</text><line x1="40" y1="215.4" x2="44" y2="215.4" class="s-line"/><line x1="44" y1="236" x2="44" y2="241" class="s-line"/><text x="44" y="256" class="t-math" text-anchor="middle" style="font-size:14px">−2</text><line x1="123" y1="236" x2="123" y2="241" class="s-line"/><text x="123" y="256" class="t-math" text-anchor="middle" style="font-size:14px">−1</text><line x1="202" y1="236" x2="202" y2="241" class="s-line"/><text x="202" y="256" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="281" y1="236" x2="281" y2="241" class="s-line"/><text x="281" y="256" class="t-math" text-anchor="middle" style="font-size:14px">1</text><line x1="360" y1="236" x2="360" y2="241" class="s-line"/><text x="360" y="256" class="t-math" text-anchor="middle" style="font-size:14px">2</text><line x1="44" y1="236" x2="360" y2="236" class="s-line"/><line x1="44" y1="236" x2="44" y2="40" class="s-line"/><text x="202" y="276" class="t" text-anchor="middle"><tspan font-style="italic">x</tspan> (우물의 반폭 단위)</text><path d="M44,60.6 L123,60.6 L123,225.7 L281,225.7 L281,60.6 L360,60.6" class="s-line" style="stroke-width:2.5"/><line x1="44" y1="209.5" x2="360" y2="209.5" class="s-faint" stroke-dasharray="4 4"/><path d="M44,209.4 L51.9,209.3 L59.8,209.2 L67.7,209.1 L75.6,208.9 L83.5,208.7 L91.4,208.3 L99.3,207.7 L107.2,206.9 L115.1,205.6 L123,203.9 L130.9,201.8 L138.8,199.8 L146.7,198 L154.6,196.3 L162.5,194.9 L170.4,193.7 L178.3,192.7 L186.2,192 L194.1,191.6 L202,191.5 L209.9,191.6 L217.8,192 L225.7,192.7 L233.6,193.7 L241.5,194.9 L249.4,196.3 L257.3,198 L265.2,199.8 L273.1,201.8 L281,203.9 L288.9,205.6 L296.8,206.9 L304.7,207.7 L312.6,208.3 L320.5,208.7 L328.4,208.9 L336.3,209.1 L344.2,209.2 L352.1,209.3 L360,209.4" class="s-acc" style="stroke-width:2.5"/><text x="358.4" y="204.5" class="t-math" text-anchor="end" style="font-size:14px">−14.43</text><text x="47.2" y="204.5" class="t-math" style="font-size:14px"><tspan font-style="italic">n</tspan> = 0</text><line x1="44" y1="162.5" x2="360" y2="162.5" class="s-faint" stroke-dasharray="4 4"/><path d="M44,163 L51.9,163.2 L59.8,163.4 L67.7,163.8 L75.6,164.2 L83.5,164.8 L91.4,165.7 L99.3,166.9 L107.2,168.5 L115.1,170.7 L123,173.7 L130.9,176.8 L138.8,179.1 L146.7,180.3 L154.6,180.5 L162.5,179.6 L170.4,177.6 L178.3,174.7 L186.2,171.1 L194.1,166.9 L202,162.5 L209.9,158.1 L217.8,153.9 L225.7,150.3 L233.6,147.4 L241.5,145.5 L249.4,144.5 L257.3,144.7 L265.2,146 L273.1,148.2 L281,151.3 L288.9,154.4 L296.8,156.6 L304.7,158.2 L312.6,159.3 L320.5,160.2 L328.4,160.8 L336.3,161.3 L344.2,161.6 L352.1,161.9 L360,162" class="s-acc2" style="stroke-width:2.5"/><text x="358.4" y="157.5" class="t-math" text-anchor="end" style="font-size:14px">−9.88</text><text x="47.2" y="157.5" class="t-math" style="font-size:14px"><tspan font-style="italic">n</tspan> = 1</text><line x1="44" y1="92.3" x2="360" y2="92.3" class="s-faint" stroke-dasharray="4 4"/><path d="M44,95.2 L51.9,95.7 L59.8,96.3 L67.7,97.1 L75.6,98 L83.5,99.1 L91.4,100.4 L99.3,101.9 L107.2,103.8 L115.1,106 L123,108.6 L130.9,110.3 L138.8,109.8 L146.7,107 L154.6,102.3 L162.5,96.4 L170.4,90 L178.3,83.8 L186.2,78.8 L194.1,75.4 L202,74.3 L209.9,75.4 L217.8,78.8 L225.7,83.8 L233.6,90 L241.5,96.4 L249.4,102.3 L257.3,107 L265.2,109.8 L273.1,110.3 L281,108.6 L288.9,106 L296.8,103.8 L304.7,101.9 L312.6,100.4 L320.5,99.1 L328.4,98 L336.3,97.1 L344.2,96.3 L352.1,95.7 L360,95.2" class="s-acc" style="stroke-width:2.5"/><text x="358.4" y="87.3" class="t-math" text-anchor="end" style="font-size:14px">−3.07</text><text x="47.2" y="87.3" class="t-math" style="font-size:14px"><tspan font-style="italic">n</tspan> = 2</text></svg><svg viewBox="0 0 380 290" role="img" aria-label="에너지에 대한 전체 각 F. 0.44파이에서 3.5파이까지 단조 증가하고 파이, 2파이, 3파이를 지나는 에너지가 −14.43, −9.88, −3.07"><text x="12" y="20" class="t">(나) 전체 각 <tspan font-style="italic">F</tspan>(<tspan font-style="italic">E</tspan>)</text><line x1="44" y1="187" x2="354" y2="187" class="s-grid"/><text x="36" y="192" class="t-math" text-anchor="end" style="font-size:14px">π</text><line x1="44" y1="138" x2="354" y2="138" class="s-grid"/><text x="36" y="143" class="t-math" text-anchor="end" style="font-size:14px">2π</text><line x1="44" y1="89" x2="354" y2="89" class="s-grid"/><text x="36" y="94" class="t-math" text-anchor="end" style="font-size:14px">3π</text><text x="36" y="241" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="63.4" y1="236" x2="63.4" y2="241" class="s-line"/><text x="63.4" y="256" class="t-math" text-anchor="middle" style="font-size:14px">−15</text><line x1="160.2" y1="236" x2="160.2" y2="241" class="s-line"/><text x="160.2" y="256" class="t-math" text-anchor="middle" style="font-size:14px">−10</text><line x1="257.1" y1="236" x2="257.1" y2="241" class="s-line"/><text x="257.1" y="256" class="t-math" text-anchor="middle" style="font-size:14px">−5</text><line x1="354" y1="236" x2="354" y2="241" class="s-line"/><text x="354" y="256" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="44" y1="236" x2="354" y2="236" class="s-line"/><line x1="44" y1="236" x2="44" y2="40" class="s-line"/><text x="199" y="276" class="t" text-anchor="middle">에너지 <tspan font-style="italic">E</tspan></text><path d="M44,214.2 L53.6,207.4 L63.3,197.1 L72.9,188.1 L82.5,182.5 L92.1,178.6 L101.8,175 L111.4,170.6 L121,164.2 L130.6,155.6 L140.3,147.6 L149.9,142.3 L159.5,138.8 L169.1,136.5 L178.8,134.7 L188.4,133.3 L198,131.9 L207.6,130.7 L217.3,129.3 L226.9,127.7 L236.5,125.7 L246.1,122.9 L255.8,118.5 L265.4,111.1 L275,101.4 L284.6,93.8 L294.3,89.1 L303.9,85.9 L313.5,83.5 L323.1,81.2 L332.8,78.8 L342.4,75.6 L344.3,74.7 L345.5,74.1 L346.7,73.5 L347.9,72.7 L349.2,71.9 L350.4,70.9 L351.6,69.7 L352.8,68.1 L354,64.3" class="s-acc" style="stroke-width:3"/><line x1="74.4" y1="187" x2="74.4" y2="236" class="s-faint" stroke-dasharray="4 4"/><circle cx="74.4" cy="187" r="4.5" class="f-acc2"/><text x="66.4" y="179" class="t-math acc2" text-anchor="end"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan></text><line x1="162.6" y1="138" x2="162.6" y2="236" class="s-faint" stroke-dasharray="4 4"/><circle cx="162.6" cy="138" r="4.5" class="f-acc2"/><text x="154.6" y="130" class="t-math acc2" text-anchor="end"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">1</tspan></text><line x1="294.4" y1="89" x2="294.4" y2="236" class="s-faint" stroke-dasharray="4 4"/><circle cx="294.4" cy="89" r="4.5" class="f-acc2"/><text x="286.4" y="81" class="t-math acc2" text-anchor="end"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan></text></svg></div>
+      <figcaption><b>그림 2-3.</b> 깊이 16, 반폭 1인 우물. (가) 세 준위의 높이에 파동함수를 겹쳐 그렸다. 마디는 차례로 0, 1, 2개다. (나) 식 <a class="ref" href="#eq-total-angle-condition"></a>의 전체 각. \(\pi\)의 정수배를 지날 때마다 속박 상태가 하나씩 생긴다.</figcaption>
+    </figure>
+
+  </section>
+
+  <!-- ============================================================ 2.8 -->
+  <section id="s8">
+    <h2>산란 상태와 전달 행렬</h2>
+    <p>문턱보다 높은 에너지에는 셀 준위가 없다. 앞 절에서는 양쪽에서 줄어드는 해를 찾아 에너지를 골라냈지만, 이제는 어느 해도 줄어들지 않고 에너지마다 해가 둘씩 있다. 고전적인 입자라면 우물 위는 그냥 지나고 높은 장벽에서는 모두 되튄다. 파동은 우물에서도 일부가 되돌아오고, 높은 장벽도 일부가 뚫고 지나간다. 그러므로 산란 상태에 물을 것은 에너지가 얼마인가가 아니라 얼마나 지나가고 얼마나 되돌아오는가이다. 이 절은 조각마다의 해를 행렬로 이어 그 비율을 구하고, 델타 우물에서 속박 상태가 투과 진폭의 어디에 들어 있는지 본다.</p>
+
+    <h3 id="s8-matrix">조각마다의 해를 잇는 행렬</h3>
+    <p>퍼텐셜이 일정한 곳에서 해는 \(Ae^{ikx} + Be^{-ikx}\)이다. \(x = 0\)에서 파수가 \(k_1\)(왼쪽)에서 \(k_2\)(오른쪽)로 바뀔 때 \(\psi\)와 \(\psi'\)을 맞추면 \(A_1 + B_1 = A_2 + B_2\), \(k_1(A_1 - B_1) = k_2(A_2 - B_2)\)이다. 오른쪽 계수를 풀어 쓴 행렬을 <span class="term">전달 행렬</span> <span class="en">(transfer matrix)</span>이라 한다.</p>
+    <div class="formula" id="eq-step-transfer-matrix">\[ \begin{aligned} \begin{pmatrix} A_2 \\ B_2 \end{pmatrix} &= \mathsf M\begin{pmatrix} A_1 \\ B_1 \end{pmatrix} \\ \mathsf M &= \frac12\begin{pmatrix} 1 + \tfrac{k_1}{k_2} & 1 - \tfrac{k_1}{k_2} \\[4pt] 1 - \tfrac{k_1}{k_2} & 1 + \tfrac{k_1}{k_2} \end{pmatrix} \end{aligned} \]</div>
+    <p>에너지가 퍼텐셜보다 낮은 곳에서는 \(k = i\kappa\)를 넣으면 된다. 너비 \(w\)인 구간을 지나는 것은 \(\operatorname{diag}(e^{ikw}, e^{-ikw})\)이고, 조각마다 일정한 퍼텐셜은 이 두 가지 행렬의 곱으로 풀린다. 식은 파수로만 적혀 있어 단위와 무관하다.</p>
+    <p>왼쪽에서 크기 1로 들어온 파동에 대해 왼쪽 계수는 \((1, r)\), 오른쪽 계수는 \((t, 0)\)이고, \(r\)과 \(t\)를 <span class="term">반사 진폭</span>과 <span class="term">투과 진폭</span> <span class="en">(reflection, transmission amplitude)</span>이라 한다. 식 <a class="ref" href="#eq-current-two-waves"></a>로 흐름을 견주면 <b>반사 계수</b>와 <b>투과 계수</b>는</p>
+    <div class="formula" id="eq-transmission-reflection">\[ \begin{aligned} R &= \lvert r\rvert^2 \\ T &= \frac{k_2}{k_1}\lvert t\rvert^2 \\ R + T &= 1 \end{aligned} \]</div>
+    <p>이다. 양쪽의 파수가 같으면 \(T = \lvert t\rvert^2\)이다. 계단 하나에서는 식 <a class="ref" href="#eq-step-transfer-matrix"></a>의 둘째 줄을 0으로 놓아 \(r = (k_1 - k_2)/(k_1 + k_2)\), \(t = 2k_1/(k_1 + k_2)\)이다. 내리막에서도 \(k_2 \ne k_1\)이면 반사가 있다. 인수가 없는 투과 계수 \(T\)는 병진 연산자 \(T(a)\)와 다른 것이다.</p>
+
+    <h3 id="s8-delta">속박과 산란을 한 퍼텐셜에서</h3>
+    <div class="box ex" id="ex-delta-well"><div class="box-h">델타 우물: 속박 상태 하나와 투과 계수</div>
+      <p>\(V(x) = -g\,\delta(x)\)(\(g > 0\))이다. 보통 단위에서 (가) 속박 상태를 모두 구하라. (나) 투과 진폭과 투과 계수를 구하라.</p>
+      <p><b>풀이.</b> 원점을 낀 작은 구간에서 고유값 방정식을 적분하면 \(\psi\)는 연속이고 \(\psi'\)은 도약한다.</p>
+      <div class="formula" id="eq-delta-jump">\[ \psi'(0^+) - \psi'(0^-) = -\frac{2mg}{\hbar^2}\,\psi(0) \]</div>
+      <p>(가) 원점 밖에서 규격화되는 해는 \(\psi = \sqrt\kappa\,e^{-\kappa\lvert x\rvert}\)뿐이고 도약은 \(-2\kappa\psi(0)\)이다. 따라서 \(\kappa\)는 하나로 정해진다.</p>
+      <div class="formula" id="eq-delta-well-bound-state">\[ \begin{aligned} \kappa &= \frac{mg}{\hbar^2} \\ E &= -\frac{\hbar^2\kappa^2}{2m} = -\frac{mg^2}{2\hbar^2} \end{aligned} \]</div>
+      <p>(나) 왼쪽에서 \(e^{ikx} + re^{-ikx}\), 오른쪽에서 \(te^{ikx}\)이다. 연속에서 \(1 + r = t\), 도약에서 \(ikt - ik(1 - r) = -2\kappa t\)이다. \(r = t - 1\)을 넣으면 \((ik + \kappa)t = ik\)이고</p>
+      <div class="formula" id="eq-delta-well-amplitudes">\[ \begin{aligned} t &= \frac k{k - i\kappa} \\ r &= \frac{i\kappa}{k - i\kappa} \\ T &= \frac{k^2}{k^2 + \kappa^2} = \frac{E_k}{E_k + \lvert E\rvert} \end{aligned} \]</div>
+      <p>이다. \(E_k = \hbar^2k^2/(2m)\)은 들어온 에너지, \(E\)는 (가)의 속박 에너지다.</p>
+      <p><b>확인.</b> \(\lvert r\rvert^2 + \lvert t\rvert^2 = 1\)이다. \(\hbar = 2m = 1\)을 넣으면 \(\kappa = g/2\)이고 \(E = -g^2/4\), \(t = 2k/(2k - ig)\)로 <a href="../../math-phys-grad/chapters/ch13.html#eq-delta-amplitudes">대학원 수리 13장의 델타 퍼텐셜 산란</a>과 같다. 속박 상태에는 마디가 없으므로 바닥 상태이고, 이 상태가 <a class="ref" href="#ex-position-window"></a>과 <a class="ref" href="#ex-exponential-momentum"></a>의 파동함수다.</p>
+      <p><b>어디에 쓰이나.</b> \(t\)를 복소수 \(k\)의 함수로 보면 극이 \(k = i\kappa\)에 있고, 이것이 속박 상태다. 3차원에서 같은 관계가 <a href="ch14.html#thm-s-matrix-poles">14장의 속박 상태와 극</a>이다. 델타를 주기적으로 늘어놓으면 <a href="ch07.html#eq-kronig-penney">7장의 띠</a>가 된다.</p>
+    </div>
+    <p>델타 우물의 투과 계수는 \(g\)의 부호를 바꾸어도 같다. 끌어당기는지 밀어내는지는 확률이 아니라 \(t\)의 위상에 들어 있다.</p>
+
+    <h3 id="s8-packet">파속이 장벽을 만날 때</h3>
+    <p>식 <a class="ref" href="#eq-transmission-reflection"></a>의 몫은 평면파 하나의 것이다. 실제로 들어오는 것은 파속이고, 장벽을 만나면 되돌아가는 덩어리와 지나가는 덩어리로 갈라진다. 움직임을 정하는 식은 3장에서 다루지만 결과는 미리 볼 수 있다. 아래 실험은 \(\hbar = m = 1\)에서 평균 에너지 1.5인 파속을 높이 2, 폭 1.5인 장벽에 보낸다(실험의 파속 폭은 이 장의 \(\sigma\)의 \(\sqrt2\)배다).</p>
+    <div data-sim="qm-packet" data-preset="barrier"></div>
+    <p><b>볼 것.</b> 파속이 다 지나가 멈춘 뒤 '투과 확률'을 '평면파 공식'의 값과 견준다. 공식은 <a class="ref" href="#prob-rectangular-barrier"></a>의 식이고 14.2%인데, 파속은 14.9%를 보낸다. 섞여 있는 에너지 가운데 높은 쪽이 훨씬 잘 지나가기 때문이다. 파속 폭을 12로 늘려 섞인 범위를 좁히면 14.3%로 가까워진다. 장벽의 폭을 두 배인 3.0으로 늘리면 공식의 값이 0.7%로 떨어진다. 장벽 속에서 진폭이 지수로 줄어드는 것이 이렇게 보인다.</p>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>위치 켓</b>: \(\psi(x) = \langle x\vert\psi\rangle\), \(\langle x\vert x'\rangle = \delta(x - x')\), \(\int dx\,\lvert x\rangle\langle x\rvert = 1\)이다. \(\lvert x\rangle\)는 상태가 아니고, 확률과 측정 뒤의 상태는 언제나 구간 사영 \(\int_\Omega dx\,\lvert x\rangle\langle x\rvert\)로 구한다. <a href="ch01.html#post-born">공준 3</a>과 <a href="ch01.html#post-collapse">공준 4</a>를 연속 스펙트럼에 쓴 것이다.</li>
+      <li><b>운동량은 병진의 생성자다</b>: \(T(a) = e^{-i\hat pa/\hbar}\), \((T(a)\psi)(x) = \psi(x - a)\)에서 \(\langle x\vert\hat p\vert\psi\rangle = -i\hbar\,\psi'(x)\)이다. 옮길 수 없는 공간(반직선, 벽이 있는 구간)에서는 운동량이 관측 가능량이 아니다.</li>
+      <li><b>정준 교환 관계</b> \([\hat x, \hat p] = i\hbar\)는 \(T^\dagger(a)\hat xT(a) = \hat x + a\)를 작은 \(a\)에서 쓴 것이다. 3차원에서는 \([x_i, p_j] = i\hbar\delta_{ij}\)이고 운동량끼리는 교환한다.</li>
+      <li><b>운동량 켓의 규격화</b>: \(\langle x\vert k\rangle = e^{ikx}\), \(\langle k\vert k'\rangle = 2\pi\delta(k - k')\), \(\int\tfrac{dk}{2\pi}\lvert k\rangle\langle k\rvert = 1\)이고 3차원에서는 \((2\pi)^3\)이다. 두 파동함수는 푸리에 변환으로 이어지고 확률은 \(\lvert\tilde\psi(k)\rvert^2dk/(2\pi)\)이다. 사쿠라이의 켓은 이 책의 켓을 \(\sqrt{2\pi\hbar}\)로 나눈 것이다.</li>
+      <li><b>불확정성 관계</b> \(\Delta x\,\Delta p \ge \hbar/2\)는 \(\hat x\)와 \(\hat p\)를 각각 작용할 수 있는 모든 상태에서 성립한다. 등호는 가우스 파속 \(\psi \propto e^{ik_0x - (x - x_0)^2/(4\sigma^2)}\)에서만 되고, \(\Delta x = \sigma\), \(\Delta p = \hbar/(2\sigma)\)이다.</li>
+      <li><b>확률 흐름</b>: \(\mathbf j = \tfrac\hbar m\operatorname{Im}(\psi^*\nabla\psi)\)이고 \(\partial_t\lvert\psi\rvert^2 + \nabla\cdot\mathbf j = 0\)이다. 흐름의 속도는 위상의 기울기다. \(Ae^{ikx} + Be^{-ikx}\)의 흐름은 \(\tfrac{\hbar k}m(\lvert A\rvert^2 - \lvert B\rvert^2)\)이다.</li>
+      <li><b>1차원 속박 상태</b>는 축퇴가 없고 \(n\)번째(0부터) 상태의 마디는 \(n\)개다. 반폭 \(a\), 깊이 \(V_0\)인 우물에는 \(\lceil2z_0/\pi\rceil\)개가 있고(\(z_0 = a\sqrt{2mV_0}/\hbar\)), 델타 우물 \(-g\,\delta(x)\)에는 \(E = -mg^2/(2\hbar^2)\) 하나가 있다.</li>
+      <li><b>1차원 산란</b>: 조각마다 일정한 퍼텐셜은 전달 행렬의 곱으로 푼다. 흐름이 보존되어 \(R + T = 1\)이다. 델타 우물의 투과 진폭 \(t = k/(k - i\kappa)\)의 극 \(k = i\kappa\)가 속박 상태다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>3장(스칼라장의 정준 양자화)은 식 <a class="ref" href="#eq-canonical-commutation-3d"></a>의 좌표 번호 \(i\)를 공간의 점 \(\mathbf x\)로 바꾸어 \([\varphi(\mathbf x), \pi(\mathbf y)] = i\hbar\,\delta^3(\mathbf x - \mathbf y)\)에서 출발한다. 한 입자 상태의 규격화 \((2\pi)^3\delta^3\)과 측도 \(d^3k/(2\pi)^3\)은 이 장에서 정한 그대로이고, 장의 전체 운동량도 병진의 생성자로 정의한다. 스톤-폰 노이만 정리는 자유도가 무한하면 성립하지 않으므로, 장론에서는 어느 표현을 쓰는지가 물리의 일부가 된다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 어떤 전자의 파동함수가 원점에서 \(\lvert\psi(0)\rvert^2 = 3\) nm⁻¹이다. 옳은 설명은?</p><div class="opts">
+        <button class="opt">확률이 1을 넘으므로 잘못 규격화한 것이다</button>
+        <button class="opt">전자를 원점에서 찾을 확률이 3이다</button>
+        <button class="opt" data-correct>원점 둘레 너비 0.01 nm에서 찾을 확률이 약 0.03이다</button>
+        <button class="opt">위치를 재면 상태가 \(\lvert x = 0\rangle\)이 될 수 있다</button>
+      </div><div class="quiz-exp">\(\lvert\psi\rvert^2\)은 확률이 아니라 길이당 확률이다. 너비를 곱해야 확률이고, 밀도가 좁은 곳에 몰리면 1보다 커도 된다. 한 점에서 찾을 확률은 0이다. \(\lvert x\rangle\)는 상태가 아니므로 측정 뒤의 상태가 될 수 없다.</div></div>
+      <div class="quiz-q"><p>2. \(\psi(x)\)가 \(x = 2\)에 봉우리를 가질 때, \(e^{-3i\hat p/\hbar}\lvert\psi\rangle\)의 봉우리는 어디에 있는가?</p><div class="opts">
+        <button class="opt">\(x = -1\)</button>
+        <button class="opt">\(x = 2\)이고 운동량만 3만큼 커진다</button>
+        <button class="opt" data-correct>\(x = 5\)</button>
+        <button class="opt">\(x = 2/3\)</button>
+      </div><div class="quiz-exp">\(e^{-i\hat pa/\hbar} = T(a)\)이고 \(a = 3\)이다. 새 파동함수는 \(\psi(x - 3)\)이므로 봉우리는 \(x - 3 = 2\)에 있다. \(\psi(x - 3)\)을 왼쪽으로 옮긴 것으로 읽는 것이 흔한 실수다. 운동량을 바꾸는 것은 \(e^{iq\hat x}\)이다.</div></div>
+      <div class="quiz-q"><p>3. 이 책의 관례에서 \(\langle k\vert\psi\rangle = \tilde\psi(k)\)일 때, 운동량이 \(p\)와 \(p + dp\) 사이에 있을 확률은?</p><div class="opts">
+        <button class="opt">\(\lvert\tilde\psi(p/\hbar)\rvert^2\,dp\)</button>
+        <button class="opt" data-correct>\(\lvert\tilde\psi(p/\hbar)\rvert^2\,dp/(2\pi\hbar)\)</button>
+        <button class="opt">\(\lvert\tilde\psi(p/\hbar)\rvert^2\,dp/\sqrt{2\pi\hbar}\)</button>
+        <button class="opt">\(2\pi\hbar\,\lvert\tilde\psi(p/\hbar)\rvert^2\,dp\)</button>
+      </div><div class="quiz-exp">측도는 언제나 \(dk/(2\pi)\)이고 \(dk = dp/\hbar\)이다. 첫째 답은 사쿠라이의 \(\phi(p)\)에 맞는 식이다. \(\phi(p) = \tilde\psi(p/\hbar)/\sqrt{2\pi\hbar}\)를 제곱하면 둘째 답이 된다. 단위로도 가려낼 수 있다. \(\lvert\tilde\psi\rvert^2\)의 단위는 길이이고 \(dp/\hbar\)의 단위는 1/길이다.</div></div>
+      <div class="quiz-q"><p>4. 가우스 파속에 \(e^{iqx}\)를 곱하고 폭 \(\sigma\)를 두 배로 늘렸다. 옳은 것은?</p><div class="opts">
+        <button class="opt">\(\Delta p\)가 두 배가 된다</button>
+        <button class="opt">\(q\)가 크면 \(\Delta p\)도 커진다</button>
+        <button class="opt" data-correct>\(\Delta p\)는 절반이 되고 \(\langle\hat p\rangle\)는 \(\hbar q\)만큼 커진다</button>
+        <button class="opt">\(\Delta x\,\Delta p\)가 \(\hbar\)가 된다</button>
+      </div><div class="quiz-exp">\(\Delta p = \hbar/(2\sigma)\)이므로 \(\sigma\)를 두 배로 하면 절반이다. \(e^{iqx}\)는 운동량 분포를 모양 그대로 옮기므로 평균만 바꾸고 폭은 바꾸지 않는다. 결과도 가우스 파속이라 곱은 \(\hbar/2\) 그대로다.</div></div>
+      <div class="quiz-q"><p>5. \(\psi(x) = 2e^{ikx} + e^{-ikx}\)의 확률 흐름 밀도는?</p><div class="opts">
+        <button class="opt">\(\hbar k/m\)</button>
+        <button class="opt" data-correct>\(3\hbar k/m\)</button>
+        <button class="opt">\(5\hbar k/m\)</button>
+        <button class="opt">\((5 + 4\cos2kx)\,\hbar k/m\)</button>
+      </div><div class="quiz-exp">\(\lvert A\rvert^2 - \lvert B\rvert^2 = 4 - 1 = 3\)이다. \(5 + 4\cos2kx\)는 확률 밀도 \(\lvert\psi\rvert^2\)이고, 무늬가 있어도 흐름은 어디서나 같다. 진폭의 차 \(2 - 1\)로 계산하면 첫째 답이 된다. 흐름은 진폭이 아니라 진폭의 제곱을 뺀다.</div></div>
+      <div class="quiz-q"><p>6. 산란 단위에서 \(a = 1\), \(V_0 = 25\)인 우물의 속박 상태 가운데 가장 높은 것은?</p><div class="opts">
+        <button class="opt">마디가 2개인 짝함수</button>
+        <button class="opt" data-correct>마디가 3개인 홀함수</button>
+        <button class="opt">마디가 4개인 짝함수</button>
+        <button class="opt">마디가 5개인 홀함수</button>
+      </div><div class="quiz-exp">\(z_0 = 5\)이고 \(2z_0/\pi = 3.18\)을 올리면 상태는 4개다. 번호가 0부터이므로 가장 높은 것은 \(n = 3\)이고, 마디는 3개, 홀함수다. 상태의 수와 마디의 수를 혼동하면 셋째 답을 고르게 된다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-momentum-matrix-elements" data-level="1"><p>운동량 켓의 완비성 관계만 써서 (가) \(\langle x\vert\hat p\vert x'\rangle = -i\hbar\,\delta'(x - x')\)임을 보이고, 이것으로 \(\langle x\vert\hat p\vert\psi\rangle\)를 다시 구하라. (나) \(\langle k\vert\hat x\vert k'\rangle\)를 구하라. (다) \(\langle x\vert\hat p^2\vert x'\rangle\)는 무엇인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\hat p\)의 오른쪽에 \(\int\tfrac{dk}{2\pi}\lvert k\rangle\langle k\rvert\)를 끼운다.</p>
+        <div class="formula">\[ \begin{aligned} \langle x\vert\hat p\vert x'\rangle &= \int\frac{dk}{2\pi}\,\hbar k\,e^{ik(x - x')} \\ &= -i\hbar\frac{d}{dx}\int\frac{dk}{2\pi}\,e^{ik(x - x')} \\ &= -i\hbar\,\delta'(x - x') \end{aligned} \]</div>
+        <p>\(\int dx'\,\langle x\vert\hat p\vert x'\rangle\psi(x')\)에서 미분은 \(x\)에 대한 것이므로 적분 밖으로 나오고, 결과는 \(-i\hbar\,\psi'(x)\)이다.</p>
+        <p>(나) 위치의 완비성 관계를 끼우면 \(\int dx\,x\,e^{-i(k - k')x} = i\tfrac{d}{dk}\,2\pi\delta(k - k') = 2\pi i\,\delta'(k - k')\)이다. \(\int\tfrac{dk'}{2\pi}\)로 \(\tilde\psi(k')\)과 곱해 적분하면 \(i\tilde\psi'(k)\)이고 식 <a class="ref" href="#eq-momentum-space-operators"></a>과 같다.</p>
+        <p>(다) (가)에서 \(\hbar k\)가 \(\hbar^2k^2\)으로 바뀌므로 \(-\hbar^2\delta''(x - x')\)이다. 격자 위의 운동 에너지 행렬은 이 핵을 유한한 간격으로 흉내 낸 것이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-sakurai-conversion" data-level="1"><p>사쿠라이의 관례 \(\lvert p\rangle_{\mathrm S}\)로 적힌 식을 이 책의 관례로 옮긴다. (가) 식 <a class="ref" href="#eq-gaussian-momentum"></a>의 파속에서 \(\phi(p) = {}_{\mathrm S}\langle p\vert\psi\rangle\)를 구하고, \(\int\lvert\phi\rvert^2dp = 1\)을 확인하라(\(x_0 = 0\)). (나) \(V = -g\,\delta(x)\)의 행렬 원소를 두 관례로 구하라. (다) 3차원에서 \(\lvert\mathbf k\rangle_{\mathrm S} = (2\pi)^{-3/2}\lvert\mathbf k\rangle\)로 규격화하면 산란 진폭이 \(-\tfrac1{4\pi}\tfrac{2m}{\hbar^2}(2\pi)^3\,{}_{\mathrm S}\langle\mathbf k'\vert V\vert\psi^+\rangle_{\mathrm S}\)이다. \(\lvert\psi^+\rangle\)는 들어오는 평면파 켓에 비례한다. 이 책의 켓으로 옮겨라. (→ 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\phi(p) = \tilde\psi(p/\hbar)/\sqrt{2\pi\hbar}\)이고, \(\hbar\)와 \(p_0 = \hbar k_0\)으로 쓰면</p>
+        <div class="formula">\[ \phi(p) = \Big(\frac{2\sigma^2}{\pi\hbar^2}\Big)^{1/4}e^{-\sigma^2(p - p_0)^2/\hbar^2} \]</div>
+        <p>이다. \(\int\lvert\phi\rvert^2dp = \sqrt{\tfrac{2\sigma^2}{\pi\hbar^2}}\sqrt{\tfrac{\pi\hbar^2}{2\sigma^2}} = 1\)이다.</p>
+        <p>(나) 이 책에서는 \(\langle k\vert V\vert k'\rangle = -g\int dx\,e^{-i(k - k')x}\delta(x) = -g\)이고, 사쿠라이의 켓에서는 켓과 브라가 \(1/\sqrt{2\pi\hbar}\)씩 주어 \(-g/(2\pi\hbar)\)이다. 이 책의 값은 퍼텐셜의 푸리에 변환 그대로다.</p>
+        <p>(다) 브라에서 \((2\pi)^{-3/2}\), \(\lvert\psi^+\rangle\)에서 또 \((2\pi)^{-3/2}\)이 나와 \((2\pi)^3\)을 지운다.</p>
+        <div class="formula">\[ f = -\frac{m}{2\pi\hbar^2}\,\langle\mathbf k'\vert V\vert\psi^+\rangle \]</div>
+        <p>진폭 \(f\)는 단면적을 주는 양이므로 어느 관례에서도 같다. 관례에 따라 바뀌는 것은 앞의 인수와 행렬 원소의 몫이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-well-momentum-distribution" data-level="2"><p>양 끝에 넘을 수 없는 벽이 있는 구간 \([0, L]\)의 바닥 상태 \(\psi = \sqrt{2/L}\,\sin qx\)(\(q = \pi/L\))에서 벽을 갑자기 없애고 운동량을 잰다. 벽을 없앤 직후의 상태는 밖을 0으로 이은 같은 파동함수라고 받아들인다. (가) \(\lvert\tilde\psi(k)\rvert^2\)을 구하라. (나) \(k = 0\)과 \(k = q\)에서의 값을 견주어, "바닥 상태의 운동량은 \(\pm\hbar q\)가 반반"이라는 말이 틀렸음을 보여라. (다) \(\langle\hat p^2\rangle\)을 구하라. \(\langle\hat p^4\rangle\)은 어떤가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\sin qx\)를 지수로 쓰고 적분한다. \(e^{iqL} = -1\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \tilde\psi(k) &= \sqrt{\frac2L}\,\frac{q\,(1 + e^{-ikL})}{q^2 - k^2} \\ \lvert\tilde\psi(k)\rvert^2 &= \frac{8q^2}L\,\frac{\cos^2(kL/2)}{(q^2 - k^2)^2} \end{aligned} \]</div>
+        <p>이다. (나) \(k = 0\)에서 \(8/(Lq^2) = 8L/\pi^2 = 0.81L\)이다. \(k = q + \varepsilon\)에서는 \(\cos^2(kL/2) \approx \varepsilon^2L^2/4\), \((q^2 - k^2)^2 \approx 4q^2\varepsilon^2\)이므로 값은 \(L/2\)이다. 분포는 \(k = 0\)에 봉우리가 하나 있고 \(\pm q\)에는 봉우리가 없다. \(\sin qx\)를 이루는 두 평면파는 길이 \(L\)에서 잘려 있고, 파수로 \(2\pi/L\) 정도 퍼져 있어서 하나로 합쳐진다.</p>
+        <p>(다) \(\psi\)는 직선 위에서도 연속이므로 \(\hat p\)를 한 번 작용할 수 있고, \(\langle\hat p^2\rangle = \hbar^2\int\lvert\psi'\rvert^2dx = \hbar^2q^2\)이다. 상자의 에너지 \(\hbar^2q^2/(2m)\)과 맞는다. 그러나 벽에서 꺾였으므로 \(\lvert\tilde\psi\rvert^2\)의 꼬리가 \(1/k^4\)이고 \(\langle\hat p^4\rangle\)은 발산한다. 상자 안에서 \(\langle H^2\rangle = E^2\)이 유한한 것과 어긋나지 않는다. 벽이 있는 \(H\)와 직선 위의 \(\hat p^2/(2m)\)은 정의역이 다른, 서로 다른 연산자다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-chirped-packet" data-level="2"><p>위상이 2차식으로 변하는 파속 \(\psi(x) = (2\pi\sigma^2)^{-1/4}\exp\big(-\tfrac{x^2}{4\sigma^2} + i\beta x^2\big)\)(\(\beta\)는 실수)을 생각한다. (가) \(\Delta x\)와 \(\Delta p\)를 구하라. (나) \(C = \tfrac12\langle\{\hat x, \hat p\}\rangle\)을 구하고, <a href="ch01.html#eq-schrodinger-uncertainty">1장 식 (1.23)</a>의 슈뢰딩거 꼴에서는 등호가 성립함을 확인하라. (다) 흐름의 속도를 구해 \(C\)의 부호를 해석하라. (→ 3장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\lvert\psi\rvert^2\)은 \(\beta\)와 무관하므로 \(\Delta x = \sigma\)이다. \(\psi' = \big(-\tfrac1{2\sigma^2} + 2i\beta\big)x\psi\)이고 \(\langle\hat p\rangle = 0\)이므로</p>
+        <div class="formula">\[ \begin{aligned} (\Delta p)^2 &= \hbar^2\Big(\frac1{4\sigma^4} + 4\beta^2\Big)\sigma^2 \\ &= \frac{\hbar^2}{4\sigma^2} + 4\hbar^2\beta^2\sigma^2 \end{aligned} \]</div>
+        <p>이다. (나) \(C = \operatorname{Re}\langle\hat x\psi\vert\hat p\psi\rangle = \operatorname{Re}\big[-i\hbar\big(-\tfrac1{2\sigma^2} + 2i\beta\big)\big]\sigma^2 = 2\hbar\beta\sigma^2\)이다. 그러면</p>
+        <div class="formula">\[ (\Delta x)^2(\Delta p)^2 = \frac{\hbar^2}4 + 4\hbar^2\beta^2\sigma^4 = \frac{\hbar^2}4 + C^2 \]</div>
+        <p>이고, 슈뢰딩거 꼴의 등호다. \((\hat p - \langle\hat p\rangle)\psi\)가 \((\hat x - \langle\hat x\rangle)\psi\)의 복소수배라 두 벡터는 나란하지만, 그 상수가 순허수가 아니라 하한 \(\hbar/2\)에는 닿지 않는다.</p>
+        <p>(다) 위상이 \(\beta x^2\)이므로 식 <a class="ref" href="#eq-current-phase-gradient"></a>에서 속도는 \(2\hbar\beta x/m\)이다. \(\beta > 0\)이면 오른쪽 부분은 오른쪽으로, 왼쪽 부분은 왼쪽으로 가서 파속이 퍼지는 중이고, 위치와 운동량이 같은 부호로 묶여 \(C > 0\)이다. \(\beta &lt; 0\)이면 모이는 중이다. 자유로운 가우스 파속은 시간이 지나면 이런 꼴이 된다(<a href="ch03.html#eq-wave-packet-spreading">3장의 파속의 퍼짐</a>).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-delta-well-momentum-space" data-level="2"><p>산란 단위에서 \(V = -g\,\delta(x)\)의 속박 상태를 운동량 표현에서 구한다. (가) 식 <a class="ref" href="#eq-momentum-space-schrodinger"></a>을 써서 \(\tilde\psi(k)\)를 \(\psi(0)\)으로 나타내라. (나) \(\psi(0) = \int\tfrac{dk}{2\pi}\tilde\psi(k)\)가 스스로 맞아야 한다는 조건에서 \(\kappa\)를 구하라. (다) 2차원의 \(V = -g\,\delta^2(\mathbf r)\)에서 같은 적분은 발산한다. \(\lvert\mathbf k\rvert &lt; \Lambda\)로 잘라 \(\kappa\)를 구하고, \(\kappa\)를 그대로 두고 \(\Lambda\)를 키우려면 \(g\)를 어떻게 바꾸어야 하는지 말하라. (→ 『양자장론』 10·11장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\tilde V = -g\)는 상수이므로 적분은 \(-g\int\tfrac{dk'}{2\pi}\tilde\psi(k') = -g\psi(0)\)이다. \(E = -\kappa^2\)을 넣으면 \(\tilde\psi(k) = g\psi(0)/(k^2 + \kappa^2)\)이다. <a class="ref" href="#ex-exponential-momentum"></a>의 꼴이 미분방정식을 풀지 않고 나왔다.</p>
+        <p>(나) 양쪽을 적분하면 \(\psi(0)\)이 지워지고</p>
+        <div class="formula">\[ 1 = g\int\frac{dk}{2\pi}\,\frac1{k^2 + \kappa^2} = \frac g{2\kappa} \]</div>
+        <p>이다. \(\kappa = g/2\)로 식 <a class="ref" href="#eq-delta-well-bound-state"></a>와 같다.</p>
+        <p>(다) \(\int\tfrac{d^2k}{(2\pi)^2} = \tfrac1{2\pi}\int k\,dk\)이므로</p>
+        <div class="formula">\[ \begin{aligned} 1 &= \frac g{4\pi}\ln\Big(1 + \frac{\Lambda^2}{\kappa^2}\Big) \\ \kappa &= \frac\Lambda{\sqrt{e^{4\pi/g} - 1}} \end{aligned} \]</div>
+        <p>이다. \(g\)가 작으면 \(\kappa \approx \Lambda e^{-2\pi/g}\)이다. \(g = 2\), \(\Lambda = 10\)이면 0.4325와 0.4321이다. \(g\)를 두고 \(\Lambda \to \infty\)로 가면 속박 에너지가 무한대가 된다. 잴 수 있는 \(\kappa\)를 고정하려면 \(g(\Lambda) = 4\pi/\ln(1 + \Lambda^2/\kappa^2)\)로 로그에 반비례하게 줄여야 한다. 2차원의 \(g\)에는 단위가 없는데 답에는 길이가 있다. 그 길이는 자르기에서 왔고, 결합 상수를 자르기에 따라 바꾸어 흔적을 지웠다. 이것이 재규격화의 가장 작은 예다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-double-delta-well" data-level="2"><p>산란 단위에서 \(V(x) = -g\big[\delta(x - \tfrac d2) + \delta(x + \tfrac d2)\big]\)이다(\(g > 0\)). (가) 짝함수와 홀함수의 속박 조건이 \(\kappa = \tfrac g2(1 \pm e^{-\kappa d})\)임을 보여라. (나) 홀함수 상태가 있을 조건을 구하라. (다) \(g = 2\)에서 \(d = 2\)의 두 준위를 구하고, 거리가 멀 때 두 준위의 간격이 \(g^2e^{-gd/2}\)에 가까워짐을 \(d = 4, 6\)에서 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(x > d/2\)에서 \(e^{-\kappa(x - d/2)}\), 가운데에서 짝이면 \(\cosh\kappa x/\cosh(\kappa d/2)\), 홀이면 \(\sinh\kappa x/\sinh(\kappa d/2)\)로 두면 \(x = d/2\)에서 연속이다. 도약 조건 \(\psi'(0^+) - \psi'(0^-) = -g\psi\)를 그 자리에 쓰면 짝에서는 \(\kappa\big(1 + \tanh\tfrac{\kappa d}2\big) = g\)이고, \(1 + \tanh y = 2/(1 + e^{-2y})\)이므로 \(\kappa = \tfrac g2(1 + e^{-\kappa d})\)이다. 홀에서는 \(\coth\)가 되어 부호가 바뀐다.</p>
+        <p>(나) 홀의 오른쪽 \(\tfrac g2(1 - e^{-\kappa d})\)는 0에서 시작해 기울기가 줄어드는 곡선이다. \(\kappa > 0\)인 해는 0에서의 기울기 \(gd/2\)가 1보다 클 때, 곧 \(gd > 2\)일 때만 있다. 짝은 언제나 하나 있다.</p>
+        <p>(다) \(d = 2\)이면 \(\kappa = 1 \pm e^{-2\kappa}\)에서 \(\kappa_+ = 1.1089\), \(\kappa_- = 0.7968\)이고 \(E_+ = -1.2296\), \(E_- = -0.6349\)이다. 우물 하나의 \(-1\)에서 하나는 내려가고 하나는 올라갔다. 멀 때는 \(\kappa_\pm \approx \tfrac g2(1 \pm e^{-gd/2})\)이므로 \(E_- - E_+ \approx g^2e^{-gd/2}\)이다. \(d = 4\)에서 0.07376 대 0.07326, \(d = 6\)에서 0.009918 대 0.009915로 비가 1에 다가간다. 두 상태의 합과 차는 한쪽 우물에 있는 상태이고, 이 간격이 우물 사이를 오가는 빠르기를 정한다(<a href="ch07.html#ex-double-well-parity">7장의 이중 우물의 짝·홀 상태</a>).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-rectangular-barrier" data-level="2"><p>높이 \(V_0\), 너비 \(w\)인 사각 장벽에 에너지 \(0 &lt; E &lt; V_0\)인 입자가 들어온다. (가) 전달 행렬의 곱으로 투과 계수를 구하라. (나) \(\kappa w \gg 1\)에서의 근사를 구하라. (다) 전자, \(V_0 = 5.0\) eV, \(E = 1.0\) eV에서 \(w = 0.50\) nm와 \(0.60\) nm의 투과 계수를 구하고, 이 비를 써서 표면의 높이를 재는 장치를 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 밖의 파수는 \(k\), 안은 \(i\kappa\)이고 \(k^2 = 2mE/\hbar^2\), \(\kappa^2 = 2m(V_0 - E)/\hbar^2\)이다. 계단, 안쪽 구간 \(\operatorname{diag}(e^{-\kappa w}, e^{\kappa w})\), 계단을 차례로 곱한다. 오른쪽에서 들어오는 파동이 없다는 조건과 \(\det\mathsf M = 1\)에서 \(t = 1/\mathsf M_{22}\)이고(오른쪽 계수를 벽 끝에서 세므로 위상만 다르다)</p>
+        <div class="formula">\[ \begin{aligned} \mathsf M_{22} &= \cosh\kappa w \\ &\quad - \frac i2\Big(\frac k\kappa - \frac\kappa k\Big)\sinh\kappa w \end{aligned} \]</div>
+        <p>이다. \(\cosh^2 = 1 + \sinh^2\)와 \(\big(\tfrac k\kappa - \tfrac\kappa k\big)^2 + 4 = \big(\tfrac k\kappa + \tfrac\kappa k\big)^2 = \tfrac{V_0^2}{E(V_0 - E)}\)를 쓰면</p>
+        <div class="formula">\[ T = \Big[1 + \frac{V_0^2\sinh^2\kappa w}{4E(V_0 - E)}\Big]^{-1} \]</div>
+        <p>이다. (나) \(\sinh\kappa w \approx \tfrac12e^{\kappa w}\)이므로 \(T \approx \tfrac{16E(V_0 - E)}{V_0^2}e^{-2\kappa w}\)이다. 2.8절의 실험이 '평면파 공식'으로 적는 값은 (가)의 식이다.</p>
+        <p>(다) \(\kappa = \sqrt{4.0/0.03810} = 10.2\) nm⁻¹이다. \(T(0.50) = 9.1 \times 10^{-5}\), \(T(0.60) = 1.2 \times 10^{-5}\)이고 비는 \(e^{2\kappa(0.10)} = 7.8\)이다. 뾰족한 금속 바늘을 표면에 가까이 대고 진공의 틈을 터널링하는 전류를 재면, 원자 크기의 반도 안 되는 0.1 nm의 높이 차이가 전류를 여덟 배 가까이 바꾼다. 주사 터널링 현미경의 원리다. 장벽의 모양이 일정하지 않을 때의 지수는 <a href="ch11.html#eq-wkb-tunneling-probability">11장의 장벽의 투과 계수</a>에서 구한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-absorbing-delta" data-level="2"><p>입자가 다른 상태로 빠져나가는 것을 복소 퍼텐셜로 흉내 낼 수 있다. (가) \(V = U - iW\)(\(U, W\)는 실수)이면 연속 방정식의 오른쪽이 \(-\tfrac{2W}\hbar\lvert\psi\rvert^2\)이 됨을 보여라. (나) 산란 단위에서 \(V = -i\gamma\,\delta(x)\)(\(\gamma > 0\))의 \(r\), \(t\)를 구하고, 흡수된 몫 \(P_{\mathrm{abs}} = 1 - R - T\)를 구하라. (다) \(P_{\mathrm{abs}}\)를 (가)에서 직접 확인하고, 최댓값을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 2.6절의 유도 (2)에서 \(V\)의 항은 \(\tfrac{V}{i\hbar}\lvert\psi\rvert^2\)과 그 켤레의 합이다. 실수부는 상쇄되고 \(\tfrac{-iW}{i\hbar}\lvert\psi\rvert^2\)이 두 번 더해져 \(-\tfrac{2W}\hbar\lvert\psi\rvert^2\)이 남는다. \(H\)가 자기수반이 아니므로 확률이 보존되지 않는다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-delta-well-amplitudes"></a>를 얻을 때 \(g\)가 실수라는 것은 쓰지 않았다. \(\kappa = g/2\)에 \(g = i\gamma\)를 넣으면</p>
+        <div class="formula">\[ \begin{aligned} t &= \frac{2k}{2k + \gamma} \\ r &= -\frac\gamma{2k + \gamma} \\ P_{\mathrm{abs}} &= \frac{4k\gamma}{(2k + \gamma)^2} \end{aligned} \]</div>
+        <p>이다. (다) 산란 단위에서 들어오는 흐름은 \(2k\)이고 사라지는 빠르기는 \(2\gamma\lvert\psi(0)\rvert^2 = 2\gamma\lvert t\rvert^2\)이다. 비는 \(\gamma\lvert t\rvert^2/k = 4k\gamma/(2k + \gamma)^2\)으로 (나)와 같다. \(\gamma = 2k\)에서 최댓값 \(\tfrac12\)이다. 흡수를 더 세게 하면 오히려 덜 흡수되고, \(\gamma \to \infty\)에서는 모두 반사된다. 산란에서 흡수가 있으면 반드시 산란도 있다는 사실의 1차원 예다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-one-dim-s-matrix" data-level="3"><p>유한한 구간 밖에서 0인 실수 퍼텐셜에서, 먼 왼쪽의 해를 \(Ae^{ikx} + Be^{-ikx}\), 먼 오른쪽의 해를 \(Ce^{ikx} + De^{-ikx}\)이라 하자. 들어오는 진폭 \((A, D)\)에서 나가는 진폭 \((B, C)\)를 주는 행렬을 \(S\)라 한다.</p>
+      <div class="formula">\[ \begin{aligned} \begin{pmatrix} B \\ C \end{pmatrix} &= S\begin{pmatrix} A \\ D \end{pmatrix} \\ S &= \begin{pmatrix} r & t' \\ t & r' \end{pmatrix} \end{aligned} \]</div>
+      <p>(가) 흐름의 보존에서 \(S\)가 유니타리임을 보여라. (나) 퍼텐셜이 실수라는 것에서 \(t' = t\)임을 보여라. 왼쪽과 오른쪽 어디서 들어와도 투과가 같다. (다) \(V\)가 짝함수이면 \(S\)의 고유값이 \(r \pm t\)이고 크기가 1임을 보여라. \(r + t = e^{2i\delta_+}\), \(r - t = -e^{2i\delta_-}\)로 쓰고, \(T\)를 두 위상으로 나타내라. (라) 델타 우물의 두 위상을 구하라. (→ 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-current-two-waves"></a>에서 왼쪽과 오른쪽의 흐름이 같으므로 \(\lvert A\rvert^2 - \lvert B\rvert^2 = \lvert C\rvert^2 - \lvert D\rvert^2\), 곧 \(\lvert B\rvert^2 + \lvert C\rvert^2 = \lvert A\rvert^2 + \lvert D\rvert^2\)이다. 모든 \((A, D)\)에서 크기가 보존되므로 \(S^\dagger S = 1\)이다. 성분으로 쓰면 \(\lvert r\rvert^2 + \lvert t\rvert^2 = 1\), \(\lvert r'\rvert^2 + \lvert t'\rvert^2 = 1\), \(r^*t' + t^*r' = 0\)이다.</p>
+        <p>(나) \(\psi\)가 해이면 \(\psi^*\)도 같은 에너지의 해다. \(\psi^*\)의 들어오는 진폭은 \((B^*, C^*)\), 나가는 진폭은 \((A^*, D^*)\)이므로 \((A, D)^{\mathsf T} = S^*(B, C)^{\mathsf T} = S^*S(A, D)^{\mathsf T}\)이다. \(S^*S = 1\)과 \(S^\dagger S = 1\)에서 \(S^* = S^\dagger\), 곧 \(S^{\mathsf T} = S\)이고 \(t' = t\)이다.</p>
+        <p>(다) \(V\)가 짝함수이면 왼쪽과 오른쪽을 바꾸어도 같으므로 \(r' = r\)이다. \(S\)의 고유벡터는 \((1, \pm1)\), 고유값은 \(r \pm t\)이고, 유니타리 행렬의 고유값이므로 크기가 1이다. \(t = \tfrac12(e^{2i\delta_+} + e^{2i\delta_-})\)이므로</p>
+        <div class="formula">\[ T = \lvert t\rvert^2 = \cos^2(\delta_+ - \delta_-) \]</div>
+        <p>이다. 퍼텐셜이 없으면 \(r = 0\), \(t = 1\)이고 두 위상은 모두 0이다.</p>
+        <p>(라) 식 <a class="ref" href="#eq-delta-well-amplitudes"></a>에서 \(r + t = \tfrac{k + i\kappa}{k - i\kappa}\)이므로 \(\delta_+ = \arctan(\kappa/k)\)이고, \(r - t = -1\)이므로 \(\delta_- = 0\)이다. 홀함수는 원점에서 0이라 델타를 느끼지 못한다. \(\cos^2\delta_+ = k^2/(k^2 + \kappa^2)\)으로 \(T\)와 맞는다. 짝과 홀을 각운동량으로 바꾸면 <a href="ch14.html#eq-partial-wave-amplitude">14장의 부분파</a>가 되고, 유니타리성은 <a href="ch13.html#eq-unitarity-relation">13장의 유니타리 관계</a>가 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-transfer-matrix" data-level="3"><p>[코드] 매끄러운 퍼텐셜을 얇은 조각으로 나누고 식 <a class="ref" href="#eq-step-transfer-matrix"></a>을 곱해 투과 계수를 구하는 함수를 짜라. (가) <a class="ref" href="#prob-rectangular-barrier"></a>의 닫힌 식으로 확인하라. (나) 산란 단위의 \(V = -\ell(\ell + 1)/\cosh^2x\)에서 \(\ell(\ell + 1) = 1\)과 \(2\)의 투과 계수를 여러 \(k\)에서 구해, <a href="../../math-phys-grad/chapters/ch17.html#ex-poschl-teller-transmission">대학원 수리 17장의 푀슐-텔러 퍼텐셜의 투과 계수</a>와 견주어라. \(\ell(\ell + 1) = 2\)의 결과를 말로 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>왼쪽 밖에서 시작해 "경계의 전달 행렬, 조각 안의 위상"을 번갈아 곱한다. \(\det\mathsf M = 1\)이므로 \(t = 1/\mathsf M_{22}\), \(r = -\mathsf M_{21}/\mathsf M_{22}\)이다. 에너지가 퍼텐셜보다 낮은 조각에서 파수가 허수가 되도록 제곱근을 복소수로 계산한다. 혼자 도는 코드다.</p>
+        <pre><code class="language-python">import numpy as np
+
+def step(k1, k2):               # 경계에서 (A, B)를 옮기는 행렬
+    s, d = 1 + k1 / k2, 1 - k1 / k2
+    return np.array([[s, d], [d, s]]) / 2
+
+def scatter(V, w, E):           # 너비 w인 조각마다 V가 일정, 양쪽 밖은 0
+    k = np.sqrt(np.concatenate([[0], V, [0]]).astype(complex) * -1 + E)
+    M = np.eye(2)
+    for j in range(len(V) + 1):
+        M = step(k[j], k[j + 1]) @ M
+        if j &lt; len(V):          # j + 1번째 조각의 끝까지 간다
+            phase = np.exp(1j * k[j + 1] * w)
+            M = np.diag([phase, 1 / phase]) @ M
+    return 1 / M[1, 1], -M[1, 0] / M[1, 1]    # t, r
+
+# 1) 검산: 사각 장벽의 닫힌 식(V0 = 5, 너비 1, E = 1)
+t, r = scatter(np.array([5.0]), 1.0, 1.0)
+exact = 1 / (1 + 25 * np.sinh(2.0)**2 / (4 * 1 * 4))
+assert abs(abs(t)**2 - exact) &lt; 1e-12
+assert abs(abs(t)**2 + abs(r)**2 - 1) &lt; 1e-12
+print(f"{abs(t)**2:.6f} {exact:.6f}")
+
+# 2) 매끄러운 우물 V = -lam/cosh²x를 조각 480개로
+x = np.linspace(-12, 12, 481)
+mid = (x[1:] + x[:-1]) / 2
+for lam in (1.0, 2.0):
+    ell = (np.sqrt(1 + 4 * lam) - 1) / 2      # lam = ℓ(ℓ+1)
+    for k in (0.2, 0.5, 1.0):
+        t, r = scatter(-lam / np.cosh(mid)**2, x[1] - x[0], k**2)
+        s = np.sinh(np.pi * k)**2
+        exact = s / (s + np.sin(np.pi * ell)**2)
+        assert abs(abs(t)**2 - exact) &lt; 1e-3
+        print(f"{lam:.0f} {k:.1f} {abs(t)**2:.4f} {exact:.4f}")</code></pre>
+        <pre class="code-out"><code>0.046397 0.046397
+1 0.2 0.3411 0.3410
+1 0.5 0.8592 0.8591
+1 1.0 0.9935 0.9935
+2 0.2 1.0000 1.0000
+2 0.5 1.0000 1.0000
+2 1.0 1.0000 1.0000</code></pre>
+        <p>첫 줄은 사각 장벽의 투과 계수와 닫힌 식이다. 나머지는 \(\ell(\ell + 1)\)(코드의 <code>lam</code>), \(k\), 계산한 값, 닫힌 식의 값이다. 닫힌 식은 \(T = \sinh^2\pi k/(\sinh^2\pi k + \sin^2\pi\ell)\)이고, \(\ell\)이 정수이면 1이다. \(\ell = 1\)인 우물은 <b>모든 에너지에서 반사가 없다.</b> 우물을 지난 흔적은 투과한 파동의 위상에만 남는다. \(\ell(\ell + 1) = 1\)은 더 얕은데도 낮은 에너지에서 3분의 2를 되돌려 보낸다. 반사는 깊이가 아니라 안에서 되튄 파동들의 간섭이 정한다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

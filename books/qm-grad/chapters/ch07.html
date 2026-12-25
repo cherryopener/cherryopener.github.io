@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 이산 대칭 · 지식따개</title>
+<meta name="description" content="공간 반전, 격자 병진, 시간 반전이 남기는 것을 계산한다. 패리티 선택 규칙과 그 깨짐, 블로흐 정리와 델타 빗의 띠, 반유니타리 연산자와 크라머스 축퇴, 전기 쌍극자 모멘트의 금지.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch07">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">07</span></div>
+    <h1 data-fill="chapter-title">이산 대칭</h1>
+    <p class="lead">5장의 회전은 조금씩 이어서 할 수 있는 대칭이었고, 그 생성자가 각운동량이었다. 이 장은 조금씩 할 수 없는 대칭 셋, 곧 공간을 뒤집는 것, 결정을 한 칸 옮기는 것, 운동을 거꾸로 돌리는 것을 다룬다. 이 셋이 금지된 전이, 결정 속 전자의 에너지 띠, 전자가 홀수 개인 계의 두 겹 준위를 정한다.</p>
+    <ul class="objectives">
+      <li>대칭에서 보존량과 축퇴를 끌어내고, 어떤 대칭이 유니타리이고 어떤 대칭이 반유니타리인지 가려낼 수 있다.</li>
+      <li>패리티로 행렬 원소가 0인지 판정하고, 패리티가 깨졌다는 것을 어떤 실험이 보여 주는지 설명할 수 있다.</li>
+      <li>블로흐 정리를 증명하고, 델타 빗과 강결합 사슬의 띠를 손과 코드로 계산할 수 있다.</li>
+      <li>시간 반전 연산자를 스핀에 작용시키고, \(\Theta^2 = (-1)^{2s}\)에서 크라머스 축퇴를 유도할 수 있다.</li>
+      <li>전기 쌍극자 모멘트가 패리티와 시간 반전으로 금지되는 이유를 설명할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch01.html#post-born">1장의 공준 3</a>, <a href="ch02.html#def-translation-operator">2장 정의 2.2</a>의 병진 연산자와 <a href="ch02.html#eq-delta-jump">2장 식 (2.43)</a>의 델타 퍼텐셜의 도약 조건, <a href="ch03.html#eq-rabi-formula">3장 식 (3.24)</a>의 라비 공식과 <a href="ch03.html#eq-wave-packet-spreading">식 (3.46)</a>의 파속의 퍼짐, <a href="ch05.html#eq-rotation-operator">5장 식 (5.2)</a>의 회전 연산자와 <a href="ch05.html#eq-d-pi">식 (5.30)</a>의 \(d^j(\pi)\), <a href="ch06.html#eq-tensor-selection-rule">6장 식 (6.38)</a>의 선택 규칙, <a href="../../math-phys/chapters/ch12.html#def-spherical-harmonics">학부 12장의 구면 조화 함수</a>. '학부'는 『수리물리학』이다. 군의 표현과 축퇴의 관계는 <a href="../../math-phys-grad/chapters/ch02.html#thm-degeneracy-irrep">『수리물리학 (대학원)』(줄여서 '대학원 수리') 2장의 축퇴와 기약 표현</a>에서 증명했으므로 진술만 다시 적는다.</p>
+  </header>
+
+  <!-- ============================================================ 7.1 -->
+  <section id="s1">
+    <h2>대칭, 보존량, 축퇴</h2>
+    <p>자기장이 없으면 각운동량이 \(j\)인 원자 준위의 \(2j + 1\)개 상태는 에너지가 같다. 약한 자기장을 걸면 스펙트럼선이 곧 여러 가닥으로 갈라지므로, 상태가 처음부터 여럿이었다는 것, 곧 준위가 축퇴해 있었다는 것을 안다. 우연이라면 원자마다 달라야 할 텐데 모든 원자에서 그렇다. 2장의 1차원 속박 상태에는 이런 축퇴가 없었다. 5장은 회전에서 각운동량의 보존을 얻었지만, 축퇴가 어디서 오는지와 회전이 아닌 대칭에서도 같은 일이 일어나는지는 말하지 않았다. 이 절은 대칭 하나가 보존량과 축퇴를 함께 주는 방식을 정리한다.</p>
+
+    <h3 id="s1-wigner">대칭 변환은 두 가지뿐이다</h3>
+    <div class="box def" id="def-symmetry-transformation"><div class="box-h">대칭 변환</div>
+      <p>상태를 상태로 옮기는 일대일 대응이고, 모든 두 상태의 전이 확률 \(\lvert\langle\phi\vert\psi\rangle\rvert^2\)을 그대로 두는 것을 <span class="term">대칭 변환</span> <span class="en">(symmetry transformation)</span>이라 한다. 여기서 상태는 <a href="ch01.html#post-state">공준 1</a>의 반직선이다.</p>
+    </div>
+    <p>확률만 지키면 되므로 연산자가 선형일 필요는 없어 보인다. 그러나 가능한 것은 두 가지뿐이다.</p>
+    <div class="box thm" id="thm-wigner-symmetry"><div class="box-h">위그너의 대칭 정리</div>
+      <p>힐베르트 공간의 차원이 2 이상이라 하자. 모든 대칭 변환은 연산자 \(U\)로 \(\lvert\psi\rangle \to U\lvert\psi\rangle\)로 적히고, \(U\)는 다음 둘 가운데 정확히 하나다.</p>
+      <div class="formula" id="eq-unitary-antiunitary">\[ \begin{aligned} \text{유니타리:}\quad &\langle U\phi\vert U\psi\rangle = \langle\phi\vert\psi\rangle \\ \text{반유니타리:}\quad &\langle U\phi\vert U\psi\rangle = \langle\phi\vert\psi\rangle^* \end{aligned} \]</div>
+      <p>유니타리이면 \(U\)는 선형이고, 반유니타리이면 \(U(c\lvert\psi\rangle) = c^*U\lvert\psi\rangle\)이다. \(U\)는 전체 위상 인수까지만 정해진다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>2차원에서는 끝까지 보일 수 있다. 상태는 블로흐 구의 점이고, <a href="ch01.html#eq-spin-overlap">1장 식 (1.8)</a>에서 전이 확률은 \(\tfrac12(1 + \hat{\mathbf m}\cdot\hat{\mathbf n})\)이다. 대칭 변환은 단위 벡터들의 내적을 지키므로 3×3 직교 행렬 \(O\)다. \(\det O = +1\)이면 회전이고 <a href="ch05.html#eq-spin-half-rotation">5장 식 (5.8)</a>의 스피너의 회전이 그 유니타리 연산자다. \(\det O = -1\)이면 \(O\)는 \(y\) 성분의 부호를 바꾸는 반사 뒤에 회전을 한 것이다. 성분 \((\alpha, \beta)\)를 \((\alpha^*, \beta^*)\)로 바꾸는 복소켤레가 바로 \(\langle S_y\rangle\)의 부호만 바꾸므로, 이 경우는 유니타리 연산자와 복소켤레의 곱이고 반유니타리다.</p>
+        <p>차원이 높으면 정규직교 기저 \(\lvert n\rangle\)의 상(像) \(\lvert n'\rangle\)도 정규직교다. \(\lvert1\rangle + \lvert n\rangle\)의 상이 \(\lvert1'\rangle + \lvert n'\rangle\)이 되도록 위상을 고르면, 계수의 크기는 저절로 지켜지고 계수들의 상대 위상은 2차원의 결과에 따라 그대로이거나 모두 켤레가 된다. 어느 쪽인지가 모든 상태에서 같다는 것을 세 성분을 가진 상태로 확인하면 끝난다. 전체 증명은 V. Bargmann, J. Math. Phys. 5, 862 (1964)와 R. Simon 외, arXiv:0808.0779v2에 있다.</p>
+      </details>
+    </div>
+    <p>회전과 병진처럼 조금씩 이어서 할 수 있는 변환은 절반 변환의 제곱이므로 유니타리다. 반유니타리 연산자 둘을 곱하면 켤레를 두 번 취해 유니타리가 되기 때문이다. 반유니타리는 이산 대칭에서만 나올 수 있고, 7.6절의 시간 반전이 그것이다. 그 전까지 이 장의 대칭은 모두 유니타리다.</p>
+
+    <h3 id="s1-conservation">보존량과 축퇴</h3>
+    <p>계를 변환한 뒤에도 같은 해밀토니안이 시간 전개를 정하면 그 변환을 \(H\)의 대칭이라 한다. 식으로는</p>
+    <div class="formula" id="eq-hamiltonian-symmetry">\[ U\,H\,U^{-1} = H \]</div>
+    <p>이고, \(UH = HU\)와 같다(정의역도 그대로라는 뜻을 포함한다).</p>
+    <div class="box thm" id="thm-symmetry-conservation"><div class="box-h">대칭과 보존량, 축퇴</div>
+      <p>\(H\)는 시간에 기대지 않는 해밀토니안이고, \(U\)는 식 <a class="ref" href="#eq-hamiltonian-symmetry"></a>를 만족한다고 하자.</p>
+      <ol>
+        <li>\(U\)가 유니타리이면 \(U\)는 시간 전개 연산자와 교환한다. 처음 상태가 \(U\)의 고유 상태이면 언제나 같은 고유값의 고유 상태이고, 일반 상태에서는 \(U\)의 각 고유값(스펙트럼 부분)의 확률이 변하지 않는다.</li>
+        <li>\(Q\)가 자기수반이고 모든 실수 \(s\)에서 \(e^{-isQ/\hbar}\)가 \(H\)의 대칭이면, \(Q\)의 모든 측정값의 확률이 변하지 않는다. 곧 \(Q\)는 보존량이다.</li>
+        <li>\(H\lvert E\rangle = E\lvert E\rangle\)이면 \(U\lvert E\rangle\)도 에너지 \(E\)의 고유 상태다(\(U\)가 반유니타리여도 성립한다). 두 상태가 일차 독립이면 \(E\)는 축퇴한다.</li>
+        <li>\(H\)와 교환하는 두 선형 연산자 \(A\), \(B\)가 \(E\)의 고유 공간의 어떤 벡터에서 \(AB\lvert\psi\rangle \ne BA\lvert\psi\rangle\)이면 \(E\)는 축퇴한다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) 유니타리 \(U\)로 \(H\)의 함수를 감싸면 \(U\,f(H)\,U^{-1} = f(UHU^{-1}) = f(H)\)이다(<a href="../../math-phys-grad/chapters/ch11.html#def-functional-calculus">대학원 수리 11장의 함수 미적분</a>). \(f(H) = e^{-iHt/\hbar}\)로 두면 첫 주장이다. \(U\)와 교환하는 연산자는 \(U\)의 스펙트럼 사영 \(P\)와도 교환하므로 \(\lVert Pe^{-iHt/\hbar}\psi\rVert = \lVert P\psi\rVert\)이고, <a href="ch01.html#post-born">공준 3</a>에 따라 확률이 일정하다. (2) 모든 \(e^{-isQ/\hbar}\)와 교환하는 연산자는 그 생성자 \(Q\)의 스펙트럼 사영과도 교환한다. 나머지는 (1)과 같다. (3) \(HU\lvert E\rangle = UH\lvert E\rangle = U(E\lvert E\rangle) = E\,U\lvert E\rangle\)이다. \(E\)가 실수이므로 반유니타리여도 밖으로 나온다. (4) \(A\)와 \(B\)는 고유 공간을 그 자신으로 보낸다. 고유 공간이 1차원이면 둘 다 수를 곱하는 연산자라서 교환한다. ∎</p>
+    <p>\(U\)가 \(e^{-isQ/\hbar}\) 꼴인 연속 대칭에서는 생성자가 보존량이다. 병진이면 운동량, 회전이면 각운동량이다. 이산 대칭에는 생성자가 없지만 1에 따라 \(U\)의 고유값이 그 일을 한다. 3과 4는 이 절 첫머리의 축퇴를 설명한다. 군으로 말하면 다음과 같다.</p>
+    <div class="box math" id="math-degeneracy-irrep-recap"><div class="box-h">축퇴와 기약 표현</div>
+      <p>유한군 \(G\)의 유니타리 표현이 유한 차원 공간에 작용하고 \(H\)와 교환하면, 에너지 준위마다 고유 공간은 \(G\)의 기약 표현 몇 개로 나뉘고 축퇴도는 그 차원의 합이다(<a href="../../math-phys-grad/chapters/ch02.html#thm-degeneracy-irrep">대학원 수리 2장의 축퇴와 기약 표현</a>). 회전군처럼 콤팩트한 군에서도 유한 차원 고유 공간에 대해 같은 진술이 성립한다(<a href="../../math-phys-grad/chapters/ch02.html#thm-compact-group-representations">대학원 수리 2장의 콤팩트 군으로 넓히기</a>). 회전군에서는 기약 표현의 차원이 \(2j + 1\)이다. 아벨 군의 기약 표현은 모두 1차원이므로 아벨 군 하나만으로는 축퇴가 생기지 않는다. 이 책에서는 준위에 축퇴가 보이면 "차원이 큰 표현이 있는가"를 먼저 묻고, 없으면 7.6절의 반유니타리 대칭이나 <a href="ch08.html#thm-hydrogen-so4">8장 정리 8.5</a>의 숨은 대칭을 찾는다.</p>
+    </div>
+    <div class="box ex" id="ex-ring-reflection-degeneracy"><div class="box-h">고리 위의 입자: 회전과 반사</div>
+      <p>관성 모멘트 \(I\)인 입자가 고리 위를 돈다. \(H_0 = L_z^2/(2I)\)이고 상태는 \(\psi_n(\phi) = e^{in\phi}/\sqrt{2\pi}\)이다(\(n\)은 정수). \(\phi \to -\phi\)로 뒤집는 연산자를 \(S\)라 하자. (가) 준위와 축퇴를 대칭으로 설명하라. (나) \(-\omega L_z\)를 더하면 어떻게 되는가? (다) 대신 약한 퍼텐셜 \(V_0\cos2\phi\)를 더하면 \(n = \pm1\)은 어떻게 되는가?</p>
+      <p><b>풀이.</b> (가) \(E_n = \hbar^2n^2/(2I)\)이다. \(H_0\)은 \(L_z\)와도 \(S\)와도 교환한다. 그런데 \(SL_zS^{-1} = -L_z\)이므로 \(SL_z\psi_n = \hbar n\,\psi_{-n}\)이고 \(L_zS\psi_n = -\hbar n\,\psi_{-n}\)이다. \(n \ne 0\)이면 둘이 다르므로 <a class="ref" href="#thm-symmetry-conservation"></a>의 4에 따라 축퇴하고, 짝은 \(S\psi_n = \psi_{-n}\)이다. \(n = 0\)은 홀로 있다.</p>
+      <p>(나) 회전하는 기준틀에서 나오는 항이다. \(L_z\)와는 교환하지만 \(S\)와는 교환하지 않는다. 준위는 \(\hbar^2n^2/(2I) - \hbar\omega n\)이고 \(\pm n\)은 \(2\hbar\omega\lvert n\rvert\)만큼 갈라진다. (다) 이번에는 \(S\)만 남는다. 상태는 \(S = \pm1\)인 \(\cos\phi/\sqrt\pi\)와 \(\sin\phi/\sqrt\pi\)로 나뉘고 \(V_0\cos2\phi\)는 둘을 섞지 않는다. 두 상태에서 퍼텐셜의 기댓값은</p>
+      <div class="formula">\[ \frac{V_0}\pi\int_0^{2\pi}\!\cos^2\!\phi\,\cos2\phi\,d\phi = \frac{V_0}2 \]</div>
+      <p>과 \(-\tfrac{V_0}2\)이므로 \(V_0\)만큼 갈라진다(1차 근사, <a href="ch10.html#thm-degenerate-perturbation">10장의 축퇴 섭동론</a>).</p>
+      <p><b>확인.</b> \(\hbar^2/(2I)\) 단위로 \(V_0 = 0.1\)을 61개의 \(\psi_n\)에서 대각화하면 0.94969와 1.04969이다. 간격은 0.10000이고, 둘의 평균이 1에서 조금 내려간 것은 2차 효과다. 대칭 둘 가운데 하나만 남으면 축퇴는 풀린다.</p>
+      <p><b>어디에 쓰이나.</b> 고리에 자기 플럭스를 꿰면 (나)처럼 \(\pm n\)이 갈라진다(<a href="ch09.html#eq-aharonov-bohm-ring">9장의 플럭스가 꿰인 고리</a>). (다)는 7.4절의 약한 결정에서 띠틈이 열리는 방식이다(<a class="ref" href="#ex-empty-lattice"></a>).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 7.2 -->
+  <section id="s2">
+    <h2>공간 반전과 패리티</h2>
+    <p>암모니아 NH₃의 기체는 진동수 23.9 GHz 근처의 마이크로파를 흡수한다(JPL 분광 목록의 \(J = K = 3\) 선은 23 870.13 MHz). 분자의 회전이나 진동을 들뜨게 하기에는 너무 낮은 진동수다. N 원자는 H 원자 셋이 이루는 평면의 위나 아래에 있을 수 있고 두 자리는 똑같다. 고전적으로는 둘 가운데 하나에 머물 테니 에너지도 하나여야 한다. 그런데 실제 준위는 아주 가까운 둘이다. 두 자리를 맞바꾸는 대칭이 무엇을 정하는지 보려면 공간을 뒤집는 연산자가 필요하다.</p>
+
+    <h3 id="s2-operator">패리티 연산자</h3>
+    <div class="box def" id="def-parity-operator"><div class="box-h">패리티 연산자</div>
+      <p>계를 원점에 대해 뒤집는 연산자</p>
+      <div class="formula" id="eq-parity-action">\[ \begin{aligned} \Pi\,\lvert\mathbf r\rangle &= \lvert{-}\mathbf r\rangle \\ (\Pi\psi)(\mathbf r) &= \psi(-\mathbf r) \end{aligned} \]</div>
+      <p>를 <span class="term">패리티 연산자</span> <span class="en">(parity operator)</span>라 한다. 스핀 상태에는 작용하지 않는다. 입자가 여럿이면 모든 좌표를 함께 뒤집는다. \(\Pi\)의 고유값 \(+1\)과 \(-1\)을 짝 패리티와 홀 패리티라 부른다.</p>
+    </div>
+    <p>두 번 뒤집으면 제자리이므로 \(\Pi^2 = 1\)이다. \(\Pi\)는 크기를 지키는 선형 연산자, 곧 유니타리이므로 \(\Pi^\dagger = \Pi^{-1} = \Pi\)이다. 그래서 \(\Pi\)는 <b>대칭 변환이면서 동시에 관측 가능량</b>이고 고유값은 \(\pm1\)뿐이다. \(\{1, \Pi\}\)는 원소가 둘인 군 \(\mathbb Z_2\)이고, 회전과 합치면 \(O(3) \cong SO(3) \times \mathbb Z_2\)가 된다(<a href="../../math-phys-grad/chapters/ch01.html#def-direct-product">대학원 수리 1장의 직접곱</a>).</p>
+    <p>연산자가 어떻게 바뀌는지 차례로 구한다. (1) \(\Pi\,\mathbf r\,\Pi^{-1}\lvert\mathbf r'\rangle = \Pi\,\mathbf r\,\lvert{-}\mathbf r'\rangle = -\mathbf r'\lvert\mathbf r'\rangle\)이므로 \(\mathbf r\)는 부호가 바뀐다. (2) 옮긴 뒤 뒤집은 것은 뒤집은 뒤 반대로 옮긴 것이다. \(\Pi\,T(\mathbf a)\,\Pi^{-1} = T(-\mathbf a)\)이고 \(T(\mathbf a) = e^{-i\mathbf p\cdot\mathbf a/\hbar}\)이므로 \(\mathbf p\)도 부호가 바뀐다. (3) \(\mathbf L = \mathbf r\times\mathbf p\)는 부호가 두 번 바뀌어 그대로다. 스핀은 정의에 따라 그대로다.</p>
+    <div class="formula" id="eq-parity-transformations">\[ \begin{aligned} \Pi\,\mathbf r\,\Pi^{-1} &= -\mathbf r \\ \Pi\,\mathbf p\,\Pi^{-1} &= -\mathbf p \\ \Pi\,\mathbf J\,\Pi^{-1} &= \mathbf J \end{aligned} \]</div>
+    <p>스핀에 작용하지 않는다는 정의는 마음대로 고른 것이 아니다. 공간 반전 \(-\mathbf 1\)은 모든 회전 행렬과 교환하므로 \(\Pi\)는 \(\mathbf J\)와 교환해야 하고, \(\mathbf L\)과 교환하므로 \(\mathbf S\)와도 교환해야 한다. 스핀 \(s\)의 공간에서 \(\mathbf S\)의 세 성분과 모두 교환하는 것은 상수뿐이다. \([x, p_x] = i\hbar\)의 양쪽을 뒤집으면 왼쪽은 그대로이므로 \(\Pi\,i\,\Pi^{-1} = i\)이다. 패리티가 반유니타리일 수 없다는 뜻이다.</p>
+    <p>\(\mathbf r\), \(\mathbf p\), 전기장처럼 부호가 바뀌는 벡터를 <span class="term">극벡터</span> <span class="en">(polar vector)</span>, \(\mathbf J\)와 자기장처럼 그대로인 벡터를 <span class="term">축벡터</span> <span class="en">(axial vector)</span>라 한다. 회전에는 스칼라인데 반전에서 부호가 바뀌는 \(\mathbf S\cdot\mathbf p\) 같은 양은 <span class="term">유사스칼라</span> <span class="en">(pseudoscalar)</span>다. \(\mathbf L\cdot\mathbf S\)는 진짜 스칼라다.</p>
+
+    <h3 id="s2-eigen">패리티의 고유 상태</h3>
+    <p>중심력 문제의 상태는 \(Y_l^m\)을 품고 있다. 반전은 구면 좌표에서 \(\theta \to \pi - \theta\), \(\phi \to \phi + \pi\)이다. 가장 간단한 \(Y_l^l \propto \sin^l\theta\,e^{il\phi}\)는 \(e^{il\pi} = (-1)^l\)배가 된다. \(\Pi\)는 \(L_-\)와 교환하고 나머지 \(m\)의 상태는 \(L_-\)를 거듭 작용시켜 얻으므로(<a href="ch05.html#eq-ylm-ladder">5장 식 (5.20)</a>) 모두 같은 부호를 받는다.</p>
+    <div class="formula" id="eq-parity-spherical-harmonics">\[ \begin{aligned} Y_l^m(-\hat{\mathbf n}) &= (-1)^l\,Y_l^m(\hat{\mathbf n}) \\ \Pi\,\lvert l, m\rangle &= (-1)^l\,\lvert l, m\rangle \end{aligned} \]</div>
+    <p>\(s\), \(d\) 상태는 짝이고 \(p\), \(f\) 상태는 홀이다.</p>
+    <div class="callout warn"><strong>부호는 \(m\)이 아니라 \(l\)이 정한다</strong><p>\(\phi \to \phi + \pi\)에서 나오는 \((-1)^m\)만 세면 틀린다. \(\theta \to \pi - \theta\)가 나머지 \((-1)^{l+m}\)을 준다. 기호도 교재마다 다르다. 사쿠라이는 패리티 연산자를 \(\pi\)로 쓴다. 이 책의 \(\boldsymbol\pi\)는 9장의 운동 운동량이다.</p></div>
+    <div class="box thm" id="thm-parity-eigenstates"><div class="box-h">대칭인 해밀토니안의 정상 상태</div>
+      <p>\(\Pi H\Pi^{-1} = H\)이면 다음이 성립한다. (1) 축퇴가 없는 준위의 고유 상태는 짝이거나 홀이다. (2) 축퇴한 준위에서는 짝이거나 홀인 상태로 된 기저를 고를 수 있다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>(1) <a class="ref" href="#thm-symmetry-conservation"></a>의 3에 따라 \(\Pi\lvert E\rangle\)도 같은 에너지의 상태인데, 축퇴가 없으므로 \(\Pi\lvert E\rangle = c\lvert E\rangle\)이다. \(\Pi^2 = 1\)에서 \(c = \pm1\)이다. (2) \(\lvert E\rangle = \tfrac12(1 + \Pi)\lvert E\rangle + \tfrac12(1 - \Pi)\lvert E\rangle\)이다. 두 항은 \(\Pi\)의 고유값이 \(+1\)과 \(-1\)이고, 0이 아니면 모두 에너지 \(E\)의 상태다. 고유 공간이 짝인 부분과 홀인 부분의 직교합이므로 기저를 따로 고르면 된다.</p>
+      </details>
+    </div>
+    <p>축퇴한 준위의 모든 상태가 패리티를 갖는 것은 아니다. 수소의 \(2s\)와 \(2p\)는 비상대론적 근사에서 에너지가 같으므로 \(2s + 2p_0\)도 정상 상태이지만 짝도 홀도 아니다. 1차원 속박 상태에는 축퇴가 없으므로 짝함수 퍼텐셜의 상태는 언제나 짝과 홀이 번갈아 나온다(<a href="ch02.html#thm-one-dim-bound-states">2장 정리 2.3</a>).</p>
+
+    <div class="box ex" id="ex-double-well-parity"><div class="box-h">이중 우물의 짝·홀 상태</div>
+      <p>대칭인 이중 우물에서 가장 낮은 두 준위는 짝인 \(\lvert S\rangle\)(\(E_S\))와 홀인 \(\lvert A\rangle\)(\(E_A > E_S\))이고, 다른 준위는 멀리 있다. \(\Delta = E_A - E_S\)라 하고 \(\lvert L\rangle = (\lvert S\rangle - \lvert A\rangle)/\sqrt2\), \(\lvert R\rangle = (\lvert S\rangle + \lvert A\rangle)/\sqrt2\)로 둔다. \(\lvert A\rangle\)의 부호는 오른쪽 우물에서 양수가 되게 고른다. (가) \(\Pi\lvert L\rangle\)를 구하고 \(\lvert L\rangle\), \(\lvert R\rangle\) 기저에서 \(H\)를 적어라. (나) \(t = 0\)에 \(\lvert L\rangle\)인 입자를 시각 \(t\)에 오른쪽에서 찾을 확률을 구하라. (다) NH₃의 \(\Delta/(2\pi\hbar) = 23.870\) GHz에서 N 원자가 반대편으로 건너가는 시간을 구하라.</p>
+      <p><b>풀이.</b> (가) \(\Pi\lvert S\rangle = \lvert S\rangle\), \(\Pi\lvert A\rangle = -\lvert A\rangle\)이므로 \(\Pi\lvert L\rangle = \lvert R\rangle\)이다. \(\bar E = \tfrac12(E_S + E_A)\)로 두면</p>
+      <div class="formula" id="eq-double-well-hamiltonian">\[ H = \bar E\,\mathbf 1 - \frac\Delta2\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \]</div>
+      <p>이다. \(\Pi\)는 두 상태를 맞바꾸는 행렬이므로, 이 공간에서 \(\Pi\)와 교환하는 에르미트 행렬은 \(\mathbf 1\)과 \(\Pi\)의 결합뿐이다. (나) \(\lvert\psi(t)\rangle \propto \lvert S\rangle - e^{-i\Delta t/\hbar}\lvert A\rangle\)이고 \(\lvert R\rangle\)과의 내적은 \(\tfrac12(1 - e^{-i\Delta t/\hbar})\)이므로</p>
+      <div class="formula" id="eq-double-well-oscillation">\[ P_{L\to R}(t) = \sin^2\frac{\Delta\,t}{2\hbar} \]</div>
+      <p>이다. (다) 확률이 처음 1이 되는 시각은 \(t = \pi\hbar/\Delta = 1/(2\times23.870\times10^9)\) s \(= 20.9\) ps이다. 에너지로는 \(\Delta = 9.87\times10^{-5}\) eV이다.</p>
+      <p><b>확인.</b> <a href="ch03.html#eq-rabi-formula">3장 식 (3.24)</a>의 라비 공식에서 \(\hbar\Omega = \Delta\), 어긋남 0인 경우와 같다. 우물 사이의 벽이 높아져 \(\Delta \to 0\)이면 건너가는 시간이 무한히 길어지고, 두 준위가 축퇴하여 \(\lvert L\rangle\)도 정상 상태가 된다. 분자의 회전과 다른 진동은 뺀 모형이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\Delta\)의 크기는 <a href="../../math-phys-grad/chapters/ch16.html#thm-double-well-splitting">대학원 수리 16장의 이중 우물의 갈라짐</a>과 <a href="ch18.html#eq-instanton-splitting">18장의 순간자</a>가 따로 계산한다. 자유도가 무한히 많은 장에서는 건너가는 진폭이 0이 되어 \(\lvert L\rangle\)과 같은 바닥 상태가 남을 수 있다. 『양자장론』 7장의 자발적 대칭 깨짐이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 262" role="img" aria-label="대칭인 이중 우물과 가장 낮은 두 상태. 아래 준위 S는 짝함수이고 위 준위 A는 홀함수다"><defs><clipPath id="f0701-c"><rect x="20" y="34" width="340" height="188"/></clipPath></defs><path d="M36,-164.8 C40.4,-91.7 44.7,-32.1 49.1,16.5 C53.5,65.1 57.8,102.6 62.2,131.6 C66.5,160.6 70.9,181 75.3,195 C79.6,209.1 84,216.8 88.4,220.1 C92.7,223.4 97.1,222.2 101.5,218.3 C105.8,214.4 110.2,207.8 114.5,199.8 C118.9,191.8 123.3,182.5 127.6,173 C132,163.5 136.4,153.9 140.7,145 C145.1,136 149.5,127.9 153.8,121 C158.2,114.2 162.5,108.8 166.9,105.2 C171.3,101.5 175.6,99.6 180,99.6 C184.4,99.6 188.7,101.5 193.1,105.2 C197.5,108.8 201.8,114.2 206.2,121 C210.5,127.9 214.9,136 219.3,145 C223.6,153.9 228,163.5 232.4,173 C236.7,182.5 241.1,191.8 245.5,199.8 C249.8,207.8 254.2,214.4 258.5,218.3 C262.9,222.2 267.3,223.4 271.6,220.1 C276,216.8 280.4,209.1 284.7,195 C289.1,181 293.5,160.6 297.8,131.6 C302.2,102.6 306.5,65.1 310.9,16.5 C315.3,-32.1 319.6,-91.7 324,-164.8" class="s-line" clip-path="url(#f0701-c)"/><line x1="25.2" y1="152.7" x2="334.8" y2="152.7" class="s-faint" stroke-dasharray="4 4"/><path d="M28.8,150.2 C33.4,149.5 38,148.2 42.5,146.6 C47.1,145.1 51.7,143.1 56.3,140.9 C60.9,138.7 65.5,136.3 70,133.9 C74.6,131.6 79.2,129.4 83.8,127.7 C88.4,126 92.9,124.7 97.5,124 C102.1,123.3 106.7,123.2 111.3,123.5 C115.9,123.9 120.4,124.7 125,125.7 C129.6,126.7 134.2,127.9 138.8,129 C143.3,130.2 147.9,131.3 152.5,132.2 C157.1,133.2 161.7,134 166.3,134.5 C170.8,135 175.4,135.3 180,135.3 C184.6,135.3 189.2,135 193.7,134.5 C198.3,134 202.9,133.2 207.5,132.2 C212.1,131.3 216.7,130.2 221.2,129 C225.8,127.9 230.4,126.7 235,125.7 C239.6,124.7 244.1,123.9 248.7,123.5 C253.3,123.2 257.9,123.3 262.5,124 C267.1,124.7 271.6,126 276.2,127.7 C280.8,129.4 285.4,131.6 290,133.9 C294.5,136.3 299.1,138.7 303.7,140.9 C308.3,143.1 312.9,145.1 317.5,146.6 C322,148.2 326.6,149.5 331.2,150.2" class="s-acc" style="stroke-width:2.6"/><line x1="25.2" y1="139.5" x2="334.8" y2="139.5" class="s-faint" stroke-dasharray="4 4"/><path d="M28.8,142.6 C33.4,143.6 38,145.1 42.5,147.1 C47.1,149.1 51.7,151.4 56.3,154.1 C60.9,156.7 65.5,159.6 70,162.2 C74.6,164.9 79.2,167.3 83.8,169 C88.4,170.8 92.9,171.8 97.5,172.1 C102.1,172.4 106.7,171.9 111.3,170.9 C115.9,169.8 120.4,168.1 125,166.1 C129.6,164.1 134.2,161.8 138.8,159.5 C143.3,157.2 147.9,154.8 152.5,152.5 C157.1,150.2 161.7,148 166.3,145.8 C170.8,143.7 175.4,141.6 180,139.5 C184.6,137.4 189.2,135.3 193.7,133.2 C198.3,131 202.9,128.8 207.5,126.5 C212.1,124.2 216.7,121.8 221.2,119.5 C225.8,117.2 230.4,114.9 235,112.9 C239.6,110.9 244.1,109.2 248.7,108.1 C253.3,107 257.9,106.6 262.5,106.9 C267.1,107.1 271.6,108.2 276.2,110 C280.8,111.7 285.4,114.1 290,116.8 C294.5,119.4 299.1,122.3 303.7,124.9 C308.3,127.6 312.9,129.9 317.5,131.9 C322,133.9 326.6,135.4 331.2,136.3" class="s-acc2" style="stroke-width:2.6"/><text x="340.8" y="162.7" class="t-math acc"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">S</tspan></text><text x="340.8" y="137.5" class="t-math acc2"><tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%">A</tspan></text><line x1="21.6" y1="222.0" x2="338.4" y2="222.0" class="s-line"/><text x="344.4" y="227.0" class="t-math"><tspan font-style="italic">x</tspan></text><line x1="180.0" y1="222.0" x2="180.0" y2="227.0" class="s-line"/><text x="180.0" y="243.0" class="t-math" text-anchor="middle">0</text><text x="10.0" y="20.0" class="t">(가) 정상 상태: 짝 S와 홀 A</text></svg><svg viewBox="0 0 380 262" role="img" aria-label="왼쪽 우물에서 출발한 상태의 확률 밀도. 처음에는 왼쪽, 4분의 1 주기에는 양쪽에 반씩, 반 주기에는 오른쪽에 있다"><defs><clipPath id="f0701-d"><rect x="20" y="34" width="340" height="188"/></clipPath></defs><path d="M36,-164.8 C40.4,-91.7 44.7,-32.1 49.1,16.5 C53.5,65.1 57.8,102.6 62.2,131.6 C66.5,160.6 70.9,181 75.3,195 C79.6,209.1 84,216.8 88.4,220.1 C92.7,223.4 97.1,222.2 101.5,218.3 C105.8,214.4 110.2,207.8 114.5,199.8 C118.9,191.8 123.3,182.5 127.6,173 C132,163.5 136.4,153.9 140.7,145 C145.1,136 149.5,127.9 153.8,121 C158.2,114.2 162.5,108.8 166.9,105.2 C171.3,101.5 175.6,99.6 180,99.6 C184.4,99.6 188.7,101.5 193.1,105.2 C197.5,108.8 201.8,114.2 206.2,121 C210.5,127.9 214.9,136 219.3,145 C223.6,153.9 228,163.5 232.4,173 C236.7,182.5 241.1,191.8 245.5,199.8 C249.8,207.8 254.2,214.4 258.5,218.3 C262.9,222.2 267.3,223.4 271.6,220.1 C276,216.8 280.4,209.1 284.7,195 C289.1,181 293.5,160.6 297.8,131.6 C302.2,102.6 306.5,65.1 310.9,16.5 C315.3,-32.1 319.6,-91.7 324,-164.8" class="s-faint" clip-path="url(#f0701-d)"/><path d="M28.8,221 C33.4,220.4 38,219.3 42.5,216.4 C47.1,213.5 51.7,208.9 56.3,201.2 C60.9,193.5 65.5,182.8 70,170.5 C74.6,158.2 79.2,144.3 83.8,133 C88.4,121.7 92.9,113 97.5,109.3 C102.1,105.7 106.7,107.2 111.3,112.4 C115.9,117.6 120.4,126.4 125,136 C129.6,145.5 134.2,155.8 138.8,164.9 C143.3,174 147.9,182 152.5,188.5 C157.1,195 161.7,200 166.3,203.9 C170.8,207.9 175.4,210.7 180,212.9 C184.6,215.1 189.2,216.6 193.7,217.8 C198.3,218.9 202.9,219.7 207.5,220.3 C212.1,220.9 216.7,221.3 221.2,221.6 C225.8,221.8 230.4,222 235,222 C239.6,222 244.1,222 248.7,221.9 C253.3,221.8 257.9,221.6 262.5,221.5 C267.1,221.4 271.6,221.4 276.2,221.4 C280.8,221.4 285.4,221.5 290,221.5 C294.5,221.6 299.1,221.7 303.7,221.8 C308.3,221.8 312.9,221.9 317.5,221.9 C322,222 326.6,222 331.2,222" class="s-acc" style="stroke-width:2.6"/><path d="M28.8,221.5 C33.4,221.2 38,220.6 42.5,219.2 C47.1,217.7 51.7,215.4 56.3,211.5 C60.9,207.6 65.5,202.2 70,196 C74.6,189.8 79.2,182.9 83.8,177.2 C88.4,171.5 92.9,167.2 97.5,165.4 C102.1,163.7 106.7,164.5 111.3,167.1 C115.9,169.8 120.4,174.2 125,179 C129.6,183.7 134.2,188.8 138.8,193.2 C143.3,197.7 147.9,201.4 152.5,204.4 C157.1,207.3 161.7,209.5 166.3,210.8 C170.8,212.2 175.4,212.9 180,212.9 C184.6,212.9 189.2,212.2 193.7,210.8 C198.3,209.5 202.9,207.3 207.5,204.4 C212.1,201.4 216.7,197.7 221.2,193.2 C225.8,188.8 230.4,183.7 235,179 C239.6,174.2 244.1,169.8 248.7,167.1 C253.3,164.5 257.9,163.7 262.5,165.4 C267.1,167.2 271.6,171.5 276.2,177.2 C280.8,182.9 285.4,189.8 290,196 C294.5,202.2 299.1,207.6 303.7,211.5 C308.3,215.4 312.9,217.7 317.5,219.2 C322,220.6 326.6,221.2 331.2,221.5" class="s-line" stroke-dasharray="6 4"/><path d="M28.8,222 C33.4,222 38,222 42.5,221.9 C47.1,221.9 51.7,221.8 56.3,221.8 C60.9,221.7 65.5,221.6 70,221.5 C74.6,221.5 79.2,221.4 83.8,221.4 C88.4,221.4 92.9,221.4 97.5,221.5 C102.1,221.6 106.7,221.8 111.3,221.9 C115.9,222 120.4,222 125,222 C129.6,222 134.2,221.8 138.8,221.6 C143.3,221.3 147.9,220.9 152.5,220.3 C157.1,219.7 161.7,218.9 166.3,217.8 C170.8,216.6 175.4,215.1 180,212.9 C184.6,210.7 189.2,207.9 193.7,203.9 C198.3,200 202.9,195 207.5,188.5 C212.1,182 216.7,174 221.2,164.9 C225.8,155.8 230.4,145.5 235,136 C239.6,126.4 244.1,117.6 248.7,112.4 C253.3,107.2 257.9,105.7 262.5,109.3 C267.1,113 271.6,121.7 276.2,133 C280.8,144.3 285.4,158.2 290,170.5 C294.5,182.8 299.1,193.5 303.7,201.2 C308.3,208.9 312.9,213.5 317.5,216.4 C322,219.3 326.6,220.4 331.2,221" class="s-acc2" style="stroke-width:2.6"/><text x="100.8" y="62.0" class="t-math acc" text-anchor="middle"><tspan font-style="italic">t</tspan> = 0</text><text x="259.2" y="62.0" class="t-math acc2" text-anchor="middle">½ 주기</text><text x="180.0" y="150.0" class="t-math dim" text-anchor="middle">¼ 주기</text><line x1="21.6" y1="222.0" x2="338.4" y2="222.0" class="s-line"/><text x="344.4" y="227.0" class="t-math"><tspan font-style="italic">x</tspan></text><line x1="180.0" y1="222.0" x2="180.0" y2="227.0" class="s-line"/><text x="180.0" y="243.0" class="t-math" text-anchor="middle">0</text><text x="10.0" y="20.0" class="t">(나) 왼쪽에서 출발한 입자의 |ψ|²</text></svg></div>
+      <figcaption><b>그림 7-1.</b> 퍼텐셜 \(V = (x^2 - b^2)^2/(8b^2)\), \(b = 2.4\)(\(\hbar = M = 1\))의 가장 낮은 두 상태. (가) 곡선의 기준선은 그 준위의 에너지이고 \(\Delta = 0.0778\)이다. (나) 두 상태의 차 \(\lvert L\rangle\)에서 출발한 확률 밀도. 한 주기는 \(2\pi\hbar/\Delta\)이다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 7.3 -->
+  <section id="s3">
+    <h2>패리티 선택 규칙과 패리티 깨짐</h2>
+    <p>수소의 \(2p\) 상태는 1.6 ns 만에 빛을 내고 \(1s\)로 떨어진다(<a href="ch12.html#eq-spontaneous-emission-rate">12장의 자발 방출률</a>에서 계산한다). 에너지가 거의 같은 \(2s\) 상태는 0.12 s를 버틴다(비상대론 근사에서 계산한 두 광자 붕괴율 8.229 s⁻¹, U. D. Jentschura, arXiv:physics/0410057v1의 식 (1)). 수명이 7600만 배나 다르므로 에너지로는 설명할 수 없다. 빛을 내는 연산자의 행렬 원소가 \(2s\)에서는 어떤 이유로 0이 되고, 훨씬 느린 다른 길만 남은 것이다. 어떤 행렬 원소가 적분을 하기 전에 0인지 가려내는 규칙이 필요하다.</p>
+
+    <h3 id="s3-rule">행렬 원소가 0이 되는 조건</h3>
+    <div class="box thm" id="thm-parity-selection-rule"><div class="box-h">패리티 선택 규칙</div>
+      <p>\(\Pi\lvert a\rangle = \eta_a\lvert a\rangle\), \(\Pi\lvert b\rangle = \eta_b\lvert b\rangle\)이고 연산자 \(O\)가 \(\Pi O\Pi^{-1} = \eta_OO\)를 만족한다고 하자. 세 \(\eta\)는 모두 \(\pm1\)이다. \(\eta_a\eta_b\eta_O = -1\)이면 \(\langle b\vert O\vert a\rangle = 0\)이다.</p>
+    </div>
+    <p><b>증명.</b> \(\Pi^{-1}\Pi = 1\)을 양옆에 끼우고 \(\Pi\)가 에르미트임을 쓰면</p>
+    <div class="formula" id="eq-parity-matrix-element">\[ \begin{aligned} \langle b\vert O\vert a\rangle &= \langle b\vert\,\Pi^{-1}\,(\Pi O\Pi^{-1})\,\Pi\,\vert a\rangle \\ &= \eta_b\,\eta_O\,\eta_a\,\langle b\vert O\vert a\rangle \end{aligned} \]</div>
+    <p>이다. 곱이 \(-1\)이면 어떤 수가 그 부호를 바꾼 것과 같으므로 0이다. ∎</p>
+    <p>곱이 \(+1\)이라고 해서 행렬 원소가 0이 아니라는 보장은 없다. 선택 규칙은 금지만 한다. 이것은 원소가 둘뿐인 군에 쓴 <a href="../../math-phys-grad/chapters/ch02.html#thm-finite-group-selection-rule">대학원 수리 2장의 선택 규칙</a>이다. \(\lvert a\rangle = \lvert b\rangle\)로 두면, <b>패리티가 정해진 상태에서 홀인 연산자의 기댓값은 0</b>이다. 그런 상태에서는 \(\langle\mathbf r\rangle = 0\)이고 전기 쌍극자 모멘트 \(\mathbf d = \sum_iq_i\mathbf r_i\)의 기댓값도 0이다.</p>
+    <div class="box ex" id="ex-dipole-parity-rule"><div class="box-h">수소의 쌍극자 행렬 원소</div>
+      <p>전기 쌍극자 전이의 진폭은 \(\langle n'l'm'\vert\mathbf r\vert nlm\rangle\)에 비례한다(<a href="ch12.html#eq-electric-dipole-interaction">12장의 전기 쌍극자 상호작용</a>). (가) 패리티가 허락하는 조건을 구하라. (나) \(\mathbf r\)가 벡터 연산자라는 것까지 쓰면 어떻게 되는가? (다) \(2s \to 1s\), \(2p \to 1s\), \(3d \to 1s\), \(4f \to 1s\)를 판정하라.</p>
+      <p><b>풀이.</b> (가) \(\eta_O = -1\)이고 상태의 패리티는 \((-1)^l\), \((-1)^{l'}\)이므로 \((-1)^{l+l'+1} = +1\), 곧 \(l + l'\)이 홀수여야 한다. (나) 벡터 연산자는 각운동량 1을 더하는 것과 같으므로 \(\lvert l - l'\rvert \le 1 \le l + l'\)이다(<a href="ch06.html#eq-tensor-selection-rule">6장 식 (6.38)</a>의 텐서 연산자의 선택 규칙). 회전만으로는 \(l' = l\)이 남지만 패리티가 그것을 지운다. 둘을 합치면</p>
+      <div class="formula" id="eq-dipole-delta-l">\[ l' = l \pm 1 \]</div>
+      <p>이다. (다) \(2s \to 1s\)는 \(l + l' = 0\)이라 패리티와 회전이 모두 막는다. \(2p \to 1s\)는 허락된다. \(3d \to 1s\)도 둘 다 막는다. \(4f \to 1s\)는 \(l + l' = 3\)이라 패리티는 허락하지만 회전이 막는다.</p>
+      <p><b>확인.</b> \(\langle1s\vert z\vert2s\rangle\)의 피적분함수는 \(z\)의 홀함수이고, \(\langle1s\vert z\vert2p_0\rangle\)에서는 \(z\cdot z\)가 되어 모든 곳에서 부호가 같다. 스핀-궤도 결합을 넣어도 \(\mathbf L\cdot\mathbf S\)가 짝이므로 패리티 규칙은 그대로다.</p>
+      <p><b>어디에 쓰이나.</b> <a href="ch10.html#eq-stark-linear">10장의 선형 슈타르크 효과</a>는 에너지가 같은 \(2s\)와 \(2p_0\)이 패리티가 반대라서 생긴다. 『전자기학 (대학원)』 9장의 다중극 복사는 다중극마다 패리티가 하나씩 정해져 있다.</p>
+    </div>
+    <p>화학 자료표에는 NH₃의 쌍극자 모멘트가 1.47 D로 실려 있다. 정상 상태의 기댓값이 0이라는 앞의 결론과 어긋나 보인다. 어긋나지 않는 까닭은 패리티가 반대인 준위가 바로 옆에 있기 때문이다.</p>
+    <div class="box ex" id="ex-ammonia-stark"><div class="box-h">전기장 속의 암모니아</div>
+      <p><a class="ref" href="#ex-double-well-parity"></a>의 두 준위 모형에서 N 원자가 오른쪽이면 쌍극자가 \(+d\), 왼쪽이면 \(-d\)이다. 우물이 늘어선 방향으로 전기장 \(\mathcal E\)를 건다(에너지 \(E\)와 구별해 이 장에서는 전기장의 크기를 \(\mathcal E\)로 쓴다). (가) 두 준위를 구하라. (나) 약한 장과 강한 장에서 낮은 상태의 쌍극자 모멘트를 구하라. (다) \(d = 1.472\) D \(= 4.910\times10^{-30}\) C·m일 때 두 경우가 갈리는 \(\mathcal E\)를 구하라.</p>
+      <p><b>풀이.</b> (가) 장이 더하는 에너지는 \(\lvert L\rangle\)에서 \(+d\mathcal E\), \(\lvert R\rangle\)에서 \(-d\mathcal E\)이다. 식 <a class="ref" href="#eq-double-well-hamiltonian"></a>에 더해 대각화하면</p>
+      <div class="formula" id="eq-ammonia-stark">\[ E_\pm = \bar E \pm \sqrt{\Big(\frac\Delta2\Big)^2 + (d\mathcal E)^2} \]</div>
+      <p>이다. (나) 쌍극자 모멘트는 \(-\partial E_-/\partial\mathcal E = d\cdot d\mathcal E\big/\sqrt{(\Delta/2)^2 + (d\mathcal E)^2}\)이다. \(d\mathcal E \ll \Delta/2\)이면 \(2d^2\mathcal E/\Delta\)로 장에 비례하고, 장이 없으면 0이다. \(d\mathcal E \gg \Delta/2\)이면 \(d\)로 포화하고 에너지는 \(\mathcal E\)에 비례한다. (다) \(d\mathcal E = \Delta/2\)에서 \(\mathcal E = 1.582\times10^{-23}/(2\times4.910\times10^{-30}) = 1.61\times10^6\) V/m이다.</p>
+      <p><b>확인.</b> \(\mathcal E = 0\)에서 에너지가 \(\bar E \pm \Delta/2\)이고, \(\mathcal E \to -\mathcal E\)에서 에너지가 그대로다. 쌍극자의 값은 JPL 분광 목록의 것이다. 분자의 축이 장의 방향으로 고정된 모형이고, 회전하는 분자에서는 축의 평균 방향만큼 \(d\)가 줄어 갈리는 장이 몇 배 커진다.</p>
+      <p><b>어디에 쓰이나.</b> 표에 실린 \(d\)는 \(\lvert L\rangle\)이나 \(\lvert R\rangle\)의 값, 곧 \(\Delta\)보다 큰 장에서 드러나는 값이다. 이 구별은 7.7절의 전기 쌍극자 모멘트 정리에서 다시 필요하고, 두 준위의 식은 <a href="ch12.html#eq-landau-zener">12장의 란다우-제너 문제</a>에서 되풀이된다.</p>
+    </div>
+
+    <h3 id="s3-violation">패리티 깨짐</h3>
+    <p>지금까지는 \(\Pi H\Pi^{-1} = H\)를 가정했다. 전자기 상호작용은 이것을 만족한다. 모든 상호작용이 그런지는 실험이 정한다. 각운동량 \(\mathbf J\)를 한 방향으로 정렬한 원자핵이 붕괴하면서 운동량 \(\mathbf p\)인 전자를 낸다고 하자. 처음 상태는 패리티가 정해져 있고, 붕괴를 일으키는 연산자가 \(\Pi\)와 교환하면 \(\Pi\)를 끼워 넣을 수 있다. \(\Pi\)는 나중 상태의 운동량을 모두 뒤집고 스핀은 그대로 두므로, 전자의 방향 분포 \(w\)는</p>
+    <div class="formula" id="eq-parity-angular-distribution">\[ w(\mathbf p) = w(-\mathbf p) \]</div>
+    <p>를 만족해야 한다. 핵의 축 방향으로 나온 전자와 반대 방향으로 나온 전자의 수가 같아야 한다는 뜻이다. 우젠슝(C. S. Wu)과 공동 연구자들은 정렬한 코발트 60에서 전자가 핵의 각운동량과 반대쪽으로 더 많이 나온다는 것을 보았다(Phys. Rev. 105, 1413 (1957)).</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 274" role="img" aria-label="관측된 코발트 60의 베타 붕괴. 핵의 각운동량은 위를 향하고 전자는 아래로 더 많이 나온다"><defs><marker id="f0702a-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0702a-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><text x="10.0" y="20.0" class="t">(가) 관측된 붕괴</text><path d="M165,100.3 L168.5,100.4 L171.9,100.6 L175.5,100.9 L179,101.4 L182.7,102.1 L186.3,103 L190.1,104.2 L193.9,105.6 L197.7,107.3 L201.5,109.4 L205.3,111.8 L209,114.6 L212.6,117.8 L216.1,121.4 L219.3,125.4 L222.2,129.9 L224.8,134.8 L227,140 L228.7,145.6 L229.9,151.4 L230.5,157.5 L230.4,163.8 L229.7,170.2 L228.4,176.6 L226.3,182.9 L223.5,189.1 L220,195 L215.8,200.6 L211,205.8 L205.7,210.4 L199.8,214.5 L193.4,218 L186.6,220.7 L179.6,222.7 L172.3,223.9 L165,224.3 L157.7,223.9 L150.4,222.7 L143.4,220.7 L136.6,218 L130.2,214.5 L124.3,210.4 L119,205.8 L114.2,200.6 L110,195 L106.5,189.1 L103.7,182.9 L101.6,176.6 L100.3,170.2 L99.6,163.8 L99.5,157.5 L100.1,151.4 L101.3,145.6 L103,140 L105.2,134.8 L107.8,129.9 L110.7,125.4 L113.9,121.4 L117.4,117.8 L121,114.6 L124.7,111.8 L128.5,109.4 L132.3,107.3 L136.1,105.6 L139.9,104.2 L143.7,103 L147.3,102.1 L151,101.4 L154.5,100.9 L158.1,100.6 L161.5,100.4 L165,100.3Z" class="s-acc" style="stroke-width:2.4"/><circle cx="165" cy="140" r="12" class="f-surface"/><line x1="165.0" y1="170.0" x2="165.0" y2="94.0" class="s-line" style="stroke-width:3" marker-end="url(#f0702a-d)"/><text x="173.0" y="106.0" class="t-math"><tspan font-weight="700">J</tspan></text><line x1="165.0" y1="232.0" x2="165.0" y2="256.0" class="s-acc" marker-end="url(#f0702a-a)"/><line x1="112.2" y1="215.4" x2="98.5" y2="235.0" class="s-acc" marker-end="url(#f0702a-a)"/><line x1="217.8" y1="215.4" x2="231.5" y2="235.0" class="s-acc" marker-end="url(#f0702a-a)"/><text x="243.0" y="244.0" class="t-b">전자가 많다</text><text x="243.0" y="58.0" class="t-dim">적다</text></svg><svg viewBox="0 0 380 274" role="img" aria-label="공간을 뒤집은 붕괴. 각운동량은 그대로 위를 향하고 전자는 위로 더 많이 나온다. 관측되지 않는다"><defs><marker id="f0702b-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0702b-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10.0" y="20.0" class="t">(나) Π를 작용시킨 붕괴</text><path d="M165,55.7 L172.3,56.1 L179.6,57.3 L186.6,59.3 L193.4,62 L199.8,65.5 L205.7,69.6 L211,74.2 L215.8,79.4 L220,85 L223.5,90.9 L226.3,97.1 L228.4,103.4 L229.7,109.8 L230.4,116.2 L230.5,122.5 L229.9,128.6 L228.7,134.4 L227,140 L224.8,145.2 L222.2,150.1 L219.3,154.6 L216.1,158.6 L212.6,162.2 L209,165.4 L205.3,168.2 L201.5,170.6 L197.7,172.7 L193.9,174.4 L190.1,175.8 L186.3,177 L182.7,177.9 L179,178.6 L175.5,179.1 L171.9,179.4 L168.5,179.6 L165,179.7 L161.5,179.6 L158.1,179.4 L154.5,179.1 L151,178.6 L147.3,177.9 L143.7,177 L139.9,175.8 L136.1,174.4 L132.3,172.7 L128.5,170.6 L124.7,168.2 L121,165.4 L117.4,162.2 L113.9,158.6 L110.7,154.6 L107.8,150.1 L105.2,145.2 L103,140 L101.3,134.4 L100.1,128.6 L99.5,122.5 L99.6,116.2 L100.3,109.8 L101.6,103.4 L103.7,97.1 L106.5,90.9 L110,85 L114.2,79.4 L119,74.2 L124.3,69.6 L130.2,65.5 L136.6,62 L143.4,59.3 L150.4,57.3 L157.7,56.1 L165,55.7Z" class="s-acc2" style="stroke-width:2.4"/><circle cx="165" cy="140" r="12" class="f-surface"/><line x1="165.0" y1="170.0" x2="165.0" y2="94.0" class="s-line" style="stroke-width:3" marker-end="url(#f0702b-d)"/><text x="173.0" y="106.0" class="t-math"><tspan font-weight="700">J</tspan></text><line x1="165.0" y1="48.0" x2="165.0" y2="24.0" class="s-acc2" marker-end="url(#f0702b-a)"/><line x1="217.8" y1="64.6" x2="231.5" y2="45.0" class="s-acc2" marker-end="url(#f0702b-a)"/><line x1="112.2" y1="64.6" x2="98.5" y2="45.0" class="s-acc2" marker-end="url(#f0702b-a)"/><text x="243.0" y="44.0" class="t-b">전자가 많다</text><text x="243.0" y="232.0" class="t-dim">적다</text></svg></div>
+      <figcaption><b>그림 7-2.</b> 닫힌 곡선까지의 거리는 그 방향으로 나오는 전자의 수다(\(w = 1 + \alpha\cos\theta\), \(\lvert\alpha\rvert = 0.36\)). \(\mathbf J\)는 축벡터라 반전에서 그대로이고 운동량만 뒤집힌다. (나)와 같은 붕괴는 관측되지 않으므로 약한 상호작용의 해밀토니안은 \(\Pi\)와 교환하지 않는다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-wu-asymmetry"><div class="box-h">코발트 60 붕괴의 비대칭</div>
+      <p>각운동량 방향에서 잰 각을 \(\theta\)라 하면 전자의 분포는 \(w(\theta) = 1 + \alpha\cos\theta\), \(\alpha = \mathcal A\,P_J\,v/c\)이다. \(P_J\)는 핵의 편극도, \(v\)는 전자의 속력, \(c\)는 광속이다. 이 꼴과 이 붕괴의 \(\mathcal A = -1\)은 실험 사실로 받아들인다. (가) 패리티가 보존된다면 \(\mathcal A\)는? (나) \(P_J = 0.6\), \(v/c = 0.6\)일 때 반대 방향과 같은 방향의 비, 그리고 \(\langle\cos\theta\rangle\)를 구하라.</p>
+      <p><b>풀이.</b> (가) \(\mathbf p \to -\mathbf p\)는 \(\cos\theta \to -\cos\theta\)이므로 식 <a class="ref" href="#eq-parity-angular-distribution"></a>에서 \(\alpha = 0\), \(\mathcal A = 0\)이다. (나) \(\alpha = -0.36\)이므로 \(w(180°)/w(0°) = 1.36/0.64 = 2.1\)이다. \(u = \cos\theta\)로 두면 평균은</p>
+      <div class="formula">\[ \langle u\rangle = \frac12\int_{-1}^1(1 + \alpha u)\,u\,du = \frac\alpha3 = -0.12 \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> \(\langle\cos\theta\rangle\)는 유사스칼라 \(\mathbf J\cdot\mathbf p\)의 기댓값에 비례한다. 패리티가 정해진 상태들만 나온다면 0이어야 하므로, 0이 아닌 값은 나중 상태가 짝과 홀의 중첩이라는 뜻이다. 편극하지 않으면(\(P_J = 0\)) 비대칭이 사라져 아무것도 알 수 없다.</p>
+      <p><b>어디에 쓰이나.</b> \(\mathcal A\)의 크기가 가질 수 있는 가장 큰 값 1이라는 것은 약한 상호작용이 왼손 스피너에만 작용한다는 것과 맞는다. 『양자장론』 2장과 4장이 그 장을 다룬다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 7.4 -->
+  <section id="s4">
+    <h2>격자 병진과 블로흐 정리</h2>
+    <p>순수한 금속을 차게 할수록 전기 저항은 계속 줄고, 끝까지 남는 저항은 불순물과 결함의 양에 따라 달라진다(실험 사실로 받아들인다). 금속 안에는 이온이 0.3 nm쯤마다 빽빽이 늘어서 있는데, 이온 자체는 전자를 막지 않는 것처럼 보인다. 전자를 공으로 생각하면 있을 수 없는 일이다. 2장에서 결정 표면에 부딪친 전자는 표면에 나란한 파수가 격자가 허락하는 만큼만 바뀌었다. 이 절은 같은 논법을 결정 안에 쓴다. 병진 대칭이 일부만 남았을 때 운동량을 대신하는 양이 무엇인지 찾는다.</p>
+
+    <h3 id="s4-bloch">한 칸 옮기는 대칭</h3>
+    <p>1차원에서 \(V(x + a) = V(x)\)라 하자. \(a\)를 <span class="term">격자 상수</span> <span class="en">(lattice constant)</span>라 한다. 7.4절과 7.5절에서 \(j\)는 자리의 번호, \(n\)은 띠의 번호이고 각운동량과 상관이 없다. 모든 병진이 아니라 \(a\)의 정수배만큼의 병진만 \(H = p^2/(2M) + V\)와 교환한다. \(T(a)\)는 유니타리이지만 에르미트가 아니므로 고유값은 크기가 1인 복소수다. 이것을 \(e^{-iKa}\)로 적는다. 평면파 \(e^{ikx}\)의 고유값 \(e^{-ika}\)와 같은 꼴이다. \((T(a)\psi)(x) = \psi(x - a)\)이므로 고유 상태는</p>
+    <div class="formula" id="eq-bloch-condition">\[ \psi(x + a) = e^{iKa}\,\psi(x) \]</div>
+    <p>를 만족한다. 한 칸 옮기면 위상만 바뀐다. 끝이 있는 결정의 번거로움을 피하려고 칸이 \(N\)개인 고리를 생각한다. 한 바퀴 돌면 제자리이므로 \(T(a)^N = 1\)이고, \(e^{-iKaN} = 1\)에서 \(K = 2\pi q/(Na)\)(\(q\)는 정수)이다. 군으로 말하면 \(\mathbb Z_N\)의 1차원 기약 표현 \(N\)개다(<a href="../../math-phys-grad/chapters/ch02.html#eq-cyclic-irreps">대학원 수리 2장의 순환군의 기약 표현</a>).</p>
+    <div class="box thm" id="thm-bloch"><div class="box-h">블로흐 정리</div>
+      <p>둘레가 \(Na\)인 고리 위의 \(H = p^2/(2M) + V(x)\)에서 \(V\)는 실수이고 주기가 \(a\)라 하자(조각마다 연속인 함수에, 칸마다 같은 자리에 놓인 델타 퍼텐셜을 더한 것까지). \(H\)의 고유함수로 된 정규직교 기저를</p>
+      <div class="formula" id="eq-bloch-function">\[ \begin{aligned} \psi_{nK}(x) &= e^{iKx}\,u_{nK}(x) \\ u_{nK}(x + a) &= u_{nK}(x) \end{aligned} \]</div>
+      <p>의 꼴로 고를 수 있다. \(K = 2\pi q/(Na)\)이고 \(-\pi/a &lt; K \le \pi/a\)이다.</p>
+    </div>
+    <p><b>증명.</b> (1) 고리 위의 \(H\)는 고유값이 띄엄띄엄 있다(증명 없이 쓴다). 고유 공간은 유한 차원이다(2계 미분방정식의 해이므로 많아야 2차원). (2) \(T(a)\)는 \(H\)와 교환하므로 고유 공간을 그 자신으로 보내고, 그 위에서 유니타리 행렬이다. 유니타리 행렬은 정규직교 기저로 대각화된다. (3) 그 기저의 함수는 식 <a class="ref" href="#eq-bloch-condition"></a>를 만족한다. \(u(x) = e^{-iKx}\psi(x)\)로 두면 \(u(x + a) = e^{-iKa}e^{-iKx}\,e^{iKa}\psi(x) = u(x)\)이다. \(K\)에 \(2\pi/a\)의 정수배를 더해도 \(T(a)\)의 고유값이 같으므로 구간 하나에서 고르면 된다. ∎</p>
+    <p>\(N \to \infty\)이면 허용된 \(K\)가 구간을 빈틈없이 채운다. 무한한 결정에서 고유함수는 크기를 1로 맞출 수 없는 일반화 고유함수가 되고 같은 꼴을 갖는다(증명 없이 쓴다). 확률 밀도 \(\lvert\psi_{nK}\rvert^2 = \lvert u_{nK}\rvert^2\)은 모든 칸에서 똑같다. <b>정상 상태의 전자는 어느 이온 곁에도 묶여 있지 않다.</b></p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 250" role="img" aria-label="블로흐 함수. 실수부는 여섯 칸마다 되풀이되고, 확률 밀도는 칸마다 똑같다. 델타가 있는 자리마다 꺾인다"><line x1="30.0" y1="40.0" x2="30.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="30.0" y1="164.0" x2="30.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="90.0" y1="40.0" x2="90.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="90.0" y1="164.0" x2="90.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="150.0" y1="40.0" x2="150.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="150.0" y1="164.0" x2="150.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="210.0" y1="40.0" x2="210.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="210.0" y1="164.0" x2="210.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="270.0" y1="40.0" x2="270.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="270.0" y1="164.0" x2="270.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="330.0" y1="40.0" x2="330.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="330.0" y1="164.0" x2="330.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="390.0" y1="40.0" x2="390.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="390.0" y1="164.0" x2="390.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="450.0" y1="40.0" x2="450.0" y2="138.0" class="s-line" stroke-dasharray="3 4"/><line x1="450.0" y1="164.0" x2="450.0" y2="226.0" class="s-line" stroke-dasharray="3 4"/><line x1="30.0" y1="92.0" x2="450.0" y2="92.0" class="s-grid"/><line x1="30.0" y1="226.0" x2="450.0" y2="226.0" class="s-line"/><path d="M30,64.2 C33.3,61.8 36.7,60 40,58.6 C43.3,57.3 46.7,56.5 50,56.2 C53.3,56 56.7,56.3 60,57.2 C63.3,58.1 66.7,59.6 70,61.5 C73.3,63.5 76.7,65.9 80,68.7 C83.3,71.5 86.7,74.7 90,78.1" class="s-acc" style="stroke-width:2.6"/><path d="M30,203.3 C33.3,199.4 36.7,195.3 40,191.6 C43.3,187.9 46.7,184.6 50,182.3 C53.3,180 56.7,178.8 60,178.8 C63.3,178.8 66.7,180 70,182.3 C73.3,184.6 76.7,187.9 80,191.6 C83.3,195.3 86.7,199.4 90,203.3" class="s-acc2" style="stroke-width:2.6"/><path d="M90,78.1 C93.3,79.1 96.7,80.5 100,81.9 C103.3,83.4 106.7,85 110,86.7 C113.3,88.4 116.7,90.2 120,92 C123.3,93.8 126.7,95.6 130,97.3 C133.3,99 136.7,100.6 140,102.1 C143.3,103.5 146.7,104.9 150,105.9" class="s-acc" style="stroke-width:2.6"/><path d="M90,203.3 C93.3,199.4 96.7,195.3 100,191.6 C103.3,187.9 106.7,184.6 110,182.3 C113.3,180 116.7,178.8 120,178.8 C123.3,178.8 126.7,180 130,182.3 C133.3,184.6 136.7,187.9 140,191.6 C143.3,195.3 146.7,199.4 150,203.3" class="s-acc2" style="stroke-width:2.6"/><path d="M150,105.9 C153.3,109.3 156.7,112.5 160,115.3 C163.3,118.1 166.7,120.5 170,122.5 C173.3,124.4 176.7,125.9 180,126.8 C183.3,127.7 186.7,128 190,127.8 C193.3,127.5 196.7,126.7 200,125.4 C203.3,124 206.7,122.2 210,119.8" class="s-acc" style="stroke-width:2.6"/><path d="M150,203.3 C153.3,199.4 156.7,195.3 160,191.6 C163.3,187.9 166.7,184.6 170,182.3 C173.3,180 176.7,178.8 180,178.8 C183.3,178.8 186.7,180 190,182.3 C193.3,184.6 196.7,187.9 200,191.6 C203.3,195.3 206.7,199.4 210,203.3" class="s-acc2" style="stroke-width:2.6"/><path d="M210,119.8 C213.3,122.2 216.7,124 220,125.4 C223.3,126.7 226.7,127.5 230,127.8 C233.3,128 236.7,127.7 240,126.8 C243.3,125.9 246.7,124.4 250,122.5 C253.3,120.5 256.7,118.1 260,115.3 C263.3,112.5 266.7,109.3 270,105.9" class="s-acc" style="stroke-width:2.6"/><path d="M210,203.3 C213.3,199.4 216.7,195.3 220,191.6 C223.3,187.9 226.7,184.6 230,182.3 C233.3,180 236.7,178.8 240,178.8 C243.3,178.8 246.7,180 250,182.3 C253.3,184.6 256.7,187.9 260,191.6 C263.3,195.3 266.7,199.4 270,203.3" class="s-acc2" style="stroke-width:2.6"/><path d="M270,105.9 C273.3,104.9 276.7,103.5 280,102.1 C283.3,100.6 286.7,99 290,97.3 C293.3,95.6 296.7,93.8 300,92 C303.3,90.2 306.7,88.4 310,86.7 C313.3,85 316.7,83.4 320,81.9 C323.3,80.5 326.7,79.1 330,78.1" class="s-acc" style="stroke-width:2.6"/><path d="M270,203.3 C273.3,199.4 276.7,195.3 280,191.6 C283.3,187.9 286.7,184.6 290,182.3 C293.3,180 296.7,178.8 300,178.8 C303.3,178.8 306.7,180 310,182.3 C313.3,184.6 316.7,187.9 320,191.6 C323.3,195.3 326.7,199.4 330,203.3" class="s-acc2" style="stroke-width:2.6"/><path d="M330,78.1 C333.3,74.7 336.7,71.5 340,68.7 C343.3,65.9 346.7,63.5 350,61.5 C353.3,59.6 356.7,58.1 360,57.2 C363.3,56.3 366.7,56 370,56.2 C373.3,56.5 376.7,57.3 380,58.6 C383.3,60 386.7,61.8 390,64.2" class="s-acc" style="stroke-width:2.6"/><path d="M330,203.3 C333.3,199.4 336.7,195.3 340,191.6 C343.3,187.9 346.7,184.6 350,182.3 C353.3,180 356.7,178.8 360,178.8 C363.3,178.8 366.7,180 370,182.3 C373.3,184.6 376.7,187.9 380,191.6 C383.3,195.3 386.7,199.4 390,203.3" class="s-acc2" style="stroke-width:2.6"/><path d="M390,64.2 C393.3,61.8 396.7,60 400,58.6 C403.3,57.3 406.7,56.5 410,56.2 C413.3,56 416.7,56.3 420,57.2 C423.3,58.1 426.7,59.6 430,61.5 C433.3,63.5 436.7,65.9 440,68.7 C443.3,71.5 446.7,74.7 450,78.1" class="s-acc" style="stroke-width:2.6"/><path d="M390,203.3 C393.3,199.4 396.7,195.3 400,191.6 C403.3,187.9 406.7,184.6 410,182.3 C413.3,180 416.7,178.8 420,178.8 C423.3,178.8 426.7,180 430,182.3 C433.3,184.6 436.7,187.9 440,191.6 C443.3,195.3 446.7,199.4 450,203.3" class="s-acc2" style="stroke-width:2.6"/><text x="30.0" y="20.0" class="t">(가) <tspan font-style="italic">ψ</tspan>의 실수부</text><text x="30.0" y="156.0" class="t">(나) |<tspan font-style="italic">ψ</tspan>|² = |<tspan font-style="italic">u</tspan>|²</text></svg>
+      <figcaption><b>그림 7-3.</b> 블로흐 함수의 예. 7.5절의 델타 빗(\(g = 3\), 산란 단위)의 첫 띠에서 \(Ka = \pi/3\)인 상태다. 세로 점선이 델타의 자리다. (가) 한 칸을 지날 때마다 위상이 \(60°\)씩 돌아 여섯 칸마다 되풀이된다. (나) 확률 밀도는 모든 칸에서 같다.</figcaption>
+    </figure>
+    <div class="box def" id="def-crystal-momentum"><div class="box-h">결정 운동량</div>
+      <p>블로흐 함수의 \(\hbar K\)를 <span class="term">결정 운동량</span> <span class="en">(crystal momentum)</span>이라 한다. \(K\)는 \(T(a)\)의 고유값 \(e^{-iKa}\)로만 정해지므로 \(2\pi/a\)의 정수배만큼 다른 값은 같은 것이다. 대표를 고르는 구간 \(-\pi/a &lt; K \le \pi/a\)를 첫째 <span class="term">브릴루앙 영역</span> <span class="en">(Brillouin zone)</span>이라 한다.</p>
+    </div>
+    <p>\(u_{nK}\)를 푸리에 급수 \(\sum_\nu c_\nu e^{2\pi i\nu x/a}\)로 펼치면 블로흐 함수는 파수가 \(K + 2\pi\nu/a\)인 평면파의 합이다. 운동량을 재면 \(\hbar(K + 2\pi\nu/a)\) 가운데 하나가 나온다. 주기 퍼텐셜은 파수를 \(2\pi/a\)의 정수배만큼만 바꾸고, 2장의 표면 회절이 그 예다.</p>
+    <div class="box ex" id="ex-empty-lattice"><div class="box-h">퍼텐셜이 아주 약한 결정</div>
+      <p>(가) \(V = 0\)에서 평면파 \(k = 5\pi/(2a)\)의 \(K\)를 구하고, \(K = 0\)과 \(K = \pi/a\)에서 낮은 준위 셋씩을 구하라. (나) \(V\)를 조금 켜면 어디가 가장 크게 바뀌는가? \(V\)의 푸리에 계수는 \(V_\nu = \tfrac1a\int_0^aV(x)\,e^{-2\pi i\nu x/a}dx\)이다.</p>
+      <p><b>풀이.</b> (가) \(k - 2\pi/a = \pi/(2a)\)가 구간 안에 드므로 \(K = \pi/(2a)\)이다. \(E = \tfrac{\hbar^2}{2M}(K + 2\pi\nu/a)^2\)에서 \(\hbar^2\pi^2/(2Ma^2)\)을 단위로 쓰면 \(K = 0\)에서 \(0, 4, 4\), \(K = \pi/a\)에서 \(1, 1, 9\)이다. (나) \(V\)는 \(K\)가 같은 평면파만 섞는다. \(\nu\)와 \(\nu'\)을 잇는 행렬 원소가 \(V_{\nu-\nu'}\)이다. 에너지가 같은 짝이 가장 크게 바뀐다. \(K = \pi/a\)에서 \(\nu = 0\)과 \(-1\)의 2×2 행렬은 대각 성분이 \(\tfrac{\hbar^2\pi^2}{2Ma^2} + \bar V\)이고(\(\bar V = V_{\nu=0}\)은 한 칸의 평균) 나머지가 \(V_1\), \(V_1^*\)이므로 준위는</p>
+      <div class="formula" id="eq-weak-lattice-gap">\[ \frac{\hbar^2\pi^2}{2Ma^2} + \bar V \pm \lvert V_1\rvert \]</div>
+      <p>이다. 자유 입자의 포물선이 영역의 끝에서 끊어지고 폭 \(2\lvert V_1\rvert\)의 틈이 열린다.</p>
+      <p><b>확인.</b> \(V\)가 상수이면 \(V_1 = 0\)이고 틈이 없다. 두 상태는 평면파의 합과 차, 곧 \(\cos\)과 \(\sin\)이다. 하나는 퍼텐셜이 높은 곳에, 하나는 낮은 곳에 몰려 있어 에너지가 다르다. <a class="ref" href="#ex-ring-reflection-degeneracy"></a>의 (다)와 같은 계산이다.</p>
+      <p><b>어디에 쓰이나.</b> 결정에 들어온 전자나 X선이 \(k = \pi/a\)에서 강하게 되튀는 것이 브래그 반사다. 두 상태만 남기는 어림의 근거는 <a href="ch10.html#thm-degenerate-perturbation">10장의 축퇴 섭동론</a>이다.</p>
+    </div>
+
+    <h3 id="s4-velocity">띠와 속도</h3>
+    <p>\(e^{-iKx}\,p\,e^{iKx} = p + \hbar K\)(<a href="ch02.html#eq-momentum-kick">2장 식 (2.12)</a>)이므로 \(u_{nK}\)는 한 칸짜리 문제의 고유함수다.</p>
+    <div class="formula" id="eq-bloch-cell-hamiltonian">\[ \begin{aligned} H_K &= \frac{(p + \hbar K)^2}{2M} + V(x) \\ H_K\,u_{nK} &= E_n(K)\,u_{nK} \end{aligned} \]</div>
+    <p>길이 \(a\)인 고리 위의 문제이므로 \(K\)마다 준위가 띄엄띄엄 있고, 아래부터 \(n = 1, 2, \ldots\)로 번호를 붙인다. \(K\)를 이어서 바꾸면 \(E_n(K)\)도 이어서 바뀐다. 이 함수의 값이 채우는 구간을 <span class="term">띠</span> <span class="en">(band)</span>, 띠와 띠 사이에 에너지가 없는 구간을 <span class="term">띠틈</span> <span class="en">(band gap)</span>이라 한다. \(V\)가 실수이면 \(H_K^* = H_{-K}\)이므로 \(E_n(-K) = E_n(K)\)이다.</p>
+    <p>전자의 속도를 구하자. 다른 띠와 축퇴하지 않는 \(K\)에서 한 칸의 크기가 1인 \(u_{nK}\)로 \(E_n = \langle u\vert H_K\vert u\rangle\)를 미분한다. \(u\)를 미분한 두 항은 \(E_n\,\tfrac{d}{dK}\langle u\vert u\rangle = 0\)으로 합쳐지고, \(dH_K/dK = \hbar(p + \hbar K)/M\)만 남는다.</p>
+    <div class="formula" id="eq-band-velocity">\[ \frac{\langle p\rangle}M = \frac1\hbar\,\frac{dE_n}{dK} \]</div>
+    <p>왼쪽은 블로흐 상태에서의 평균 속도다. 정상 상태인데도 0이 아니므로 완전한 결정 속의 전자는 언제까지나 움직인다. 저항은 주기성을 깨뜨리는 것(불순물, 결함, 이온의 열 운동)에서만 온다. 이 절 첫머리의 실험이 그것이다.</p>
+    <div class="box ex" id="ex-bloch-zone-edge"><div class="box-h">영역의 끝에 있는 블로흐 상태</div>
+      <p>\(x = ja\)(\(j\)는 정수)에만 델타 퍼텐셜이 있는 고리(\(N\)은 짝수)에서 \(\psi(x) = \sqrt{2/(Na)}\,\sin(\pi x/a)\)를 본다. (가) 정상 상태임을 보이고 \(E\)와 \(K\)를 구하라. (나) 운동량을 재면 무엇이 나오는가? \(\langle p\rangle\)와 \(\hbar K\)를 견주어라.</p>
+      <p><b>풀이.</b> (가) 델타가 있는 자리마다 \(\psi = 0\)이므로 도약 조건 \(\psi'(0^+) - \psi'(0^-) \propto g\,\psi(0)\)이 저절로 맞고, 그 밖에서는 자유 입자의 해다. \(E = \hbar^2\pi^2/(2Ma^2)\)이다. \(\psi(x + a) = -\psi(x)\)이므로 \(e^{iKa} = -1\), \(K = \pi/a\)이다. (나) \(\sin(\pi x/a) = (e^{i\pi x/a} - e^{-i\pi x/a})/(2i)\)이므로 \(+\hbar\pi/a\)와 \(-\hbar\pi/a\)가 반반이고 \(\langle p\rangle = 0\)이다. 결정 운동량 \(\hbar\pi/a\)는 측정한 운동량의 평균이 아니다.</p>
+      <p><b>확인.</b> 두 값은 \(2\pi\hbar/a\)만큼 다르므로 \(\hbar(K + 2\pi\nu/a)\)의 \(\nu = 0, -1\)이다. \(E_n(K)\)는 짝함수이고 주기가 \(2\pi/a\)이므로 띠가 다른 띠와 닿지 않으면 \(K = \pi/a\)에서 기울기가 0이고, 식 <a class="ref" href="#eq-band-velocity"></a>과 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> \(E = \pi^2\)(산란 단위, \(a = 1\))은 델타의 세기 \(g\)와 상관없이 첫 띠의 끝이다. 다음 절의 손 계산이 이 값을 쓴다. 시간을 간격 \(a\)로 자른 <a href="ch18.html#eq-lattice-action">18장의 격자 작용</a>에서 진동수가 \(2\pi/a\)의 정수배까지만 정해지는 것도 같은 일이다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 7.5 -->
+  <section id="s5">
+    <h2>띠와 강결합 모형</h2>
+    <p>구리는 전기를 통하고 다이아몬드는 통하지 않는다. 두 결정 모두 전자가 많고 퍼텐셜이 주기적이므로, 블로흐 정리만 보면 둘 다 통해야 할 것 같다. 차이는 전자가 채운 띠 위에 빈 상태가 바로 이어지는지, 아니면 띠틈이 가로막는지에 있다(띠를 채우는 규칙은 <a href="ch15.html#thm-pauli-exclusion">15장의 배타 원리</a>다). 그러면 틈은 어디에서 왜 생기며 얼마나 넓은가? 이 절은 풀이가 닫힌 식으로 끝나는 퍼텐셜 하나로 답을 끝까지 계산하고, 띠의 폭이 옆 칸으로 새는 진폭이라는 것을 본다. 델타 빗에서는 산란 단위 \(\hbar = 2M = 1\)을 쓰고, \(E = k^2\)이다.</p>
+
+    <h3 id="s5-comb">델타 빗</h3>
+    <p>\(V(x) = g\sum_j\delta(x - ja)\)를 <span class="term">델타 빗</span> <span class="en">(Dirac comb)</span>이라 하자. \(g > 0\)이면 칸마다 벽이 하나 있다. 풀이는 네 단계다. (1) \(0 &lt; x &lt; a\)에서 \(\psi = A\cos kx + B\sin kx\)이다. \(\psi(0^+) = A\), \(\psi'(0^+) = kB\)이다. (2) \(x = 0\)의 왼쪽은 식 <a class="ref" href="#eq-bloch-condition"></a>로 한 칸 옮겨 온다. \(c = \cos ka\), \(s = \sin ka\)로 쓰면</p>
+    <div class="formula">\[ \begin{aligned} \psi(0^-) &= e^{-iKa}(cA + sB) \\ \psi'(0^-) &= e^{-iKa}\,k\,(-sA + cB) \end{aligned} \]</div>
+    <p>이다. (3) \(\psi\)는 연속이고 \(\psi'(0^+) - \psi'(0^-) = g\,\psi(0)\)이다. \(\lambda = e^{iKa}\)를 곱해 정리하면</p>
+    <div class="formula">\[ \begin{aligned} (\lambda - c)\,A - s\,B &= 0 \\ \Big(s - \frac{g\lambda}k\Big)A + (\lambda - c)\,B &= 0 \end{aligned} \]</div>
+    <p>이다. (4) 0이 아닌 해가 있으려면 행렬식이 0이어야 한다. \((\lambda - c)^2 + s^2 = g\lambda s/k\)이고, 양변을 \(2\lambda\)로 나누고 \(\tfrac12(\lambda + \lambda^{-1}) = \cos Ka\)를 쓰면 다음을 얻는다.</p>
+    <div class="formula" id="eq-kronig-penney">\[ \cos Ka = \cos ka + \frac g{2k}\sin ka \]</div>
+    <p>왼쪽은 \(-1\)과 \(1\) 사이다. 오른쪽이 이 구간을 벗어나는 에너지에는 블로흐 상태가 없고, 그것이 띠틈이다. 오른쪽은 <a href="ch02.html#eq-delta-well-amplitudes">2장 식 (2.45)</a>의 델타 퍼텐셜의 투과 진폭과도 이어진다(<a class="ref" href="#prob-band-from-transmission"></a>).</p>
+
+    <div class="box calc" id="calc-kronig-penney-band"><div class="box-h">델타 빗의 띠: 첫 두 띠의 끝과 띠틈</div>
+      <p>식 <a class="ref" href="#eq-kronig-penney"></a>에서 \(g = 3\), \(a = 1\)일 때 첫 띠의 두 끝, 띠틈, 둘째 띠의 아래 끝을 구한다. 오른쪽을 \(f(k) = \cos k + \tfrac3{2k}\sin k\)라 하자.</p>
+      <p><b>계산.</b> (1) <i>위 끝.</i> \(k = n\pi\)에서 \(\sin k = 0\)이고 \(f = (-1)^n\)이다. \(k\)가 여기서 조금(\(\delta\)만큼) 커지면 \(\lvert f\rvert = \cos\delta + \tfrac3{2k}\sin\delta > 1\)이 되므로 띠가 끝난다. \(n\)번째 띠의 위 끝은 \(E = n^2\pi^2\)이고, 그때 상태는 \(\sin n\pi x\)다(\(n = 1\)이 <a class="ref" href="#ex-bloch-zone-edge"></a>).</p>
+      <p>(2) <i>아래 끝.</i> 첫 띠는 \(f = 1\)(\(K = 0\)), 둘째 띠는 \(f = -1\)(\(K = \pi\))에서 시작한다. 반각 공식으로 \(1 \mp \cos k\)를 바꾸고 공통 인수를 나누면</p>
+      <div class="formula" id="eq-band-lower-edge">\[ \begin{aligned} \text{첫 띠:}\quad &k\tan\frac k2 = \frac32 \\ \text{둘째 띠:}\quad &k\cot\frac k2 = -\frac32 \end{aligned} \]</div>
+      <p>이다. (3) <i>뉴턴 방법.</i> 첫 식에서 \(F = k\tan\tfrac k2 - \tfrac32\), \(F' = \tan\tfrac k2 + \tfrac k2\big/\cos^2\tfrac k2\)이다. \(k = 1.5\)에서 \(F = -0.1026\), \(F' = 2.3325\)이므로 다음 값은 \(1.5440\)이고, 한 번 더 하면 \(1.5427\)이다. 둘째 식은 \(k = 4\)에서 시작해 \(3.8851\), \(3.8795\)이다.</p>
+      <p>(4) <i>에너지.</i> \(1.54272^2 = 2.3800\), \(\pi^2 = 9.8696\), \(3.87948^2 = 15.0504\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 첫 띠는 \(2.3800 \le E \le 9.8696\), 띠틈은 \(15.0504 - 9.8696 = 5.1808\), 둘째 띠의 아래 끝은 \(15.0504\)이다.</p>
+      <p><b>확인.</b> 상수 함수는 \(K = 0\)인 시험 상태이고 에너지의 기댓값이 \(g/a = 3\)이므로 바닥은 3보다 낮아야 한다. 약한 결정의 틈 \(2\lvert V_1\rvert = 2g/a = 6\)(식 <a class="ref" href="#eq-weak-lattice-gap"></a>)보다 조금 작은 것도 이치에 맞다.</p>
+    </div>
+
+    <p>같은 띠를 평면파 기저에서 행렬로 풀 수 있다. 빗의 푸리에 계수는 모두 \(V_\nu = g/a\)이므로, 행렬은 대각 성분 \((K + 2\pi\nu/a)^2\)에 모든 성분이 \(g/a\)인 행렬을 더한 것이다. \(a = 1\)에서 고유값 방정식은 \([(K + 2\pi\nu)^2 - E]\,c_\nu = -g\sum_\mu c_\mu\)이고, \(c_\nu\)를 풀어 다시 더하면</p>
+    <div class="formula" id="eq-comb-secular">\[ \frac1g = -\sum_\nu\frac1{(K + 2\pi\nu)^2 - E} \]</div>
+    <p>이다. \(c_\nu\)로 풀 때 \(\sum_\mu c_\mu \ne 0\)이라고 가정했다. 이 합은 \(\psi(0)\)이다. \(\psi(0) = 0\)인 상태는 델타를 느끼지 않아 \(g\)와 상관없이 자유 입자의 준위에 남고, 이 식에는 해가 아니라 오른쪽이 발산하는 자리로 나타난다. 띠의 위 끝 \(E = n^2\pi^2\)이 그것이다(<a class="ref" href="#ex-bloch-zone-edge"></a>).</p>
+    <p>컴퓨터에서는 \(\lvert\nu\rvert \le N\)만 쓴다(이 \(N\)은 칸의 수가 아니라 평면파를 자르는 수다). 잘라 낸 항에서는 \(E\)와 \(K\)를 무시할 수 있으므로 그 합은 \(E\)와 상관없는 수 \(2\sum_{\nu>N}1/(2\pi\nu)^2 \approx 1/[2\pi^2(N + \tfrac12)]\)이다. 이것을 왼쪽으로 옮기면, 유한한 행렬에는 \(g\) 대신</p>
+    <div class="formula" id="eq-comb-cutoff-coupling">\[ \frac1{g_N} = \frac1g + \frac1{2\pi^2(N + \frac12)} \]</div>
+    <p>을 넣어야 낮은 준위가 맞는다. 결합 상수를 자르는 곳에 따라 바꾸어 낮은 에너지의 결과를 지키는 일은 재규격화의 작은 예다. 2차원에서는 이 합이 수렴하지 않아 피할 수 없게 된다(<a href="ch02.html#prob-delta-well-momentum-space">2장 문제 2.5</a>).</p>
+
+    <div class="box code" id="code-bloch-bands" data-run="python" data-packages="numpy" data-check="calc-kronig-penney-band">
+      <div class="box-h">평면파 기저에서 대각화한 띠</div>
+      <p>\(\nu = -N, \ldots, N\)의 평면파로 만든 행렬을 대각화해 <a class="ref" href="#calc-kronig-penney-band"></a>의 띠 끝을 다시 얻고, 다른 \(K\)에서 식 <a class="ref" href="#eq-kronig-penney"></a>을 확인한다. 이어서 식 <a class="ref" href="#eq-comb-cutoff-coupling"></a>의 결합 상수가 오차를 얼마나 줄이는지 본다. 끝으로 \(g\)를 300까지 키워 첫 띠의 폭과 모양을 잰다.</p>
+      <pre><code class="language-python">import numpy as np
+from math import pi, cos, sin, sqrt, tan
+
+# 산란 단위(ħ = 2M = 1), 격자 상수 a = 1
+def bands(K, g, N=80, fix=True):   # 평면파 ν = -N, …, N만 쓴다
+    kin = (K + 2 * pi * np.arange(-N, N + 1))**2
+    if fix:                        # 잘라 낸 |ν| &gt; N의 몫을 g에 넣는다
+        g = 1 / (1 / g + 1 / (2 * pi**2 * (N + 0.5)))
+    return np.linalg.eigvalsh(np.diag(kin) + g)  # 모든 성분에 g
+
+def f(E, g):                       # 띠 조건의 오른쪽
+    k = sqrt(E)
+    return cos(k) + g * sin(k) / (2 * k)
+
+# 1) 손 계산 7.1: g = 3의 띠 끝
+g = 3.0
+E0, Epi = bands(0.0, g), bands(pi, g)
+edge = [E0[0], Epi[0], Epi[1], E0[1]]
+print("edges", " ".join(f"{E:.4f}" for E in edge))
+print(f"gap {edge[2] - edge[1]:.4f}")
+for E, hand in zip(edge, [2.3800, 9.8696, 15.0504]):
+    assert abs(E - hand) &lt; 1e-4
+k1, k2 = sqrt(edge[0]), sqrt(edge[2])
+assert abs(k1 * tan(k1 / 2) - 1.5) &lt; 1e-5     # 아래 끝의 방정식
+assert abs(k2 / tan(k2 / 2) + 1.5) &lt; 1e-5
+
+# 검산: 다른 K에서도 cos K = f(E)
+for K in np.linspace(0.3, 2.9, 7):
+    assert all(abs(f(E, g) - cos(K)) &lt; 1e-5 for E in bands(K, g)[:4])
+
+# 2) 평면파의 수와 오차: 결합 상수를 고치기 전과 후
+k = 1.5                            # 손 계산 (3)의 뉴턴 방법
+for _ in range(6):
+    k -= (k * tan(k / 2) - 1.5) \
+        / (tan(k / 2) + k / (2 * cos(k / 2)**2))
+for N in [10, 20, 40]:
+    raw = bands(0.0, g, N, fix=False)[0] - k**2
+    cor = bands(0.0, g, N)[0] - k**2
+    print(f"N={N:2d} {raw:.5f} {cor:.1e}")
+
+# 3) 넓히기: g를 키우면 첫 띠가 -2t cos K에 가까워진다
+Ks = np.linspace(0, pi, 25)
+for g in [3, 10, 30, 100, 300]:
+    E = np.array([bands(K, g)[0] for K in Ks])
+    wid = E[-1] - E[0]
+    dev = E - (E[0] + E[-1]) / 2 + wid / 2 * np.cos(Ks)
+    print(f"{g:3d} {wid:7.4f} {8 * pi**2 / g:9.4f} "
+          f"{abs(dev).max() / wid:.4f}")</code></pre>
+      <pre class="code-out"><code>edges 2.3800 9.8696 15.0504 39.4784
+gap 5.1808
+N=10 0.02738 -1.5e-05
+N=20 0.01395 -2.1e-06
+N=40 0.00704 -2.7e-07
+  3  7.4896   26.3189 0.2062
+ 10  4.6509    7.8957 0.1112
+ 30  2.1654    2.6319 0.0457
+100  0.7437    0.7896 0.0147
+300  0.2580    0.2632 0.0050</code></pre>
+      <p class="code-note">첫 줄은 차례로 첫 띠의 아래 끝(\(K = 0\))과 위 끝(\(K = \pi\)), 둘째 띠의 아래 끝(\(K = \pi\))과 위 끝(\(K = 0\))이다. <code>N=</code> 줄은 바닥 준위의 오차이고, 앞의 값은 \(g\)를 그대로 썼을 때, 뒤의 값은 \(g_N\)을 썼을 때다. 앞의 것은 \(N\)이 두 배가 될 때 반으로 줄고, 뒤의 것은 약 8분의 1로 준다. 마지막 다섯 줄은 \(g\), 첫 띠의 폭, 아래의 식 <a class="ref" href="#eq-comb-hopping"></a>이 주는 폭 \(4t = 8\pi^2/g\), 폭이 같은 코사인에서 가장 크게 벗어난 정도를 폭으로 나눈 것이다. \(g\)가 커질수록 두 폭의 비가 1에 다가가고 띠는 코사인이 된다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 262" role="img" aria-label="띠 조건의 오른쪽을 ka의 함수로 그린 것. 값이 1과 빼기 1 사이에 드는 구간이 띠다. 띠의 위 끝은 파이, 2파이, 3파이다"><text x="10.0" y="20.0" class="t">(가) cos <tspan font-style="italic">Ka</tspan>가 가질 값</text><rect x="95.7" y="40" width="53.6" height="170" class="f-acc-soft" style="stroke:none"/><rect x="174.1" y="40" width="80.6" height="170" class="f-acc-soft" style="stroke:none"/><rect x="269.4" y="40" width="90.6" height="170" class="f-acc-soft" style="stroke:none"/><line x1="44.0" y1="90.0" x2="360.0" y2="90.0" class="s-line" stroke-dasharray="4 4"/><text x="37.0" y="95.0" class="t-math" text-anchor="end">1</text><line x1="44.0" y1="166.0" x2="360.0" y2="166.0" class="s-line" stroke-dasharray="4 4"/><text x="37.0" y="171.0" class="t-math" text-anchor="end">−1</text><line x1="44.0" y1="128.0" x2="360.0" y2="128.0" class="s-grid"/><path d="M44.7,33 C48.6,33.1 52.5,34.4 56.3,36.8 C60.2,39.2 64.1,42.7 68,47.1 C71.9,51.5 75.8,56.8 79.7,62.8 C83.6,68.7 87.5,75.3 91.4,82.2 C95.3,89.1 99.2,96.3 103.1,103.4 C107,110.6 110.9,117.7 114.7,124.3 C118.6,131 122.5,137.3 126.4,142.8 C130.3,148.4 134.2,153.3 138.1,157.2 C142,161.2 145.9,164.2 149.8,166.2 C153.7,168.3 157.6,169.3 161.5,169.3 C165.4,169.3 169.2,168.3 173.1,166.5 C177,164.6 180.9,161.9 184.8,158.5 C188.7,155.1 192.6,151 196.5,146.6 C200.4,142.1 204.3,137.3 208.2,132.5 C212.1,127.6 216,122.7 219.9,118.1 C223.7,113.4 227.6,109 231.5,105.2 C235.4,101.3 239.3,98 243.2,95.4 C247.1,92.8 251,91 254.9,89.9 C258.8,88.9 262.7,88.7 266.6,89.4 C270.5,90 274.4,91.5 278.2,93.7 C282.1,96 286,98.9 289.9,102.4 C293.8,105.9 297.7,109.9 301.6,114.2 C305.5,118.5 309.4,123.1 313.3,127.7 C317.2,132.3 321.1,136.9 325,141.2 C328.9,145.5 332.7,149.5 336.6,153 C340.5,156.4 344.4,159.3 348.3,161.6 C352.2,163.8 356.1,165.3 360,166" class="s-acc" style="stroke-width:2.6"/><line x1="44.0" y1="210.0" x2="360.0" y2="210.0" class="s-line"/><line x1="44.0" y1="210.0" x2="44.0" y2="38.0" class="s-line"/><line x1="44.0" y1="210.0" x2="44.0" y2="215.0" class="s-line"/><text x="44.0" y="232.0" class="t-math" text-anchor="middle">0</text><line x1="149.3" y1="210.0" x2="149.3" y2="215.0" class="s-line"/><text x="149.3" y="232.0" class="t-math" text-anchor="middle">π</text><line x1="254.7" y1="210.0" x2="254.7" y2="215.0" class="s-line"/><text x="254.7" y="232.0" class="t-math" text-anchor="middle">2π</text><line x1="360.0" y1="210.0" x2="360.0" y2="215.0" class="s-line"/><text x="360.0" y="232.0" class="t-math" text-anchor="middle">3π</text><text x="360.0" y="252.0" class="t-math" text-anchor="end"><tspan font-style="italic">ka</tspan></text></svg><svg viewBox="0 0 380 262" role="img" aria-label="델타 빗의 세 띠. 점선은 자유 입자의 포물선을 접어 넣은 것이고, 축퇴하던 곳마다 띠틈이 벌어진다"><defs><clipPath id="f0704-c"><rect x="44" y="38" width="300" height="174"/></clipPath></defs><text x="10.0" y="20.0" class="t">(나) 띠 <tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">n</tspan></tspan>(<tspan font-style="italic">K</tspan>)</text><rect x="348" y="182.4" width="10" height="21.0" class="f-acc-soft" style="stroke:none"/><rect x="348" y="99.5" width="10" height="68.4" class="f-acc-soft" style="stroke:none"/><rect x="348" y="42.0" width="10" height="41.5" class="f-acc-soft" style="stroke:none"/><path d="M44,182.4 C49.6,182.5 55.1,183.2 60.7,184.3 C66.2,185.3 71.8,186.7 77.3,188 C82.9,189.3 88.4,190.6 94,191.8 C99.6,193 105.1,194.2 110.7,195.2 C116.2,196.3 121.8,197.3 127.3,198.1 C132.9,199 138.4,199.7 144,200.4 C149.6,201 155.1,201.6 160.7,202 C166.2,202.5 171.8,202.8 177.3,203 C182.9,203.2 188.4,203.3 194,203.3 C199.6,203.3 205.1,203.2 210.7,203 C216.2,202.8 221.8,202.5 227.3,202 C232.9,201.6 238.4,201 244,200.4 C249.6,199.7 255.1,199 260.7,198.1 C266.2,197.3 271.8,196.3 277.3,195.2 C282.9,194.2 288.4,193 294,191.8 C299.6,190.6 305.1,189.3 310.7,188 C316.2,186.7 321.8,185.3 327.3,184.3 C332.9,183.2 338.4,182.5 344,182.4" class="s-acc" style="stroke-width:2.6" clip-path="url(#f0704-c)"/><path d="M44,167.9 C49.6,167.8 55.1,166.8 60.7,165.3 C66.2,163.8 71.8,161.8 77.3,159.5 C82.9,157.3 88.4,154.9 94,152.4 C99.6,149.8 105.1,147.1 110.7,144.2 C116.2,141.4 121.8,138.4 127.3,135.4 C132.9,132.3 138.4,129.1 144,125.8 C149.6,122.6 155.1,119.2 160.7,115.8 C166.2,112.4 171.8,108.9 177.3,105.7 C182.9,102.5 188.4,99.5 194,99.5 C199.6,99.5 205.1,102.5 210.7,105.7 C216.2,108.9 221.8,112.4 227.3,115.8 C232.9,119.2 238.4,122.6 244,125.8 C249.6,129.1 255.1,132.3 260.7,135.4 C266.2,138.4 271.8,141.4 277.3,144.2 C282.9,147.1 288.4,149.8 294,152.4 C299.6,154.9 305.1,157.3 310.7,159.5 C316.2,161.8 321.8,163.8 327.3,165.3 C332.9,166.8 338.4,167.8 344,167.9" class="s-acc" style="stroke-width:2.6" clip-path="url(#f0704-c)"/><path d="M44,-38.7 C49.6,-36.4 55.1,-32.2 60.7,-27.2 C66.2,-22.1 71.8,-16.3 77.3,-10.7 C82.9,-5.1 88.4,0.3 94,5.7 C99.6,11 105.1,16.3 110.7,21.4 C116.2,26.6 121.8,31.6 127.3,36.5 C132.9,41.5 138.4,46.2 144,50.9 C149.6,55.6 155.1,60.1 160.7,64.4 C166.2,68.7 171.8,72.8 177.3,76.5 C182.9,80.2 188.4,83.5 194,83.5 C199.6,83.5 205.1,80.2 210.7,76.5 C216.2,72.8 221.8,68.7 227.3,64.4 C232.9,60.1 238.4,55.6 244,50.9 C249.6,46.2 255.1,41.5 260.7,36.5 C266.2,31.6 271.8,26.6 277.3,21.4 C282.9,16.3 288.4,11 294,5.7 C299.6,0.3 305.1,-5.1 310.7,-10.7 C316.2,-16.3 321.8,-22.1 327.3,-27.2 C332.9,-32.2 338.4,-36.4 344,-38.7" class="s-acc" style="stroke-width:2.6" clip-path="url(#f0704-c)"/><path d="M44,-480.9 C94,-388.8 144,-305.9 194,-232.2 C244,-158.5 294,-94 344,-38.7" class="s-line" stroke-dasharray="4 4" clip-path="url(#f0704-c)" style="stroke-width:1.2"/><path d="M44,-38.7 C94,16.6 144,62.6 194,99.5 C244,136.3 294,163.9 344,182.4" class="s-line" stroke-dasharray="4 4" clip-path="url(#f0704-c)" style="stroke-width:1.2"/><path d="M44,182.4 C94,200.8 144,210 194,210 C244,210 294,200.8 344,182.4" class="s-line" stroke-dasharray="4 4" clip-path="url(#f0704-c)" style="stroke-width:1.2"/><path d="M44,182.4 C94,163.9 144,136.3 194,99.5 C244,62.6 294,16.6 344,-38.7" class="s-line" stroke-dasharray="4 4" clip-path="url(#f0704-c)" style="stroke-width:1.2"/><path d="M44,-38.7 C94,-94 144,-158.5 194,-232.2 C244,-305.9 294,-388.8 344,-480.9" class="s-line" stroke-dasharray="4 4" clip-path="url(#f0704-c)" style="stroke-width:1.2"/><line x1="44.0" y1="210.0" x2="344.0" y2="210.0" class="s-line"/><line x1="44.0" y1="210.0" x2="44.0" y2="38.0" class="s-line"/><line x1="40.0" y1="210.0" x2="44.0" y2="210.0" class="s-line"/><text x="36.0" y="215.0" class="t-math" text-anchor="end">0</text><line x1="40.0" y1="154.0" x2="44.0" y2="154.0" class="s-line"/><text x="36.0" y="159.0" class="t-math" text-anchor="end">20</text><line x1="40.0" y1="98.0" x2="44.0" y2="98.0" class="s-line"/><text x="36.0" y="103.0" class="t-math" text-anchor="end">40</text><line x1="40.0" y1="42.0" x2="44.0" y2="42.0" class="s-line"/><text x="36.0" y="47.0" class="t-math" text-anchor="end">60</text><line x1="44.0" y1="210.0" x2="44.0" y2="215.0" class="s-line"/><text x="44.0" y="232.0" class="t-math" text-anchor="middle">−π</text><line x1="194.0" y1="210.0" x2="194.0" y2="215.0" class="s-line"/><text x="194.0" y="232.0" class="t-math" text-anchor="middle">0</text><line x1="344.0" y1="210.0" x2="344.0" y2="215.0" class="s-line"/><text x="344.0" y="232.0" class="t-math" text-anchor="middle">π</text><text x="344.0" y="252.0" class="t-math" text-anchor="end"><tspan font-style="italic">Ka</tspan></text></svg></div>
+      <figcaption><b>그림 7-4.</b> \(g = 3\), \(a = 1\)인 델타 빗. (가) 식 <a class="ref" href="#eq-kronig-penney"></a>의 오른쪽. 값이 \(-1\)과 \(1\) 사이인 구간(칠한 곳)이 띠다. (나) 띠 \(E_n(K)\). 점선은 \(g = 0\)의 포물선을 첫째 브릴루앙 영역으로 접은 것이고, 오른쪽 막대는 허용된 에너지다.</figcaption>
+    </figure>
+
+    <h3 id="s5-tight-binding">강결합 모형</h3>
+    <p>\(g\)가 크면 칸과 칸 사이의 벽이 높아져 전자는 한 칸에 거의 갇힌다. \(ka = \pi - \delta\)로 두고 \(1/g\)의 1차까지 구하면 식 <a class="ref" href="#eq-kronig-penney"></a>은 \(\cos Ka = -1 + ga\,\delta/(2\pi)\)이고</p>
+    <div class="formula" id="eq-comb-hopping">\[ \begin{aligned} E_1(K) &\approx \frac{\pi^2}{a^2} - 2t\,(1 + \cos Ka) \\ t &= \frac{2\pi^2}{ga^3} \end{aligned} \]</div>
+    <p>이다. 띠가 코사인 하나가 되었다. 이 모양은 델타 빗만의 것이 아니다. \(j\)번째 칸에 갇힌 상태를 \(\lvert j\rangle\)라 하고, 전자가 바로 옆 칸으로만 새어 나간다고 하자.</p>
+    <div class="formula" id="eq-tight-binding-hamiltonian">\[ \begin{aligned} H = {}&\varepsilon_0\sum_j\lvert j\rangle\langle j\rvert \\ &- t\sum_j\big(\lvert j{+}1\rangle\langle j\rvert + \lvert j\rangle\langle j{+}1\rvert\big) \end{aligned} \]</div>
+    <p>이것을 <span class="term">강결합 모형</span> <span class="en">(tight-binding model)</span>이라 하고, \(t\)를 <span class="term">건너뛰기 진폭</span> <span class="en">(hopping amplitude)</span>이라 한다. 이 절의 \(t\)는 시간도 투과 진폭도 아니다. 칸이 둘이면 식 <a class="ref" href="#eq-double-well-hamiltonian"></a>이고 \(\Delta = 2t\)다. \(N\)개의 칸을 고리로 이으면 \(\lvert K\rangle = N^{-1/2}\sum_je^{iKja}\lvert j\rangle\)가 \(T(a)\)의 고유 상태이고, 준위는 \(H\)를 한 번 작용시켜 읽는다.</p>
+    <div class="formula" id="eq-tight-binding-band">\[ E(K) = \varepsilon_0 - 2t\cos Ka \]</div>
+    <p>\(\lvert j\rangle\)의 계수가 \(-t(e^{-iKa} + e^{iKa})\)이기 때문이다. 고립된 준위 \(N\)개가 폭 \(4t\)인 띠로 퍼졌다. 폭은 새어 나가는 진폭이 정한다. 띠의 바닥에서 펼치면 \(E \approx \varepsilon_0 - 2t + ta^2K^2\)이고, 자유 입자의 \(\hbar^2K^2/(2M)\)과 견주어</p>
+    <div class="formula" id="eq-effective-mass">\[ \frac1{M_{\mathrm{eff}}} = \frac1{\hbar^2}\,\frac{d^2E}{dK^2} \]</div>
+    <p>을 <span class="term">유효 질량</span> <span class="en">(effective mass)</span>의 역수라 한다. 강결합 띠의 바닥에서는 \(M_{\mathrm{eff}} = \hbar^2/(2ta^2)\)이다.</p>
+    <div class="box ex" id="ex-tight-binding-ring"><div class="box-h">강결합 고리와 유효 질량</div>
+      <p>(가) \(N = 6\)인 고리의 준위와 축퇴도를 구하라(\(\varepsilon_0 = 0\)). (나) \(t = 1\) eV, \(a = 0.30\) nm인 긴 사슬에서 띠의 폭, 바닥의 유효 질량, 가장 큰 속도를 구하라. (다) 띠의 꼭대기에서 유효 질량이 음수라는 것은 무슨 뜻인가?</p>
+      <p><b>풀이.</b> (가) \(Ka = 0, \pm\tfrac\pi3, \pm\tfrac{2\pi}3, \pi\)이므로 \(-2t\)(1겹), \(-t\)(2겹), \(+t\)(2겹), \(+2t\)(1겹)이다. (나) 폭은 \(4t = 4\) eV이다. \(\hbar^2/m_e = 0.0762\) eV·nm²이므로 \(M_{\mathrm{eff}}/m_e = 0.0762/(2\times0.09) = 0.42\)이다. 속도는 식 <a class="ref" href="#eq-band-velocity"></a>에서 \((2ta/\hbar)\sin Ka\)이고 가장 큰 값은 \(2ta/\hbar = 9.1\times10^5\) m/s이다. (다) \(Ka = \pi\) 근처에서 \(\hbar K\)를 늘리는 쪽으로 힘을 주면 속도가 오히려 줄어든다. 바깥 힘이 준 운동량보다 격자가 되돌려 주는 운동량이 크기 때문이다.</p>
+      <p><b>확인.</b> (가)의 준위는 <a href="../../math-phys/chapters/ch08.html#ex-ring-rotation">학부 8장의 고리 분자</a>와 <a href="../../math-phys-grad/chapters/ch02.html#prob-ring-bloch">대학원 수리 2장의 고리 문제</a>의 값과 같다. \(\pm K\)의 축퇴는 병진 때문이 아니다. \(\mathbb Z_6\)은 아벨 군이다. \(j \to -j\)인 반사나 다음 절의 시간 반전이 묶는다.</p>
+      <p><b>어디에 쓰이나.</b> 이 건너뛰기 항에 전자끼리의 반발을 더한 것이 <a href="ch16.html#def-hubbard-model">16장의 허버드 모형</a>이다.</p>
+    </div>
+    <div class="callout deep"><strong>3차원 결정과 공간군</strong><p>실제 결정은 세 격자 벡터의 정수 결합만큼 옮겨도 제자리다. 이런 결정에서 \(H\)의 고유 상태는 \(e^{i\mathbf K\cdot\mathbf r}u_{n\mathbf K}(\mathbf r)\)의 꼴로 고를 수 있고, \(u_{n\mathbf K}\)는 격자의 주기를 갖는다. \(\mathbf K\)는 역격자 벡터만큼 다른 것이 같은 것이다. 여기서는 증명 없이 쓴다. 병진에 회전, 반사, 반전과 이들을 이은 것까지 모은 결정의 대칭 전체를 <span class="term">공간군</span> <span class="en">(space group)</span>이라 한다. 어느 \(\mathbf K\)에서 띠가 몇 겹으로 만나는지는 공간군의 표현이 정하고, 시간 반전이 거기에 축퇴를 더한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 7.6 -->
+  <section id="s6">
+    <h2>반유니타리 연산자와 시간 반전</h2>
+    <p>마찰이 없는 고전 운동을 찍은 영상은 거꾸로 돌려도 있을 수 있는 운동이다. 뉴턴 방정식이 시간의 2계 미분이라 \(t \to -t\)에서 바뀌지 않기 때문이다. 슈뢰딩거 방정식은 1계라서 \(\psi(\mathbf r, -t)\)를 넣으면 왼쪽의 부호만 바뀌어 해가 아니다. 그렇다고 원자 하나의 운동에 시간의 방향이 있다는 증거도 없다. 식 전체의 켤레를 취해 \(i\)의 부호까지 바꾸면 \(\psi^*(\mathbf r, -t)\)가 같은 방정식의 해가 된다. 7.1절에서 미뤄 둔 반유니타리 연산자가 여기서 필요하다.</p>
+
+    <h3 id="s6-antiunitary">반유니타리 연산자</h3>
+    <div class="box def" id="def-antiunitary-operator"><div class="box-h">반유니타리 연산자</div>
+      <p>일대일이고 전사인 연산자 \(A\)가 모든 상태와 복소수에서</p>
+      <div class="formula" id="eq-antiunitary-definition">\[ \begin{aligned} A(\alpha\lvert\psi\rangle + \beta\lvert\phi\rangle) &= \alpha^*A\lvert\psi\rangle + \beta^*A\lvert\phi\rangle \\ \langle A\phi\vert A\psi\rangle &= \langle\phi\vert\psi\rangle^* \end{aligned} \]</div>
+      <p>를 만족하면 <span class="term">반유니타리</span> <span class="en">(antiunitary)</span> 연산자라 한다. 여기서 \(\lvert A\psi\rangle = A\lvert\psi\rangle\)이다.</p>
+    </div>
+    <p>가장 간단한 예는 기저 하나를 정하고 성분을 켤레로 바꾸는 \(\mathcal K\)다. \(\mathcal K\sum_nc_n\lvert n\rangle = \sum_nc_n^*\lvert n\rangle\)이고 \(\mathcal K^2 = 1\)이다. 어떤 반유니타리 \(A\)이든 \(A\mathcal K\)는 켤레를 두 번 취하므로 유니타리다. 따라서 <b>모든 반유니타리 연산자는 유니타리 연산자 \(W\)와 \(\mathcal K\)의 곱 \(W\mathcal K\)로 적힌다.</b> 행렬 원소를 다룰 때는 다음 식을 쓴다.</p>
+    <div class="formula" id="eq-antiunitary-matrix-element">\[ \langle\phi\vert O\vert\psi\rangle = \langle A\psi\vert\,A\,O^\dagger A^{-1}\,\vert A\phi\rangle \]</div>
+    <p>오른쪽은 \(\langle A\psi\vert A(O^\dagger\phi)\rangle = \langle\psi\vert O^\dagger\phi\rangle^* = \langle O^\dagger\phi\vert\psi\rangle\)이고 이것이 왼쪽이다. 두 상태의 자리가 바뀐다는 것이 유니타리와 다른 점이다.</p>
+    <div class="callout warn"><strong>반유니타리 연산자는 켓에만 작용시킨다</strong><p>선형 연산자에서는 \(\langle\phi\vert(A\lvert\psi\rangle) = (\langle\phi\vert A)\lvert\psi\rangle\)이지만, 반유니타리에서는 두 쪽이 서로 켤레라서 \(\langle\phi\vert A\vert\psi\rangle\)라는 표기에 뜻이 없다. 이 책은 언제나 먼저 켓 \(\lvert A\psi\rangle\)를 만든 뒤 내적한다. 또 \(\mathcal K\)는 기저를 정해야 뜻이 있다. \(\lvert\pm\rangle\) 기저의 \(\mathcal K\)는 \(\lvert{+}\hat{\mathbf y}\rangle = (\lvert+\rangle + i\lvert-\rangle)/\sqrt2\)를 \((\lvert+\rangle - i\lvert-\rangle)/\sqrt2 = \lvert{-}\hat{\mathbf y}\rangle\)로 보내지만, \(\lvert{\pm}\hat{\mathbf y}\rangle\) 기저의 켤레는 그대로 둔다.</p></div>
+
+    <h3 id="s6-time-reversal">시간 반전 연산자</h3>
+    <p>영상을 거꾸로 돌리면 위치는 그대로이고 운동량과 각운동량은 반대가 된다. 이것을 요구 조건으로 삼아 연산자 \(\Theta\)를 찾자. \([x, p_x] = i\hbar\)의 양쪽을 \(\Theta\)로 감싸면 왼쪽은 \([x, -p_x] = -i\hbar\)이므로 \(\Theta\,i\,\Theta^{-1} = -i\)이다. 위그너의 대칭 정리가 허락하는 둘 가운데 <b>반유니타리만 가능하다.</b> 스핀이 없으면 위치 표현의 켤레 \(\mathcal K\)로 충분하다. \(\mathbf p = -i\hbar\nabla\)의 부호가 바뀌기 때문이다. 스핀이 있으면 모자란다. \(S_z\)의 표준 기저에서 \(S_x\), \(S_z\)의 행렬은 실수이고 \(S_y\)는 순허수이므로 \(\mathcal K\)는 \(S_y\)의 부호만 바꾼다. 나머지 두 성분은 \(y\)축 둘레의 \(180°\) 회전이 바꾼다.</p>
+    <div class="box def" id="def-time-reversal-operator"><div class="box-h">시간 반전 연산자</div>
+      <p>위치 표현과 \(S_z\)의 표준 기저에서 성분을 켤레로 바꾸는 연산자를 \(\mathcal K\)라 할 때</p>
+      <div class="formula" id="eq-time-reversal-definition">\[ \Theta = e^{-i\pi S_y/\hbar}\,\mathcal K \]</div>
+      <p>를 <span class="term">시간 반전</span> <span class="en">(time reversal)</span> 연산자라 한다. \(\mathbf S\)는 전체 스핀이고, 여러 입자이면 입자마다의 \(e^{-i\pi S_y/\hbar}\)를 곱한 것과 같다. 스핀이 없으면 \((\Theta\psi)(\mathbf r) = \psi^*(\mathbf r)\), 스핀 ½이면 \(\Theta = -i\sigma_y\mathcal K\)이다.</p>
+    </div>
+    <p>\(\mathcal K\)가 \((S_x, S_y, S_z)\)를 \((S_x, -S_y, S_z)\)로, 이어서 회전이 \((-S_x, -S_y, -S_z)\)로 보내므로 요구 조건이 모두 맞는다.</p>
+    <div class="formula" id="eq-time-reversal-transformations">\[ \begin{aligned} \Theta\,\mathbf r\,\Theta^{-1} &= \mathbf r \\ \Theta\,\mathbf p\,\Theta^{-1} &= -\mathbf p \\ \Theta\,\mathbf J\,\Theta^{-1} &= -\mathbf J \end{aligned} \]</div>
+    <p>각운동량의 상태에는 이렇게 작용한다. 궤도 상태는 \(Y_l^{m*} = (-1)^mY_l^{-m}\)에서, 스핀 상태는 \(\mathcal K\lvert s, m\rangle = \lvert s, m\rangle\)와 <a href="ch05.html#eq-d-pi">5장 식 (5.30)</a>에서 읽는다.</p>
+    <div class="formula" id="eq-time-reversal-spin">\[ \begin{aligned} \Theta\,\lvert l, m\rangle &= (-1)^m\,\lvert l, -m\rangle \\ \Theta\,\lvert s, m\rangle &= (-1)^{s-m}\,\lvert s, -m\rangle \end{aligned} \]</div>
+    <div class="box ex" id="ex-time-reversal-spin-states"><div class="box-h">스핀 1과 스핀 3/2의 시간 반전</div>
+      <p>(가) 스핀 1의 세 상태에 \(\Theta\)를 작용시키고, \(\Theta\lvert\psi\rangle = \lvert\psi\rangle\)인 상태를 찾아라. (나) 스핀 3/2에서 같은 일을 하라.</p>
+      <p><b>풀이.</b> (가) \((-1)^{1-m}\)은 \(m = 1, 0, -1\)에서 \(+, -, +\)이다. \(\lvert1, 1\rangle\)과 \(\lvert1, -1\rangle\)은 부호 없이 맞바뀌고 \(\lvert1, 0\rangle\)은 부호만 바뀐다. 켤레까지 생각하면</p>
+      <div class="formula">\[ \begin{aligned} &\tfrac1{\sqrt2}\big(\lvert1, 1\rangle + \lvert1, -1\rangle\big) \\ &\tfrac i{\sqrt2}\big(\lvert1, 1\rangle - \lvert1, -1\rangle\big) \\ &i\,\lvert1, 0\rangle \end{aligned} \]</div>
+      <p>의 셋이 모두 그대로이고 정규직교 기저를 이룬다. (나) \((-1)^{3/2-m}\)은 \(m = \tfrac32, \tfrac12, -\tfrac12, -\tfrac32\)에서 \(+, -, +, -\)이다. \(\lvert\tfrac32\rangle \to \lvert{-}\tfrac32\rangle \to -\lvert\tfrac32\rangle\)처럼 두 번 작용시키면 언제나 \(-1\)이 나오므로, 그대로인 상태가 하나도 없다.</p>
+      <p><b>확인.</b> (가)의 세 상태는 \(S_y\), \(S_x\), \(S_z\)의 고유값 0인 상태다(순서대로, 위상까지). 스핀이 어느 쪽도 가리키지 않으니 뒤집어도 그대로다.</p>
+      <p><b>어디에 쓰이나.</b> 그대로인 기저가 있느냐 없느냐가 7.7절에서 축퇴가 풀리느냐 남느냐로 바뀐다. <a href="ch17.html#eq-dirac-spin-operator">17장의 디랙 스피너</a>에도 같은 연산을 쓴다.</p>
+    </div>
+    <p>두 번 작용시키자. \(iS_y\)의 행렬이 실수이므로 \(\mathcal K\)는 \(e^{-i\pi S_y/\hbar}\)와 교환하고 \(\Theta^2 = e^{-2\pi iS_y/\hbar}\mathcal K^2\), 곧 \(2\pi\) 회전이다.</p>
+    <div class="formula" id="eq-time-reversal-squared">\[ \Theta^2 = (-1)^{2s} \]</div>
+    <p>전자 \(N\)개이면 전자마다 \(-1\)이 하나씩 나와 \(\Theta^2 = (-1)^N\)이다. (원자핵의 스핀까지 세면 그 몫도 곱한다.) 이 부호는 관례로 없앨 수 없다(<a class="ref" href="#prob-antiunitary-square"></a>).</p>
+    <div class="callout warn"><strong>교재마다 다른 위상</strong><p>사쿠라이는 \(\Theta\lvert j, m\rangle = i^{2m}\lvert j, -m\rangle\)로 쓴다. 스핀 상태에서 \(s - m\)이 정수이므로 이 책의 부호는 \((-1)^{s-m} = i^{-2s}\,i^{2m}\)이고, 차이는 \(m\)과 상관없는 \(i^{-2s}\)뿐이다. 궤도 상태의 \((-1)^m = i^{2m}\)은 두 책이 같고, 둘을 합친 상태에서는 차이가 \((-1)^l\,i^{-2j}\)이다(<a class="ref" href="#prob-time-reversal-coupled-state"></a>). 어느 경우든 전체 위상이 다를 뿐 \(\Theta^2\)과 모든 확률은 같다. 스핀 ½에서 이 책의 관례는 \(\Theta\lvert+\rangle = \lvert-\rangle\), \(\Theta\lvert-\rangle = -\lvert+\rangle\)이다.</p></div>
+
+    <h3 id="s6-invariance">시간 반전 대칭</h3>
+    <p>\(\Theta H\Theta^{-1} = H\)이면 \(H\)가 시간 반전 대칭이라고 한다. 이때 \(\Theta\,i\,\Theta^{-1} = -i\) 때문에 시간 전개의 방향이 뒤집힌다.</p>
+    <div class="formula" id="eq-time-reversed-evolution">\[ \Theta\,e^{-iHt/\hbar}\,\Theta^{-1} = e^{+iHt/\hbar} \]</div>
+    <p>\(\lvert\psi(t)\rangle\)가 해이면 \(\Theta\lvert\psi(-t)\rangle\)도 해다. 연산자마다 두 이산 대칭에서 받는 부호는 다음과 같다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>양</th><th>\(\Pi\)</th><th>\(\Theta\)</th><th>양</th><th>\(\Pi\)</th><th>\(\Theta\)</th></tr></thead>
+      <tbody>
+        <tr><td>\(\mathbf r\)</td><td>−</td><td>+</td><td>\(\mathbf L\cdot\mathbf S\)</td><td>+</td><td>+</td></tr>
+        <tr><td>\(\mathbf p\)</td><td>−</td><td>−</td><td>\(\mathbf S\cdot\mathbf p\)</td><td>−</td><td>+</td></tr>
+        <tr><td>\(\mathbf L, \mathbf S, \mathbf J\)</td><td>+</td><td>−</td><td>\(\mathbf S\cdot\mathbf B\)</td><td>+</td><td>+</td></tr>
+        <tr><td>\(\mathbf E\)</td><td>−</td><td>+</td><td>\(\mathbf S\cdot\mathbf E\)</td><td>−</td><td>−</td></tr>
+        <tr><td>\(\mathbf B\)</td><td>+</td><td>−</td><td>\(\mathbf r\cdot\mathbf E\)</td><td>+</td><td>+</td></tr>
+      </tbody>
+    </table></div>
+    <p>\(\mathbf E\)와 \(\mathbf B\)의 부호는 장을 만드는 전하와 전류까지 함께 뒤집었을 때의 것이다. 바깥에서 건 장은 실험 장치의 일부라 뒤집히지 않는다. 그래서 정전기장 속의 \(H = \mathbf p^2/(2M) + V(\mathbf r)\)는 시간 반전 대칭이고, 스핀-궤도 결합을 더해도 그렇다. <b>바깥 자기장은 시간 반전 대칭을 깬다.</b> \(-\boldsymbol\mu\cdot\mathbf B\)에서 스핀만 뒤집히기 때문이다.</p>
+    <div class="box thm" id="thm-time-reversal-real-wavefunction"><div class="box-h">실수 파동함수</div>
+      <p>스핀이 없는 입자의 해밀토니안이 시간 반전 대칭이면, 고유 공간마다 실수 함수로 된 기저를 고를 수 있다. 축퇴가 없는 준위의 고유함수는 위상 인수를 빼면 실수이고, 그 상태에서 \(\langle\mathbf p\rangle = 0\), \(\langle\mathbf L\rangle = 0\)이며 확률 흐름은 어디서나 0이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(\Theta = \mathcal K\)이므로 \(\psi\)가 고유함수이면 \(\psi^*\)도 같은 에너지의 고유함수다(<a class="ref" href="#thm-symmetry-conservation"></a>의 3). \(\operatorname{Re}\psi\)와 \(\operatorname{Im}\psi\)도 고유 공간에 들고, 기저의 모든 함수를 이렇게 바꾼 것 가운데 일차 독립인 것을 고르면 실수 기저가 된다. 직교화의 계수도 실수로 고를 수 있다. 축퇴가 없으면 \(\operatorname{Re}\psi\)와 \(\operatorname{Im}\psi\)가 비례하므로 \(\psi\)는 실수 함수에 상수를 곱한 것이다. 실수 함수에서 확률 흐름 \(\tfrac\hbar M\operatorname{Im}(\psi^*\nabla\psi)\)은 0이다. \(\mathbf p\)와 \(\mathbf L\)은 \(\mathcal K\)에서 부호가 바뀌므로 식 <a class="ref" href="#eq-antiunitary-matrix-element"></a>에서 \(\phi = \psi = \mathcal K\psi\)로 두면 기댓값이 그 부호를 바꾼 것과 같다.</p>
+      </details>
+    </div>
+    <p>스핀이 없는 시간 반전은 서로 켤레인 두 상태를 묶는다. \(T(a)\)의 고유값이 \(e^{-iKa}\)인 블로흐 함수의 켤레는 고유값이 \(e^{iKa}\)이고 에너지가 같다. \(\pm K\)의 축퇴 \(E_n(-K) = E_n(K)\)은 반사 대칭이 없는 결정에서도 남는다. 병진군의 기약 표현은 모두 1차원이므로 이 축퇴는 군이 아니라 켤레에서 온다(<a href="../../math-phys-grad/chapters/ch02.html#prob-real-irrep-z3">대학원 수리 2장의 바람개비 퍼텐셜 문제</a>).</p>
+    <div class="box ex" id="ex-time-reversed-packet"><div class="box-h">퍼진 파속을 되모으기</div>
+      <p>시각 0에 폭이 \(\sigma\)인 정지한 가우스 파속(<a href="ch02.html#def-gaussian-wave-packet">2장 정의 2.5</a>)이 자유롭게 퍼져 시각 \(t_0\)에 \(\psi(x, t_0)\)가 되었다. 이때 파동함수를 \(\psi^*(x, t_0)\)로 바꾸고 다시 놓아둔다. (가) 시각 \(t_0 + t\)의 상태를 구하라. (나) 폭은 어떻게 변하는가? (다) 대신 \(\lvert\psi(x, t_0)\rvert\)로 바꾸면 되모이는가?</p>
+      <p><b>풀이.</b> (가) \(\Theta = \mathcal K\)이고 \(U(t) = e^{-iHt/\hbar}\)라 하면 식 <a class="ref" href="#eq-time-reversed-evolution"></a>에서 \(U(t)\,\Theta = \Theta\,U(-t)\)이다. 따라서 \(U(t)\,\Theta\,\psi(t_0) = \Theta\,\psi(t_0 - t)\), 곧 \(\psi^*(x, t_0 - t)\)이다. (나) <a href="ch03.html#eq-wave-packet-spreading">3장 식 (3.46)</a>의 폭을 거꾸로 밟아 \(t = t_0\)에 \(\sigma\)가 되고, 그 뒤에는 다시 퍼진다. (다) 되모이지 않는다. \(\lvert\psi(x, t_0)\rvert\)는 폭이 넓은 새 최소 불확정성 파속이라 그때부터 퍼진다.</p>
+      <p><b>확인.</b> 확률 밀도는 \(\psi\)와 \(\psi^*\)가 똑같다. 바뀐 것은 위상의 기울기, 곧 위치마다의 운동량의 방향이다. 오른쪽으로 달아나던 부분이 왼쪽으로 돌아온다.</p>
+      <p><b>어디에 쓰이나.</b> 3장의 스핀 메아리가 이것의 스핀 판이다. 산란에서는 나가는 파동과 들어오는 파동을 맞바꾸어 <a href="ch13.html#def-s-operator">13장 정의 13.4</a>의 \(S\) 연산자에 대칭을 준다(<a class="ref" href="#prob-time-reversal-s-matrix"></a>).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 7.7 -->
+  <section id="s7">
+    <h2>크라머스 축퇴</h2>
+    <p>자유로운 이온의 준위는 회전 대칭 덕분에 여러 겹이다. 이온을 결정에 넣으면 이웃 이온들의 전기장이 회전 대칭을 깨고, 결정이 비뚤어질수록 준위가 더 잘게 갈라진다. 그런데 전자가 홀수 개인 이온에서는 결정이 아무리 비뚤어져도 두 겹이 끝까지 남는다(H. A. Kramers, Proc. Acad. Sci. Amsterdam 33, 959 (1930). 핵 스핀의 작은 효과는 뺀 말이다). 공간의 대칭이 하나도 없는데 축퇴가 남는다면 까닭은 공간 밖에 있어야 한다. 이 절은 그 까닭이 \(\Theta^2 = -1\)임을 보이고, 같은 대칭이 입자의 전기 쌍극자 모멘트를 금지한다는 것을 유도한다.</p>
+
+    <h3 id="s7-kramers">크라머스 정리</h3>
+    <div class="box thm" id="thm-kramers-degeneracy"><div class="box-h">크라머스 정리</div>
+      <p>반유니타리 연산자 \(\Theta\)가 \(\Theta H\Theta^{-1} = H\)이고 \(\Theta^2 = -1\)이라 하자. \(\Theta\)가 시간 반전이면 식 <a class="ref" href="#eq-time-reversal-squared"></a>에서 뒤의 조건은 계의 전체 각운동량이 반정수라는 뜻이다. 그러면 \(\lvert\psi\rangle\)와 \(\Theta\lvert\psi\rangle\)는 언제나 직교하고, \(H\)의 고유 공간은 유한 차원이면 모두 짝수 차원이다.</p>
+      <p>특히 반정수 스핀을 가진 입자가 원자핵까지 세어 홀수 개인 계의 준위는, \(H\)가 시간 반전 대칭인 한 적어도 두 겹이다. 핵 스핀을 무시할 때만 전자의 수로 말할 수 있다.</p>
+    </div>
+    <p><b>증명.</b> (1) 식 <a class="ref" href="#eq-antiunitary-definition"></a>의 둘째 줄은 \(\langle\Theta\phi\vert\Theta\chi\rangle = \langle\chi\vert\phi\rangle\)이다. \(\phi = \psi\), \(\chi = \Theta\psi\)를 넣으면</p>
+    <div class="formula" id="eq-kramers-orthogonality">\[ \begin{aligned} \langle\Theta\psi\vert\psi\rangle &= \langle\Theta\psi\vert\Theta(\Theta\psi)\rangle \\ &= -\langle\Theta\psi\vert\psi\rangle \end{aligned} \]</div>
+    <p>이므로 0이다. 둘째 줄에서 \(\Theta^2 = -1\)을 썼다. (2) <a class="ref" href="#thm-symmetry-conservation"></a>의 3에 따라 \(\Theta\)는 고유 공간 \(V_E\)를 그 자신으로 보낸다. \(\lvert\psi_1\rangle \in V_E\)를 하나 고르면 \(\Theta\lvert\psi_1\rangle\)도 \(V_E\)에 들고 (1)에 따라 직교한다. (3) 이 둘과 직교하는 \(\lvert\phi\rangle \in V_E\)가 더 있으면 \(\Theta\lvert\phi\rangle\)도 둘과 직교한다. \(\langle\Theta\phi\vert\Theta\psi_1\rangle = \langle\phi\vert\psi_1\rangle^* = 0\)이고, \(\langle\Theta\phi\vert\psi_1\rangle = -\langle\Theta\phi\vert\Theta(\Theta\psi_1)\rangle = -\langle\phi\vert\Theta\psi_1\rangle^* = 0\)이기 때문이다. 그래서 남은 공간에서 같은 일을 되풀이할 수 있고, 차원은 둘씩 줄어 정확히 0이 된다. ∎</p>
+    <p>증명은 \(H\)의 꼴을 묻지 않는다. 결정장이 어떤 모양이든, 스핀-궤도 결합과 전자끼리의 반발이 있든 상관없다. \(\Theta^2 = +1\)이면 (1)이 아무것도 말하지 않고, 축퇴가 있어야 할 까닭도 없다. 무엇까지 세느냐가 중요하다. 수소 원자는 전자가 하나지만 양성자의 스핀까지 세면 스핀 ½이 둘이라 \(\Theta^2 = +1\)이고, 두 스핀의 상호작용이 가른 전체 스핀 0(\(F = 0\))의 준위는 실제로 한 겹이다(<a href="ch06.html#ex-hydrogen-two-spins">6장 예제 6.1</a>). 이 갈라짐은 \(6\times10^{-6}\) eV로 작아서, 그보다 거칠게 보면 전자만 센 두 겹이 맞는다.</p>
+
+    <div class="box calc" id="calc-kramers-spin-half"><div class="box-h">스핀 ½의 시간 반전: 작용, 제곱, 직교성</div>
+      <p>\(\Theta = -i\sigma_y\mathcal K\)를 \(\lvert\pm\rangle\) 기저에서 손으로 작용시키고, 시간 반전과 교환하는 2×2 해밀토니안을 모두 찾는다.</p>
+      <p><b>계산.</b> (1) <i>행렬.</i> \(-i\sigma_y = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\)이므로</p>
+      <div class="formula" id="eq-theta-spin-half">\[ \Theta\begin{pmatrix} \alpha \\ \beta \end{pmatrix} = \begin{pmatrix} -\beta^* \\ \alpha^* \end{pmatrix} \]</div>
+      <p>이다. \((1, 0)\)을 넣으면 \((0, 1)\), \((0, 1)\)을 넣으면 \((-1, 0)\)이다. (2) <i>제곱.</i> \((-\beta^*, \alpha^*)\)에 다시 쓰면 \((-\alpha, -\beta)\)이다. (3) <i>직교성.</i> \(\langle\psi\vert\Theta\psi\rangle = \alpha^*(-\beta^*) + \beta^*\alpha^* = 0\)이다. (4) <i>방향.</i> \(\lvert{+}\hat{\mathbf n}\rangle = (\cos\tfrac\theta2, e^{i\phi}\sin\tfrac\theta2)\)는 \((-e^{-i\phi}\sin\tfrac\theta2, \cos\tfrac\theta2)\)가 된다. <a href="ch01.html#eq-spin-half-state">1장 식 (1.5)</a>의 \(\lvert{-}\hat{\mathbf n}\rangle\)와 같다.</p>
+      <p>(5) <i>해밀토니안.</i> 2×2 에르미트 행렬은 \(H = h_0\mathbf 1 + \mathbf h\cdot\boldsymbol\sigma\)이다. \(\Theta\boldsymbol\sigma\Theta^{-1} = -\boldsymbol\sigma\)이고 \(h_0\), \(\mathbf h\)는 실수이므로 \(\Theta H\Theta^{-1} = h_0\mathbf 1 - \mathbf h\cdot\boldsymbol\sigma\)이다. 대칭이면 \(\mathbf h = 0\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\Theta\lvert+\rangle = \lvert-\rangle\), \(\Theta\lvert-\rangle = -\lvert+\rangle\), \(\Theta^2 = -1\), \(\langle\psi\vert\Theta\psi\rangle = 0\)이고 \(\Theta\)는 스핀의 방향을 뒤집는다. 시간 반전 대칭인 2×2 해밀토니안은 \(h_0\mathbf 1\)뿐이라 준위가 두 겹이다.</p>
+      <p><b>확인.</b> \(\mathbf h\cdot\boldsymbol\sigma\)는 자기장 속의 스핀이고 준위는 \(h_0 \pm \lvert\mathbf h\rvert\)로 갈라진다. 전기장은 스핀 ½ 하나를 가를 수 없고 자기장만 가를 수 있다.</p>
+    </div>
+    <p>궤도 상태가 여럿이면 시간 반전 대칭인 해밀토니안도 여러 가지다. \(i\)의 부호가 바뀌는 것이 \(\boldsymbol\sigma\)의 부호를 상쇄하면 되므로</p>
+    <div class="formula" id="eq-time-reversal-invariant-matrix">\[ H = A\otimes\mathbf 1 + i\sum_{k=1}^3B_k\otimes\sigma_k \]</div>
+    <p>이고, \(A\)는 실수 대칭 행렬, \(B_k\)는 실수 반대칭 행렬이다. 뒤의 항이 스핀-궤도 결합의 일반형이다(실수 궤도 기저에서 \(\mathbf L\)의 행렬은 순허수이고 반대칭이다).</p>
+
+    <div class="box code" id="code-kramers-degeneracy" data-run="python" data-packages="numpy" data-check="calc-kramers-spin-half">
+      <div class="box-h">무작위 해밀토니안의 두 겹 준위</div>
+      <p><a class="ref" href="#calc-kramers-spin-half"></a>의 결과를 확인한 뒤, 궤도 상태 셋과 스핀 ½ 하나의 6차원 공간에서 식 <a class="ref" href="#eq-time-reversal-invariant-matrix"></a>의 행렬을 무작위로 만들어 대각화한다. 자기장 항을 더한 것과 견준다. 이어서 스핀을 다섯 개까지 늘린다. 이때는 무작위 에르미트 행렬 \(X\)에서 \(H = X + \Theta X\Theta^{-1}\)를 만든다. \(\Theta = W\mathcal K\)이면 \(\Theta X\Theta^{-1} = WX^*W^\dagger\)이다.</p>
+      <pre><code class="language-python">import numpy as np
+from functools import reduce
+
+one, up = np.eye(2), np.array([1.0, 0.0])
+sig = [np.array([[0, 1], [1, 0]], complex),
+       np.array([[0, -1j], [1j, 0]]), np.diag([1.0 + 0j, -1.0])]
+
+# 1) 손 계산 7.2: Θ = -iσ_y K를 켓에 작용시킨다
+W = -1j * sig[1]                        # 실수 행렬 [[0, -1], [1, 0]]
+Theta = lambda psi: W @ psi.conj()
+dn = np.array([0.0, 1.0])
+assert np.allclose(Theta(up), dn) and np.allclose(Theta(dn), -up)
+psi = np.array([0.6, 0.8 * np.exp(0.4j)])
+assert abs(np.vdot(psi, Theta(psi))) &lt; 1e-12
+assert np.allclose(Theta(1j * psi), -1j * Theta(psi))
+arrow = lambda v: np.array([np.vdot(v, s @ v).real for s in sig])
+assert np.allclose(arrow(Theta(psi)), -arrow(psi))
+
+# 2) 스핀 1/2 하나와 궤도 상태 셋: H = A + iΣB_kσ_k
+rng = np.random.default_rng(0)
+M = rng.normal(size=(4, 3, 3))
+H = np.kron(M[0] + M[0].T, one).astype(complex)
+for k in range(3):                      # B_k는 실수 반대칭
+    H += 1j * np.kron(M[k + 1] - M[k + 1].T, sig[k])
+U = np.kron(np.eye(3), W)               # Θ = U K
+assert np.allclose(U @ H.conj() @ U.T, H)
+Hb = H + 0.3 * np.kron(np.eye(3), sig[2])      # 자기장
+for name, X in [("B=0  ", H), ("B=0.3", Hb)]:
+    E = np.linalg.eigvalsh(X)
+    print(name, " ".join(f"{e:8.4f}" for e in E))
+E = np.linalg.eigvalsh(H)
+assert np.allclose(E[::2], E[1::2]) and np.diff(E[::2]).min() &gt; 0.1
+
+# 3) 넓히기: 스핀 n개와 궤도 상태 셋, H = X + ΘXΘ^-1
+for n in range(1, 6):
+    U = np.kron(np.eye(3), reduce(np.kron, [W] * n))
+    d = len(U)
+    X = rng.normal(size=(d, d)) + 1j * rng.normal(size=(d, d))
+    X = X + X.conj().T
+    H = X + U @ X.conj() @ U.T
+    sq = (U @ U.conj())[0, 0].real       # Θ^2 = U U*
+    E = np.linalg.eigvalsh(H)
+    pair = np.diff(E)[::2]               # 둘씩 묶은 차이
+    deg = 2 if abs(pair).max() &lt; 1e-10 else 1
+    assert deg == (2 if n % 2 else 1)
+    print(f"{n}  {d:3d}  {sq:+.0f}   {deg}")</code></pre>
+      <pre class="code-out"><code>B=0    -3.5148  -3.5148  -1.8600  -1.8600   3.1475   3.1475
+B=0.3  -3.7926  -3.2447  -2.0476  -1.6901   3.0057   3.3146
+1    6  -1   2
+2   12  +1   1
+3   24  -1   2
+4   48  +1   1
+5   96  -1   2</code></pre>
+      <p class="code-note">앞의 두 줄은 여섯 준위다. 공간 대칭이 전혀 없는데도 둘씩 같고, 자기장을 걸면 모두 갈라진다. 뒤의 다섯 줄은 스핀의 수 \(n\), 차원 \(3\cdot2^n\), \(\Theta^2\), 축퇴도다. 홀수이면 모든 준위가 두 겹이고 짝수이면 한 겹이다.</p>
+    </div>
+
+    <div class="box ex" id="ex-crystal-field-spin"><div class="box-h">비뚤어진 결정 속의 스핀 1과 스핀 3/2</div>
+      <p>결정 속 이온의 전체 스핀 \(S\)에 \(H = [DS_z^2 + D'(S_x^2 - S_y^2)]/\hbar^2\)이 작용한다. \(D\)는 한 축으로 늘어난 정도, \(D'\)은 그 축 둘레로 비뚤어진 정도다. (가) Ni²⁺(전자 26개, \(S = 1\))와 (나) Cr³⁺(전자 21개, \(S = \tfrac32\))의 준위를 구하라. 핵 스핀은 무시한다. (다) 두 결과의 차이를 설명하라.</p>
+      <p><b>풀이.</b> \(S_x^2 - S_y^2 = \tfrac12(S_+^2 + S_-^2)\)은 \(m\)을 2만큼 바꾼다. (가) \(m = 0\)은 혼자 있고 에너지가 0이다. \(m = \pm1\)은 대각 성분 \(D\), 사이의 원소 \(\tfrac12\sqrt2\sqrt2\,D' = D'\)이므로 \(D \pm D'\)이다. (나) \(m = \tfrac32\)는 \(-\tfrac12\)과, \(m = -\tfrac32\)는 \(\tfrac12\)과 섞인다. 두 블록 모두 대각 성분이 \(\tfrac94D\), \(\tfrac14D\)이고 사이의 원소가 \(\tfrac12\sqrt3\cdot2\,D' = \sqrt3\,D'\)이다. 블록이 같으므로 준위는</p>
+      <div class="formula" id="eq-crystal-field-levels">\[ \tfrac54D \pm \sqrt{D^2 + 3D'^2} \]</div>
+      <p>가 각각 두 겹이다. (다) \(H\)는 \(\mathbf S\)의 2차식이라 시간 반전 대칭이다. 전자가 짝수이면 \(\Theta^2 = +1\)이어서 축퇴가 모두 풀릴 수 있고, 홀수이면 \(\Theta^2 = -1\)이어서 두 겹이 남는다.</p>
+      <p><b>확인.</b> \(D' = 0\)이면 스핀 3/2의 준위는 \(\tfrac94D\)와 \(\tfrac14D\)로 \(m = \pm\tfrac32\)와 \(m = \pm\tfrac12\)이다. 준위의 평균은 \(\tfrac54D = \tfrac13S(S{+}1)D\)로 \(D'\)과 상관없다.</p>
+      <p><b>어디에 쓰이나.</b> 전자 스핀 공명은 이 두 겹을 자기장으로 갈라 그 간격에 맞는 마이크로파를 흡수시키는 실험이다. 갈라짐의 크기는 <a href="ch10.html#eq-zeeman-weak">10장의 약한 장의 제이만 효과</a>처럼 계산한다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 246" role="img" aria-label="스핀 1의 세 준위. 결정이 비뚤어지면 축퇴해 있던 두 준위가 갈라져 모두 한 겹이 된다"><text x="10.0" y="20.0" class="t">(가) 전자가 짝수 개 (스핀 1)</text><rect x="200" y="36" width="150" height="180" class="f-acc-soft" style="stroke:none;opacity:.5"/><path d="M40,200 C53.3,200 66.7,200 80,200 C93.3,200 106.7,200 120,200 C133.3,200 146.7,200 160,200 C173.3,200 186.7,200 200,200" class="s-acc2" style="stroke-width:2.4"/><path d="M200,200 C210,200 220,200 230,200 C240,200 250,200 260,200 C270,200 280,200 290,200 C300,200 310,200 320,200 C330,200 340,200 350,200" class="s-acc2" style="stroke-width:2.4"/><path d="M40,105 C53.3,107.4 66.7,109.8 80,112.1 C93.3,114.5 106.7,116.9 120,119.2 C133.3,121.6 146.7,124 160,126.4 C173.3,128.8 186.7,131.1 200,133.5" class="s-acc2" style="stroke-width:2.4"/><path d="M200,133.5 C210,133.5 220,133.8 230,134.5 C240,135.2 250,136.1 260,137.3 C270,138.5 280,139.9 290,141.5 C300,143.1 310,144.8 320,146.7 C330,148.5 340,150.5 350,152.5" class="s-acc2" style="stroke-width:2.4"/><path d="M40,105 C53.3,102.6 66.7,100.2 80,97.9 C93.3,95.5 106.7,93.1 120,90.8 C133.3,88.4 146.7,86 160,83.6 C173.3,81.2 186.7,78.9 200,76.5" class="s-acc2" style="stroke-width:2.4"/><path d="M200,76.5 C210,76.5 220,76.2 230,75.5 C240,74.8 250,73.9 260,72.7 C270,71.5 280,70.1 290,68.5 C300,66.9 310,65.2 320,63.3 C330,61.5 340,59.5 350,57.5" class="s-acc2" style="stroke-width:2.4"/><line x1="40.0" y1="216.0" x2="356.0" y2="216.0" class="s-line"/><line x1="200.0" y1="40.0" x2="200.0" y2="216.0" class="s-line" stroke-dasharray="4 4"/><text x="120.0" y="236.0" class="t-dim" text-anchor="middle">결정이 비뚤어진다 →</text><text x="275.0" y="236.0" class="t-dim" text-anchor="middle">자기장을 건다 →</text></svg><svg viewBox="0 0 380 246" role="img" aria-label="스핀 2분의 3의 네 준위. 결정이 비뚤어져도 두 겹인 준위 둘로 남고, 자기장을 걸면 넷으로 갈라진다"><text x="10.0" y="20.0" class="t">(나) 전자가 홀수 개 (스핀 3/2)</text><rect x="200" y="36" width="150" height="180" class="f-acc-soft" style="stroke:none;opacity:.5"/><path d="M40,192 C53.3,192 66.7,192.2 80,192.5 C93.3,192.8 106.7,193.2 120,193.9 C133.3,194.5 146.7,195.2 160,196.1 C173.3,197 186.7,198 200,199.1" class="s-acc" style="stroke-width:4"/><path d="M200,199.1 C210,199.7 220,200.3 230,200.9 C240,201.5 250,202.1 260,202.7 C270,203.3 280,203.9 290,204.6 C300,205.2 310,205.8 320,206.5 C330,207.1 340,207.8 350,208.4" class="s-acc" style="stroke-width:2.4"/><path d="M200,199.1 C210,198.5 220,198 230,197.4 C240,196.9 250,196.3 260,195.8 C270,195.3 280,194.8 290,194.3 C300,193.8 310,193.3 320,192.9 C330,192.4 340,192 350,191.6" class="s-acc" style="stroke-width:2.4"/><path d="M40,80 C53.3,80 66.7,79.8 80,79.5 C93.3,79.2 106.7,78.8 120,78.1 C133.3,77.5 146.7,76.8 160,75.9 C173.3,75 186.7,74 200,72.9" class="s-acc" style="stroke-width:4"/><path d="M200,72.9 C210,75 220,77 230,79.1 C240,81.1 250,83.2 260,85.2 C270,87.2 280,89.2 290,91.2 C300,93.1 310,95.1 320,97 C330,99 340,100.9 350,102.8" class="s-acc" style="stroke-width:2.4"/><path d="M200,72.9 C210,70.8 220,68.7 230,66.6 C240,64.6 250,62.5 260,60.3 C270,58.2 280,56.1 290,54 C300,51.9 310,49.7 320,47.6 C330,45.5 340,43.3 350,41.2" class="s-acc" style="stroke-width:2.4"/><line x1="40.0" y1="216.0" x2="356.0" y2="216.0" class="s-line"/><line x1="200.0" y1="40.0" x2="200.0" y2="216.0" class="s-line" stroke-dasharray="4 4"/><text x="120.0" y="236.0" class="t-dim" text-anchor="middle">결정이 비뚤어진다 →</text><text x="275.0" y="236.0" class="t-dim" text-anchor="middle">자기장을 건다 →</text></svg></div>
+      <figcaption><b>그림 7-5.</b> <a class="ref" href="#ex-crystal-field-spin"></a>의 준위. 왼쪽 절반에서 \(D'/D\)가 0에서 0.3까지 커지고, 오른쪽 절반에서는 \(D'/D = 0.3\)을 고정하고 \(z\)축으로 자기장을 건다(\(S_z\)에 비례하는 항). 굵은 선은 두 겹인 준위다.</figcaption>
+    </figure>
+
+    <h3 id="s7-edm">전기 쌍극자 모멘트의 금지</h3>
+    <p>중성자에는 자기 모멘트가 있다. 스핀 방향으로 전하도 치우쳐 있어 전기 쌍극자 모멘트까지 가질 수 있을까? 회전 대칭만으로는 막을 수 없다. \(\mathbf d\)가 \(\mathbf J\)에 비례하면 되기 때문이다. 그러나 앞의 표에서 두 벡터는 두 이산 대칭 모두에서 부호가 어긋난다.</p>
+    <div class="box thm" id="thm-edm-forbidden"><div class="box-h">전기 쌍극자 모멘트의 금지</div>
+      <p>\(H\)가 회전 대칭이고, 한 준위의 고유 공간이 각운동량 \(j\)의 \(2j + 1\)개 상태 \(\lvert j, m\rangle\)뿐이라 하자. \(H\)가 패리티 대칭이거나 시간 반전 대칭이면, 이 준위의 모든 상태에서 \(\langle\mathbf d\rangle = 0\)이다(\(\mathbf d = \sum_iq_i\mathbf r_i\)).</p>
+    </div>
+    <p><b>증명.</b> <i>패리티.</i> \(\Pi\)는 고유 공간을 지키고 \(\mathbf J\)와 교환하므로, 기약인 이 공간에서 상수 \(\pm1\)이고(<a href="../../math-phys-grad/chapters/ch02.html#thm-schur-lemma">대학원 수리 2장의 슈어 보조정리</a>. 회전군처럼 유한하지 않은 군에도 성립한다), \(\mathbf d\)는 홀이므로 <a class="ref" href="#thm-parity-selection-rule"></a>에 따라 공간 안의 행렬 원소가 모두 0이다.</p>
+    <p><i>시간 반전.</i> \(\langle d_z\rangle_m\)을 \(\lvert j, m\rangle\)에서의 기댓값이라 하자. (1) \(\Theta\)는 \(J_z\)의 부호를 바꾸고 고유 공간을 지키므로 \(\Theta\lvert j, m\rangle\)는 \(\lvert j, -m\rangle\)에 위상을 곱한 것이다. \(\Theta d_z\Theta^{-1} = d_z\)이므로 식 <a class="ref" href="#eq-antiunitary-matrix-element"></a>에서 \(\langle d_z\rangle_m = \langle d_z\rangle_{-m}\)이다. (2) \(y\)축 둘레의 \(180°\) 회전도 \(\lvert j, m\rangle\)를 \(\lvert j, -m\rangle\)로 보내지만 \(d_z\)의 부호를 바꾼다. 그래서 \(\langle d_z\rangle_m = -\langle d_z\rangle_{-m}\)이다. 두 식에서</p>
+    <div class="formula" id="eq-edm-zero">\[ \langle d_z\rangle_m = -\langle d_z\rangle_{-m} = -\langle d_z\rangle_m \]</div>
+    <p>이므로 \(\langle d_z\rangle_m = 0\)이다. (3) \([J_z, d_z] = 0\)이므로 고유 공간에서 \(d_z\)의 행렬은 대각이고, 대각 성분이 모두 0이므로 행렬 전체가 0이다. 돌리면 \(d_x\)와 \(d_y\)도 0이다. ∎</p>
+    <p>따라서 <b>0이 아닌 전기 쌍극자 모멘트는 패리티와 시간 반전이 둘 다 깨졌다는 증거다.</b> 약한 상호작용이 패리티를 깨므로 관심은 시간 반전 쪽에 있다. 표에 실린 분자의 쌍극자 모멘트는 이 정리와 부딪치지 않는다. NH₃에서는 패리티가 반대인 준위가 \(\Delta\)만큼 옆에 있어 작은 전기장으로도 섞인다(<a class="ref" href="#ex-ammonia-stark"></a>). 장에 비례하는 에너지는 \(\Delta\)보다 큰 장에서만 나타난다.</p>
+    <div class="box ex" id="ex-neutron-edm"><div class="box-h">중성자의 전기 쌍극자 모멘트를 재는 법</div>
+      <p>중성자에 \(H = -(\mu_nB + d_n\mathcal E)\,\sigma_z\)가 작용한다고 하자. 자기장 \(B\)와 전기장 \(\mathcal E\)는 \(z\)축에 나란하거나 반대다. (가) \(\mathcal E\)의 방향을 뒤집을 때 세차 진동수의 변화를 구하라. (나) \(d_n = 1.0\times10^{-26}\) \(e\)·cm, \(\mathcal E = 10\) kV/cm에서 값을 구하라.</p>
+      <p><b>풀이.</b> (가) 두 준위의 차이는 \(2(\mu_nB \pm d_n\mathcal E)\)이고 세차 진동수는 이것을 \(2\pi\hbar\)로 나눈 것이다. 뒤집을 때 자기장의 몫은 상쇄되고</p>
+      <div class="formula" id="eq-edm-frequency-shift">\[ \delta f = \frac{4d_n\mathcal E}{2\pi\hbar} \]</div>
+      <p>만 남는다. (나) \(d_n\mathcal E = 10^{-26}\times10^4 = 10^{-22}\) eV이므로 \(\delta f = 4\times10^{-22}/(4.136\times10^{-15}) = 9.7\times10^{-8}\) Hz이다. 넉 달에 한 바퀴쯤 어긋나는 차이다.</p>
+      <p><b>확인.</b> \(\sigma_z\mathcal E\)는 \(\Pi\)와 \(\Theta\) 모두에서 홀이고 \(\sigma_zB\)는 둘 다에서 짝이다(앞의 표). 측정값은 \(d_n = (0.0 \pm 1.1 \pm 0.2)\times10^{-26}\) \(e\)·cm로 0과 맞는다(C. Abel 외, Phys. Rev. Lett. 124, 081803 (2020)). 전자의 상한은 \(4.1\times10^{-30}\) \(e\)·cm이다(T. S. Roussy 외, Science 381, 46 (2023), 90% 신뢰 수준).</p>
+      <p><b>어디에 쓰이나.</b> 강한 상호작용의 장에는 \(\Pi\)와 \(\Theta\)를 함께 깨는 항 \(\mathbf E\cdot\mathbf B\)가 들어갈 수 있다. 중성자의 측정값이 그 계수를 아주 작게 묶는다. 이 항이 어디서 오는지는 『양자장론』 21장의 이상과 이어진다.</p>
+    </div>
+    <div class="callout deep"><strong>CPT 정리</strong><p>로런츠 불변이고 국소적인 양자장론에서는 전하 켤레 \(C\), 패리티, 시간 반전을 모두 이어서 한 것이 언제나 대칭이다. 이것을 CPT 정리라 하고 여기서는 진술만 한다. 따라서 시간 반전이 깨지는 것과 \(C\Pi\)가 깨지는 것은 같은 일이다. 이 책의 비상대론적 해밀토니안에는 이런 제한이 없어서, \(\Pi\)와 \(\Theta\) 가운데 하나만 깨는 항도 손으로 적어 넣을 수 있다.</p></div>
+  </section>
+
+  <!-- ============================================================ 핵심 정리 -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>확률을 지키는 변환은 유니타리이거나 반유니타리다(<a class="ref" href="#thm-wigner-symmetry"></a>). \(UHU^{-1} = H\)이면 유니타리 \(U\)의 고유값마다의 확률이 보존되고, 서로 교환하지 않는 대칭이 있으면 준위가 축퇴한다(<a class="ref" href="#thm-symmetry-conservation"></a>).</li>
+      <li>패리티는 \(\mathbf r\)와 \(\mathbf p\)의 부호를 바꾸고 \(\mathbf J\)는 그대로 두며, \(\Pi\lvert l, m\rangle = (-1)^l\lvert l, m\rangle\)이다. 세 부호의 곱 \(\eta_a\eta_b\eta_O\)가 \(-1\)이면 \(\langle b\vert O\vert a\rangle = 0\)이다. 회전 대칭과 합치면 쌍극자 전이는 \(l' = l \pm 1\)이다.</li>
+      <li>주기 퍼텐셜의 정상 상태는 \(\psi_{nK} = e^{iKx}u_{nK}\)이고(<a class="ref" href="#thm-bloch"></a>), \(K\)는 \(2\pi/a\)의 정수배까지만 정해진다. 평균 속도는 \(\tfrac1\hbar dE_n/dK\)다.</li>
+      <li>델타 빗의 띠는 \(\cos Ka = \cos ka + \tfrac g{2k}\sin ka\)(산란 단위), 강결합 띠는 \(E = \varepsilon_0 - 2t\cos Ka\)다. 띠의 폭 \(4t\)는 옆 칸으로 새는 진폭이고, 바닥의 유효 질량은 \(\hbar^2/(2ta^2)\)이다.</li>
+      <li>시간 반전은 \(\Theta = e^{-i\pi S_y/\hbar}\mathcal K\)이고 반유니타리다. \(\mathbf r\)는 그대로, \(\mathbf p\)와 \(\mathbf J\)는 부호가 바뀌며, \(\Theta\lvert s, m\rangle = (-1)^{s-m}\lvert s, -m\rangle\), \(\Theta^2 = (-1)^{2s}\)이다. 핵 스핀을 무시하면 전자 \(N\)개에서 \((-1)^N\)이다.</li>
+      <li>시간 반전 대칭인 계에서 스핀이 없으면 고유함수를 실수로 고를 수 있고(<a class="ref" href="#thm-time-reversal-real-wavefunction"></a>), \(\Theta^2 = -1\)이면, 곧 전체 각운동량이 반정수이면 모든 준위가 짝수 겹이다(<a class="ref" href="#thm-kramers-degeneracy"></a>). 바깥 자기장처럼 시간 반전 대칭을 깨는 것만이 이 축퇴를 푼다. 핵 스핀을 무시하면 전자의 수가 홀수라는 말과 같다.</li>
+      <li>각운동량 말고는 축퇴가 없는 상태의 전기 쌍극자 모멘트는 패리티와 시간 반전 가운데 하나만 남아 있어도 0이다(<a class="ref" href="#thm-edm-forbidden"></a>).</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>2장(로런츠 군의 표현과 장)은 <a class="ref" href="#thm-wigner-symmetry"></a>에서 출발해 입자를 분류하고, 패리티와 시간 반전을 로런츠 군의 떨어진 조각으로 읽는다. 4장(디랙장과 벡터장의 양자화)에서 \(\Pi\)와 \(\Theta\)는 장 연산자에 작용하고, 이 장에서 스핀에 작용하지 않던 \(\Pi\)가 왼손과 오른손 스피너를 맞바꾼다. 21장(이상)은 고전 이론의 대칭이 양자 이론에서 깨지는 경우를 다룬다. 7.7절의 \(\mathbf E\cdot\mathbf B\)가 그곳에 나온다.</p></div>
+  </section>
+
+  <!-- ============================================================ 퀴즈 -->
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. \(\Pi H\Pi^{-1} = H\)이다. 짝도 홀도 아닌 정상 상태가 있다면?</p><div class="opts">
+        <button class="opt">있을 수 없다. \(H\)와 \(\Pi\)가 교환하므로</button>
+        <button class="opt" data-correct>그 준위는 축퇴했고, 짝인 상태와 홀인 상태가 함께 들어 있다</button>
+        <button class="opt">패리티가 깨진 것이다</button>
+        <button class="opt">시간이 지나면 짝이나 홀로 바뀐다</button>
+      </div><div class="quiz-exp"><a class="ref" href="#thm-parity-eigenstates"></a>은 축퇴가 없을 때만 모든 정상 상태에 패리티를 준다. 수소의 \(2s + 2p_0\)이 예다. 교환은 "짝·홀인 기저를 고를 수 있다"는 뜻이지 모든 고유 상태가 그렇다는 뜻이 아니다. 정상 상태이므로 시간이 지나도 위상만 바뀐다.</div></div>
+      <div class="quiz-q"><p>2. 패리티와 회전 대칭이 모두 허락하는 행렬 원소는?</p><div class="opts">
+        <button class="opt">\(\langle2s\vert z\vert3s\rangle\)</button>
+        <button class="opt">\(\langle1s\vert z\vert3d_0\rangle\)</button>
+        <button class="opt" data-correct>\(\langle2p_0\vert z\vert3d_0\rangle\)</button>
+        <button class="opt">\(\langle2p_0\vert z^2\vert3d_0\rangle\)</button>
+      </div><div class="quiz-exp">\(z\)는 홀이므로 \(l + l'\)이 홀수여야 하고, 벡터 연산자이므로 \(l\)이 1까지만 바뀐다. \(\langle1s\vert z\vert3d_0\rangle\)은 \(l + l' = 2\)라 패리티에서 막힌다. \(z^2\)은 짝이므로 \(p\)와 \(d\)를 잇지 못한다.</div></div>
+      <div class="quiz-q"><p>3. 블로흐 상태 \(\psi_{nK}\)에서 운동량을 재면?</p><div class="opts">
+        <button class="opt">언제나 \(\hbar K\)</button>
+        <button class="opt" data-correct>\(\hbar(K + 2\pi\nu/a)\) 가운데 하나. 평균은 \(\tfrac M\hbar dE_n/dK\)</button>
+        <button class="opt">\(-\hbar\pi/a\)와 \(\hbar\pi/a\) 사이의 아무 값</button>
+        <button class="opt">평균이 \(\hbar K\)인 연속 분포</button>
+      </div><div class="quiz-exp">\(\hbar K\)는 \(T(a)\)의 고유값의 이름이고 \(2\pi\hbar/a\)의 정수배만큼 모호하다. \(K = \pi/a\)의 \(\sin(\pi x/a)\)에서는 \(\pm\hbar\pi/a\)가 반반이고 평균이 0이었다(<a class="ref" href="#ex-bloch-zone-edge"></a>).</div></div>
+      <div class="quiz-q"><p>4. 강결합 사슬에서 벽을 높여 \(t\)를 반으로 줄였다. 띠의 폭과 바닥의 유효 질량은?</p><div class="opts">
+        <button class="opt">폭은 반, 질량도 반</button>
+        <button class="opt" data-correct>폭은 반, 질량은 두 배</button>
+        <button class="opt">폭은 그대로, 질량은 두 배</button>
+        <button class="opt">폭은 두 배, 질량은 반</button>
+      </div><div class="quiz-exp">폭은 \(4t\), 질량은 \(\hbar^2/(2ta^2)\)이다. 옆 칸으로 새기 어려울수록 띠가 평평하고 전자는 무겁게 움직인다. \(t \to 0\)이면 칸마다 갇힌 준위 \(N\)개의 에너지가 같아진다.</div></div>
+      <div class="quiz-q"><p>5. \(\Theta\lvert+\rangle = \lvert-\rangle\)일 때 \(\Theta\,\tfrac1{\sqrt2}(\lvert+\rangle + i\lvert-\rangle)\)는?</p><div class="opts">
+        <button class="opt">\(\tfrac1{\sqrt2}(\lvert-\rangle - i\lvert+\rangle)\)</button>
+        <button class="opt" data-correct>\(\tfrac1{\sqrt2}(\lvert-\rangle + i\lvert+\rangle)\)</button>
+        <button class="opt">\(\tfrac1{\sqrt2}(\lvert-\rangle + \lvert+\rangle)\)</button>
+        <button class="opt">\(\tfrac1{\sqrt2}(\lvert+\rangle - i\lvert-\rangle)\)</button>
+      </div><div class="quiz-exp">\(\Theta(i\lvert-\rangle) = -i\,\Theta\lvert-\rangle = -i(-\lvert+\rangle) = i\lvert+\rangle\)이다. 결과는 \(\tfrac i{\sqrt2}(\lvert+\rangle - i\lvert-\rangle)\)이다. 1장 1.1절의 \(\lvert{-}\hat{\mathbf y}\rangle = (\lvert+\rangle - i\lvert-\rangle)/\sqrt2\)에 위상 \(i\)를 곱한 것이고, 1장 식 (1.5)의 위상으로는 정확히 \(\lvert{-}\hat{\mathbf y}\rangle\)다(<a class="ref" href="#calc-kramers-spin-half"></a>의 (4)). 첫 보기는 \(i\)의 켤레를 빠뜨린 것이고, 마지막 보기는 위상 \(i\)가 빠져 있어 상태는 같지만 켓은 다르다.</div></div>
+      <div class="quiz-q"><p>6. 핵 스핀을 무시할 때, 전자가 홀수 개인 이온의 두 겹 준위를 가를 수 있는 것은?</p><div class="opts">
+        <button class="opt">대칭이 전혀 없는 결정의 전기장</button>
+        <button class="opt">강한 스핀-궤도 결합</button>
+        <button class="opt" data-correct>바깥 자기장</button>
+        <button class="opt">이온을 누르는 압력</button>
+      </div><div class="quiz-exp">자기장을 뺀 나머지는 모두 시간 반전 대칭이므로 <a class="ref" href="#thm-kramers-degeneracy"></a>이 두 겹을 지킨다. 압력은 결정장의 모양만 바꾼다. 바깥 자기장은 \(\Theta\)에서 뒤집히지 않아 대칭을 깬다. 핵 스핀까지 세면 전자의 수가 아니라 전체 각운동량이 반정수인지를 보아야 한다.</div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 연습문제 -->
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-classify-discrete" data-level="1"><p>스핀 ½인 입자의 \(H_0 = \mathbf p^2/(2M) + V(r)\)에 다음 항을 하나씩 더한다. 바깥에서 건 장은 뒤집지 않고 입자만 변환할 때 \(\Pi\)와 \(\Theta\) 가운데 어느 대칭이 남는가? (가) \(\mathbf L\cdot\mathbf S\) (나) \(\mathbf S\cdot\mathbf p\) (다) \(-q\mathcal Ez\) (라) \(-\mu BS_z\) (마) \(\mathbf S\cdot\mathbf r\). (바) (나)와 (마)를 바닥 상태 \(l = 0\)에 1차 섭동으로 더하면 어떤 궤도 상태가 섞이는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>연산자의 부호만 곱하면 된다. (가) \(\Pi\): +, \(\Theta\): +. 둘 다 남는다. (나) \(\Pi\): −, \(\Theta\): \((-)(-) = +\). 시간 반전만 남는다. (다) \(\Pi\): −, \(\Theta\): +. 시간 반전만 남는다. (라) \(\Pi\): +, \(\Theta\): −. 패리티만 남는다. (마) \(\Pi\): −, \(\Theta\): −. 둘 다 깨지지만 곱 \(\Pi\Theta\)는 남는다.</p>
+        <p>(바) 두 항은 모두 홀이고 궤도 부분이 벡터이므로 \(l = 0\)을 \(l = 1\)과 섞는다. 둘 다 \(\mathbf J\)와 교환하므로 \(j = \tfrac12\)은 그대로이고, 섞이는 것은 \(p_{1/2}\)이다. (마)를 더한 상태에서는 \(\langle\mathbf r\rangle\)가 스핀 방향으로 0이 아니게 되어 전기 쌍극자 모멘트가 생긴다. (나)는 시간 반전이 남아 있으므로 <a class="ref" href="#thm-edm-forbidden"></a>에 따라 생기지 않는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-antiunitary-square" data-level="1"><p>\(A\)가 반유니타리다. (가) \(A' = e^{i\alpha}A\)이면 \(A'^2 = A^2\)임을 보여라. (나) \(A^2 = c\)(상수)이면 \(c = \pm1\)임을 보여라. (다) \(\Theta^2 = -1\)이면 \(\Theta\lvert\psi\rangle = \lvert\psi\rangle\)인 상태가 없음을 보이고, 스핀 ½ 둘에서 그런 상태를 하나 찾아라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(e^{i\alpha}Ae^{i\alpha}A = e^{i\alpha}e^{-i\alpha}A^2 = A^2\)이다. 유니타리 연산자의 제곱은 위상을 바꾸어 고칠 수 있지만 반유니타리의 제곱은 그럴 수 없다. (나) \(A^2\)은 유니타리이므로 \(\lvert c\rvert = 1\)이다. \(A\cdot A^2 = A^2\cdot A\)에서 왼쪽은 \(Ac = c^*A\), 오른쪽은 \(cA\)이므로 \(c\)는 실수다. 따라서 \(c = \pm1\)이다.</p>
+        <p>(다) \(\Theta\lvert\psi\rangle = \lvert\psi\rangle\)이면 한 번 더 작용시켜 \(\Theta^2\lvert\psi\rangle = \lvert\psi\rangle\)인데 \(-\lvert\psi\rangle\)이어야 하므로 \(\lvert\psi\rangle = 0\)이다. 스핀 둘에서는 \(\Theta\lvert{+}{-}\rangle = \lvert-\rangle(-\lvert+\rangle) = -\lvert{-}{+}\rangle\), \(\Theta\lvert{-}{+}\rangle = -\lvert{+}{-}\rangle\)이므로 단일항 \((\lvert{+}{-}\rangle - \lvert{-}{+}\rangle)/\sqrt2\)는 그대로다. 축퇴 없이 홀로 있을 수 있는 상태다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-weak-comb-gap" data-level="1"><p>델타 빗(\(a = 1\), 산란 단위)의 첫 띠틈을 \(g\)가 작을 때 구한다. (가) 둘째 띠의 아래 끝을 \(k = \pi + \varepsilon\)으로 두고 1차까지 풀어, 띠틈이 \(2g\)임을 보이고 식 <a class="ref" href="#eq-weak-lattice-gap"></a>와 견주어라. (나) \(g^2\)까지 구하라. (다) \(g = 0.1, 0.5, 1\)에서 정확한 값 0.19899, 0.97512, 1.90225와 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 아래 끝의 식은 \(k\cot\tfrac k2 = -\tfrac g2\)이다. \(\cot\tfrac{\pi+\varepsilon}2 = -\tan\tfrac\varepsilon2\)이므로 \((\pi + \varepsilon)\tan\tfrac\varepsilon2 = \tfrac g2\)이고, 1차에서 \(\varepsilon = g/\pi\)이다. 첫 띠의 위 끝은 정확히 \(\pi^2\)이므로 틈은 \(2\pi\varepsilon = 2g\)이다. \(V_1 = g/a\)를 넣은 \(2\lvert V_1\rvert\)과 같다.</p>
+        <p>(나) \(\tan\tfrac\varepsilon2 = \tfrac\varepsilon2 + O(\varepsilon^3)\)이므로 2차까지 \(\pi\varepsilon + \varepsilon^2 = g\)이고 \(\varepsilon = \tfrac g\pi - \tfrac{g^2}{\pi^3}\)이다. 틈은</p>
+        <div class="formula">\[ 2\pi\varepsilon + \varepsilon^2 = 2g - \frac{g^2}{\pi^2} + O(g^3) \]</div>
+        <p>이다. (다) 2차 식은 0.19899, 0.97467, 1.89868이다. 차이는 \(0.000004\), \(0.00045\), \(0.0036\)이다. \(g\)가 5배일 때 약 125배, 두 배일 때 약 8배로 늘어 다음 항이 \(g^3\)임과 맞는다. 1차 식은 0.2, 1, 2다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-band-from-transmission" data-level="2"><p>칸 하나의 실수 퍼텐셜이 칸 안쪽에서만 0이 아니다. 이것 하나만 놓았을 때 칸의 가운데를 원점으로 잰 투과 진폭을 \(t(k)\)라 하자(건너뛰기 진폭이 아니다). (가) 이것을 간격 \(a\)로 늘어놓은 결정의 띠 조건이</p>
+      <div class="formula" id="eq-band-from-transmission">\[ \cos Ka = \operatorname{Re}\frac{e^{-ika}}{t(k)} \]</div>
+      <p>임을 보여라. (나) 델타 퍼텐셜의 \(1/t = 1 + ig/(2k)\)를 넣어 식 <a class="ref" href="#eq-kronig-penney"></a>을 확인하라. (다) \(\lvert t\rvert\)가 1에 가까울 때와 0에 가까울 때 띠의 모양을 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 왼쪽의 진폭 \((A, B)\)를 오른쪽의 진폭 \((C, D)\)로 보내는 <a href="ch02.html#eq-step-transfer-matrix">2장 식 (2.41)</a>의 전달 행렬을 \(\mathsf M\)이라 하자. 왼쪽에서 들어온 해에서 \((1, r) \to (t, 0)\)이고, 그 켤레도 해이므로 \((r^*, 1) \to (0, t^*)\)이다. 네 식을 풀고 \(1 - \lvert r\rvert^2 = \lvert t\rvert^2\)을 쓰면</p>
+        <div class="formula">\[ \mathsf M = \begin{pmatrix} 1/t^* & -r^*/t^* \\ -r/t & 1/t \end{pmatrix} \]</div>
+        <p>이고 \(\det\mathsf M = 1\)이다. 다음 칸의 가운데를 원점으로 바꾸어 적으면 진폭이 \((e^{ika}C, e^{-ika}D)\)가 된다. 블로흐 조건은 이것이 \(e^{iKa}(A, B)\)라는 것이므로, \(e^{iKa}\)는 행렬식이 1인 행렬 \(\operatorname{diag}(e^{ika}, e^{-ika})\,\mathsf M\)의 고유값이고 다른 고유값은 \(e^{-iKa}\)이다. 대각합에서</p>
+        <div class="formula">\[ 2\cos Ka = \frac{e^{ika}}{t^*} + \frac{e^{-ika}}t \]</div>
+        <p>이고 두 항은 서로 켤레다.</p>
+        <p>(나) \(\operatorname{Re}[(\cos ka - i\sin ka)(1 + \tfrac{ig}{2k})] = \cos ka + \tfrac g{2k}\sin ka\)이다. (다) \(t = \lvert t\rvert e^{i\varphi}\)로 쓰면 조건은 \(\cos(ka + \varphi) = \lvert t\rvert\cos Ka\)이다. \(\lvert t\rvert\)가 1에 가까우면 \(\cos(ka + \varphi) = \pm1\)의 바로 옆만 금지되어 틈이 좁다. 0에 가까우면 \(\cos(ka + \varphi) = 0\)의 바로 옆만 허용되어 폭이 \(\lvert t\rvert\)에 비례하는 좁은 띠가 되고, 이것이 강결합이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-bloch-oscillation" data-level="2"><p>긴 강결합 사슬(띠 폭 \(w_b\), \(E = -\tfrac{w_b}2\cos Ka\))의 전자에 일정한 힘 \(F\)를 준다. 곧 \(H\)에 \(-Fx\)를 더한다. (가) \(\langle T(a)\rangle\)의 하이젠베르크 방정식에서 \(\hbar\,dK/dt = F\)를 얻어라. (나) \(K\)가 \(K_0\) 근처에 몰린 파속의 평균 위치를 시간의 함수로 구하라. (다) \(w_b = 4\) eV, \(a = 0.30\) nm, 전기장 \(10^7\) V/m에서 주기와 움직이는 폭을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 사슬의 \(H\)는 \(T(a)\)와 교환하고, \(T(a)\lvert x\rangle = \lvert x + a\rangle\)에서 \([x, T(a)] = a\,T(a)\)이다. 따라서 <a href="ch03.html#eq-heisenberg-equation">3장 식 (3.10)</a>에서</p>
+        <div class="formula">\[ \begin{aligned} \frac d{dt}\langle T(a)\rangle &= \frac i\hbar\langle[-Fx, T(a)]\rangle \\ &= -\frac{iFa}\hbar\langle T(a)\rangle \end{aligned} \]</div>
+        <p>이다. 크기는 그대로이고 위상만 돈다. \(\langle T(a)\rangle\)의 위상이 \(-Ka\)이므로 \(K(t) = K_0 + Ft/\hbar\)이다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-band-velocity"></a>의 속도 \(\tfrac{w_ba}{2\hbar}\sin K(t)a\)를 적분하면</p>
+        <div class="formula">\[ \begin{aligned} &\langle x\rangle_t - \langle x\rangle_0 \\ &= \frac{w_b}{2F}\Big[\cos K_0a - \cos\Big(K_0a + \frac{Fat}\hbar\Big)\Big] \end{aligned} \]</div>
+        <p>이다. 일정한 힘을 받는데도 멀리 가지 않고 제자리를 오간다. 이것을 블로흐 진동이라 한다. (다) \(F = 10^7\) eV/m이므로 주기는 \(2\pi\hbar/(Fa) = 4.136\times10^{-15}/(3.0\times10^{-3}) = 1.4\) ps, 폭은 \(w_b/F = 0.4\) μm이다. 보통 금속에서는 한 주기를 돌기 전에 불순물이나 이온의 진동에 산란되므로 이 진동 대신 저항이 보인다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-cosine-band" data-level="2"><p><code>[코드]</code> \(V(x) = 2V_0\cos2\pi x\)(\(a = 1\), 산란 단위)의 띠를 평면파 기저에서 구하라. (가) 첫 띠틈(\(K = \pi\))과 둘째 띠틈(\(K = 0\))이 \(V_0\)이 작을 때 각각 몇 차로 열리는지 예측하라. (나) \(V_0 = 0.5, 1, 2, 5, 10\)에서 계산해 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 푸리에 계수는 \(V_{\pm1} = V_0\)뿐이다. \(K = \pi\)에서 축퇴한 \(\nu = 0, -1\)은 바로 이어지므로 틈은 \(2V_0\)이다. \(K = 0\)에서 축퇴한 \(\nu = \pm1\)은 \(\nu = 0\)을 거쳐야 이어진다. 중간 상태와의 에너지 차이가 \((2\pi)^2\)이므로 유효한 행렬 원소는 \(V_0^2/(4\pi^2)\)이고(<a href="ch10.html#eq-effective-hamiltonian-second-order">10장의 2차 유효 해밀토니안</a>) 틈은 그 두 배인 \(V_0^2/(2\pi^2)\)이다.</p>
+        <p>(나) <a class="ref" href="#code-bloch-bands"></a>의 행렬에서 상수 행렬을 이웃한 \(\nu\)만 잇는 행렬로 바꾼다. 퍼텐셜이 매끄러우므로 결합 상수를 고칠 필요가 없다.</p>
+        <pre><code class="language-python">import numpy as np
+from math import pi
+
+def bands(K, V0, N=20):       # V = 2V0 cos(2πx): 이웃한 ν만 잇는다
+    kin = (K + 2 * pi * np.arange(-N, N + 1))**2
+    hop = V0 * np.ones(2 * N)
+    return np.linalg.eigvalsh(np.diag(kin) + np.diag(hop, 1)
+                              + np.diag(hop, -1))
+
+for V0 in [0.5, 1, 2, 5, 10]:
+    E0, Epi = bands(0, V0), bands(pi, V0)
+    gap1, gap2 = Epi[1] - Epi[0], E0[2] - E0[1]
+    print(f"{V0:4.1f} {gap1:8.4f} {2 * V0:5.1f} "
+          f"{gap2:7.4f} {V0**2 / (2 * pi**2):7.4f}")</code></pre>
+        <pre class="code-out"><code> 0.5   1.0000   1.0  0.0127  0.0127
+ 1.0   1.9997   2.0  0.0506  0.0507
+ 2.0   3.9974   4.0  0.2017  0.2026
+ 5.0   9.9601  10.0  1.2324  1.2665
+10.0  19.6856  20.0  4.5926  5.0661</code></pre>
+        <p>열은 \(V_0\), 첫 틈, \(2V_0\), 둘째 틈, \(V_0^2/(2\pi^2)\)이다. \(V_0 = 1\)까지는 0.2% 안에서 맞고 \(V_0 = 10\)에서 둘째 틈의 예측이 10%쯤 크다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-flux-ring-time-reversal" data-level="2"><p>고리의 해밀토니안이 \(H(f) = (L_z - \hbar f)^2/(2I)\)이다(\(f\)는 실수. 스핀은 없다). (가) \(\Theta H(f)\Theta^{-1} = H(-f)\)임을 보여라. (나) \(f = \tfrac12\)에서 모든 준위가 두 겹임을 보이고, \(A = e^{i\phi}\mathcal K\)가 이 해밀토니안의 대칭이고 \(A^2 = 1\)임을 보여라. (다) \(V_0\cos\phi\)를 더하면 (나)의 축퇴는 어떻게 되는가? (→ 9장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\Theta = \mathcal K\)이고 \(\mathcal KL_z\mathcal K = -L_z\)이므로 \((-L_z - \hbar f)^2 = (L_z + \hbar f)^2\)이다. (나) 준위는 \(\hbar^2(n - f)^2/(2I)\)이고 \(f = \tfrac12\)이면 \(n\)과 \(1 - n\)의 에너지가 같다. \(e^{i\phi}L_ze^{-i\phi} = L_z - \hbar\)이므로 \(AL_zA^{-1} = -(L_z - \hbar)\)이고, \(L_z - \tfrac\hbar2\)는 부호만 바뀌어 제곱이 그대로다. \(A^2 = e^{i\phi}\mathcal Ke^{i\phi}\mathcal K = e^{i\phi}e^{-i\phi} = 1\)이다.</p>
+        <p>(다) \(A\)는 \(\cos\phi\)와 교환하므로 대칭은 남는다. 그러나 \(A^2 = +1\)이므로 크라머스 정리가 축퇴를 지켜 주지 않는다. 바닥의 \(n = 0, 1\) 사이의 행렬 원소가 \(\tfrac{V_0}2\)이므로 1차에서 \(V_0\)만큼 갈라진다. \(\hbar^2/(2I)\) 단위로 \(V_0 = 0.1\)을 대각화하면 0.19878과 0.29872다. 축퇴를 지키려면 반유니타리 대칭이 있는 것으로는 모자라고 제곱이 \(-1\)이어야 한다. 고리를 꿰는 플럭스가 \(f\)를 정한다(<a href="ch09.html#eq-aharonov-bohm-ring">9장의 플럭스가 꿰인 고리</a>).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-time-reversal-coupled-state" data-level="2"><p>궤도 \(l\)과 스핀 \(s\)를 합친 상태 \(\lvert(l\,s)\,j\,m\rangle = \sum\lvert l\,m_l; s\,m_s\rangle\langle l\,m_l; s\,m_s\vert j\,m\rangle\)에 \(\Theta\)를 작용시켜라. 클렙시-고든 계수의 대칭성(<a href="ch06.html#eq-clebsch-gordan-symmetry">6장 식 (6.10)</a>)</p>
+      <div class="formula">\[ \begin{aligned} &\langle l, -m_l; s, -m_s\vert j, -m\rangle \\ &= (-1)^{l+s-j}\langle l\,m_l; s\,m_s\vert j\,m\rangle \end{aligned} \]</div>
+      <p>를 쓴다. (가) 결과가 \((-1)^{l+j-m}\lvert(l\,s)\,j, -m\rangle\)임을 보여라. (나) \(\Theta^2 = (-1)^{2j}\)임을 확인하고 식 <a class="ref" href="#eq-time-reversal-squared"></a>과 맞는지 보여라. (→ 『양자장론』 2장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 계수가 실수이므로 켤레는 영향이 없다. 식 <a class="ref" href="#eq-time-reversal-spin"></a>에서 항마다 \((-1)^{m_l+s-m_s}\)가 나오고, 대칭성에서 \((-1)^{l+s-j}\)가 더해진다. \(m_l = m - m_s\)를 넣은 지수는</p>
+        <div class="formula">\[ \begin{aligned} &m_l + s - m_s + l + s - j \\ &= (l + m - j) + 2(s - m_s) \end{aligned} \]</div>
+        <p>이다. \(s - m_s\)와 \(j - m\)은 정수이므로 부호는 \((-1)^{l+m-j} = (-1)^{l+j-m}\)이다. 남은 합이 \(\lvert(l\,s)\,j, -m\rangle\)이다. 스핀만의 식과는 \((-1)^l\)만 다르다.</p>
+        <p>(나) 두 번 작용시키면 \((-1)^{(l+j-m)+(l+j+m)} = (-1)^{2l+2j} = (-1)^{2j}\)이다. \(j\)와 \(s\)는 정수 \(l\)만큼만 다를 수 있으므로 \((-1)^{2j} = (-1)^{2s}\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-kramers-band" data-level="2"><p>스핀 ½인 전자가 1차원 결정에 있고 \(H\)는 시간 반전 대칭이다. (가) \(\psi_K\)가 결정 운동량 \(\hbar K\)인 상태이면 \(\Theta\psi_K\)는 \(-\hbar K\)이고 스핀이 반대임을 보여라. (나) 패리티 대칭까지 있으면 \(K\)마다 두 겹임을 보여라. (다) \(H = p^2/(2M) + \alpha\,p\,\sigma_z\)의 준위를 구하고, 어느 대칭이 깨졌으며 축퇴가 어디에 남는지 말하라. (라) \(b\,\sigma_x\)를 더하면 \(K = 0\)에서 어떻게 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 병진은 위치만 옮기므로 \(\Theta\)와 교환한다. \(T(a)\Theta\psi_K = \Theta(e^{-iKa}\psi_K) = e^{+iKa}\Theta\psi_K\)이므로 결정 운동량이 \(-\hbar K\)이고, \(\Theta\boldsymbol\sigma\Theta^{-1} = -\boldsymbol\sigma\)이므로 스핀이 뒤집힌다. 에너지는 같다. (나) \(\Pi\)도 \(K\)를 \(-K\)로 보내지만 스핀은 그대로 둔다. \(\Pi\Theta\psi_K\)는 다시 \(K\)이고 스핀이 반대이며 에너지가 같다. \((\Pi\Theta)^2 = \Pi^2\Theta^2 = -1\)이므로 크라머스 정리의 (1)과 같은 논법으로 \(\psi_K\)와 직교한다.</p>
+        <p>(다) \(E_\pm = \hbar^2K^2/(2M) \pm \alpha\hbar K\)이다. \(p\,\sigma_z\)는 \(\Pi\)에서 홀, \(\Theta\)에서 짝이므로 패리티만 깨졌다. \(E_+(K) = E_-(-K)\)인 짝은 남지만 같은 \(K\)에서는 \(K = 0\)에서만 축퇴한다. 결정이면 \(K = \pi/a\)에서도 축퇴한다. \(-\pi/a\)가 같은 점이기 때문이다. (라) 자기장 항이므로 시간 반전이 깨지고, \(K = 0\)의 두 상태가 \(\pm\lvert b\rvert\)로 갈라진다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-time-reversal-s-matrix" data-level="3"><p>스핀이 없는 입자의 산란에서 \(H = H_0 + V\)와 \(H_0\)이 모두 시간 반전 대칭이다. <a href="ch03.html#def-interaction-picture">3장 정의 3.6</a>의 상호작용 묘사에서 시간 전개 연산자는 \(U_I(t, t') = e^{iH_0t/\hbar}e^{-iH(t-t')/\hbar}e^{-iH_0t'/\hbar}\)이고 \(S = \lim_{t\to\infty}U_I(t, -t)\)라 하자. (가) \(\Theta S\Theta^{-1} = S^\dagger\)임을 보여라. (나) \(\langle\mathbf k'\vert S\vert\mathbf k\rangle = \langle{-}\mathbf k\vert S\vert{-}\mathbf k'\rangle\)임을 보여라. (다) 1차원에서 왼쪽과 오른쪽 투과 진폭이 같다는 것을 끌어내라. 패리티까지 있으면 무엇이 더 나오는가? (→ 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-time-reversed-evolution"></a>을 세 인수에 쓰면 \(\Theta\,U_I(t, t')\,\Theta^{-1} = U_I(-t, -t')\)이다. \(t' = -t\)로 두면 \(\Theta\,U_I(t, -t)\,\Theta^{-1} = U_I(-t, t) = U_I(t, -t)^{-1}\)이고, 극한에서 \(S^{-1} = S^\dagger\)이다(\(S\)의 유니타리성은 <a href="ch13.html#def-s-operator">13장 정의 13.4</a> 바로 뒤에서 보였다).</p>
+        <p>(나) (가)의 양변에 수반을 취한 뒤 다시 쓰면 \(\Theta S^\dagger\Theta^{-1} = S\)이다. \((e^{i\mathbf k\cdot\mathbf r})^* = e^{-i\mathbf k\cdot\mathbf r}\)이므로 \(\Theta\lvert\mathbf k\rangle = \lvert{-}\mathbf k\rangle\)이다. 식 <a class="ref" href="#eq-antiunitary-matrix-element"></a>에 \(O = S\), \(A = \Theta\)를 넣으면</p>
+        <div class="formula">\[ \begin{aligned} \langle\mathbf k'\vert S\vert\mathbf k\rangle &= \langle\Theta\mathbf k\vert\Theta S^\dagger\Theta^{-1}\vert\Theta\mathbf k'\rangle \\ &= \langle{-}\mathbf k\vert S\vert{-}\mathbf k'\rangle \end{aligned} \]</div>
+        <p>이다. 처음과 나중을 맞바꾸고 두 운동량을 모두 뒤집은 과정의 진폭이 같다.</p>
+        <p>(다) \(k' = k > 0\)이 왼쪽에서 들어온 파동의 투과, \(\langle{-}k\vert S\vert{-}k\rangle\)가 오른쪽에서 들어온 파동의 투과이므로 \(t = t'\)이다. 퍼텐셜이 비대칭이어도 성립한다. <a href="ch02.html#prob-one-dim-s-matrix">2장 문제 2.9</a>에서 파동함수의 켤레로 얻은 것과 같다. 패리티가 있으면 \(\langle\mathbf k'\vert S\vert\mathbf k\rangle = \langle{-}\mathbf k'\vert S\vert{-}\mathbf k\rangle\)이므로 (나)와 합쳐 \(\langle\mathbf k'\vert S\vert\mathbf k\rangle = \langle\mathbf k\vert S\vert\mathbf k'\rangle\)이고, 1차원에서는 양쪽의 반사 진폭도 같다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

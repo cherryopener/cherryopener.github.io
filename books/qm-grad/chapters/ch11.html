@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 변분법과 WKB · 지식따개</title>
+<meta name="description" content="변분 원리로 헬륨과 수소 분자 이온의 바닥 에너지를 구하고, 선형 변분법의 고유값이 들뜬 준위의 위쪽 한계임을 증명한 뒤, WKB로 준위와 터널링, 알파 붕괴의 수명을 계산해 정확한 값과 견준다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch11">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">11</span></div>
+    <h1 data-fill="chapter-title">변분법과 WKB</h1>
+    <p class="lead">10장의 섭동론은 정확히 풀리는 문제가 가까이에 있을 때만 쓸 수 있었다. 이 장은 그런 문제가 없을 때의 두 방법을 다룬다. 변분법은 시험 함수의 에너지가 언제나 바닥 에너지보다 높다는 사실로 헬륨과 수소 분자 이온의 바닥 상태를 구하고, WKB는 파장이 짧을 때 파동을 고전 운동으로 읽어 높은 준위와 터널링, 알파 붕괴의 수명을 준다.</p>
+    <ul class="objectives">
+      <li>변분 원리를 증명하고, 시험 함수의 오차가 에너지에 2차로만 들어온다는 것을 써서 바닥 에너지의 위쪽 한계를 구할 수 있다.</li>
+      <li>헬륨의 바닥 에너지를 1차 섭동과 가려진 핵전하의 변분으로 계산해 측정값과 견줄 수 있다.</li>
+      <li>기저 함수 몇 개로 일반화 고유값 문제를 세워 풀고, 그 고유값이 들뜬 준위의 위쪽 한계이기도 한 까닭을 설명할 수 있다.</li>
+      <li>WKB 파동함수를 쓸 수 있는 조건을 말하고, 전환점과 벽에 맞는 양자화 조건으로 준위를 구할 수 있다.</li>
+      <li>장벽의 투과 계수와 준안정 상태의 붕괴율을 계산하고, 알파 붕괴의 반감기가 에너지에 따라 24자리나 달라지는 까닭을 설명할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch08.html#eq-hydrogen-low-states">8장 식 (8.21)</a>의 수소의 파동함수와 <a href="ch08.html#thm-virial">정리 8.2</a>의 비리얼 정리, <a href="ch02.html#thm-one-dim-bound-states">2장 정리 2.3</a>의 1차원 속박 상태, <a href="ch10.html#eq-perturbation-first-order">10장 식 (10.5)</a>의 1차 에너지 보정과 <a href="ch10.html#eq-anharmonic-series">식 (10.14)</a>의 비조화 진동자의 급수, <a href="../../math-phys/chapters/ch16.html#thm-rayleigh-min">학부 16장의 레일리 몫의 최소 성질</a>, <a href="../../math-phys/chapters/ch12.html#ex-neutron-gravity-states">학부 12장의 거울 위 중성자</a>. '학부'는 『수리물리학』이다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')에서는 <a href="../../math-phys-grad/chapters/ch16.html#thm-wkb-connection">16장의 WKB 연결 공식</a>, <a href="../../math-phys-grad/chapters/ch16.html#thm-bohr-sommerfeld">우물의 양자화 조건</a>, <a href="../../math-phys-grad/chapters/ch16.html#eq-wkb-tunneling">터널링 공식</a>을 결과만 가져다 쓴다.</p>
+  </header>
+
+  <!-- ============================================================ 11.1 -->
+  <section id="s1">
+    <h2>변분 원리</h2>
+    <p>이 책이 되풀이해 푸는 <a href="ch10.html#eq-anharmonic-hamiltonian">10장 식 (10.11)</a>의 비조화 진동자에서 <a href="ch10.html#eq-anharmonic-series">식 (10.14)</a>의 섭동급수는 \(g = 1\)일 때 1.25, −1.375, 19.4로 이어진다. 바닥 에너지는 분명히 1보다 작은 양수인데 급수는 아무 말도 해 주지 않는다. 가까이에 풀리는 문제가 없으면 섭동론은 출발할 곳이 없다. 그런데 바닥 상태에는 다른 상태에 없는 성질이 있다. 어떤 상태의 평균 에너지도 바닥 에너지보다 낮을 수 없다. 이 절은 이 한 줄을 계산법으로 바꾸고, 파동함수를 대충 맞혀도 에너지가 잘 맞는 까닭을 밝힌다.</p>
+
+    <h3 id="s1-bound">평균은 최솟값보다 작을 수 없다</h3>
+    <p>크기가 1이 아닐 수도 있는 벡터 \(\lvert\psi\rangle\)에서 에너지의 기댓값을 다음과 같이 쓴다. 줄여서 평균이라고도 부른다. 이 장에서 \(\lvert\psi\rangle\)는 <span class="term">시험 함수</span> <span class="en">(trial function)</span>, 곧 바닥 상태를 짐작해 고른 상태다.</p>
+    <div class="formula" id="eq-energy-functional">\[ \langle H\rangle_\psi = \frac{\langle\psi|H|\psi\rangle}{\langle\psi|\psi\rangle} \]</div>
+    <div class="box thm" id="thm-variational-principle"><div class="box-h">변분 원리</div>
+      <p>\(H\)가 아래로 유계인 자기수반 연산자이고 \(E_0\)이 그 스펙트럼의 가장 낮은 값이라 하자. \(H\)의 정의역에 드는 0이 아닌 모든 \(\lvert\psi\rangle\)에 대해 다음이 성립한다.</p>
+      <ol>
+        <li>\(\langle H\rangle_\psi \ge E_0\)이다. 등호는 \(\lvert\psi\rangle\)가 고유값 \(E_0\)의 고유벡터일 때만 성립한다.</li>
+        <li>\(\lvert\psi\rangle\)를 조금 바꿀 때 \(\langle H\rangle_\psi\)의 1차 변화가 모든 방향에서 0일 필요충분조건은 \(\lvert\psi\rangle\)가 \(H\)의 고유벡터라는 것이다.</li>
+        <li>\(E_0\)이 축퇴가 없는 고유값이고 나머지 스펙트럼이 모두 \(E_1 > E_0\) 이상이면, 바닥 상태 \(\lvert0\rangle\)과 크기 1인 \(\lvert\psi\rangle\)에 대해
+          <div class="formula" id="eq-variational-overlap">\[ 1 - \lvert\langle0|\psi\rangle\rvert^2 \le \frac{\langle H\rangle_\psi - E_0}{E_1 - E_0} \]</div>
+          이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) 크기를 1로 맞추자. <a href="../../math-phys-grad/chapters/ch11.html#eq-spectral-integral">대학원 수리 11장의 스펙트럼 적분</a>으로 평균은 측정값의 확률 분포 \(\Pr\)에 대한 평균이다.</p>
+    <div class="formula">\[ \begin{aligned} \langle H\rangle_\psi - E_0 &= \int(E - E_0)\,d\Pr(E) \\ &\ge 0 \end{aligned} \]</div>
+    <p>피적분 함수가 음수가 아니기 때문이다. 0이려면 확률이 모두 \(E = E_0\)에 모여야 하고, 그것은 \(\lvert\psi\rangle\)가 \(E_0\)의 고유벡터라는 말이다.</p>
+    <p>(2) \(\lvert\psi\rangle \to \lvert\psi\rangle + \varepsilon\lvert\eta\rangle\)로 바꾸자. \(\langle\psi|\psi\rangle = 1\)이면 식 <a class="ref" href="#eq-energy-functional"></a>의 1차 변화는 \(2\varepsilon\operatorname{Re}\langle\eta|(H - \langle H\rangle_\psi)|\psi\rangle\)이다. 모든 \(\lvert\eta\rangle\)와 \(i\lvert\eta\rangle\)에서 0이려면 \((H - \langle H\rangle_\psi)\lvert\psi\rangle = 0\)이어야 하고, 거꾸로도 그렇다.</p>
+    <p>(3) (1)의 적분에서 \(E > E_0\)인 부분의 확률은 \(1 - \lvert\langle0|\psi\rangle\rvert^2\)이고 거기서 \(E - E_0 \ge E_1 - E_0\)이다. ∎</p>
+    <p>첫째 항목은 <a href="../../math-phys/chapters/ch16.html#thm-rayleigh-min">학부 16장의 레일리 몫의 최소 성질</a>을 임의의 해밀토니안으로 넓힌 것이다. 운동 에너지를 \(\tfrac{\hbar^2}{2m}\int\lvert\psi'\rvert^2dx\)로 쓰면 정의역에 들지 않는 꺾인 함수도 시험 함수로 쓸 수 있다. 그런 함수는 <a href="../../math-phys-grad/chapters/ch10.html#def-quadratic-form">대학원 수리 10장의 형식 정의역</a>에 들고, 거기에서도 아래 한계는 같다.</p>
+    <p><b>오차의 차수.</b> 시험 함수가 \(\lvert\psi\rangle = \cos\vartheta\lvert0\rangle + \sin\vartheta\lvert{\perp}\rangle\)이고 \(\lvert{\perp}\rangle\)가 바닥 상태에 수직인 크기 1의 상태이면</p>
+    <div class="formula" id="eq-variational-second-order">\[ \langle H\rangle_\psi - E_0 = \sin^2\vartheta\,\big(\langle H\rangle_\perp - E_0\big) \]</div>
+    <p>이다. 파동함수가 \(10\%\)(\(\sin\vartheta = 0.1\)) 틀려도 에너지는 \(\langle H\rangle_\perp - E_0\)의 \(1\%\)만 틀린다. 변분법이 엉성한 짐작에서 좋은 에너지를 얻는 까닭이다. 거꾸로 말하면, 에너지가 잘 맞는다고 다른 물리량까지 잘 맞는 것은 아니다. 다른 연산자의 평균에는 \(\sin\vartheta\cos\vartheta\)의 1차 항이 남는다.</p>
+
+    <div class="box ex" id="ex-anharmonic-gaussian-trial"><div class="box-h">비조화 진동자와 폭을 고르는 가우스 함수</div>
+      <p>진동자 단위의 꿰는 예 \(H = \tfrac12p^2 + \tfrac12x^2 + gx^4\)이다. (가) 시험 함수 \(\psi_b = (b/\pi)^{1/4}e^{-bx^2/2}\)로 바닥 에너지의 위쪽 한계를 구하라. (나) \(g = \tfrac1{60}, 0.1, 1\)에서 정확한 값과 견주어라. (다) \(x\,e^{-bx^2/2}\)로 첫 들뜬 준위의 위쪽 한계를 구하라.</p>
+      <p><b>풀이.</b> (가) \(\lvert\psi_b\rvert^2\)은 \(\langle x^2\rangle = \tfrac1{2b}\)인 가우스 분포이므로 \(\langle x^4\rangle = 3\langle x^2\rangle^2 = \tfrac3{4b^2}\)이다. \(\psi_b' = -bx\psi_b\)에서 \(\tfrac12\langle p^2\rangle = \tfrac{b^2}2\langle x^2\rangle = \tfrac b4\)이다.</p>
+      <div class="formula" id="eq-anharmonic-gaussian-energy">\[ \begin{aligned} E(b) &= \frac b4 + \frac1{4b} + \frac{3g}{4b^2} \\ E'(b) = 0 &\iff b^3 - b - 6g = 0 \end{aligned} \]</div>
+      <p>\(g = 0\)이면 \(b = 1\)로 정확한 바닥 상태이고, \(g > 0\)이면 \(b > 1\)로 좁아진다. \(g = 1\)에서는 \(b^3 - b = 6\)이라 \(b = 2\), \(E = \tfrac12 + \tfrac18 + \tfrac3{16} = \tfrac{13}{16}\)이다(그림 11-1의 (가)).</p>
+      <p>(나) 마지막 열은 정확한 바닥 상태와 견준 \(1 - \lvert\langle0|\psi_b\rangle\rvert^2\)이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(g\)</th><th>1차 섭동</th><th>변분</th><th>정확한 값</th><th>변분의 오차</th><th>겹침의 부족</th></tr></thead>
+        <tbody>
+          <tr><td>\(\tfrac1{60}\)</td><td>0.512500</td><td>0.511930</td><td>0.511852</td><td>\(7.8 \times 10^{-5}\)</td><td>\(1.8 \times 10^{-5}\)</td></tr>
+          <tr><td>0.1</td><td>0.575000</td><td>0.560307</td><td>0.559146</td><td>\(1.2 \times 10^{-3}\)</td><td>\(2.1 \times 10^{-4}\)</td></tr>
+          <tr><td>1</td><td>1.250000</td><td>0.812500</td><td>0.803771</td><td>\(8.7 \times 10^{-3}\)</td><td>\(9.3 \times 10^{-4}\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>정확한 값은 sinc 격자 321점(\(\lvert x\rvert \le 8\))의 대각화로 구했다. 섭동급수가 아무 값도 주지 못한 \(g = 1\)에서도 오차는 \(1.1\%\)다.</p>
+      <p>(다) 이 함수는 홀함수다. \(H\)는 패리티와 교환하므로 홀함수만 모은 공간 안에서 변분 원리를 다시 쓸 수 있고, 그 안의 가장 낮은 준위가 \(E_1\)이다. \(\langle x^2\rangle = \tfrac3{2b}\), \(\langle x^4\rangle = \tfrac{15}{4b^2}\), \(\tfrac12\langle p^2\rangle = \tfrac{3b}4\)에서 \(E(b) = \tfrac{3b}4 + \tfrac3{4b} + \tfrac{15g}{4b^2}\)이고 최소는 \(b^3 - b - 10g = 0\)이다. \(g = 0.1\)이면 \(b = 1.3247\), \(E = 1.7734\)이고 정확한 값은 1.7695다. 두 변분 값의 차 1.2131은 정확한 간격 1.2104와 가깝지만 위쪽 한계는 아니다. 한계 둘의 차이는 한계가 아니기 때문이다.</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-variational-overlap"></a>의 오른쪽을 짝함수의 간격 \(E_2 - E_0 = 4.376\)(\(g = 1\))으로 계산하면 \(2.0 \times 10^{-3}\)이고, 겹침의 부족 \(9.3 \times 10^{-4}\)보다 크다. 1차 섭동의 값은 \(b = 1\)로 고정한 \(E(1)\)과 같으므로, 최적의 \(b\)를 고른 값은 언제나 이보다 낮거나 같다.</p>
+      <p><b>어디에 쓰이나.</b> 같은 \(H\)의 바닥 에너지를 <a href="ch18.html#def-transfer-matrix">18장의 전달 행렬</a>과 <a href="ch20.html#def-local-potential-approximation">20장의 국소 퍼텐셜 근사</a>로 다시 구한다. \(g = 1\)에서 20장의 값은 0.80333으로 가우스 변분보다 정확하지만, 위쪽 한계라는 보장은 없다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 268" role="img" aria-label="g = 1에서 가우스 시험 함수의 에너지 E(b). 운동 에너지는 b에 비례해 늘고 퍼텐셜 에너지는 줄어, 합은 b = 2에서 최솟값 0.8125가 된다. 정확한 값 0.8038은 그 바로 아래의 점선이다"><defs><clipPath id="f1101-clip-a"><rect x="48" y="36" width="318" height="176"/></clipPath></defs><text x="12" y="20" class="t">(가) 시험 함수의 폭과 에너지 (g = 1)</text><line x1="48.0" y1="212.0" x2="366.0" y2="212.0" class="s-grid"/><text x="41" y="217" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="48.0" y1="157.0" x2="366.0" y2="157.0" class="s-grid"/><text x="41" y="162" class="t-math" text-anchor="end" style="font-size:14px">0.5</text><line x1="48.0" y1="102.0" x2="366.0" y2="102.0" class="s-grid"/><text x="41" y="107" class="t-math" text-anchor="end" style="font-size:14px">1</text><line x1="48.0" y1="47.0" x2="366.0" y2="47.0" class="s-grid"/><text x="41" y="52" class="t-math" text-anchor="end" style="font-size:14px">1.5</text><line x1="65.7" y1="212.0" x2="65.7" y2="217.0" class="s-line"/><text x="65.7" y="232" class="t-math" text-anchor="middle" style="font-size:14px">1</text><line x1="154.0" y1="212.0" x2="154.0" y2="217.0" class="s-line"/><text x="154" y="232" class="t-math" text-anchor="middle" style="font-size:14px">2</text><line x1="242.3" y1="212.0" x2="242.3" y2="217.0" class="s-line"/><text x="242.3" y="232" class="t-math" text-anchor="middle" style="font-size:14px">3</text><line x1="330.7" y1="212.0" x2="330.7" y2="217.0" class="s-line"/><text x="330.7" y="232" class="t-math" text-anchor="middle" style="font-size:14px">4</text><line x1="48.0" y1="212.0" x2="366.0" y2="212.0" class="s-line"/><line x1="48.0" y1="212.0" x2="48.0" y2="36.0" class="s-line"/><path d="M48.0,190.0 L366.0,91.0" class="s-line" style="stroke-dasharray:3 4" clip-path="url(#f1101-clip-a)"/><path d="M48.0,48.7 L54.4,72.0 L61.8,93.1 L70.3,111.5 L78.8,125.6 L88.4,138.0 L100.1,149.5 L106.5,154.6 L113.9,159.7 L128.8,167.9 L145.8,174.9 L165.0,180.8 L187.3,185.8 L212.8,190.1 L242.6,193.7 L277.7,196.8 L318.1,199.3 L366.0,201.5" class="s-line" style="stroke-dasharray:8 4" clip-path="url(#f1101-clip-a)"/><line x1="48.0" y1="123.6" x2="366.0" y2="123.6" class="s-acc2" style="stroke-width:2;stroke-dasharray:2 4"/><path d="M48.0,26.7 L54.4,48.0 L61.8,66.8 L70.3,82.5 L78.8,94.0 L88.4,103.4 L93.7,107.4 L100.1,111.3 L106.5,114.4 L113.9,117.2 L128.8,120.8 L145.8,122.5 L165.0,122.4 L187.3,120.5 L212.8,116.8 L242.6,111.1 L277.7,103.3 L318.1,93.2 L366.0,80.5" class="s-acc" style="stroke-width:3" clip-path="url(#f1101-clip-a)"/><circle cx="154.0" cy="122.6" r="4.5" class="f-acc"/><text x="150" y="108.6" class="t-math" text-anchor="middle" style="font-size:14px">b = 2, 0.8125</text><text x="290.917" y="141.4" class="t-dim" text-anchor="middle">운동</text><text x="277.667" y="188.8" class="t-dim" text-anchor="middle">퍼텐셜</text><text x="366" y="258" class="t-math" text-anchor="end"><tspan font-style="italic">b</tspan></text></svg><svg viewBox="0 0 380 268" role="img" aria-label="결합 상수 g에 따른 바닥 에너지. 정확한 곡선은 위로 볼록하고, 1차 섭동의 직선은 g = 0에서 접하는 접선이라 언제나 위에 있다. 가우스 변분은 정확한 곡선 바로 위를 따라가고, 2차 섭동은 g = 0.1 근처부터 아래로 떨어진다"><defs><clipPath id="f1101-clip-b"><rect x="48" y="36" width="318" height="176"/></clipPath></defs><text x="12" y="20" class="t">(나) 바닥 에너지와 세 근사</text><line x1="48.0" y1="212.0" x2="366.0" y2="212.0" class="s-grid"/><text x="41" y="217" class="t-math" text-anchor="end" style="font-size:14px">0.4</text><line x1="48.0" y1="153.3" x2="366.0" y2="153.3" class="s-grid"/><text x="41" y="158.3" class="t-math" text-anchor="end" style="font-size:14px">0.6</text><line x1="48.0" y1="94.7" x2="366.0" y2="94.7" class="s-grid"/><text x="41" y="99.7" class="t-math" text-anchor="end" style="font-size:14px">0.8</text><line x1="48.0" y1="36.0" x2="366.0" y2="36.0" class="s-grid"/><text x="41" y="41" class="t-math" text-anchor="end" style="font-size:14px">1.0</text><line x1="48.0" y1="212.0" x2="48.0" y2="217.0" class="s-line"/><text x="48" y="232" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="127.5" y1="212.0" x2="127.5" y2="217.0" class="s-line"/><text x="127.5" y="232" class="t-math" text-anchor="middle" style="font-size:14px">0.25</text><line x1="207.0" y1="212.0" x2="207.0" y2="217.0" class="s-line"/><text x="207" y="232" class="t-math" text-anchor="middle" style="font-size:14px">0.5</text><line x1="286.5" y1="212.0" x2="286.5" y2="217.0" class="s-line"/><text x="286.5" y="232" class="t-math" text-anchor="middle" style="font-size:14px">0.75</text><line x1="366.0" y1="212.0" x2="366.0" y2="217.0" class="s-line"/><text x="366" y="232" class="t-math" text-anchor="middle" style="font-size:14px">1</text><line x1="48.0" y1="212.0" x2="366.0" y2="212.0" class="s-line"/><line x1="48.0" y1="212.0" x2="48.0" y2="36.0" class="s-line"/><path d="M48.0,182.7 L366.0,-37.3" class="s-line" style="stroke-dasharray:7 4" clip-path="url(#f1101-clip-b)"/><path d="M48.0,182.7 L57.5,176.8 L67.1,172.2 L76.6,169.1 L83.0,167.8 L89.3,167.1 L98.9,167.2 L108.4,168.7 L118.0,171.5 L127.5,175.8 L137.0,181.4 L146.6,188.5 L156.1,196.9 L168.8,210.3 L178.4,221.9 L187.9,234.9 L197.5,249.4 L207.0,265.2 L216.5,282.4 L226.1,300.9 L245.2,342.3 L254.7,365.0 L267.4,397.5 L286.5,450.8 L305.6,509.7 L324.7,574.1 L346.9,656.2 L366.0,732.7" class="s-line" style="stroke-dasharray:2 4" clip-path="url(#f1101-clip-b)"/><path d="M48.0,182.7 L57.5,176.6 L67.1,171.4 L79.8,165.3 L92.5,159.9 L124.3,148.2 L162.5,136.6 L203.8,125.9 L251.5,115.1 L305.6,104.3 L366.0,93.6" class="s-acc2" style="stroke-width:2.4"/><path d="M48.0,182.7 L57.5,176.6 L70.3,169.6 L95.7,158.1 L127.5,146.3 L162.5,135.4 L203.8,124.3 L251.5,113.2 L305.6,102.0 L366.0,91.0" class="s-acc" style="stroke-width:2;stroke-dasharray:6 5"/><text x="166" y="64" class="t-dim" text-anchor="end">1차 섭동 (접선)</text><text x="160" y="196" class="t-dim">2차 섭동</text><text x="356" y="79" class="t" text-anchor="end">변분</text><text x="356" y="123.6" class="t" text-anchor="end">정확한 값</text><text x="366" y="258" class="t-math" text-anchor="end"><tspan font-style="italic">g</tspan></text></svg></div>
+      <figcaption><b>그림 11-1.</b> (가) \(g = 1\)에서 폭이 좁아질수록(\(b\)가 커질수록) 운동 에너지는 늘고 퍼텐셜 에너지는 준다. 합의 최솟값이 변분 값이고, 수평 점선이 정확한 값 0.8038이다. (나) 1차 섭동은 \(g = 0\)에서 그은 접선이라 언제나 정확한 곡선 위에 있다. 2차 섭동에는 그런 보장이 없다.</figcaption>
+    </figure>
+
+    <h3 id="s1-hellmann-feynman">매개변수로 미분하기</h3>
+    <p>그림 11-1의 (나)는 바닥 에너지를 매개변수의 함수로 그린 것이다. 이 곡선의 기울기에는 간단한 뜻이 있다. 고유 상태에서는 \(\langle H\rangle_\psi\)가 상태의 작은 변화에 1차로 움직이지 않으므로, 매개변수를 바꿀 때 상태가 변하는 몫은 에너지에 나타나지 않는다.</p>
+    <div class="box thm" id="thm-hellmann-feynman"><div class="box-h">헬만-파인만 정리</div>
+      <p>자기수반 연산자의 모임 \(H(s)\)가 실수 \(s\)에 매끄럽게 기대고 정의역은 \(s\)와 무관하다고 하자. \(E(s)\)가 고립된 고유값이고, 크기 1인 고유벡터 \(\lvert\psi(s)\rangle\)를 \(s\)에 대해 미분할 수 있게 고를 수 있으면 다음이 성립한다.</p>
+      <div class="formula" id="eq-hellmann-feynman">\[ \frac{dE}{ds} = \Big\langle\psi(s)\Big|\frac{\partial H}{\partial s}\Big|\psi(s)\Big\rangle \]</div>
+      <p>또 \(H(s) = A + sB\)이고 정의역이 \(s\)와 무관하며 구간의 모든 \(s\)에서 아래로 유계이면, 스펙트럼의 가장 낮은 값 \(E_0(s)\)는 위로 볼록하다. 두 번 미분할 수 있는 곳에서 \(E_0'' \le 0\)이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(E = \langle\psi|H|\psi\rangle\)를 미분하면 \(\langle\partial_s\psi|H|\psi\rangle + \langle\psi|H|\partial_s\psi\rangle\)이 더 나온다. \(H\lvert\psi\rangle = E\lvert\psi\rangle\)를 넣으면 이것은 \(E\,\tfrac d{ds}\langle\psi|\psi\rangle = 0\)이다. 둘째 주장은 <a class="ref" href="#thm-variational-principle"></a>에서 나온다. 크기 1인 \(\lvert\psi\rangle\)마다 \(\langle\psi|A|\psi\rangle + s\langle\psi|B|\psi\rangle\)은 \(s\)의 1차 함수이고, \(E_0(s)\)는 이 직선들의 하한이다. 직선들의 하한은 위로 볼록하다.</p>
+      </details>
+    </div>
+    <p>축퇴가 있는 준위에서는 고유벡터를 \(\partial H/\partial s\)가 대각이 되게 골라야 미분할 수 있다. 1차 축퇴 섭동론이 하는 일이다(<a href="ch10.html#thm-degenerate-perturbation">10장 정리 10.2</a>). 매개변수가 시험 함수에 들어 있지 않으면 정리는 최적화한 변분 에너지에도 성립한다. 최소에서 \(\partial E/\partial b = 0\)이기 때문이다. 예를 들어 식 <a class="ref" href="#eq-anharmonic-gaussian-energy"></a>에서 \(dE/dg = 3/(4b^2) = \langle x^4\rangle\)이다. \(g = 1\)에서 이 값은 0.1875이고 정확한 \(\langle x^4\rangle\)은 0.1822로, \(2.9\%\)의 오차는 에너지의 오차보다 크다. 앞에서 말한 1차 오차다.</p>
+    <div class="box ex" id="ex-oscillator-linear-source"><div class="box-h">일정한 힘을 받는 진동자의 에너지와 위치</div>
+      <p>\(H(J) = \tfrac{p^2}{2m} + \tfrac12m\omega^2x^2 - Jx\)이다. (가) 바닥 에너지 \(E_0(J)\)를 구하라. (나) 미분해 \(\langle x\rangle\)를 얻고 직접 구한 값과 견주어라. (다) \(E_0(J)\)의 오목·볼록을 확인하라.</p>
+      <p><b>풀이.</b> (가) 완전제곱으로 고치면 \(\tfrac12m\omega^2\big(x - \tfrac J{m\omega^2}\big)^2 - \tfrac{J^2}{2m\omega^2}\)이다. 위치를 옮긴 진동자이므로</p>
+      <div class="formula" id="eq-oscillator-source-energy">\[ E_0(J) = \frac{\hbar\omega}2 - \frac{J^2}{2m\omega^2} \]</div>
+      <p>이다. (나) \(\partial H/\partial J = -x\)이므로 \(\langle x\rangle = -dE_0/dJ = J/(m\omega^2)\)이다. 옮겨진 우물의 가운데와 같다. (다) \(E_0'' = -1/(m\omega^2) &lt; 0\)으로 위로 볼록하다.</p>
+      <p><b>확인.</b> \(-E_0'' = d\langle x\rangle/dJ\)는 힘에 대한 위치의 반응이고 용수철 상수의 역수다. 바닥 상태에서 이 반응이 언제나 0 이상이라는 것이 정리의 둘째 주장이고, 10장의 2차 섭동이 바닥 에너지를 언제나 낮추는 것과 같은 사실이다.</p>
+      <p><b>어디에 쓰이나.</b> \(J\)를 \(\phi = \langle x\rangle\)로 바꾸는 르장드르 변환 \(E_0(J) + J\phi = \tfrac12\hbar\omega + \tfrac12m\omega^2\phi^2\)이 <a href="ch19.html#thm-effective-potential-energy">19장의 유효 퍼텐셜</a>의 가장 간단한 예다. 그 장의 볼록성은 여기의 볼록성에서 온다.</p>
+    </div>
+    <div class="callout warn"><strong>위쪽 한계는 바닥 상태의 것이다</strong><p>아무 시험 함수로 두 번째 준위를 겨누면 한계가 되지 않는다. \(\langle H\rangle_\psi \ge E_1\)이 되려면 \(\lvert\psi\rangle\)가 <b>정확한</b> 바닥 상태에 수직이어야 하는데, 그 상태를 모르기 때문이다. 대칭이 수직임을 보장하거나(위의 홀함수), 11.3절처럼 여러 함수를 한꺼번에 써야 한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 11.2 -->
+  <section id="s2">
+    <h2>헬륨 원자의 바닥 상태</h2>
+    <p>헬륨 원자에서 전자 하나를 떼는 데 24.587 eV, 남은 이온에서 하나를 더 떼는 데 54.418 eV가 든다(NIST Atomic Spectra Database). 그러므로 바닥 에너지는 −79.005 eV다. 전자들이 서로를 느끼지 못한다면 수소꼴 원자 둘이므로 이 값은 수소의 \(2 \times 2^2\)배인 −108.8 eV여야 한다. 차이 30 eV는 전자끼리 미는 힘이 만든 것이고, 작은 보정이라고 부르기에는 너무 크다. 두 전자의 문제는 수소 원자처럼 정확히 풀리지 않는다. 이 절은 반발을 1차 섭동으로 넣은 뒤, 전자 하나가 다른 전자에게 핵을 가려 준다는 그림을 시험 함수로 옮겨 1.5 eV까지 다가간다.</p>
+
+    <h3 id="s2-hamiltonian">두 전자의 해밀토니안</h3>
+    <p>핵은 전자보다 7000배쯤 무거우므로 원점에 고정한다. 핵전하가 \(Z\)일 때 두 전자의 해밀토니안은 다음과 같다.</p>
+    <div class="formula" id="eq-helium-hamiltonian">\[ \begin{aligned} H ={}& \frac{\mathbf p_1^2 + \mathbf p_2^2}{2m_e} - \frac{Ze^2}{4\pi\varepsilon_0}\Big(\frac1{r_1} + \frac1{r_2}\Big) \\ &+ \frac{e^2}{4\pi\varepsilon_0\,r_{12}} \end{aligned} \]<div class="where">\(r_{12} = \lvert\mathbf r_1 - \mathbf r_2\rvert\). 원자 단위(\(\hbar = m_e = e^2/(4\pi\varepsilon_0) = 1\))에서는 \(H = \tfrac12(\mathbf p_1^2 + \mathbf p_2^2) - \tfrac Z{r_1} - \tfrac Z{r_2} + \tfrac1{r_{12}}\).</div></div>
+    <p>이 절은 원자 단위로 계산하고 에너지는 하트리 \(E_h = 27.211\) eV로 적는다. \(H\)에는 스핀이 없다. 두 전자의 상태 전체는 교환에 반대칭이어야 하지만, 위치의 파동함수가 대칭이면 스핀을 단일항으로 골라 그 조건을 맞출 수 있다(<a href="ch15.html#thm-two-electron-symmetry">15장 정리 15.3</a>). 아래의 시험 함수는 모두 두 전자의 교환에 대칭이라 이 조건에 걸리지 않는다.</p>
+    <p>반발 \(1/r_{12}\)을 빼면 전자마다 핵전하 \(Z\)인 수소꼴 원자다. 바닥 상태는 \(1s\) 둘의 곱이고 에너지는 \(2 \times (-Z^2/2) = -Z^2\), 헬륨에서 \(-4E_h = -108.85\) eV다.</p>
+
+    <h3 id="s2-repulsion">전하 구름 둘의 반발</h3>
+    <p>핵전하 자리에 매개변수 \(Z'\)을 넣은 \(1s\) 함수의 곱을 쓰자. 1차 섭동은 \(Z' = Z\)인 경우이고, 뒤에서 \(Z'\)을 움직인다.</p>
+    <div class="formula" id="eq-helium-trial-function">\[ \begin{aligned} \Psi(\mathbf r_1, \mathbf r_2) &= \psi_{Z'}(r_1)\,\psi_{Z'}(r_2) \\ \psi_{Z'}(r) &= \sqrt{\frac{Z'^3}\pi}\,e^{-Z'r} \end{aligned} \]</div>
+    <p>반발의 평균 \(\langle1/r_{12}\rangle = \int d^3r_1\int d^3r_2\,\lvert\psi_{Z'}(r_1)\rvert^2\lvert\psi_{Z'}(r_2)\rvert^2/r_{12}\)는 전하 구름 둘 사이의 정전기 에너지다. 구름 하나가 만드는 퍼텐셜을 먼저 구한다. 구 대칭인 전하에서는 반지름이 \(r\)보다 작은 껍질은 중심에 모인 것처럼, 큰 껍질은 자기 반지름의 퍼텐셜로 작용한다. 거리의 확률 밀도 \(u^2 = 4Z'^3s^2e^{-2Z's}\)로</p>
+    <div class="formula" id="eq-helium-cloud-potential">\[ \begin{aligned} \Phi(r) &= \frac1r\int_0^ru^2\,ds + \int_r^\infty\frac{u^2}s\,ds \\ &= \frac1r - e^{-2Z'r}\Big(Z' + \frac1r\Big) \end{aligned} \]</div>
+    <p>이다. 첫째 적분은 \(1 - e^{-2Z'r}(1 + 2Z'r + 2Z'^2r^2)\), 둘째는 \(Z'(1 + 2Z'r)e^{-2Z'r}\)이고, 합치면 둘째 줄이 된다. 먼 곳에서는 점전하의 \(1/r\)이고 중심에서는 \(\Phi(0) = Z'\)으로 유한하다. 다른 전자의 밀도로 한 번 더 평균하면</p>
+    <div class="formula" id="eq-helium-repulsion">\[ \begin{aligned} \Big\langle\frac1{r_{12}}\Big\rangle &= \int_0^\infty4Z'^3r^2e^{-2Z'r}\,\Phi(r)\,dr \\ &= Z' - \frac{Z'}4 - \frac{Z'}8 = \frac58Z' \end{aligned} \]</div>
+    <p>이다. 세 항은 차례로 \(\int4Z'^3r\,e^{-2Z'r}dr = Z'\), \(\int4Z'^3r\,e^{-4Z'r}dr = \tfrac{Z'}4\), \(\int4Z'^4r^2e^{-4Z'r}dr = \tfrac{Z'}8\)이다. \(Z' = Z\)를 넣은 것이 1차 섭동의 에너지다.</p>
+    <div class="formula" id="eq-helium-first-order">\[ \begin{aligned} E^{(0)} + E^{(1)} &= -Z^2 + \frac58Z \\ &= -2.75\,E_h = -74.83\ \text{eV} \\ &\quad (Z = 2) \end{aligned} \]</div>
+    <p>측정값 −79.005 eV보다 4.2 eV, 곧 \(5.3\%\) 높다. 1차 섭동의 값은 섭동 없는 상태에서 잰 \(H\)의 평균이므로 <a class="ref" href="#thm-variational-principle"></a>에 따라 반드시 높다. 보정 \(+34\) eV가 원래 값의 삼분의 일에 가까우므로 섭동은 작지 않다.</p>
+
+    <h3 id="s2-screening">가려진 핵전하</h3>
+    <p>전자 하나가 보는 것은 맨 핵이 아니라 다른 전자의 구름에 일부 가려진 핵이다. 식 <a class="ref" href="#eq-helium-cloud-potential"></a>에서 구름 밖의 전자는 핵전하를 \(Z - 1\)로, 중심 가까이의 전자는 거의 \(Z\)로 본다. 이 <span class="term">가림</span> <span class="en">(screening)</span>을 숫자 하나로 넣는 길이 \(Z'\)을 줄이는 것이다. 해밀토니안의 핵전하 \(Z\)는 그대로이고 바뀌는 것은 파동함수의 크기뿐이다.</p>
+    <div class="box calc" id="calc-helium-variational"><div class="box-h">가려진 핵전하의 변분: \(\langle H\rangle(Z')\), 최적의 \(Z'\), 헬륨의 에너지</div>
+      <p>식 <a class="ref" href="#eq-helium-trial-function"></a>의 시험 함수로 \(H\)의 평균을 구하고 \(Z'\)에 대해 최소로 한다. 원자 단위다.</p>
+      <p><b>계산.</b> (1) <i>전자 하나.</i> \(\psi_{Z'}\)은 핵전하가 \(Z'\)인 수소꼴 원자의 바닥 상태다. <a href="ch08.html#thm-virial">8장 정리 8.2</a>의 비리얼 정리에서 운동 에너지는 \(\tfrac12Z'^2\), \(\langle1/r\rangle = Z'\)이다. 핵과의 퍼텐셜 에너지는 실제 전하 \(Z\)로 계산하므로 \(-ZZ'\)이다.</p>
+      <p>(2) <i>합.</i> 전자가 둘이고 반발이 \(\tfrac58Z'\)이므로</p>
+      <div class="formula" id="eq-helium-energy-function">\[ \langle H\rangle(Z') = Z'^2 - 2ZZ' + \frac58Z' \]</div>
+      <p>이다. 헬륨에서는 \(Z'^2 - 4Z' + \tfrac58Z'\)이다.</p>
+      <p>(3) <i>최소.</i> \(2Z' - 2Z + \tfrac58 = 0\)에서 \(Z' = Z - \tfrac5{16}\)이고, 넣으면 \(\langle H\rangle = -Z'^2\)이다. \(Z = 2\)이면 \(Z' = \tfrac{27}{16}\), \(Z'^2 = \tfrac{729}{256} = 2.847656\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\langle1/r_{12}\rangle = \tfrac58Z'\), \(\langle H\rangle(Z') = Z'^2 - 2ZZ' + \tfrac58Z'\). 최소는 \(Z' = Z - \tfrac5{16}\)에서 \(-(Z - \tfrac5{16})^2\)이고, 헬륨은 \(Z' = \tfrac{27}{16}\), \(E = -\tfrac{729}{256}E_h = -77.49\) eV다.</p>
+      <p><b>확인.</b> 운동 에너지 \(Z'^2\)이 \(-E\)와 같다. 쿨롱 힘만 있는 계의 비리얼 정리 \(2\langle T\rangle = -\langle V\rangle\)이 성립한다는 뜻이고, 함수의 크기를 변분으로 고르면 언제나 그렇게 된다. \(Z' = 2\)인 1차 섭동의 상태에서는 \(\langle T\rangle = 4\), \(E = -2.75\)로 성립하지 않는다.</p>
+    </div>
+    <p>핵전하가 일반일 때 다시 적으면 다음과 같다.</p>
+    <div class="formula" id="eq-helium-variational">\[ \begin{aligned} E_{\text{변분}} &= -\Big(Z - \frac5{16}\Big)^2E_h \\ &= -\frac{729}{256}\,E_h = -77.49\ \text{eV} \\ &\quad (Z = 2) \end{aligned} \]</div>
+    <p>매개변수 하나로 오차가 4.2 eV에서 1.5 eV로 줄었다(그림 11-2). 전자 하나가 상대에게서 핵전하의 \(\tfrac5{16} \approx 0.31\)을 가려 준다. 1차 섭동의 값과는 \(\tfrac{25}{256}E_h\), 곧 \(Z\)와 무관한 2.66 eV만큼만 다르다.</p>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 300" role="img" aria-label="헬륨의 바닥 에너지 사다리. 반발을 뺀 값 −108.85 eV, 1차 섭동 −74.83 eV, 변분 −77.49 eV, 측정값 −79.01 eV, 전자 하나를 뗀 이온의 −54.42 eV"><line x1="56.0" y1="260.3" x2="408.0" y2="260.3" class="s-grid"/><text x="48" y="265.3" class="t-math" text-anchor="end" style="font-size:14px">−110</text><line x1="56.0" y1="182.8" x2="408.0" y2="182.8" class="s-grid"/><text x="48" y="187.8" class="t-math" text-anchor="end" style="font-size:14px">−90</text><line x1="56.0" y1="105.4" x2="408.0" y2="105.4" class="s-grid"/><text x="48" y="110.4" class="t-math" text-anchor="end" style="font-size:14px">−70</text><line x1="56.0" y1="28.0" x2="408.0" y2="28.0" class="s-grid"/><text x="48" y="33" class="t-math" text-anchor="end" style="font-size:14px">−50</text><line x1="56.0" y1="268.0" x2="56.0" y2="20.0" class="s-line"/><text x="56" y="14" class="t-dim" text-anchor="middle">eV</text><line x1="56.0" y1="45.1" x2="408.0" y2="45.1" class="s-line" style="stroke-dasharray:6 4"/><text x="400" y="38.1" class="t-dim" text-anchor="end">He<tspan dy="-5" style="font-size:10px">+</tspan><tspan dy="5"> + 전자 −54.42</tspan></text><line x1="70.0" y1="255.8" x2="142.0" y2="255.8" class="s-line" style="stroke-width:3.4"/><text x="106" y="245.8" class="t-math" text-anchor="middle" style="font-size:14px">−108.85</text><text x="106" y="227.8" class="t" text-anchor="middle">반발 없음</text><line x1="154.0" y1="124.1" x2="226.0" y2="124.1" class="s-line" style="stroke-width:3.4"/><text x="190" y="114.1" class="t-math" text-anchor="middle" style="font-size:14px">−74.83</text><text x="190" y="96.1" class="t" text-anchor="middle">1차 섭동</text><line x1="238.0" y1="134.4" x2="310.0" y2="134.4" class="s-acc" style="stroke-width:3.4"/><text x="274" y="154.4" class="t-math" text-anchor="middle" style="font-size:14px">−77.49</text><text x="274" y="172.4" class="t" text-anchor="middle">변분</text><line x1="322.0" y1="140.3" x2="394.0" y2="140.3" class="s-acc2" style="stroke-width:3.4"/><text x="358" y="160.3" class="t-math" text-anchor="middle" style="font-size:14px">−79.01</text><text x="358" y="178.3" class="t" text-anchor="middle">측정</text></svg></div>
+      <figcaption><b>그림 11-2.</b> 헬륨의 바닥 에너지. 1차 섭동과 변분은 모두 측정값 위에 있다. 점선은 전자 하나를 떼어 낸 이온의 에너지로, 어떤 상태가 이보다 낮으면 전자 둘이 모두 묶여 있다는 증거다.</figcaption>
+    </figure>
+    <div class="box code" id="code-helium-variational" data-run="python" data-packages="sympy" data-check="calc-helium-variational eq-helium-cloud-potential eq-helium-repulsion">
+      <div class="box-h">전하 구름의 반발과 가려진 핵전하</div>
+      <p><a class="ref" href="#calc-helium-variational"></a>을 기호로 다시 한다. 공식을 넣지 않고 껍질의 적분에서 구름의 퍼텐셜을 만들고, 반발과 운동 에너지를 적분한 뒤 \(Z'\)에 대해 최소로 한다. 이어서 전자가 둘인 다른 이온 H⁻와 Li⁺로 간다. 마지막 열은 전자 하나를 떼는 데 드는 에너지로, 양수라야 이 시험 함수가 속박을 증명한다.</p>
+      <pre><code class="language-python">import sympy as sp
+
+r, s, w, Z = sp.symbols("r s w Z", positive=True)  # w는 시험 전하 Z'
+
+# 1) 손 계산 11.1: 1s 구름의 퍼텐셜과 반발 에너지 (원자 단위)
+u2 = 4 * w**3 * s**2 * sp.exp(-2 * w * s)          # 거리 s의 확률 밀도
+inner = sp.integrate(u2, (s, 0, r)) / r            # 안쪽 껍질들
+outer = sp.integrate(u2 / s, (s, r, sp.oo))        # 바깥 껍질들
+cloud = sp.simplify(inner + outer)
+assert sp.simplify(cloud - (1/r - sp.exp(-2*w*r) * (w + 1/r))) == 0
+repulsion = sp.integrate(sp.expand(u2.subs(s, r) * cloud),
+                         (r, 0, sp.oo))
+assert sp.simplify(repulsion - sp.Rational(5, 8) * w) == 0
+
+def orbital_mean(f):                               # 궤도 함수 하나의 평균
+    return sp.integrate(sp.expand(u2.subs(s, r) * f), (r, 0, sp.oo))
+
+u = 2 * w**sp.Rational(3, 2) * r * sp.exp(-w * r)
+kinetic = sp.integrate(sp.expand(sp.diff(u, r)**2 / 2), (r, 0, sp.oo))
+energy = sp.expand(2 * kinetic - 2 * Z * orbital_mean(1/r) + repulsion)
+print("E(Z') =", energy)
+best = sp.solve(sp.diff(energy, w), w)[0]
+lowest = sp.factor(energy.subs(w, best))
+print("Z' =", best, "  E =", lowest)
+assert best.subs(Z, 2) == sp.Rational(27, 16)
+assert lowest.subs(Z, 2) == -sp.Rational(729, 256)
+
+# 2) 넓히기: 전자가 둘인 다른 이온. 전자 하나를 뗀 이온은 -Z²/2
+Eh = 27.211386
+print(" Z   1차 섭동   변분      -Z²/2     묶는 에너지(eV)")
+for z, name in ((1, "H-"), (2, "He"), (3, "Li+")):
+    first = energy.subs({w: z, Z: z})
+    E = lowest.subs(Z, z)
+    binding = float(-sp.Rational(z**2, 2) - E) * Eh
+    print(f"{name:3s} {float(first):9.6f} {float(E):9.6f}"
+          f" {-z**2 / 2:9.6f} {binding:9.3f}")
+
+# 검산: 최소에서 비리얼 정리 2T = -(퍼텐셜 에너지)
+T = (2 * kinetic).subs(w, best)
+assert sp.simplify(2 * T + (lowest - T)) == 0</code></pre>
+      <pre class="code-out"><code>E(Z') = -2*Z*w + w**2 + 5*w/8
+Z' = Z - 5/16   E = -(16*Z - 5)**2/256
+ Z   1차 섭동   변분      -Z²/2     묶는 에너지(eV)
+H-  -0.375000 -0.472656 -0.500000    -0.744
+He  -2.750000 -2.847656 -2.000000    23.066
+Li+ -7.125000 -7.222656 -4.500000    74.087</code></pre>
+      <p class="code-note"><code>w</code>가 \(Z'\)이다. 헬륨의 이온화 에너지는 23.07 eV로 측정값 24.587 eV보다 작다. 이온 He⁺의 에너지는 정확하고 원자의 에너지만 높게 어림했기 때문이다. H⁻에서는 \(-(\tfrac{11}{16})^2 = -0.4727\)이 전자 하나를 떼어 낸 \(-\tfrac12\)보다 높아서 이 시험 함수로는 H⁻가 묶여 있는지 알 수 없다.</p>
+    </div>
+    <div class="box ex" id="ex-two-electron-ions"><div class="box-h">두 전자 이온의 오차가 핵전하에 기대는 법</div>
+      <p>(가) Li⁺의 바닥 에너지를 1차 섭동과 변분으로 구해 측정값과 견주어라. Li⁺와 Li²⁺의 이온화 에너지는 75.640 eV와 122.454 eV다(NIST Atomic Spectra Database). (나) 헬륨과 Li⁺에서 변분의 오차를 견주고, 절대 오차가 거의 같은 까닭을 말하라. (다) H⁻의 결과는 무엇을 말하고 무엇을 말하지 않는가?</p>
+      <p><b>풀이.</b> (가) 측정값은 \(-(75.640 + 122.454) = -198.094\) eV다. 1차 섭동은 \(-9 + \tfrac{15}8 = -7.125\,E_h = -193.88\) eV, 변분은 \(-(\tfrac{43}{16})^2 = -7.2227\,E_h = -196.54\) eV다.</p>
+      <p>(나) 변분의 오차는 헬륨에서 1.52 eV(\(1.9\%\)), Li⁺에서 1.56 eV(\(0.8\%\))다. 길이를 \(1/Z\)로 재면 \(H = Z^2\big[h_1 + h_2 + \tfrac1Z\tfrac1{r_{12}}\big]\)이므로 에너지는 \(Z^2\)을 묶어 낸 \(1/Z\)의 급수 \(-Z^2 + \tfrac58Z + c_2 + O(1/Z)\)이다. 변분은 앞의 두 항을 정확히 주고 \(c_2\) 대신 \(-\tfrac{25}{256}\)을 주므로, 오차는 \(Z\)가 커져도 상수에 다가간다. 전체는 \(Z^2\)으로 커지므로 상대 오차는 준다.</p>
+      <p>(다) 위쪽 한계 −0.4727은 "바닥 에너지가 이보다 낮거나 같다"는 말뿐이다. \(-0.5\)보다 낮은지는 말하지 않는다. 실제로 H⁻는 묶여 있고, 두 전자에 서로 다른 크기를 주면 변분으로도 보일 수 있다(<a class="ref" href="#prob-code-two-exponent-helium"></a>). <b>변분법은 속박을 증명할 수는 있어도 반증할 수는 없다.</b></p>
+      <p><b>확인.</b> 세 경우 모두 1차 섭동 &gt; 변분 &gt; 측정의 순서다. 측정값에는 핵의 움직임과 상대론적 보정이 들어 있지만 헬륨에서 0.01 eV 정도라 순서를 바꾸지 못한다.</p>
+      <p><b>어디에 쓰이나.</b> 식 <a class="ref" href="#eq-helium-cloud-potential"></a>의 구름 퍼텐셜은 <a href="ch15.html#calc-helium-exchange">15장 손 계산 15.1</a>에서 \(1s2s\)의 직접 적분과 교환 적분을 1차 섭동으로 구할 때 다시 쓰인다. 안쪽 전자와 바깥쪽 전자에 서로 다른 전하를 주는 것은 <a href="ch15.html#ex-helium-screened-2p">15장 예제 15.5</a>의 \(1s2p\)이고, 궤도 함수의 모양까지 변분으로 정하면 <a href="ch16.html#eq-hartree-fock-equations">16장의 하트리-폭 방정식</a>이 된다.</p>
+    </div>
+    <div class="callout deep"><strong>남은 1.5 eV: 전자의 상관</strong><p>곱 꼴의 시험 함수에서는 한 전자의 확률이 다른 전자가 어디 있는지에 기대지 않는다. 실제 전자들은 서로를 피한다. E. A. 힐레라스는 시험 함수에 \(r_{12}\)를 직접 넣었다. \(e^{-Z'(r_1 + r_2)}(1 + c\,r_{12})\)로 매개변수 하나를 늘리면 \(-2.8911E_h\)이고, \(r_1 + r_2\), \((r_1 - r_2)^2\), \(r_{12}\)의 7차 다항식까지 넣으면 \(-2.903724E_h = -79.014\) eV에서 멈춘다(두 값은 이 책을 쓰며 직접 계산했다). 측정값과의 차이 0.009 eV는 핵의 유한한 질량과 상대론적 보정의 크기다. 양자역학이 두 입자 문제 다음으로 어려운 문제에서도 맞는다는 증거다.</p></div>
+  </section>
+
+  <!-- ============================================================ 11.3 -->
+  <section id="s3">
+    <h2>선형 변분법</h2>
+    <p>앞 절의 시험 함수는 매개변수 하나로 1.5 eV까지 다가갔지만, 더 줄이려면 매개변수를 늘려야 한다. 지수나 폭처럼 비선형으로 들어가는 매개변수가 여럿이면 최소를 찾는 일이 어려워지고, 들뜬 준위에 대해서는 할 말이 없다. 그런데 시험 함수를 정해진 함수 몇 개의 일차 결합으로 제한하면 최소화가 행렬의 고유값 문제로 바뀐다. 이 책이 앞 장들에서 정확한 값을 얻으려고 써 온 진동자 기저의 대각화도 이것이다. 이 절은 그 고유값이 하나도 빠짐없이 정확한 준위의 위쪽 한계임을 보이고, 함수 둘로 분자 하나를 묶어 본다.</p>
+
+    <h3 id="s3-ritz">일차 결합 안에서의 최소</h3>
+    <p>일차 독립인 함수 \(\lvert\chi_1\rangle, \ldots, \lvert\chi_N\rangle\)을 고르자. 서로 수직일 필요는 없다. 행렬 두 개를 정한다.</p>
+    <div class="formula" id="eq-overlap-hamiltonian-matrices">\[ \begin{aligned} S_{ij} &= \langle\chi_i|\chi_j\rangle \\ \mathsf H_{ij} &= \langle\chi_i|H|\chi_j\rangle \end{aligned} \]<div class="where">\(S\)를 <span class="term">겹침 행렬</span> <span class="en">(overlap matrix)</span>이라 한다. 일차 독립이므로 모든 고유값이 양수인 에르미트 행렬이다.</div></div>
+    <div class="box thm" id="thm-ritz-linear-variation"><div class="box-h">리츠의 선형 변분법</div>
+      <p>\(\lvert\psi\rangle = \sum_jc_j\lvert\chi_j\rangle\) 꼴의 시험 함수에서 \(\langle H\rangle_\psi\)의 1차 변화가 0일 필요충분조건은 계수의 열 \(\mathbf c\)가 다음 <span class="term">일반화 고유값 문제</span> <span class="en">(generalized eigenvalue problem)</span>의 해이고, 그때의 \(\langle H\rangle_\psi\)가 고유값 \(\varepsilon\)(11.1절에서 작은 양을 가리킨 \(\varepsilon\)과는 다른 것이다)이라는 것이다.</p>
+      <div class="formula" id="eq-generalized-eigenvalue-problem">\[ \mathsf H\,\mathbf c = \varepsilon\,S\,\mathbf c \]</div>
+      <p>고유값은 \(N\)개의 실수 \(\varepsilon_0 \le \cdots \le \varepsilon_{N-1}\)이고, 고유벡터는 \(\mathbf c_k^\dagger S\,\mathbf c_l = \delta_{kl}\)이 되게 고를 수 있다. \(\varepsilon_0\)이 이 꼴의 시험 함수로 얻는 가장 낮은 에너지다.</p>
+    </div>
+    <p><b>증명.</b> \(\langle H\rangle_\psi = \mathbf c^\dagger\mathsf H\mathbf c/(\mathbf c^\dagger S\mathbf c)\)이다. \(\mathbf c^\dagger\)를 움직일 때의 1차 변화는 \(\delta\mathbf c^\dagger(\mathsf H - \langle H\rangle_\psi S)\mathbf c/(\mathbf c^\dagger S\mathbf c)\)와 그 켤레의 합이고, 모든 \(\delta\mathbf c\)와 \(i\,\delta\mathbf c\)에서 0이려면 괄호가 \(\mathbf c\)를 0으로 보내야 한다. \(S\)의 고유값이 양수이므로 \(S^{-1/2}\)이 있고, \(\mathbf c = S^{-1/2}\mathbf d\)로 바꾸면</p>
+    <div class="formula" id="eq-symmetric-orthogonalization">\[ \big(S^{-1/2}\,\mathsf H\,S^{-1/2}\big)\,\mathbf d = \varepsilon\,\mathbf d \]</div>
+    <p>로 보통의 에르미트 행렬의 고유값 문제다. 고유값이 실수이고 \(\mathbf d_k^\dagger\mathbf d_l = \mathbf c_k^\dagger S\mathbf c_l = \delta_{kl}\)로 고를 수 있으며, 에르미트 행렬의 평균의 최솟값이 가장 작은 고유값이다. ∎</p>
+    <p>식 <a class="ref" href="#eq-symmetric-orthogonalization"></a>의 \(S^{-1/2}\)은 서로 겹친 함수들을 한꺼번에 수직으로 만드는 변환이다. 코드 상자가 이 식을 그대로 쓴다.</p>
+    <p>가장 작은 경우는 함수가 둘이고 \(\mathsf H_{11} = \mathsf H_{22}\), \(S_{11} = S_{22} = 1\), \(S_{12} = S\)(실수)인 때다. 두 함수를 맞바꾸는 대칭 때문에 \(\mathbf c \propto (1, \pm1)\)이고 \(\varepsilon_\pm = (\mathsf H_{11} \pm \mathsf H_{12})/(1 \pm S)\)이다. 겹침 \(S\)가 분모에 들어오는 것이 서로 수직인 기저와 다른 점이고, 이 절 끝의 H₂⁺가 바로 이 꼴이다.</p>
+
+    <h3 id="s3-min-max">들뜬 준위의 위쪽 한계</h3>
+    <p>\(\varepsilon_0 \ge E_0\)은 변분 원리 그대로다. \(\varepsilon_1\)의 고유벡터는 근사 바닥 상태에 수직일 뿐 정확한 바닥 상태에 수직은 아니므로, \(\varepsilon_1 \ge E_1\)은 따로 증명해야 한다. 열쇠는 상태 하나가 아니라 공간 하나를 시험하는 것이다.</p>
+    <div class="box thm" id="thm-min-max"><div class="box-h">최소-최대 원리</div>
+      <p>\(H\)가 아래로 유계인 자기수반 연산자이고, 축퇴를 되풀이해 센 고유값 \(E_0 \le E_1 \le \cdots \le E_k\)가 스펙트럼의 나머지보다 아래에(또는 나머지의 가장 낮은 값과 같은 곳에) 있다고 하자. \(M\)이 정의역 안의 \((k + 1)\)차원 부분 공간을 모두 훑을 때</p>
+      <div class="formula" id="eq-min-max">\[ E_k = \min_{\dim M = k + 1}\ \max_{0 \ne \psi \in M}\langle H\rangle_\psi \]</div>
+      <p>이다. 따라서 이렇게 정해지는 \(k\)마다 <a class="ref" href="#thm-ritz-linear-variation"></a>의 고유값은 \(\varepsilon_k \ge E_k\)이고, 기저에 함수를 더하면 어느 \(\varepsilon_k\)도 커지지 않는다. 연속 스펙트럼 아래의 준위가 \(k\)개 이하이면 \(\varepsilon_k\)는 연속 스펙트럼의 바닥 이상이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>(1) 고유벡터 \(\lvert0\rangle, \ldots, \lvert k - 1\rangle\)에 모두 수직인 벡터에서는 확률 분포가 \(E_k\) 이상에만 있으므로 \(\langle H\rangle_\psi \ge E_k\)이다. (2) \(M\)이 \(k + 1\)차원이면 수직 조건 \(k\)개를 모두 만족하는 0이 아닌 벡터가 \(M\) 안에 있다. 그러므로 \(M\) 안의 최댓값은 \(E_k\) 이상이다. (3) \(M\)이 \(\lvert0\rangle, \ldots, \lvert k\rangle\)로 만든 공간이면 최댓값이 꼭 \(E_k\)다.</p>
+        <p>(4) 기저가 만드는 \(N\)차원 공간 안에서 같은 말을 하면, \(\varepsilon_k\)는 그 공간에 든 \(M\)만 훑은 최소-최대 값이다. 훑는 범위가 좁으므로 \(\varepsilon_k \ge E_k\)이고, 기저를 늘리면 범위가 넓어져 \(\varepsilon_k\)는 내려가거나 그대로다. 연속 스펙트럼 아래의 준위가 \(k\)개 이하이면 (1)과 (2)를 그 준위들에 수직인 벡터에 쓴다. 거기서는 평균이 연속 스펙트럼의 바닥 이상이다.</p>
+      </details>
+    </div>
+    <p>이 한계는 수렴을 확인하는 법도 준다. 기저를 늘리며 \(\varepsilon_k\)가 내려가다 멈추면 그 값은 적어도 기저가 허락하는 가장 낮은 값이다. 다만 멈춘 곳이 정확한 값이라는 보장은 기저가 전체 공간을 채울 때만 있다. 기저가 모두 한 대칭의 부분 공간에 들면 정리를 그 안으로 제한한 \(H\)에 쓰고, \(E_k\)는 그 안에서 센 준위다. <a class="ref" href="#ex-anharmonic-gaussian-trial"></a>의 홀함수에서 쓴 논법이다.</p>
+    <p><b>따름: 연산자를 조금 바꾸면 준위도 그만큼만 움직인다.</b> \(A\)에 유계인 자기수반 연산자 \(B\)를 더하면 모든 상태의 평균이 많아야 \(\lVert B\rVert\)만큼 변하므로, 식 <a class="ref" href="#eq-min-max"></a>의 \(M\)마다 최댓값도 그 이상 변하지 않는다. \(A\)와 \(A + B\)가 모두 정리의 조건을 만족하는 \(k\)에서 작은 것부터 센 \(k\)번째 준위끼리 견주면</p>
+    <div class="formula" id="eq-eigenvalue-shift-bound">\[ \lvert E_k(A + B) - E_k(A)\rvert \le \lVert B\rVert \]</div>
+    <p>이다. 에르미트 행렬에서는 모든 \(k\)가 그렇다. \(B\)가 음이 아닌 연산자이면 유계가 아니어도 준위마다 올라가거나 그대로다.</p>
+    <div class="callout warn"><strong>행렬을 먼저 자르면 한계가 깨진다</strong><p>정리는 \(\mathsf H_{ij} = \langle\chi_i|H|\chi_j\rangle\)가 정확할 때의 것이다. 진동자 기저의 \(\hat x\)를 \(4 \times 4\)로 자른 뒤 그 행렬을 네 번 곱하면 \(\langle i|x^4|j\rangle\)의 끝쪽 원소가 틀린다. \(g = 1\)인 꿰는 예에서 이렇게 얻은 바닥 에너지는 0.7223으로 정확한 값 0.8038보다 <b>낮다</b>. 넉넉히 큰 행렬에서 \(x^4\)을 만든 다음 \(4 \times 4\)로 자르면 0.8551로 한계를 지킨다. 차원을 키우면 둘 다 정확한 값으로 간다.</p></div>
+
+    <h3 id="s3-gaussians">가우스 함수로 푸는 수소 원자</h3>
+    <p>분자의 계산에는 \(e^{-r}\) 대신 가우스 함수 \(e^{-\alpha r^2}\)이 널리 쓰인다. 중심이 다른 두 가우스 함수의 곱이 다시 가우스 함수라서 적분이 모두 닫힌 식으로 나오기 때문이다. 대신 원점의 뾰족한 끝과 먼 곳의 꼬리가 모두 틀린다. 하나로는 얼마나 틀리고, 몇 개를 겹치면 나아지는가?</p>
+    <div class="box calc" id="calc-gaussian-trial-hydrogen"><div class="box-h">가우스 함수 하나로 본 수소: \(E(\alpha)\), 최적의 폭, 바닥 에너지</div>
+      <p>원자 단위의 \(H = \tfrac12\mathbf p^2 - \tfrac1r\)에 시험 함수 \(\psi = e^{-\alpha r^2}\)을 쓴다.</p>
+      <p><b>계산.</b> (1) <i>크기.</i> \(\int e^{-2\alpha r^2}d^3r = \big(\tfrac\pi{2\alpha}\big)^{3/2}\)이다.</p>
+      <p>(2) <i>운동 에너지.</i> \(\lvert\psi\rvert^2\)은 방향마다 분산이 \(\tfrac1{4\alpha}\)인 가우스 분포이고 \(\nabla\psi = -2\alpha\mathbf r\,\psi\)이므로 \(\tfrac12\langle\mathbf p^2\rangle = 2\alpha^2\langle r^2\rangle = 2\alpha^2 \cdot \tfrac3{4\alpha} = \tfrac32\alpha\)이다.</p>
+      <p>(3) <i>퍼텐셜 에너지.</i> \(\int\tfrac1re^{-2\alpha r^2}d^3r = 4\pi\int_0^\infty re^{-2\alpha r^2}dr = \tfrac\pi\alpha\)이고, 크기로 나누면 \(\langle1/r\rangle = \tfrac\pi\alpha\big(\tfrac{2\alpha}\pi\big)^{3/2} = 2\sqrt{2\alpha/\pi}\)이다.</p>
+      <div class="formula" id="eq-gaussian-hydrogen-energy">\[ E(\alpha) = \frac32\alpha - 2\sqrt{\frac{2\alpha}\pi} \]</div>
+      <p>(4) <i>최소.</i> \(\tfrac32 = \sqrt{2/(\pi\alpha)}\)에서 \(\alpha = \tfrac8{9\pi} = 0.282942\)이고, \(\sqrt{2\alpha/\pi} = \tfrac4{3\pi}\)이므로 \(E = \tfrac4{3\pi} - \tfrac8{3\pi} = -\tfrac4{3\pi}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(E(\alpha) = \tfrac32\alpha - 2\sqrt{2\alpha/\pi}\). 최소는 \(\alpha = \tfrac8{9\pi} = 0.282942\)에서 \(E = -\tfrac4{3\pi} = -0.424413\,E_h\)이고, 정확한 값 \(-\tfrac12\)보다 \(15\%\) 높다.</p>
+      <p><b>확인.</b> 최소에서 운동 에너지 \(\tfrac4{3\pi}\)가 \(-E\)와 같아 비리얼 정리를 만족한다.</p>
+    </div>
+    <div class="box code" id="code-linear-variation" data-run="python" data-packages="numpy" data-check="calc-gaussian-trial-hydrogen eq-generalized-eigenvalue-problem eq-min-max">
+      <div class="box-h">가우스 함수 여럿으로 다시 푼 수소 원자</div>
+      <p>가우스 함수 둘의 행렬 원소는 <a class="ref" href="#calc-gaussian-trial-hydrogen"></a>의 적분에서 \(2\alpha\)를 \(p = \alpha_i + \alpha_j\)로 바꾼 것이다: \(S_{ij} = (\pi/p)^{3/2}\), 운동 에너지 \(\tfrac{3\alpha_i\alpha_j}pS_{ij}\), 퍼텐셜 에너지 \(-\tfrac{2\pi}p\). 손 계산의 값을 확인한 뒤, 지수를 3.1배 간격으로 양쪽에 하나씩 늘려 가며 준위 셋과 원점의 밀도를 본다. 기저가 모두 구 대칭이므로 \(\varepsilon_k\)는 \(s\) 상태의 준위 \(-1/[2(k + 1)^2]\)의 위쪽 한계다. 수소 전체에서는 \(-\tfrac18\)이 네 번 나오지만 \(2p\)는 이 기저에 들어오지 않는다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def matrices(alpha):
+    """exp(-alpha_i r²)의 겹침, 해밀토니안 행렬 (원자 단위, 수소)"""
+    p = np.add.outer(alpha, alpha)
+    S = (np.pi / p)**1.5
+    T = 3 * np.outer(alpha, alpha) / p * S
+    V = -2 * np.pi / p
+    return S, T + V
+
+def generalized_eigh(H, S):
+    """H c = E S c를 S^(-1/2)로 보통의 고유값 문제로 바꾸어 푼다"""
+    size = 1 / np.sqrt(np.diag(S))             # 먼저 크기를 1로
+    s, U = np.linalg.eigh(S * np.outer(size, size))
+    X = size[:, None] * (U / np.sqrt(s)) @ U.T
+    E, C = np.linalg.eigh(X.T @ H @ X)
+    return E, X @ C
+
+# 1) 손 계산 11.2: 가우스 함수 하나
+a = 8 / (9 * np.pi)
+S, H = matrices(np.array([a]))
+assert abs(H[0, 0] / S[0, 0] + 4 / (3 * np.pi)) &lt; 1e-12
+assert all(1.5 * b - 2 * np.sqrt(2 * b / np.pi) &gt; -4 / (3 * np.pi)
+           for b in (0.9 * a, 1.1 * a))        # 정말 최소다
+
+# 2) 넓히기: 지수를 양쪽으로 하나씩. 앞의 기저가 뒤의 기저에 든다
+print(" N      E0         E1         E2      |psi(0)|²")
+old = np.full(1, np.inf)
+for k in range(8):
+    alpha = a * 3.1**np.arange(-k, k + 1)
+    S, H = matrices(alpha)
+    E, C = generalized_eigh(H, S)
+    assert np.allclose(C.T @ S @ C, np.eye(len(E)), atol=1e-6)
+    n = len(old)
+    assert np.all(E[:n] &lt;= old + 1e-9)         # 준위마다 내려간다
+    old = E
+    row = [f"{e:10.6f}" if i &lt; len(E) else " " * 10
+           for i, e in enumerate(np.append(E, [np.nan] * 2)[:3])]
+    print(f"{len(E):2d} {' '.join(row)} {C[:, 0].sum()**2:9.6f}")
+exact = -0.5 / np.arange(1, 4)**2
+assert np.all(E[:3] &gt;= exact)                  # 검산: s 준위의 위쪽 한계
+print("정확 ", " ".join(f"{e:9.6f} " for e in exact),
+      f"{1 / np.pi:.6f}")</code></pre>
+      <pre class="code-out"><code> N      E0         E1         E2      |psi(0)|²
+ 1  -0.424413                        0.076448
+ 3  -0.482323   0.001917   1.136258  0.133482
+ 5  -0.495993  -0.121988   0.116010  0.204548
+ 7  -0.499156  -0.124805  -0.050372  0.252171
+ 9  -0.499812  -0.124925  -0.054999  0.280551
+11  -0.499939  -0.124948  -0.055166  0.296799
+13  -0.499963  -0.124953  -0.055204  0.306099
+15  -0.499967  -0.124954  -0.055215  0.311367
+정확  -0.500000  -0.125000  -0.055556  0.318310</code></pre>
+      <p class="code-note">\(N\)은 함수의 수, 세 열은 \(\varepsilon_0, \varepsilon_1, \varepsilon_2\)이고 정확한 값은 \(1s\), \(2s\), \(3s\)의 \(-\tfrac12, -\tfrac18, -\tfrac1{18}\)이다. 준위마다 위에서 내려오기만 한다. 앞의 기저가 뒤의 기저에 들어 있기 때문이다. 마지막 열은 규격화한 바닥 상태의 \(\lvert\psi(0)\rvert^2\)으로 정확한 값이 \(1/\pi\)다. 함수 15개에서 에너지의 상대 오차는 \(7 \times 10^{-5}\)이지만 이 값은 아직 \(2.2\%\) 모자란다. 가우스 함수에는 원점의 뾰족한 끝이 없고, 에너지의 오차는 2차지만 다른 양의 오차는 1차라는 것이 여기서 보인다.</p>
+    </div>
+
+    <h3 id="s3-h2plus">함수 둘로 묶는 분자</h3>
+    <p>양성자 둘과 전자 하나로 된 수소 분자 이온 H₂⁺를 보자. 핵은 전자보다 무거워 천천히 움직이므로, 두 핵을 거리 \(R\)에 고정하고 전자의 에너지를 구한 뒤 그것을 핵이 느끼는 퍼텐셜로 읽는다. 원자 단위로 \(H = \tfrac12\mathbf p^2 - \tfrac1{r_a} - \tfrac1{r_b} + \tfrac1R\)이다. 두 핵이 멀면 전자는 어느 한쪽의 \(1s\)에 있으므로, 두 \(1s\) 함수 \(\lvert a\rangle\), \(\lvert b\rangle\)를 기저로 삼는다. 원자의 궤도 함수를 겹쳐 분자의 상태를 만드는 이 방법을 LCAO <span class="en">(linear combination of atomic orbitals)</span>라 한다. 필요한 적분은 셋이다.</p>
+    <div class="formula" id="eq-h2plus-integrals">\[ \begin{aligned} S &= \langle a|b\rangle = e^{-R}\Big(1 + R + \frac{R^2}3\Big) \\ D &= \Big\langle a\Big|\frac1{r_b}\Big|a\Big\rangle = \frac1R - e^{-2R}\Big(1 + \frac1R\Big) \\ X &= \Big\langle a\Big|\frac1{r_a}\Big|b\Big\rangle = e^{-R}(1 + R) \end{aligned} \]</div>
+    <details class="proof"><summary>계산의 세부</summary>
+      <p>\(D\)는 \(a\)의 구름이 거리 \(R\)에 만드는 퍼텐셜이므로 식 <a class="ref" href="#eq-helium-cloud-potential"></a>에 \(Z' = 1\), \(r = R\)을 넣은 것이다. 나머지는 \(\xi = (r_a + r_b)/R \ge 1\), \(\eta = (r_a - r_b)/R \in [-1, 1]\)로 바꾼다. 부피 요소는 \(\tfrac{R^3}8(\xi^2 - \eta^2)\,d\xi\,d\eta\,d\phi\)이고 \(e^{-r_a - r_b} = e^{-R\xi}\)이므로</p>
+      <div class="formula">\[ \begin{aligned} S &= \frac{R^3}4\int_1^\infty\Big(2\xi^2 - \frac23\Big)e^{-R\xi}d\xi \\ X &= R^2\int_1^\infty\xi\,e^{-R\xi}d\xi \end{aligned} \]</div>
+      <p>이다. \(\int_1^\infty\xi^2e^{-R\xi}d\xi = e^{-R}\big(\tfrac1R + \tfrac2{R^2} + \tfrac2{R^3}\big)\)와 \(\int_1^\infty\xi\,e^{-R\xi}d\xi = e^{-R}\big(\tfrac1R + \tfrac1{R^2}\big)\)을 넣는다.</p>
+    </details>
+    <p>\(\lvert a\rangle\)는 \(\tfrac12\mathbf p^2 - \tfrac1{r_a}\)의 고유 상태라 \(\mathsf H_{aa} = -\tfrac12 - D + \tfrac1R\)이고, 같은 방법으로 \(\mathsf H_{ab} = \big(-\tfrac12 + \tfrac1R\big)S - X\)이다. 두 핵을 맞바꾸는 대칭이 있으므로 앞에서 본 가장 작은 경우이고, 해는 \(\lvert a\rangle \pm \lvert b\rangle\), 고유값은 \((\mathsf H_{aa} \pm \mathsf H_{ab})/(1 \pm S)\)이다.</p>
+    <div class="formula" id="eq-h2plus-lcao">\[ E_\pm(R) = -\frac12 + \frac1R - \frac{D \pm X}{1 \pm S} \]</div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 298" role="img" aria-label="수소 분자 이온의 에너지와 핵 사이 거리. 짝 결합은 LCAO에서 2.49 보어에 깊이 1.76 eV의 최소가 있고 정확한 곡선은 2.00 보어에 2.79 eV이다. 홀 결합은 어디서나 −0.5보다 높다"><defs><clipPath id="f1103-clip"><rect x="54" y="20" width="412" height="228"/></clipPath></defs><line x1="54.0" y1="227.3" x2="466.0" y2="227.3" class="s-grid"/><text x="47" y="232.3" class="t-math" text-anchor="end" style="font-size:14px">−0.6</text><line x1="54.0" y1="185.8" x2="466.0" y2="185.8" class="s-grid"/><text x="47" y="190.8" class="t-math" text-anchor="end" style="font-size:14px">−0.5</text><line x1="54.0" y1="144.4" x2="466.0" y2="144.4" class="s-grid"/><text x="47" y="149.4" class="t-math" text-anchor="end" style="font-size:14px">−0.4</text><line x1="54.0" y1="102.9" x2="466.0" y2="102.9" class="s-grid"/><text x="47" y="107.9" class="t-math" text-anchor="end" style="font-size:14px">−0.3</text><line x1="54.0" y1="61.5" x2="466.0" y2="61.5" class="s-grid"/><text x="47" y="66.5" class="t-math" text-anchor="end" style="font-size:14px">−0.2</text><line x1="54.0" y1="20.0" x2="466.0" y2="20.0" class="s-grid"/><text x="47" y="25" class="t-math" text-anchor="end" style="font-size:14px">−0.1</text><line x1="54.0" y1="248.0" x2="54.0" y2="253.0" class="s-line"/><text x="54" y="268" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="157.0" y1="248.0" x2="157.0" y2="253.0" class="s-line"/><text x="157" y="268" class="t-math" text-anchor="middle" style="font-size:14px">2</text><line x1="260.0" y1="248.0" x2="260.0" y2="253.0" class="s-line"/><text x="260" y="268" class="t-math" text-anchor="middle" style="font-size:14px">4</text><line x1="363.0" y1="248.0" x2="363.0" y2="253.0" class="s-line"/><text x="363" y="268" class="t-math" text-anchor="middle" style="font-size:14px">6</text><line x1="466.0" y1="248.0" x2="466.0" y2="253.0" class="s-line"/><text x="466" y="268" class="t-math" text-anchor="middle" style="font-size:14px">8</text><line x1="54.0" y1="248.0" x2="466.0" y2="248.0" class="s-line"/><line x1="54.0" y1="248.0" x2="54.0" y2="20.0" class="s-line"/><line x1="54.0" y1="185.8" x2="466.0" y2="185.8" class="s-line" style="stroke-dasharray:2 4"/><path d="M82.3,-69.3 L84.9,-19.5 L90.1,54.3 L95.2,104.8 L100.4,140.3 L105.5,165.8 L108.1,175.8 L113.2,191.6 L118.4,203.1 L123.5,211.5 L128.7,217.6 L133.8,221.9 L139.0,224.8 L146.7,227.4 L154.4,228.3 L164.7,227.9 L175.0,226.4 L185.3,224.1 L234.2,211.0 L260.0,204.9 L283.2,200.3 L308.9,196.3 L339.8,192.7 L375.9,189.9 L417.1,188.0 L466.0,186.9" class="s-line" style="stroke-width:2;stroke-dasharray:7 4" clip-path="url(#f1103-clip)"/><path d="M82.3,-559.4 L87.5,-440.1 L90.1,-392.7 L95.2,-314.6 L102.9,-226.1 L108.1,-179.7 L113.2,-140.4 L118.4,-106.6 L126.1,-63.8 L131.2,-39.5 L139.0,-8.0 L146.7,18.6 L154.4,41.2 L162.2,60.5 L169.9,77.1 L177.6,91.3 L187.9,107.2 L198.2,120.3 L208.5,131.1 L221.4,142.1 L234.2,150.8 L247.1,157.7 L262.6,164.2 L278.0,169.2 L296.1,173.6 L316.6,177.2 L337.2,179.8 L363.0,181.9 L391.3,183.5 L466.0,185.2" class="s-line" style="stroke-width:2;stroke-dasharray:7 4" clip-path="url(#f1103-clip)"/><path d="M82.3,-191.2 L84.9,-133.7 L90.1,-46.0 L95.2,16.9 L97.8,41.7 L102.9,81.8 L105.5,98.1 L110.7,124.8 L113.2,135.7 L118.4,153.9 L123.5,168.1 L128.7,179.1 L133.8,187.8 L141.6,197.4 L149.3,203.9 L154.4,206.9 L159.6,209.1 L164.7,210.7 L172.4,212.1 L185.3,212.7 L195.6,212.0 L208.5,210.3 L283.2,197.4 L324.4,192.5 L352.7,190.2 L386.2,188.4 L466.0,186.5" class="s-acc" style="stroke-width:3" clip-path="url(#f1103-clip)"/><path d="M82.3,-691.5 L87.5,-545.7 L90.1,-486.9 L95.2,-389.1 L102.9,-277.8 L110.7,-194.7 L115.8,-150.2 L121.0,-112.3 L126.1,-79.7 L133.8,-38.8 L141.6,-5.4 L149.3,22.2 L157.0,45.2 L164.7,64.6 L172.4,80.9 L182.8,99.0 L193.1,113.7 L203.4,125.7 L216.2,137.8 L229.1,147.3 L242.0,154.9 L257.4,162.0 L272.9,167.4 L290.9,172.2 L311.5,176.1 L334.7,179.2 L360.4,181.5 L388.8,183.1 L422.2,184.3 L466.0,185.1" class="s-acc2" style="stroke-width:3" clip-path="url(#f1103-clip)"/><circle cx="182.4" cy="212.7" r="4" class="f-acc"/><circle cx="156.9" cy="228.4" r="4" class="f-dim"/><text x="211.075" y="98.8" class="t">홀 (빼기)</text><text x="306" y="216" class="t">짝 (더하기)</text><text x="275.4" y="237.6" class="t-dim">점선: 정확한 값</text><text x="462" y="167.2" class="t-dim" text-anchor="end">멀리 떨어진 H + H<tspan dy="-5" style="font-size:10px">+</tspan></text><text x="466" y="288" class="t-math" text-anchor="end"><tspan font-style="italic">R</tspan> / <tspan font-style="italic">a</tspan><tspan dy="4" style="font-size:12px">0</tspan></text></svg>
+      <figcaption><b>그림 11-3.</b> H₂⁺의 에너지(하트리). 짝 결합에는 최소가 있어 분자가 묶이고, 홀 결합은 어디서나 멀리 떨어진 원자와 양성자보다 높다. 두 LCAO 곡선 모두 정확한 곡선(점선) 위에 있다. 정확한 곡선은 타원 좌표의 다항식 기저로 직접 계산했다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-h2plus-bond"><div class="box-h">수소 분자 이온의 결합 길이와 결합 에너지</div>
+      <p>(가) 식 <a class="ref" href="#eq-h2plus-lcao"></a>에서 짝 결합의 최소를 찾아 결합 길이와 결합 에너지를 구하고 정확한 값과 견주어라. (나) 무엇이 전자를 묶는지 \(D\)와 \(X\)로 말하라. (다) 가장 간단한 개선을 하나 제안하라.</p>
+      <p><b>풀이.</b> (가) \(E_+(R)\)의 최소는 수치로 \(R = 2.493\,a_0 = 1.32\) Å, \(E_+ = -0.56483\,E_h\)이다. 멀리 떨어진 H + H⁺의 \(-\tfrac12E_h\)와 견준 결합 에너지는 \(0.06483\,E_h = 1.76\) eV다. 핵을 고정한 정확한 값은 \(R = 1.997\,a_0\), 2.79 eV다.</p>
+      <p>(나) \(D\)만 남기면(\(S = X = 0\)) \(\tfrac1R - D = e^{-2R}(1 + \tfrac1R) > 0\)이라 분자는 묶이지 않는다. 한 원자의 구름만으로는 다른 양성자가 핵에서 받는 밀어내는 힘을 다 가리지 못한다. 묶는 것은 전자가 양쪽에 걸쳐 있을 때만 생기는 \(X\)다. \(R = 2.493\)에서 \(S = 0.460\), \(D = 0.392\), \(X = 0.289\)이다.</p>
+      <p>(다) 분자 안의 전자는 양성자 둘에 끌려 원자에서보다 안쪽으로 모인다. \(1s\)의 \(e^{-r}\)을 \(e^{-\zeta r}\)로 바꾸어 \(\zeta\)도 변분하면 \(\zeta = 1.238\), \(R = 2.003\,a_0\), 결합 에너지 2.35 eV로 길이는 거의 맞고 에너지의 차이는 절반 아래로 준다.</p>
+      <p><b>확인.</b> \(R \to \infty\)에서 \(S, X \to 0\), \(E_\pm \to -\tfrac12\)이다. (가)의 상태에서 \(\langle T\rangle = 0.383\), \(\langle V\rangle = -0.948\)이라 \(2\langle T\rangle = -\langle V\rangle\)이 어긋나지만, \(\zeta\)까지 변분한 상태에서는 0.5865와 −1.1730으로 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> 두 자리와 그 사이를 오가는 진폭으로 상태를 만드는 이 모형이 <a href="ch07.html#eq-tight-binding-hamiltonian">7장 식 (7.22)</a>의 강결합 모형이고, 전자를 둘 넣으면 <a href="ch16.html#def-hubbard-model">16장의 허버드 모형</a>이 된다. 짝과 홀의 에너지 차이를 터널링으로 읽는 것이 <a class="ref" href="#prob-h2plus-tunnel-splitting"></a>이다.</p>
+    </div>
+    <div class="callout deep"><strong>핵을 고정해도 되는 까닭</strong><p>핵의 운동 에너지를 버리고 푼 전자 에너지를 핵의 퍼텐셜로 쓰는 것을 <span class="term">본-오펜하이머 근사</span> <span class="en">(Born–Oppenheimer approximation)</span>라 한다. 정당화는 증명 없이 크기만 적는다. 핵의 진동 에너지는 전자의 에너지에 \(\sqrt{m_e/M}\), 회전 에너지는 \(m_e/M\)을 곱한 정도이고(\(M\)은 핵의 질량), 양성자에서 이 비는 약 \(\tfrac1{43}\)과 \(\tfrac1{1836}\)이다. 전자의 준위가 서로 가까워지는 \(R\)에서는 이 분리가 깨진다. 느린 매개변수를 따라가는 상태에 붙는 위상은 <a href="ch09.html#thm-adiabatic-berry-phase">9장 정리 9.3</a>의 베리 위상이고, 언제 따라가는지는 <a href="ch12.html#thm-adiabatic">12장의 단열 정리</a>가 답한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 11.4 -->
+  <section id="s4">
+    <h2>WKB 근사와 연결 공식</h2>
+    <p>변분법은 가장 낮은 몇 준위에서 가장 힘이 있고, 위로 갈수록 함수가 많이 필요하다. 열째 들뜬 상태의 파동함수는 마디가 열 개라 몇 개의 매끈한 함수로 흉내 내기 어렵다. 그런데 바로 그런 상태에서 다른 단순함이 나타난다. 파장이 퍼텐셜이 변하는 거리보다 짧아지면 파동은 자리마다 평면파처럼 보이고, 그 파장은 고전 운동량이 정한다. 풀이의 수학은 대학원 수리 16장이 이미 했다. 이 절은 그 결과를 물리의 말로 옮겨, 어느 조건에서 믿을 수 있고 어느 쪽에서 어느 쪽으로 이어 가야 하는지를 정한다.</p>
+
+    <h3 id="s4-wavefunction">국소 운동량으로 쓴 파동</h3>
+    <p>에너지 \(E\)인 입자의 국소 운동량을 <span class="term">허용 영역</span> <span class="en">(classically allowed region, \(E > V\))</span>과 <span class="term">금지 영역</span> <span class="en">(forbidden region, \(E &lt; V\))</span>에서 다음과 같이 쓴다.</p>
+    <div class="formula" id="eq-local-momentum">\[ \begin{aligned} p(x) &= \sqrt{2m\,(E - V(x))} \\ \kappa(x) &= \sqrt{2m\,(V(x) - E)} \end{aligned} \]</div>
+    <p>이 장의 \(\kappa\)는 대학원 수리 16장과 같이 운동량의 차원을 갖는다. 2장의 감쇠 상수 \(\kappa\)는 이것을 \(\hbar\)로 나눈 것이고, 8장에서 쿨롱의 세기를 가리킨 \(\kappa\)와는 다른 양이다. <a href="../../math-phys-grad/chapters/ch16.html#eq-wkb-solution">대학원 수리 16장의 WKB 해</a>를 확률 흐름 \(j\)로 규격화하면 이렇다.</p>
+    <div class="formula" id="eq-wkb-wavefunction-qm">\[ \begin{aligned} \psi_\pm(x) &\approx \sqrt{\frac{m\,j}{p(x)}}\,\exp\Big(\pm\frac i\hbar\int^xp\,dx'\Big) \\ \psi_\pm(x) &\approx \frac C{\sqrt{\kappa(x)}}\,\exp\Big(\pm\frac1\hbar\int^x\kappa\,dx'\Big) \end{aligned} \]<div class="where">윗줄은 허용 영역에서 \(\pm x\) 방향으로 흐름 \(j\)를 나르는 파, 아랫줄은 금지 영역의 해.</div></div>
+    <p>위상은 자리마다 다른 파수 \(p(x)/\hbar\)를 더한 것이고, 앞 인자는 흐름의 보존에서 나온다. \(\lvert\psi\rvert^2\) 곱하기 속력 \(p/m\)이 어디서나 \(j\)여야 하므로 입자가 빠른 곳에서 밀도가 낮다. 빠른 입자가 약한 퍼텐셜을 지날 때 \(p \approx \hbar k - V/v\)로 펼치면 <a href="ch13.html#eq-eikonal-amplitude">13장 식 (13.40)</a>의 아이코날 근사가 쓴 위상이 된다.</p>
+    <p><b>성립 조건.</b> 파장 하나를 가는 동안 파장이 거의 변하지 않아야 한다(<a href="../../math-phys-grad/chapters/ch16.html#eq-wkb-validity">대학원 수리 16장의 성립 조건</a>).</p>
+    <div class="formula" id="eq-wkb-validity-qm">\[ \Big\lvert\frac d{dx}\frac\hbar{p(x)}\Big\rvert = \frac{m\hbar\,\lvert V'(x)\rvert}{p(x)^3} \ll 1 \]</div>
+    <p>\(p = 0\)인 <span class="term">전환점</span> <span class="en">(turning point)</span>에서는 아무리 높은 에너지에서도 깨진다. 전환점의 기울기를 \(F = \lvert V'\rvert\)라 하면 깨지는 범위는 길이 \(\ell = (\hbar^2/(2mF))^{1/3}\) 정도다. 전환점 사이의 거리가 \(\ell\)보다 충분히 크면 양쪽의 WKB 해를 전환점 너머로 이을 수 있다.</p>
+
+    <h3 id="s4-connection">아는 쪽에서 모르는 쪽으로</h3>
+    <div class="box math" id="math-wkb-connection-recap"><div class="box-h">연결 공식</div>
+      <p>\(V\)가 매끄럽고 전환점에서 \(V' \ne 0\)이라 하자. 전환점에서 잰 위상이나 지수를 \(w = \tfrac1\hbar\lvert\int p\,dx\rvert\) 또는 \(\tfrac1\hbar\lvert\int\kappa\,dx\rvert\)로 쓰면, \(\hbar \to 0^+\)에서 화살표의 왼쪽을 알 때 오른쪽이 따라 나온다(<a href="../../math-phys-grad/chapters/ch16.html#thm-wkb-connection">대학원 수리 16장의 연결 공식</a>).</p>
+      <div class="formula" id="eq-wkb-connection-qm">\[ \begin{aligned} &\text{금지} \Longrightarrow \text{허용}: \\ &\ \frac1{2\sqrt\kappa}\,e^{-w} \Longrightarrow \frac1{\sqrt p}\cos\Big(w - \frac\pi4\Big) \\[1ex] &\text{허용} \Longrightarrow \text{금지}: \\ &\ -\frac1{\sqrt p}\sin\Big(w - \frac\pi4\Big) \Longrightarrow \frac1{\sqrt\kappa}\,e^w \end{aligned} \]</div>
+      <p>거꾸로 쓰면 안 된다. 금지 영역에서 \(e^w\)가 조금이라도 섞이면 \(e^{-w}\)를 덮기 때문이다.</p>
+    </div>
+    <p>물리 문제에서 "아는 쪽"은 경계 조건이 정한다. 먼저 무엇을 알고 있는지 묻고, 거기서 <b>해가 커지는 방향</b>으로 이어 간다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>상황</th><th>알고 있는 것</th><th>이어 가는 방향</th><th>얻는 것</th></tr></thead>
+      <tbody>
+        <tr><td>속박 상태</td><td>먼 금지 영역에 커지는 해가 없다</td><td>금지 → 허용</td><td>우물 안의 \(\cos(w - \tfrac\pi4)\)</td></tr>
+        <tr><td>터널링, 준안정 상태</td><td>장벽 너머에 나가는 파만 있다</td><td>허용 → 금지</td><td>장벽 안쪽으로 커지는 \(e^w\)</td></tr>
+        <tr><td>무한히 높은 벽</td><td>벽에서 \(\psi = 0\)</td><td>(전환점이 아니다)</td><td>\(\sin w = \cos(w - \tfrac\pi2)\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>첫 줄은 다음 절의 양자화 조건이 되고, 둘째 줄은 11.6절의 붕괴율이 된다. 셋째 줄은 벽이 파의 위상을 전환점과 다르게 되돌려 보낸다는 말이다. 되돌아올 때 전환점에서는 \(\tfrac\pi2\), 벽에서는 \(\pi\)만큼 위상이 늦어진다.</p>
+
+    <h3 id="s4-classical">속박 상태와 고전 입자의 시간</h3>
+    <p>전환점이 \(x_1 &lt; x_2\) 둘인 우물에서 첫 줄을 쓰면 규격화한 파동함수는 다음과 같다. \(\omega_{\text{cl}}\)은 같은 에너지의 고전 입자가 우물을 오가는 진동수이고, 앞 인자는 <a href="../../math-phys-grad/chapters/ch16.html#eq-wkb-normalization">대학원 수리 16장의 규격화</a>다.</p>
+    <div class="formula" id="eq-wkb-bound-state-qm">\[ \begin{aligned} \psi_n(x) &\approx \sqrt{\frac{2m\omega_{\text{cl}}}{\pi\,p}}\,\cos\Big(\frac1\hbar\int_{x_1}^xp\,dx' - \frac\pi4\Big) \\ &\quad (x_1 &lt; x &lt; x_2) \\ \lvert\psi_n(x)\rvert &\approx \frac12\sqrt{\frac{2m\omega_{\text{cl}}}{\pi\,\kappa}}\,\exp\Big(-\frac1\hbar\int_{x_2}^x\kappa\,dx'\Big) \\ &\quad (x > x_2) \end{aligned} \]</div>
+    <p>\(\cos^2\)을 평균 \(\tfrac12\)로 바꾸면 밀도는 \(m\omega_{\text{cl}}/(\pi p) = \tfrac2{T_{\text{cl}}}\cdot\tfrac mp\)이다. 고전 입자가 한 주기 \(T_{\text{cl}}\) 동안 \(dx\)를 두 번 지나며 머무는 시간의 비율 \(2\,dt/T_{\text{cl}}\)과 같다. 그러므로 천천히 변하는 양의 평균은 고전 궤도의 시간 평균이다.</p>
+    <div class="formula" id="eq-wkb-time-average">\[ \langle f(x)\rangle_n \approx \frac1{T_{\text{cl}}}\oint f\big(x(t)\big)\,dt \]</div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 270" role="img" aria-label="비조화 진동자 g = 0.1의 열째 들뜬 상태의 확률 밀도. 정확한 밀도의 봉우리 열한 개를 WKB의 곡선이 따라가고, 고전 입자가 머무는 시간의 비율이 그 가운데를 지난다. 두 전환점 x = ±3.30 가까이에서 WKB는 발산한다"><defs><clipPath id="f1104-clip"><rect x="48" y="28" width="418" height="194"/></clipPath></defs><line x1="48.0" y1="222.0" x2="466.0" y2="222.0" class="s-grid"/><text x="41" y="227" class="t-math" text-anchor="end" style="font-size:14px">0.0</text><line x1="48.0" y1="159.4" x2="466.0" y2="159.4" class="s-grid"/><text x="41" y="164.4" class="t-math" text-anchor="end" style="font-size:14px">0.2</text><line x1="48.0" y1="96.8" x2="466.0" y2="96.8" class="s-grid"/><text x="41" y="101.8" class="t-math" text-anchor="end" style="font-size:14px">0.4</text><line x1="48.0" y1="34.3" x2="466.0" y2="34.3" class="s-grid"/><text x="41" y="39.3" class="t-math" text-anchor="end" style="font-size:14px">0.6</text><line x1="62.6" y1="222.0" x2="62.6" y2="227.0" class="s-line"/><text x="62.6" y="242" class="t-math" text-anchor="middle" style="font-size:14px">−4</text><line x1="159.8" y1="222.0" x2="159.8" y2="227.0" class="s-line"/><text x="159.8" y="242" class="t-math" text-anchor="middle" style="font-size:14px">−2</text><line x1="257.0" y1="222.0" x2="257.0" y2="227.0" class="s-line"/><text x="257" y="242" class="t-math" text-anchor="middle" style="font-size:14px">0</text><line x1="354.2" y1="222.0" x2="354.2" y2="227.0" class="s-line"/><text x="354.2" y="242" class="t-math" text-anchor="middle" style="font-size:14px">2</text><line x1="451.4" y1="222.0" x2="451.4" y2="227.0" class="s-line"/><text x="451.4" y="242" class="t-math" text-anchor="middle" style="font-size:14px">4</text><line x1="48.0" y1="222.0" x2="466.0" y2="222.0" class="s-line"/><line x1="48.0" y1="222.0" x2="48.0" y2="28.0" class="s-line"/><line x1="96.5" y1="222.0" x2="96.5" y2="28.0" class="s-line" style="stroke-dasharray:2 4"/><line x1="417.5" y1="222.0" x2="417.5" y2="28.0" class="s-line" style="stroke-dasharray:2 4"/><path d="M97.5,-20.5 L98.8,64.9 L100.2,96.5 L101.6,114.1 L103.8,131.6 L106.6,143.9 L110.7,155.0 L115.7,163.2 L118.9,166.9 L122.6,170.1 L131.2,175.4 L142.2,179.5 L155.9,182.6 L172.8,184.8 L194.2,186.3 L221.6,187.2 L256.8,187.5 L291.9,187.2 L319.3,186.3 L340.8,184.9 L357.7,182.7 L371.8,179.5 L382.8,175.4 L391.4,170.1 L395.1,166.9 L398.3,163.2 L403.3,155.0 L407.4,143.9 L410.2,131.6 L412.4,114.1 L413.8,96.5 L415.2,64.9 L416.5,-20.5" class="s-line" style="stroke-width:2" clip-path="url(#f1104-clip)"/><path d="M48.0,222.0 L66.0,221.7 L74.2,220.4 L77.6,218.9 L80.6,216.7 L83.0,214.0 L85.4,210.2 L89.3,201.2 L92.7,189.7 L97.1,169.8 L106.8,117.7 L109.7,107.7 L111.2,105.2 L112.2,104.6 L113.6,105.4 L114.6,107.2 L117.5,118.8 L120.4,138.5 L128.2,203.9 L130.6,217.0 L132.1,221.1 L133.1,222.0 L134.0,221.5 L135.0,219.5 L136.9,211.6 L145.2,152.1 L147.2,143.6 L148.1,141.5 L149.1,140.9 L150.6,143.1 L152.5,151.4 L159.8,207.4 L161.7,217.7 L162.7,220.7 L163.7,221.9 L164.2,221.9 L165.1,220.6 L167.1,213.2 L174.4,159.5 L176.3,150.9 L177.8,148.7 L179.2,150.5 L180.7,156.1 L188.0,210.4 L189.9,219.5 L191.4,222.0 L191.9,221.9 L192.8,220.3 L194.8,212.1 L202.1,158.7 L203.5,153.2 L204.5,151.7 L205.0,151.6 L206.5,154.2 L207.9,160.7 L214.2,208.7 L216.2,218.7 L217.6,221.9 L218.1,222.0 L219.1,220.8 L220.5,215.7 L227.8,162.5 L229.8,154.3 L230.8,152.8 L231.2,152.8 L232.7,155.5 L234.2,162.1 L240.5,209.9 L241.9,217.6 L243.4,221.6 L243.9,222.0 L244.8,221.3 L246.8,214.6 L253.6,164.1 L255.5,155.1 L257.0,153.0 L258.5,155.1 L260.4,164.1 L267.2,214.6 L269.2,221.3 L270.1,222.0 L270.6,221.6 L272.1,217.6 L273.5,209.9 L279.8,162.1 L281.3,155.5 L282.8,152.8 L283.2,152.8 L284.2,154.3 L286.2,162.5 L293.5,215.7 L294.9,220.8 L295.9,222.0 L296.4,221.9 L297.8,218.7 L299.8,208.7 L306.1,160.7 L307.5,154.2 L309.0,151.6 L309.5,151.7 L310.5,153.2 L311.9,158.7 L319.2,212.1 L321.2,220.3 L322.1,221.9 L322.6,222.0 L324.1,219.5 L326.0,210.4 L333.3,156.1 L334.8,150.5 L336.2,148.7 L337.7,150.9 L339.6,159.5 L346.9,213.2 L348.9,220.6 L349.8,221.9 L350.3,221.9 L351.3,220.7 L352.3,217.7 L354.2,207.4 L361.5,151.4 L363.4,143.1 L364.9,140.9 L365.9,141.5 L366.8,143.6 L368.8,152.1 L377.1,211.6 L379.0,219.5 L380.0,221.5 L380.9,222.0 L381.9,221.1 L383.4,217.0 L385.8,203.9 L393.6,138.5 L396.5,118.8 L399.4,107.2 L400.4,105.4 L401.8,104.6 L402.8,105.2 L404.3,107.7 L407.2,117.7 L416.9,169.8 L421.3,189.7 L424.7,201.2 L428.6,210.2 L431.0,214.0 L433.4,216.7 L436.4,218.9 L439.8,220.4 L448.0,221.7 L465.5,222.0" class="s-acc" style="stroke-width:3" clip-path="url(#f1104-clip)"/><path d="M97.5,-25.9 L98.4,36.7 L99.3,62.4 L100.7,80.1 L101.6,85.9 L102.9,90.2 L104.8,91.9 L108.9,91.3 L110.7,92.3 L113.0,96.6 L115.3,105.1 L119.4,131.3 L127.6,201.8 L129.4,212.9 L131.2,219.8 L132.6,221.9 L133.5,221.7 L134.4,220.3 L135.8,215.8 L138.5,200.0 L144.9,152.3 L147.2,142.5 L148.1,140.8 L149.0,140.5 L150.0,141.6 L150.9,144.1 L152.7,152.9 L159.5,206.3 L161.4,216.6 L162.7,220.9 L163.6,222.0 L164.6,221.5 L165.5,219.6 L166.8,214.0 L174.1,160.4 L176.0,151.6 L176.9,149.3 L177.8,148.5 L179.2,150.3 L181.0,157.9 L187.8,209.8 L189.7,218.8 L190.6,221.2 L191.5,222.0 L192.9,220.2 L194.2,214.9 L201.5,161.5 L203.4,153.5 L204.7,151.5 L206.1,153.2 L207.9,160.9 L214.3,209.4 L216.1,218.7 L217.5,221.8 L218.0,222.0 L218.9,221.2 L220.7,214.8 L227.6,164.1 L229.4,155.4 L230.3,153.2 L231.2,152.7 L232.6,155.1 L233.9,160.9 L240.3,209.1 L242.2,218.5 L243.5,221.7 L244.0,222.0 L244.9,221.2 L246.7,214.9 L253.6,164.2 L255.4,155.5 L256.8,153.0 L257.7,153.5 L258.6,155.5 L260.4,164.2 L267.3,214.9 L269.1,221.2 L270.0,222.0 L270.9,221.1 L272.3,216.7 L273.7,209.1 L280.1,160.9 L281.4,155.1 L282.8,152.7 L283.7,153.2 L284.6,155.4 L286.4,164.1 L293.3,214.8 L295.1,221.2 L296.0,222.0 L296.5,221.8 L297.9,218.7 L299.7,209.4 L306.1,160.9 L307.9,153.2 L309.3,151.5 L310.6,153.5 L312.5,161.5 L319.8,214.9 L321.6,221.2 L322.5,222.0 L323.0,221.8 L324.3,218.8 L326.2,209.8 L333.0,157.9 L334.8,150.3 L336.2,148.5 L337.1,149.3 L338.0,151.6 L339.9,160.4 L347.2,214.0 L349.0,220.7 L350.4,222.0 L351.3,220.9 L352.2,218.4 L354.0,209.3 L361.8,150.2 L363.6,142.7 L364.5,140.9 L365.4,140.5 L366.3,141.5 L367.2,143.9 L369.1,152.3 L375.5,200.0 L377.7,213.8 L380.0,221.2 L380.9,222.0 L381.8,221.5 L384.1,215.0 L386.4,201.8 L395.1,127.8 L399.2,103.1 L401.0,96.6 L402.8,92.9 L405.1,91.3 L408.8,91.9 L410.2,91.4 L411.5,89.2 L412.9,83.4 L414.3,70.0 L415.2,51.8 L416.5,-25.9" class="s-acc2" style="stroke-width:1.8;stroke-dasharray:4 3" clip-path="url(#f1104-clip)"/><text x="257" y="46" class="t-dim" text-anchor="middle">굵은 실선: 정확한 밀도, 점선: WKB</text><text x="257" y="66" class="t-dim" text-anchor="middle">가는 실선: 고전 입자가 머무는 비율</text><text x="466" y="262" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text></svg>
+      <figcaption><b>그림 11-4.</b> 꿰는 예 \(g = 0.1\)의 \(n = 10\) 상태의 확률 밀도. 세로 점선은 전환점 \(x = \pm3.30\)이다. 가운데에서는 WKB와 정확한 밀도가 구별되지 않고, 전환점에서 \(\ell = 0.30\) 안쪽으로 들어가면 WKB가 발산한다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-wkb-time-average"><div class="box-h">위치의 제곱 평균을 고전 궤도에서 읽기</div>
+      <p>진동자 단위의 꿰는 예 \(g = 0.1\)에서 (가) \(n = 0, 1, 2, 5, 10\)의 \(\langle x^2\rangle\)을 식 <a class="ref" href="#eq-wkb-time-average"></a>로 구해 정확한 값과 견주어라. (나) 순수한 조화 진동자에서는 얼마나 맞는가?</p>
+      <p><b>풀이.</b> (가) 에너지는 다음 절의 양자화 조건에서 얻은 값을 쓴다. \(V(x_2) = E\)인 전환점까지 \(x = x_2\sin t\)로 바꾸면 \(\int\tfrac{x^2dx}p \big/ \int\tfrac{dx}p\)의 끝점 특이성이 사라져 수치로 쉽게 적분된다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(n\)</th><th>고전 시간 평균</th><th>정확한 값</th><th>차이</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0.4436</td><td>0.4125</td><td>+0.0311</td></tr>
+          <tr><td>1</td><td>1.1473</td><td>1.1407</td><td>+0.0065</td></tr>
+          <tr><td>2</td><td>1.7333</td><td>1.7304</td><td>+0.0029</td></tr>
+          <tr><td>5</td><td>3.1743</td><td>3.1737</td><td>+0.0006</td></tr>
+          <tr><td>10</td><td>5.0984</td><td>5.0983</td><td>+0.0001</td></tr>
+        </tbody>
+      </table></div>
+      <p>정확한 값은 sinc 격자 321점의 대각화다. 바닥 상태에서도 \(7.5\%\)쯤만 틀리고 \(n = 5\)부터는 네 자리가 맞는다.</p>
+      <p>(나) \(E = \hbar\omega(n + \tfrac12)\)인 고전 진동자의 시간 평균은 진폭의 제곱의 절반 \(E/(m\omega^2) = \tfrac{\hbar}{m\omega}(n + \tfrac12)\)로, 정확한 값인 <a href="ch03.html#eq-oscillator-second-moments">3장 식 (3.31)</a>과 모든 \(n\)에서 같다.</p>
+      <p><b>확인.</b> 이 규칙은 <a class="ref" href="#thm-hellmann-feynman"></a>와 맞는다. 양자화 조건 \(\int p\,dx = \text{상수}\)를 매개변수 \(s\)로 미분하면 \(\int\tfrac mp\big(\tfrac{dE}{ds} - \tfrac{\partial H}{\partial s}\big)dx = 0\)이고, \(dE/ds\)가 \(\partial H/\partial s\)의 시간 평균이라는 말이 된다.</p>
+      <p><b>어디에 쓰이나.</b> 짧은 시간의 전파 인자에서 고전 궤도가 나오는 것은 <a href="ch04.html#thm-semiclassical-propagator">4장 정리 4.3</a>이다. 그 정리는 \(V\)의 2계 이상의 도함수가 유계일 때의 것이라 \(gx^4\)에는 쓸 수 없고, 여기서는 에너지가 정해진 상태의 WKB 파동함수에 기댔다. 전환점 사이의 유한한 구간만 보므로 먼 곳에서 퍼텐셜이 얼마나 빨리 커지는지는 문제가 되지 않는다. 『블랙홀』 6장이 지평선 가까이의 모드를 다룰 때도 파장이 짧아지는 곳에서 이 근사를 쓴다.</p>
+    </div>
+    <div class="callout tip"><strong>세 방법의 자리</strong><p>섭동론은 퍼텐셜의 <b>일부가 작을 때</b>, 변분법은 상태가 <b>가장 낮을 때</b>, WKB는 파장이 <b>짧을 때</b> 쓴다. 꿰는 예 \(g = 1\)의 바닥 에너지에서 셋은 차례로 발산하고, \(1.1\%\), \(12\%\) 틀린다. \(n = 10\)에서는 WKB의 오차가 \(0.03\%\)다.</p></div>
+  </section>
+
+  <!-- ============================================================ 11.5 -->
+  <section id="s5">
+    <h2>보어-조머펠트 양자화</h2>
+    <p>아주 느린 중성자를 거울 위에 흘려보내면 정해진 높이보다 낮은 틈으로는 거의 지나가지 못한다. 중력장 속의 중성자가 바닥 위 10 μm 남짓한 높이에서 띄엄띄엄한 준위를 갖기 때문이다(V. V. Nesvizhevsky et al., Eur. Phys. J. C 40, 479 (2005)). 준위를 정하는 것은 우물 안을 오가는 파가 제자리에 돌아왔을 때 자기 자신과 맞물려야 한다는 조건이다. 1910년대의 양자론은 이것을 궤도의 작용이 \(h\)의 정수배라고 적었지만 정수에 무엇을 더해야 하는지는 몰랐다. 이 절은 더할 수를 전환점과 벽의 위상에서 정하고, 세 가지 퍼텐셜에서 정확한 준위와 견준다.</p>
+
+    <h3 id="s5-condition">되돌아온 파의 위상</h3>
+    <p>우물 안의 파는 왼쪽 끝에서 보면 \(\cos(w_1 - \varphi_1)\), 오른쪽 끝에서 보면 \(\cos(w_2 - \varphi_2)\)이다. 끝이 전환점이면 \(\varphi = \tfrac\pi4\), 벽이면 \(\varphi = \tfrac\pi2\)다. 둘이 같은 함수이려면 \(w_1 + w_2 = \tfrac1\hbar\int_{x_1}^{x_2}p\,dx\)가 \(n\pi + \varphi_1 + \varphi_2\)여야 한다. 이 꼴과 오차는 <a href="../../math-phys-grad/chapters/ch16.html#thm-bohr-sommerfeld">대학원 수리 16장의 우물의 양자화 조건</a>과 <a href="../../math-phys-grad/chapters/ch16.html#eq-wkb-wall-phases">벽의 위상</a>에 있다.</p>
+    <div class="formula" id="eq-bohr-sommerfeld-qm">\[ \begin{aligned} \int_{x_1}^{x_2}p\,dx &= (n + \nu)\,\pi\hbar \\ n &= 0, 1, 2, \ldots \\ \nu &= \begin{cases} \tfrac12 & \text{전환점 둘} \\ \tfrac34 & \text{전환점 하나, 벽 하나} \\ 1 & \text{벽 둘} \end{cases} \end{aligned} \]<div class="where">대학원 수리 16장은 \(\nu\)를 \(\alpha\)로 썼고, 4장에서 초점의 수를 세던 \(\nu\)와는 다른 수다. \(n\)은 우물 안의 마디 수다. \(E\)를 고정하고 \(\hbar \to 0^+\)일 때, 또는 정해진 \(\hbar\)에서 \(n\)이 클 때 믿을 수 있다.</div></div>
+    <p>왕복 적분으로 쓰면 \(\oint p\,dx = 2\pi\hbar(n + \nu)\)이고, 왼쪽은 위상 공간에서 궤도가 둘러싼 넓이다. 이웃한 두 준위의 궤도 사이의 넓이는 언제나 \(2\pi\hbar\)이다. <b>양자 상태 하나가 위상 공간에서 \(2\pi\hbar\)의 넓이를 차지한다</b>는 셈법이 여기서 나온다. 넓이를 \(E\)로 미분하면 고전 주기 \(T_{\text{cl}}\)이므로 준위의 간격은 \(E_{n+1} - E_n \approx \hbar\omega_{\text{cl}}\)이다. 조화 진동자에서는 간격이 일정하고 식 <a class="ref" href="#eq-bohr-sommerfeld-qm"></a>이 정확한 준위를 준다.</p>
+    <div class="box calc" id="calc-wkb-linear-potential"><div class="box-h">바닥에서 튀는 입자: WKB 준위 셋</div>
+      <p>\(x > 0\)에서 \(V = Fx\)(\(F > 0\)), \(x = 0\)에 벽이 있다. 이 문제에서는 관례대로 준위를 \(n = 1, 2, 3, \ldots\)으로 세므로 식 <a class="ref" href="#eq-bohr-sommerfeld-qm"></a>의 \(n\) 자리에 \(n - 1\)이 들어간다.</p>
+      <p><b>계산.</b> (1) <i>작용.</i> 전환점은 \(x_2 = E/F\)이고</p>
+      <div class="formula">\[ \begin{aligned} &\int_0^{E/F}\sqrt{2m(E - Fx)}\,dx \\ &= \sqrt{2m}\,\frac{2E^{3/2}}{3F} \end{aligned} \]</div>
+      <p>이다. (2) <i>단위.</i> 길이 \(\ell = (\hbar^2/(2mF))^{1/3}\)로 재어 \(E = zF\ell\)이라 하면 \(\sqrt{2m}\,(F\ell)^{3/2}/F = \hbar\)이므로 오른쪽은 \(\tfrac23z^{3/2}\hbar\)이다.</p>
+      <p>(3) <i>조건.</i> 벽 하나와 전환점 하나이므로 \(\tfrac23z^{3/2} = (n - 1 + \tfrac34)\pi\)이고</p>
+      <div class="formula" id="eq-wkb-linear-levels">\[ z_n = \Big[\frac{3\pi}2\Big(n - \frac14\Big)\Big]^{2/3} \]</div>
+      <p>이다. (4) <i>숫자.</i> 대괄호 안은 \(\tfrac{9\pi}8 = 3.534292\), \(\tfrac{21\pi}8 = 8.246681\), \(\tfrac{33\pi}8 = 12.959070\)이다. \(\tfrac23\)제곱을 한다.</p>
+      <p class="calc-result"><b>결과.</b> 에너지의 단위 \(F\ell = (\hbar^2F^2/(2m))^{1/3}\)로 \(z_1 = 2.320251\), \(z_2 = 4.081810\), \(z_3 = 5.517164\).</p>
+      <p><b>확인.</b> <a href="../../math-phys/chapters/ch12.html#ex-neutron-gravity-states">학부 12장의 거울 위 중성자</a>에서 정확한 값은 에어리 함수의 영점 2.338107, 4.087949, 5.520560이다. 오차는 \(-0.76\%\), \(-0.15\%\), \(-0.06\%\)로 빠르게 준다. 벽을 전환점으로 잘못 세어 \(\nu = \tfrac12\)을 쓰면 \(z_1 = 1.77\)로 \(24\%\) 틀린다.</p>
+    </div>
+    <div class="box code" id="code-wkb-quantization" data-run="python" data-packages="numpy" data-check="calc-wkb-linear-potential eq-bohr-sommerfeld-qm">
+      <div class="box-h">일반 퍼텐셜의 WKB 준위와 대각화</div>
+      <p>전환점과 작용 적분을 수치로 구하고 식 <a class="ref" href="#eq-bohr-sommerfeld-qm"></a>을 이분법으로 푼다. <a class="ref" href="#calc-wkb-linear-potential"></a>의 세 값을 확인한 뒤 꿰는 예의 \(g = 0.1, 1\)과, 이원자 분자의 진동을 흉내 내는 모스 퍼텐셜 \(D(1 - e^{-x})^2\)으로 간다. 정확한 값은 sinc 격자의 대각화다. 단위는 \(\hbar = m = 1\)이다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def bisect(f, lo, hi):                       # f(lo)와 f(hi)의 부호가 다르다
+    left = f(lo) &gt; 0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if (f(mid) &gt; 0) == left else (lo, mid)
+    return (lo + hi) / 2
+
+def action(E, V, x1, x2, M=2000):
+    """x1에서 x2까지 ∫√(2(E - V))dx (ħ = m = 1). x = c + r sin t"""
+    t = -np.pi / 2 + (np.arange(M) + 0.5) * np.pi / M
+    c, r = (x1 + x2) / 2, (x2 - x1) / 2
+    p = np.sqrt(np.maximum(2 * (E - V(c + r * np.sin(t))), 0))
+    return np.sum(p * r * np.cos(t)) * np.pi / M
+
+def wkb_level(V, n, bottom, left, right, top, shift=0.5):
+    """작용 = (n + shift)π인 E. left가 None이면 bottom이 벽이다"""
+    def excess(E):
+        x1 = bottom if left is None else bisect(
+            lambda x: V(x) - E, left, bottom)
+        x2 = bisect(lambda x: V(x) - E, bottom, right)
+        return action(E, V, x1, x2) - (n + shift) * np.pi
+    return bisect(excess, V(bottom) + 1e-9, top)
+
+def sinc_levels(V, a, b, N, count):          # 구간 [a, b]의 점 N개
+    x = np.linspace(a, b, N)
+    d = np.subtract.outer(np.arange(N), np.arange(N))
+    off = np.where(d == 0, 1, d)
+    T = np.where(d == 0, np.pi**2 / 3, 2 * (-1.0)**d / off**2)
+    H = T / (2 * (x[1] - x[0])**2) + np.diag(V(x))
+    return np.linalg.eigvalsh(H)[:count]
+
+# 1) 손 계산 11.3: 벽과 직선 퍼텐셜, E = z / 2^(1/3)
+z = [2**(1/3) * wkb_level(lambda x: x, n, 0.0, None, 50.0, 40.0, 0.75)
+     for n in range(3)]
+print("벽 + 직선:", " ".join(f"{v:.5f}" for v in z))
+assert np.allclose(z, [2.320251, 4.081810, 5.517164], atol=1e-5)
+
+# 2) 넓히기: 꿰는 예 x²/2 + g x⁴
+print("  g   n      WKB     대각화     차이")
+for g in (0.1, 1.0):
+    V = lambda x: x**2 / 2 + g * x**4
+    exact = sinc_levels(V, -7, 7, 241, 11)
+    for n in (0, 1, 2, 5, 10):
+        E = wkb_level(V, n, 0.0, -7.0, 7.0, 60.0)
+        print(f"{g:4.1f} {n:2d} {E:10.5f} {exact[n]:10.5f}"
+              f" {E - exact[n]:9.5f}")
+
+# 3) 모스 퍼텐셜 D(1 - e^(-x))²: WKB가 정확하다
+D = 8.0
+V = lambda x: D * (1 - np.exp(-x))**2
+exact = sinc_levels(V, -2, 28, 400, 4)
+E = [wkb_level(V, n, 0.0, -2.0, 40.0, D - 1e-6) for n in range(4)]
+print("모스:", " ".join(f"{a:.4f}/{b:.4f}" for a, b in zip(E, exact)))
+k = np.arange(4) + 0.5
+assert np.allclose(E, 4 * k - k**2 / 2, atol=1e-3)  # 검산: 닫힌 식</code></pre>
+      <pre class="code-out"><code>벽 + 직선: 2.32025 4.08181 5.51716
+  g   n      WKB     대각화     차이
+ 0.1  0    0.53328    0.55915  -0.02587
+ 0.1  1    1.75399    1.76950  -0.01551
+ 0.1  2    3.12692    3.13862  -0.01170
+ 0.1  5    7.89255    7.89977  -0.00722
+ 0.1 10   17.34716   17.35191  -0.00475
+ 1.0  0    0.70420    0.80377  -0.09957
+ 1.0  1    2.70348    2.73789  -0.03441
+ 1.0  2    5.15285    5.17929  -0.02644
+ 1.0  5   14.18745   14.20314  -0.01569
+ 1.0 10   32.92307   32.93326  -0.01020
+모스: 1.8750/1.8750 4.8750/4.8750 6.8750/6.8750 7.8750/7.8750</code></pre>
+      <p class="code-note">첫 줄은 손 계산의 \(z_n\)이다(\(F = m = 1\)에서 \(F\ell = 2^{-1/3}\)). 꿰는 예에서 WKB는 언제나 조금 낮고, 바닥 상태에서 가장 많이 틀린다. \(n\)이 0에서 10으로 가는 동안 절대 오차는 천천히 줄지만 준위 자체가 커져서, 상대 오차는 \(g = 0.1\)에서 \(4.6\%\)에서 \(0.03\%\)로 준다. 모스 퍼텐셜에서는 네 준위가 모두 정확하고 닫힌 식 \(\sqrt{2D}(n + \tfrac12) - \tfrac12(n + \tfrac12)^2\)과 같다.</p>
+    </div>
+    <div class="box ex" id="ex-neutron-height-wkb"><div class="box-h">중성자가 튀어 오르는 높이</div>
+      <p>질량 \(m = 1.6749 \times 10^{-27}\) kg인 중성자가 중력 가속도 \(g_{\text{중력}} = 9.81\) m/s² 속에서 거울 위에 있다(\(g\)는 이 장에서 결합 상수라 첨자를 붙였다). (가) 가장 낮은 두 준위에서 고전적으로 올라가는 높이를 WKB로 구하라. (나) 정확한 값과 측정값에 견주어라.</p>
+      <p><b>풀이.</b> (가) \(F = mg_{\text{중력}}\)이므로 높이는 \(E/F = z_n\ell\)이다. \(F = 1.643 \times 10^{-26}\) N, \(\ell = 5.87\) μm이다. \(z_1\ell = 13.6\) μm, \(z_2\ell = 24.0\) μm다.</p>
+      <p>(나) 정확한 값은 13.7 μm와 24.0 μm이고, 측정값은 \(12.2 \pm 1.8 \pm 0.7\) μm와 \(21.6 \pm 2.2 \pm 0.7\) μm다(위의 논문. 앞이 계통 오차, 뒤가 통계 오차). WKB의 오차 0.1 μm는 실험의 오차보다 한 자리 작다.</p>
+      <p><b>확인.</b> \(\ell\)은 11.4절에서 말한 전환점의 폭이기도 하다. 바닥 상태에서 전환점까지의 거리는 \(2.3\,\ell\)뿐이라 WKB의 조건이 겨우 맞는데도 오차가 \(1\%\)가 안 된다. 직선 퍼텐셜에서는 전환점을 넘을 때 쓰는 <a href="../../math-phys-grad/chapters/ch15.html#thm-airy-asymptotics">대학원 수리 15장의 에어리 함수</a>가 근사가 아니라 정확한 해이기 때문이다.</p>
+      <p><b>어디에 쓰이나.</b> 전환점마다 늦어지는 위상 \(\tfrac\pi2\)는 <a href="ch04.html#eq-maslov-phase">4장 식 (4.24)</a>의 마슬로프 위상과 같은 것이다. 진동자의 전파 인자가 한 주기에 초점을 둘 지나며 얻는 \(-\pi\)가 전환점 둘의 몫이다. 양자화 조건을 \(E\)로 미분해 얻은 오가는 시간 \(T_{\text{cl}}\)은 11.6절의 붕괴율에 들어가고, <a href="ch14.html#prob-barrier-width">14장 문제 14.7</a>이 우물에서 새는 폭을 어림할 때도 쓴다.</p>
+    </div>
+
+    <h3 id="s5-langer">중심력과 랭어 보정</h3>
+    <p>8장의 지름 방정식은 1차원 문제와 같은 꼴이므로 식 <a class="ref" href="#eq-bohr-sommerfeld-qm"></a>을 그대로 쓰고 싶어진다. 그런데 원점에서 \(l(l + 1)/r^2\)은 발산하고, 거기서는 파장이 짧아지는 만큼 퍼텐셜도 빨리 변해서 식 <a class="ref" href="#eq-wkb-validity-qm"></a>의 조건이 \(l\)이 작으면 끝내 맞지 않는다. 변수를 \(r = r_0e^y\)로 바꾸면 원점이 \(y \to -\infty\)로 밀려나 보통의 우물이 되고, 그 대가로 원심 항이 바뀐다(<a href="../../math-phys-grad/chapters/ch16.html#prob-hydrogen-langer">대학원 수리 16장의 연습문제</a>가 이 변환을 한다). 결과만 적으면 이렇다.</p>
+    <div class="formula" id="eq-langer-correction">\[ \begin{aligned} p_r(r) &= \sqrt{2m\,(E - V) - \frac{\hbar^2(l + \frac12)^2}{r^2}} \\ \int_{r_1}^{r_2}p_r\,dr &= \Big(n_r + \frac12\Big)\pi\hbar \end{aligned} \]<div class="where">WKB를 지름 방정식에 쓸 때는 \(l(l + 1)\)을 \((l + \tfrac12)^2\)으로 바꾼다. 전환점이 둘이므로 \(\nu = \tfrac12\)이고 \(l = 0\)에서도 그렇다.</div></div>
+    <p>이 바꿈을 <span class="term">랭어 보정</span> <span class="en">(Langer correction)</span>이라 한다. 지름 방정식 자체를 고치는 것이 아니라 WKB로 읽는 법을 고치는 것이다.</p>
+    <div class="box ex" id="ex-langer-comparison"><div class="box-h">랭어 보정이 있을 때와 없을 때</div>
+      <p>(가) 수소에서 보정을 하면 정확한 준위가 나온다. 보정하지 않고 \(l(l + 1)\)을 그대로 쓰면 \(1s\), \(2p\), \(3d\)의 에너지는 얼마가 되는가? (나) \(V = r\)(\(\hbar = m = 1\))에서 \(n_r = 0\)의 준위를 두 방법으로 구해 정확한 값과 견주어라.</p>
+      <p><b>풀이.</b> (가) 대학원 수리 16장의 적분에서 준위는 \(E = -\mathrm{Ry}/(n_r + \tfrac12 + \Lambda)^2\)이고 \(\Lambda^2\)이 \(r^{-2}\)의 계수다. 랭어 보정이면 \(\Lambda = l + \tfrac12\)이라 \(-\mathrm{Ry}/n^2\)이다. \(\Lambda = \sqrt{l(l + 1)}\)이면 \(n_r = 0\)에서 \(-4\), \(-0.273\), \(-0.115\,\mathrm{Ry}\)이고(\(-4\)는 원심 항이 없어 원점에 전환점이 없는데도 \(\nu = \tfrac12\)을 쓴 값이다. <a class="ref" href="#prob-langer-isotropic-oscillator"></a> (다)가 같은 사정을 따진다), 정확한 값은 \(-1\), \(-0.25\), \(-0.111\,\mathrm{Ry}\)다. \(l\)이 작을수록 크게 틀린다.</p>
+      <p>(나) \(p_r^2 = 2(E - r) - \Lambda^2/r^2\)의 전환점 둘을 찾아 수치로 적분한다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(l\)</th><th>\(l(l+1)\) 그대로</th><th>랭어 보정</th><th>정확한 값</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>2.6068</td><td>2.6711</td><td>2.6678</td></tr>
+          <tr><td>2</td><td>3.3399</td><td>3.3736</td><td>3.3718</td></tr>
+          <tr><td>3</td><td>3.9882</td><td>4.0101</td><td>4.0089</td></tr>
+        </tbody>
+      </table></div>
+      <p>정확한 값은 지름 방정식의 차분(\(h = 0.005, 0.01\)의 외삽)으로 구했다. 보정한 값의 오차는 \(0.13\%\) 아래이고, 보정하지 않은 값의 오차는 그보다 17배에서 19배 크다.</p>
+      <p><b>확인.</b> \(l\)이 커지면 \((l + \tfrac12)^2 - l(l + 1) = \tfrac14\)의 몫이 상대적으로 작아져 두 값이 가까워진다. 표도 그렇다.</p>
+      <p><b>어디에 쓰이나.</b> <a href="ch14.html#prob-barrier-width">14장 문제 14.7</a>에서 원심 장벽이 만드는 폭의 어림이 이 바꿈을 쓴다. 거리에 비례하는 퍼텐셜은 무거운 쿼크와 반쿼크 사이의 힘을 흉내 내는 모형이기도 하다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 11.6 -->
+  <section id="s6">
+    <h2>터널링과 준안정 상태</h2>
+    <p>우라늄 238의 반감기는 45억 년이고 우라늄 230의 반감기는 20일이다. 두 핵은 같은 원소이고 붕괴에서 나오는 에너지도 4.3 MeV와 6.0 MeV로 1.4배 다를 뿐이다(출처는 <a class="ref" href="#ex-uranium-half-lives"></a>). 에너지가 조금 다른 것이 어떻게 시간을 거의 \(10^{11}\)배나 바꾸는가? 알파 입자가 핵 밖의 전기적 장벽을 넘지 못하고 뚫고 나온다면, 확률이 장벽의 지수로 정해지므로 이런 일이 생길 수 있다. 이 절은 앞 절들의 WKB 파동함수를 금지 영역 너머로 이어 투과 계수를 얻고, 우물에 갇힌 상태가 새어 나가는 빠르기를 계산한다.</p>
+
+    <h3 id="s6-barrier">장벽의 투과 계수</h3>
+    <p>전환점 \(x_2 &lt; x_3\) 사이가 금지 영역이라 하자. 장벽을 지나며 줄어드는 정도를 재는 수는 다음 지수다.</p>
+    <div class="formula" id="eq-barrier-exponent-qm">\[ \theta(E) = \frac1\hbar\int_{x_2}^{x_3}\sqrt{2m\,(V(x) - E)}\,dx \]</div>
+    <p>한쪽에서 들어온 입자의 투과 계수는 <a href="../../math-phys-grad/chapters/ch16.html#eq-wkb-tunneling">대학원 수리 16장의 터널링 공식</a>에서</p>
+    <div class="formula" id="eq-wkb-tunneling-probability">\[ \begin{aligned} T(E) &\approx e^{-2\theta(E)} &&(\theta \gg 1) \\ T(E) &\approx \frac1{1 + e^{2\theta(E)}} &&(\text{꼭대기 근처까지}) \end{aligned} \]<div class="where">두 전환점에서 퍼텐셜이 매끄러울 때. 둘째 줄은 장벽을 뒤집은 포물선으로 볼 수 있을 때이고, 꼭대기에서 \(\tfrac12\)이다.</div></div>
+    <p>이다. 모서리가 있는 장벽에서는 지수는 맞지만 앞 인자가 1이 아니다. <a href="ch02.html#prob-rectangular-barrier">2장 문제 2.7</a>의 사각 장벽에서는 \(16E(V_0 - E)/V_0^2\)이었다. 파속이 장벽에서 갈라지는 모습은 <a href="ch02.html#s8">2.8절의 실험</a>에서 볼 수 있다.</p>
+    <div class="box ex" id="ex-field-emission"><div class="box-h">금속에서 전자를 끌어내는 전기장</div>
+      <p>금속 안에서 가장 높은 에너지의 전자를 밖으로 꺼내려면 일함수 \(W_0 = 4.5\) eV가 든다. 표면에 바깥쪽으로 끌어내는 전기장 \(\mathcal E\)를 걸면 표면 밖의 퍼텐셜은 그 전자의 에너지에서 재어 \(W_0 - e\mathcal Ex\)가 된다. (가) 투과 계수를 구하라. (나) \(\mathcal E = 2, 3, 5\) V/nm에서 값을 구하라.</p>
+      <p><b>풀이.</b> (가) 장벽은 \(x = 0\)에서 \(x = W_0/(e\mathcal E)\)까지의 삼각형이다.</p>
+      <div class="formula" id="eq-field-emission">\[ \begin{aligned} 2\theta &= \frac2\hbar\int_0^{W_0/(e\mathcal E)}\sqrt{2m_e(W_0 - e\mathcal Ex)}\,dx \\ &= \frac{4\sqrt{2m_e}\,W_0^{3/2}}{3\hbar\,e\mathcal E} \end{aligned} \]</div>
+      <p>(나) \(\sqrt{2m_e \cdot 1\,\text{eV}}/\hbar = 5.123\) nm⁻¹이므로 \(2\theta = 65.2/\mathcal E\)(\(\mathcal E\)는 V/nm)이고, 차례로 32.6, 21.7, 13.0이다. \(e^{-2\theta}\)은 \(7 \times 10^{-15}\), \(4 \times 10^{-10}\), \(2 \times 10^{-6}\)이다. 전기장을 2.5배로 올리면 전류는 \(3 \times 10^8\)배가 된다.</p>
+      <p><b>확인.</b> 장벽의 폭은 \(W_0/(e\mathcal E) = 2.3, 1.5, 0.9\) nm로 원자 몇 개의 크기다. 표면(\(x = 0\))은 매끄러운 전환점이 아니고, 밖으로 나간 전자가 금속에 유도한 전하가 장벽을 낮추는 몫도 뺐다. 그러므로 믿을 것은 지수가 \(W_0^{3/2}/\mathcal E\)에 비례한다는 것이다.</p>
+      <p><b>어디에 쓰이나.</b> 이 <span class="term">장 방출</span> <span class="en">(field emission)</span>은 전자 현미경의 전자총으로 쓰인다. 원자에 전기장을 걸 때도 퍼텐셜은 한쪽으로 끝없이 내려가므로, <a href="ch10.html#eq-stark-linear">10장 식 (10.31)</a>의 슈타르크 효과에서 구한 준위도 엄밀히는 모두 다음에 볼 준안정 상태다. 원자 단위에서 \(W_0 = \tfrac12\)을 넣은 지수 \(2/(3\mathcal E)\)는 그 장이 적은 수소의 붕괴 폭의 지수와 같다. 장벽의 지수 \(2\theta\)는 허수 시간에서 장벽 아래를 갔다가 돌아오는 고전 경로의 작용이기도 하고, <a href="ch18.html#ex-bounce-inverted-quartic">18장의 튕김 해</a>가 그 길로 폭을 구한다.</p>
+    </div>
+
+    <h3 id="s6-decay">갇힌 상태가 새는 빠르기</h3>
+    <p>이제 우물 \(x_1 &lt; x &lt; x_2\)가 장벽 \(x_2 &lt; x &lt; x_3\) 너머로 열려 있다. 장벽이 두꺼우면 우물 안의 상태는 식 <a class="ref" href="#eq-wkb-bound-state-qm"></a>과 거의 같고, 바깥에는 나가는 파만 있다. 이런 상태를 <span class="term">준안정 상태</span> <span class="en">(metastable state)</span>라 한다. 나가는 흐름을 구하면 확률이 줄어드는 빠르기가 나온다.</p>
+    <p><b>유도.</b> (1) <i>바깥에서 시작한다.</i> 아는 것은 \(x > x_3\)에서 나가는 파 \(\tfrac B{\sqrt p}e^{i(w - \pi/4)}\)뿐이라는 조건이다(\(w\)는 \(x_3\)에서 잰 위상). 이것은 \(\cos(w - \tfrac\pi4) + i\sin(w - \tfrac\pi4)\)이고, 식 <a class="ref" href="#eq-wkb-connection-qm"></a>의 아랫줄에서 \(\sin\) 항은 장벽 안에서 \(-\tfrac{iB}{\sqrt\kappa}e^{w'}\)이 된다. \(w'\)은 \(x_3\)에서 안쪽으로 잰 지수다. \(\cos\) 항의 몫은 안쪽으로 갈수록 줄어들므로 버린다.</p>
+    <p>(2) <i>안쪽과 맞춘다.</i> 우물 쪽에서 본 같은 해는 \(\tfrac A{2\sqrt\kappa}e^{-w''}\), \(A = \sqrt{2m\omega_{\text{cl}}/\pi}\)이고 \(w''\)은 \(x_2\)에서 잰 지수다. \(w' + w'' = \theta\)이므로 \(\tfrac A2e^{-w''} = \tfrac A2e^{-\theta}e^{w'}\)이고, 견주면 \(\lvert B\rvert = \tfrac A2e^{-\theta}\)다.</p>
+    <p>(3) <i>흐름.</i> 식 <a class="ref" href="#eq-wkb-wavefunction-qm"></a>에서 나가는 흐름은 \(\lvert B\rvert^2/m = \tfrac{\omega_{\text{cl}}}{2\pi}e^{-2\theta}\)이다. 우물 안의 확률이 1이므로 이것이 단위 시간에 새는 비율 \(1/\tau\)이다.</p>
+    <div class="formula" id="eq-gamow-decay-rate">\[ \begin{aligned} \frac1\tau &= \frac{\omega_{\text{cl}}}{2\pi}\,e^{-2\theta} = \frac1{T_{\text{cl}}}\,e^{-2\theta} \\ \Gamma &= \frac\hbar\tau, \;\; t_{1/2} = \tau\ln2 \end{aligned} \]</div>
+    <p>고전 입자가 주기 \(T_{\text{cl}}\)마다 한 번 장벽을 두드리고 그때마다 확률 \(e^{-2\theta}\)으로 빠져나간다고 읽을 수 있다. 처음부터 그렇게 가정하는 대신 파동함수의 경계 조건에서 얻은 것이다. 매 순간 같은 비율로 새므로 남은 확률은 \(e^{-t/\tau}\)이고, \(\Gamma\)는 <a href="ch14.html#eq-exponential-decay">14장 식 (14.45)</a>에서 공명의 폭으로 나온 것과 같은 양이다. 나가는 파만 있다는 조건으로 고유값 방정식을 풀면 에너지는 실수가 아니라 \(E = E_r - \tfrac{i\Gamma}2\)가 되고, \(\lvert e^{-iEt/\hbar}\rvert^2 = e^{-\Gamma t/\hbar}\)에서 \(\Gamma = -2\operatorname{Im}E\)다. \(\Gamma\)가 준위의 간격 \(\hbar\omega_{\text{cl}}\)보다 훨씬 작다는 것이 이 유도의 조건이고, \(\theta \gg 1\)이면 저절로 맞는다. ∎</p>
+    <p>장벽 너머가 열려 있지 않고 똑같은 우물이 하나 더 있으면, 확률은 새는 대신 두 우물을 오가고 준위가 \(\tfrac{\hbar\omega_{\text{cl}}}\pi e^{-\theta}\)만큼 갈라진다(<a href="../../math-phys-grad/chapters/ch16.html#thm-double-well-splitting">대학원 수리 16장의 이중 우물의 갈라짐</a>. 바닥 쌍에는 1.075가 더 곱해진다). 지수가 \(2\theta\)가 아니라 \(\theta\)인 것은 확률이 아니라 진폭이 건너기 때문이다. <a class="ref" href="#prob-h2plus-tunnel-splitting"></a>이 H₂⁺에서 이것을 본다.</p>
+    <div class="box ex" id="ex-inverted-anharmonic-decay"><div class="box-h">거꾸로 휜 꿰는 예의 수명</div>
+      <p>결합 상수의 부호를 바꾼 \(H = \tfrac12p^2 + \tfrac12x^2 - gx^4\)(\(g > 0\), 진동자 단위. 10장은 이 \(g\)를 \(h\)로 썼다)을 보자. 원점의 우물은 \(x = \pm1/(2\sqrt g)\)에 있는 높이 \(\tfrac1{16g}\)의 장벽 둘에 둘러싸여 있고, 그 너머에서 퍼텐셜은 끝없이 내려간다. (가) \(E\)를 무시하고 장벽의 지수를 구하라. (나) 바닥 상태의 폭을 식 <a class="ref" href="#eq-gamow-decay-rate"></a>로 구해 정확한 값과 견주어라. (다) 이 폭이 \(-g\)의 섭동급수에는 왜 보이지 않는가?</p>
+      <p><b>풀이.</b> (가) \(E = 0\)이면 전환점은 0과 \(1/\sqrt{2g}\)이고</p>
+      <div class="formula" id="eq-inverted-oscillator-exponent">\[ 2\int_0^{1/\sqrt{2g}}x\sqrt{1 - 2gx^2}\,dx = \frac1{3g} \]</div>
+      <p>이다. (나) 장벽이 양쪽에 있으므로 \(\Gamma = 2\hbar e^{-2\theta}/T_{\text{cl}}\)이다. \(\theta\)와 \(T_{\text{cl}}\)은 정확한 에너지 \(E_0\)에서 수치로 적분했다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(g\)</th><th>\(E_0\)</th><th>WKB의 \(\Gamma\)</th><th>정확한 \(\Gamma\)</th><th>정확/WKB</th></tr></thead>
+        <tbody>
+          <tr><td>0.05</td><td>0.45034</td><td>\(6.28 \times 10^{-3}\)</td><td>\(6.69 \times 10^{-3}\)</td><td>1.066</td></tr>
+          <tr><td>0.04</td><td>0.46297</td><td>\(1.42 \times 10^{-3}\)</td><td>\(1.54 \times 10^{-3}\)</td><td>1.085</td></tr>
+          <tr><td>0.03</td><td>0.47416</td><td>\(1.09 \times 10^{-4}\)</td><td>\(1.19 \times 10^{-4}\)</td><td>1.094</td></tr>
+          <tr><td>0.02</td><td>0.48373</td><td>\(5.46 \times 10^{-7}\)</td><td>\(5.97 \times 10^{-7}\)</td><td>1.093</td></tr>
+        </tbody>
+      </table></div>
+      <p>정확한 값은 좌표를 복소평면에서 돌려 대각화한 것이다(<a class="ref" href="#prob-code-rotated-oscillator"></a>). 폭이 네 자릿수 변하는 동안 비는 1.07에서 1.09 사이에 있다.</p>
+      <p>(다) \(\Gamma \propto e^{-1/(3g)}\)은 \(g \to 0^+\)에서 \(g\)의 어떤 거듭제곱보다 빨리 0으로 간다. 그래서 급수의 모든 계수가 실수이고 붕괴를 알지 못한다. 그 대신 계수가 \(3^nn!\)처럼 자라는 것으로 흔적을 남긴다(<a href="ch10.html#eq-anharmonic-large-order">10장 식 (10.21)</a>). 지수의 3과 계수의 3은 같은 수다.</p>
+      <p><b>확인.</b> 바닥 상태에서는 우물의 두 전환점이 가까워 WKB의 앞 인자가 몇 % 틀린다. \(g \to 0^+\)에서 이 비는 <a href="../../math-phys-grad/chapters/ch16.html#eq-double-well-prefactor-ratio">대학원 수리 16장에서 이중 우물의 바닥 쌍에 붙은 인자</a> \(\sqrt{\pi/e} = 1.075\)로 간다. 유도는 <a class="ref" href="#prob-code-rotated-oscillator"></a>에 있다. 다가가는 것은 느리다. \(E_0\)이 \(\tfrac12\)에서 약 \(\tfrac34g\)만큼 내려간 것이 지수에 \(\tfrac34g\ln\tfrac8g\)로 들어와, \(g = 0.01\)에서도 비는 아직 1.087이다.</p>
+      <p><b>어디에 쓰이나.</b> <a href="ch18.html#ex-bounce-inverted-quartic">18장의 튕김 해</a>는 지수 \(1/(3g)\)을 허수 시간에서 장벽을 넘는 고전 경로의 작용으로 다시 얻고, 앞 인자도 문제의 결과와 같다. 장론에서 거짓 진공이 붕괴하는 문제도 같은 꼴이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 268" role="img" aria-label="거꾸로 휜 비조화 진동자 V = x²/2 − 0.04x⁴와 준안정 상태의 파동함수. 가운데 우물 안의 봉우리가 장벽 안에서 줄어들고 바깥에서는 작은 진폭으로 나가며 파장이 점점 짧아진다"><defs><clipPath id="f1105-clip"><rect x="14" y="36" width="352" height="190"/></clipPath></defs><text x="12" y="20" class="t">(가) 준안정 상태 (V = x<tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">/2 − 0.04x</tspan><tspan dy="-5" style="font-size:10px">4</tspan><tspan dy="5">)</tspan></text><path d="M14.0,3469.4 L24.6,2602.3 L35.2,1904.3 L41.1,1581.3 L47.0,1300.2 L52.8,1057.2 L59.9,811.6 L65.8,641.3 L72.9,473.9 L79.9,342.0 L83.5,288.0 L88.2,226.9 L91.7,188.7 L96.4,147.0 L99.9,121.9 L104.6,95.8 L109.4,77.2 L114.1,65.2 L116.4,61.2 L118.8,58.6 L121.1,57.1 L123.5,56.7 L127.0,57.8 L130.5,60.7 L134.1,65.1 L137.6,70.7 L144.7,84.4 L162.3,122.3 L167.0,131.1 L171.8,138.6 L176.5,144.7 L181.2,149.1 L185.9,151.7 L189.4,152.4 L194.1,151.7 L198.8,149.1 L203.5,144.7 L209.4,136.9 L218.8,120.0 L238.9,77.2 L243.6,68.7 L248.3,62.0 L253.0,57.8 L256.5,56.7 L260.0,57.7 L263.6,61.2 L265.9,65.2 L268.3,70.4 L273.0,85.6 L277.7,107.8 L281.2,129.7 L285.9,166.6 L289.5,200.8 L296.5,288.0 L302.4,382.3 L307.1,473.9 L311.8,581.3 L316.6,705.9 L321.3,849.3 L326.0,1012.9 L334.2,1353.2 L342.5,1769.9 L350.7,2272.5 L358.9,2871.4 L366.0,3469.4" class="s-line" style="stroke-width:2" clip-path="url(#f1105-clip)"/><line x1="14.0" y1="124.1" x2="366.0" y2="124.1" class="s-line" style="stroke-dasharray:2 4"/><path d="M14.0,123.8 L17.1,124.6 L19.5,124.8 L21.4,124.5 L26.1,123.5 L27.5,123.3 L28.9,123.3 L31.0,123.6 L36.3,124.7 L39.3,124.9 L42.2,124.6 L49.0,123.3 L51.0,123.2 L52.8,123.1 L56.3,123.4 L63.3,124.6 L66.5,125.0 L70.0,125.2 L73.7,125.2 L78.4,124.7 L90.9,123.2 L105.6,121.7 L111.3,121.0 L115.2,120.4 L118.9,119.6 L122.5,118.8 L125.6,117.8 L130.5,116.0 L135.0,113.8 L139.3,111.1 L143.6,108.0 L148.3,103.8 L153.2,98.9 L158.1,93.3 L169.8,79.2 L173.2,75.6 L176.3,72.5 L178.3,70.8 L180.0,69.5 L181.8,68.3 L183.3,67.5 L185.1,66.7 L186.7,66.3 L188.4,65.9 L190.0,65.8 L191.6,65.9 L193.3,66.3 L194.9,66.7 L196.7,67.5 L198.2,68.3 L200.0,69.5 L201.7,70.8 L203.7,72.5 L206.8,75.6 L210.2,79.2 L221.9,93.3 L226.8,98.9 L231.7,103.8 L236.4,108.0 L240.7,111.1 L245.0,113.8 L249.5,116.0 L254.4,117.8 L257.5,118.8 L261.1,119.6 L264.8,120.4 L268.7,121.0 L274.4,121.7 L289.1,123.2 L301.6,124.7 L306.3,125.2 L310.0,125.2 L313.5,125.0 L316.7,124.6 L323.7,123.4 L327.2,123.1 L329.0,123.2 L331.0,123.3 L337.8,124.6 L340.7,124.9 L343.7,124.7 L349.0,123.6 L351.1,123.3 L352.5,123.3 L353.9,123.5 L358.6,124.5 L360.5,124.8 L362.9,124.6 L366.0,123.8" class="s-acc" style="stroke-width:2.6" clip-path="url(#f1105-clip)"/><text x="190" y="173.9" class="t-dim" text-anchor="middle">우물</text><text x="284.667" y="47.7" class="t-dim" text-anchor="middle">장벽</text><text x="95.3333" y="47.7" class="t-dim" text-anchor="middle">장벽</text><text x="366" y="258" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text></svg><svg viewBox="0 0 380 268" role="img" aria-label="알파 붕괴 반감기의 로그와 Z 나누기 루트 Q. 우라늄 동위원소 다섯과 폴로늄 212, 토륨 232의 측정값. 우라늄 다섯은 한 직선 위에 있고, 24자리에 걸쳐 WKB 어림이 측정값을 따라간다"><text x="12" y="20" class="t">(나) 반감기 (초)의 로그</text><line x1="48.0" y1="216.0" x2="366.0" y2="216.0" class="s-grid"/><text x="41" y="221" class="t-math" text-anchor="end" style="font-size:14px">−10</text><line x1="48.0" y1="156.0" x2="366.0" y2="156.0" class="s-grid"/><text x="41" y="161" class="t-math" text-anchor="end" style="font-size:14px">0</text><line x1="48.0" y1="96.0" x2="366.0" y2="96.0" class="s-grid"/><text x="41" y="101" class="t-math" text-anchor="end" style="font-size:14px">10</text><line x1="48.0" y1="36.0" x2="366.0" y2="36.0" class="s-grid"/><text x="41" y="41" class="t-math" text-anchor="end" style="font-size:14px">20</text><line x1="48.0" y1="216.0" x2="48.0" y2="221.0" class="s-line"/><text x="48" y="236" class="t-math" text-anchor="middle" style="font-size:14px">25</text><line x1="123.7" y1="216.0" x2="123.7" y2="221.0" class="s-line"/><text x="123.7" y="236" class="t-math" text-anchor="middle" style="font-size:14px">30</text><line x1="199.4" y1="216.0" x2="199.4" y2="221.0" class="s-line"/><text x="199.4" y="236" class="t-math" text-anchor="middle" style="font-size:14px">35</text><line x1="275.1" y1="216.0" x2="275.1" y2="221.0" class="s-line"/><text x="275.1" y="236" class="t-math" text-anchor="middle" style="font-size:14px">40</text><line x1="350.9" y1="216.0" x2="350.9" y2="221.0" class="s-line"/><text x="350.9" y="236" class="t-math" text-anchor="middle" style="font-size:14px">45</text><line x1="48.0" y1="216.0" x2="366.0" y2="216.0" class="s-line"/><line x1="48.0" y1="216.0" x2="48.0" y2="36.0" class="s-line"/><path d="M73.7,215.8 L358.4,33.9" class="s-line" style="stroke-dasharray:5 4"/><circle cx="226.2" cy="118.6" r="4.2" class="f-acc"/><path d="M221.2,114.6 L231.2,124.6 M221.2,124.6 L231.2,114.6" class="s-acc2"/><circle cx="255.2" cy="100.0" r="4.2" class="f-acc"/><path d="M250.2,95.9 L260.2,105.9 M250.2,105.9 L260.2,95.9" class="s-acc2"/><circle cx="287.8" cy="78.7" r="4.2" class="f-acc"/><path d="M282.8,74.7 L292.8,84.7 M282.8,84.7 L292.8,74.7" class="s-acc2"/><circle cx="306.7" cy="66.8" r="4.2" class="f-acc"/><path d="M301.7,62.4 L311.7,72.4 M301.7,72.4 L311.7,62.4" class="s-acc2"/><circle cx="328.9" cy="53.1" r="4.2" class="f-acc"/><path d="M323.9,48.0 L333.9,58.0 M323.9,58.0 L333.9,48.0" class="s-acc2"/><circle cx="84.4" cy="195.2" r="4.2" class="f-acc"/><path d="M79.4,194.2 L89.4,204.2 M79.4,204.2 L89.4,194.2" class="s-acc2"/><circle cx="329.0" cy="50.1" r="4.2" class="f-acc"/><path d="M324.0,45.0 L334.0,55.0 M324.0,55.0 L334.0,45.0" class="s-acc2"/><text x="84.3" y="183" class="t" text-anchor="middle"><tspan dy="-5" style="font-size:10px">212</tspan><tspan dy="5">Po</tspan></text><text x="318.9" y="55.4" class="t" text-anchor="end"><tspan dy="-5" style="font-size:10px">238</tspan><tspan dy="5">U, </tspan><tspan dy="-5" style="font-size:10px">232</tspan><tspan dy="5">Th</tspan></text><text x="235.2" y="133.4" class="t"><tspan dy="-5" style="font-size:10px">230</tspan><tspan dy="5">U</tspan></text><text x="72" y="60" class="t-dim">● 측정</text><text x="72" y="80" class="t-dim">× WKB</text><text x="366" y="258" class="t-math" text-anchor="end" style="font-size:14px"><tspan font-style="italic">Z</tspan>/√<tspan font-style="italic">Q</tspan> (MeV<tspan dy="-5" style="font-size:11px">−1/2</tspan><tspan dy="5">)</tspan></text></svg></div>
+      <figcaption><b>그림 11-5.</b> (가) \(g = 0.04\)의 준안정 상태의 파동함수(실수부). 기준선은 \(E_0 = 0.463\)이다. 장벽을 지나 작아진 파가 바깥에서 점점 빨라지며 나간다. (나) 짝수 우라늄 동위원소 다섯과 ²¹²Po, ²³²Th의 반감기. 파선은 우라늄의 측정값을 지나는 직선이다. ²¹²Po는 \(Z\)가 달라 이 직선에서 2.3자리 위에 있고, WKB는 그것까지 따라간다.</figcaption>
+    </figure>
+
+    <h3 id="s6-alpha">알파 붕괴와 가이거-너톨 관계</h3>
+    <p>핵 안의 알파 입자를 반지름 \(R\)인 우물에 갇힌 전하 \(2e\)의 입자로 보자. 밖에서는 딸핵(원자 번호 \(Z\))의 쿨롱 퍼텐셜 \(2Z\alpha\hbar c/r\)이 밀어낸다. 이 소절에서 \(\alpha\)는 미세 구조 상수이고, 붕괴 에너지는 \(Q\), 환산 질량은 \(m_r\), 바깥에서의 속력은 \(v = \sqrt{2Q/m_r}\)이다. 장벽의 지수는 <a href="../../math-phys-grad/chapters/ch16.html#eq-gamow-exponent">대학원 수리 16장의 가모프 지수</a>에 있다. 바깥 전환점 \(r_3 = 2Z\alpha\hbar c/Q\)가 \(R\)보다 크므로 \(\sqrt{R/r_3}\)으로 펼치면</p>
+    <div class="formula" id="eq-gamow-expansion">\[ \begin{aligned} 2\theta &= 2\pi\eta - 8\sqrt{\frac{m_rc^2\,Z\alpha R}{\hbar c}} + \cdots \\ \eta &= 2Z\alpha\,\frac cv \end{aligned} \]</div>
+    <p>이다. 첫 항은 <a href="ch13.html#eq-sommerfeld-parameter">13장 식 (13.34)</a>의 조머펠트 매개변수로 쓴 가모프 인자 \(e^{-2\pi\eta}\)이고 에너지에 \(1/\sqrt Q\)로 기댄다. 둘째 항은 핵의 크기가 장벽의 안쪽을 잘라 낸 몫이고 에너지와 무관하다. 버린 다음 항은 \(\tfrac{2QR}{3\hbar c}\sqrt{m_rc^2R/(Z\alpha\hbar c)}\)로 \(Q\)에 비례한다. ²³⁸U에서 \(\sqrt{R/r_3} = 0.39\)라 이 항은 2.2나 되고, 두 항의 합 85.8에 더해야 펼치지 않은 값 88.0이 된다. 우물 안을 오가는 시간을 \(T_{\text{cl}} \approx 2R/v\)로 어림해 식 <a class="ref" href="#eq-gamow-decay-rate"></a>에 넣고 상용로그를 취하면 다음과 같다.</p>
+    <div class="formula" id="eq-geiger-nuttall">\[ \begin{aligned} \log_{10}t_{1/2} &\approx \frac{a_1Z}{\sqrt Q} - \frac8{\ln10}\sqrt{\frac{m_rc^2\,Z\alpha R}{\hbar c}} \\ &\quad + \log_{10}\frac{2R\ln2}v \\ a_1 &= \frac{4\pi\alpha}{\ln10}\sqrt{\frac{m_rc^2}2} \approx 1.70\ \text{MeV}^{1/2} \end{aligned} \]</div>
+    <p>\(Z\)가 같은 동위원소에서 둘째와 셋째 항은 거의 변하지 않으므로, 반감기의 로그는 \(1/\sqrt Q\)의 1차식이다. 이것이 <span class="term">가이거-너톨 관계</span> <span class="en">(Geiger–Nuttall relation)</span>다. 버린 항 때문에 이 식의 값은 ²³⁸U에서 16.2로 펼치지 않은 지수의 17.2보다 한 자리 작다. 식은 반감기가 \(Z/\sqrt Q\)에 어떻게 기대는지를 읽는 데 쓰고, 값은 펼치지 않은 지수로 계산한다.</p>
+    <div class="box ex" id="ex-uranium-half-lives"><div class="box-h">우라늄 동위원소의 반감기</div>
+      <p>딸핵이 토륨(\(Z = 90\))인 짝수 우라늄 동위원소 다섯에 대해 \(R = 1.2\,(A_d^{1/3} + 4^{1/3})\) fm(\(A_d\)는 딸핵의 질량수)로 반감기를 어림하고 측정값과 견주어라. 대학원 수리 16장의 예제가 ²¹²Po와 ²³²Th에 쓴 방법이다.</p>
+      <p><b>풀이.</b> \(^{238}\)U에서 \(m_rc^2 = 3666\) MeV, \(R = 9.30\) fm, \(r_3 = 60.7\) fm, \(\eta = 27.2\)이고 펼치지 않은 식으로 \(2\theta = 88.0\)이다. \(v = 0.0483c\)에서 \(2R/v = 1.28 \times 10^{-21}\) s이므로 \(t_{1/2} = 0.693 \times 1.28 \times 10^{-21} \times e^{88.0} = 1.5 \times 10^{17}\) s다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>핵</th><th>\(Q\) (MeV)</th><th>\(2\theta\)</th><th>WKB (s)</th><th>측정 (s)</th><th>WKB/측정</th></tr></thead>
+        <tbody>
+          <tr><td>²³⁰U</td><td>5.992</td><td>62.6</td><td>\(1.2 \times 10^6\)</td><td>\(1.75 \times 10^6\)</td><td>0.66</td></tr>
+          <tr><td>²³²U</td><td>5.414</td><td>69.7</td><td>\(1.5 \times 10^9\)</td><td>\(2.17 \times 10^9\)</td><td>0.70</td></tr>
+          <tr><td>²³⁴U</td><td>4.858</td><td>77.8</td><td>\(5.2 \times 10^{12}\)</td><td>\(7.75 \times 10^{12}\)</td><td>0.67</td></tr>
+          <tr><td>²³⁶U</td><td>4.573</td><td>82.5</td><td>\(5.7 \times 10^{14}\)</td><td>\(7.39 \times 10^{14}\)</td><td>0.78</td></tr>
+          <tr><td>²³⁸U</td><td>4.270</td><td>88.0</td><td>\(1.5 \times 10^{17}\)</td><td>\(1.41 \times 10^{17}\)</td><td>1.04</td></tr>
+        </tbody>
+      </table></div>
+      <p>반감기와, \(Q\)를 계산한 어미·딸·헬륨 원자의 질량 초과는 NUBASE2020 평가의 표에서 옮겼다(F. G. Kondev et al., Chinese Physics C 45, 030001 (2021)). 반감기가 \(10^{11}\)배 변하는 동안 비는 두 배도 변하지 않는다.</p>
+      <p><b>확인.</b> 측정값을 \(Z/\sqrt Q\)에 대해 직선으로 맞춘 기울기는 1.61, WKB 값의 기울기는 1.64로 식 <a class="ref" href="#eq-geiger-nuttall"></a>의 1.70에 가깝다. 조금 작은 것은 펼칠 때 버린 항이 \(Q\)와 함께 커지기 때문이다. 앞 인자까지 맞은 것에 뜻을 두면 안 된다. \(R\)을 \(5\%\) 늘리면 둘째 항이 바뀌어 수명이 일곱 배쯤 짧아진다. 알파 입자가 핵 안에 처음부터 뭉쳐 있을 확률도 1로 두었다.</p>
+      <p><b>어디에 쓰이나.</b> 장벽을 거꾸로 지나면 핵융합이다. 별 속의 두 핵이 만날 확률이 같은 \(e^{-2\pi\eta}\)이고, <a href="ch14.html#prob-beryllium-resonance">14장 문제 14.6</a>에서 이것은 ⁸Be 공명의 폭이 그토록 좁은 까닭이었다. 『블랙홀』 6장에서는 지평선에서 나온 파가 바깥의 퍼텐셜 장벽을 넘는 비율이 투과 계수로 들어온다.</p>
+    </div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>변분 원리</b>(<a class="ref" href="#thm-variational-principle"></a>): 아래로 유계인 \(H\)에서 \(\langle H\rangle_\psi \ge E_0\)이다. 시험 함수의 오차가 \(\sin\vartheta\)이면 에너지의 오차는 \(\sin^2\vartheta\)에 비례하지만, 다른 물리량의 오차는 1차다. 1차 섭동의 에너지도 변분 값이라 언제나 \(E_0\) 이상이다.</li>
+      <li><b>헬만-파인만 정리</b>: \(dE/ds = \langle\partial H/\partial s\rangle\). \(H = A + sB\)이면 \(E_0(s)\)는 위로 볼록하다. 일정한 힘 \(J\)를 받는 계에서 \(\langle x\rangle = -dE_0/dJ\)다.</li>
+      <li><b>헬륨</b>: 반발의 평균 \(\langle1/r_{12}\rangle = \tfrac58Z'\)(원자 단위)에서 1차 섭동은 −74.83 eV, 가려진 핵전하 \(Z' = Z - \tfrac5{16}\)의 변분은 \(-(Z - \tfrac5{16})^2E_h = -77.49\) eV이고 측정값은 −79.005 eV다.</li>
+      <li><b>선형 변분법</b>: 기저 함수의 일차 결합에서는 \(\mathsf H\mathbf c = \varepsilon S\mathbf c\)를 푼다. 최소-최대 원리(<a class="ref" href="#thm-min-max"></a>)에 따라 연속 스펙트럼 아래의 준위 \(E_k\)마다 \(\varepsilon_k \ge E_k\)이고, 기저를 늘리면 어느 \(\varepsilon_k\)도 커지지 않는다. 행렬 원소가 정확해야 한다.</li>
+      <li><b>H₂⁺의 LCAO</b>: \(E_\pm = -\tfrac12 + \tfrac1R - \tfrac{D \pm X}{1 \pm S}\). 짝 결합이 \(R = 2.49\,a_0\)에서 1.76 eV로 묶인다(핵을 고정한 정확한 값은 \(2.00\,a_0\), 2.79 eV).</li>
+      <li><b>WKB</b>: \(\lvert V'\rvert m\hbar \ll p^3\)이면 \(\psi \approx \sqrt{mj/p}\,e^{\pm i\int p\,dx/\hbar}\)이다. 전환점은 아는 쪽에서 해가 커지는 방향으로 넘는다. 속박 상태의 평균은 고전 궤도의 시간 평균이다.</li>
+      <li><b>양자화 조건</b>: \(\int_{x_1}^{x_2}p\,dx = (n + \nu)\pi\hbar\), \(\nu = \tfrac12, \tfrac34, 1\)(전환점 둘, 전환점과 벽, 벽 둘). 지름 방정식에서는 \(l(l + 1)\)을 \((l + \tfrac12)^2\)으로 바꾼다.</li>
+      <li><b>터널링과 붕괴</b>: \(T \approx e^{-2\theta}\), \(\theta = \tfrac1\hbar\int\kappa\,dx\). 준안정 상태의 붕괴율은 \(1/\tau = e^{-2\theta}/T_{\text{cl}}\), 폭은 \(\Gamma = \hbar/\tau\)다. 알파 붕괴에서 \(2\theta \approx 2\pi\eta - \text{상수}\)이고 \(\log t_{1/2}\)은 \(Z/\sqrt Q\)의 1차식이다.</li>
+    </ol>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>3장(평균장과 란다우 이론)의 평균장 근사는 변분 원리의 통계역학판으로 읽을 수 있다. 서로 얽힌 자유도의 확률 분포를 서로 독립인 것들의 곱으로 바꾸어 자유 에너지를 최소로 하는데, 두 전자의 상태를 궤도 함수의 곱으로 놓은 11.2절과 같은 생각이다. 자유 에너지에도 같은 방향의 부등식이 있어 얻은 값은 정확한 자유 에너지보다 낮지 않다. 가려진 핵전하의 자리에는 이웃이 만드는 평균장이 온다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>6장(호킹 복사)에서 지평선 가까이에서 생긴 복사가 먼 관측자에게 닿으려면 중력이 만드는 퍼텐셜 장벽을 지나야 한다. 그 비율인 회색체 인자는 식 <a class="ref" href="#eq-wkb-tunneling-probability"></a>와 같은 투과 계수이고, 꼭대기 근처에서는 둘째 줄의 \(1/(1 + e^{2\theta})\)를 쓴다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 꿰는 예 \(g = 0.1\)에서 섭동론의 1차까지는 0.5750, 2차까지는 0.5488이고, 가우스 변분은 0.5603이다. 계산만으로 바닥 에너지가 "이 값보다 크지 않다"고 말할 수 있는 것은?</p><div class="opts">
+        <button class="opt">0.5603뿐</button>
+        <button class="opt" data-correct>0.5750과 0.5603</button>
+        <button class="opt">0.5488뿐</button>
+        <button class="opt">셋 모두</button>
+      </div><div class="quiz-exp">1차까지의 섭동 값은 섭동 없는 바닥 상태에서 잰 \(H\)의 평균이므로 이것도 변분 값이다. 2차까지의 값은 어떤 상태의 평균도 아니어서 보장이 없고, 실제로 정확한 값 0.5591보다 낮다. 쓸 만한 한계는 둘 가운데 작은 0.5603이다.</div></div>
+      <div class="quiz-q"><p>2. 시험 상태가 \(\lvert\psi\rangle = \sqrt{0.96}\,\lvert0\rangle + 0.2\,\lvert2\rangle\)(조화 진동자)이다. 바닥 에너지를 얼마나 틀리는가?</p><div class="opts">
+        <button class="opt">\(0.2\,\hbar\omega\)</button>
+        <button class="opt">\(0.04\,\hbar\omega\)</button>
+        <button class="opt" data-correct>\(0.08\,\hbar\omega\)</button>
+        <button class="opt">\(0.4\,\hbar\omega\)</button>
+      </div><div class="quiz-exp">\(\sin^2\vartheta = 0.04\)에 간격 \(E_2 - E_0 = 2\hbar\omega\)를 곱한다. 섞인 진폭 0.2가 제곱으로 들어온다. 이 상태의 \(\langle x^2\rangle\)은 \(\lvert0\rangle\)과 \(\lvert2\rangle\) 사이의 행렬 원소 때문에 0.2에 비례하는 1차 항을 갖는다.</div></div>
+      <div class="quiz-q"><p>3. 헬륨의 변분에서 최적의 \(Z' = \tfrac{27}{16}\)이 2보다 작다. 이것이 뜻하는 것은?</p><div class="opts">
+        <button class="opt">헬륨 핵의 전하가 실제로 1.69이다</button>
+        <button class="opt" data-correct>전자들이 서로를 핵에서 일부 가려 파동함수가 퍼진다</button>
+        <button class="opt">전자 사이의 힘이 끌어당기는 힘이다</button>
+        <button class="opt">해밀토니안의 \(Z\)를 \(\tfrac{27}{16}\)으로 바꾸어도 된다</button>
+      </div><div class="quiz-exp">\(Z'\)은 시험 함수의 크기를 정하는 매개변수다. 해밀토니안의 핵전하는 끝까지 2였고, 핵과의 에너지도 \(-2 \cdot 2 \cdot Z'\)으로 계산했다. 넷째처럼 \(H\)의 \(Z\)를 바꾸면 다른 원자의 문제가 된다.</div></div>
+      <div class="quiz-q"><p>4. 수소 원자를 구 대칭인 가우스 함수 7개로 풀었더니 \(\varepsilon_0, \varepsilon_1, \varepsilon_2\)를 얻었다. 함수를 하나 더해 다시 풀면?</p><div class="opts">
+        <button class="opt">\(\varepsilon_0\)은 내려가고 \(\varepsilon_1, \varepsilon_2\)는 올라갈 수 있다</button>
+        <button class="opt" data-correct>셋 가운데 어느 것도 올라가지 않는다</button>
+        <button class="opt">\(\varepsilon_0\)만 정확한 값의 위쪽 한계다</button>
+        <button class="opt">\(\varepsilon_2\)가 정확한 \(3s\)의 에너지보다 낮아질 수 있다</button>
+      </div><div class="quiz-exp">최소-최대 원리에서 기저를 늘리면 시험하는 부분 공간이 늘어나 준위마다 최솟값이 내려가거나 그대로다. 그러면서도 각각 \(s\) 상태의 \(E_k\)보다 낮아지지 않는다. 행렬 원소를 근사로 계산하면 이 보장은 사라진다.</div></div>
+      <div class="quiz-q"><p>5. \(x = 0\)에 벽이 있고 \(x > 0\)에서 \(V = \tfrac12m\omega^2x^2\)이다. WKB 준위는?</p><div class="opts">
+        <button class="opt">\((n + \tfrac12)\hbar\omega\)</button>
+        <button class="opt">\((n + \tfrac34)\hbar\omega\)</button>
+        <button class="opt" data-correct>\((2n + \tfrac32)\hbar\omega\), 정확하다</button>
+        <button class="opt">\((2n + 1)\hbar\omega\)</button>
+      </div><div class="quiz-exp">0에서 전환점까지의 작용은 왕복하는 진동자의 절반 \(\tfrac{\pi E}{2\omega}\)이고, \(\nu = \tfrac34\)이므로 \(E = 2\hbar\omega(n + \tfrac34)\)이다. 원점에서 0인 진동자의 홀수 준위 \(\tfrac32, \tfrac72, \ldots\)와 같다. 넷째는 벽을 전환점으로 세어 \(\nu = \tfrac12\)을 쓴 것이다.</div></div>
+      <div class="quiz-q"><p>6. 어떤 준안정 상태에서 장벽의 지수 \(2\theta\)가 40에서 44로 늘고 우물 안의 주기는 그대로다. 수명은?</p><div class="opts">
+        <button class="opt">1.1배</button>
+        <button class="opt">4배</button>
+        <button class="opt" data-correct>약 55배</button>
+        <button class="opt">약 3000배</button>
+      </div><div class="quiz-exp">\(\tau = T_{\text{cl}}\,e^{2\theta}\)이므로 \(e^4 = 54.6\)배다. 지수가 \(10\%\) 변했을 뿐인데 수명은 두 자릿수 가까이 변한다. 넷째는 \(\theta\)와 \(2\theta\)를 헷갈려 \(e^8\)로 센 것이다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-delta-gaussian-trial" data-level="1"><p>델타 우물 \(V = -g\,\delta(x)\)(\(g > 0\))을 시험 함수로 풀자. (가) \(\psi = (2\alpha/\pi)^{1/4}e^{-\alpha x^2}\)로 바닥 에너지의 위쪽 한계를 구하고 정확한 값 \(-mg^2/(2\hbar^2)\)과 견주어라. (나) \(\psi = \sqrt\lambda\,e^{-\lambda\lvert x\rvert}\)로 되풀이하라. (다) 가우스 함수의 오차가 수소에서 \(15\%\)였는데 여기서는 더 큰 까닭은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\langle x^2\rangle = 1/(4\alpha)\)에서 운동 에너지는 \(\tfrac{\hbar^2}{2m}4\alpha^2\langle x^2\rangle = \tfrac{\hbar^2\alpha}{2m}\)이고, 퍼텐셜 에너지는 \(-g\lvert\psi(0)\rvert^2 = -g\sqrt{2\alpha/\pi}\)이다. 최소에서 \(\sqrt\alpha = \tfrac{2mg}{\sqrt{2\pi}\,\hbar^2}\)이고 퍼텐셜 에너지는 운동 에너지의 −2배다.</p>
+        <div class="formula">\[ E = -\frac{\hbar^2\alpha}{2m} = -\frac{mg^2}{\pi\hbar^2} \]</div>
+        <p>정확한 값의 \(2/\pi = 0.637\)배로 \(36\%\) 높다.</p>
+        <p>(나) \(\lvert\psi'\rvert^2 = \lambda^2\lvert\psi\rvert^2\)이므로 \(E(\lambda) = \tfrac{\hbar^2\lambda^2}{2m} - g\lambda\)이고 최소는 \(\lambda = mg/\hbar^2\), \(E = -\tfrac{mg^2}{2\hbar^2}\)로 정확하다. 정확한 바닥 상태가 시험 함수의 모임 안에 있기 때문이다(<a href="ch02.html#eq-delta-well-bound-state">2장 식 (2.44)</a>). 원점에서 꺾인 함수이므로 운동 에너지는 \(\int\lvert\psi'\rvert^2dx\) 꼴로 계산해야 한다.</p>
+        <p>(다) 퍼텐셜 전체가 파동함수가 꺾이는 한 점에 모여 있고, 가우스 함수는 바로 그 꺾임을 갖지 못한다. 수소에서 \(-1/r\)은 원점 밖에도 퍼져 있어 꺾임의 몫이 작다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-weak-well-always-binds" data-level="2"><p>\(\int\lvert V\rvert dx\)가 유한하고 \(\int V\,dx &lt; 0\)이며 먼 곳에서 0으로 가는 1차원 퍼텐셜을 보자. (가) 우물이 아무리 얕아도 속박 상태가 있음을 \(\sqrt\lambda\,e^{-\lambda\lvert x\rvert}\)로 보여라. (나) 우물이 약할 때 이 시험 함수의 에너지는 선도 차수에서 얼마인가? \(V = -0.1e^{-x^2}\)(\(\hbar = m = 1\))의 정확한 값 \(-0.01237\)과 견주어라. (다) 3차원에서 같은 논법이 통하지 않는 까닭을 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 에너지의 평균은</p>
+        <div class="formula">\[ E(\lambda) = \frac{\hbar^2\lambda^2}{2m} + \lambda\int V\,e^{-2\lambda\lvert x\rvert}dx \]</div>
+        <p>이다. \(\lambda \to 0^+\)에서 적분은 \(\int V\,dx &lt; 0\)으로 가므로(\(\lvert V\rvert\)의 적분이 유한해 극한을 안으로 넣을 수 있다) 둘째 항은 \(\lambda\)에 비례하는 음수이고 첫 항은 \(\lambda^2\)에 비례한다. 충분히 작은 \(\lambda\)에서 \(E(\lambda) &lt; 0\)이다. 퍼텐셜이 먼 곳에서 0이라 연속 스펙트럼은 0에서 시작하므로, 0보다 낮은 스펙트럼은 속박 상태다.</p>
+        <p>(나) 지수를 1로 바꾸면 \(\lambda = -\tfrac m{\hbar^2}\int V\,dx\), \(E \approx -\tfrac m{2\hbar^2}\big(\int V\,dx\big)^2\)이다. 세기가 \(-\int V\,dx\)인 델타 우물의 값이다. 예에서는 \(-\tfrac12(0.1\sqrt\pi)^2 = -0.0157\)이다. 지수를 1로 바꾼 값이라 위쪽 한계가 아니다. 지수를 남기고 최소를 수치로 찾으면 \(-0.01157\)로 정확한 값 위에 있다. \(V\)를 다섯 배 줄이면 셋은 \(-0.000628\), \(-0.000583\), 정확한 값 \(-0.000595\)로 가까워진다.</p>
+        <p>(다) \(e^{-\lambda r}\)의 규격화 상수의 제곱은 \(\lambda^3/\pi\)이다. 운동 에너지는 여전히 \(\lambda^2\)에 비례하지만 퍼텐셜 에너지는 \(\lambda^3\int V\,d^3r/\pi\)로 더 빨리 0이 된다. 그래서 결론이 나오지 않고, 실제로 얕은 구형 우물에는 속박 상태가 없다(<a href="ch08.html#eq-spherical-well-threshold">8장 식 (8.12)</a>).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-temple-bound" data-level="2"><p>변분은 위쪽 한계만 준다. 아래쪽도 묶어 보자. (가) \(E_0\) 다음의 준위가 \(E_1\)이고 \(\langle H\rangle &lt; E_1\)이면 \(E_0 \ge \langle H\rangle - \dfrac{(\Delta H)^2}{E_1 - \langle H\rangle}\)임을 보여라(템플 부등식). (나) 꿰는 예 \(g = 1\), \(b = 2\)의 가우스 함수에서 \((\Delta H)^2 = \tfrac3{32}\)임을 보여라. (다) 정확한 준위를 하나도 쓰지 않고 \(E_0\)의 구간을 정하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 스펙트럼의 모든 점에서 \((E - E_0)(E - E_1) \ge 0\)이므로 평균도 0 이상이다. \(\langle H^2\rangle - (E_0 + E_1)\langle H\rangle + E_0E_1 \ge 0\)에 \(\langle H^2\rangle = (\Delta H)^2 + \langle H\rangle^2\)을 넣으면 \((\Delta H)^2 \ge (\langle H\rangle - E_0)(E_1 - \langle H\rangle)\)이고, 양수 \(E_1 - \langle H\rangle\)로 나눈다.</p>
+        <p>(나) \(\psi'' = (b^2x^2 - b)\psi\)이므로 \(H\psi = \big[\tfrac b2 + \tfrac12(1 - b^2)x^2 + x^4\big]\psi = (1 - \tfrac32x^2 + x^4)\psi\)이다. \(\langle x^2\rangle = \tfrac14\)인 가우스 분포에서 \(\langle x^4\rangle = \tfrac3{16}\), \(\langle x^6\rangle = \tfrac{15}{64}\), \(\langle x^8\rangle = \tfrac{105}{256}\)이고</p>
+        <div class="formula">\[ \begin{aligned} (\Delta H)^2 &= \tfrac94\cdot\tfrac3{16} - 3\cdot\tfrac{15}{64} + \tfrac{105}{256} \\ &\quad - \big(\tfrac3{16} - \tfrac38\big)^2 = \tfrac3{32} \end{aligned} \]</div>
+        <p>이다. (다) 짝함수의 공간에서만 생각하면 다음 준위는 \(E_2\)다. \(x^4 \ge 0\)을 더하면 모든 상태의 평균이 커지므로 <a class="ref" href="#thm-min-max"></a>에서 \(E_2(g) \ge E_2(0) = \tfrac52\)이다. 부등식의 오른쪽은 \(E_1\)이 클수록 크므로 \(\tfrac52\)을 넣어도 된다.</p>
+        <div class="formula">\[ \begin{aligned} E_0 &\ge \tfrac{13}{16} - \frac{3/32}{5/2 - 13/16} = 0.7569 \\ E_0 &\le 0.8125 \end{aligned} \]</div>
+        <p>정확한 값 0.8038이 이 안에 있다. 패리티를 쓰지 않고 \(E_1 \ge \tfrac32\)을 넣으면 아래쪽은 0.676으로 헐거워진다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-helium-hellmann-feynman" data-level="2"><p>전자가 둘인 H⁻, He, Li⁺의 바닥 에너지는 \(-0.52775\), \(-2.90372\), \(-7.27991\,E_h\)다(핵을 고정한 비상대론 값). 이 세 숫자만으로 (가) 헬륨에서 전자 하나의 \(\langle1/r\rangle\)을 어림하고, (나) \(\langle1/r_{12}\rangle\)을 구하라. (다) 11.2절의 시험 함수가 주는 값과 견주고 차이의 뜻을 말하라. (→ 15장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\partial H/\partial Z = -(1/r_1 + 1/r_2)\)이므로 <a class="ref" href="#thm-hellmann-feynman"></a>에서 \(dE/dZ = -2\langle1/r\rangle\)이다. \(Z = 1\)과 3의 차이로 어림하면 \(\tfrac12(-7.27991 + 0.52775) = -3.3761\)이고 \(\langle1/r\rangle = 1.688\)이다. 에너지가 \(Z\)의 2차식에 가까워 이 차분은 잘 맞는다.</p>
+        <p>(나) 비리얼 정리에서 \(\langle V\rangle = 2E = -5.80744\)이고 \(\langle V\rangle = -Z\langle\tfrac1{r_1} + \tfrac1{r_2}\rangle + \langle\tfrac1{r_{12}}\rangle\)이므로 \(\langle1/r_{12}\rangle = -5.80744 + 2 \times 3.3761 = 0.945\)다.</p>
+        <p>(다) 시험 함수는 \(\langle1/r\rangle = \tfrac{27}{16} = 1.6875\), \(\langle1/r_{12}\rangle = \tfrac58\cdot\tfrac{27}{16} = 1.055\)를 준다. 핵과의 거리는 거의 정확하지만 전자끼리는 실제보다 \(12\%\) 강하게 민다. 실제 전자들이 서로를 피하는 상관을 곱 꼴의 함수가 담지 못한 것이고, 남은 1.5 eV가 여기서 온다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-two-exponent-helium" data-level="3"><p>[코드] 두 전자에 서로 다른 크기를 주고 대칭으로 만든 시험 함수 \(\Psi = \psi_a(r_1)\psi_b(r_2) + \psi_b(r_1)\psi_a(r_2)\)를 쓰자. \(\psi_a\)는 식 <a class="ref" href="#eq-helium-trial-function"></a>의 \(Z' = a\)인 함수다. (가) \(S = \langle\psi_a|\psi_b\rangle\), 직접 반발 \(J\), 교환 반발 \(K\)를 구하라. (나) \(a\), \(b\)를 수치로 변분해 H⁻와 헬륨의 에너지를 구하라. H⁻는 묶여 있는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(S = 4(ab)^{3/2}\int_0^\infty r^2e^{-(a+b)r}dr = \big(\tfrac{2\sqrt{ab}}{a + b}\big)^3\)이다. \(J\)는 \(\psi_a^2\)의 구름이 만드는 퍼텐셜(식 <a class="ref" href="#eq-helium-cloud-potential"></a>)을 \(\psi_b^2\)으로 평균한 것이다.</p>
+        <div class="formula">\[ \begin{aligned} J &= b - \frac{b^3(2a + b)}{(a + b)^3} \\ &= \frac{ab(a^2 + 3ab + b^2)}{(a + b)^3} \end{aligned} \]</div>
+        <p>\(K\)에 들어가는 \(\psi_a\psi_b\)는 \(Z' = \tfrac12(a + b)\)인 \(1s\) 밀도의 \(S\)배이므로 식 <a class="ref" href="#eq-helium-repulsion"></a>에서 \(K = S^2\cdot\tfrac58\cdot\tfrac{a + b}2\)다. 한 전자의 행렬 원소는 \(\langle\psi_a|h|\psi_a\rangle = \tfrac{a^2}2 - Za\), \(\langle\psi_a|h|\psi_b\rangle = \tfrac S2\big[ab - Z(a + b)\big]\)이다.</p>
+        <p>(나) 분모가 \(2(1 + S^2)\)인 평균을 최소로 한다. 혼자 도는 코드다.</p>
+        <pre><code class="language-python">from scipy.optimize import minimize
+
+def energy(q, Z):
+    a, b = q
+    S = (2 * (a * b)**0.5 / (a + b))**3
+    one = (a * a + b * b) / 2 - Z * (a + b)            # 직접 항
+    mix = S**2 * (a * b - Z * (a + b))                 # 교차 항
+    J = a * b * (a * a + 3 * a * b + b * b) / (a + b)**3
+    K = 5 * (a + b) / 16 * S**2
+    return (one + mix + J + K) / (1 + S**2)
+
+assert abs(energy((27/16, 27/16), 2) + 729 / 256) &lt; 1e-12
+for name, Z in (("H-", 1), ("He", 2)):
+    fit = minimize(energy, [1.1 * Z, 0.6 * Z], args=(Z,),
+                   method="Nelder-Mead",
+                   options=dict(xatol=1e-9, fatol=1e-13))
+    a, b = fit.x
+    print(f"{name}: a={a:.4f} b={b:.4f} E={fit.fun:.6f}"
+          f" 전자 하나를 떼면 {-Z**2 / 2:.1f}")</code></pre>
+      <pre class="code-out"><code>H-: a=1.0392 b=0.2832 E=-0.513303 전자 하나를 떼면 -0.5
+He: a=2.1832 b=1.1885 E=-2.875661 전자 하나를 떼면 -2.0</code></pre>
+        <p>H⁻의 −0.5133은 전자 하나를 떼어 낸 −0.5보다 낮다. 위쪽 한계가 문턱보다 낮으므로 <b>묶여 있다는 증명이다.</b> 두 크기 1.04와 0.28은 전자 하나가 수소 원자의 \(1s\)에 가깝고 다른 하나가 네 배쯤 멀리 퍼져 있다는 그림을 준다. 그래도 함수 전체가 대칭이라 어느 전자가 안쪽인지는 말할 수 없다. 헬륨에서는 −2.8757로 매개변수 하나일 때의 오차를 절반으로 줄인다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-h2plus-tunnel-splitting" data-level="3"><p>핵이 멀리 떨어진 H₂⁺에서 두 준위의 차이 \(\Delta(R) = E_- - E_+\)를 터널링으로 읽자(원자 단위). (가) 식 <a class="ref" href="#eq-h2plus-lcao"></a>에서 \(R \to \infty\)의 선도 항이 \(\tfrac43Re^{-R}\)임을 보여라. (나) 정확한 선도 항은 \(4Re^{-R-1}\)이다(증명 없이 쓴다). \(R = 10\)에서 LCAO는 \(5.963 \times 10^{-4}\), 정확한 값은 \(6.777 \times 10^{-4}\)이다. 변분 에너지 \(E_+\)는 \(0.06\%\) 안으로 맞는데 차이는 왜 \(12\%\)나 틀리는가? (다) \(R = 10\,a_0\)에서 왼쪽 양성자에 둔 전자가 오른쪽으로 건너가는 시간을 구하라. (→ 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(S\)의 1차까지 펼치면 \(\Delta = 2(X - DS) + \cdots\)이다. \(R \to \infty\)에서 \(X \sim Re^{-R}\), \(DS \sim \tfrac1R\cdot\tfrac{R^2}3e^{-R}\)이므로 \(\Delta \sim 2\big(1 - \tfrac13\big)Re^{-R} = \tfrac43Re^{-R}\)이다. 지수 \(e^{-R}\)은 \(\kappa = \sqrt{2 \cdot \tfrac12} = 1\)인 전자가 거리 \(R\)의 장벽을 한 번 건너는 WKB 인자다.</p>
+        <p>(나) 두 선도 항의 비는 \(\tfrac43/(4e^{-1}) = e/3 = 0.906\)으로, \(R\)이 아무리 커도 1이 되지 않는다. 갈라짐을 정하는 것은 두 핵의 한가운데에서의 파동함수다. 거기는 \(1s\)의 확률이 거의 없는 곳이라 에너지의 평균에는 티가 나지 않지만, 다른 양성자가 장벽을 낮추어 진짜 파동함수는 \(e^{-r}\)보다 크다. 변분은 확률이 많은 곳을 맞추고 꼬리는 돌보지 않는다. 주어진 \(R = 10\)에서 비는 0.880이다.</p>
+        <p>(다) \(\Delta = 6.777 \times 10^{-4} \times 27.211 = 0.01844\) eV이고, <a href="ch07.html#eq-double-well-oscillation">7장 식 (7.7)</a>의 이중 우물의 진동에서 건너가는 시간은 \(\pi\hbar/\Delta = 1.12 \times 10^{-13}\) s다. 18장은 1차원의 이중 우물에서 이런 갈라짐을 앞 인자까지 정확히 구한다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-langer-isotropic-oscillator" data-level="2"><p>3차원 조화 진동자 \(V = \tfrac12m\omega^2r^2\)이다. (가) 식 <a class="ref" href="#eq-langer-correction"></a>의 준위가 정확한 값 \(\hbar\omega(2n_r + l + \tfrac32)\)임을 보여라. <a href="../../math-phys-grad/chapters/ch16.html#prob-hydrogen-langer">대학원 수리 16장의 연습문제</a>의 적분 \(\int\sqrt{-A + \tfrac{2B}s - \tfrac{C^2}{s^2}}\,ds = \pi\big(\tfrac B{\sqrt A} - C\big)\)를 써도 좋다. (나) \(l(l + 1)\)을 그대로 두면 \(l = 0\)과 \(l = 1\)의 준위는 얼마가 되는가? (다) \(l = 0\)에서 원심 항 없이 원점을 벽으로 보면 어떤가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(s = r^2\), \(dr = ds/(2\sqrt s)\)로 바꾸면</p>
+        <div class="formula">\[ \begin{aligned} &\int\sqrt{2mE - m^2\omega^2r^2 - \tfrac{\hbar^2\Lambda^2}{r^2}}\,dr \\ &= \frac12\int\sqrt{-m^2\omega^2 + \tfrac{2mE}s - \tfrac{\hbar^2\Lambda^2}{s^2}}\,ds \\ &= \frac\pi2\Big(\frac E\omega - \hbar\Lambda\Big) \end{aligned} \]</div>
+        <p>이다. \((n_r + \tfrac12)\pi\hbar\)와 같게 놓으면 \(E = \hbar\omega(2n_r + 1 + \Lambda)\)이고, \(\Lambda = l + \tfrac12\)이면 정확한 준위다(<a href="ch08.html#eq-isotropic-oscillator-degeneracy">8장 식 (8.41)</a>).</p>
+        <p>(나) \(\Lambda = \sqrt{l(l + 1)}\)이면 \(n_r = 0\)에서 \(l = 0\)은 \(\hbar\omega\)(정확한 값 \(\tfrac32\hbar\omega\)), \(l = 1\)은 \(2.414\,\hbar\omega\)(\(\tfrac52\hbar\omega\))다. (다) 0에서 전환점까지의 작용은 \(\tfrac{\pi E}{2\omega}\)이고 \(\nu = \tfrac34\)이므로 \(E = \hbar\omega(2n_r + \tfrac32)\)로 이것도 정확하다. \(l = 0\)에서는 두 방법이 모두 쓸 만하고, 틀리는 것은 원점을 전환점으로 세면서 원심 항을 0으로 두는 것이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-morse-hydrogen-molecule" data-level="2"><p>모스 퍼텐셜 \(V = D(1 - e^{-ay})^2\)은 이원자 분자에서 핵 사이 거리의 평형에서 벗어난 정도 \(y\)의 퍼텐셜을 흉내 낸다. (가) WKB 준위가 \(E_n = \hbar\omega(n + \tfrac12) - \dfrac{(\hbar\omega)^2}{4D}(n + \tfrac12)^2\), \(\omega = a\sqrt{2D/m}\)임을 보여라. \(\int_{u_1}^{u_2}\sqrt{(u - u_1)(u_2 - u)}\,\tfrac{du}u = \tfrac\pi2(u_1 + u_2) - \pi\sqrt{u_1u_2}\)를 써도 좋다. (나) H₂의 분광 상수는 \(\hbar\omega = 4401.21\), \((\hbar\omega)^2/(4D) = 121.34\) cm⁻¹이다(NIST Chemistry WebBook). \(D\)와 진동 준위의 수를 구하라. (다) 같은 자료의 해리 에너지 \(D_0 = 36118\) cm⁻¹(바닥 진동 준위에서 잰 것)와 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(u = e^{-ay}\)로 바꾸면 \(dy = -du/(au)\)이고</p>
+        <div class="formula">\[ \begin{aligned} &\frac a{\sqrt{2mD}}\int p\,dy \\ &= \int\sqrt{\tfrac ED - (1 - u)^2}\,\frac{du}u \\ &= \pi\Big(1 - \sqrt{1 - \tfrac ED}\Big) \end{aligned} \]</div>
+        <p>이다. 근의 합이 2, 곱이 \(1 - E/D\)인 것을 썼다. \((n + \tfrac12)\pi\hbar\)와 같게 놓고 \(\hbar a/\sqrt{2mD} = \hbar\omega/(2D)\)를 쓰면 \(\sqrt{1 - E/D} = 1 - \tfrac{\hbar\omega}{2D}(n + \tfrac12)\)이다. 제곱하면 답이다. 10장은 같은 퍼텐셜의 준위를 섭동론으로 구한다(<a href="ch10.html#prob-morse-second-order">문제 10.4</a>). <a class="ref" href="#code-wkb-quantization"></a>의 마지막 줄이 \(D = 8\), \(a = m = 1\)인 경우다.</p>
+        <p>(나) \(D = 4401.21^2/(4 \times 121.34) = 39910\) cm⁻¹ \(= 4.95\) eV다. 제곱하기 전의 오른쪽이 양수여야 하므로 \(n + \tfrac12 &lt; 2D/(\hbar\omega) = 18.1\), 곧 \(n = 0, \ldots, 17\)의 18개다.</p>
+        <p>(다) 퍼텐셜의 바닥에서 잰 깊이는 \(D_0\)에 영점 에너지 \(2200.6 - 30.3 = 2170\) cm⁻¹를 더한 38288 cm⁻¹ \(= 4.75\) eV다. 모스 퍼텐셜은 바닥 근처의 두 상수만으로 깊이를 \(4\%\) 남짓한 오차로 맞힌다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-log-potential-quarkonium" data-level="2"><p>무거운 쿼크와 반쿼크가 묶인 상태를 로그 퍼텐셜 \(V = V_0\ln(r/r_0)\)의 \(l = 0\) 준위로 보자. \(m\)은 환산 질량이다. (가) 원점을 벽으로 보고 WKB 준위를 구하라. (나) 준위의 간격이 질량과 무관함을 보이고 처음 두 준위의 간격을 구하라. 정확한 값은 \(0.8031\,V_0\)이다. (다) 측정된 질량은 \(J/\psi\) 3096.90, \(\psi(2S)\) 3686.10, \(\Upsilon(1S)\) 9460.40, \(\Upsilon(2S)\) 10023.4 MeV다(Particle Data Group). 두 계의 간격을 견주고, 쿨롱과 직선 퍼텐셜이라면 어떻게 되었을지 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 전환점은 \(r_E = r_0e^{E/V_0}\)이다. \(r = r_Ee^{-u}\)로 바꾸면 \(E - V = V_0u\)이고</p>
+        <div class="formula">\[ \begin{aligned} &\int_0^{r_E}p\,dr \\ &= \sqrt{2mV_0}\,r_E\int_0^\infty\sqrt u\,e^{-u}du \\ &= \sqrt{2mV_0}\,r_E\,\frac{\sqrt\pi}2 \end{aligned} \]</div>
+        <p>이다. \(\nu = \tfrac34\)을 넣고 \(E\)에 대해 풀면</p>
+        <div class="formula">\[ E_n = V_0\ln\frac{2\sqrt\pi\,\hbar\,(n + \frac34)}{r_0\sqrt{2mV_0}} \]</div>
+        <p>이다. (나) \(m\)과 \(r_0\)은 모든 준위에 똑같이 더해지는 상수로만 들어간다. \(E_1 - E_0 = V_0\ln\tfrac{7/4}{3/4} = V_0\ln\tfrac73 = 0.847\,V_0\)으로 정확한 값보다 \(5.5\%\) 크다. 간격이 질량과 무관한 것은 WKB의 근사가 아니라 정확한 성질이다. 길이를 \(c\)배로 바꾸면 \(V\)에는 상수 \(V_0\ln c\)만 더해지기 때문이다.</p>
+        <p>(다) 간격은 589.2 MeV와 563.0 MeV로 \(4.5\%\)만 다르다. 두 쿼크의 질량은 약 세 배 다르므로, 간격이 \(m\)에 비례하는 쿨롱 퍼텐셜이라면 약 세 배, \(m^{-1/3}\)에 비례하는 직선 퍼텐셜이라면 약 0.7배여야 한다. 실제 힘은 가까이에서 쿨롱에 가깝고 멀리서 직선에 가까워서, 이 크기에서는 로그 퍼텐셜처럼 보인다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-rotated-oscillator" data-level="3"><p>[코드] <a class="ref" href="#ex-inverted-anharmonic-decay"></a>의 폭을 정확히 구하자. (가) 바깥에서 나가는 파는 \(e^{+i\sqrt{2g}\,\lvert x\rvert^3/3}\)에 비례한다. \(x \to xe^{i\vartheta}\)(\(0 &lt; \vartheta &lt; \tfrac\pi3\))로 바꾸면 먼 곳에서 0으로 가는 함수가 됨을 보여라. (나) 돌린 해밀토니안을 진동자 기저에서 대각화해 \(E = E_0 - \tfrac{i\Gamma}2\)를 구하고, \(\Gamma\)를 \(\sqrt{\tfrac8{\pi g}}\,e^{-1/(3g)}\)과 견주어라. (다) 이 선도 항을 앞 인자까지 식 <a class="ref" href="#eq-gamow-decay-rate"></a>에서 유도하라. 바닥 상태의 꼬리에서 WKB가 정확한 값보다 얼마나 작은지도 따져야 한다. (→ 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 먼 곳에서 \(p \approx \sqrt{2g}\,x^2\)이므로 WKB 위상이 \(\sqrt{2g}\,\lvert x\rvert^3/3\)이다. \(x^3 \to x^3e^{3i\vartheta}\)이면 지수의 실수부는 \(-\sqrt{2g}\,\lvert x\rvert^3\sin3\vartheta/3\)으로 음수다. 들어오는 파는 거꾸로 커지므로, 돌린 연산자에서 "0으로 가는 함수"라는 조건이 "나가는 파만 있다"는 조건과 같아진다. 연산자가 자기수반이 아니게 되어 고유값이 복소수여도 된다.</p>
+        <p>(나) \(H_\vartheta = e^{-2i\vartheta}\tfrac{p^2}2 + e^{2i\vartheta}\tfrac{x^2}2 - g\,e^{4i\vartheta}x^4\)이다. 고유값이 \(\vartheta\)와 기저의 크기에 기대지 않는지 확인한다. 혼자 도는 코드다.</p>
+        <pre><code class="language-python">import numpy as np
+
+def rotated_ground(g, angle, N=140):
+    """좌표를 angle만큼 돌린 H = p²/2 + x²/2 - g x⁴의 바닥 고유값"""
+    s = np.exp(1j * angle)
+    n = np.arange(N + 6)                 # x⁴를 곱한 뒤에 잘라 낸다
+    x = np.diag(np.sqrt(n[1:] / 2), 1)
+    x = x + x.T
+    x2 = x @ x
+    p2 = np.diag(2 * n + 1.0) - x2       # p² + x² = 2N + 1
+    H = p2 / (2 * s**2) + s**2 * x2 / 2 - g * s**4 * (x2 @ x2)
+    E = np.linalg.eigvals(H[:N, :N])
+    guess = 0.5 - 0.75 * g - 2.625 * g**2
+    return E[np.argmin(abs(E - guess))]
+
+print("  g    E0        폭         선도 항     폭/선도")
+for g in (0.05, 0.04, 0.03, 0.02):
+    E = rotated_ground(g, 0.35)
+    assert abs(E - rotated_ground(g, 0.45, 160)) &lt; 1e-10
+    width = -2 * E.imag
+    lead = np.sqrt(8 / (np.pi * g)) * np.exp(-1 / (3 * g))
+    print(f"{g:.2f} {E.real:.6f} {width:.4e} {lead:.4e}"
+          f" {width / lead:.4f}")</code></pre>
+      <pre class="code-out"><code>  g    E0        폭         선도 항     폭/선도
+0.05 0.450336 6.6933e-03 9.0821e-03 0.7370
+0.04 0.462971 1.5440e-03 1.9179e-03 0.8051
+0.03 0.474165 1.1912e-04 1.3769e-04 0.8651
+0.02 0.483726 5.9653e-07 6.5195e-07 0.9150</code></pre>
+        <p>세 열은 \(\operatorname{Re}E = E_0\), \(\Gamma = -2\operatorname{Im}E\), 선도 항이고 비는 \(g \to 0^+\)에서 1로 간다. 남은 차이는 \(g\)에 거의 비례한다(\(g = 0.02\)에서 0.085, 0.03에서 0.135).</p>
+        <p>(다) <i>지수.</i> 이제 \(\theta\)는 식 <a class="ref" href="#eq-barrier-exponent-qm"></a>의 장벽 지수다. 두 전환점 사이에 \(\sqrt{2E} \ll c \ll 1/\sqrt{2g}\)인 점 \(c\)를 잡는다. \(c\) 안쪽에서는 \(x^4\)을, 바깥쪽에서는 \(E\)의 2차를 버린다.</p>
+        <div class="formula">\[ \begin{aligned} &2\int_{\sqrt{2E}}^c\sqrt{x^2 - 2E}\,dx \\ &\quad \approx c^2 - E - 2E\ln\frac{2c}{\sqrt{2E}} \\ &2\int_c x\sqrt{1 - 2gx^2}\,dx \approx \frac1{3g} - c^2 \\ &2E\int_c\frac{dx}{x\sqrt{1 - 2gx^2}} \\ &\quad \approx 2E\ln\frac2{\sqrt{2g}\,c} \end{aligned} \]</div>
+        <p>첫째와 둘째를 더하고 셋째를 빼면 \(c\)가 사라지고 \(2\theta \approx \tfrac1{3g} - E - E\ln\tfrac4{gE}\)이다. \(E = \tfrac12\)에서 \(e^{-2\theta} \approx \sqrt{8e/g}\;e^{-1/(3g)}\)이고, \(T_{\text{cl}} = 2\pi\), 장벽 둘에서 WKB의 폭은 \(\tfrac1\pi\sqrt{8e/g}\;e^{-1/(3g)}\)이다.</p>
+        <p><i>꼬리.</i> 우물 안의 정확한 상태는 \(\pi^{-1/4}e^{-x^2/2}\)이다. 식 <a class="ref" href="#eq-wkb-bound-state-qm"></a>의 꼬리는 \(\int_1^x\sqrt{x'^2 - 1}\,dx' \approx \tfrac{x^2}2 - \tfrac14 - \tfrac12\ln2x\)를 넣으면 \(\pi^{-1/2}e^{1/4}e^{-x^2/2}\)이다. 정확한 꼬리가 \((\pi/e)^{1/4}\)배 크고 새는 비율은 그 제곱인 \(\sqrt{\pi/e}\)배 크다. 곱하면</p>
+        <div class="formula">\[ \Gamma \sim \sqrt{\frac8{\pi g}}\;e^{-1/(3g)} \;\;(g \to 0^+) \]</div>
+        <p>이다. \(\tfrac12\Gamma\)가 <a href="ch10.html#eq-anharmonic-imaginary-part">10장 식 (10.19)</a>가 앞 인자를 증명 없이 적은 허수부의 크기다. 그 장의 \(h\)가 여기의 \(g\)이고, 부호가 반대인 것은 절단의 위쪽 값을 적었기 때문이다. 나가는 파의 에너지 \(E_0 - \tfrac{i\Gamma}2\)는 아래쪽 값이다. 10장에서는 이 허수부에서 섭동 계수의 큰 차수 거동이 앞 인자까지 나왔다. 18장은 같은 폭을 허수 시간의 고전 경로로 다시 얻는다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

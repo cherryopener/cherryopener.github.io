@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 경로적분 · 지식따개</title>
+<meta name="description" content="시간을 잘게 나누어 전파 인자를 모든 경로의 합으로 쓰고, 2차 작용과 조화 진동자를 끝까지 푼 뒤 고전 극한, 연산자 순서, 시간 순서 곱까지 경로적분으로 계산한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qm-grad" data-field="phys" data-chapter="ch04">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">04</span></div>
+    <h1 data-fill="chapter-title">경로적분</h1>
+    <p class="lead">한 점에서 떠난 입자가 다른 점에 이르는 진폭은, 그 사이에 지날 수 있는 모든 길의 진폭을 더한 것이다. 이 장은 시간을 잘게 나누어 이 말을 계산할 수 있는 식으로 만들고, 자유 입자와 조화 진동자처럼 작용이 2차식인 계를 끝까지 푼다. 고전역학이 왜 작용을 정지시키는 길 하나만 보여 주는지, 연산자의 순서와 시간 순서가 경로의 합에서는 어디로 가는지도 여기서 답한다.</p>
+    <ul class="objectives">
+      <li>\(H = p^2/(2m) + V(x)\)의 전파 인자를 시간 분할로 나누어, 측도의 인수까지 갖춘 경로적분을 유도할 수 있다.</li>
+      <li>2차 작용의 전파 인자를 고전 작용과 요동 인자로 나누고, 조화 진동자의 닫힌 식을 얻어 초점을 지난 뒤의 위상까지 말할 수 있다.</li>
+      <li>고전 극한에서 정상 위상 조건이 운동 방정식이 됨을 보이고, 준고전 전파 인자를 고전 작용만으로 적을 수 있다.</li>
+      <li>중점 규칙이 어느 연산자 순서에 해당하는지 유도하고, 벡터 퍼텐셜이 있을 때 이 규칙이 필요한 까닭을 설명할 수 있다.</li>
+      <li>경로적분에 \(x(t_1)x(t_2)\)를 끼우면 시간 순서 곱이 나옴을 보이고, 진동자의 두 시각 상관 함수를 계산할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch03.html#def-propagator">3장의 전파 인자</a>와 <a href="ch03.html#def-heisenberg-picture">하이젠베르크 묘사</a>, <a href="ch02.html#eq-position-completeness">2장의 위치 켓의 완비성</a>과 <a href="ch02.html#def-momentum-ket">운동량 켓</a>, <a href="../../math-phys/chapters/ch11.html#eq-gaussian-general">학부 11장의 일반 가우스 적분</a>, <a href="../../math-phys/chapters/ch21.html#thm-hamilton-principle">학부 21장의 해밀턴 원리</a>. '학부'는 『수리물리학』이다. 『수리물리학 (대학원)』(줄여서 '대학원 수리')에서는 <a href="../../math-phys-grad/chapters/ch15.html#thm-stationary-phase">15장의 정상 위상 공식</a>과 <a href="../../math-phys-grad/chapters/ch19.html#thm-gelfand-yaglom">19장의 겔판트-야글롬 정리</a>를 가져다 쓴다. 라그랑지안과 작용은 4.2절에서 한 번 적는다.</p>
+  </header>
+
+  <!-- ============================================================ 4.1 -->
+  <section id="s1">
+    <h2>전파 인자의 합성과 시간 분할</h2>
+    <p>3장은 전파 인자를 해밀토니안의 고유함수로 전개했다. 고유값을 모두 알아야 쓸 수 있는 식인데, 대부분의 퍼텐셜에서는 고유값을 모른다. 자유도가 무한히 많은 장에서는 고유함수를 적는 일부터 막힌다. 그런데 아주 짧은 시간이라면 사정이 달라 보인다. 그동안 입자는 거의 움직이지 않으므로, 어떤 퍼텐셜이든 상수처럼 다룰 수 있을 것 같다. 긴 시간은 짧은 시간의 되풀이이므로 두 가지만 답하면 된다. 짧은 시간의 전파 인자는 어떻게 이어 붙이는가? 상수로 다루며 생긴 오차는 다 모여도 사라지는가?</p>
+    <h3 id="s1-composition">중간 시각에서 더하기</h3>
+    <p>첫 질문에는 3장이 이미 답했다. <a href="ch03.html#eq-evolution-composition">3장 식 (3.1)</a>에서 \(t' &lt; s &lt; t\)이면 \(U(t, t') = U(t, s)\,U(s, t')\)이다. 두 연산자 사이에 <a href="ch02.html#eq-position-completeness">2장 식 (2.4)</a>의 완비성 \(\int dy\,\lvert y\rangle\langle y\rvert = 1\)을 끼우고 양쪽에 \(\langle x\rvert\)와 \(\lvert x'\rangle\)를 놓으면 다음을 얻는다.</p>
+    <div class="formula" id="eq-propagator-composition">\[ \begin{aligned} K(x, t; x', t') &= \int dy\;K(x, t; y, s) \\ &\quad \times K(y, s; x', t') \end{aligned} \]</div>
+    <p>이것을 전파 인자의 <span class="term">합성 성질</span> <span class="en">(composition property)</span>이라 한다. <a href="ch01.html#eq-amplitude-sum">1장 식 (1.21)</a>의 첫째 줄과 같은 말이다. 시각 \(s\)에 어디 있었는지 재지 않았으므로, 있을 수 있는 모든 자리 \(y\)에 대해 진폭을 곱하고 더한다. 확률을 더하는 것이 아니다.</p>
+    <p>중간 시각을 하나만 둘 까닭은 없다. 전체 시간 \(T\)를 \(N\)조각으로 똑같이 나누어 \(\varepsilon = T/N\), \(t_j = j\varepsilon\)이라 하고, 양 끝을 \(x_0 = x'\), \(x_N = x\)라 하자. 이 장에서 \(\varepsilon\)은 시간 간격이고 \(T\)는 전체 시간이다. 합성을 \(N - 1\)번 되풀이하면</p>
+    <div class="formula" id="eq-time-sliced-composition">\[ \begin{aligned} &K(x, T; x', 0) = \int\prod_{j=1}^{N-1}dx_j \\ &\quad \times \prod_{j=1}^NK(x_j, t_j; x_{j-1}, t_{j-1}) \end{aligned} \]</div>
+    <p>이다. 이렇게 시간을 조각내는 것을 <span class="term">시간 분할</span> <span class="en">(time slicing)</span>이라 한다. 수의 나열 \((x_0, x_1, \ldots, x_N)\)은 시각마다 자리를 하나씩 정한 것이므로 꺾인 경로 하나로 읽을 수 있다(그림 4-1). 적분은 그런 경로 전체에 대한 합이다. 여기까지는 근사가 없다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 262" role="img" aria-label="시간을 여섯 조각으로 나눈 시간 격자. 처음 점과 끝 점 사이의 다섯 시각마다 위치를 적분하고, 꺾인 경로 셋이 그 가운데 예다"><defs><marker id="f0401-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="56.0" y1="222.0" x2="458.0" y2="222.0" class="s-line" marker-end="url(#f0401-d)"/><line x1="56.0" y1="26.0" x2="56.0" y2="222.0" class="s-faint"/><line x1="119.3" y1="26.0" x2="119.3" y2="222.0" class="s-grid" stroke-dasharray="4 4"/><line x1="182.7" y1="26.0" x2="182.7" y2="222.0" class="s-grid" stroke-dasharray="4 4"/><line x1="246.0" y1="26.0" x2="246.0" y2="222.0" class="s-grid" stroke-dasharray="4 4"/><line x1="309.3" y1="26.0" x2="309.3" y2="222.0" class="s-grid" stroke-dasharray="4 4"/><line x1="372.7" y1="26.0" x2="372.7" y2="222.0" class="s-grid" stroke-dasharray="4 4"/><line x1="436.0" y1="26.0" x2="436.0" y2="222.0" class="s-faint"/><path d="M56.0,176.0 L119.3,200.0 L182.7,155.0 L246.0,164.0 L309.3,110.0 L372.7,83.0 L436.0,89.0" class="s-line" stroke-dasharray="6 4"/><path d="M56.0,176.0 L119.3,107.0 L182.7,71.0 L246.0,104.0 L309.3,50.0 L372.7,62.0 L436.0,89.0" class="s-acc2"/><path d="M56.0,176.0 L119.3,158.0 L182.7,125.0 L246.0,140.0 L309.3,95.0 L372.7,116.0 L436.0,89.0" class="s-acc" style="stroke-width:3"/><circle cx="119.3" cy="158.0" r="3.6" class="f-acc"/><circle cx="182.7" cy="125.0" r="3.6" class="f-acc"/><circle cx="246.0" cy="140.0" r="3.6" class="f-acc"/><circle cx="309.3" cy="95.0" r="3.6" class="f-acc"/><circle cx="372.7" cy="116.0" r="3.6" class="f-acc"/><circle cx="56.0" cy="176.0" r="5" class="f-acc"/><circle cx="436.0" cy="89.0" r="5" class="f-acc"/><text x="46.0" y="181.0" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan><tspan style="font-family:var(--font)">′</tspan></text><text x="446.0" y="94.0" class="t-math" text-anchor="start"><tspan font-style="italic">x</tspan></text><text x="56.0" y="241.0" class="t-math" text-anchor="middle">0</text><text x="119.3" y="241.0" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan font-size="11" dy="4">1</tspan></text><text x="182.7" y="241.0" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan font-size="11" dy="4">2</tspan></text><text x="246.0" y="241.0" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan font-size="11" dy="4">3</tspan></text><text x="309.3" y="241.0" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan font-size="11" dy="4">4</tspan></text><text x="372.7" y="241.0" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan><tspan font-size="11" dy="4">5</tspan></text><text x="436.0" y="241.0" class="t-math" text-anchor="middle"><tspan font-style="italic">T</tspan></text><text x="119.3" y="18.0" class="t-math dim" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan font-size="11" dy="4">1</tspan></text><text x="182.7" y="18.0" class="t-math dim" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan font-size="11" dy="4">2</tspan></text><text x="246.0" y="18.0" class="t-math dim" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan font-size="11" dy="4">3</tspan></text><text x="309.3" y="18.0" class="t-math dim" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan font-size="11" dy="4">4</tspan></text><text x="372.7" y="18.0" class="t-math dim" text-anchor="middle"><tspan font-style="italic">x</tspan><tspan font-size="11" dy="4">5</tspan></text><text x="456.0" y="240.0" class="t-math" text-anchor="start"><tspan font-style="italic">t</tspan></text><line x1="185.7" y1="206.0" x2="243.0" y2="206.0" class="s-line" marker-start="url(#f0401-d)" marker-end="url(#f0401-d)"/><text x="214.3" y="200.0" class="t-math" text-anchor="middle"><tspan font-style="italic">ε</tspan></text></svg>
+      <figcaption><b>그림 4-1.</b> \(T\)를 여섯 조각으로 나눈 시간 격자. 두 끝은 고정되어 있고, 점선으로 표시한 다섯 시각의 자리 \(x_1, \ldots, x_5\)를 저마다 \(-\infty\)에서 \(\infty\)까지 적분한다. 꺾인 선 셋은 더해지는 무수한 경로 가운데 세 개다.</figcaption>
+    </figure>
+
+    <h3 id="s1-trotter">짧은 시간에는 나누어 적을 수 있다</h3>
+    <p>이제 조각 하나의 전파 인자가 필요하다. \(H = \hat p^2/(2m) + V(\hat x)\)의 두 항은 따로는 다루기 쉽다. \(e^{-i\varepsilon V(\hat x)/\hbar}\)는 위치 켓에 수를 곱할 뿐이고, \(e^{-i\varepsilon\hat p^2/(2m\hbar)}\)의 핵은 <a href="ch03.html#eq-free-particle-propagator">3장 식 (3.44)</a>의 자유 입자의 전파 인자다. 문제는 둘이 교환하지 않아 \(e^{-i\varepsilon H/\hbar}\)가 두 지수의 곱이 아니라는 것이다. 다음 정리는 조각을 늘리면 이 차이가 사라진다고 말한다.</p>
+    <div class="box thm" id="thm-trotter-product"><div class="box-h">트로터 곱 공식</div>
+      <p>\(A\), \(B\)가 자기수반 연산자이고 \(A + B\)가 두 정의역의 공통 부분 \(D(A) \cap D(B)\)에서 본질적 자기수반이라 하자. 그 닫힘을 \(C\)라 하면 모든 벡터 \(\lvert\psi\rangle\)와 모든 실수 \(t\)에서</p>
+      <div class="formula" id="eq-trotter-product">\[ \begin{aligned} e^{-iCt}\lvert\psi\rangle &= \lim_{N\to\infty}\big(e^{-iAt/N}e^{-iBt/N}\big)^N\lvert\psi\rangle \\ &= \lim_{N\to\infty}\big(e^{-iBt/(2N)}e^{-iAt/N} \\ &\qquad \times e^{-iBt/(2N)}\big)^N\lvert\psi\rangle \end{aligned} \]</div>
+      <p>이다. 수렴은 벡터의 크기로 잰다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>\(\varepsilon = t/N\), \(P_\varepsilon = e^{-iA\varepsilon}e^{-iB\varepsilon}\), \(W_\varepsilon = e^{-iC\varepsilon}\)로 쓰면</p>
+        <div class="formula">\[ \begin{aligned} &P_\varepsilon^N - W_\varepsilon^N \\ &= \sum_{j=0}^{N-1}P_\varepsilon^{N-1-j}(P_\varepsilon - W_\varepsilon)W_\varepsilon^j \end{aligned} \]</div>
+        <p>이다. \(P_\varepsilon\)은 유니타리라 크기를 바꾸지 않으므로, 항마다 크기는 \(\lVert(P_\varepsilon - W_\varepsilon)\,W_\varepsilon^j\psi\rVert\) 이하다. \(D(A) \cap D(B)\)에 있는 벡터에서는 \(P_\varepsilon\)과 \(W_\varepsilon\)을 \(\varepsilon\)로 미분한 값이 \(\varepsilon = 0\)에서 모두 \(-i(A + B)\)이므로 \(P_\varepsilon - W_\varepsilon\)은 \(\varepsilon\)보다 빨리 0으로 간다. 항이 \(N = t/\varepsilon\)개여도 합은 0으로 간다. 남은 일은 이 어림이 \(j\)에 대해 고르다는 것이고, \(A + B\)가 공통 부분에서 자기수반이면 유계인 연산자의 모임에 대한 일반 정리에서 나온다. 본질적 자기수반일 뿐이면 \(W_\varepsilon^j\psi\)가 공통 부분을 벗어날 수 있어 다른 논법이 필요하고, 여기서는 적지 않는다.</p>
+        <p>대칭으로 나눈 곱은 \(e^{-iB\varepsilon/2}P_\varepsilon^Ne^{iB\varepsilon/2}\)와 같다. \(\varepsilon \to 0\)에서 양 끝의 인자는 1로 가므로 극한이 같다.</p>
+        <p>출처: \(A + B\)가 \(D(A) \cap D(B)\)에서 이미 자기수반인 경우의 증명은 G. Teschl, <i>Mathematical Methods in Quantum Mechanics</i>(AMS GSM 99, 2009의 저자 누리집 판) 정리 5.10이다. 본질적 자기수반인 경우의 진술은 P. Facchi와 S. Pascazio의 해설(arXiv:0903.3297 v1) 식 (115)이고, 그 글은 트로터의 1958년과 1959년 논문을 든다. 두 글의 지수는 \(+i\)이고 여기서는 \(t \to -t\)로 읽는다.</p>
+      </details>
+    </div>
+    <p>\(A = \hat p^2/(2m\hbar)\), \(B = V(\hat x)/\hbar\)로 놓는다. \(V\)가 연속이고 아래로 유계이면 정리의 조건이 성립한다(증명 없이 쓴다). 조각마다 생기는 오차의 크기는 <a href="../../math-phys-grad/chapters/ch03.html#eq-bch-formula">대학원 수리 3장의 베이커-캠벨-하우스도르프 공식</a>이 알려 준다. 두 지수의 곱은 지수에 \(-\tfrac12\varepsilon^2[A, B]\)를 더 만든다. \(N\)조각이 모이면 \(N\varepsilon^2 = T^2/N\)에 비례한다. 대칭으로 나눈 곱은 \(\varepsilon \to -\varepsilon\)이 역연산자와 같아서 지수에 \(\varepsilon\)의 홀수 차수만 남고, 조각당 \(\varepsilon^3\), 합쳐서 \(T^3/N^2\)에 비례하는 오차가 된다(\(A\), \(B\)가 유계인 경우의 셈이고, 유계가 아니면 매끄러운 상태에 작용시킬 때 통한다).</p>
+    <div class="box ex" id="ex-trotter-two-level"><div class="box-h">두 준위 계를 조각내기</div>
+      <p><a href="ch03.html#calc-rabi-two-level">3장 손 계산 3.1</a>의 \(H = \tfrac\hbar2(\sigma_z + \sigma_x)\)를 \(\sigma_x\) 부분과 \(\sigma_z\) 부분으로 나누자. (가) 대칭으로 나눈 조각 하나는 어떤 회전인가? (나) \(t = 2\)에서 \(N\)조각의 오차를 두 방법으로 견주어라.</p>
+      <p><b>풀이.</b> (가) \(Q_\varepsilon = e^{-i\varepsilon\sigma_z/4}e^{-i\varepsilon\sigma_x/2}e^{-i\varepsilon\sigma_z/4}\)는 유니타리이고 행렬식이 1이므로 각 \(\theta\)의 회전이다. 대각합에서 순서를 돌리면</p>
+      <div class="formula">\[ \begin{aligned} \cos\tfrac\theta2 &= \tfrac12\operatorname{tr}Q_\varepsilon = \tfrac12\operatorname{tr}\big(e^{-i\varepsilon\sigma_z/2}e^{-i\varepsilon\sigma_x/2}\big) \\ &= \cos^2\tfrac\varepsilon2 \end{aligned} \]</div>
+      <p>이다. 정확한 조각의 회전각은 \(\sqrt2\,\varepsilon\)이다. 양변을 \(\varepsilon\)으로 펼치면 \(\theta = \sqrt2\,\varepsilon\,\big(1 - \tfrac{\varepsilon^2}{48} + \cdots\big)\)이므로, \(N\)조각이 쌓인 각의 오차는 \(1/N^2\)에 비례한다.</p>
+      <p>(나) 행렬을 곱해 정확한 \(U(2)\)와의 차이를 연산자 노름으로 잰 값이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(N\)</th><th>그냥 나눔</th><th>대칭으로 나눔</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td>0.17626</td><td>0.01727</td></tr>
+          <tr><td>8</td><td>0.08751</td><td>0.00429</td></tr>
+          <tr><td>16</td><td>0.04368</td><td>0.00107</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>확인.</b> \(N\)을 두 배로 하면 앞의 것은 절반, 뒤의 것은 4분의 1이 된다. \(1/N\)과 \(1/N^2\)이다.</p>
+      <p><b>어디에 쓰이나.</b> <a href="ch03.html#code-two-level-evolution">3장 코드 3.1</a>도 시간에 기대는 구동을 조각의 곱으로 계산했다. 거기서는 조각마다 가운데 시각의 \(H\)를 통째로 지수에 올렸고, 여기서는 \(H\)를 두 부분으로 더 나누었다. 18장은 허수 시간에서 대칭으로 나눈 조각을 <a href="ch18.html#def-transfer-matrix">18장의 전달 행렬</a>이라 부르고, 간격의 제곱에 비례하는 오차를 외삽으로 없앤다.</p>
+    </div>
+    <p>대칭으로 나눈 조각의 핵을 \(K_\varepsilon(x, y)\)라 하자. 양 끝의 \(V\)는 위치 켓에서 수가 되므로 가운데의 자유 입자 부분만 남고, 결과는 다음과 같다.</p>
+    <div class="formula" id="eq-short-time-propagator">\[ \begin{aligned} K_\varepsilon(x, y) &= \langle x\vert e^{-\frac{i\varepsilon V}{2\hbar}}\,e^{-\frac{i\varepsilon\hat p^2}{2m\hbar}}\,e^{-\frac{i\varepsilon V}{2\hbar}}\vert y\rangle \\ &= \sqrt{\frac m{2\pi i\hbar\varepsilon}}\;\exp\Big\{\frac i\hbar\Big[\frac{m(x - y)^2}{2\varepsilon} \\ &\qquad - \varepsilon\,\frac{V(x) + V(y)}2\Big]\Big\} \end{aligned} \]</div>
+    <p>이것이 짧은 시간의 전파 인자다. 제곱근은 \(1/\sqrt i = e^{-i\pi/4}\)인 가지다. 식 <a class="ref" href="#eq-time-sliced-composition"></a>의 인자마다 이것을 넣고 \(N \to \infty\)로 보내면 임의의 퍼텐셜의 전파 인자가 된다. 고유함수는 어디에도 나오지 않는다.</p>
+  </section>
+
+  <!-- ============================================================ 4.2 -->
+  <section id="s2">
+    <h2>위상 공간 경로적분과 배위 공간 경로적분</h2>
+    <p>짧은 시간의 전파 인자에는 이상한 점이 하나 있다. 시간 전개를 이끄는 것은 에너지 \(H\), 곧 운동 에너지와 퍼텐셜의 합이다. 그런데 식 <a class="ref" href="#eq-short-time-propagator"></a>의 지수에는 둘의 차가 나타났다. 부호가 어디에서 뒤집혔는가? 답은 지나쳐 온 운동량 적분에 있다. 이 절은 그 적분을 되살려 경로의 합을 위상 공간에서 한 번, 위치만으로 한 번 적고, 뒤의 것을 경로적분의 정의로 삼는다. 합에 드는 경로가 고전역학의 매끄러운 궤적과 얼마나 다른지도 여기서 잰다.</p>
+    <div class="box math" id="math-action-recap"><div class="box-h">라그랑지안, 작용, 해밀토니안</div>
+      <p>퍼텐셜 \(V(x)\) 속의 입자의 라그랑지안은 \(L = \tfrac12m\dot x^2 - V(x)\)이고, 작용은 \(S[x] = \int_0^TL\,dt\)다(<a href="../../math-phys/chapters/ch21.html#def-lagrangian-action">학부 21장의 라그랑지안과 작용</a>). 두 끝 \(x(0)\), \(x(T)\)를 고정한 경로 가운데 실제 운동, 곧 <span class="term">고전 경로</span> <span class="en">(classical path)</span>는 작용을 정지시키고, 그 조건이 운동 방정식 \(m\ddot x = -V'(x)\)이다(<a href="../../math-phys/chapters/ch21.html#thm-hamilton-principle">학부 21장의 해밀턴 원리</a>). 운동량 \(p = \partial L/\partial\dot x = m\dot x\)로 적으면 \(H = p\dot x - L\)이므로 작용은</p>
+      <div class="formula" id="eq-action-phase-space">\[ S = \int_0^T\big(p\,\dot x - H(x, p)\big)\,dt \]</div>
+      <p>이기도 하다. 작용의 차원은 에너지와 시간의 곱으로 \(\hbar\)와 같다. 그래서 \(S/\hbar\)는 수이고 위상이 될 수 있다.</p>
+    </div>
+
+    <h3 id="s2-phase-space">운동량을 되살리기</h3>
+    <p><b>유도.</b> (1) 식 <a class="ref" href="#eq-short-time-propagator"></a>의 가운데 인자에 운동량 켓의 완비성을 끼운다. <a href="ch02.html#eq-plane-wave-ket">2장 식 (2.17)</a>의 켓을 운동량 \(p = \hbar k\)로 이름 붙이면 \(\langle x\vert p\rangle = e^{ipx/\hbar}\)이고 측도는 \(dp/(2\pi\hbar)\)다. \(j\)번째 조각에서</p>
+    <div class="formula" id="eq-slice-momentum-integral">\[ \begin{aligned} &\langle x_j\vert e^{-\frac{i\varepsilon\hat p^2}{2m\hbar}}\vert x_{j-1}\rangle \\ &= \int\frac{dp_j}{2\pi\hbar}\exp\Big\{\frac i\hbar\Big[p_j(x_j - x_{j-1}) - \varepsilon\frac{p_j^2}{2m}\Big]\Big\} \end{aligned} \]</div>
+    <p>이다. (2) 퍼텐셜의 위상을 곱하고 모든 조각을 잇는다. \(H_j = \tfrac{p_j^2}{2m} + \tfrac12[V(x_j) + V(x_{j-1})]\)로 줄이면</p>
+    <div class="formula" id="eq-phase-space-path-integral">\[ \begin{aligned} &K(x, T; x', 0) \\ &= \lim_{N\to\infty}\int\prod_{j=1}^{N-1}dx_j\prod_{j=1}^N\frac{dp_j}{2\pi\hbar} \\ &\times \exp\Big\{\frac i\hbar\sum_{j=1}^N\big[p_j(x_j - x_{j-1}) - \varepsilon H_j\big]\Big\} \end{aligned} \]</div>
+    <p>이다. 이것이 <span class="term">위상 공간 경로적분</span> <span class="en">(phase-space path integral)</span>이다. 위치는 조각의 경계마다 하나, 운동량은 조각마다 하나이므로 운동량 적분이 하나 더 많다. \(x_j - x_{j-1}\)을 \(\varepsilon\dot x\)로 읽으면 지수는 \(\tfrac i\hbar\int(p\dot x - H)\,dt\), 곧 식 <a class="ref" href="#eq-action-phase-space"></a>의 작용이다. 부호를 뒤집은 것은 운동량 켓이 남긴 \(p\dot x\)였다.</p>
+
+    <h3 id="s2-configuration">위치만의 경로로</h3>
+    <p>(3) \(H\)가 \(p\)의 2차식이면 운동량 적분을 끝낼 수 있다. \(\Delta_j = x_j - x_{j-1}\)로 쓰고 완전제곱으로 바꾸면</p>
+    <div class="formula">\[ \begin{aligned} p_j\Delta_j - \frac{\varepsilon p_j^2}{2m} &= \frac{m\Delta_j^2}{2\varepsilon} \\ &\quad - \frac\varepsilon{2m}\Big(p_j - \frac{m\Delta_j}\varepsilon\Big)^2 \end{aligned} \]</div>
+    <p>이다. 둘째 항의 적분은 \(\int\tfrac{dp}{2\pi\hbar}\,e^{-i\varepsilon p^2/(2m\hbar)} = \sqrt{m/(2\pi i\hbar\varepsilon)}\)이고, 첫 항이 남는다. 운동량이 고전 관계 \(p = m\Delta/\varepsilon\)에 모이지는 않는다. 그 둘레의 가우스 적분이 조각마다 인수 하나를 남길 뿐이다. 모든 조각을 모은 지수는 \(i/\hbar\)에 다음 <span class="term">이산 작용</span> <span class="en">(discrete action)</span>을 곱한 것이다.</p>
+    <div class="formula" id="eq-discrete-action">\[ \begin{aligned} S_N &= \sum_{j=1}^N\varepsilon\,\Big[\frac m2\Big(\frac{x_j - x_{j-1}}\varepsilon\Big)^2 \\ &\qquad - \frac{V(x_j) + V(x_{j-1})}2\Big] \end{aligned} \]</div>
+    <p>꺾인 경로를 따라 라그랑지안을 더한 것이고, 매끄러운 경로에서 점을 뽑으면 \(N \to \infty\)에서 \(S[x]\)가 된다.</p>
+    <div class="box def" id="def-path-integral"><div class="box-h">경로적분</div>
+      <p>\(x(0) = x'\)와 \(x(T) = x\)를 고정한 모든 경로에 대한 <span class="term">경로적분</span> <span class="en">(path integral)</span>은 시간 분할의 극한으로 정의한다. \(\varepsilon = T/N\)이고 \(S_N\)은 식 <a class="ref" href="#eq-discrete-action"></a>이다.</p>
+      <div class="formula" id="eq-path-integral-measure">\[ \begin{aligned} &\int\mathcal Dx\;e^{iS[x]/\hbar} \\ &= \lim_{N\to\infty}\Big(\frac m{2\pi i\hbar\varepsilon}\Big)^{N/2}\int\prod_{j=1}^{N-1}dx_j\;e^{iS_N/\hbar} \end{aligned} \]</div>
+      <p>크기가 1인 수의 적분은 절대 수렴하지 않는다. \(N\)마다 \(T\)를 \(T - i\eta\)(\(\eta > 0\))로 바꾸어 적분하고 \(\eta \to 0^+\)로 보낸 값으로 읽는다. \(V\)가 아래로 유계이면 \(\eta > 0\)에서 피적분 함수가 가우스 함수처럼 줄어 절대 수렴한다. \(-Jx\)처럼 1차로만 내려가는 퍼텐셜도 운동 항의 감쇠가 이겨 같다.</p>
+      <p>2차로 내려가는 퍼텐셜에서는 이 조절이 듣지 않을 수 있다. 그때는 피적분 함수에 \(e^{-\eta\sum_jx_j^2}\)을 곱해 적분하고 \(\eta \to 0^+\)로 보낸 값으로 읽는다. 크기가 1인 수에 곱하는 것이라 언제나 절대 수렴한다. 두 방법이 모두 되는 2차 작용에서는 값이 같다(4.4절).</p>
+    </div>
+    <p>지금까지의 유도를 한 줄로 줄이면 다음과 같다.</p>
+    <div class="formula" id="eq-path-integral-propagator">\[ K(x, T; x', 0) = \int_{x(0) = x'}^{x(T) = x}\mathcal Dx\;e^{iS[x]/\hbar} \]</div>
+    <p>경로마다 진폭의 크기는 모두 같고 위상만 다르다. 가까운 길도 먼 길도, 매끄러운 길도 들쭉날쭉한 길도 같은 무게로 들어온다. 어떤 경로가 더 그럴듯한 것이 아니라, 이웃한 경로끼리 위상이 가지런한 곳이 상쇄를 면할 뿐이다. 이것을 4.5절에서 계산한다. <a class="ref" href="#thm-trotter-product"></a>이 보장하는 것은 파동함수에 작용시킨 뒤의 수렴이고, 핵이 \(x\), \(x'\)마다 수렴하는 조건은 4.5절의 정리 뒤에 적는다.</p>
+    <p>\(V\)가 시간에도 기대면 \(U(T, 0)\)은 <a href="ch03.html#eq-evolution-composition">3장 식 (3.1)</a>대로 조각 \(U(t_j, t_{j-1})\)의 곱이다. 조각마다 \(H\)를 그 조각의 한 시각에서 잰 값으로 바꾼 오차는 조각당 \(\varepsilon^2\)의 크기라 모여도 사라진다(매끄러운 \(V(x, t)\)에서. 증명 없이 쓴다). 그래서 식 <a class="ref" href="#eq-discrete-action"></a>의 \(V(x_j)\)를 \(V(x_j, t_j)\)로 읽으면 된다.</p>
+    <div class="callout warn"><strong>교재마다 다른 관례</strong><p>(1) \(V\)를 두 끝의 평균 대신 왼쪽 끝 \(V(x_{j-1})\)에서만 재는 교재가 많다. 지수의 차이는 \(\varepsilon[V(x) - V(x')]/2\)뿐이라 극한은 같다. (2) 중간 점의 수를 \(N\)으로 세는 교재에서는 \(T = (N + 1)\varepsilon\)이다. <a href="../../math-phys-grad/chapters/ch19.html#ex-free-measure-lattice">대학원 수리 19장의 격자 계산</a>도 그렇다. 여기서는 조각이 \(N\)개, 중간 점이 \(N - 1\)개다. (3) 인수 \(\sqrt{m/(2\pi i\hbar\varepsilon)}\)는 조각마다 하나이지 중간 점마다 하나가 아니다. 하나를 빠뜨리면 \(K\)의 차원이 틀린다.</p></div>
+
+    <h3 id="s2-roughness">경로는 얼마나 들쭉날쭉한가</h3>
+    <div class="box ex" id="ex-path-roughness"><div class="box-h">조각 하나에서 움직이는 거리</div>
+      <p>(가) 자유 입자의 \(K_\varepsilon\)을 무게로 삼아 \(\Delta = x_j - x_{j-1}\)과 \(\Delta^2\)의 평균을 구하라. (나) 전자에서 \(\varepsilon = 10^{-18}\) s일 때 \(\lvert\Delta\rvert\)의 크기와 그때의 속력은? (다) 속력이 빛의 속력에 이르는 \(\varepsilon\)은?</p>
+      <p><b>풀이.</b> (가) \(a = \tfrac m{2i\hbar\varepsilon}\)로 두면 \(K_\varepsilon = \sqrt{a/\pi}\,e^{-a\Delta^2}\)이다. \(\int e^{-a\Delta^2}d\Delta = \sqrt{\pi/a}\)를 \(a\)로 미분하면 \(\Delta^2\)의 평균은 \(1/(2a)\)이고, \(\Delta\)의 홀수 제곱은 대칭이라 0이다.</p>
+      <div class="formula" id="eq-step-variance">\[ \begin{aligned} \int K_\varepsilon\,d\Delta &= 1 \\ \int\Delta\,K_\varepsilon\,d\Delta &= 0 \\ \int\Delta^2\,K_\varepsilon\,d\Delta &= \frac{i\hbar\varepsilon}m \end{aligned} \]</div>
+      <p>무게가 복소수라 확률의 평균은 아니지만, 적분에 실제로 기여하는 \(\Delta\)의 크기가 \(\sqrt{\hbar\varepsilon/m}\)임을 알려 준다. 이보다 멀면 위상이 빠르게 돌아 상쇄된다.</p>
+      <p>(나) \(\sqrt{\hbar\varepsilon/m_e} = 1.08 \times 10^{-11}\) m이고, \(\varepsilon\)으로 나눈 속력은 \(1.08 \times 10^7\) m/s이다. (다) \(\sqrt{\hbar/(m_e\varepsilon)} = c\)에서 \(\varepsilon = \hbar/(m_ec^2) = 1.29 \times 10^{-21}\) s이다.</p>
+      <p><b>확인.</b> \(\varepsilon \to 0\)에서 \(\Delta \to 0\)이므로 경로는 이어져 있다. 그러나 속력 \(\Delta/\varepsilon\)은 \(\varepsilon^{-1/2}\)으로 끝없이 커져 어디에서도 미분할 수 없다(그림 4-2). (다)보다 짧은 시간에서 \(p^2/(2m)\)은 옳은 운동 에너지가 아니지만, 결과가 \(\varepsilon\)에 기대지 않게 된 뒤라면 문제가 되지 않는다.</p>
+      <p><b>어디에 쓰이나.</b> \(\Delta^2\)이 \(\varepsilon^2\)이 아니라 \(\varepsilon\)의 크기라는 사실이 4.6절에서 중점 규칙을 강요하고, 4.7절에서 \([\hat x, \hat p] = i\hbar\)를 되돌려준다. <a href="ch18.html#thm-feynman-kac">18장의 파인만-카츠 공식</a>에서는 같은 거칠기가 진짜 확률 분포의 성질이 된다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 250" role="img" aria-label="같은 경로를 8조각, 32조각, 256조각으로 본 것. 조각을 늘릴수록 더 잔 꺾임이 나타나고 매끄러워지지 않는다"><path d="M72.0,46.0 L115.0,66.2 L158.0,52.5 L201.0,37.3 L244.0,46.6 L287.0,45.1 L330.0,42.4 L373.0,32.7 L416.0,46.0" class="s-acc2" style="stroke-width:2"/><circle cx="72.0" cy="46.0" r="3.6" class="f-dim"/><circle cx="416.0" cy="46.0" r="3.6" class="f-dim"/><text x="60.0" y="51.0" class="t-math" text-anchor="end">8</text><text x="427.0" y="51.0" class="t-dim" text-anchor="start">2.4</text><path d="M72.0,122.0 L82.8,121.0 L93.5,118.8 L104.2,133.9 L115.0,142.2 L125.8,142.2 L136.5,139.5 L147.2,131.7 L158.0,128.5 L168.8,130.4 L179.5,122.9 L190.2,124.9 L201.0,113.3 L211.8,118.0 L222.5,114.8 L233.2,115.2 L244.0,122.6 L254.8,119.0 L265.5,119.9 L276.2,118.7 L287.0,121.1 L297.8,123.9 L308.5,128.2 L319.2,124.0 L330.0,118.4 L340.8,104.1 L351.5,97.6 L362.2,100.9 L373.0,108.7 L383.8,114.2 L394.5,109.6 L405.2,108.9 L416.0,122.0" class="s-line" style="stroke-width:2"/><circle cx="72.0" cy="122.0" r="3.6" class="f-dim"/><circle cx="416.0" cy="122.0" r="3.6" class="f-dim"/><text x="60.0" y="127.0" class="t-math" text-anchor="end">32</text><text x="427.0" y="127.0" class="t-dim" text-anchor="start">4.4</text><path d="M72.0,198.0 L73.3,197.6 L74.7,196.5 L76.0,196.8 L77.4,198.4 L78.7,199.0 L80.1,200.9 L81.4,200.4 L82.8,197.0 L84.1,197.7 L85.4,198.7 L86.8,197.2 L88.1,196.0 L89.5,195.4 L90.8,197.1 L92.2,196.8 L93.5,194.8 L94.8,197.5 L96.2,198.1 L97.5,202.0 L98.9,204.5 L100.2,208.3 L101.6,208.4 L102.9,210.9 L104.2,209.9 L105.6,209.2 L106.9,209.2 L108.3,214.5 L109.6,215.3 L111.0,215.1 L112.3,214.4 L113.7,217.5 L115.0,218.2 L116.3,220.0 L117.7,221.4 L119.0,218.6 L120.4,220.1 L121.7,219.8 L123.1,217.4 L124.4,218.3 L125.8,218.2 L127.1,217.5 L128.4,217.0 L129.8,219.4 L131.1,218.8 L132.5,215.4 L133.8,218.5 L135.2,216.2 L136.5,215.5 L137.8,216.6 L139.2,211.7 L140.5,209.6 L141.9,211.9 L143.2,211.3 L144.6,209.6 L145.9,209.7 L147.2,207.7 L148.6,207.5 L149.9,205.6 L151.3,202.0 L152.6,203.1 L154.0,202.3 L155.3,202.9 L156.7,202.3 L158.0,204.5 L159.3,205.5 L160.7,205.5 L162.0,203.1 L163.4,200.1 L164.7,202.7 L166.1,204.1 L167.4,202.3 L168.8,206.4 L170.1,207.1 L171.4,206.9 L172.8,203.7 L174.1,201.7 L175.5,202.1 L176.8,202.5 L178.2,202.7 L179.5,198.9 L180.8,199.5 L182.2,199.7 L183.5,198.6 L184.9,198.5 L186.2,198.5 L187.6,200.6 L188.9,200.3 L190.2,200.9 L191.6,197.9 L192.9,196.0 L194.3,195.7 L195.6,193.8 L197.0,194.2 L198.3,191.4 L199.7,191.0 L201.0,189.3 L202.3,191.8 L203.7,190.7 L205.0,194.1 L206.4,198.3 L207.7,198.6 L209.1,200.2 L210.4,199.5 L211.8,194.0 L213.1,195.5 L214.4,196.6 L215.8,195.7 L217.1,194.2 L218.5,194.2 L219.8,194.3 L221.2,192.3 L222.5,190.8 L223.8,192.7 L225.2,192.5 L226.5,192.0 L227.9,194.0 L229.2,193.0 L230.6,194.6 L231.9,192.0 L233.2,191.2 L234.6,190.6 L235.9,191.6 L237.3,191.4 L238.6,195.6 L240.0,197.7 L241.3,196.5 L242.7,200.9 L244.0,198.6 L245.3,202.2 L246.7,200.1 L248.0,201.6 L249.4,199.5 L250.7,198.8 L252.1,201.9 L253.4,198.7 L254.8,195.0 L256.1,194.8 L257.4,195.0 L258.8,195.0 L260.1,196.8 L261.5,193.9 L262.8,194.8 L264.2,194.5 L265.5,195.9 L266.8,196.9 L268.2,199.4 L269.5,196.2 L270.9,196.2 L272.2,193.6 L273.6,193.2 L274.9,194.4 L276.2,194.7 L277.6,195.6 L278.9,195.2 L280.3,195.6 L281.6,195.9 L283.0,198.6 L284.3,200.1 L285.7,196.0 L287.0,197.1 L288.3,199.1 L289.7,197.9 L291.0,194.4 L292.4,197.3 L293.7,197.3 L295.1,198.4 L296.4,202.0 L297.8,199.9 L299.1,199.6 L300.4,199.0 L301.8,200.4 L303.1,198.9 L304.5,199.8 L305.8,199.7 L307.2,201.8 L308.5,204.2 L309.8,200.8 L311.2,201.5 L312.5,200.5 L313.9,200.2 L315.2,200.8 L316.6,201.5 L317.9,199.7 L319.2,200.0 L320.6,200.0 L321.9,199.5 L323.3,196.5 L324.6,194.6 L326.0,193.3 L327.3,194.2 L328.7,196.9 L330.0,194.4 L331.3,191.8 L332.7,191.8 L334.0,190.2 L335.4,188.0 L336.7,185.8 L338.1,183.3 L339.4,183.9 L340.8,180.1 L342.1,182.6 L343.4,180.2 L344.8,178.7 L346.1,176.4 L347.5,171.7 L348.8,168.0 L350.2,170.2 L351.5,173.6 L352.8,171.4 L354.2,173.3 L355.5,172.9 L356.9,170.7 L358.2,174.0 L359.6,178.3 L360.9,177.4 L362.2,176.9 L363.6,177.1 L364.9,176.6 L366.3,178.1 L367.6,181.2 L369.0,181.2 L370.3,183.0 L371.7,186.3 L373.0,184.7 L374.3,184.5 L375.7,183.2 L377.0,185.0 L378.4,186.1 L379.7,188.0 L381.1,189.6 L382.4,188.8 L383.8,190.2 L385.1,189.0 L386.4,187.8 L387.8,182.9 L389.1,185.6 L390.5,183.2 L391.8,183.0 L393.2,182.7 L394.5,185.6 L395.8,186.2 L397.2,184.2 L398.5,184.0 L399.9,183.4 L401.2,183.7 L402.6,180.7 L403.9,180.3 L405.2,184.9 L406.6,186.1 L407.9,190.1 L409.3,197.1 L410.6,197.9 L412.0,194.5 L413.3,194.0 L414.7,196.3 L416.0,198.0" class="s-acc" style="stroke-width:1.4"/><circle cx="72.0" cy="198.0" r="3.6" class="f-dim"/><circle cx="416.0" cy="198.0" r="3.6" class="f-dim"/><text x="60.0" y="203.0" class="t-math" text-anchor="end">256</text><text x="427.0" y="203.0" class="t-dim" text-anchor="start">11.6</text><text x="60.0" y="18.0" class="t-math" text-anchor="end"><tspan font-style="italic">N</tspan></text><text x="427.0" y="18.0" class="t-dim" text-anchor="start">길이</text><text x="72.0" y="242.0" class="t-math" text-anchor="middle">0</text><text x="416.0" y="242.0" class="t-math" text-anchor="middle"><tspan font-style="italic">T</tspan></text></svg>
+      <figcaption><b>그림 4-2.</b> 한 경로를 8, 32, 256조각으로 본 것. 256개의 걸음을 폭이 \(\sqrt{\hbar\varepsilon/m}\)인 가우스 분포에서 뽑아(허수 시간의 분포다. 실시간에는 경로의 확률이 없다) 두 끝을 맞춘 것이 맨 아래이고, 그 점을 32조각과 8조각으로 솎아 이은 것이 위의 둘이다. 난수는 NumPy의 <code>default_rng(7)</code>로 고정했다. 오른쪽의 길이는 걸음의 크기 \(\lvert\Delta_j\rvert\)를 모두 더한 것으로(단위 \(\sqrt{\hbar T/m}\)), 조각을 늘릴수록 대략 \(\sqrt N\)에 비례해 커진다.</figcaption>
+    </figure>
+    <div class="callout deep"><strong>실시간의 경로적분에는 측도가 없다</strong><p>\(N\)이 유한하면 모든 것이 보통의 적분이다. 그러나 \(\mathcal Dx\)는 따로는 극한이 없는 두 가지, 인수 \(\big(\tfrac m{2\pi i\hbar\varepsilon}\big)^{N/2}\)과 \(\prod dx_j\)를 묶어 줄여 쓴 기호다. 여기에 \(e^{iS/\hbar}\)를 곱해도 "모든 경로의 집합 위의 측도"는 되지 않는다(증명 없이 쓴다). 그래서 이 책은 식 <a class="ref" href="#eq-path-integral-measure"></a>의 극한을 정의로 삼고, 변수 변환 같은 조작을 할 때마다 조각낸 꼴로 돌아가 확인한다. 시간을 허수로 돌리면 위상이 줄어드는 가우스 인자로 바뀌고, 자유 입자 부분이 위너 측도라는 진짜 확률 측도가 된다. 엄밀한 경로적분은 그쪽에 있고, 18장이 그것을 쓴다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.3 -->
+  <section id="s3">
+    <h2>자유 입자</h2>
+    <p>경로적분의 정의에는 무한히 많은 적분이 들어 있다. 이것이 정말 유한한 답을 주는지, 측도의 인수가 맞는지는 답을 아는 문제로 시험해야 한다. 가장 쉬운 시험은 자유 입자다. 3장이 운동량 적분 한 번으로 얻은 전파 인자를, 여기서는 위치만의 가우스 적분을 되풀이해 얻는다. 적분을 하나 할 때마다 무엇이 남는지 보면 측도의 인수가 하는 일이 드러난다. 이어서 같은 규칙으로 두 슬릿을 지나는 전자의 간섭무늬를 계산한다.</p>
+    <div class="box calc" id="calc-free-particle-two-slices"><div class="box-h">시간 조각 둘: 가운데 점의 적분, 인수, 요동의 행렬식</div>
+      <p>\(V = 0\)이고 \(N = 2\)다. 적분할 점은 \(x_1 = y\) 하나다. 식 <a class="ref" href="#eq-path-integral-measure"></a>의 오른쪽을 \(N = 2\)에서 그대로 계산해 \(T = 2\varepsilon\)의 정확한 전파 인자와 견준다.</p>
+      <p><b>계산.</b> (1) <i>작용.</i> 두 조각의 작용을 더해 완전제곱으로 바꾼다. \(\bar y = \tfrac12(x + x')\)로 두면</p>
+      <div class="formula">\[ \begin{aligned} S_2 &= \frac m{2\varepsilon}\big[(x - y)^2 + (y - x')^2\big] \\ &= \frac{m(x - x')^2}{4\varepsilon} + \frac m\varepsilon(y - \bar y)^2 \end{aligned} \]</div>
+      <p>이다. (2) <i>가우스 적분.</i> \(\int dy\,e^{im(y - \bar y)^2/(\hbar\varepsilon)} = \sqrt{\pi i\hbar\varepsilon/m}\)이다.</p>
+      <p>(3) <i>인수.</i> 조각마다 하나씩 있던 인수의 곱 \(\tfrac m{2\pi i\hbar\varepsilon}\)에 (2)를 곱한다.</p>
+      <div class="formula">\[ \begin{aligned} \frac m{2\pi i\hbar\varepsilon}\sqrt{\frac{\pi i\hbar\varepsilon}m} &= \sqrt{\frac m{4\pi i\hbar\varepsilon}} \\ &= \sqrt{\frac m{2\pi i\hbar(2\varepsilon)}} \end{aligned} \]</div>
+      <p>(4) <i>행렬식으로 읽기.</i> \(y - \bar y\)의 2차식을 \(\tfrac m{2\varepsilon}B(y - \bar y)^2\)으로 쓰면 \(B = 2\)이고, (3)의 결과는 조각 하나의 인수 \(\sqrt{m/(2\pi i\hbar\varepsilon)}\)를 \(\sqrt B\)로 나눈 것이다.</p>
+      <p class="calc-result"><b>결과.</b> \(N = 2\)의 시간 분할은 \(\sqrt{\tfrac m{2\pi i\hbar(2\varepsilon)}}\,\exp\tfrac{im(x - x')^2}{2\hbar(2\varepsilon)}\)이고 정확한 \(K(x, 2\varepsilon; x', 0)\)과 같다. 요동의 행렬식은 \(B = 2\)이다.</p>
+      <p><b>확인.</b> 적분의 정상점 \(\bar y\)는 등속으로 가는 입자가 가운데 시각에 있는 자리다. \(\lvert K\rvert^2\)은 조각 하나일 때의 절반이고, 시간이 두 배면 두 배로 넓게 퍼진다는 뜻이다.</p>
+    </div>
+    <p>조각이 \(N\)개여도 같은 일이 되풀이된다. <a href="../../math-phys-grad/chapters/ch15.html#ex-free-propagator-stationary-phase">대학원 수리 15장의 자유 전파 인자 예제</a>는 시간 \(T_1\)과 \(T_2\)의 자유 전파 인자를 합성하면 \(T_1 + T_2\)의 것이 됨을 보였다. \(T_1 = (N - 1)\varepsilon\), \(T_2 = \varepsilon\)으로 두고 귀납법을 쓰면, 모든 \(N\)에서</p>
+    <div class="formula" id="eq-free-path-integral">\[ \begin{aligned} &\Big(\frac m{2\pi i\hbar\varepsilon}\Big)^{N/2}\int\prod_{j=1}^{N-1}dx_j \\ &\quad \times \exp\Big[\frac{im}{2\hbar\varepsilon}\sum_{j=1}^N(x_j - x_{j-1})^2\Big] \\ &= \sqrt{\frac m{2\pi i\hbar T}}\;\exp\Big[\frac{im(x - x')^2}{2\hbar T}\Big] \end{aligned} \]</div>
+    <p>이다. \(\varepsilon\)이 사라졌고, 극한을 취할 필요도 없이 정확하다. \(V = 0\)이면 <a class="ref" href="#thm-trotter-product"></a>에서 나눌 것이 없기 때문이다. 지수에 남은 \(\tfrac{m(x - x')^2}{2T}\)은 곧은 등속 경로의 작용이다. 무수히 많은 경로를 더했는데 고전 경로 하나의 위상만 남고, 나머지 경로는 앞의 제곱근으로 모였다.</p>
+
+    <div class="box ex" id="ex-double-slit-paths"><div class="box-h">두 슬릿을 지나는 전자의 무늬</div>
+      <p>속력 \(v = 1.00 \times 10^7\) m/s인 전자가 간격 \(d = 100\) nm인 좁은 두 슬릿을 지나 \(L = 1.00\) m 떨어진 스크린에 닿는다. 원천은 두 슬릿에서 같은 거리에 있다. 두 슬릿이 늘어선 방향 \(x\)의 운동만 본다. (가) 스크린의 \(x\)에 이르는 진폭과 세기를 구하라. (나) 무늬의 간격은? (다) 두 경로의 작용의 차를 말하라.</p>
+      <p><b>풀이.</b> (가) 슬릿이 있는 시각을 0, 스크린에 닿는 시각을 \(T = L/v\)라 하자. 가림판은 시각 0의 자리 적분을 \(x_0 = \pm\tfrac d2\)의 두 점으로 줄인다. 대칭이라 두 점의 진폭은 같고, 식 <a class="ref" href="#eq-propagator-composition"></a>의 적분은 두 항의 합이 된다(그림 4-3).</p>
+      <div class="formula" id="eq-double-slit-amplitudes">\[ \begin{aligned} \psi(x) &\propto e^{\frac{im(x - d/2)^2}{2\hbar T}} + e^{\frac{im(x + d/2)^2}{2\hbar T}} \\ \lvert\psi(x)\rvert^2 &\propto \cos^2\frac{m\,d\,x}{2\hbar T} \end{aligned} \]</div>
+      <p>(나) 코사인 제곱의 주기가 무늬의 간격이고 \(\Lambda = \tfrac{2\pi\hbar T}{md} = \tfrac{h}{mv}\cdot\tfrac Ld\)이다. \(h/(mv) = 7.27 \times 10^{-11}\) m이므로 \(\Lambda = 7.27 \times 10^{-4}\) m, 곧 0.727 mm다.</p>
+      <p>(다) \(S_2 - S_1 = \tfrac m{2T}\big[(x + \tfrac d2)^2 - (x - \tfrac d2)^2\big] = \tfrac{mdx}T\)이다. 무늬 하나를 지날 때마다 작용의 차가 \(2\pi\hbar = h\)씩 달라진다.</p>
+      <p><b>확인.</b> \(\lambda = h/(mv)\)로 쓰면 \(\Lambda = \lambda L/d\)로 빛의 이중 슬릿과 같은 식이다. 이상적인 장치로 얻는 결과이고, 슬릿의 폭을 셈하면 무늬 전체에 완만한 봉투가 씌워진다. 이 속력에서 상대론적 보정은 0.1%보다 작다. 전자를 한 번에 하나씩 보내도 식이 그대로이므로, 간섭하는 것은 두 전자가 아니라 한 전자의 두 길이다.</p>
+      <p><b>어디에 쓰이나.</b> 두 길 사이에 자기력선 다발을 가두면 무늬가 옮겨 간다(<a class="ref" href="#prob-gauge-two-slits"></a>, <a href="ch09.html#eq-aharonov-bohm-phase-shift">9장의 아하로노프-봄 위상</a>). 『양자장론』에서는 자리의 경로 대신 장의 배치마다 위상을 더한다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 274" role="img" aria-label="두 슬릿을 지나 스크린의 한 점에 이르는 두 경로와 스크린 위의 세기. 세기는 코사인 제곱 꼴이고 가운데가 가장 밝다"><defs><marker id="f0403-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="130.0" y1="14.0" x2="130.0" y2="81.0" class="s-line" style="stroke-width:5"/><line x1="130.0" y1="95.0" x2="130.0" y2="169.0" class="s-line" style="stroke-width:5"/><line x1="130.0" y1="183.0" x2="130.0" y2="250.0" class="s-line" style="stroke-width:5"/><line x1="356.0" y1="14.0" x2="356.0" y2="250.0" class="s-line"/><line x1="44.0" y1="132.0" x2="130.0" y2="88.0" class="s-acc2"/><line x1="44.0" y1="132.0" x2="130.0" y2="176.0" class="s-acc"/><line x1="130.0" y1="88.0" x2="356.0" y2="80.0" class="s-acc2" style="stroke-width:3"/><line x1="130.0" y1="176.0" x2="356.0" y2="80.0" class="s-acc" style="stroke-width:3"/><circle cx="44.0" cy="132.0" r="4.5" class="f-dim"/><circle cx="356.0" cy="80.0" r="4.5" class="f-acc"/><path d="M400.9,14.0 C404.3,14.7 414.8,16.7 420.9,18.0 C427.0,19.3 433.1,20.7 437.4,22.0 C441.8,23.3 445.2,24.7 446.8,26.0 C448.3,27.3 448.3,28.7 446.8,30.0 C445.2,31.3 441.8,32.7 437.4,34.0 C433.1,35.3 427.0,36.7 420.9,38.0 C414.8,39.3 407.4,40.7 400.9,42.0 C394.5,43.3 387.5,44.7 382.1,46.0 C376.8,47.3 371.8,48.7 368.8,50.0 C365.8,51.3 364.0,52.7 364.0,54.0 C364.0,55.3 365.8,56.7 368.8,58.0 C371.8,59.3 376.8,60.7 382.1,62.0 C387.5,63.3 394.5,64.7 400.9,66.0 C407.4,67.3 414.8,68.7 420.9,70.0 C427.0,71.3 433.1,72.7 437.4,74.0 C441.8,75.3 445.2,76.7 446.8,78.0 C448.3,79.3 448.3,80.7 446.8,82.0 C445.2,83.3 441.8,84.7 437.4,86.0 C433.1,87.3 427.0,88.7 420.9,90.0 C414.8,91.3 407.4,92.7 400.9,94.0 C394.5,95.3 387.5,96.7 382.1,98.0 C376.8,99.3 371.8,100.7 368.8,102.0 C365.8,103.3 364.0,104.7 364.0,106.0 C364.0,107.3 365.8,108.7 368.8,110.0 C371.8,111.3 376.8,112.7 382.1,114.0 C387.5,115.3 394.5,116.7 400.9,118.0 C407.4,119.3 414.8,120.7 420.9,122.0 C427.0,123.3 433.1,124.7 437.4,126.0 C441.8,127.3 445.2,128.7 446.8,130.0 C448.3,131.3 448.3,132.7 446.8,134.0 C445.2,135.3 441.8,136.7 437.4,138.0 C433.1,139.3 427.0,140.7 420.9,142.0 C414.8,143.3 407.4,144.7 400.9,146.0 C394.5,147.3 387.5,148.7 382.1,150.0 C376.8,151.3 371.8,152.7 368.8,154.0 C365.8,155.3 364.0,156.7 364.0,158.0 C364.0,159.3 365.8,160.7 368.8,162.0 C371.8,163.3 376.8,164.7 382.1,166.0 C387.5,167.3 394.5,168.7 400.9,170.0 C407.4,171.3 414.8,172.7 420.9,174.0 C427.0,175.3 433.1,176.7 437.4,178.0 C441.8,179.3 445.2,180.7 446.8,182.0 C448.3,183.3 448.3,184.7 446.8,186.0 C445.2,187.3 441.8,188.7 437.4,190.0 C433.1,191.3 427.0,192.7 420.9,194.0 C414.8,195.3 407.4,196.7 400.9,198.0 C394.5,199.3 387.5,200.7 382.1,202.0 C376.8,203.3 371.8,204.7 368.8,206.0 C365.8,207.3 364.0,208.7 364.0,210.0 C364.0,211.3 365.8,212.7 368.8,214.0 C371.8,215.3 376.8,216.7 382.1,218.0 C387.5,219.3 394.5,220.7 400.9,222.0 C407.4,223.3 414.8,224.7 420.9,226.0 C427.0,227.3 433.1,228.7 437.4,230.0 C441.8,231.3 445.2,232.7 446.8,234.0 C448.3,235.3 448.3,236.7 446.8,238.0 C445.2,239.3 441.8,240.7 437.4,242.0 C433.1,243.3 427.0,244.7 420.9,246.0 C414.8,247.3 404.3,249.3 400.9,250.0" class="s-acc2"/><text x="118.0" y="78.0" class="t-math acc2" text-anchor="end">1</text><text x="118.0" y="198.0" class="t-math acc" text-anchor="end">2</text><line x1="144.0" y1="88.0" x2="144.0" y2="176.0" class="s-line" marker-start="url(#f0403-d)" marker-end="url(#f0403-d)"/><text x="152.0" y="137.0" class="t-math" text-anchor="start"><tspan font-style="italic">d</tspan></text><text x="346.0" y="71.0" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="130.0" y="266.0" class="t-math" text-anchor="middle">0</text><text x="356.0" y="266.0" class="t-math" text-anchor="middle"><tspan font-style="italic">T</tspan></text><text x="243.0" y="266.0" class="t-math dim" text-anchor="middle"><tspan font-style="italic">t</tspan> →</text><text x="44.0" y="156.0" class="t-dim" text-anchor="middle">원천</text></svg>
+      <figcaption><b>그림 4-3.</b> 슬릿 1, 2를 지나 스크린의 \(x\)에 이르는 두 경로. 가로가 시간, 세로가 자리다. 오른쪽 곡선이 식 <a class="ref" href="#eq-double-slit-amplitudes"></a>의 세기다. 그린 \(x\)는 가운데에서 첫 밝은 줄로, 두 경로의 작용이 \(h\)만큼 다르다.</figcaption>
+    </figure>
+    <div data-sim="double-slit"></div>
+    <p>실험은 빛의 파장으로 같은 식 \(\lambda L/d\)를 보여 준다. 슬릿 하나를 막으면 적분에서 한 항이 빠지고 무늬가 사라진다. 어느 슬릿을 지났는지 기록해도 사라지는데, 그때는 진폭이 아니라 확률을 더해야 하기 때문이다(<a href="ch01.html#eq-amplitude-sum">1장 식 (1.21)</a>의 둘째 줄).</p>
+  </section>
+
+  <!-- ============================================================ 4.4 -->
+  <section id="s4">
+    <h2>2차 작용과 조화 진동자</h2>
+    <p>자유 입자에서 적분이 끝까지 된 까닭은 지수가 2차식이었기 때문이다. 퍼텐셜이 2차식 이하인 계는 모두 그렇다. 균일한 힘을 받는 입자, 조화 진동자, 시간에 따라 흔들리는 힘을 받는 진동자가 여기에 든다. 자유장도 진동자의 모임이라 같은 부류이고, 장론에서 정확히 풀리는 경로적분은 대부분 이것이다. 그래서 이 절은 이 부류를 한꺼번에 푼다. 고전 경로를 빼면 끝점이 적분에서 떨어져 나간다는 것이 핵심이고, 그 뒤에 남는 것은 행렬식 하나다.</p>
+    <h3 id="s4-factorization">고전 경로를 뺀다</h3>
+    <p>일정한 힘을 3장에서는 \(F\)로 썼다. 이 장에서는 \(F\)가 다른 뜻이라 힘을 \(J(t)\)로 쓴다. 19장의 원천과 같은 글자다.</p>
+    <div class="box thm" id="thm-quadratic-action-factorization"><div class="box-h">2차 작용의 분해</div>
+      <p>\(L = \tfrac12m\dot x^2 - \tfrac12m\,c(t)\,x^2 + J(t)\,x\)이고 \(c(t)\), \(J(t)\)는 매끄러운 실함수라 하자. \(f(t)\)를 다음 초깃값 문제의 해라 하고 \(f(T) \ne 0\)이라 하자.</p>
+      <div class="formula" id="eq-fluctuation-equation">\[ \begin{gathered} \ddot f(t) = -c(t)\,f(t) \\ f(0) = 0, \;\; \dot f(0) = 1 \end{gathered} \]</div>
+      <p>그러면 \(x(0) = x'\)와 \(x(T) = x\)를 잇는 고전 경로가 꼭 하나 있고, 그 작용을 \(S_{\mathrm{cl}}(x, x', T)\)라 하면</p>
+      <div class="formula" id="eq-quadratic-factorization">\[ \begin{aligned} K(x, T; x', 0) &= F(T)\,e^{iS_{\mathrm{cl}}/\hbar} \\ F(T) &= e^{-i\pi\nu/2}\sqrt{\frac m{2\pi i\hbar\,\lvert f(T)\rvert}} \end{aligned} \]</div>
+      <p>이다. \(\nu\)는 \(0 &lt; t &lt; T\)에 있는 \(f\)의 영점의 수다. \(F(T)\)를 <span class="term">요동 인자</span> <span class="en">(fluctuation factor)</span>라 하고, 이것은 \(x\), \(x'\), \(J\)에 기대지 않는다.</p>
+    </div>
+    <p>고전 경로가 하나인 까닭부터 보자. 운동 방정식 \(m\ddot x = -m\,c\,x + J\)의 해는 특수해 하나에 동차 방정식의 두 해를 더한 것이고, \(f(T) \ne 0\)이면 \(x(T)\)를 맞추는 \(f\)의 계수가 하나로 정해진다.</p>
+    <p><b>증명.</b> (1) <i>고전 경로를 뺀다.</i> \(c_j = c(t_j)\)로 쓴다(시간에 기대는 퍼텐셜은 4.2절 끝대로 그 시각의 값으로 잰다). \(S_N\)은 \(x_1, \ldots, x_{N-1}\)의 2차식이다. 이 변수들로 미분한 것이 모두 0인 점을 \(\bar x_j\)라 하고(양 끝은 \(x'\), \(x\)), \(x_j = \bar x_j + y_j\)로 둔다. \(y_0 = y_N = 0\)이다. 정상점에서 펼쳤으므로 \(y\)의 1차 항이 없고, 2차식이므로 3차 항도 없다.</p>
+    <div class="formula" id="eq-fluctuation-action">\[ \begin{aligned} S_N[\bar x + y] &= S_N[\bar x] + \frac m{2\varepsilon}\,y^{\mathsf T}\mathsf By \\ \mathsf B_{jj} &= 2 - \varepsilon^2c_j \\ \mathsf B_{j,j\pm1} &= -1 \end{aligned} \]</div>
+    <p>\(\mathsf B\)는 \((N - 1) \times (N - 1)\) 행렬이고 나머지 성분은 0이다. 끝점과 \(J\)는 \(S_N[\bar x]\)에만 들어 있고 \(\mathsf B\)에는 없다. 정리의 마지막 문장이 여기서 나온다.</p>
+    <p>(2) <i>가우스 적분.</i> \(\mathsf B\)는 실수 대칭이므로 직교 변환으로 대각화한다. 고유값 \(b\)마다 적분은</p>
+    <div class="formula" id="eq-fresnel-eigenvalue">\[ \int dz\;e^{\frac{imbz^2}{2\hbar\varepsilon}} = \sqrt{\frac{2\pi\hbar\varepsilon}{m\lvert b\rvert}}\;e^{\frac{i\pi}4\operatorname{sgn}b} \]</div>
+    <p>이다. \(b &lt; 0\)에서도 수렴하고 위상의 부호만 바뀐다. \(\int e^{-\alpha z^2}dz = \sqrt{\pi/\alpha}\)(\(\operatorname{Re}\alpha > 0\))에 \(\alpha = \eta - \tfrac{imb}{2\hbar\varepsilon}\)를 넣고 \(\eta \to 0^+\)로 보낸 값이다(<a href="../../math-phys-grad/chapters/ch15.html#eq-fresnel-gaussian">대학원 수리 15장의 프레넬 적분</a>). \(c \ge 0\)이면 \(T \to T - i\eta\)도 같은 극한을 준다. 음의 고유값이 \(\nu_N\)개면 위상은 모두 \(e^{i\pi(N - 1 - 2\nu_N)/4}\)이다. 측도의 인수 \(\big(\tfrac m{2\pi\hbar\varepsilon}\big)^{N/2}e^{-i\pi N/4}\)을 곱하면</p>
+    <div class="formula" id="eq-discrete-fluctuation-factor">\[ F_N = e^{-i\pi\nu_N/2}\sqrt{\frac m{2\pi i\hbar\,\varepsilon\,\lvert\det\mathsf B\rvert}} \]</div>
+    <p>만 남는다. 조각마다 있던 인수 \(N\)개가 하나를 남기고 모두 지워졌다.</p>
+    <p>(3) <i>행렬식.</i> \(\mathsf B\)의 왼쪽 위 \(n \times n\) 부분의 행렬식을 \(D_n\)이라 하자. 마지막 행으로 전개하면</p>
+    <div class="formula" id="eq-fluctuation-recursion">\[ \begin{gathered} D_n = (2 - \varepsilon^2c_n)\,D_{n-1} - D_{n-2} \\ D_0 = 1, \;\; D_{-1} = 0 \end{gathered} \]</div>
+    <p>이다. \(f_n = \varepsilon D_{n-1}\)로 두면 \((f_{n+1} - 2f_n + f_{n-1})/\varepsilon^2 = -c_nf_n\)이고 \(f_0 = 0\), \(f_1 = \varepsilon\)이다. 식 <a class="ref" href="#eq-fluctuation-equation"></a>의 2계 미분을 차분으로 바꾼 것이므로 \(\varepsilon\det\mathsf B = f_N \to f(T)\)이다. 음의 고유값도 여기서 센다. 가우스 소거의 대각 성분은 \(D_n/D_{n-1}\)이고, 실베스터의 관성 법칙에 따라 그 가운데 음수의 개수가 음의 고유값의 개수다. 곧 \(\nu_N\)은 \(D_0, D_1, \ldots, D_{N-1}\)이 부호를 바꾸는 횟수이고(\(D_n = 0\)이면 \(D_{n+1} = -D_{n-1}\)이므로 앞뒤의 부호로 센다), \(f\)의 영점은 모두 단순하므로(\(f\)와 \(\dot f\)이 함께 0이면 \(f = 0\)이다) \(N\)이 크면 \(f\)의 영점의 수 \(\nu\)와 같다.</p>
+    <p>(4) <i>고전 작용.</i> \(\bar x_j\)는 운동 방정식을 같은 방법으로 차분한 식의 해이므로 고전 경로로 가고, \(S_N[\bar x] \to S_{\mathrm{cl}}\)이다. ∎</p>
+    <p>점화식은 <a href="../../math-phys-grad/chapters/ch19.html#eq-discrete-gelfand-yaglom">대학원 수리 19장의 이산 겔판트-야글롬 점화식</a>에서 퍼텐셜을 \(-c\)로 둔 것이다. 행렬식을 고유값의 곱이 아니라 초깃값 문제 하나로 얻는다는 겔판트-야글롬 정리의 실시간 판이다.</p>
+    <div class="box ex" id="ex-linear-potential-propagator"><div class="box-h">일정한 힘을 받는 입자</div>
+      <p>\(H = \hat p^2/(2m) - J\hat x\)이고 \(J\)는 상수다. (가) 고전 작용을 구하라. (나) 전파 인자를 적고 자유 입자와 견주어라. (다) 도착 순간의 고전 운동량을 작용에서 읽어라.</p>
+      <p><b>풀이.</b> (가) 고전 경로는 \(x(t) = x' + ut + \tfrac J{2m}t^2\)이고, 끝점에서 \(u = \tfrac{x - x'}T - \tfrac{JT}{2m}\)이다. \(\tfrac12m\dot x^2 + Jx\)를 적분하면</p>
+      <div class="formula" id="eq-linear-classical-action">\[ \begin{aligned} S_{\mathrm{cl}} &= \frac{m(x - x')^2}{2T} + \frac{JT}2(x + x') \\ &\quad - \frac{J^2T^3}{24m} \end{aligned} \]</div>
+      <p>이다. (나) \(c = 0\)이므로 \(f = t\), \(\nu = 0\)이고 요동 인자는 자유 입자의 \(\sqrt{m/(2\pi i\hbar T)}\) 그대로다. 달라진 것은 위상뿐이다.</p>
+      <p>(다) \(\partial S_{\mathrm{cl}}/\partial x = \tfrac{m(x - x')}T + \tfrac{JT}2\)이고, 이것은 \(m\dot x(T) = mu + JT\)와 같다. 끝점으로 미분하면 운동량이 된다는 사실은 4.5절에서 일반적으로 보인다.</p>
+      <p><b>확인.</b> \(\lvert K\rvert^2\)이 \(J\)에 기대지 않는다. <a href="ch03.html#ex-heisenberg-uniform-force">3장 예제 3.2</a>에서 힘이 파속의 폭을 바꾸지 않는다고 한 것과 맞는다. \(K\)를 슈뢰딩거 방정식에 넣어도 성립한다.</p>
+      <p><b>어디에 쓰이나.</b> \(J\)를 시간의 함수로 두면 <a class="ref" href="#prob-forced-oscillator-path-integral"></a>의 강제 진동자가 되고, \(J\)에 대한 반응으로 계를 읽는 방법이 <a href="ch19.html#def-generating-functional-qm">19장의 생성 범함수</a>다.</p>
+    </div>
+
+    <h3 id="s4-oscillator">조화 진동자</h3>
+    <p>\(c = \omega^2\), \(J = 0\)이다. 두 가지만 구하면 된다.</p>
+    <p><b>유도.</b> (1) <i>요동 인자.</i> \(f(t) = \sin\omega t/\omega\)이다. \(0 &lt; \omega T &lt; \pi\)이면 영점이 없다. (2) <i>고전 작용.</i> 끝점을 맞춘 해는 \(x(t) = [x'\sin\omega(T - t) + x\sin\omega t]/\sin\omega T\)이다. 부분 적분하고 \(\ddot x = -\omega^2x\)를 쓰면 적분이 사라지고 끝값만 남는다.</p>
+    <div class="formula" id="eq-oscillator-classical-action">\[ \begin{aligned} S_{\mathrm{cl}} &= \int_0^T\frac m2(\dot x^2 - \omega^2x^2)\,dt \\ &= \frac m2\big[x\,\dot x\big]_0^T \\ &= \frac{m\omega}{2\sin\omega T}\big[(x^2 + x'^2)\cos\omega T \\ &\qquad - 2xx'\big] \end{aligned} \]</div>
+    <p>마지막 줄에는 \(\dot x(T) = \omega(x\cos\omega T - x')/\sin\omega T\)와 \(\dot x(0) = \omega(x - x'\cos\omega T)/\sin\omega T\)를 넣었다. <a class="ref" href="#thm-quadratic-action-factorization"></a>에 따라 \(0 &lt; \omega T &lt; \pi\)에서</p>
+    <div class="formula" id="eq-oscillator-propagator">\[ \begin{aligned} &K(x, T; x', 0) = \sqrt{\frac{m\omega}{2\pi i\hbar\sin\omega T}} \\ &\times \exp\Big\{\frac{im\omega}{2\hbar\sin\omega T}\big[(x^2 + x'^2)\cos\omega T \\ &\qquad - 2xx'\big]\Big\} \end{aligned} \]</div>
+    <p>이다. \(\omega \to 0\)이면 \(\sin\omega T/\omega \to T\)이고 자유 입자의 식이 된다. \(T = -i\beta\hbar\)로 두면 \(\sin\omega T = -i\sinh\beta\hbar\omega\), \(\cos\omega T = \cosh\beta\hbar\omega\)이고 <a href="../../math-phys-grad/chapters/ch11.html#eq-mehler-kernel">대학원 수리 11장의 멜러 핵</a>과 같다. 그곳은 핵이 미분방정식을 만족함을 확인했고, 여기서는 규격화까지 적분에서 나왔다.</p>
+    <p><a href="../../math-phys-grad/chapters/ch19.html#eq-oscillator-determinant">대학원 수리 19장의 행렬식 비</a> \(\sinh\omega T/(\omega T)\)와 여기의 \(\sin\omega T/(\omega T)\)는 구간의 길이를 \(iT\)로 바꾼 관계다. 차이는 부호에 있다. 허수 시간의 요동 연산자 \(-d^2/d\tau^2 + \omega^2\)은 고유값이 모두 양수라 적분에 위상이 붙지 않는다. 실시간의 \(-d^2/dt^2 - \omega^2\)은 고유값이 \((k\pi/T)^2 - \omega^2\)(\(k = 1, 2, \ldots\))이어서 \(\omega T > k\pi\)인 \(k\)마다 하나씩 음수가 된다. \(\nu\)가 이 개수 \(\lfloor\omega T/\pi\rfloor\)이다.</p>
+    <div class="box calc" id="calc-oscillator-fluctuation-factor"><div class="box-h">시간 조각 넷의 요동 행렬: 행렬식, 음의 고유값</div>
+      <p>\(N = 4\)이면 \(\mathsf B\)는 3×3이다. \(\omega = 1\)로 두고 식 <a class="ref" href="#eq-fluctuation-recursion"></a>를 \(\omega T = 2\)와 \(\omega T = 4\)에서 손으로 돌린다. 견줄 연속 극한은 \(f(T) = \sin T\)다.</p>
+      <p><b>계산.</b> (1) <i>\(\omega T = 2\).</i> \(\varepsilon = \tfrac12\), \(2 - \varepsilon^2 = \tfrac74\)이므로</p>
+      <div class="formula">\[ \begin{aligned} D_1 &= \tfrac74 \\ D_2 &= \tfrac{49}{16} - 1 = \tfrac{33}{16} \\ D_3 &= \tfrac74\cdot\tfrac{33}{16} - \tfrac74 = \tfrac{119}{64} \end{aligned} \]</div>
+      <p>이고 \(\varepsilon D_3 = \tfrac{119}{128} = 0.9296875\)이다. 모두 양수이므로 \(\nu_4 = 0\)이다.</p>
+      <p>(2) <i>\(\omega T = 4\).</i> \(\varepsilon = 1\), \(2 - \varepsilon^2 = 1\)이므로 \(D_1 = 1\), \(D_2 = 0\), \(D_3 = -1\)이고 \(\varepsilon D_3 = -1\)이다.</p>
+      <p>(3) <i>고유값.</i> \(\omega T = 4\)의 \(\mathsf B\)는 대각 성분이 1, 이웃 성분이 \(-1\)이다. 고유값은 \(1 - \sqrt2\), \(1\), \(1 + \sqrt2\)이고 곱은 \(-1\)이다. 음수는 하나다.</p>
+      <p class="calc-result"><b>결과.</b> \(\varepsilon D_3\)은 \(\omega T = 2\)에서 \(\tfrac{119}{128} = 0.9296875\)(연속 극한 \(\sin2 = 0.9092974\)), \(\omega T = 4\)에서 \(-1\)(연속 극한 \(\sin4 = -0.7568025\))이다. 음의 고유값은 각각 0개와 1개다.</p>
+      <p><b>확인.</b> 일반적인 고유값은 \(2 - 2\cos\tfrac{k\pi}N - \varepsilon^2\omega^2\)이다. \(N\)이 크면 \(\varepsilon^2[(k\pi/T)^2 - \omega^2]\)이고, \(\omega T = 4 > \pi\)에서 \(k = 1\) 하나만 음수다.</p>
+    </div>
+    <div class="box code" id="code-oscillator-path-integral" data-run="python" data-packages="numpy" data-check="calc-oscillator-fluctuation-factor calc-free-particle-two-slices">
+      <div class="box-h">요동 행렬식의 극한과 고유함수 전개</div>
+      <p><a class="ref" href="#calc-free-particle-two-slices"></a>의 \(B = 2\)와 <a class="ref" href="#calc-oscillator-fluctuation-factor"></a>의 값을 다시 얻고, 조각을 4096개까지 늘려 \(\sin\omega T\)로 가는지 본다. 이어서 <a href="ch03.html#eq-propagator-eigen-expansion">3장 식 (3.42)</a>의 고유함수 전개를 \(T \to T - i\eta\)로 수렴시켜 더하고, 음의 고유값의 수로 위상을 정한 닫힌 식과 견준다. 셋째 부분은 진동자 단위(\(\hbar = m = \omega = 1\))다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def jacobi(wT, N):      # εD_{N-1}(ω = 1)과 음의 고유값의 수
+    eps = wT / N
+    prev, cur, sign, nu = 0.0, 1.0, 1.0, 0
+    for _ in range(N - 1):
+        prev, cur = cur, (2 - eps**2) * cur - prev
+        if cur * sign &lt; 0:      # 부호가 바뀔 때마다 하나 (0은 건너뜀)
+            nu, sign = nu + 1, -sign
+    return eps * cur, nu
+
+# 1) 손 계산 4.1과 4.2
+def free_det(N):        # ω = 0: 자유 입자의 요동 행렬
+    B = 2 * np.eye(N - 1) - np.eye(N - 1, k=1) - np.eye(N - 1, k=-1)
+    return np.linalg.det(B)
+
+assert abs(free_det(2) - 2) &lt; 1e-12 and abs(free_det(7) - 7) &lt; 1e-9
+assert jacobi(2, 4) == (119 / 128, 0)
+assert jacobi(4, 4) == (-1.0, 1)
+
+# 2) 조각을 늘린다
+print("   N   ωT = 2        ωT = 4        ν")
+for N in (4, 16, 256, 4096):
+    (f2, n2), (f4, n4) = jacobi(2, N), jacobi(4, N)
+    print(f"{N:4d}  {f2:.7f}  {f4:.7f}   {n2}, {n4}")
+print(f" sin  {np.sin(2):.7f}  {np.sin(4):.7f}")
+# 검산: N = 4096이면 연속 극한 sin ωT와 1e-6 안에서 같다
+assert abs(f2 - np.sin(2)) &lt; 1e-6 and abs(f4 - np.sin(4)) &lt; 1e-6
+
+# 3) 넓히기: 고유함수 전개, T → T - iη (진동자 단위)
+def phi(x, nmax):       # 진동자의 고유함수 φ_0, …, φ_{nmax-1}
+    p = np.zeros(nmax)
+    p[0] = np.pi**-0.25 * np.exp(-x * x / 2)
+    p[1] = np.sqrt(2) * x * p[0]
+    for n in range(1, nmax - 1):
+        p[n + 1] = (np.sqrt(2 / (n + 1)) * x * p[n]
+                    - np.sqrt(n / (n + 1)) * p[n - 1])
+    return p
+
+def eigen_sum(x, y, T, eta, nmax=3000):
+    E = np.arange(nmax) + 0.5
+    return np.sum(phi(x, nmax) * phi(y, nmax)
+                  * np.exp(-1j * E * (T - 1j * eta)))
+
+def closed(x, y, T, nu):        # 닫힌 꼴 + 초점의 위상
+    s, c = np.sin(T), np.cos(T)
+    S = ((x * x + y * y) * c - 2 * x * y) / (2 * s)
+    return (np.exp(-1j * np.pi * (0.25 + 0.5 * nu) + 1j * S)
+            / np.sqrt(2 * np.pi * abs(s)))
+
+x, y = 1.0, 0.5
+print("ωT   η      고유함수 합 / 닫힌 꼴")
+for T in (2.0, 4.0, 7.0):
+    nu = jacobi(T, 4096)[1]
+    for eta in (0.1, 0.01):
+        r = eigen_sum(x, y, T, eta) / closed(x, y, T, nu)
+        print(f"{T:.0f}   {eta:.2f}  {r.real:.4f} {r.imag:+.4f}i")
+    # 검산: η → 0에서 1. ν는 ωT/π의 정수 부분
+    assert abs(r - 1) &lt; 0.03 and nu == int(T / np.pi)</code></pre>
+      <pre class="code-out"><code>   N   ωT = 2        ωT = 4        ν
+   4  0.9296875  -1.0000000   0, 1
+  16  0.9105340  -0.7696544   0, 1
+ 256  0.9093022  -0.7568522   0, 1
+4096  0.9092974  -0.7568027   0, 1
+ sin  0.9092974  -0.7568025
+ωT   η      고유함수 합 / 닫힌 꼴
+2   0.10  0.9019 -0.0140i
+2   0.01  0.9899 -0.0022i
+4   0.10  0.8447 +0.0216i
+4   0.01  0.9835 +0.0041i
+7   0.10  0.9378 +0.0509i
+7   0.01  0.9942 +0.0057i</code></pre>
+      <p class="code-note">첫 표는 \(\varepsilon\det\mathsf B\)와 음의 고유값의 수다. 조각을 16배로 늘리면 오차가 약 256분의 1이 되어 \(1/N^2\)로 준다. 둘째 표는 고유함수 3000개를 더한 값을 닫힌 식으로 나눈 것이다. \(\eta\)를 0.1에서 0.01로 줄이면 1과의 차이도 약 10분의 1이 되어 \(\eta \to 0\)에서 1로 간다. \(\omega T = 4\)와 7에서는 \(\nu = 1, 2\)의 위상이 이미 들어 있으므로, 그 위상이 없으면 비는 \(-i\)와 \(-1\)로 갔을 것이다.</p>
+    </div>
+
+    <h3 id="s4-maslov">초점을 지난 뒤</h3>
+    <p>\(\omega T = \pi\)에서 요동 인자는 발산한다. 물리로는 무슨 일인가? 한 점에서 떠난 고전 경로는 속도가 얼마든 반 주기 뒤에 모두 \(-x'\)에 모인다(그림 4-4). 이런 점을 <span class="term">초점</span> <span class="en">(focal point)</span>이라 하고, 여러 차원에서 초점들이 이루는 곡선이나 면을 <span class="term">초선</span> <span class="en">(caustic)</span>이라 한다. 초점에서 무엇이 일어나는지는 합성 성질로 정확히 계산할 수 있다.</p>
+    <div class="box ex" id="ex-oscillator-quarter-period"><div class="box-h">진동자의 4분의 1 주기와 반 주기</div>
+      <p>(가) \(\omega T = \tfrac\pi2\)에서 전파 인자는 무엇을 하는가? (나) 두 번 합성해 \(\omega T = \pi\)의 전파 인자를 구하라. (다) \(\pi &lt; \omega T &lt; 2\pi\)의 전파 인자를 (나)로 구하라.</p>
+      <p><b>풀이.</b> (가) \(\cos\omega T = 0\)이므로 \(K = \sqrt{\tfrac{m\omega}{2\pi i\hbar}}\,e^{-im\omega xx'/\hbar}\)이다. 처음 파동함수에 곱해 적분하면</p>
+      <div class="formula">\[ \psi\big(x, \tfrac\pi{2\omega}\big) = \sqrt{\frac{m\omega}{2\pi i\hbar}}\;\tilde\psi\Big(\frac{m\omega x}\hbar, 0\Big) \]</div>
+      <p>로, 처음 상태의 푸리에 변환이다. 4분의 1 주기 뒤의 자리를 재면 처음의 운동량을 잰 것이 된다.</p>
+      <p>(나) \(\int dy\,e^{-im\omega y(x + x')/\hbar} = \tfrac{2\pi\hbar}{m\omega}\,\delta(x + x')\)이고 앞의 인수는 \(\tfrac{m\omega}{2\pi i\hbar}\)이므로</p>
+      <div class="formula" id="eq-oscillator-focus">\[ K\big(x, \tfrac\pi\omega; x', 0\big) = -i\,\delta(x + x') \]</div>
+      <p>이다. 퍼졌던 진폭이 모두 \(-x'\)에 모이고 위상 \(-i = e^{-i\pi/2}\)이 붙는다.</p>
+      <p>(다) 반 주기를 먼저 지나게 하면 \(K(x, T; x', 0) = -i\,K(x, T - \tfrac\pi\omega; -x', 0)\)이다. 오른쪽에 식 <a class="ref" href="#eq-oscillator-propagator"></a>를 쓴다. \(\sin(\omega T - \pi) = \lvert\sin\omega T\rvert\)이고, \(x'\)의 부호와 \(\cos\), \(\sin\)의 부호가 함께 바뀌어 지수는 처음의 \(S_{\mathrm{cl}}\) 그대로다. 달라진 것은 \(-i\)뿐이다.</p>
+      <p><b>확인.</b> 고유값으로 보면 준위 \(n\)에서 \(U(\pi/\omega) = e^{-i\pi(n + 1/2)} = -i(-1)^n\)이고, \((-1)^n\)은 \(x \to -x\)인 반전이다(\(\varphi_n\)은 \(n\)이 홀수이면 홀함수다). (나)와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 원자 기체의 운동량 분포를 조화 퍼텐셜 속에서 4분의 1 주기가 지난 뒤의 모양으로 재는 실험이 (가)를 쓴다(P. A. Murthy 외, Phys. Rev. A 90, 043611 (2014), arXiv:1408.4680 v1). (다)의 위상은 <a href="../../math-phys-grad/chapters/ch16.html#eq-bohr-sommerfeld">대학원 수리 16장의 보어-조머펠트 조건</a>에 있는 \(\tfrac12\)의 근원이고, 11장의 양자화 조건이 이것을 쓴다.</p>
+    </div>
+    <p>반 주기마다 (다)를 되풀이하면 \(\omega T\)가 \(\pi\)의 정수배가 아닌 모든 \(T > 0\)에서 다음 식을 얻는다.</p>
+    <div class="formula" id="eq-maslov-phase">\[ \begin{aligned} K &= e^{-i\pi/4 - i\pi\nu/2}\sqrt{\frac{m\omega}{2\pi\hbar\,\lvert\sin\omega T\rvert}}\;e^{iS_{\mathrm{cl}}/\hbar} \\ \nu &= \Big\lfloor\frac{\omega T}\pi\Big\rfloor \end{aligned} \]</div>
+    <p>초점을 하나 지날 때마다 붙는 \(e^{-i\pi/2}\)을 <span class="term">마슬로프 위상</span> <span class="en">(Maslov phase)</span>이라 한다. 음의 고유값을 세어 얻은 식 <a class="ref" href="#eq-quadratic-factorization"></a>의 \(\nu\)와 같은 수다. 한 주기를 돌면 \(\nu = 2\)이고 \(K\)의 부호가 바뀐다. 바닥 에너지가 \(\tfrac12\hbar\omega\)라서 \(U(2\pi/\omega) = -1\)인 것과 같은 사실이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 262" role="img" aria-label="한 점에서 여러 속도로 떠난 진동자의 고전 경로들. 반 주기 뒤에 반대편 한 점에, 한 주기 뒤에 처음 자리에 모두 모인다. 모일 때마다 위상이 마이너스 90도씩 붙는다"><defs><marker id="f0404-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0404-c"><rect x="52" y="20" width="394" height="216"/></clipPath></defs><line x1="52.0" y1="128.0" x2="462.0" y2="128.0" class="s-line" marker-end="url(#f0404-d)"/><line x1="194.5" y1="24.0" x2="194.5" y2="232.0" class="s-grid" stroke-dasharray="4 4"/><line x1="337.1" y1="24.0" x2="337.1" y2="232.0" class="s-grid" stroke-dasharray="4 4"/><g clip-path="url(#f0404-c)"><path d="M52.0,97.4 C62.9,117.0 73.8,139.2 84.7,158.8 C95.6,178.4 106.4,195.1 117.3,204.9 C128.2,214.7 139.1,217.6 150.0,212.8 C160.9,208.1 171.8,195.7 182.7,178.7 C193.6,161.7 204.4,140.2 215.3,119.4 C226.2,98.5 237.1,78.6 248.0,64.3 C258.9,50.0 269.8,41.6 280.7,40.9 C291.6,40.2 302.4,47.4 313.3,60.7 C324.2,74.0 335.1,93.3 346.0,113.9 C356.9,134.5 367.8,156.4 378.7,174.1 C389.6,191.9 400.4,205.4 411.3,211.4 C422.2,217.5 433.1,216.0 444.0,207.3" class="s-line" style="stroke-width:1.3"/><path d="M52.0,97.4 C62.9,107.2 73.8,119.7 84.7,131.9 C95.6,144.1 106.4,155.9 117.3,164.5 C128.2,173.0 139.1,178.3 150.0,178.9 C160.9,179.6 171.8,175.7 182.7,168.1 C193.6,160.6 204.4,149.4 215.3,137.4 C226.2,125.4 237.1,112.5 248.0,102.0 C258.9,91.5 269.8,83.3 280.7,79.5 C291.6,75.7 302.4,76.3 313.3,81.1 C324.2,85.9 335.1,94.9 346.0,105.9 C356.9,117.0 367.8,130.0 378.7,141.7 C389.6,153.5 400.4,164.0 411.3,170.7 C422.2,177.4 433.1,180.2 444.0,178.5" class="s-line" style="stroke-width:1.3"/><path d="M52.0,97.4 C62.9,97.4 73.8,100.2 84.7,105.0 C95.6,109.8 106.4,116.7 117.3,124.0 C128.2,131.3 139.1,138.9 150.0,145.0 C160.9,151.1 171.8,155.7 182.7,157.6 C193.6,159.5 204.4,158.7 215.3,155.4 C226.2,152.2 237.1,146.5 248.0,139.7 C258.9,132.9 269.8,125.1 280.7,118.2 C291.6,111.2 302.4,105.2 313.3,101.5 C324.2,97.8 335.1,96.6 346.0,98.0 C356.9,99.4 367.8,103.5 378.7,109.4 C389.6,115.2 400.4,122.7 411.3,130.0 C422.2,137.3 433.1,144.4 444.0,149.6" class="s-acc" style="stroke-width:2.6"/><path d="M52.0,97.4 C62.9,87.6 73.8,80.6 84.7,78.1 C95.6,75.6 106.4,77.6 117.3,83.6 C128.2,89.6 139.1,99.5 150.0,111.1 C160.9,122.6 171.8,135.6 182.7,147.0 C193.6,158.4 204.4,168.0 215.3,173.5 C226.2,179.0 237.1,180.4 248.0,177.4 C258.9,174.4 269.8,166.9 280.7,156.8 C291.6,146.7 302.4,134.1 313.3,121.9 C324.2,109.7 335.1,98.2 346.0,90.0 C356.9,81.9 367.8,77.1 378.7,77.0 C389.6,76.9 400.4,81.3 411.3,89.3 C422.2,97.3 433.1,108.7 444.0,120.8" class="s-line" style="stroke-width:1.3"/><path d="M52.0,97.4 C62.9,77.8 73.8,61.1 84.7,51.2 C95.6,41.3 106.4,38.4 117.3,43.1 C128.2,47.8 139.1,60.2 150.0,77.2 C160.9,94.1 171.8,115.6 182.7,136.4 C193.6,157.3 204.4,177.2 215.3,191.5 C226.2,205.9 237.1,214.4 248.0,215.1 C258.9,215.8 269.8,208.7 280.7,195.4 C291.6,182.2 302.4,162.9 313.3,142.3 C324.2,121.7 335.1,99.8 346.0,82.1 C356.9,64.3 367.8,50.7 378.7,44.6 C389.6,38.5 400.4,40.0 411.3,48.6 C422.2,57.2 433.1,72.9 444.0,91.9" class="s-line" style="stroke-width:1.3"/></g><circle cx="52.0" cy="97.4" r="4.5" class="f-acc"/><circle cx="194.5" cy="158.6" r="4.5" class="f-acc2"/><circle cx="337.1" cy="97.4" r="4.5" class="f-acc2"/><text x="44.0" y="102.4" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan><tspan style="font-family:var(--font)">′</tspan></text><text x="194.5" y="252.0" class="t-math" text-anchor="middle">π</text><text x="337.1" y="252.0" class="t-math" text-anchor="middle">2π</text><text x="52.0" y="252.0" class="t-math" text-anchor="middle">0</text><text x="456.0" y="252.0" class="t-math" text-anchor="end"><tspan font-style="italic">ωt</tspan></text><text x="123.3" y="16.0" class="t-math acc2" text-anchor="middle">1</text><text x="265.8" y="16.0" class="t-math acc2" text-anchor="middle">−i</text><text x="397.0" y="16.0" class="t-math acc2" text-anchor="middle">−1</text></svg>
+      <figcaption><b>그림 4-4.</b> \(x'\)에서 속도를 달리해 떠난 진동자의 고전 경로 다섯. 가로는 \(\omega t\)다. 점선 자리의 두 점이 초점이고, 위의 수는 그 구간에서 전파 인자에 붙는 \(e^{-i\pi\nu/2}\)이다. 굵은 선은 멈춘 상태에서 떠난 경로다.</figcaption>
+    </figure>
+    <div class="callout warn"><strong>제곱근 안에 \(\sin\omega T\)를 그대로 두지 않기</strong><p>식 <a class="ref" href="#eq-oscillator-propagator"></a>는 \(0 &lt; \omega T &lt; \pi\)의 식이다. \(\sin\omega T &lt; 0\)이면 \(\sqrt{1/\sin\omega T}\)의 부호가 정해지지 않고, 주가지를 쓰면 \(\pi &lt; \omega T &lt; 2\pi\)에서 위상이 \(e^{-i\pi/4 - i\pi/2}\)이 아니라 \(e^{+i\pi/4}\)이 되어 부호가 틀린다. \(T \to T - i\eta\)로 두고 \(T\)를 0부터 늘려 가며 위상을 이어 가거나, 식 <a class="ref" href="#eq-maslov-phase"></a>를 쓴다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.5 -->
+  <section id="s5">
+    <h2>고전 극한과 정상 위상</h2>
+    <p>야구공은 모든 길을 동시에 가는 것처럼 보이지 않는다. 날아가는 공에서 보이는 길은 하나이고, 그 길은 뉴턴의 법칙이 정한다. 그런데 경로적분에서는 고전 경로도 다른 경로와 같은 무게로 더해질 뿐이다. 특별 대우를 받지 않는 경로가 어떻게 유일한 답이 되는가? 앞 절의 계에서는 답에 고전 작용이 저절로 나타났지만, 그것은 작용이 2차식인 덕이었다. 이 절은 일반적인 퍼텐셜에서 \(\hbar\)가 작을 때 무엇이 남는지 계산하고, 남는 식에 양자역학의 흔적이 어디까지 들어 있는지 본다.</p>
+    <h3 id="s5-newton">위상이 가지런한 경로</h3>
+    <p>\(N\)을 고정하면 식 <a class="ref" href="#eq-path-integral-measure"></a>는 변수 \(N - 1\)개의 진동 적분이고, \(1/\hbar\)이 큰 매개변수다. <a href="../../math-phys-grad/chapters/ch15.html#eq-stationary-phase-multi">대학원 수리 15장의 여러 변수의 정상 위상 공식</a>에 따라 \(\hbar \to 0^+\)에서 남는 것은 위상 \(S_N/\hbar\)이 정지하는 점의 둘레뿐이다. 그 공식은 진폭이 유계인 집합 밖에서 0이고 정상점이 하나라고 가정했다. 여기서는 진폭이 1이므로 \(T \to T - i\eta\)의 감쇠가 그 구실을 하고, 정상점이 여럿이면 저마다의 기여를 더한다. 변수의 수 \(N\)에 고른 오차 한계는 이 논법에서 나오지 않고, <a class="ref" href="#thm-semiclassical-propagator"></a>이 조건을 붙여 말한다. \(x_j\)는 앞뒤 두 조각에 들어 있으므로 \(\partial S_N/\partial x_j = 0\)은</p>
+    <div class="formula" id="eq-discrete-newton">\[ m\,\frac{x_{j+1} - 2x_j + x_{j-1}}{\varepsilon^2} = -V'(x_j) \]</div>
+    <p>이다. \(\varepsilon \to 0\)에서 이것은 \(m\ddot x = -V'(x)\), 곧 오일러-라그랑주 방정식이다. 작용의 변분을 격자에서 한 번 더 계산한 셈이다(<a href="../../math-phys/chapters/ch21.html#eq-discrete-functional-derivative">학부 21장의 이산 범함수 미분</a>). 고전 경로는 작용이 가장 작아서 뽑히는 것이 아니라, 그 둘레에서 작용이 1차로 변하지 않아 이웃 경로들의 위상이 맞기 때문에 남는다. 다른 곳에서는 이웃끼리 위상이 달라 상쇄한다. 그림 4-5는 자유 입자를 두 조각으로 나눈 적분에서 이것을 보여 준다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 250" role="img" aria-label="중간점의 위치 y에 대한 피적분 함수의 실수부. 고전 경로의 자리에서 느리게 변하고 멀어지면 빠르게 진동해 상쇄된다"><rect x="147.4" y="34" width="85.2" height="172" class="f-acc-soft" style="stroke:none"/><line x1="16.0" y1="120.0" x2="364.0" y2="120.0" class="s-line"/><path d="M33.6,164.5 L34.9,145.5 L36.2,123.6 L37.4,101.4 L38.7,81.4 L40.0,65.8 L41.3,56.4 L42.7,54.2 L44.0,59.3 L45.3,71.2 L46.6,88.5 L48.0,109.1 L49.4,130.9 L50.7,151.5 L52.1,168.6 L53.5,180.4 L54.9,185.7 L56.3,184.1 L57.7,175.8 L59.1,161.7 L60.5,143.3 L62.0,122.6 L63.4,101.7 L64.9,82.7 L66.4,67.6 L67.9,57.7 L69.4,54.0 L70.9,56.8 L72.4,65.7 L74.0,79.9 L75.5,97.8 L77.1,117.7 L78.7,137.7 L80.3,156.0 L81.9,170.9 L83.5,181.1 L85.2,185.8 L86.8,184.5 L88.5,177.5 L90.2,165.6 L91.9,149.8 L93.7,131.5 L95.4,112.3 L97.2,94.0 L99.0,77.8 L100.8,65.2 L102.7,57.1 L104.6,54.0 L106.5,56.1 L108.4,63.0 L110.4,74.2 L112.4,88.7 L114.5,105.4 L116.5,123.0 L118.7,140.1 L120.8,155.8 L123.0,168.8 L125.3,178.5 L127.6,184.3 L130.0,186.0 L132.4,183.6 L134.9,177.4 L137.5,168.0 L140.2,156.0 L142.9,142.3 L145.8,127.8 L148.8,113.1 L152.0,99.1 L155.4,86.5 L158.9,75.7 L162.8,67.0 L167.1,60.6 L172.1,56.5 L178.2,54.5 L190.0,54.0 L201.8,54.5 L207.9,56.5 L212.9,60.6 L217.2,67.0 L221.1,75.7 L224.6,86.5 L228.0,99.1 L231.2,113.1 L234.2,127.8 L237.1,142.3 L239.8,156.0 L242.5,168.0 L245.1,177.4 L247.6,183.6 L250.0,186.0 L252.4,184.3 L254.7,178.5 L257.0,168.8 L259.2,155.8 L261.3,140.1 L263.5,123.0 L265.5,105.4 L267.6,88.7 L269.6,74.2 L271.6,63.0 L273.5,56.1 L275.4,54.0 L277.3,57.1 L279.2,65.2 L281.0,77.8 L282.8,94.0 L284.6,112.3 L286.3,131.5 L288.1,149.8 L289.8,165.6 L291.5,177.5 L293.2,184.5 L294.8,185.8 L296.5,181.1 L298.1,170.9 L299.7,156.0 L301.3,137.7 L302.9,117.7 L304.5,97.8 L306.0,79.9 L307.6,65.7 L309.1,56.8 L310.6,54.0 L312.1,57.7 L313.6,67.6 L315.1,82.7 L316.6,101.7 L318.0,122.6 L319.5,143.3 L320.9,161.7 L322.3,175.8 L323.7,184.1 L325.1,185.7 L326.5,180.4 L327.9,168.6 L329.3,151.5 L330.6,130.9 L332.0,109.1 L333.4,88.5 L334.7,71.2 L336.0,59.3 L337.3,54.2 L338.7,56.4 L340.0,65.8 L341.3,81.4 L342.6,101.4 L343.8,123.6 L345.1,145.5 L346.4,164.5" class="s-acc" style="stroke-width:1.8"/><text x="190.0" y="226.0" class="t-math" text-anchor="middle">0</text><text x="353.2" y="226.0" class="t-math" text-anchor="middle"><tspan font-style="italic">u</tspan></text><text x="190.0" y="22.0" class="t-dim" text-anchor="middle">고전 경로의 자리</text></svg>
+      <svg viewBox="0 0 380 250" role="img" aria-label="진폭의 부분합이 그리는 소용돌이. 가운데 짧은 구간이 두 소용돌이의 중심을 잇는 화살의 대부분을 만든다"><defs><marker id="f0405-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><path d="M110.6,200.2 L108.4,196.7 L107.5,192.6 L107.9,188.4 L109.8,184.6 L112.9,181.6 L116.7,179.8 L121.0,179.3 L125.3,180.4 L128.9,182.7 L131.6,186.2 L133.1,190.4 L133.1,194.8 L131.6,199.0 L128.8,202.6 L125.0,205.1 L120.6,206.2 L116.0,205.9 L111.8,204.1 L108.3,201.0 L105.9,196.9 L105.0,192.3 L105.6,187.5 L107.6,183.2 L111.0,179.7 L115.3,177.3 L120.1,176.5 L125.0,177.1 L129.5,179.3 L133.2,182.8 L135.6,187.3 L136.6,192.3 L136.0,197.5 L133.8,202.3 L130.3,206.2 L125.7,209.0 L120.4,210.2 L115.0,209.9 L109.8,207.9 L105.4,204.5 L102.2,199.9 L100.4,194.4 L100.2,188.7 L101.7,183.0 L104.8,177.9 L109.3,173.9 L114.8,171.2 L120.9,170.2 L127.1,170.9 L133.0,173.4 L138.1,177.4 L142.0,182.7 L144.3,189.0 L144.9,195.8 L143.7,202.6 L140.6,209.0 L135.9,214.6 L129.9,218.8 L122.7,221.4 L115.0,222.2 L107.1,221.0 L99.5,217.9 L92.7,212.8 L87.0,206.1 L83.0,197.9 L80.8,188.7 L80.8,178.8 L83.0,168.6 L87.6,158.5 L94.6,149.1 L104.1,140.5 L116.2,133.2 L131.4,127.4 L151.1,123.6 L190.0,122.0 L228.9,120.4 L248.6,116.6 L263.8,110.8 L275.9,103.5 L285.4,94.9 L292.4,85.5 L297.0,75.4 L299.2,65.2 L299.2,55.3 L297.0,46.1 L293.0,37.9 L287.3,31.2 L280.5,26.1 L272.9,23.0 L265.0,21.8 L257.3,22.6 L250.1,25.2 L244.1,29.4 L239.4,35.0 L236.3,41.4 L235.1,48.2 L235.7,55.0 L238.0,61.3 L241.9,66.6 L247.0,70.6 L252.9,73.1 L259.1,73.8 L265.2,72.8 L270.7,70.1 L275.2,66.1 L278.3,61.0 L279.8,55.3 L279.6,49.6 L277.8,44.1 L274.6,39.5 L270.2,36.1 L265.0,34.1 L259.6,33.8 L254.3,35.0 L249.7,37.8 L246.2,41.7 L244.0,46.5 L243.4,51.7 L244.4,56.7 L246.8,61.2 L250.5,64.7 L255.0,66.9 L259.9,67.5 L264.7,66.7 L269.0,64.3 L272.4,60.8 L274.4,56.5 L275.0,51.7 L274.1,47.1 L271.7,43.0 L268.2,39.9 L264.0,38.1 L259.4,37.8 L255.0,38.9 L251.2,41.4 L248.4,45.0 L246.9,49.2 L246.9,53.6 L248.4,57.8 L251.1,61.3 L254.7,63.6 L259.0,64.7 L263.3,64.2 L267.1,62.4 L270.2,59.4 L272.1,55.6 L272.5,51.4 L271.6,47.3 L269.4,43.8" class="s-line" style="stroke-width:1.2"/><path d="M80.5,183.5 C82.5,178.2 85.9,160.1 92.6,151.3 C99.4,142.6 110.5,135.8 120.9,131.1 C131.3,126.4 143.4,124.7 154.9,123.1 C166.5,121.6 178.3,122.4 190.0,122.0 C201.7,121.6 213.5,122.4 225.1,120.9 C236.6,119.3 248.7,117.6 259.1,112.9 C269.5,108.2 280.6,101.4 287.4,92.7 C294.1,83.9 297.5,65.8 299.5,60.5" class="s-acc" style="stroke-width:3.4"/><line x1="119.8" y1="192.2" x2="260.2" y2="51.8" class="s-acc2" marker-end="url(#f0405-a)" style="stroke-width:2.4"/><text x="233.6" y="104.4" class="t-dim" text-anchor="start">합</text></svg></div>
+      <figcaption><b>그림 4-5.</b> 두 조각으로 나눈 자유 입자의 중간점 적분 \(\int e^{iu^2}du\)(\(u = (y - \bar y)\sqrt{m/(\hbar\varepsilon)}\)). (가) 왼쪽: 피적분 함수의 실수부. 칠한 곳은 위상이 고전 경로의 값에서 \(\tfrac\pi2\) 안에 있는 \(u\)다. (나) 오른쪽: 부분합이 복소평면에 그리는 곡선. 굵은 부분이 (가)의 칠한 구간이고, 바깥은 제자리에서 감긴다. 화살표가 적분의 값 \(\sqrt\pi\,e^{i\pi/4}\)이다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-classical-tube"><div class="box-h">고전 경로 둘레의 관의 굵기</div>
+      <p>자유 입자가 시간 \(T\) 동안 \(x'\)에서 \(x\)로 간다. 가운데 시각에 고전 경로에서 \(y\)만큼 벗어난 점을 지나는 꺾인 경로를 생각한다. (가) 작용은 얼마나 늘어나는가? (나) 위상이 1라디안 달라지는 \(y\)를 구하고, 전자(\(T = 1.00\) ns)와 질량 1.00 μg인 먼지(\(T = 1.00\) s)에서 계산하라.</p>
+      <p><b>풀이.</b> (가) <a class="ref" href="#calc-free-particle-two-slices"></a>의 (1)에 \(\varepsilon = T/2\)를 넣으면 \(\delta S = \tfrac{2m}Ty^2\)이다. 벗어난 거리의 1차 항은 없다.</p>
+      <p>(나) \(\delta S = \hbar\)에서 \(y = \sqrt{\hbar T/(2m)}\)이다. 전자는 \(2.41 \times 10^{-7}\) m, 먼지는 \(2.30 \times 10^{-13}\) m이다.</p>
+      <p><b>확인.</b> 전자의 0.24 μm는 원자 수천 개의 길이여서 슬릿을 두면 경로의 차가 드러난다. 먼지의 값은 원자 크기의 약 400분의 1이라, 이 관 안의 경로를 구별할 방법이 없다. 관은 \(m\)이 크거나 \(T\)가 짧을수록 가늘다.</p>
+      <p><b>어디에 쓰이나.</b> 벗어나는 거리가 \(\sqrt\hbar\)에 비례한다는 이 셈이 고리 전개의 차수를 정한다. 고리 하나마다 \(\hbar\)가 하나 붙는다는 것을 <a href="ch19.html#def-effective-action-qm">19장의 유효 작용</a>에서 본다.</p>
+    </div>
+
+    <h3 id="s5-van-vleck">앞의 인수도 고전역학이 정한다</h3>
+    <p>정상점 둘레의 2차 요동은 앞 절에서 이미 적분했다. \(c(t)\)의 자리에 \(V''(x_{\mathrm{cl}}(t))/m\)을 넣으면 된다. 그러면 답은 \(f(T)\)로 적힌다. 놀라운 것은 \(f(T)\)를 따로 풀지 않아도 \(S_{\mathrm{cl}}\) 하나에서 읽을 수 있다는 점이다. 먼저 고전 작용을 끝점으로 미분한다.</p>
+    <p><b>유도.</b> (1) 고전 경로를 살짝 바꾸면 \(\delta S = \int(\text{운동 방정식})\,\delta x\,dt + [p\,\delta x]_0^T\)이고, 적분은 0이다. 남는 끝값에서 첫 두 줄이 나온다. (2) \(T\)를 늘리며 같은 고전 경로를 따라가면 \(dS_{\mathrm{cl}}/dT = L\)이고, 한편 \(dS_{\mathrm{cl}}/dT = \partial_TS_{\mathrm{cl}} + p\,\dot x\)이므로 셋째 줄은 \(L - p\dot x = -E\)이다.</p>
+    <div class="formula" id="eq-action-endpoint-derivatives">\[ \begin{aligned} \frac{\partial S_{\mathrm{cl}}}{\partial x} &= p(T) \\ \frac{\partial S_{\mathrm{cl}}}{\partial x'} &= -p(0) \\ \frac{\partial S_{\mathrm{cl}}}{\partial T} &= -E \end{aligned} \]</div>
+    <p>(3) \(x'\)에서 처음 속도를 \(dv\)만큼 바꾸어 떠난 경로의 어긋남 \(\delta x(t)\)는 운동 방정식을 고전 경로 둘레에서 1차로 펼친 \(\delta\ddot x = -\tfrac1mV''(x_{\mathrm{cl}})\,\delta x\)를 따르고, 처음에 \(\delta x = 0\), \(\delta\dot x = dv\)이다. 식 <a class="ref" href="#eq-fluctuation-equation"></a>와 같으므로 \(\delta x(T) = f(T)\,dv\)이다. 곧 \(f(T) = m\,\partial x/\partial p(0)\)이다. (4) 식 <a class="ref" href="#eq-action-endpoint-derivatives"></a>의 둘째 줄을 \(x\)로 미분하면 \(\partial^2S_{\mathrm{cl}}/(\partial x\,\partial x') = -\partial p(0)/\partial x = -m/f(T)\)이다. 따라서 초점에 이르기 전에</p>
+    <div class="formula" id="eq-van-vleck-determinant">\[ \begin{aligned} F(T) &= \sqrt{\frac m{2\pi i\hbar f(T)}} \\ &= \sqrt{\frac1{2\pi i\hbar}\Big(-\frac{\partial^2S_{\mathrm{cl}}}{\partial x\,\partial x'}\Big)} \end{aligned} \]</div>
+    <p>이다. 괄호 안을 <span class="term">판 블렉 행렬식</span> <span class="en">(Van Vleck determinant)</span>이라 한다. 여러 차원에서는 끝점의 성분에 대한 행렬 \(-\partial^2S_{\mathrm{cl}}/(\partial x_a\,\partial x'_b)\)의 행렬식이 된다. 제곱하면 뜻이 드러난다.</p>
+    <div class="formula" id="eq-semiclassical-probability">\[ \lvert K\rvert^2dx = \frac1{2\pi\hbar}\Big\lvert\frac{\partial p(0)}{\partial x}\Big\rvert dx = \frac{\lvert dp(0)\rvert}{2\pi\hbar} \]</div>
+    <p>\(x'\)에서 모든 운동량으로 고르게(운동량 \(2\pi\hbar\)마다 하나씩) 떠난 고전 입자들이 시각 \(T\)에 \(dx\)에 있는 수와 같다. \(\lvert K\rvert^2\)은 고전역학의 밀도이고, 양자역학에만 있는 것은 위상이다. 이렇게 고전 작용만으로 적은 전파 인자를 <span class="term">준고전</span> <span class="en">(semiclassical)</span> 전파 인자라 한다.</p>
+    <div class="box thm" id="thm-semiclassical-propagator"><div class="box-h">준고전 전파 인자</div>
+      <p>\(V(x)\)는 매끄러운 실함수이고 2계 이상의 도함수가 저마다 유계라 하자. \(T\)가 충분히 짧으면 모든 \(x'\), \(x\)에 대해 둘을 잇는 고전 경로가 하나뿐이고</p>
+      <div class="formula" id="eq-semiclassical-propagator">\[ \begin{aligned} &K(x, T; x', 0) \\ &= \sqrt{\frac1{2\pi i\hbar}\Big(-\frac{\partial^2S_{\mathrm{cl}}}{\partial x\,\partial x'}\Big)}\;e^{iS_{\mathrm{cl}}/\hbar}\,(1 + \hbar r) \end{aligned} \]</div>
+      <p>이다. \(r\)는 \(x\), \(x'\), \(\hbar\)(\(0 &lt; \hbar \le 1\))에 고르게 유계다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>(1) \(N\)을 고정하고 여러 변수의 정상 위상 공식을 쓴다. 헤세 행렬은 식 <a class="ref" href="#eq-fluctuation-action"></a>의 \(\mathsf B\)에 \(c_j = V''(\bar x_j)/m\)을 넣은 것이고, 선도 항은 식 <a class="ref" href="#eq-discrete-fluctuation-factor"></a>이다. (2) \(N \to \infty\)에서 \(\varepsilon\det\mathsf B \to f(T)\)이고, 이것이 판 블렉 행렬식이다. (3) 어려운 곳은 나머지가 \(N\)에 대해 고르게 \(O(\hbar)\)라는 것이다. 변수가 늘면 정상 위상의 오차도 늘 수 있기 때문이다. \(V''\)이 유계이고 \(T\)가 짧다는 조건으로 이것을 막는다.</p>
+        <p>출처: D. Fujiwara, <i>Stationary Phase Method, Feynman Path Integrals and Integration by Parts Formula</i>, 교토대학 수리해석연구소 강구록 1797 (2012) 86–114쪽의 가정 1.1, 정리 3.1과 3.3. 그 글은 \(m = 1\), \(\nu = 1/\hbar\)로 쓰고, 조각마다 곧은 선 대신 짧은 고전 경로를 이어 시간을 분할한다.</p>
+      </details>
+    </div>
+    <p>이 가정 아래에서는 시간 분할의 핵 자체가 \(x\), \(x'\)마다 고르게 수렴한다(조각마다 짧은 고전 경로를 이은 분할에서. 출처는 위의 정리 3.3이다). \(V\)가 2차식 이하이면 \(r = 0\)이고 앞 절의 정확한 결과로 돌아간다. 2차식이 아닌 예는 <a class="ref" href="#prob-code-classical-path-newton"></a>에서 계산한다. \(V = 1 - \cos x\), \(T = 2\)에서(고유함수의 합을 수렴시키려고 \(T - 0.2i\)로 옮겨 견준다) 식 <a class="ref" href="#eq-semiclassical-propagator"></a>의 상대 오차는 \(\hbar = 1, \tfrac12, \tfrac14, \tfrac18\)에서 1.6%, 0.66%, 0.29%, 0.13%로 \(\hbar\)에 거의 비례한다. \(gx^4\)처럼 \(V''\)이 유계가 아니면 정리의 가정 밖이다. 그때는 아무리 짧은 \(T\)에도 두 점을 잇는 고전 경로가 무수히 많다. 빠르게 떠날수록 벽에서 빨리 되돌아와 그 시간 안에 몇 번이든 오갈 수 있기 때문이다.</p>
+    <p>\(T\)가 길어지면 고전 경로가 여럿이 되고 초점도 지난다. 초점 자체에 있지 않으면, 경로 \(b\)마다 작용 \(S_b\)와 지난 초점의 수 \(\nu_b\)를 셈해 더한다.</p>
+    <div class="formula" id="eq-semiclassical-sum">\[ \begin{aligned} K &\sim \sum_b\frac{e^{-i\pi\nu_b/2}}{\sqrt{2\pi i\hbar}}\Big\lvert\frac{\partial^2S_b}{\partial x\,\partial x'}\Big\rvert^{1/2}e^{iS_b/\hbar} \\ &\quad (\hbar \to 0^+) \end{aligned} \]</div>
+    <p>이 식은 증명 없이 쓴다(R. G. Littlejohn, <i>Physics 221A</i> 강의록 Notes 9, 2021–22학년도 판의 식 (85). 거기의 \(\mu\)가 여기의 \(\nu\)다). 다음 예에서는 이 합이 정확하고, 다른 방법으로 확인할 수 있다.</p>
+    <div class="box ex" id="ex-ring-winding"><div class="box-h">고리 위의 입자: 감긴 수의 합</div>
+      <p>둘레가 \(\ell\)인 고리 위에서 자유롭게 움직이는 입자를 생각한다. (가) 두 점을 잇는 고전 경로를 모두 적고 전파 인자를 합으로 써라. (나) 고유함수 전개와 같음을 보여라.</p>
+      <p><b>풀이.</b> (가) 고리를 펴서 직선으로 보면 \(x\)와 \(x + w\ell\)(\(w\)는 정수)은 같은 점이다. \(x'\)에서 \(x\)로 가는 고전 경로는 고리를 \(w\)번 감는 등속 운동으로, <span class="term">감긴 수</span> <span class="en">(winding number)</span> \(w\)마다 하나씩 있다. 저마다 자유 입자의 경로이므로 앞의 인수가 같고 초점이 없다.</p>
+      <div class="formula" id="eq-ring-winding-sum">\[ \begin{aligned} K &= \sqrt{\frac m{2\pi i\hbar T}}\sum_{w=-\infty}^\infty \\ &\quad \times \exp\Big[\frac{im(x - x' + w\ell)^2}{2\hbar T}\Big] \end{aligned} \]</div>
+      <p>(나) 고유함수는 \(e^{ik_nx}/\sqrt\ell\), \(k_n = 2\pi n/\ell\)이다. \(K_0(y)\)를 자유 전파 인자라 하고 \(\sum_wK_0(y + w\ell)\)에 \(K_0(y) = \int\tfrac{dk}{2\pi}\,e^{iky - i\hbar k^2T/(2m)}\)을 넣는다. <a href="../../math-phys/chapters/ch15.html#eq-poisson-summation">학부 15장의 푸아송 합 공식</a>에서 \(\sum_we^{ikw\ell} = \tfrac{2\pi}\ell\sum_n\delta(k - k_n)\)이므로</p>
+      <div class="formula">\[ \sum_wK_0(y + w\ell) = \frac1\ell\sum_ne^{ik_ny - i\hbar k_n^2T/(2m)} \]</div>
+      <p>이고, 오른쪽이 고유함수 전개다.</p>
+      <p><b>확인.</b> 두 합 모두 \(T \to T - i\eta\)에서 수렴한다. \(\hbar = m = 1\), \(\ell = 2.3\), \(T = 1.1 - 0.05i\), \(y = 0.6\)에서 둘 다 \(0.758474 - 0.294291i\)다. 감긴 수의 합은 짧은 시간에, 준위의 합은 긴 시간에 적은 항으로 충분하다(허수 시간에서 그렇다).</p>
+      <p><b>어디에 쓰이나.</b> 고리에 자기력선 다발을 꿰면 감긴 수 \(w\)마다 위상이 \(w\)배로 붙고, 준위가 옮겨 간다(<a href="ch09.html#eq-aharonov-bohm-ring">9장의 플럭스가 꿰인 고리</a>).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 4.6 -->
+  <section id="s6">
+    <h2>연산자 순서와 중점 규칙</h2>
+    <p>경로적분에는 연산자가 없다. 위치도 운동량도 보통의 수라 순서를 바꾸어 곱해도 된다. 그런데 3장에서 보았듯 고전 해밀토니안의 \(xp\)를 연산자로 옮기려면 \(\hat x\hat p\)와 \(\hat p\hat x\) 가운데 하나를, 또는 그 평균을 골라야 하고, 둘은 \(i\hbar\)만큼 다르다. 이것이 <span class="term">연산자 순서</span> <span class="en">(operator ordering)</span>의 문제다. 이 차이는 경로적분의 어디에 숨어 있는가? 자기장 속의 전하에서 이것은 실제 문제가 된다. 작용에 \(\dot{\mathbf r}\cdot\mathbf A(\mathbf r)\)가 있어, 조각마다 \(\mathbf A\)를 어느 점에서 잴지 정해야 식을 적을 수 있기 때문이다.</p>
+    <h3 id="s6-weyl">중점은 어느 순서인가</h3>
+    <div class="box def" id="def-weyl-ordering"><div class="box-h">바일 순서</div>
+      <p>\(x\)와 \(p\)의 다항식 \(h(x, p)\)에서(여기서 \(h\)는 플랑크 상수가 아니라 고전 해밀토니안 같은 다항식이다), 단항식 \(x^kp^l\)을 \(\hat x\) \(k\)개와 \(\hat p\) \(l\)개를 늘어놓는 모든 순서의 평균으로 바꾸어 얻은 연산자를 \(h_W\)라 쓰고, 이 규칙을 <span class="term">바일 순서</span> <span class="en">(Weyl ordering)</span>라 한다. 예를 들어 \((xp)_W = \tfrac12(\hat x\hat p + \hat p\hat x)\)이다.</p>
+    </div>
+    <p>\(h\)가 실수이면 \(h_W\)는 에르미트 꼴이다. \(x\)만의 함수와 \(p\)만의 함수의 합에서는 순서의 문제가 없으므로 \(p^2/(2m) + V(x)\)는 그대로다. 한편 조각마다 \(x\)에 기대는 양을 두 끝의 중점 \(\bar x = \tfrac12(x + y)\)에서 재는 규칙을 <span class="term">중점 규칙</span> <span class="en">(midpoint rule)</span>이라 한다. 다음 정리는 둘이 같은 것이라고 말한다.</p>
+    <div class="box thm" id="thm-weyl-midpoint"><div class="box-h">바일 순서와 중점 규칙</div>
+      <p>다항식 \(h(x, p)\)에 대해 \(h_W\)의 핵은 다음과 같다. 곧 \(h\)의 \(x\)를 두 끝의 중점에서 재는 것이 바일 순서다.</p>
+      <div class="formula" id="eq-midpoint-rule">\[ \begin{aligned} \langle x\vert h_W\vert y\rangle &= \int\frac{dp}{2\pi\hbar}\,e^{ip(x - y)/\hbar} \\ &\quad \times h\Big(\frac{x + y}2,\,p\Big) \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) 모든 순서의 평균은 거듭제곱 하나로 만들 수 있다. \((\alpha\hat x + \beta\hat p)^n\)을 펼치면 \(\alpha^k\beta^{n-k}\)의 계수는 \(\hat x\)가 \(k\)개인 모든 순서의 합이므로 \(\binom nk\,(x^kp^{n-k})_W\)이다. 따라서 \(h = e^{i(\alpha x + \beta p)/\hbar}\)에서 식을 확인하고 \(\alpha\), \(\beta\)의 거듭제곱마다 견주면 모든 단항식에서 확인한 것이다. (2) \([\hat x, \hat p] = i\hbar\)는 수이므로 <a href="../../math-phys-grad/chapters/ch03.html#eq-bch-formula">대학원 수리 3장의 베이커-캠벨-하우스도르프 공식</a>이 첫 교환자에서 끊기고 \(e^{i(\alpha\hat x + \beta\hat p)/\hbar} = e^{i\alpha\hat x/(2\hbar)}\,e^{i\beta\hat p/\hbar}\,e^{i\alpha\hat x/(2\hbar)}\)이다. (3) \(e^{i\beta\hat p/\hbar}\lvert y\rangle = \lvert y - \beta\rangle\)이므로</p>
+    <div class="formula">\[ \begin{aligned} &\langle x\vert e^{\frac i\hbar(\alpha\hat x + \beta\hat p)}\vert y\rangle \\ &= e^{\frac{i\alpha}\hbar\frac{x + y}2}\,\delta(x - y + \beta) \\ &= \int\frac{dp}{2\pi\hbar}\,e^{\frac i\hbar p(x - y)}\,e^{\frac i\hbar(\alpha\frac{x + y}2 + \beta p)} \end{aligned} \]</div>
+    <p>이다. 마지막 줄이 식 <a class="ref" href="#eq-midpoint-rule"></a>의 오른쪽이다. ∎</p>
+    <p>그러므로 짧은 시간의 핵을 \(e^{\frac i\hbar[p(x - y) - \varepsilon h(\bar x, p)]}\)로 쓰면, \(\bar x\)를 중점으로 잡은 것은 바일 순서의 해밀토니안을, 도착점 \(x\)로 잡은 것은 \(\hat x\)를 모두 왼쪽에, 출발점 \(y\)로 잡은 것은 모두 오른쪽에 둔 해밀토니안을 고른 것이다. 순서의 선택은 사라지지 않고 "어느 점에서 재는가"로 옮겨 갔다.</p>
+
+    <h3 id="s6-vector-potential">벡터 퍼텐셜</h3>
+    <p>전하 \(q\)인 입자의 라그랑지안은 \(L = \tfrac12m\dot{\mathbf r}^2 + q\,\dot{\mathbf r}\cdot\mathbf A - q\phi\)이다. 고전 전자기학에서 빌려 쓴다. 이 라그랑지안이 로런츠 힘을 준다는 것은 <a href="../../math-phys/chapters/ch21.html#prob-charge-magnetic">학부 21장의 자기장 속 전하 문제</a>가 균일한 자기장에서 확인했고, 단위와 게이지는 9장에서 정리한다. 이 절에서 \(\phi\)는 스칼라 퍼텐셜이다. 조각마다 \(\mathbf A\)를 중점에서 재면</p>
+    <div class="formula" id="eq-path-integral-vector-potential">\[ \begin{aligned} S_N &= \sum_{j=1}^N\Big[\frac{m\boldsymbol\Delta_j^2}{2\varepsilon} + q\,\boldsymbol\Delta_j\cdot\mathbf A(\bar{\mathbf r}_j) \\ &\qquad - \varepsilon q\,\phi(\bar{\mathbf r}_j)\Big] \\ \boldsymbol\Delta_j &= \mathbf r_j - \mathbf r_{j-1} \\ \bar{\mathbf r}_j &= \tfrac12(\mathbf r_j + \mathbf r_{j-1}) \end{aligned} \]</div>
+    <p>이다. 3차원이라 측도의 인수는 조각마다 \(\big(\tfrac m{2\pi i\hbar\varepsilon}\big)^{3/2}\)이다. 이 작용이 어느 해밀토니안에 해당하는지, 조각 하나가 파동함수를 어떻게 바꾸는지 보고 정하자.</p>
+    <p><b>유도.</b> (1) 도착점을 \(\mathbf r\), 출발점을 \(\mathbf r - \boldsymbol\Delta\)라 하면 중점은 \(\mathbf r - \tfrac12\boldsymbol\Delta\)이다. \(\psi(\mathbf r, t + \varepsilon)\)는 \(e^{im\boldsymbol\Delta^2/(2\hbar\varepsilon)}\)을 무게로 한 다음 양의 적분이다.</p>
+    <div class="formula">\[ e^{\frac{iq}\hbar\boldsymbol\Delta\cdot\mathbf A(\mathbf r - \frac12\boldsymbol\Delta) - \frac{i\varepsilon q}\hbar\phi}\;\psi(\mathbf r - \boldsymbol\Delta, t) \]</div>
+    <p>(2) \(\varepsilon\)의 1차까지 펼친다. 식 <a class="ref" href="#eq-step-variance"></a>에서 \(\Delta_a\Delta_b\)의 평균이 \(\tfrac{i\hbar\varepsilon}m\delta_{ab}\)이므로 \(\boldsymbol\Delta\)의 2차 항까지 남겨야 한다. 지수에서 \(\boldsymbol\Delta\cdot\mathbf A(\mathbf r - \tfrac12\boldsymbol\Delta) = \boldsymbol\Delta\cdot\mathbf A - \tfrac12\Delta_a\Delta_b\,\partial_bA_a\)이다(되풀이된 지수는 더한다). 2차 항을 모으면</p>
+    <div class="formula">\[ \begin{aligned} \Delta_a\Delta_b\Big[&\tfrac12\partial_a\partial_b\psi - \tfrac{iq}\hbar A_a\,\partial_b\psi \\ &- \tfrac{iq}{2\hbar}(\partial_bA_a)\psi - \tfrac{q^2}{2\hbar^2}A_aA_b\psi\Big] \end{aligned} \]</div>
+    <p>이다. (3) 평균을 넣고 양변에 \(i\hbar/\varepsilon\)을 곱해 \(\varepsilon \to 0\)으로 보낸다.</p>
+    <div class="formula" id="eq-path-integral-minimal-coupling">\[ \begin{aligned} i\hbar\,\frac{\partial\psi}{\partial t} &= -\frac{\hbar^2}{2m}\nabla^2\psi + \frac{i\hbar q}m\mathbf A\cdot\nabla\psi \\ &\quad + \frac{i\hbar q}{2m}(\nabla\cdot\mathbf A)\psi + \frac{q^2\mathbf A^2}{2m}\psi + q\phi\,\psi \\ &= \Big[\frac1{2m}(\mathbf p - q\mathbf A)^2 + q\phi\Big]\psi \end{aligned} \]</div>
+    <p>마지막 등호는 \((\mathbf p\cdot\mathbf A)\psi = -i\hbar\nabla\cdot(\mathbf A\psi)\)를 펼친 것이다. 중점 규칙은 \(\tfrac12(\mathbf p\cdot\mathbf A + \mathbf A\cdot\mathbf p)\)의 순서, 곧 에르미트이고 <a href="ch09.html#eq-minimal-coupling-hamiltonian">9장의 최소 결합 해밀토니안</a>인 것을 준다. 도착점에서 쟀다면 \(\partial_bA_a\) 항이 사라져 \(\nabla\cdot\mathbf A\) 항이 없고, 출발점에서 쟀다면 그 항이 두 배가 된다. \(\varepsilon\)의 크기인 \(\Delta^2\)이 조각 \(1/\varepsilon\)개만큼 모여 유한한 차이를 남긴다. 반면 \(V\)와 \(\phi\)에는 이미 \(\varepsilon\)이 곱해져 있어, 어디에서 재든 차이는 \(\varepsilon\Delta\)의 크기이고 모여도 사라진다.</p>
+    <div class="box ex" id="ex-midpoint-gauge"><div class="box-h">없어야 할 퍼텐셜로 하는 시험</div>
+      <p>1차원에서 \(A(x) = bx\)를 생각한다(\(b\)는 상수). \(A = \chi'(x)\), \(\chi = \tfrac12bx^2\)이므로 자기장은 없고 확률에 아무 영향도 없어야 한다. 자유 입자의 이산 작용에 \(q\sum_jA\,\Delta_j\)를 더한다. (가) 중점에서 재면 전파 인자는 어떻게 바뀌는가? (나) 출발점에서 재면?</p>
+      <p><b>풀이.</b> (가) \(b\,\tfrac{x_j + x_{j-1}}2(x_j - x_{j-1}) = \tfrac b2(x_j^2 - x_{j-1}^2)\)은 이웃끼리 지워져 합이 \(\chi(x) - \chi(x')\)이다. \(N\)이 얼마든 정확히</p>
+      <div class="formula" id="eq-gauge-transformed-propagator">\[ K \to e^{iq\chi(x)/\hbar}\,K\,e^{-iq\chi(x')/\hbar} \]</div>
+      <p>이고, 끝점의 위상만 바뀌어 확률은 그대로다.</p>
+      <p>(나) \(b\,x_{j-1}\Delta_j = \tfrac b2(x_j^2 - x_{j-1}^2) - \tfrac b2\Delta_j^2\)이다. 남는 항 \(-\tfrac{qb}2\Delta_j^2\)은 조각마다 질량을 \(m\)에서 \(m - qb\varepsilon\)으로 바꾸는 것과 같다. 측도의 인수는 \(m\)으로 두었으므로 조각마다 \((1 - qb\varepsilon/m)^{-1/2}\)이 더 곱해지고, \(N\)개가 모이면 \(e^{qbT/(2m)}\)이 된다. 확률이 \(e^{qbT/m}\)배가 되어 보존되지 않는다.</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-path-integral-minimal-coupling"></a>에서 \(\nabla\cdot\mathbf A = b\)인 항을 두 배로 한 해밀토니안은 \(+\tfrac{i\hbar qb}{2m}\)이라는 허수 상수를 더 갖는다. \(e^{-iHT/\hbar}\)에 넣으면 \(e^{qbT/(2m)}\)으로 (나)와 같다. 이산 합 \(\sum x_{j-1}\Delta_j\)와 \(\int x\,dx\)의 차이가 \(\tfrac12\sum\Delta_j^2\)이고, 매끄러운 경로에서는 0으로 가지만 여기서는 \(\tfrac{i\hbar T}{2m}\)로 남는다.</p>
+      <p><b>어디에 쓰이나.</b> (가)가 성립하는 것이 <a href="ch09.html#thm-gauge-covariance-schrodinger">9장의 게이지 공변성</a>이다. 공간까지 격자로 나눈 게이지 이론이 이웃한 점을 잇는 위상 \(e^{iqA\Delta/\hbar}\)를 기본 변수로 삼는 것도 이 성질을 조각낸 채로 지키려는 것이다.</p>
+    </div>
+    <div class="callout deep"><strong>굽은 공간과 일반적인 순서</strong><p>확률 과정의 적분에서 출발점에서 재는 것을 이토 적분, 중점에서 재는 것을 스트라토노비치 적분이라 부르고, 보통의 미적분 규칙을 지키는 것은 뒤의 것이다. 운동 에너지가 \(g^{ij}(x)p_ip_j/(2m)\)처럼 위치에 기대는 굽은 공간에서는 \(\Delta^4/\varepsilon\)까지 셈해야 하고, 규칙에 따라 \(\hbar^2\)과 곡률에 비례하는 퍼텐셜이 더해진다. 어느 항이 옳은지는 작용만으로 정해지지 않고, 해밀토니안의 순서를 따로 정해야 한다. 이 책은 이 경우를 다루지 않는다. 스핀이나 페르미온처럼 위치 켓이 없는 자유도의 경로적분은 결맞음 상태의 완비성으로 시간을 나누며, <a href="../../math-phys-grad/chapters/ch20.html#thm-fermion-coherent-states">대학원 수리 20장의 페르미온 결맞음 상태</a>와 『양자장론』 8장이 맡는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.7 -->
+  <section id="s7">
+    <h2>상관 함수와 시간 순서 곱</h2>
+    <p>전파 인자는 처음과 끝만 말한다. 그 사이에 무슨 일이 있었는지는 어떻게 묻는가? 경로적분이라면 자연스러운 질문이 있다. 경로마다 시각 \(t_1\)의 자리 \(x(t_1)\)을 곱해 더하면 무엇이 나오는가? 적분 안의 \(x(t_1)x(t_2)\)는 수의 곱이라 순서가 없는데, 연산자로 돌아가면 순서가 있어야 한다. 어느 순서가 나오는지 보면, 장론이 왜 시간 순서 곱이라는 모양을 기본 재료로 삼는지 알게 된다.</p>
+    <div class="box def" id="def-time-ordered-product"><div class="box-h">시간 순서 곱</div>
+      <p>하이젠베르크 묘사의 두 연산자 \(A_H(t_1)\), \(B_H(t_2)\)를 늦은 시각의 것이 왼쪽에 오게 곱한 것을 <span class="term">시간 순서 곱</span> <span class="en">(time-ordered product)</span>이라 한다.</p>
+      <div class="formula" id="eq-time-ordered-product">\[ \begin{aligned} &\mathcal T\{A_H(t_1)B_H(t_2)\} \\ &= \Theta(t_1 - t_2)\,A_H(t_1)B_H(t_2) \\ &\quad + \Theta(t_2 - t_1)\,B_H(t_2)A_H(t_1) \end{aligned} \]</div>
+      <p>셋 이상도 늦은 것부터 왼쪽에 늘어놓는다. \(\mathcal T\) 안에서는 순서를 바꾸어 적어도 같은 연산자다.</p>
+    </div>
+    <div class="box thm" id="thm-time-ordered-path-integral"><div class="box-h">시간 순서 곱의 경로적분 표현</div>
+      <p>\(0 &lt; t_1, t_2 &lt; T\)이고 \(t_1 \ne t_2\)이면</p>
+      <div class="formula" id="eq-path-integral-correlator">\[ \begin{aligned} &\langle x\vert U(T)\,\mathcal T\{\hat x_H(t_1)\,\hat x_H(t_2)\}\vert x'\rangle \\ &= \int_{x(0) = x'}^{x(T) = x}\mathcal Dx\;x(t_1)\,x(t_2)\,e^{iS[x]/\hbar} \end{aligned} \]</div>
+      <p>이다. \(\hat x_H(t) = U^\dagger(t)\,\hat x\,U(t)\)이고, 위치를 셋 이상 끼워도 같다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(t_1\)과 \(t_2\)가 격자의 시각 \(t_j\), \(t_l\)이 되게 조각낸다(격자에 놓이지 않으면 가장 가까운 격자 시각으로 바꾸고, \(N \to \infty\)에서 차이는 사라진다). 오른쪽은 식 <a class="ref" href="#eq-time-sliced-composition"></a>의 적분에 \(x_jx_l\)을 곱한 것이다. (2) \(x_j\)에 대한 적분은 그 시각에 끼워 넣은 완비성에서 왔다. 거기에 \(x_j\)가 곱해지면</p>
+    <div class="formula">\[ \int dx_j\,\lvert x_j\rangle\,x_j\,\langle x_j\rvert = \hat x \]</div>
+    <p>이므로 1 대신 연산자 \(\hat x\)가 끼워진다. (3) \(t_1 > t_2\)이면 적분 전체는 \(\langle x\vert U(T - t_1)\,\hat x\,U(t_1 - t_2)\,\hat x\,U(t_2)\vert x'\rangle\)이고, \(U(T - t_1) = U(T)U^\dagger(t_1)\)과 \(U(t_1 - t_2) = U(t_1)U^\dagger(t_2)\)를 넣으면 \(\langle x\vert U(T)\,\hat x_H(t_1)\,\hat x_H(t_2)\vert x'\rangle\)이다. \(t_1 &lt; t_2\)이면 조각이 놓인 순서가 반대라 \(\hat x_H(t_2)\)가 왼쪽에 온다. 두 경우를 합친 것이 시간 순서 곱이다. ∎</p>
+    <p>순서를 정한 것은 우리가 아니라 조각의 배열이다. 늦은 조각은 언제나 왼쪽에 있다. 그러면 같은 시각의 교환 관계는 어디로 갔는가? 이웃한 두 조각을 견주면 나온다.</p>
+    <div class="box ex" id="ex-commutator-from-paths"><div class="box-h">경로에서 되찾는 \([\hat x, \hat p] = i\hbar\)</div>
+      <p>(가) \(m(x_{j+1} - x_j)/\varepsilon\)을 적분 안에 끼우면 어떤 연산자가 되는가? (나) 여기에 \(x_{j+1}\)을 곱한 것과 \(x_j\)를 곱한 것의 차를 구하라.</p>
+      <p><b>풀이.</b> (가) 조각 하나만 본다. \(\Delta = x_{j+1} - x_j\)로 두고 이 조각을 파동함수에 작용시키면 \(\int d\Delta\,K_\varepsilon\,\tfrac{m\Delta}\varepsilon\,\psi(x - \Delta)\)이다. \(\psi(x - \Delta) = \psi - \Delta\,\psi' + \cdots\)를 넣고 식 <a class="ref" href="#eq-step-variance"></a>을 쓰면</p>
+      <div class="formula">\[ -\frac m\varepsilon\cdot\frac{i\hbar\varepsilon}m\,\psi' = -i\hbar\,\psi' \]</div>
+      <p>로, 운동량 연산자다. 퍼텐셜의 위상은 \(\varepsilon\)만큼 작은 차이만 준다.</p>
+      <p>(나) \(x_{j+1}\)은 이 조각보다 늦고 \(x_j\)는 이르다. 따라서 \(x_{j+1}\)을 곱한 것은 \(\hat x\hat p\), \(x_j\)를 곱한 것은 \(\hat p\hat x\)이다. 차는</p>
+      <div class="formula" id="eq-commutator-from-paths">\[ \begin{aligned} &(x_{j+1} - x_j)\,\frac{m(x_{j+1} - x_j)}\varepsilon \\ &= \frac{m\Delta^2}\varepsilon \;\to\; i\hbar \end{aligned} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> 매끄러운 경로라면 \(m\Delta^2/\varepsilon\)은 \(\varepsilon\)에 비례해 사라지고 교환 관계도 없다. 비가환성은 경로가 들쭉날쭉한 데에 들어 있다. \(m \to \infty\)에서도 \(i\hbar\)는 그대로이고 \([\hat x, \dot{\hat x}] = i\hbar/m\)이 사라진다.</p>
+      <p><b>어디에 쓰이나.</b> 장론에서도 장의 정준 교환 관계는 시간 순서 곱을 \(t_1 \to t_2^+\)와 \(t_1 \to t_2^-\)로 보낸 차에서 읽는다. 『양자장론』 5장이 두 형식을 이을 때 쓰는 길이다.</p>
+    </div>
+
+    <h3 id="s7-vacuum">바닥 상태의 상관 함수</h3>
+    <p>끝점 \(x\), \(x'\)는 대개 관심 밖이다. 원하는 것은 바닥 상태에서의 평균이다. 경로를 \(-\tfrac T2\)에서 \(\tfrac T2\)까지 잡고, 시간을 아주 길게 하되 \(T \to T(1 - i\delta)\)로 조금 기울인다(\(\delta > 0\)). \(t_1 > t_2\)라 하면 식 <a class="ref" href="#eq-path-integral-correlator"></a>의 왼쪽은 \(U(\tfrac T2 - t_1)\,\hat x\,U(t_1 - t_2)\,\hat x\,U(t_2 + \tfrac T2)\)의 행렬 원소다. 양 끝의 \(U\)를 고유 상태로 펼치면 준위 \(n\)의 항에는 \(e^{-iE_nT(1 - i\delta)/(2\hbar)}\)가 있고, 바닥 상태에 견주어 \(e^{-(E_n - E_0)T\delta/(2\hbar)}\)만큼 작다. 바닥 준위가 축퇴하지 않고 그 위에 틈이 있으면 \(T \to \infty\)에서 \(\lvert0\rangle\langle0\rvert\)만 남는다. 남은 인수 \(\varphi_0(x)\,\varphi_0^*(x')\,e^{-iE_0T(1 - i\delta)/\hbar}\)은 위치를 끼우지 않은 적분에도 똑같이 있으므로 비를 취하면 지워진다.</p>
+    <div class="formula" id="eq-vacuum-correlator">\[ \begin{aligned} &\langle0\vert\mathcal T\{\hat x_H(t_1)\hat x_H(t_2)\}\vert0\rangle \\ &= \lim_{T\to\infty(1 - i\delta)}\frac{\int\mathcal Dx\,x(t_1)x(t_2)\,e^{iS/\hbar}}{\int\mathcal Dx\,e^{iS/\hbar}} \end{aligned} \]</div>
+    <p>끝점이 무엇이든 같고, 발산하던 측도의 인수도 지워진다. 규격화를 몰라도 되는 양이라 장론은 대부분의 계산을 이 비로 한다. 시간을 조금 기울이는 대신 아예 \(-i\)쪽으로 돌린 것이 18장의 허수 시간이다.</p>
+    <div class="box ex" id="ex-oscillator-two-point"><div class="box-h">진동자의 두 시각 상관 함수</div>
+      <p>진동자의 바닥 상태에서 \(G(t) = \langle0\vert\mathcal T\{\hat x_H(t)\,\hat x_H(0)\}\vert0\rangle\)을 (가) 사다리 연산자로, (나) 경로적분의 2차식으로 구하라. (다) 푸리에 변환을 구하라.</p>
+      <p><b>풀이.</b> (가) \(\hat x_H(t) = \sqrt{\tfrac\hbar{2m\omega}}\,(ae^{-i\omega t} + a^\dagger e^{i\omega t})\)이다. \(t > 0\)이면 오른쪽의 \(a^\dagger\)가 준위 1로 올리고 왼쪽의 \(a\)가 내리는 항만 남아 \(\tfrac\hbar{2m\omega}e^{-i\omega t}\)이다. \(t &lt; 0\)이면 두 연산자의 자리가 바뀐다.</p>
+      <div class="formula" id="eq-oscillator-two-point">\[ G(t) = \frac\hbar{2m\omega}\,e^{-i\omega\lvert t\rvert} \]</div>
+      <p>(나) 부분 적분하면 \(S = -\tfrac m2\int x\,\big(\tfrac{d^2}{dt^2} + \omega^2\big)x\,dt\)이다. 무게를 \(e^{-\frac12x\cdot A\cdot x}\)로 쓰면 \(A = \tfrac{im}\hbar\big(\tfrac{d^2}{dt^2} + \omega^2\big)\)이다. 시간을 기울이면 \(A\)의 실수부가 양이 되어 가우스 적분을 쓸 수 있고, 거기서 \(x(t)x(0)\)의 평균은 \(A^{-1}\)의 핵이다(<a href="../../math-phys-grad/chapters/ch19.html#thm-wick-gaussian">대학원 수리 19장의 윅 정리</a>). 곧</p>
+      <div class="formula" id="eq-two-point-green-equation">\[ \Big(\frac{d^2}{dt^2} + \omega^2\Big)G(t) = -\frac{i\hbar}m\,\delta(t) \]</div>
+      <p>이다. (가)의 답은 \(t \ne 0\)에서 왼쪽이 0이고, \(t = 0\)에서 도함수가 \(\tfrac\hbar{2m\omega}(-2i\omega) = -\tfrac{i\hbar}m\)만큼 뛰어 이 식을 만족한다. 이 방정식의 해는 여럿이고, 시간을 기울인 방향이 \(e^{-i\omega\lvert t\rvert}\)를 고른다. (다) 두 반직선에서 따로 적분하면</p>
+      <div class="formula" id="eq-oscillator-two-point-fourier">\[ \int dt\,e^{i\omega't}\,G(t) = \frac{i\hbar}m\,\frac1{\omega'^2 - \omega^2 + i0} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> \(t = 0\)에서 \(G = \tfrac\hbar{2m\omega}\)로 바닥 상태의 \((\Delta x)^2\)과 같다. \(\hbar = m = 1\)이면 <a href="../../math-phys-grad/chapters/ch12.html#eq-feynman-oscillator">대학원 수리 12장의 파인만 그린 함수</a> \(G_F = \tfrac i{2\omega}e^{-i\omega\lvert t\rvert}\)에 \(-i\)를 곱한 것이다. 상관 함수의 극 \(\omega' = \pm\omega\)가 준위의 간격 \(E_1 - E_0 = \hbar\omega\)를 알려 준다.</p>
+      <p><b>어디에 쓰이나.</b> \(t = -i\tau\)로 돌리면 \(\tfrac\hbar{2m\omega}e^{-\omega\lvert\tau\rvert}\)로, <a href="ch18.html#eq-oscillator-euclidean-correlator">18장의 유클리드 상관 함수</a>가 된다. 『양자장론』에서는 파수마다 있는 진동자의 \(G(t)\)를 모은 것이 스칼라장의 파인만 전파 함수다. 두 점 함수의 극에서 간격을 읽는 일은 <a href="ch19.html#eq-gap-from-gamma2">19장의 \(\Gamma^{(2)}\)의 영점과 간격</a>에서 비조화 진동자로 넓힌다.</p>
+    </div>
+    <div class="callout warn"><strong>미분은 \(\mathcal T\) 바깥에 있다</strong><p>경로적분에 \(\dot x(t_1)x(t_2)\)를 끼운 것은 \(\langle\mathcal T\{x(t_1)x(t_2)\}\rangle\)을 계산한 뒤 \(t_1\)으로 미분한 것이다. 조각에서는 차분이고, 차분은 적분 밖으로 나온다. 연산자를 먼저 미분하고 시간 순서로 놓은 것과는 \(t_1 = t_2\)에서 다르다. 두 번 미분하면 계단 함수의 미분이 교환자를 만들어 \(-\tfrac{i\hbar}m\delta(t_1 - t_2)\)가 더 생긴다. 식 <a class="ref" href="#eq-two-point-green-equation"></a>의 오른쪽이 그것이다(<a class="ref" href="#prob-schwinger-dyson-contact"></a>).</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li><b>합성 성질</b>: \(K(x, t; x', t') = \int dy\,K(x, t; y, s)\,K(y, s; x', t')\). 재지 않은 중간 자리마다 진폭을 더한다. 시간을 \(N\)조각으로 나누고 조각마다 \(p^2/(2m)\)과 \(V\)를 따로 적은 오차는 \(N \to \infty\)에서 사라진다(<a class="ref" href="#thm-trotter-product"></a>).</li>
+      <li><b>경로적분</b>: \(K = \int\mathcal Dx\,e^{iS[x]/\hbar}\)이고, 측도는 \(\big(\tfrac m{2\pi i\hbar\varepsilon}\big)^{N/2}\prod_{j=1}^{N-1}dx_j\)의 극한이다. 인수는 조각마다 하나, 적분은 중간 점마다 하나다. 진동 적분은 \(T \to T - i\eta\)로 읽는다. 운동량 적분을 남겨 두면 지수는 \(\tfrac i\hbar\int(p\dot x - H)dt\)다.</li>
+      <li><b>경로의 거칠기</b>: 한 조각의 걸음은 \(\sqrt{\hbar\varepsilon/m}\)의 크기이고 \(\Delta^2\)은 \(i\hbar\varepsilon/m\)으로 센다. 교환 관계와 연산자 순서가 모두 여기에 들어 있다.</li>
+      <li><b>2차 작용</b>은 정확히 풀린다: \(K = F(T)\,e^{iS_{\mathrm{cl}}/\hbar}\). 요동 인자는 \(\ddot f = -c(t)f\), \(f(0) = 0\), \(\dot f(0) = 1\)의 해로 \(e^{-i\pi\nu/2}\sqrt{m/(2\pi i\hbar\lvert f(T)\rvert)}\)이고(\(\nu\)는 \(f\)의 영점의 수) 끝점과 외력에 기대지 않는다.</li>
+      <li><b>조화 진동자</b>: \(F(T) = \sqrt{m\omega/(2\pi i\hbar\sin\omega T)}\), \(S_{\mathrm{cl}} = \tfrac{m\omega}{2\sin\omega T}\big[(x^2 + x'^2)\cos\omega T - 2xx'\big]\) (\(0 &lt; \omega T &lt; \pi\)). 초점을 하나 지날 때마다 \(e^{-i\pi/2}\)이 붙는다.</li>
+      <li><b>고전 극한</b>: \(\hbar \to 0^+\)에서 위상이 정지하는 경로, 곧 \(m\ddot x = -V'(x)\)의 해만 남는다. 앞의 인수도 \(\sqrt{\tfrac1{2\pi i\hbar}\big(-\partial^2S_{\mathrm{cl}}/(\partial x\,\partial x')\big)}\)로 고전 작용이 정하고, 고전 경로가 여럿이면 진폭을 더한다.</li>
+      <li><b>중점 규칙</b>은 바일 순서다. 벡터 퍼텐셜을 조각의 중점에서 재면 \((\mathbf p - q\mathbf A)^2/(2m)\)이 나오고, 끝점에서 재면 \(\nabla\cdot\mathbf A\)에 비례하는 항이 틀려 확률이 보존되지 않는다. \(V\)는 어디에서 재도 같다.</li>
+      <li><b>시간 순서 곱</b>: 경로적분에 \(x(t_1)x(t_2)\)를 끼우면 \(\mathcal T\{\hat x_H(t_1)\hat x_H(t_2)\}\)의 행렬 원소다. 긴 시간의 비는 바닥 상태의 평균이 되고, 진동자에서는 \(\tfrac\hbar{2m\omega}e^{-i\omega\lvert t_1 - t_2\rvert}\)다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>5장(장의 경로적분)은 이 장의 시간 분할을 공간의 점마다 되풀이한다. \(x(t)\)가 장 \(\varphi(x, t)\)로 바뀔 뿐, 자유장은 <a class="ref" href="#thm-quadratic-action-factorization"></a>의 가우스 적분이고, 상관 함수는 식 <a class="ref" href="#eq-vacuum-correlator"></a>의 비다. 시간을 조금 기울이는 \(1 - i\delta\)는 파인만 전파 함수의 \(i\varepsilon\)이 된다.</p></div>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>5장(장론으로서의 통계역학)은 같은 합에서 \(e^{iS/\hbar}\)를 \(e^{-S}\)로 바꾼 것이 통계역학의 분배 함수임을 쓴다. 측도의 인수가 배경장에 기대지 않는다는 것, 2차 작용의 답이 행렬식 하나라는 것, 정의는 언제나 잘게 나눈 격자에 있다는 것이 이 장에서 가져가는 세 가지다. 그 사이의 다리가 이 책의 18장이다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. \(H = p^2/(2m) + V(x)\)의 전파 인자를 \(N\)조각으로 나누었다. 위상 공간 경로적분에 나오는 위치 적분과 운동량 적분의 개수는?</p><div class="opts">
+        <button class="opt">\(N\)개, \(N\)개</button>
+        <button class="opt" data-correct>\(N - 1\)개, \(N\)개</button>
+        <button class="opt">\(N\)개, \(N - 1\)개</button>
+        <button class="opt">\(N - 1\)개, \(N - 1\)개</button>
+      </div><div class="quiz-exp">위치는 조각의 경계마다 하나인데 양 끝은 고정되어 있어 \(N - 1\)개, 운동량은 조각마다 하나라 \(N\)개다. 운동량을 적분하면 \(\sqrt{m/(2\pi i\hbar\varepsilon)}\)가 \(N\)개 나온다. 중간 점마다 하나라고 세면 측도에서 인수 하나가 빠진다.</div></div>
+      <div class="quiz-q"><p>2. 시간 조각 \(\varepsilon\)을 4분의 1로 줄이면, 적분에 기여하는 경로에서 조각 하나의 걸음과 그 속력은 어떻게 변하는가?</p><div class="opts">
+        <button class="opt">걸음은 4분의 1, 속력은 그대로</button>
+        <button class="opt" data-correct>걸음은 절반, 속력은 두 배</button>
+        <button class="opt">걸음은 그대로, 속력은 네 배</button>
+        <button class="opt">걸음은 16분의 1, 속력은 4분의 1</button>
+      </div><div class="quiz-exp">걸음의 크기는 \(\sqrt{\hbar\varepsilon/m}\)이고 속력은 그것을 \(\varepsilon\)으로 나눈 것이다. 첫째 보기는 매끄러운 경로의 답이다. 경로적분에 드는 경로는 이어져 있지만 미분할 수 없다.</div></div>
+      <div class="quiz-q"><p>3. 조화 진동자의 전파 인자에서 \(\omega T = 0.4\pi\)와 \(\omega T = 2.4\pi\)의 값을 견주면? (\(x\), \(x'\)는 같다)</p><div class="opts">
+        <button class="opt">같다</button>
+        <button class="opt" data-correct>부호가 반대다</button>
+        <button class="opt">\(-i\)배다</button>
+        <button class="opt">크기가 다르다</button>
+      </div><div class="quiz-exp">\(\sin\)과 \(\cos\)은 같으므로 크기와 \(S_{\mathrm{cl}}\)은 같다. 그 사이에 초점을 둘 지나 \(e^{-i\pi} = -1\)이 붙는다. 닫힌 식에 \(T\)를 넣기만 하면 "같다"는 틀린 답이 나온다. 준위 \(\hbar\omega(n + \tfrac12)\)의 \(\tfrac12\)이 한 주기에 주는 \(e^{-i\pi}\)와 같은 사실이다.</div></div>
+      <div class="quiz-q"><p>4. 고전 경로가 \(\hbar \to 0^+\)에서 살아남는 까닭은?</p><div class="opts">
+        <button class="opt">고전 경로의 진폭이 다른 경로보다 크기 때문에</button>
+        <button class="opt">고전 경로의 작용이 언제나 가장 작기 때문에</button>
+        <button class="opt" data-correct>그 둘레에서 작용이 1차로 변하지 않아 이웃 경로의 위상이 가지런하기 때문에</button>
+        <button class="opt">측정이 고전 경로를 고르기 때문에</button>
+      </div><div class="quiz-exp">모든 경로의 진폭은 크기가 같다. 정지하기만 하면 되고 최소일 필요는 없다. 진동자에서 \(\omega T > \pi\)이면 고전 경로의 작용은 안장점이지만 여전히 답을 정하고, 최소가 아닌 만큼 \(e^{-i\pi\nu/2}\)이 붙는다.</div></div>
+      <div class="quiz-q"><p>5. 이산 작용에서 재는 자리를 중점에서 출발점으로 바꾸었을 때 \(\varepsilon \to 0\)의 극한이 달라지는 것은?</p><div class="opts">
+        <button class="opt">\(\varepsilon V(x)\)</button>
+        <button class="opt" data-correct>\(\boldsymbol\Delta\cdot\mathbf A(\mathbf r)\) (\(\nabla\cdot\mathbf A \ne 0\))</button>
+        <button class="opt">둘 다</button>
+        <button class="opt">둘 다 아니다</button>
+      </div><div class="quiz-exp">자리를 옮기면 값이 \(\Delta\)만큼의 비율로 달라진다. \(\varepsilon V\)에서는 조각당 \(\varepsilon\Delta\)라 모두 더해도 사라지고, \(\boldsymbol\Delta\cdot\mathbf A\)에서는 \(\Delta^2\), 곧 \(\varepsilon\)의 크기라 \(1/\varepsilon\)개가 모이면 유한하다.</div></div>
+      <div class="quiz-q"><p>6. \(t_1 &lt; t_2\)일 때 \(\int\mathcal Dx\,x(t_1)x(t_2)\,e^{iS/\hbar}\)은 무엇의 행렬 원소인가? (왼쪽의 \(U(T)\)는 뺐다)</p><div class="opts">
+        <button class="opt">\(\hat x_H(t_1)\,\hat x_H(t_2)\)</button>
+        <button class="opt" data-correct>\(\hat x_H(t_2)\,\hat x_H(t_1)\)</button>
+        <button class="opt">둘의 평균</button>
+        <button class="opt">둘의 차</button>
+      </div><div class="quiz-exp">늦은 조각이 왼쪽에 있으므로 늦은 시각 \(t_2\)의 연산자가 왼쪽에 온다. 적분 안에 적은 순서는 수의 곱이라 뜻이 없다. 평균(바일 순서)은 같은 조각 안에서 \(x\)와 \(p\)를 중점으로 잴 때의 이야기다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+
+    <div class="prob" id="prob-free-phase-half" data-level="1"><p>(가) 자유 입자의 \(S_{\mathrm{cl}}/\hbar\)를 고전 운동량 \(p = m(x - x')/T = \hbar k\)로 적으면 \(\tfrac12k(x - x')\)이다. 평면파의 위상은 \(k(x - x')\)인데 왜 절반인가? (나) \(x\)와 \(T\)를 조금 바꿀 때 위상이 변하는 비율을 구하라. (다) 파장 0.180 nm인 중성자가 1.00 m를 나는 동안의 \(S_{\mathrm{cl}}/\hbar\)는?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(S_{\mathrm{cl}} = \tfrac{m(x - x')^2}{2T} = \tfrac12p(x - x')\)이다. 평면파의 위상은 \(k(x - x') - \tfrac{E}\hbar T\)이고, \(ET = \tfrac{p^2}{2m}T = \tfrac12p(x - x')\)이므로 둘을 합치면 역시 \(\tfrac12k(x - x')\)이다. 시간의 몫을 빠뜨리고 견준 것이다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-action-endpoint-derivatives"></a>에서 \(\partial_x(S_{\mathrm{cl}}/\hbar) = p/\hbar = k\), \(\partial_T(S_{\mathrm{cl}}/\hbar) = -E/\hbar\)이다. 전파 인자는 \(x\) 근처에서 파수 \(k\), 진동수 \(E/\hbar\)인 평면파처럼 보인다. 직접 미분해도 \(\tfrac{m(x - x')}{\hbar T}\)와 \(-\tfrac{m(x - x')^2}{2\hbar T^2}\)로 같다.</p>
+        <p>(다) \(\tfrac12kL = \pi L/\lambda = 1.75 \times 10^{10}\)이다. 위상이 이렇게 크므로 고전 경로 둘레의 좁은 관만 남는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-three-slices" data-level="1"><p>조각 셋으로 나눈 진동자(\(\omega = 1\))의 요동 인자를 손으로 계산한다. (가) \(\varepsilon D_2\)를 \(\varepsilon\)의 식으로 적고 \(\omega T = 2\)와 \(\omega T = 4\)의 값을 구하라. (나) \(\mathsf B\)의 고유값을 구해 \(\nu_3\)을 세어라. (다) 오차가 \(1/N^2\)에 비례한다고 보고 \(\omega T = 2\)에서 \(N = 3\)과 \(N = 4\)의 값으로 극한을 어림하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(D_1 = 2 - \varepsilon^2\), \(D_2 = (2 - \varepsilon^2)^2 - 1\)이다. \(\omega T = 2\)이면 \(\varepsilon = \tfrac23\), \(D_1 = \tfrac{14}9\), \(D_2 = \tfrac{115}{81}\)이고 \(\varepsilon D_2 = \tfrac{230}{243} = 0.94650\)이다. \(\omega T = 4\)이면 \(\varepsilon = \tfrac43\), \(D_1 = \tfrac29\), \(D_2 = -\tfrac{77}{81}\)이고 \(\varepsilon D_2 = -\tfrac{308}{243} = -1.26749\)이다.</p>
+        <p>(나) \(\mathsf B = \begin{pmatrix} D_1 & -1 \\ -1 & D_1 \end{pmatrix}\)의 고유값은 \(D_1 \pm 1\)이다. \(\omega T = 2\)에서 \(\tfrac{23}9, \tfrac59\)로 \(\nu_3 = 0\), \(\omega T = 4\)에서 \(\tfrac{11}9, -\tfrac79\)로 \(\nu_3 = 1\)이다. 값은 거칠어도 음의 고유값의 수는 이미 맞다.</p>
+        <p>(다) 참값을 \(f\)라 하면 \(9(\varepsilon D_2 - f) = 16(\varepsilon D_3 - f)\)이다. <a class="ref" href="#calc-oscillator-fluctuation-factor"></a>의 \(0.9296875\)를 넣으면 \(f \approx (16 \times 0.9296875 - 9 \times 0.94650)/7 = 0.9081\)이고, \(\sin2 = 0.9093\)과 0.13% 다르다. \(N = 4\)만 쓸 때의 오차는 2.2%였다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-oscillator-composition" data-level="2"><p>진동자의 전파 인자가 합성 성질을 만족하는지 확인한다. \(s_i = \sin\omega T_i\), \(c_i = \cos\omega T_i\)이고 \(0 &lt; \omega T_1, \omega T_2 &lt; \pi\)이다. (가) \(\omega(T_1 + T_2) &lt; \pi\)일 때 식 <a class="ref" href="#eq-oscillator-propagator"></a>의 \(K(x, T_2; y, 0)\)과 \(K(y, T_1; x', 0)\)을 \(y\)로 적분해 \(K(x, T_1 + T_2; x', 0)\)을 얻어라. (나) \(\pi &lt; \omega(T_1 + T_2) &lt; 2\pi\)이면 계산의 어디가 달라지는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(s = \sin\omega(T_1 + T_2)\), \(c = \cos\omega(T_1 + T_2)\)로 쓴다. 지수에서 \(y^2\)의 계수는</p>
+        <div class="formula">\[ \frac{im\omega}{2\hbar}\Big(\frac{c_1}{s_1} + \frac{c_2}{s_2}\Big) = \frac{im\omega}{2\hbar}\,\frac s{s_1s_2} \]</div>
+        <p>이고 \(y\)의 계수는 \(-\tfrac{im\omega}\hbar\big(\tfrac{x'}{s_1} + \tfrac x{s_2}\big)\)이다. \(s > 0\)이면 가우스 적분은 \(\sqrt{2\pi i\hbar s_1s_2/(m\omega s)}\)이고, 앞의 인수 \(\tfrac{m\omega}{2\pi i\hbar\sqrt{s_1s_2}}\)를 곱하면 \(\sqrt{m\omega/(2\pi i\hbar s)}\)이다. 완전제곱에서 나온 항을 합친 \(x^2\)의 계수는</p>
+        <div class="formula">\[ \frac{c_2}{s_2} - \frac{s_1}{s_2s} = \frac{c_2s - s_1}{s_2s} = \frac cs \]</div>
+        <p>에 \(\tfrac{im\omega}{2\hbar}\)를 곱한 것이다. 마지막 등호에는 \(s = s_1c_2 + c_1s_2\)를 넣어 \(c_2s - s_1 = s_2(c_1c_2 - s_1s_2)\)를 썼다. \(x'^2\)도 같고, \(xx'\)의 계수는 \(-\tfrac{2}{s_1s_2}\cdot\tfrac{s_1s_2}s = -\tfrac2s\)이다. 모두 식 <a class="ref" href="#eq-oscillator-propagator"></a>에 \(T_1 + T_2\)를 넣은 것이다.</p>
+        <p>(나) \(s &lt; 0\)이므로 \(y^2\)의 계수가 음의 허수가 되고, 식 <a class="ref" href="#eq-fresnel-eigenvalue"></a>에서 위상이 \(e^{+i\pi/4}\)에서 \(e^{-i\pi/4}\)으로 바뀐다. 나머지는 \(\lvert s\rvert\)로 쓰면 그대로이므로 전체에 \(e^{-i\pi/2}\)이 더 붙는다. 식 <a class="ref" href="#eq-maslov-phase"></a>의 \(\nu = 1\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-oscillator-levels-from-propagator" data-level="2"><p>전파 인자에서 준위를 읽는다. \(q = e^{-i\omega T}\)로 두고 \(T \to T - i\eta\)로 \(\lvert q\rvert &lt; 1\)이 되게 한다. (가) 식 <a class="ref" href="#eq-oscillator-propagator"></a>를 \(q\)로 적고, \(q\)의 가장 낮은 두 차수에서 \(E_0\), \(E_1\)과 \(\varphi_0\), \(\varphi_1\)을 읽어라. (나) \(\int K(x, T; x, 0)\,dx\)를 계산해 모든 준위를 얻어라. (→ 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(2i\sin\omega T = (1 - q^2)/q\), \(i\cot\omega T = -\tfrac{1 + q^2}{1 - q^2}\), \(\tfrac i{\sin\omega T} = -\tfrac{2q}{1 - q^2}\)이므로</p>
+        <div class="formula">\[ \begin{aligned} K &= \sqrt{\frac{m\omega}{\pi\hbar}}\,\frac{q^{1/2}}{\sqrt{1 - q^2}} \\ &\times \exp\Big[-\frac{m\omega}{2\hbar} \\ &\times \frac{(1 + q^2)(x^2 + x'^2) - 4q\,xx'}{1 - q^2}\Big] \end{aligned} \]</div>
+        <p>이다. \(q\)로 펼치면 \(q^{1/2}\)의 계수는 \(\sqrt{\tfrac{m\omega}{\pi\hbar}}\,e^{-m\omega(x^2 + x'^2)/(2\hbar)}\)이고, <a href="ch03.html#eq-propagator-eigen-expansion">3장 식 (3.42)</a>와 견주면 \(E_0 = \tfrac12\hbar\omega\), \(\varphi_0(x)\varphi_0(x')\)이다. \(q^{3/2}\)의 계수는 여기에 \(\tfrac{2m\omega}\hbar xx'\)를 곱한 것이라 \(E_1 = \tfrac32\hbar\omega\), \(\varphi_1 = \sqrt{2m\omega/\hbar}\;x\,\varphi_0\)이다.</p>
+        <p>(나) \(x' = x\)이면 지수는 \(-\tfrac{m\omega}\hbar\,\tfrac{1 - q}{1 + q}\,x^2\)이다. 가우스 적분을 하면</p>
+        <div class="formula">\[ \int K(x, T; x, 0)\,dx = \frac{q^{1/2}}{1 - q} = \sum_{n=0}^\infty q^{n + 1/2} \]</div>
+        <p>이므로 준위는 \(\hbar\omega(n + \tfrac12)\)이고 축퇴가 없다. \(T = -i\beta\hbar\)로 두면 이 식이 <a href="ch18.html#eq-oscillator-partition-function">18장의 진동자의 분배 함수</a>다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-sliced-oscillator-exact" data-level="2"><p>\(N\)을 유한하게 둔 진동자의 시간 분할을 정확히 푼다. \(\cos\theta = 1 - \tfrac12\omega^2\varepsilon^2\)으로 \(\theta\)를 정한다. (가) \(D_n = \sin((n + 1)\theta)/\sin\theta\)임을 보여라. (나) 이산 작용의 정상값이 식 <a class="ref" href="#eq-oscillator-classical-action"></a>에서 \(m\omega \to m\sin\theta/\varepsilon\), \(\omega T \to N\theta\)로 바꾼 것임을 보여라. (다) 조각낸 진동자의 준위를 적고 \(\omega\varepsilon = \tfrac12\)에서 오차를 구하라. \(\omega\varepsilon > 2\)이면 어떻게 되는가? (→ 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(2 - \varepsilon^2\omega^2 = 2\cos\theta\)이고 \(\sin((n + 1)\theta) + \sin((n - 1)\theta) = 2\cos\theta\sin n\theta\)이므로 점화식을 만족한다. \(D_0 = 1\), \(D_{-1} = 0\)도 맞다.</p>
+        <p>(나) 정상 경로는 \(\bar x_j = [x'\sin((N - j)\theta) + x\sin j\theta]/\sin N\theta\)이다. \(S_N\)은 \(x_0, \ldots, x_N\)의 2차 동차식이고 안쪽 변수의 미분은 0이므로, 오일러의 동차식 정리에서 \(S_N = \tfrac12(x\,\partial_xS_N + x'\,\partial_{x'}S_N)\)이다. 끝의 미분은</p>
+        <div class="formula">\[ \begin{aligned} \frac{\partial S_N}{\partial x} &= \frac m\varepsilon\big(x\cos\theta - \bar x_{N-1}\big) \\ &= \frac{m\sin\theta}{\varepsilon\sin N\theta}\,(x\cos N\theta - x') \end{aligned} \]</div>
+        <p>이고 \(x'\)도 대칭이다. 넣으면 \(S_N = \tfrac{m\sin\theta}{2\varepsilon\sin N\theta}\big[(x^2 + x'^2)\cos N\theta - 2xx'\big]\)이다. 요동 인자도 \(\varepsilon D_{N-1} = \varepsilon\sin N\theta/\sin\theta\)로 같은 바꿈을 따른다.</p>
+        <p>(다) 조각낸 계는 진동수가 \(\theta/\varepsilon\)인 진동자이므로 준위는 \(\tfrac{\hbar\theta}\varepsilon(n + \tfrac12)\)이다. \(\theta = 2\arcsin\tfrac{\omega\varepsilon}2 = \omega\varepsilon\big(1 + \tfrac{(\omega\varepsilon)^2}{24} + \cdots\big)\)이고, \(\omega\varepsilon = \tfrac12\)이면 \(\theta = 0.50536\)으로 준위가 1.07% 높다. \(\omega\varepsilon > 2\)이면 \(\cos\theta &lt; -1\)이라 \(\theta\)가 복소수가 되고, \(D_n\)이 부호를 바꾸며 지수적으로 커져 진동자가 아니다. 허수 시간에서는 \(\cos\)이 \(\cosh\)로 바뀌어 이런 한계가 없고 준위의 오차도 부호가 반대다(<a href="ch18.html#eq-lattice-oscillator-partition">18장의 격자 진동자</a>).</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-gauge-two-slits" data-level="2"><p>(가) \(\mathbf A \to \mathbf A + \nabla\chi(\mathbf r)\)일 때 중점 규칙의 이산 작용이 \(N \to \infty\)에서 어떻게 바뀌는지 보이고, 전파 인자의 변환을 적어라. (나) <a class="ref" href="#ex-double-slit-paths"></a>의 두 길 사이에 자기력선 다발 \(\Phi\)를 가두었다. 길이 지나는 곳에는 자기장이 없다. 무늬는 얼마나 옮겨 가는가? (다) 전자에서 무늬가 한 칸 옮겨 가는 \(\Phi\)와, 그것이 반지름 1.00 μm인 원기둥에 있을 때의 자기장은? (→ 9장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 중점에서 펼치면 \(\boldsymbol\Delta_j\cdot\nabla\chi(\bar{\mathbf r}_j) = \chi(\mathbf r_j) - \chi(\mathbf r_{j-1}) + O(\Delta^3)\)이다. 짝수 차수가 없는 것이 중점의 이점이다. \(\Delta^3\)은 \(\varepsilon^{3/2}\)의 크기라 \(1/\varepsilon\)개를 더해도 사라지고, 남는 합은 \(q[\chi(\mathbf r) - \chi(\mathbf r')]\)다. 따라서 식 <a class="ref" href="#eq-gauge-transformed-propagator"></a>가 3차원의 일반적인 \(\chi\)에서도 극한에서 성립한다.</p>
+        <p>(나) 자기장이 없는 곳에서는 길마다 \(\mathbf A = \nabla\chi\)로 쓸 수 있으므로, 길 1과 2의 진폭에는 위상 \(\tfrac q\hbar\int_1\mathbf A\cdot d\mathbf r\)과 \(\tfrac q\hbar\int_2\mathbf A\cdot d\mathbf r\)만 더 붙는다. 둘의 차는 닫힌 길의 적분이고 스토크스 정리에서 \(q\Phi/\hbar\)이다. 무늬 하나가 위상 \(2\pi\)이므로 무늬는 간격의 \(q\Phi/(2\pi\hbar)\)배만큼 옮겨 간다. 전자는 자기장을 지나지 않는데도 무늬가 변한다.</p>
+        <p>(다) \(\Phi = h/e = 4.14 \times 10^{-15}\) Wb이고, 반지름 1.00 μm인 원의 넓이로 나누면 1.32 mT다. 지구 자기장의 수십 배에 지나지 않는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-weyl-x2p2" data-level="2"><p>\(x^2p^2\)의 바일 순서를 구한다. (가) 식 <a class="ref" href="#eq-midpoint-rule"></a>에서 \((x^2p^2)_W = \tfrac14(\hat x^2\hat p^2 + 2\hat x\hat p^2\hat x + \hat p^2\hat x^2)\)임을 보여라. (나) \(\hat x\hat p^2\hat x\)와 \(\tfrac12(\hat x^2\hat p^2 + \hat p^2\hat x^2)\)은 \((x^2p^2)_W\)와 얼마나 다른가? (다) 고전 해밀토니안만 알면 양자 해밀토니안이 정해지는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 핵에 \(\big(\tfrac{x + y}2\big)^2 = \tfrac14(x^2 + 2xy + y^2)\)이 곱해진다. 핵의 왼쪽 변수 \(x\)는 \(\hat p^2\)의 왼쪽에 놓인 \(\hat x\)이고 오른쪽 변수 \(y\)는 오른쪽에 놓인 \(\hat x\)이므로 세 항이 차례로 나온다.</p>
+        <p>(나) \([\hat x, \hat p^2] = 2i\hbar\hat p\)이므로 이중 교환자는 \([\hat x, [\hat x, \hat p^2]] = -2\hbar^2\)이고, 이것을 펼치면 \(\hat x^2\hat p^2 - 2\hat x\hat p^2\hat x + \hat p^2\hat x^2\)이다. 따라서 \(\tfrac12(\hat x^2\hat p^2 + \hat p^2\hat x^2) = \hat x\hat p^2\hat x - \hbar^2\)이고, (가)는 이 둘의 평균이다.</p>
+        <div class="formula">\[ \begin{aligned} (x^2p^2)_W &= \hat x\hat p^2\hat x - \tfrac12\hbar^2 \\ &= \tfrac12(\hat x^2\hat p^2 + \hat p^2\hat x^2) + \tfrac12\hbar^2 \end{aligned} \]</div>
+        <p>(다) 아니다. 셋 다 에르미트이고 고전 극한이 같지만 \(\hbar^2\)의 상수만큼 다르다. \(x\)와 \(p\)가 곱해진 항이 있으면 순서는 실험이나 대칭(예를 들어 게이지 불변성)이 정한다. \(p^2/(2m) + V(x)\)에는 이 문제가 없다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-fixed-energy-amplitude" data-level="3"><p>시간 대신 에너지를 정한 진폭의 준고전 꼴을 구한다. <a href="ch03.html#eq-evolution-to-green">3장 식 (3.43)</a>에서 \(G(x, x'; E) = \tfrac1{i\hbar}\int_0^\infty dT\,e^{iET/\hbar}K(x, T; x', 0)\)이다. 이 문제의 \(G\)는 4.7절의 상관 함수가 아니라 3장의 그린 연산자의 핵이다. \(x > x'\)이고 그 사이에 전환점이 없다고 하자. (가) \(T\)에 대한 정상 위상 조건을 말하고, 그 점에서 위상이 \(\tfrac1\hbar\int_{x'}^xp\,dx\)임을 보여라. (나) 앞의 인수까지 구하라. (다) 자유 입자에서 확인하라. (→ 11장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 위상 \((S_{\mathrm{cl}} + ET)/\hbar\)이 정지하는 조건은 \(E = -\partial S_{\mathrm{cl}}/\partial T\), 곧 고전 경로의 에너지가 \(E\)인 \(T\)다. 그때 \(S_{\mathrm{cl}} + ET = \int(p\dot x - H)\,dt + ET = \int p\,dx\)이다.</p>
+        <p>(나) 지나는 시간은 \(T(E) = \int_{x'}^xdx/v\)이고, \(v\), \(v'\)를 양 끝의 속력이라 하자. \(\partial_T^2S_{\mathrm{cl}} = -\partial E/\partial T = -1/(dT/dE)\)이다. 또 \(\partial T/\partial x'\vert_E = -1/v'\)에서 \(\partial E/\partial x'\vert_T = \tfrac1{v'}\big(\tfrac{dT}{dE}\big)^{-1}\)이고, \(\partial p/\partial E = 1/v\)이므로</p>
+        <div class="formula">\[ \frac{\partial^2S_{\mathrm{cl}}}{\partial x\,\partial x'} = \frac{\partial p}{\partial E}\frac{\partial E}{\partial x'} = \frac1{vv'}\Big(\frac{dT}{dE}\Big)^{-1} \]</div>
+        <p>이다. 에너지가 클수록 빨리 도착하므로 \(dT/dE &lt; 0\)이고, \(\partial_T^2S_{\mathrm{cl}} > 0\)이라 \(T\)의 정상 위상 적분은 \(\sqrt{2\pi\hbar\,\lvert dT/dE\rvert}\;e^{i\pi/4}\)을 준다. 준고전 전파 인자의 \(e^{-i\pi/4}\big/\sqrt{2\pi\hbar\,vv'\,\lvert dT/dE\rvert}\)을 곱하면 \(dT/dE\)와 위상이 지워지고</p>
+        <div class="formula">\[ \begin{aligned} &G(x, x'; E) \\ &\sim \frac1{i\hbar\sqrt{vv'}}\exp\Big[\frac i\hbar\int_{x'}^xp\,dx\Big] \\ &\quad (\hbar \to 0^+) \end{aligned} \]</div>
+        <p>이다. <a href="../../math-phys-grad/chapters/ch16.html#eq-wkb-solution">대학원 수리 16장의 WKB 해</a> \(p^{-1/2}e^{\pm\frac i\hbar\int p\,dx}\)가 양 끝에 하나씩 있다.</p>
+        <p>(다) \(\tfrac m{i\hbar p}\,e^{ip(x - x')/\hbar}\)이다. \(\hbar = 2m = 1\)이면 \(\tfrac1{2ik}e^{ik(x - x')}\)이고, <a href="../../math-phys-grad/chapters/ch11.html#eq-free-resolvent">대학원 수리 11장의 자유 분해능</a> \(\tfrac i{2k}e^{ik\lvert x - x'\rvert}\)에 음의 부호를 붙인 것과 같다(\(G = -R_H\)). 자유 입자에서는 정확하다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-forced-oscillator-path-integral" data-level="3"><p>바닥 상태의 진동자에 유한한 시간 동안 힘 \(J(t)\)를 건다. \(L = \tfrac12m\dot x^2 - \tfrac12m\omega^2x^2 + J(t)x\)이다. (가) 힘이 끝난 뒤에도 바닥 상태에 있을 진폭을 \(J = 0\)일 때의 것으로 나눈 비가 \(\exp\big[-\tfrac1{2\hbar^2}\int\!\!\int J(t)G(t - t')J(t')\,dt\,dt'\big]\)임을 보여라. \(G\)는 식 <a class="ref" href="#eq-oscillator-two-point"></a>이다. (나) 바닥에 남을 확률을 구해 <a href="ch03.html#prob-forced-oscillator-coherent">3장 문제 3.10</a>과 견주어라. (다) (가)를 \(J\)로 두 번 미분하면 무엇이 되는가? (→ 19장, 『양자장론』 5장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-vacuum-correlator"></a>의 끝점 논법에서 비는 \(\int\mathcal Dx\,e^{iS_J/\hbar}\big/\int\mathcal Dx\,e^{iS_0/\hbar}\)이다. <a class="ref" href="#ex-oscillator-two-point"></a>의 (나)처럼 무게를 \(e^{-\frac12x\cdot A\cdot x + \frac i\hbar J\cdot x}\)로 쓴다(점은 \(t\)에 대한 적분). \(x \to x + \tfrac i\hbar A^{-1}J\)로 완전제곱을 만들면 \(J\)는 \(\exp\big[\tfrac12\big(\tfrac i\hbar\big)^2J\cdot A^{-1}\cdot J\big]\)로 떨어져 나오고 \(A^{-1} = G\)다.</p>
+        <p>(나) 크기를 제곱하면 지수에 \(G\)의 실수부 \(\tfrac\hbar{2m\omega}\cos\omega(t - t')\)만 남는다. \(\cos\omega(t - t')\)의 두 겹 적분은 \(\big\lvert\int J\,e^{i\omega t}dt\big\rvert^2\)이므로</p>
+        <div class="formula">\[ \begin{aligned} &P_{0\to0} \\ &= \exp\Big[-\frac1{2m\hbar\omega}\Big\lvert\int J(t)\,e^{i\omega t}dt\Big\rvert^2\Big] \end{aligned} \]</div>
+        <p>이다. 3장이 결맞음 상태로 얻은 \(e^{-\lvert\alpha\rvert^2}\)과 같다.</p>
+        <p>(다) 경로적분 쪽에서 \(J(t)\)로 미분할 때마다 \(\tfrac i\hbar x(t)\)가 내려온다. 따라서 \(\big(\tfrac\hbar i\big)^2\tfrac{\delta^2}{\delta J(t)\,\delta J(t')}\)을 (가)에 작용하고 \(J = 0\)으로 두면 \(\langle0\vert\mathcal T\{\hat x_H(t)\hat x_H(t')\}\vert0\rangle = G(t - t')\)이다. 외력에 대한 반응 하나에 모든 상관 함수가 들어 있다. 이것이 <a href="ch19.html#def-generating-functional-qm">19장의 생성 범함수</a>다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-schwinger-dyson-contact" data-level="3"><p>\(S_N\)은 식 <a class="ref" href="#eq-discrete-action"></a>이고, \(\langle\cdots\rangle\)는 바닥 상태에서 식 <a class="ref" href="#eq-vacuum-correlator"></a>의 비로 얻는 평균이다. (가) \(\int dx_j\,\tfrac\partial{\partial x_j}\big(x_l\,e^{iS_N/\hbar}\big) = 0\)에서 이산 관계식을 얻어라. (나) 연속 극한에서 운동 방정식이 적분 안에서 어떻게 성립하는지 적어라. (다) \(x_l\)이 없으면 무엇이 되는가? 조화 진동자에서 식 <a class="ref" href="#eq-two-point-green-equation"></a>과 견주어라. (→ 19장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 전체 미분의 적분이 0인 것은 \(T \to T - i\eta\)에서 피적분 함수가 멀리서 줄기 때문이다. 미분하면 \(\delta_{jl} + \tfrac i\hbar\big\langle\tfrac{\partial S_N}{\partial x_j}x_l\big\rangle = 0\)이고, 식 <a class="ref" href="#eq-discrete-newton"></a>를 얻을 때처럼 \(\tfrac{\partial S_N}{\partial x_j} = -\varepsilon\big[m\tfrac{x_{j+1} - 2x_j + x_{j-1}}{\varepsilon^2} + V'(x_j)\big]\)이므로</p>
+        <div class="formula">\[ \begin{aligned} &\Big\langle\Big[m\frac{x_{j+1} - 2x_j + x_{j-1}}{\varepsilon^2} + V'(x_j)\Big]x_l\Big\rangle \\ &= -i\hbar\,\frac{\delta_{jl}}\varepsilon \end{aligned} \]</div>
+        <p>이다. (나) \(\delta_{jl}/\varepsilon \to \delta(t_1 - t_2)\)이고, 차분은 평균 밖으로 나온다.</p>
+        <div class="formula">\[ \begin{aligned} &m\frac{\partial^2}{\partial t_1^2}\langle\mathcal T\{x(t_1)x(t_2)\}\rangle \\ &\quad + \langle\mathcal T\{V'(x(t_1))\,x(t_2)\}\rangle \\ &= -i\hbar\,\delta(t_1 - t_2) \end{aligned} \]</div>
+        <p>고전 운동 방정식은 적분 안에서 다른 자리의 \(x\)와 만나지 않는 한 성립하고, 만나는 자리에 \(-i\hbar\)의 항이 남는다. 교환 관계가 남긴 항이다.</p>
+        <p>(다) \(x_l\)이 없으면 \(\delta_{jl}\)도 없으므로 \(m\,\tfrac{d^2}{dt^2}\langle x\rangle = -\langle V'(x)\rangle\)이다. 바닥 상태에서는 양변이 0이고, 양 끝의 상태를 일반적인 것으로 두면 <a href="ch03.html#thm-ehrenfest">3장의 에렌페스트 정리</a>가 된다. \(V' = m\omega^2x\)를 넣고 \(m\)으로 나누면 식 <a class="ref" href="#eq-two-point-green-equation"></a>이다. 비조화 항이 있으면 둘째 항에 더 높은 상관 함수가 나타나 방정식이 닫히지 않는다. <a href="../../math-phys-grad/chapters/ch18.html#eq-dyson-schwinger">대학원 수리 18장의 다이슨-슈윙거 방정식</a>의 가장 낮은 것이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-classical-path-newton" data-level="3"><p>[코드] \(V(x) = 1 - \cos x\), \(m = 1\), \(T = 2\)이고 \(x' = 0\)에서 \(x = 1.5\)로 간다. \(V\)의 도함수가 모두 유계이므로 <a class="ref" href="#thm-semiclassical-propagator"></a>의 가정에 든다. (가) 식 <a class="ref" href="#eq-discrete-newton"></a>를 뉴턴법으로 풀어 \(S_N\)과 \(\varepsilon D_{N-1}\)을 구하고, \(\varepsilon D_{N-1} = -m\,\big(\tfrac{\partial^2S_N}{\partial x\,\partial x'}\big)^{-1}\)이 유한한 \(N\)에서도 정확함을 수치로 확인하라. 왜 정확한가? (나) 준고전 전파 인자를 수치 대각화한 값과 \(\hbar = 1, \tfrac12, \tfrac14, \tfrac18\)에서 견주어라. 고유함수의 합이 수렴하도록 \(T \to T - 0.2i\)로 둔다.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 끝점을 \(dx\), \(dx'\)만큼 움직이면 정상 경로는 \(\mathsf B\,d\bar x = (dx', 0, \ldots, 0, dx)^{\mathsf T}\)만큼 움직인다. \(\partial S_N/\partial x'\)에 안쪽 변수로는 \(-\tfrac m\varepsilon\bar x_1\)만 있으므로 \(\partial^2S_N/(\partial x\,\partial x') = -\tfrac m\varepsilon(\mathsf B^{-1})_{1,N-1}\)이다. 여인수로 쓰면 \((\mathsf B^{-1})_{1,N-1}\)은 이웃 성분 \(-1\)의 곱으로 된 소행렬식을 \(\det\mathsf B\)로 나눈 것이고, 부호까지 맞추면 \(1/D_{N-1}\)이다.</p>
+        <pre><code class="language-python">import numpy as np
+
+# V = 1 - cos x (m = 1). T가 복소수여도 그대로 쓴다
+def V(q):
+    return 1 - np.cos(q)
+
+def newton(N, T, x, x0):        # 이산 작용의 정상 경로
+    eps = T / N
+    X = x0 + (x - x0) * np.arange(N + 1) / N + 0j
+    for _ in range(20):
+        q = X[1:-1]
+        r = (X[2:] - 2 * q + X[:-2]) / eps**2 + np.sin(q)
+        Jac = (np.diag(np.cos(q) - 2 / eps**2)
+               + np.diag(np.ones(N - 2), 1) / eps**2
+               + np.diag(np.ones(N - 2), -1) / eps**2)
+        step = np.linalg.solve(Jac, -r)
+        X[1:-1] += step
+        if abs(step).max() &lt; 1e-12:
+            break
+    S = (np.sum(np.diff(X)**2) / (2 * eps)
+         - eps * np.sum(V(X[1:]) + V(X[:-1])) / 2)
+    prev, cur = 0, 1
+    for q in X[1:-1]:
+        prev, cur = cur, (2 - eps**2 * np.cos(q)) * cur - prev
+    return S, eps * cur
+
+x0, x, T = 0.0, 1.5, 2.0
+print("  N   S_N          εD_{N-1}")
+for N in (8, 32, 128):
+    S, f = newton(N, T, x, x0)
+    print(f"{N:3d}  {S.real:.6f}   {f.real:.6f}")
+
+# εD_{N-1} = -1/(∂²S/∂x∂x')는 N이 유한해도 정확하다
+dh, N = 1e-3, 32
+d = sum(a * b * newton(N, T, x + a * dh, x0 + b * dh)[0].real
+        for a in (1, -1) for b in (1, -1)) / (4 * dh * dh)
+assert abs(-1 / d - newton(N, T, x, x0)[1].real) &lt; 1e-5
+
+# 정확한 전파 인자: sinc 격자의 대각화, T → T - 0.2i
+def exact(hb, Tc, half=12.0):
+    dx = 1.5 / np.ceil(9 / np.sqrt(hb))
+    n = int(half / dx)
+    k = np.arange(-n, n + 1)
+    D = k[:, None] - k[None, :]
+    Kin = 2.0 * (-1.0)**D / np.where(D == 0, 1, D)**2
+    np.fill_diagonal(Kin, np.pi**2 / 3)
+    H = hb**2 / (2 * dx**2) * Kin + np.diag(V(k * dx))
+    E, W = np.linalg.eigh(H)
+    i, j = n, n + round(1.5 / dx)
+    return np.sum(W[j] * W[i] * np.exp(-1j * E * Tc / hb)) / dx
+
+Tc = T - 0.2j
+(S1, f1), (S2, f2) = (newton(n, Tc, x, x0) for n in (100, 200))
+S, f = (4 * S2 - S1) / 3, (4 * f2 - f1) / 3     # ε² 오차를 외삽
+print("  ħ    |K_정확/K_준고전 - 1|   그것/ħ")
+for hb in (1, 1 / 2, 1 / 4, 1 / 8):
+    Ks = np.sqrt(1 / (2j * np.pi * hb * f)) * np.exp(1j * S / hb)
+    err = abs(exact(hb, Tc) / Ks - 1)
+    print(f"{hb:.3f}  {err:.5f}                {err / hb:.3f}")</code></pre>
+        <pre class="code-out"><code>  N   S_N          εD_{N-1}
+  8  -0.297716   1.475922
+ 32  -0.295227   1.467766
+128  -0.295072   1.467263
+  ħ    |K_정확/K_준고전 - 1|   그것/ħ
+1.000  0.01596                0.016
+0.500  0.00657                0.013
+0.250  0.00287                0.011
+0.125  0.00133                0.011</code></pre>
+        <p>뉴턴법은 곧은 경로에서 출발해 몇 번 만에 수렴한다. 첫 표의 두 열은 조각을 4배로 늘릴 때마다 변화가 16분의 1쯤으로 준다. (나) 복소수 \(T\)에서는 정상 경로도 복소수가 되지만 같은 식을 그대로 쓴다. 상대 오차를 \(\hbar\)로 나눈 값이 0.016에서 0.011로 거의 일정한 수에 가까워지므로 오차는 \(\hbar\)에 비례한다. \(\hbar = 1\)은 작은 수가 아닌데도 오차가 1.6%인 것은 \(T\)가 짧아 경로가 2차식 퍼텐셜에서 크게 벗어나지 않기 때문이다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>
