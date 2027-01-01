@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 지수의 위와 아래 · 지식따개</title>
+<meta name="description" content="눈금을 바꾸면 성분이 두 가지로 변한다는 데서 출발해 위 지수를 화살표로, 아래 지수를 등고선의 묶음으로 그리고, 계량이 둘을 잇는 법과 민코프스키 계량에서 시간 성분의 부호가 바뀌는 까닭, 다른 교재의 부호로 옮기는 법을 손 계산과 코드로 익힌다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="relativity" data-field="phys" data-chapter="ch01">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">01</span></div>
+    <h1 data-fill="chapter-title">지수의 위와 아래</h1>
+    <p class="lead">상대론의 식에는 글자마다 위나 아래에 지수가 붙고, 자리를 하나 잘못 놓으면 부호가 틀린다. 이 장은 위 지수를 화살표로, 아래 지수를 등고선의 묶음으로 그려서 \(V^\mu\)와 \(V_\mu\)가 왜 다르고 무엇이 둘을 잇는지를 자의 눈금을 바꾸는 일에서부터 다시 세운다. 새 물리는 없지만, 여기서 익힌 그림과 부호를 이 책의 모든 장이 그대로 쓴다.</p>
+    <ul class="objectives">
+      <li>기저를 바꿀 때 반대로 변하는 성분과 함께 변하는 성분을 가려내고, 위 지수와 아래 지수를 화살표와 묶음으로 그릴 수 있다.</li>
+      <li>비스듬한 기저에서 두 가지 성분과 계량, 축약을 손으로 계산하고 코드로 확인할 수 있다.</li>
+      <li>민코프스키 계량으로 지수를 올리고 내리면서 시간 성분의 부호를 틀리지 않고, 관측자가 재는 에너지를 구할 수 있다.</li>
+      <li>\((+,-,-,-)\)로 쓴 식을 이 책의 부호로 옮길 수 있다.</li>
+      <li>지수 식이 틀렸는지를 계산하지 않고 가려내고, 맞는 식을 행렬과 <code>einsum</code>으로 옮길 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b>『수리물리학』(줄여서 '학부') 22장의 <a href="../../math-phys/chapters/ch22.html#def-dual-basis">쌍대 기저</a>와 <a href="../../math-phys/chapters/ch22.html#def-metric-tensor">계량 텐서</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') 6장의 <a href="../../math-phys-grad/chapters/ch06.html#def-cotangent-vector">쌍대 벡터</a>, 『전자기학 (대학원)』(줄여서 '전자기학') 11장의 <a href="../../em-grad/chapters/ch11.html#thm-lorentz-transformation">로런츠 변환</a>. 잊었어도 괜찮다. 쓰는 만큼 그 자리에서 다시 적는다. 이 책은 이 장부터 \(c = 1\)로 쓰고, 되돌리는 법은 1.7절에 적는다.</p>
+  </header>
+
+  <!-- ============================================================ 1.1 -->
+  <section id="s1">
+    <h2>단위를 바꾸면 성분이 두 가지로 변한다</h2>
+    <p>상대론 책을 펴면 글자마다 위나 아래에 지수가 붙어 있다. 학부에서 쓰던 벡터에는 성분이 한 벌뿐이었는데, 여기서는 같은 글자에 위 성분과 아래 성분이 따로 있고 어떤 때는 둘의 부호마저 다르다. 외워서 쓰면 그럭저럭 맞다가도 몇 달 뒤 다른 책을 펴면 다시 헷갈린다. 까닭을 상대론에서 찾으려 하면 어렵지만, 사실 같은 일이 자의 눈금을 m에서 cm로 바꿀 때 이미 일어난다. 눈금을 바꾸면 어떤 수는 백 배가 되고 어떤 수는 백분의 일이 된다. 이 절은 이 두 종류의 수를 가려내고, 위 지수와 아래 지수가 두 종류에 붙인 이름표일 뿐임을 본다.</p>
+
+    <div class="box ex" id="ex-unit-change-components"><div class="box-h">m 눈금과 cm 눈금으로 읽은 방 안의 온도</div>
+      <p>방바닥의 온도가 \(x\) 방향으로 1 m마다 0.2 K, \(y\) 방향으로 1 m마다 0.1 K씩 고르게 오른다. 개미가 \(x\)로 3 m, \(y\)로 4 m 떨어진 곳으로 옮겨 갔다. (가) 변위와 온도 기울기의 성분을 m 눈금과 cm 눈금으로 적어라. (나) 개미가 느낀 온도 차를 두 눈금에서 구하라. (다) 눈금을 바꿀 때 변위와 기울기는 기저와 어떤 관계로 변하는가?</p>
+      <p><b>풀이.</b> (가) 기저 벡터 \(\mathbf e_i\)는 "그 축을 따라 눈금 하나만큼 간 화살표"다. m 눈금에서는 1 m짜리, cm 눈금에서는 1 cm짜리이므로 기저는 \(\tfrac1{100}\)배로 줄어든다. 같은 변위를 짧은 자로 재니 세는 수는 늘고, 눈금 하나를 지날 때 오르는 온도는 줄어든다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>m 눈금</th><th>cm 눈금</th><th>배율</th></tr></thead>
+        <tbody>
+          <tr><td>기저 \(\mathbf e_i\)</td><td>1 m짜리 화살표</td><td>1 cm짜리 화살표</td><td>\(\tfrac1{100}\)</td></tr>
+          <tr><td>변위의 성분</td><td>(3, 4)</td><td>(300, 400)</td><td>100</td></tr>
+          <tr><td>기울기의 성분</td><td>(0.2, 0.1) K</td><td>(0.002, 0.001) K</td><td>\(\tfrac1{100}\)</td></tr>
+          <tr><td>온도 차</td><td>1.0 K</td><td>1.0 K</td><td>1</td></tr>
+        </tbody>
+      </table></div>
+      <p>(나) m 눈금에서는 \(0.2\times3 + 0.1\times4 = 1.0\) K, cm 눈금에서는 \(0.002\times300 + 0.001\times400 = 1.0\) K이다. 배율 100과 \(\tfrac1{100}\)이 만나 지워졌다.</p>
+      <p>(다) 변위의 성분은 기저와 <b>반대로</b> 변하고, 기울기의 성분은 기저와 <b>함께</b> 변한다.</p>
+      <p><b>확인.</b> 기울기의 성분에 단위를 K/m, K/cm로 붙여 읽으면 0.2 K/m = 0.002 K/cm로, 늘 하던 단위 환산이다. 새로운 것은 아무것도 없다.</p>
+      <p><b>어디에 쓰이나.</b> 이 장의 나머지는 \(\tfrac1{100}\)이라는 수를 행렬로, 방바닥을 시공간으로 바꾸어 이 예제를 되풀이하는 것이다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 330" role="img" style="max-width:640px;margin:0 auto" aria-label="한 장의 그림에 붙인 두 눈금. 원점에서 오른쪽 3 m, 위로 4 m인 점까지의 변위 화살표가 0.2 K 간격의 등온선 네 개를 건너 다섯째인 1.0 K 선에 닿는다. 가로축과 세로축에는 m 눈금 1, 2, 3과 cm 눈금 100, 200, 300이 나란히 붙어 있다"><defs><marker id="f0101-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0101-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><path d="M66,172 L116,272 M66,72 L166,272 M91,22 L216,272 M141,22 L266,272 M191,22 L316,272 M241,22 L366,272 M291,22 L416,272 M426,192 L341,22" class="s-acc2" style="stroke-width:1.6"/><line x1="66" y1="272" x2="440" y2="272" class="s-line" marker-end="url(#f0101-b)"/><line x1="66" y1="272" x2="66" y2="14" class="s-line" marker-end="url(#f0101-b)"/><line x1="116" y1="272" x2="116" y2="277" class="s-line"/><text x="116" y="291" class="t" text-anchor="middle">1</text><text x="116" y="308" class="t-dim" text-anchor="middle">100</text><line x1="166" y1="272" x2="166" y2="277" class="s-line"/><text x="166" y="291" class="t" text-anchor="middle">2</text><text x="166" y="308" class="t-dim" text-anchor="middle">200</text><line x1="216" y1="272" x2="216" y2="277" class="s-line"/><text x="216" y="291" class="t" text-anchor="middle">3</text><text x="216" y="308" class="t-dim" text-anchor="middle">300</text><line x1="266" y1="272" x2="266" y2="277" class="s-line"/><text x="266" y="291" class="t" text-anchor="middle">4</text><text x="266" y="308" class="t-dim" text-anchor="middle">400</text><line x1="316" y1="272" x2="316" y2="277" class="s-line"/><text x="316" y="291" class="t" text-anchor="middle">5</text><text x="316" y="308" class="t-dim" text-anchor="middle">500</text><line x1="366" y1="272" x2="366" y2="277" class="s-line"/><text x="366" y="291" class="t" text-anchor="middle">6</text><text x="366" y="308" class="t-dim" text-anchor="middle">600</text><line x1="416" y1="272" x2="416" y2="277" class="s-line"/><text x="416" y="291" class="t" text-anchor="middle">7</text><text x="416" y="308" class="t-dim" text-anchor="middle">700</text><line x1="61" y1="222" x2="66" y2="222" class="s-line"/><text x="57" y="226.5" class="t" text-anchor="end">1</text><text x="39" y="226.5" class="t-dim" text-anchor="end">100</text><line x1="61" y1="172" x2="66" y2="172" class="s-line"/><text x="57" y="176.5" class="t" text-anchor="end">2</text><text x="39" y="176.5" class="t-dim" text-anchor="end">200</text><line x1="61" y1="122" x2="66" y2="122" class="s-line"/><text x="57" y="126.5" class="t" text-anchor="end">3</text><text x="39" y="126.5" class="t-dim" text-anchor="end">300</text><line x1="61" y1="72" x2="66" y2="72" class="s-line"/><text x="57" y="76.5" class="t" text-anchor="end">4</text><text x="39" y="76.5" class="t-dim" text-anchor="end">400</text><text x="470" y="291" class="t" text-anchor="end">m</text><text x="470" y="308" class="t-dim" text-anchor="end">cm</text><text x="57" y="20" class="t" text-anchor="end">m</text><text x="39" y="20" class="t-dim" text-anchor="end">cm</text><text x="71" y="83" class="t-dim">0.4 K</text><text x="96" y="33" class="t-dim">0.6 K</text><text x="146" y="33" class="t-dim">0.8 K</text><text x="196" y="33" class="t-dim">1.0 K</text><text x="246" y="33" class="t-dim">1.2 K</text><line x1="66" y1="272" x2="216" y2="72" class="s-acc" style="stroke-width:3" marker-end="url(#f0101-v)"/><circle cx="66" cy="272" r="3.5" class="f-dim"/><text x="360" y="42" class="t f-acc2">등온선</text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="226" y="74" class="t-acc">변위</text></g></svg>
+      <figcaption><b>그림 1-1.</b> 화살표와 등온선(0.2 K 간격)은 한 번만 그렸고, 축의 눈금만 m와 cm 두 벌로 붙였다. 눈금을 어느 쪽으로 읽든 화살표는 등온선 네 개를 건너 다섯째인 1.0 K 선에 닿는다. 변하는 것은 읽은 수이지 그림이 아니다.</figcaption>
+    </figure>
+
+    <h3 id="s1-names">반변과 공변이라는 이름</h3>
+    <p>두 종류의 성분에 이름을 붙인다. 기저와 반대로 변하는 것을 <span class="term">반변 성분</span> <span class="en">(contravariant component)</span>이라 하고 지수를 위에 쓴다. 기저와 함께 변하는 것을 <span class="term">공변 성분</span> <span class="en">(covariant component)</span>이라 하고 지수를 아래에 쓴다. 기저 벡터 \(\mathbf e_i\) 자신의 지수가 아래인 것도 같은 까닭이다. 눈금을 \(s\)배 하는 변환에서 두 법칙은 다음과 같다.</p>
+    <div class="formula" id="eq-unit-change-two-laws">\[ \begin{aligned} \mathbf e'_i &= s\,\mathbf e_i \\ V'^i &= s^{-1}\,V^i \\ \omega'_i &= s\,\omega_i \end{aligned} \]<div class="where">\(V^i\)는 변위 같은 벡터의 성분, \(\omega_i\)는 기울기 같은 양의 성분. m에서 cm로 가면 \(s = \tfrac1{100}\)이다</div></div>
+    <p>온도 차는 \(\Delta T = \omega_1V^1 + \omega_2V^2\)이다. 이렇게 같은 지수가 한 번은 위에, 한 번은 아래에 나오면 그 지수의 모든 값에 대해 더하기로 하고 합 기호를 생략한다. 이것이 <span class="term">합 규약</span> <span class="en">(summation convention)</span>이고, 위아래 한 쌍을 맞추어 더하는 것을 <span class="term">축약</span> <span class="en">(contraction)</span>이라 한다. \(\Delta T = \omega_iV^i\)에서 \(s\)와 \(s^{-1}\)이 지워지는 것이 눈에 보인다. 위 지수끼리 곱한 \(V^1V^1 + V^2V^2\)에는 \(s^{-2}\)이 남는다. 변위의 성분을 제곱해 더한 25가 cm 눈금에서 250 000이 되는 것이다. 이 수를 길이의 제곱으로 읽으려면 눈금 하나가 몇 m인지를 따로 알아야 한다. 그 정보가 1.5절의 계량이다.</p>
+    <div class="callout tip"><strong>단위로 가려내기</strong><p>성분의 단위에서 길이가 분자에 있으면 위, 분모에 있으면 아래일 때가 많다. 속도(m/s)는 위, 파수(1/m)와 전기장(V/m)은 아래다. 눈금을 촘촘하게 바꿀 때 커지는 수인지 작아지는 수인지를 떠올리면 된다. 운동량은 kg·m/s로도, J·s/m로도 쓸 수 있어서 이 방법으로는 답이 나오지 않는다. 왜 그런지는 <a class="ref" href="#ex-polar-velocity-lowering"></a>에서 밝혀진다.</p></div>
+    <p>위와 아래는 크기나 중요도의 차이가 아니다. 한 물리량의 성분을 적는 방식이 기저의 변화에 어떻게 따라가는지를 적어 둔 표시다. 그러면 그림 1-1에서 화살표는 \(V^i\)를 그린 것인데, \(\omega_i\)는 무엇을 그린 것일까? 등온선이다. 다음 절은 이 대답을 그대로 밀고 간다.</p>
+  </section>
+
+  <!-- ============================================================ 1.2 -->
+  <section id="s2">
+    <h2>화살표와 등고선 묶음</h2>
+    <p>지도를 들고 산을 오른다고 하자. 한 걸음은 지도 위의 화살표이고, 산의 가파름은 등고선의 촘촘함이다. 이 걸음으로 몇 m를 오르는지 알고 싶으면 화살표가 등고선을 몇 개 건너는지 세면 된다. 축척도 각도기도 필요 없다. 그런데 학부에서는 기울기를 등고선에 수직인 화살표로 그렸다. 수직을 정하려면 각도기가 있어야 하니, 그 그림에는 묻지 않은 정보가 하나 더 들어간 셈이다. 이 절은 기울기를 화살표로 바꾸지 않고 등고선 그대로 그린다. 그러면 아래 지수를 볼 때 떠올릴 그림이 생긴다.</p>
+
+    <div class="box math" id="math-dual-vector-recap"><div class="box-h">쌍대 벡터</div>
+      <p><a href="../../math-phys-grad/chapters/ch06.html#def-cotangent-vector">대학원 수리 6장의 쌍대 벡터</a>를 다시 적는다. 벡터 하나를 받아 수 하나를 내는 선형 함수 \(\omega\)를 <span class="term">쌍대 벡터</span> <span class="en">(dual vector)</span> 또는 1-형식이라 한다. 함수 \(f\)의 미분 \(\mathrm df\)는 벡터 \(V\)를 받아 그 방향으로 \(f\)가 변하는 빠르기를 내는 쌍대 벡터다. 성분으로 쓰면 값은 축약이다(<a href="../../math-phys-grad/chapters/ch06.html#eq-covector-pairing">대학원 수리 6장의 짝짓기</a>).</p>
+      <div class="formula">\[ \omega(V) = \omega_\mu V^\mu \]</div>
+      <p>여기에 계량은 들어 있지 않다. 이 장의 본문에서 \(\omega\)는 언제나 쌍대 벡터이고, 빛의 진동수는 에너지 \(E\)로 적는다(\(\hbar = 1\)이면 같은 수다).</p>
+    </div>
+
+    <div class="box def" id="def-arrow-and-stack"><div class="box-h">화살표와 묶음</div>
+      <p>벡터 \(V\)는 <b>화살표</b>로 그린다. 쌍대 벡터 \(\omega\)는 \(\omega\)의 값이 \(\ldots, -1, 0, 1, 2, \ldots\)인 등간격 평행선의 <span class="term">묶음</span> <span class="en">(stack)</span>으로 그린다. 꼬리를 한 점 O에 둔 화살표 가운데 \(\omega\)의 값이 \(k\)인 것들의 끝점을 이은 직선이 \(k\)번 선이다. O를 원점으로 하는 좌표로는 \(\omega_\mu x^\mu = k\)이고, 0번 선이 O를 지난다. O를 옮기면 선의 번호가 바뀔 뿐 뚫는 수는 바뀌지 않는다. 3차원이면 평행한 평면들이다. 값이 커지는 쪽은 작은 화살촉 하나로 표시한다. \(\omega(V)\)는 \(V\)가 <b>뚫는 선의 수</b>다.</p>
+      <div class="formula" id="eq-stack-piercing-count">\[ \begin{aligned} \omega(V) = {}&(\text{화살촉이 닿은 선의 값}) \\ &- (\text{꼬리가 놓인 선의 값}) \end{aligned} \]</div>
+      <p>값이 커지는 쪽으로 뚫으면 양수, 거슬러 뚫으면 음수다. 선과 선 사이에서 멈추면 눈금으로 읽어 소수로 센다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="화살표 V는 0번 선에서 출발해 선 다섯 개를 뚫고 5번 선에 닿는다. 화살표 W는 선과 나란해 하나도 뚫지 않는다"><defs><marker id="f0102a-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0102a-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="12" y="20" class="t">(가) <tspan font-style="italic">ω</tspan> = d(<tspan font-style="italic">x</tspan> + 2<tspan font-style="italic">y</tspan>)</text><path d="M10,247 L40,262 M10,219 L96,262 M10,191 L152,262 M10,163 L208,262 M10,135 L264,262 M10,107 L320,262 M10,79 L370,259 M10,51 L370,231 M370,203 L56,46 M370,175 L112,46 M370,147 L168,46 M370,119 L224,46 M370,91 L280,46" class="s-acc2" style="stroke-width:1.6"/><text x="7" y="74" class="t-dim" text-anchor="middle">3</text><text x="7" y="46" class="t-dim" text-anchor="middle">4</text><text x="53" y="41" class="t-dim" text-anchor="middle">5</text><text x="109" y="41" class="t-dim" text-anchor="middle">6</text><text x="165" y="41" class="t-dim" text-anchor="middle">7</text><text x="221" y="41" class="t-dim" text-anchor="middle">8</text><line x1="64" y1="190" x2="232" y2="134" class="s-acc" style="stroke-width:3" marker-end="url(#f0102a-v)"/><circle cx="64" cy="190" r="3.5" class="f-dim"/><circle cx="97.6" cy="178.8" r="3.8" class="f-acc2"/><circle cx="131.2" cy="167.6" r="3.8" class="f-acc2"/><circle cx="164.8" cy="156.4" r="3.8" class="f-acc2"/><circle cx="198.4" cy="145.2" r="3.8" class="f-acc2"/><circle cx="232" cy="134" r="3.8" class="f-acc2"/><line x1="176" y1="176" x2="288" y2="232" class="s-acc" style="stroke-width:3" marker-end="url(#f0102a-v)"/><circle cx="176" cy="176" r="3.5" class="f-dim"/><line x1="33.2" y1="174.6" x2="41.2" y2="158.5" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f0102a-s)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="240" y="130" class="t-math acc"><tspan font-style="italic">V</tspan></text><text x="297" y="237" class="t-math acc"><tspan font-style="italic">W</tspan></text><text x="55" y="183" class="t-dim" text-anchor="end">0</text></g></svg><svg viewBox="0 0 380 270" role="img" aria-label="같은 화살표 V가 이번에는 값이 작아지는 쪽으로 선 두 개를 뚫어 0번 선에서 −2번 선에 닿는다"><defs><marker id="f0102b-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0102b-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="12" y="20" class="t">(나) <tspan font-style="italic">α</tspan> = d(−<tspan font-style="italic">x</tspan> + <tspan font-style="italic">y</tspan>)</text><path d="M370,230 L338,262 M370,174 L282,262 M370,118 L226,262 M370,62 L170,262 M330,46 L114,262 M274,46 L58,262 M10,254 L218,46 M10,198 L162,46 M10,142 L106,46 M10,86 L50,46" class="s-acc2" style="stroke-width:1.6"/><text x="330" y="41" class="t-dim" text-anchor="middle">0</text><text x="274" y="41" class="t-dim" text-anchor="middle">1</text><text x="218" y="41" class="t-dim" text-anchor="middle">2</text><text x="162" y="41" class="t-dim" text-anchor="middle">3</text><text x="369" y="167" class="t-dim" text-anchor="end">−3</text><text x="369" y="111" class="t-dim" text-anchor="end">−2</text><text x="369" y="55" class="t-dim" text-anchor="end">−1</text><line x1="186" y1="190" x2="354" y2="134" class="s-acc" style="stroke-width:3" marker-end="url(#f0102b-v)"/><circle cx="186" cy="190" r="3.5" class="f-dim"/><circle cx="270" cy="162" r="3.8" class="f-acc2"/><circle cx="354" cy="134" r="3.8" class="f-acc2"/><line x1="132.8" y1="243.2" x2="120.1" y2="230.5" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f0102b-s)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="338" y="154" class="t-math acc"><tspan font-style="italic">V</tspan></text></g></svg></div>
+      <figcaption><b>그림 1-2.</b> 굵은 화살표가 벡터, 가는 평행선이 쌍대 벡터의 묶음, 작은 화살촉이 값이 커지는 쪽이다. 둥근 점은 화살표가 선을 뚫는 곳이다. (가) \(V = (3, 1)\)은 \(\omega = \mathrm d(x + 2y)\)의 선을 다섯 개 뚫으므로 \(\omega(V) = 5\)이다. \(W = (2, -1)\)은 선과 나란해 \(\omega(W) = 0\)이다. (나) 같은 \(V\)가 \(\alpha = \mathrm d(-x + y)\)의 선은 거슬러 두 개 뚫는다. \(\alpha(V) = -2\)이다.</figcaption>
+    </figure>
+    <p>그림 1-2에서 셈의 규칙을 읽어 두자.</p>
+    <ul>
+      <li>화살표는 <b>길수록</b> 크고 묶음은 <b>촘촘할수록</b> 크다. \(2V\)는 두 배 길고 \(2\omega\)는 선이 두 배 촘촘하다. 둘 다 뚫는 수를 두 배로 만든다.</li>
+      <li>\(-\omega\)는 선은 그대로이고 작은 화살촉만 뒤집힌 묶음이다.</li>
+      <li>\(\omega(V) = 0\)은 \(V\)가 선과 나란하다는 뜻이다. "수직"이 아니다. 여기에는 아직 수직이라는 말이 없다.</li>
+      <li>종이를 통째로 두 배로 늘이거나 비스듬히 밀어도 뚫는 수는 그대로다. 화살표와 선이 함께 따라가기 때문이다.</li>
+    </ul>
+
+    <div class="box ex" id="ex-hill-contour-step"><div class="box-h">등고선 지도와 걸음</div>
+      <p>지도의 좌표는 100 m를 단위로, 높이는 10 m를 단위로 잰다. 점 \(p\)를 원점으로 할 때 산의 높이가 \(f = 20 + x + 2y - \tfrac1{20}(x^2 + y^2)\)이다. (가) \(p\)에서 \(\mathrm df\)를 구하라. (나) 동쪽 300 m, 북쪽 100 m로 가는 화살표 \(V\)가 \(\mathrm df\)의 선을 몇 개 뚫는가? 실제로 오른 높이와 견주어라. (다) 같은 방향으로 30 m, 10 m만 가면 어떤가? (라) 높이가 변하지 않는 방향은 어디인가?</p>
+      <p><b>풀이.</b> (가) 원점에서 \(\partial_xf = 1\), \(\partial_yf = 2\)이므로 \(\mathrm df = \mathrm dx + 2\,\mathrm dy\)이다. 그림 1-2 (가)의 묶음이다.</p>
+      <p>(나) \(V = (3, 1)\)이고 \(\mathrm df(V) = 1\times3 + 2\times1 = 5\), 곧 50 m다. 실제로는 \(f(3, 1) - f(0, 0) = 5 - \tfrac{10}{20} = 4.5\), 곧 45 m를 오른다. 산의 등고선은 휘어 있는데 묶음은 \(p\) 근처의 등고선을 곧게 편 것이라서 먼 곳에서는 어긋난다.</p>
+      <p>(다) \(\mathrm df\)로는 0.5, 실제로는 \(0.5 - 0.005 = 0.495\)이다. 걸음이 \(\tfrac1{10}\)이 되면 어긋남은 \(\tfrac1{100}\)이 된다. 묶음은 점 하나에서 정해지는 것이고, 그 점 가까이에서 쓴다.</p>
+      <p>(라) \(\mathrm df(W) = 0\)인 방향, 곧 \(W = (2, -1)\)과 나란한 쪽이다. 동쪽 200 m에 남쪽 100 m의 비율이다.</p>
+      <p><b>확인.</b> 지도를 cm 눈금으로 읽든 마일로 읽든 뚫는 등고선의 수는 같다. 좌표를 100 m 단위로 잡은 것은 계산을 쉽게 하려는 선택일 뿐이다.</p>
+      <p><b>어디에 쓰이나.</b> 굽은 시공간에서도 벡터와 쌍대 벡터는 점마다 따로 정해진다. 먼 두 점의 것을 견주려면 4장의 공변 미분이 필요하다.</p>
+    </div>
+
+    <h3 id="s2-born">어느 쪽으로 태어나는가</h3>
+    <p>파동의 마루도 묶음이다. 위상이 \(2\pi\)만큼 커질 때마다 선을 하나 그으면 마루의 파면이 되고, 위상이 1만큼 커질 때마다 그으면 \(2\pi\)배 촘촘한 묶음이 된다. 이 촘촘한 묶음이 파동 4-벡터의 아래 성분 \(k_\mu = \partial_\mu(\text{위상})\)이다. 관측자의 세계선이라는 화살표가 마루를 몇 개 뚫는지가 그 관측자가 세는 진동의 수다(<a href="../../math-phys-grad/chapters/ch06.html#ex-galilean-doppler-covector">대학원 수리 6장의 평면파의 위상과 갈릴레이 부스트</a>에서 계산했다). 파동 4-벡터를 진행 방향의 화살표로 그리는 데 익숙하지만, 본래의 모습은 파면의 묶음이다. 이렇게 물리량마다 계량을 쓰기 전에 정해지는 자리가 있다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>양</th><th>어떻게 정해지나</th><th>본래 자리</th></tr></thead>
+      <tbody>
+        <tr><td>변위, 속도</td><td>좌표의 변화 \(dx^\mu\), 그것을 시간으로 나눈 \(dx^\mu/d\tau\)</td><td>위</td></tr>
+        <tr><td>기울기</td><td>좌표로 미분한 \(\partial_\mu f\)</td><td>아래</td></tr>
+        <tr><td>파동 4-벡터</td><td>위상의 기울기 \(k_\mu\)</td><td>아래</td></tr>
+        <tr><td>정준 운동량</td><td>라그랑지안을 속도로 미분한 \(p_i = \partial L/\partial v^i\)</td><td>아래</td></tr>
+        <tr><td>4-퍼텐셜</td><td>변위와 짝지어 작용이 되는 \(q\int A_\mu\,dx^\mu\)(<a href="../../em-grad/chapters/ch13.html#eq-charged-particle-action">전자기학 13장의 전하의 작용</a>)</td><td>아래</td></tr>
+        <tr><td>계량</td><td>벡터 둘을 받아 내적을 내는 \(g_{\mu\nu}\)</td><td>아래 둘</td></tr>
+      </tbody>
+    </table></div>
+    <p>셋째 줄과 넷째 줄이 같은 자리인 것은 우연이 아니다. \(\hbar = 1\)이면 둘은 같은 양이다. 계량이 있으면 자리를 옮길 수 있지만, 옮기는 순간 계량이 식에 들어온다. 본래 자리를 알아 두면 어디서 계량이 들어왔는지, 곧 어디서 부호가 바뀔 수 있는지가 보인다. 1.7절에서 다른 교재의 부호를 옮길 때 이 표를 쓴다.</p>
+  </section>
+
+  <!-- ============================================================ 1.3 -->
+  <section id="s3">
+    <h2>비스듬한 축: 성분을 읽는 두 가지 방법</h2>
+    <p>결정의 축은 60°나 120°로 벌어져 있고, 움직이는 관측자의 시간축과 공간축도 종이에 그리면 비스듬하다. 축이 비스듬하면 화살표의 성분을 읽는 방법이 둘로 갈라진다. 축에 나란하게 선을 그어 읽을 수도 있고, 축에 수직으로 선을 내려 읽을 수도 있는데, 두 방법은 다른 수를 준다. 학부 22장은 둘에 반변 성분과 공변 성분이라는 이름을 붙였다. 그러나 어느 쪽이 \(V\)의 진짜 성분이냐고 물으면 길을 잃는다. 이 절은 물음을 바꾸어, 화살표를 읽는 법과 묶음을 읽는 법이 처음부터 달랐음을 본다.</p>
+
+    <div class="box def" id="def-oblique-basis-components"><div class="box-h">비스듬한 기저에서 읽은 성분</div>
+      <p>평면의 기저 \(\mathbf e_1, \mathbf e_2\)는 나란하지만 않으면 된다. 길이가 1일 필요도, 서로 수직일 필요도 없다.</p>
+      <p><b>화살표</b>는 기저의 몇 배를 이어 붙인 것인지로 읽는다. 기저에 나란한 평행사변형으로 분해하는 것이다.</p>
+      <div class="formula" id="eq-oblique-vector-components">\[ V = V^1\mathbf e_1 + V^2\mathbf e_2 = V^i\mathbf e_i \]</div>
+      <p><b>묶음</b>은 기저가 선을 몇 개 뚫는지로 읽는다.</p>
+      <div class="formula" id="eq-oblique-covector-components">\[ \omega_i = \omega(\mathbf e_i) \]</div>
+    </div>
+    <p>두 읽기를 합치면 \(\omega(V) = \omega(V^i\mathbf e_i) = V^i\omega(\mathbf e_i) = \omega_iV^i\)이다. 축약이 뚫는 수가 되는 것은 \(\omega\)가 선형이라는 것 말고는 아무것도 쓰지 않은 결과다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="기저 e1 = (2, 0), e2 = (1, 1)이 만드는 비스듬한 격자. 화살표 V = (3, 1)은 e1 한 번, e2 한 번으로 이루어진 평행사변형의 대각선이다"><defs><marker id="f0103a-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0103a-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="12" y="20" class="t">(가) 격자로 분해한 화살표</text><path d="M10,106 L70,46 M10,242 L206,46 M342,46 L126,262 M370,154 L262,262" class="s-line" style="stroke-width:1;opacity:.55"/><path d="M10,200 L370,200 M10,132 L370,132 M10,64 L370,64" class="s-line" style="stroke-width:1;opacity:.55"/><text x="70" y="41" class="t-dim" text-anchor="middle"><tspan font-weight="bold">θ</tspan><tspan dy="-5" font-size="9.5">1</tspan><tspan dy="5"> = −1</tspan></text><text x="206" y="41" class="t-dim" text-anchor="middle"><tspan font-weight="bold">θ</tspan><tspan dy="-5" font-size="9.5">1</tspan><tspan dy="5"> = 0</tspan></text><text x="342" y="41" class="t-dim" text-anchor="middle"><tspan font-weight="bold">θ</tspan><tspan dy="-5" font-size="9.5">1</tspan><tspan dy="5"> = 1</tspan></text><text x="369" y="195" class="t-dim" text-anchor="end"><tspan font-weight="bold">θ</tspan><tspan dy="-5" font-size="9.5">2</tspan><tspan dy="5"> = 0</tspan></text><text x="369" y="127" class="t-dim" text-anchor="end"><tspan font-weight="bold">θ</tspan><tspan dy="-5" font-size="9.5">2</tspan><tspan dy="5"> = 1</tspan></text><text x="369" y="59" class="t-dim" text-anchor="end"><tspan font-weight="bold">θ</tspan><tspan dy="-5" font-size="9.5">2</tspan><tspan dy="5"> = 2</tspan></text><line x1="188" y1="200" x2="256" y2="132" class="s-acc" style="stroke-width:1.5" stroke-dasharray="5 4"/><line x1="120" y1="132" x2="256" y2="132" class="s-acc" style="stroke-width:1.5" stroke-dasharray="5 4"/><line x1="52" y1="200" x2="188" y2="200" class="s-line" style="stroke-width:2.6" marker-end="url(#f0103a-b)"/><line x1="52" y1="200" x2="120" y2="132" class="s-line" style="stroke-width:2.6" marker-end="url(#f0103a-b)"/><line x1="52" y1="200" x2="256" y2="132" class="s-acc" style="stroke-width:3" marker-end="url(#f0103a-v)"/><circle cx="52" cy="200" r="3.5" class="f-dim"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="120" y="220" class="t-math" text-anchor="middle"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11">1</tspan></text><text x="76" y="160" class="t-math" text-anchor="end"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11">2</tspan></text><text x="263" y="150" class="t-math acc"><tspan font-style="italic">V</tspan></text></g></svg><svg viewBox="0 0 380 270" role="img" aria-label="같은 기저와 묶음 ω = d(x + 2y). e1은 선 두 개, e2는 선 세 개를 뚫는다"><defs><marker id="f0103b-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0103b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="12" y="20" class="t">(나) 기저가 뚫는 선의 수</text><path d="M10,247 L40,262 M10,213 L108,262 M10,179 L176,262 M10,145 L244,262 M10,111 L312,262 M10,77 L370,257 M370,223 L16,46 M370,189 L84,46 M370,155 L152,46 M370,121 L220,46 M370,87 L288,46 M370,53 L356,46" class="s-acc2" style="stroke-width:1.6"/><text x="16" y="41" class="t-dim" text-anchor="middle">4</text><text x="84" y="41" class="t-dim" text-anchor="middle">5</text><text x="152" y="41" class="t-dim" text-anchor="middle">6</text><text x="220" y="41" class="t-dim" text-anchor="middle">7</text><text x="288" y="41" class="t-dim" text-anchor="middle">8</text><line x1="52" y1="200" x2="188" y2="200" class="s-line" style="stroke-width:2.6" marker-end="url(#f0103b-b)"/><line x1="52" y1="200" x2="120" y2="132" class="s-line" style="stroke-width:2.6" marker-end="url(#f0103b-b)"/><circle cx="52" cy="200" r="3.5" class="f-dim"/><circle cx="120" cy="200" r="4.2" class="f-acc2"/><circle cx="188" cy="200" r="4.2" class="f-acc2"/><circle cx="74.7" cy="177.3" r="4.2" class="f-acc2"/><circle cx="97.3" cy="154.7" r="4.2" class="f-acc2"/><circle cx="120" cy="132" r="4.2" class="f-acc2"/><line x1="23.4" y1="185.7" x2="31.5" y2="169.6" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f0103b-s)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="154" y="220" class="t-math" text-anchor="middle"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11">1</tspan></text><text x="71.2" y="158" class="t-math" text-anchor="end"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11">2</tspan></text><text x="44" y="216" class="t-dim" text-anchor="end">0</text></g></svg></div>
+      <figcaption><b>그림 1-3.</b> 직교 좌표로 \(\mathbf e_1 = (2, 0)\), \(\mathbf e_2 = (1, 1)\)인 기저. (가) \(V = (3, 1)\)은 \(\mathbf e_1\) 한 번과 \(\mathbf e_2\) 한 번이다. \(V^i = (1, 1)\)이다. 격자의 선에는 아래에서 설명할 쌍대 기저의 값을 적었다. (나) \(\omega = \mathrm d(x + 2y)\)의 선을 \(\mathbf e_1\)은 두 개, \(\mathbf e_2\)는 세 개 뚫는다. \(\omega_i = (2, 3)\)이다. 두 그림에서 \(\omega_iV^i = 2 + 3 = 5\)이고, 그림 1-2 (가)에서 직접 센 수와 같다.</figcaption>
+    </figure>
+    <!-- sim: oblique-axes -->
+
+    <h3 id="s3-dual">격자의 선도 묶음이다</h3>
+    <p>그림 1-3 (가)의 격자는 두 묶음이 겹친 것이다. \(\mathbf e_2\)에 나란한 선들을 \(\mathbf e_1\)이 한 번에 하나씩 뚫도록 값을 붙인 묶음을 \(\boldsymbol\theta^1\), \(\mathbf e_1\)에 나란한 선들의 묶음을 \(\boldsymbol\theta^2\)라 하자. 정의에서</p>
+    <div class="formula" id="eq-dual-basis-stacks">\[ \boldsymbol\theta^i(\mathbf e_j) = \delta^i{}_j \]<div class="where">\(\delta^i{}_j\)는 \(i = j\)이면 1, 아니면 0. 두 묶음 \(\boldsymbol\theta^1, \boldsymbol\theta^2\)를 <span class="term">쌍대 기저</span> <span class="en">(dual basis)</span>라 한다</div></div>
+    <p>이다. 이것을 식 <a class="ref" href="#eq-oblique-vector-components"></a>에 쓰면 \(\boldsymbol\theta^i(V) = V^j\boldsymbol\theta^i(\mathbf e_j) = V^i\)이다. <b>화살표의 성분도 결국 뚫은 선의 수다.</b> 격자 선을 몇 개 지났는지 세었을 뿐이다. 묶음 쪽도 같은 기저로 펼쳐진다. \(\omega_i\boldsymbol\theta^i\)와 \(\omega\)는 \(\mathbf e_j\)에서 같은 값 \(\omega_j\)를 내므로 \(\omega = \omega_i\boldsymbol\theta^i\)이다. 좌표의 기저라면 \(\mathbf e_i\)는 \(\partial_i\)로, \(\boldsymbol\theta^i\)는 \(\mathrm dx^i\)로 쓴다.</p>
+    <p>쌍대 기저를 손으로 구하려면 기저의 직교 성분을 <b>열</b>로 세운 행렬 \(E\)를 뒤집어 <b>행</b>을 읽으면 된다. 식 <a class="ref" href="#eq-dual-basis-stacks"></a>가 바로 \(E^{-1}E = 1\)이기 때문이다.</p>
+    <div class="formula" id="eq-dual-basis-from-inverse">\[ \begin{aligned} E &= \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix} \\ E^{-1} &= \begin{pmatrix} \tfrac12 & -\tfrac12 \\ 0 & 1 \end{pmatrix} \end{aligned} \]<div class="where">첫 행이 \(\boldsymbol\theta^1 = \tfrac12\mathrm dx - \tfrac12\mathrm dy\), 둘째 행이 \(\boldsymbol\theta^2 = \mathrm dy\)</div></div>
+    <p><a href="../../math-phys/chapters/ch22.html#eq-dual-basis">학부 22장의 쌍대 기저</a> \(\mathbf e^i\)는 내적으로 정한 화살표였다. 여기서는 내적을 아직 쓰지 않았으므로 묶음 그대로 둔다. 둘이 이어지는 것은 1.5절에서다.</p>
+
+    <h3 id="s3-change">기저를 바꾸는 법칙</h3>
+    <p>1.1절의 눈금 \(s\)를 행렬로 바꾸자. 새 기저를 옛 기저로 \(\mathbf e'_j = \mathbf e_iA^i{}_j\)라 쓴다. \(A\)의 \(j\)열이 새 기저 벡터 \(\mathbf e'_j\)의 옛 성분이다. 묶음의 새 성분은 정의에 넣으면 바로 나온다. \(\omega'_j = \omega(\mathbf e_iA^i{}_j) = \omega_iA^i{}_j\)이다. 화살표는 \(V = V'^j\mathbf e'_j = V'^jA^i{}_j\mathbf e_i\)이므로 \(V^i = A^i{}_jV'^j\)이고, 뒤집으면 새 성분이 나온다. 모으면 다음과 같다.</p>
+    <div class="formula" id="eq-basis-change-two-laws">\[ \begin{aligned} \mathbf e'_j &= \mathbf e_i\,A^i{}_j \\ \omega'_j &= \omega_i\,A^i{}_j \\ V'^j &= (A^{-1})^j{}_i\,V^i \end{aligned} \]</div>
+    <p>묶음의 성분은 기저와 같은 \(A\)로, 화살표의 성분은 \(A^{-1}\)로 변한다. \(A = s\cdot1\)이면 식 <a class="ref" href="#eq-unit-change-two-laws"></a>이다. 좌표를 \(u\)에서 \(u'\)으로 바꾸는 경우에는 \(A^i{}_j = \partial u^i/\partial u'^j\)이고, <a href="../../math-phys/chapters/ch22.html#eq-contravariant-covariant-law">학부 22장의 반변·공변 변환 법칙</a>이 된다. 직교 축을 돌리기만 할 때는 \(A^{-1} = A^{\mathsf T}\)이라 두 법칙이 같은 식이 된다. 학부 초반에 위아래를 가리지 않아도 탈이 없었던 첫째 까닭이다.</p>
+
+    <div class="box ex" id="ex-change-one-basis-vector"><div class="box-h">벡터 하나만 다른 두 기저</div>
+      <p>그림 1-3의 기저에서 \(\mathbf e_1 = (2, 0)\)은 그대로 두고 \(\mathbf e_2\)만 \(\mathbf e'_2 = (2, 1)\)로 바꾼다. \(V = (3, 1)\)과 \(\omega = \mathrm d(x + 2y)\)의 성분 넷 가운데 무엇이 변하는가?</p>
+      <p><b>풀이.</b> \(\mathbf e'_2 = \tfrac12\mathbf e_1 + \mathbf e_2\)이므로</p>
+      <div class="formula">\[ \begin{aligned} A &= \begin{pmatrix} 1 & \tfrac12 \\ 0 & 1 \end{pmatrix} \\ A^{-1} &= \begin{pmatrix} 1 & -\tfrac12 \\ 0 & 1 \end{pmatrix} \end{aligned} \]</div>
+      <p>이다. \(V'^j\)은 \((1, 1)\)에 \(A^{-1}\)을 왼쪽에서 곱한 \((\tfrac12, 1)\)이고, \(\omega'_j\)는 행 \((2, 3)\)에 \(A\)를 오른쪽에서 곱한 \((2, 4)\)이다. 바꾼 것은 2번 기저인데, <b>화살표에서는 1번 성분이 변했고</b> 묶음에서는 2번 성분이 변했다.</p>
+      <p><b>확인.</b> \(\tfrac12(2, 0) + 1\cdot(2, 1) = (3, 1)\)이고, \((2, 1)\)은 \(x + 2y\)의 선을 네 개 뚫는다. 축약은 \(2\times\tfrac12 + 4\times1 = 5\)로 그대로다.</p>
+      <p><b>어디에 쓰이나.</b> \(\omega_1 = \omega(\mathbf e_1)\)은 \(\mathbf e_1\) 하나만 알면 정해진다. \(V^1\)은 그렇지 않다. \(V^1\)이 세는 \(\boldsymbol\theta^1\)의 선은 <b>다른</b> 기저 벡터에 나란하게 그은 것이라서, 나머지 기저가 모두 정해져야 값이 나온다. "\(V\)의 \(\mathbf e_1\) 방향 성분"이라는 말만으로는 \(V^1\)이 정해지지 않는다.</p>
+    </div>
+    <p>이제 두 법칙이 한 쌍으로 다니는 까닭을 따져 볼 차례다. 예제의 확인에서 네 수 가운데 둘이 변했는데 5는 꿈쩍도 하지 않았다.</p>
+  </section>
+
+  <!-- ============================================================ 1.4 -->
+  <section id="s4">
+    <h2>축약과 불변량</h2>
+    <p>물리 법칙은 누가 어떤 축을 쓰는지에 매이지 않아야 한다. 그래서 식의 양변에는 축을 바꾸어도 변하지 않는 수, 아니면 양변이 똑같은 법칙으로 변하는 성분만 올 수 있다. 그런데 벡터 둘의 성분을 차례로 곱해 더하는, 학부에서 내적이라고 부르던 계산은 비스듬한 축에서는 축마다 다른 값을 낸다. 반면 위 지수와 아래 지수를 짝지어 더하면 언제나 같은 값이 나온다. 하나는 되고 하나는 안 되는 까닭은 무엇인가? 이 절은 그 까닭을 행렬 두 개가 만나 지워지는 것으로 보이고, 지수의 자리만 보고 불변량을 알아보는 법을 얻는다.</p>
+
+    <div class="box thm" id="thm-contraction-basis-independent"><div class="box-h">축약은 기저에 기대지 않는다</div>
+      <p>기저를 가역인 행렬 \(A\)로 \(\mathbf e'_j = \mathbf e_iA^i{}_j\)처럼 바꾸면, 벡터 \(V\)와 쌍대 벡터 \(\omega\)의 축약은 변하지 않는다.</p>
+      <div class="formula" id="eq-contraction-basis-independent">\[ \omega'_jV'^j = \omega_iV^i \]</div>
+      <p>벡터를 벡터로 보내는 선형 사상 \(M\)의 성분을 \(M(\mathbf e_j) = \mathbf e_iM^i{}_j\)로 정하면, 대각합 \(M^i{}_i\)도 변하지 않는다.</p>
+    </div>
+    <p><b>증명.</b> (1) 식 <a class="ref" href="#eq-basis-change-two-laws"></a>의 두 법칙을 곱한다.</p>
+    <div class="formula" id="eq-contraction-cancellation">\[ \begin{aligned} \omega'_jV'^j &= \omega_i\,\underbrace{A^i{}_j\,(A^{-1})^j{}_k}_{\delta^i{}_k}\,V^k \\ &= \omega_iV^i \end{aligned} \]</div>
+    <p>(2) \(V\)의 상 \(M(V) = \mathbf e_iM^i{}_jV^j\)도 벡터이므로 위 지수처럼 변해야 하고, 그러려면 \(M'^i{}_j = (A^{-1})^i{}_k\,M^k{}_l\,A^l{}_j\)이다. \(i = j\)로 놓고 더하면 \(A^l{}_i(A^{-1})^i{}_k = \delta^l{}_k\)가 생겨 \(M'^i{}_i = M^k{}_k\)이다. ∎</p>
+    <p>증명에서 일한 것은 \(A\)와 \(A^{-1}\)이 맞닿았다는 사실 하나다. 위 지수는 \(A^{-1}\)을, 아래 지수는 \(A\)를 하나씩 달고 변한다. <b>지수가 위아래로 짝지어지면 지워지고, 짝이 없는 지수만 변환 행렬을 달고 남는다.</b> 그래서 남은 지수의 수와 자리만 보면 그 식이 무엇인지 안다. 하나도 남지 않으면 불변량, 위에 하나 남으면 벡터다.</p>
+    <p>거꾸로도 쓸 수 있다. 수의 모임 \(\omega_i\)가 있는데 <b>임의의</b> 벡터 \(V\)에 대해 \(\omega_iV^i\)가 기저에 무관하다면, \(\omega_i\)는 아래 지수로 변하는 쌍대 벡터의 성분이다. \(V = \mathbf e'_j\)를 넣으면 \(\omega'_j = \omega_iA^i{}_j\)가 나오기 때문이다. <a href="../../math-phys/chapters/ch22.html#thm-quotient">학부 22장의 몫 정리</a>를 비스듬한 기저로 옮긴 것이다. 새 물리량의 지수가 위인지 아래인지 모를 때는, 무엇과 축약해야 재는 수가 되는지를 보면 된다.</p>
+
+    <div class="box ex" id="ex-naive-sum-fails"><div class="box-h">세 기저에서 본 성분의 곱의 합</div>
+      <p>직교 성분이 \(V = (3, 1)\), \(W = (1, -3)\)인 두 벡터는 서로 수직이다. \(\omega = \mathrm d(x + 2y)\)와 함께 세 기저에서 (ㄱ) \(\omega_iV^i\), (ㄴ) \(\sum_iV^iW^i\), (ㄷ) \(\sum_iV^iV^i\)를 구하라. 기저는 직교 기저, 그림 1-3의 비스듬한 기저, 직교 기저를 \(\tfrac12\)배 한 것이다.</p>
+      <p><b>풀이.</b> 비스듬한 기저에서 \(W = 2\mathbf e_1 - 3\mathbf e_2\)이므로 \(W^i = (2, -3)\)이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>직교</th><th>비스듬</th><th>직교의 \(\tfrac12\)</th></tr></thead>
+        <tbody>
+          <tr><td>\(V^i\)</td><td>(3, 1)</td><td>(1, 1)</td><td>(6, 2)</td></tr>
+          <tr><td>\(W^i\)</td><td>(1, −3)</td><td>(2, −3)</td><td>(2, −6)</td></tr>
+          <tr><td>\(\omega_i\)</td><td>(1, 2)</td><td>(2, 3)</td><td>(\(\tfrac12\), 1)</td></tr>
+          <tr><td>(ㄱ)</td><td>5</td><td>5</td><td>5</td></tr>
+          <tr><td>(ㄴ)</td><td>0</td><td>−1</td><td>0</td></tr>
+          <tr><td>(ㄷ)</td><td>10</td><td>2</td><td>40</td></tr>
+        </tbody>
+      </table></div>
+      <p>(ㄱ)만 그대로다. (ㄴ)으로 수직을 판정하면 비스듬한 기저에서는 수직인 두 벡터가 수직이 아닌 것이 되고, (ㄷ)으로 길이를 재면 눈금을 바꿀 때마다 길이가 달라진다.</p>
+      <p><b>확인.</b> (ㄴ)은 \((A^{-1})^{\mathsf T}A^{-1}\)이 단위 행렬일 때만, 곧 직교 축을 돌릴 때만 변하지 않는다. \(\tfrac12\)배에서는 \(0\)이라서 우연히 그대로로 보일 뿐이다.</p>
+      <p><b>어디에 쓰이나.</b> 위 지수 둘을 곱해 더한 식을 보면 "정규직교 기저에서만 맞다"고 읽는다. 내적을 제대로 쓰려면 하나를 아래로 내려야 하고, 그것이 다음 절의 일이다.</p>
+    </div>
+    <p>자주 쓰는 불변량 하나는 항등 사상의 대각합이다. \(\delta^i{}_i\)는 1이 아니라 더하는 지수의 수, 곧 차원이다. 평면에서는 2, 시공간에서는 \(\delta^\mu{}_\mu = 4\)이다. 선형 사상의 대각합이 기저에 무관하다는 말의 쓸모는 다음 예제에서 드러난다.</p>
+
+    <div class="box ex" id="ex-rotation-mixed-components"><div class="box-h">비스듬한 기저로 적은 직각 회전</div>
+      <p>화살표를 왼쪽으로 90° 돌리는 사상 \(J(x, y) = (-y, x)\)의 성분 \(J^i{}_j\)를 그림 1-3의 기저에서 구하고, 직교 기저의 것과 견주어라.</p>
+      <p><b>풀이.</b> \(J(\mathbf e_1) = (0, 2) = -\mathbf e_1 + 2\mathbf e_2\), \(J(\mathbf e_2) = (-1, 1) = -\mathbf e_1 + \mathbf e_2\)이다. 이 계수를 열로 세운다.</p>
+      <div class="formula">\[ \begin{aligned} \text{직교 기저:}\ &\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \\ \text{비스듬한 기저:}\ &\begin{pmatrix} -1 & -1 \\ 2 & 1 \end{pmatrix} \end{aligned} \]</div>
+      <p>대각합은 둘 다 0, 행렬식은 둘 다 1이다. 그러나 반대칭이라는 성질은 사라졌다.</p>
+      <p><b>확인.</b> 두 번 돌리면 뒤를 보아야 한다. 둘째 행렬을 제곱하면 \(-1\)배의 단위 행렬이다.</p>
+      <p><b>어디에 쓰이나.</b> 위 하나, 아래 하나인 성분을 전치하면 위 지수와 아래 지수가 자리를 바꾼다. 그래서 <b>대칭과 반대칭은 높이가 같은 지수 둘 사이에서만 기저에 무관한 말</b>이다. \(J\)의 지수를 내려 \(g_{ik}J^k{}_j\)로 만들면 반대칭이 되살아난다(<a class="ref" href="#prob-boost-rotation-symmetry"></a>).</p>
+    </div>
+    <p>비스듬한 기저에서 1번 성분끼리, 2번 성분끼리 곱해 더하는 것이 안 된다면 길이와 각은 어떻게 재는가? 재려는 정보가 지금까지의 그림에 들어 있지 않으므로, 새로 넣어야 한다.</p>
+  </section>
+
+  <!-- ============================================================ 1.5 -->
+  <section id="s5">
+    <h2>계량: 화살표를 묶음으로 바꾸는 기계</h2>
+    <p>지금까지 화살표와 묶음은 서로 다른 물건이었다. 그런데 책들은 벡터 \(V^i\)를 적다가 아무렇지 않게 \(V_i\)라고 쓴다. 등산객이 등고선을 보고 "가장 가파른 쪽"을 손가락으로 가리키는 것도 같은 비약이다. 묶음에서 화살표를 만들었기 때문이다. 지도에 축척이 없고 가로와 세로의 비율도 믿을 수 없다면, 뚫는 등고선은 셀 수 있어도 가장 가파른 쪽은 가리킬 수 없다. 둘 사이를 건너려면 길이와 각을 재는 자가 있어야 한다. 이 절은 그 자를 화살표를 넣으면 묶음이 나오는 기계로 이해한다.</p>
+
+    <div class="box def" id="def-metric-lowering-machine"><div class="box-h">계량과 짝지은 묶음</div>
+      <p>두 벡터를 받아 수를 내는 \(g(V, W)\)가 각 자리에 선형이고, \(g(V, W) = g(W, V)\)이며, 모든 \(W\)에 대해 \(g(V, W) = 0\)인 \(V\)는 0뿐일 때 \(g\)를 <span class="term">계량</span> <span class="en">(metric)</span>이라 한다. 성분은 기저를 넣은 값이다.</p>
+      <div class="formula" id="eq-metric-from-basis">\[ g_{ij} = g(\mathbf e_i, \mathbf e_j) \]</div>
+      <p>한 자리를 \(V\)로 채우고 다른 자리를 비워 둔 \(g(V, \cdot)\)는 벡터를 받아 수를 내는 쌍대 벡터다. 이것을 \(V\)에 <b>짝지은 묶음</b>이라 하고, 그 성분을 같은 글자에 아래 지수를 붙여 \(V_i\)로 쓴다.</p>
+      <div class="formula" id="eq-lowered-components-projection">\[ \begin{aligned} V_i &= g(V, \mathbf e_i) \\ &= g_{ij}V^j \end{aligned} \]<div class="where">평범한 유클리드 내적이면 \(V_i = V\cdot\mathbf e_i\), 곧 \(V\)를 \(\mathbf e_i\) 쪽으로 수직으로 내린 길이에 \(\lvert\mathbf e_i\rvert\)를 곱한 것이다</div></div>
+    </div>
+    <p>성분의 정의와 규칙은 <a href="../../math-phys/chapters/ch22.html#eq-index-lowering">학부 22장의 지수 내리기</a>, 점마다 계량이 다른 경우는 <a href="../../math-phys-grad/chapters/ch06.html#eq-index-lowering-field">대학원 수리 6장의 지수 내리기</a>와 같다. 여기서 볼 것은 그림이다. \(V^i\)와 \(V_i\)는 <b>같은 대상을 두 가지로 읽은 수가 아니라, 화살표 하나와 묶음 하나를 각자의 방법으로 읽은 수</b>다. 같은 글자를 쓰는 것은 계량이 둘을 일대일로 이어 주기 때문이다. 1.3절 머리에서 말한 "축에 수직으로 선을 내려 읽은 수"에 \(\lvert\mathbf e_i\rvert\)를 곱한 것이 이 \(V_i\)다.</p>
+    <p>유클리드 내적에서 짝지은 묶음은 어떤 모양인가? 선과 나란한 \(W\)는 \(g(V, W) = V\cdot W = 0\)이므로 선은 \(V\)에 <b>수직</b>이다. \(V\) 방향의 단위 벡터는 선을 \(\lvert V\rvert\)개 뚫으므로 선의 간격은 \(1/\lvert V\rvert\)이다. \(V\) 자신은 \(V_iV^i = \lvert V\rvert^2\)개를 뚫는다. 긴 화살표일수록 촘촘한 묶음과 짝을 이룬다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" style="max-width:640px;margin:0 auto" aria-label="화살표 V = (3, 1)과 그것에 짝지은 묶음. 선은 V에 수직이고 V는 선 열 개를 뚫는다. e1은 여섯 개, e2는 네 개를 뚫는다"><defs><marker id="f0104-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0104-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0104-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><path d="M10,194 L42.7,292 M10,102 L73.3,292 M16.7,30 L104,292 M47.3,30 L134.7,292 M78,30 L165.3,292 M108.7,30 L196,292 M139.3,30 L226.7,292 M170,30 L257.3,292 M200.7,30 L288,292 M231.3,30 L318.7,292 M262,30 L349.3,292 M292.7,30 L380,292 M323.3,30 L410.7,292 M354,30 L441.3,292 M470,286 L384.7,30 M470,194 L415.3,30" class="s-acc2" style="stroke-width:1.6"/><text x="47.3" y="24" class="t-dim" text-anchor="middle">1</text><text x="78" y="24" class="t-dim" text-anchor="middle">2</text><text x="108.7" y="24" class="t-dim" text-anchor="middle">3</text><text x="139.3" y="24" class="t-dim" text-anchor="middle">4</text><text x="170" y="24" class="t-dim" text-anchor="middle">5</text><text x="200.7" y="24" class="t-dim" text-anchor="middle">6</text><text x="231.3" y="24" class="t-dim" text-anchor="middle">7</text><text x="262" y="24" class="t-dim" text-anchor="middle">8</text><text x="292.7" y="24" class="t-dim" text-anchor="middle">9</text><text x="323.3" y="24" class="t-dim" text-anchor="middle">10</text><text x="354" y="24" class="t-dim" text-anchor="middle">11</text><text x="384.7" y="24" class="t-dim" text-anchor="middle">12</text><text x="415.3" y="24" class="t-dim" text-anchor="middle">13</text><line x1="78" y1="214" x2="262" y2="214" class="s-line" style="stroke-width:2.6" marker-end="url(#f0104-b)"/><line x1="78" y1="214" x2="170" y2="122" class="s-line" style="stroke-width:2.6" marker-end="url(#f0104-b)"/><line x1="78" y1="214" x2="354" y2="122" class="s-acc" style="stroke-width:3" marker-end="url(#f0104-v)"/><circle cx="78" cy="214" r="3.5" class="f-dim"/><circle cx="108.7" cy="214" r="3.4" class="f-acc2"/><circle cx="139.3" cy="214" r="3.4" class="f-acc2"/><circle cx="170" cy="214" r="3.4" class="f-acc2"/><circle cx="200.7" cy="214" r="3.4" class="f-acc2"/><circle cx="231.3" cy="214" r="3.4" class="f-acc2"/><circle cx="262" cy="214" r="3.4" class="f-acc2"/><circle cx="101" cy="191" r="3.4" class="f-acc2"/><circle cx="124" cy="168" r="3.4" class="f-acc2"/><circle cx="147" cy="145" r="3.4" class="f-acc2"/><circle cx="170" cy="122" r="3.4" class="f-acc2"/><line x1="92.7" y1="258.2" x2="111.7" y2="251.8" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f0104-s)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="216" y="237" class="t-math" text-anchor="middle"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11">1</tspan></text><text x="123" y="151" class="t-math" text-anchor="end"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11">2</tspan></text><text x="364" y="126" class="t-math acc"><tspan font-style="italic">V</tspan></text></g></svg>
+      <figcaption><b>그림 1-4.</b> \(V = (3, 1)\)과 그것에 짝지은 묶음. 선은 \(V\)에 수직이고 간격은 \(1/\sqrt{10}\)이다. 점을 세면 \(\mathbf e_1\)이 여섯 개, \(\mathbf e_2\)가 네 개를 뚫으므로 \(V_i = (6, 4)\)이다. \(V\)는 자기 묶음의 10번 선에 닿는다. \(V_iV^i = 10 = \lvert V\rvert^2\)이다.</figcaption>
+    </figure>
+
+    <h3 id="s5-inverse">거꾸로 가는 기계</h3>
+    <p>0이 아닌 화살표를 넣으면 0이 아닌 묶음이 나오므로 행렬 \(g_{ij}\)에는 역행렬이 있다. 그것을 <span class="term">역계량</span> <span class="en">(inverse metric)</span>이라 하고 \(g^{ij}\)로 쓴다. 역계량은 묶음을 화살표로 되돌린다.</p>
+    <div class="formula" id="eq-inverse-metric-raising">\[ \begin{aligned} g^{ik}g_{kj} &= \delta^i{}_j \\ \omega^i &= g^{ij}\omega_j \end{aligned} \]</div>
+    <p>\(\omega = \mathrm df\)일 때 \(g^{ij}\partial_jf\)가 등고선에 수직이고 가장 가파른 쪽을 가리키는 <b>기울기 벡터</b>다. 학부에서 \(\nabla f\)라고 그리던 화살표는 이것이고, 그 안에는 계량이 숨어 있었다. 두 벡터의 내적은 이제 네 가지로 쓸 수 있고 모두 같은 수다.</p>
+    <div class="formula" id="eq-inner-product-four-ways">\[ \begin{aligned} g(V, W) &= g_{ij}V^iW^j \\ &= V_iW^i = V^iW_i \\ &= g^{ij}V_iW_j \end{aligned} \]</div>
+    <div class="callout tip"><strong>학부 초반에는 왜 구별이 없었나</strong><p>기저가 정규직교이면 \(g_{ij} = \delta_{ij}\)라서 \(V_i = V^i\)이다. 그림으로는 \(\mathbf e_1\)이 뚫는 선의 수가 \(V\)의 \(x\) 성분과 같아진다. 정규직교 기저에서 정규직교 기저로만 옮겨 다니면 구별할 기회가 없다. 눈금을 바꾸거나, 축을 기울이거나, 곡선 좌표를 쓰거나, 시간을 축에 넣는 순간 구별이 필요해진다.</p></div>
+
+    <div class="box ex" id="ex-polar-velocity-lowering"><div class="box-h">극좌표의 속도와 각운동량</div>
+      <p>질량 \(m = 1\) kg인 입자가 평면에서 \(r = 2\) m인 곳을 \(\dot r = 1\) m/s, \(\dot\phi = 3\) rad/s로 지난다. 극좌표 기저 \(\partial_r, \partial_\phi\)에서 \(v^i\), \(v_i\), \(v_iv^i\)를 구하고, 정준 운동량 \(p_i = \partial L/\partial v^i\)와 견주어라. \(L = \tfrac12m\lvert v\rvert^2\)이다.</p>
+      <p><b>풀이.</b> \(\partial_r\)은 길이 1, \(\partial_\phi\)는 1 rad을 도는 데 드는 길이 \(r\)이고 서로 수직이므로 \(g_{ij} = \operatorname{diag}(1, r^2) = \operatorname{diag}(1, 4\ \text{m}^2)\)이다.</p>
+      <div class="formula">\[ \begin{aligned} v^i &= (1\ \text{m/s},\ 3\ \text{rad/s}) \\ v_i &= (1\ \text{m/s},\ 12\ \text{m}^2\text{/s}) \end{aligned} \]</div>
+      <p>\(v_iv^i = 1 + 36 = 37\) m²/s²이고, 속력은 \(\sqrt{1^2 + 6^2}\) m/s다. 이 6 m/s는 길이 1인 기저 \(\partial_\phi/r\)로 읽은 셋째 수 \(r\dot\phi\)다.</p>
+      <p>\(L = \tfrac12mg_{ij}v^iv^j\)를 미분하면 \(p_i = mg_{ij}v^j = mv_i\)이고, \(p_\phi = mr^2\dot\phi = 12\) kg m²/s는 <b>각운동량</b>이다. 위 지수의 각속도를 내리면 각운동량이 된다.</p>
+      <p><b>확인.</b> \(v^\phi\), \(v_\phi\), \(r\dot\phi\)는 단위가 rad/s, m²/s, m/s로 모두 다르다. "각 방향의 속도"라는 말만으로는 어느 것인지 알 수 없다. 기울기에서 똑같은 일이 생기는 것은 <a href="../../math-phys-grad/chapters/ch06.html#ex-gradient-vector-polar">대학원 수리 6장의 극좌표 기울기</a>가 보였다.</p>
+      <p><b>어디에 쓰이나.</b> 1.1절에서 미룬 물음의 답이 여기에 있다. \(mv^i\)는 위에서, \(\partial L/\partial v^i\)는 아래에서 태어난다. 둘을 모두 운동량이라 부를 수 있는 것은 계량이 둘을 이어 주기 때문이다. 9장에서 행성의 보존되는 각운동량도 아래 성분 \(p_\phi\)다.</p>
+    </div>
+    <p>이제 기저 하나를 놓고 지금까지 나온 수를 모두 구해 보자. 그림 1-2, 1-3, 1-4가 이 계산의 그림이다.</p>
+
+    <div class="box calc" id="calc-oblique-basis-components"><div class="box-h">비스듬한 기저: 두 가지 성분, 계량, 축약</div>
+      <p>직교 좌표의 성분으로 \(\mathbf e_1 = (2, 0)\), \(\mathbf e_2 = (1, 1)\)이다. 화살표 \(V = (3, 1)\)과 묶음 \(\omega = \mathrm d(x + 2y)\)의 성분을 이 기저에서 모두 구하고, 계량으로 서로 바꾸어 본다. 쓰는 식은 <a class="ref" href="#eq-oblique-vector-components"></a>, <a class="ref" href="#eq-oblique-covector-components"></a>, <a class="ref" href="#eq-metric-from-basis"></a>, <a class="ref" href="#eq-lowered-components-projection"></a>, <a class="ref" href="#eq-inverse-metric-raising"></a>이다.</p>
+      <p><b>계산.</b> (1) <i>위 성분.</i> \(V = V^1(2, 0) + V^2(1, 1)\)에서 둘째 칸이 \(V^2 = 1\), 첫째 칸이 \(2V^1 + 1 = 3\)을 준다. \(V^i = (1, 1)\)이다. 쌍대 기저로 읽어도 \(\boldsymbol\theta^1(V) = \tfrac12\cdot3 - \tfrac12\cdot1 = 1\), \(\boldsymbol\theta^2(V) = 1\)이다.</p>
+      <p>(2) <i>묶음의 아래 성분.</i> \(\omega_1 = 1\cdot2 + 2\cdot0 = 2\), \(\omega_2 = 1\cdot1 + 2\cdot1 = 3\)이다.</p>
+      <p>(3) <i>계량.</i> \(\mathbf e_1\cdot\mathbf e_1 = 4\), \(\mathbf e_1\cdot\mathbf e_2 = 2\), \(\mathbf e_2\cdot\mathbf e_2 = 2\)이고 행렬식은 \(8 - 4 = 4\)다.</p>
+      <div class="formula">\[ \begin{aligned} g_{ij} &= \begin{pmatrix} 4 & 2 \\ 2 & 2 \end{pmatrix} \\ g^{ij} &= \frac12\begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix} \end{aligned} \]</div>
+      <p>(4) <i>화살표를 묶음으로.</i> \(V_1 = 4\cdot1 + 2\cdot1 = 6\), \(V_2 = 2\cdot1 + 2\cdot1 = 4\)이다. \(V\cdot\mathbf e_1 = 6\), \(V\cdot\mathbf e_2 = 4\)와 같다.</p>
+      <p>(5) <i>묶음을 화살표로.</i> \(\omega^1 = \tfrac12\cdot2 - \tfrac12\cdot3 = -\tfrac12\), \(\omega^2 = -\tfrac12\cdot2 + 1\cdot3 = 2\)이다. 화살표로 그리면 \(-\tfrac12(2, 0) + 2(1, 1) = (1, 2)\)이다.</p>
+      <p>(6) <i>축약.</i> \(\omega_iV^i = 2 + 3 = 5\), \(V_iV^i = 6 + 4 = 10\)이다.</p>
+      <p>(7) <i>눈금.</i> 기저를 \(\tfrac1{100}\)배 하면 식 <a class="ref" href="#eq-unit-change-two-laws"></a>에서 \(V^i = (100, 100)\), \(\omega_i = (0.02, 0.03)\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(V^i = (1, 1)\), \(V_i = (6, 4)\), \(\omega_i = (2, 3)\), \(\omega^i = (-\tfrac12, 2)\)(화살표 \((1, 2)\)), \(\boldsymbol\theta^1 = (\tfrac12, -\tfrac12)\), \(\boldsymbol\theta^2 = (0, 1)\), \(\omega(V) = 5\), \(V_iV^i = 10\). 기저를 \(\tfrac1{100}\)배 하면 \(V^i\)는 100배, \(\omega_i\)는 \(\tfrac1{100}\)배다.</p>
+      <p><b>확인.</b> 직교 좌표에서 \(1\cdot3 + 2\cdot1 = 5\), \(3^2 + 1^2 = 10\)이다. \((1, 2)\)는 \(x + 2y\)의 선과 나란한 \((2, -1)\)에 수직이므로 가장 가파른 쪽이 맞다.</p>
+    </div>
+    <div class="box code" id="code-oblique-basis-einsum" data-run="python" data-packages="numpy" data-check="calc-oblique-basis-components">
+      <div class="box-h">기저 행렬에서 계량과 두 가지 성분을 계산</div>
+      <p>기저를 열로 세운 행렬 하나에서 <a class="ref" href="#calc-oblique-basis-components"></a>의 값을 모두 다시 얻는다. <code>einsum</code>의 글자는 본문의 지수와 같다. 그다음 기저를 \(\tfrac1{100}\)배 해 두 배율을 확인하고, 손으로 하기 어려운 4차원으로 넓혀 기저를 난수로 다섯 번 바꾸면서 무엇이 그대로인지 본다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 이름 끝의 _up은 위 지수, _dn은 아래 지수. 배열의 축은 지수의 순서다.
+# E[a, i]: 기저 e_i의 직교 성분. 열 하나가 기저 벡터 하나다.
+def read_off(E, V, W, om):
+    """직교 성분으로 준 V, W, om을 기저 E에서 읽는다"""
+    th = np.linalg.inv(E)                    # th[i, a]: 쌍대 기저 i
+    g_dn = np.einsum('ai,aj-&gt;ij', E, E)      # g_ij = e_i . e_j
+    V_up = np.einsum('ia,a-&gt;i', th, V)       # V^i = theta^i(V)
+    W_up = np.einsum('ia,a-&gt;i', th, W)
+    om_dn = np.einsum('a,ai-&gt;i', om, E)      # om_i = om(e_i)
+    return th, g_dn, V_up, W_up, om_dn
+
+# 1) 손 계산 1.1
+E = np.array([[2.0, 1.0], [0.0, 1.0]])       # e_1 = (2,0), e_2 = (1,1)
+V, W = np.array([3.0, 1.0]), np.array([1.0, -3.0])
+om = np.array([1.0, 2.0])                    # om = d(x + 2y)
+th, g_dn, V_up, W_up, om_dn = read_off(E, V, W, om)
+g_up = np.linalg.inv(g_dn)
+V_dn = np.einsum('ij,j-&gt;i', g_dn, V_up)      # V_i = g_ij V^j
+om_up = np.einsum('ij,j-&gt;i', g_up, om_dn)    # om^i = g^ij om_j
+arrow = np.einsum('ai,i-&gt;a', E, om_up)       # 올린 화살표의 직교 성분
+np.set_printoptions(precision=4, suppress=True)
+print("g_ij =", np.round(g_dn, 4).tolist(),
+      " g^ij =", np.round(g_up, 4).tolist())
+print("V^i =", V_up, " V_i =", V_dn, f" V_i V^i = {V_dn @ V_up:.4f}")
+print("om_i =", om_dn, f" om(V) = {om_dn @ V_up:.4f}")
+print("om^i =", om_up, " 화살표로는", arrow)
+assert np.allclose(g_dn, [[4, 2], [2, 2]])
+assert np.allclose(g_up, [[0.5, -0.5], [-0.5, 1]])
+assert np.allclose(th, [[0.5, -0.5], [0, 1]])
+assert np.allclose(V_up, [1, 1]) and np.allclose(V_dn, [6, 4])
+assert np.allclose(om_dn, [2, 3]) and np.allclose(om_up, [-0.5, 2])
+assert np.allclose(arrow, [1, 2])
+assert np.isclose(V_dn @ V_up, 10) and np.isclose(om_dn @ V_up, 5)
+
+# 2) 단위 바꾸기: 기저를 1/100배
+_, _, V_cm, _, om_cm = read_off(E / 100, V, W, om)
+print("배율: V^i", V_cm / V_up, " om_i", om_cm / om_dn)
+assert np.allclose(V_cm, 100 * V_up)
+assert np.allclose(om_cm, om_dn / 100)
+
+# 3) 넓히기: 4차원의 난수 기저 다섯. 벡터와 묶음은 그대로 둔다
+rng = np.random.default_rng(0)
+V, W, om = rng.normal(size=(3, 4))
+print("기저   om_i V^i  g_ij V^i V^j   V_i W^i   sum V^i W^i")
+for n in range(5):
+    E = rng.normal(size=(4, 4))
+    th, g_dn, V_up, W_up, om_dn = read_off(E, V, W, om)
+    pair = np.einsum('i,i-&gt;', om_dn, V_up)
+    norm = np.einsum('ij,i,j-&gt;', g_dn, V_up, V_up)
+    dot = np.einsum('ij,j,i-&gt;', g_dn, V_up, W_up)
+    naive = np.einsum('i,i-&gt;', V_up, W_up)   # 위 지수 둘: 반칙
+    print(f"{n + 1:3d} {pair:10.4f} {norm:12.4f} {dot:11.4f}",
+          f"{naive:12.4f}")
+    # 검산: 직교 성분으로 잰 값
+    assert np.allclose([pair, norm, dot], [om @ V, V @ V, V @ W])</code></pre>
+      <pre class="code-out"><code>g_ij = [[4.0, 2.0], [2.0, 2.0]]  g^ij = [[0.5, -0.5], [-0.5, 1.0]]
+V^i = [1. 1.]  V_i = [6. 4.]  V_i V^i = 10.0000
+om_i = [2. 3.]  om(V) = 5.0000
+om^i = [-0.5  2. ]  화살표로는 [1. 2.]
+배율: V^i [100. 100.]  om_i [0.01 0.01]
+기저   om_i V^i  g_ij V^i V^j   V_i W^i   sum V^i W^i
+  1    -0.3161       0.4544      0.8193       0.2665
+  2    -0.3161       0.4544      0.8193      -0.0390
+  3    -0.3161       0.4544      0.8193       1.1423
+  4    -0.3161       0.4544      0.8193       0.1658
+  5    -0.3161       0.4544      0.8193       0.9894</code></pre>
+      <p class="code-note">첫 네 줄이 손 계산의 값이고, 다섯째 줄이 1.1절의 두 배율이다. 표의 처음 세 열은 위아래를 짝지은 축약이라 기저를 아무리 바꾸어도 소수점 넷째 자리까지 같다. 마지막 열은 위 지수끼리 곱해 더한 것으로, 부호까지 제멋대로다. 마지막 <code>assert</code>는 세 불변량이 직교 성분으로 잰 \(\omega(V)\), \(\lvert V\rvert^2\), \(V\cdot W\)와 같음을 확인한다. <code>einsum</code>은 마지막 열도 불평 없이 계산한다. 위아래를 지키는 일은 이름 끝의 <code>_up</code>, <code>_dn</code>을 보는 사람의 몫이다.</p>
+    </div>
+    <p>기계 자체는 간단하다. 기저끼리의 내적을 표로 적고 곱하면 된다. 이 표의 한 칸에 음수가 들어가면 어떻게 될까?</p>
+  </section>
+
+  <!-- ============================================================ 1.6 -->
+  <section id="s6">
+    <h2>민코프스키 계량과 시간 성분의 부호</h2>
+    <p>전자기학 11장은 4-벡터의 지수를 내리면 시간 성분의 부호만 바뀐다고 규칙으로 적고 넘어갔다. 외우기는 쉬운데 그림이 없어서, 부호가 하나 틀려도 이상하다는 느낌이 들지 않는다. 1.5절의 눈으로 보면 이것은 새 규칙이 아니다. 기계는 같고, 기계에 넣는 내적의 표에서 시간 칸 하나가 \(-1\)일 뿐이다. 그 한 칸 때문에 그림은 낯설어진다. 화살표에 짝지은 묶음이 종이 위에서 수직이 아니고, 어떤 화살표는 자기 묶음의 선을 하나도 뚫지 못한다. 이 절은 이 낯선 묶음을 손으로 그릴 수 있게 하고, 그 선이 움직이는 관측자의 동시선이라는 것과 아래 성분 \(p_0\)이 왜 \(-E\)인지를 본다.</p>
+
+    <h3 id="s6-machine">표의 한 칸이 \(-1\)</h3>
+    <p>관성계의 좌표를 \(x^\mu = (t, x, y, z)\), \(c = 1\)로 쓴다. 기저 \(\mathbf e_0\)은 시간축을 따라 1초(또는 그동안 빛이 가는 길이)만큼 간 화살표다. <a href="../../math-phys/chapters/ch22.html#eq-minkowski-metric">학부 22장의 민코프스키 계량</a> \(\eta_{\mu\nu} = \operatorname{diag}(-1, 1, 1, 1)\)은 식 <a class="ref" href="#eq-metric-from-basis"></a>의 말로 하면 \(\eta(\mathbf e_0, \mathbf e_0) = -1\), \(\eta(\mathbf e_i, \mathbf e_i) = 1\)이고 서로 다른 기저끼리는 0이라는 표다. 공간 지수는 \(i, j\)로, 시공간 지수는 \(\mu, \nu\)로 쓴다. 기계에 넣으면</p>
+    <div class="formula" id="eq-minkowski-lowered-time-sign">\[ \begin{aligned} V_0 &= \eta(V, \mathbf e_0) = -V^0 \\ V_i &= \eta(V, \mathbf e_i) = V^i \end{aligned} \]</div>
+    <p>이다. 역행렬 \(\eta^{\mu\nu}\)도 성분이 같으므로 올릴 때도 \(V^0 = -V_0\)이다. 곧 <b>시간 지수 하나를 위아래로 옮길 때마다 부호가 한 번 바뀌고, 공간 지수는 옮겨도 그대로다.</b> 지수가 여럿인 양도 옮긴 시간 지수의 수만 세면 된다. \(T_{00} = T^{00}\), \(T_{0i} = -T^{0i}\), \(T^0{}_0 = -T^{00}\)이다.</p>
+    <p>이 규칙은 \(\eta\)가 대각선이고 크기가 1인 기저에서만 이렇게 간단하다. 비스듬한 기저나 뒤에 나올 굽은 시공간에서는 \(V_0 = g_{00}V^0 + g_{0i}V^i\)를 다 계산해야 한다.</p>
+
+    <h3 id="s6-stack">뒤집힌 묶음</h3>
+    <p>시공간 도표는 \(t\)를 위로, \(x\)를 오른쪽으로 같은 눈금으로 그린다. 빛은 45° 선이다. 화살표 \(V\)에 짝지은 묶음은 이 종이 위에서 어떤 방향일까?</p>
+    <div class="box thm" id="thm-minkowski-stack-reflection"><div class="box-h">민코프스키 계량에서 짝지은 묶음</div>
+      <p>1+1차원에서 \(V^\mu = (V^0, V^1) \ne 0\)에 짝지은 묶음 \(V_\mu = (-V^0, V^1)\)의 선은 \(W^\mu = (V^1, V^0)\)과 나란하다. 시공간 도표에서 \(W\)는 \(V\)를 <b>빛의 선 \(x = t\)에 대해 뒤집은</b> 화살표다. \(V\)는 자기 묶음의 선을 \(V_\mu V^\mu = -(V^0)^2 + (V^1)^2\)개 뚫는다. 이 수는 \(V\)가 시간꼴이면 음수, 빛꼴이면 0, 공간꼴이면 양수다.</p>
+    </div>
+    <p><b>증명.</b> \(V_\mu W^\mu = -V^0V^1 + V^1V^0 = 0\)이므로 \(W\)는 묶음의 선을 하나도 뚫지 않는다. 평면에서 \(V_\mu \ne 0\)인 묶음의 선은 방향이 하나뿐이므로 그것이 \(W\)의 방향이다. 두 좌표를 맞바꾸는 것은 직선 \(x = t\)에 대한 반사다. 나머지는 \(V_\mu V^\mu\)를 적은 것이고, 그 부호로 시간꼴, 빛꼴, 공간꼴을 정한다. ∎</p>
+    <p>유클리드 내적에서는 선이 \(V\)를 90° 돌린 방향이었다. 민코프스키 계량에서는 <b>돌리는 대신 뒤집는다.</b> \(V\)가 시간축에서 빛의 선 쪽으로 기울면 선도 공간축에서 빛의 선 쪽으로 같은 각만큼 기울고, \(V\)가 빛의 선에 이르면 둘이 겹친다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 300 300" role="img" aria-label="시간꼴 화살표 V. 짝지은 묶음의 선은 V를 빛의 선에 대해 뒤집은 방향과 나란하고, V는 값이 작아지는 쪽으로 선 세 개를 뚫는다"><defs><marker id="f0105a-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0105a-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0105a-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(가) 시간꼴: −3</text><path d="M292,40 L40,292" class="s-line" stroke-dasharray="2 5"/><path d="M28,160 L160,292" class="s-line" stroke-dasharray="2 5"/><path d="M28,58 L72,36 M28,93 L142,36 M28,128 L212,36 M28,163 L282,36 M28,198 L292,66 M28,233 L292,101 M28,268 L292,136 M292,171 L50,292 M292,206 L120,292 M292,241 L190,292 M292,276 L260,292" class="s-acc2" style="stroke-width:1.6"/><text x="24" y="97" class="t-dim" text-anchor="end">−5</text><text x="24" y="132" class="t-dim" text-anchor="end">−4</text><text x="24" y="167" class="t-dim" text-anchor="end">−3</text><text x="24" y="202" class="t-dim" text-anchor="end">−2</text><text x="24" y="237" class="t-dim" text-anchor="end">−1</text><text x="24" y="272" class="t-dim" text-anchor="end">0</text><line x1="100" y1="232" x2="240" y2="162" class="s-acc" style="stroke-width:2" stroke-dasharray="6 4" marker-end="url(#f0105a-v)"/><line x1="100" y1="232" x2="170" y2="92" class="s-acc" style="stroke-width:3" marker-end="url(#f0105a-v)"/><circle cx="100" cy="232" r="3.5" class="f-dim"/><circle cx="123.3" cy="185.3" r="3.8" class="f-acc2"/><circle cx="146.7" cy="138.7" r="3.8" class="f-acc2"/><circle cx="170" cy="92" r="3.8" class="f-acc2"/><line x1="264.5" y1="149.8" x2="272.5" y2="165.8" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f0105a-s)"/><rect x="248" y="250" width="46" height="44" style="fill:var(--bg-elev)"/><line x1="258" y1="286" x2="286" y2="286" class="s-line" style="stroke-width:1.2" marker-end="url(#f0105a-b)"/><line x1="258" y1="286" x2="258" y2="258" class="s-line" style="stroke-width:1.2" marker-end="url(#f0105a-b)"/><text x="282" y="279" class="t-math dim" text-anchor="middle" style="font-size:13px"><tspan font-style="italic">x</tspan></text><text x="266" y="264" class="t-math dim" style="font-size:13px"><tspan font-style="italic">t</tspan></text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="152" y="88" class="t-math acc"><tspan font-style="italic">V</tspan></text><text x="232" y="182" class="t-acc" text-anchor="start">뒤집은 <tspan font-style="italic">V</tspan></text></g></svg><svg viewBox="0 0 300 300" role="img" aria-label="빛꼴 화살표 V. 짝지은 묶음의 선이 V와 나란해 V는 선을 하나도 뚫지 않는다"><defs><marker id="f0105b-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0105b-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0105b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(나) 빛꼴: 0</text><path d="M284,48 L40,292" class="s-line" stroke-dasharray="2 5"/><path d="M8,140 L160,292" class="s-line" stroke-dasharray="2 5"/><path d="M8,79 L39,48 M8,114 L74,48 M8,149 L109,48 M8,184 L144,48 M8,219 L179,48 M8,254 L214,48 M8,289 L249,48 M284,48 L40,292 M292,75 L75,292 M292,110 L110,292 M292,145 L145,292 M292,180 L180,292 M292,215 L215,292 M292,250 L250,292 M292,285 L285,292" class="s-acc2" style="stroke-width:1.6"/><text x="144" y="43" class="t-dim" text-anchor="middle">−4</text><text x="179" y="43" class="t-dim" text-anchor="middle">−3</text><text x="214" y="43" class="t-dim" text-anchor="middle">−2</text><text x="249" y="43" class="t-dim" text-anchor="middle">−1</text><text x="284" y="43" class="t-dim" text-anchor="middle">0</text><line x1="100" y1="232" x2="240" y2="92" class="s-acc" style="stroke-width:3" marker-end="url(#f0105b-v)"/><circle cx="100" cy="232" r="3.5" class="f-dim"/><line x1="56.6" y1="275.4" x2="69.3" y2="288.1" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f0105b-s)"/><rect x="248" y="250" width="46" height="44" style="fill:var(--bg-elev)"/><line x1="258" y1="286" x2="286" y2="286" class="s-line" style="stroke-width:1.2" marker-end="url(#f0105b-b)"/><line x1="258" y1="286" x2="258" y2="258" class="s-line" style="stroke-width:1.2" marker-end="url(#f0105b-b)"/><text x="282" y="279" class="t-math dim" text-anchor="middle" style="font-size:13px"><tspan font-style="italic">x</tspan></text><text x="266" y="264" class="t-math dim" style="font-size:13px"><tspan font-style="italic">t</tspan></text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="249" y="106" class="t-math acc"><tspan font-style="italic">V</tspan></text></g></svg><svg viewBox="0 0 300 300" role="img" aria-label="공간꼴 화살표 V. V는 값이 커지는 쪽으로 선 세 개를 뚫는다"><defs><marker id="f0105c-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0105c-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0105c-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(다) 공간꼴: +3</text><path d="M284,48 L40,292" class="s-line" stroke-dasharray="2 5"/><path d="M8,140 L160,292" class="s-line" stroke-dasharray="2 5"/><path d="M8,66 L17,48 M8,136 L52,48 M8,206 L87,48 M8,276 L122,48 M157,48 L35,292 M192,48 L70,292 M227,48 L105,292 M262,48 L140,292 M292,58 L175,292 M292,128 L210,292 M292,198 L245,292 M292,268 L280,292" class="s-acc2" style="stroke-width:1.6"/><text x="87" y="43" class="t-dim" text-anchor="middle">−3</text><text x="122" y="43" class="t-dim" text-anchor="middle">−2</text><text x="157" y="43" class="t-dim" text-anchor="middle">−1</text><text x="192" y="43" class="t-dim" text-anchor="middle">0</text><text x="227" y="43" class="t-dim" text-anchor="middle">1</text><text x="262" y="43" class="t-dim" text-anchor="middle">2</text><line x1="100" y1="232" x2="170" y2="92" class="s-acc" style="stroke-width:2" stroke-dasharray="6 4" marker-end="url(#f0105c-v)"/><line x1="100" y1="232" x2="240" y2="162" class="s-acc" style="stroke-width:3" marker-end="url(#f0105c-v)"/><circle cx="100" cy="232" r="3.5" class="f-dim"/><circle cx="146.7" cy="208.7" r="3.8" class="f-acc2"/><circle cx="193.3" cy="185.3" r="3.8" class="f-acc2"/><circle cx="240" cy="162" r="3.8" class="f-acc2"/><line x1="76.9" y1="278.2" x2="93" y2="286.2" class="s-acc2" style="stroke-width:1.8" marker-end="url(#f0105c-s)"/><rect x="248" y="250" width="46" height="44" style="fill:var(--bg-elev)"/><line x1="258" y1="286" x2="286" y2="286" class="s-line" style="stroke-width:1.2" marker-end="url(#f0105c-b)"/><line x1="258" y1="286" x2="258" y2="258" class="s-line" style="stroke-width:1.2" marker-end="url(#f0105c-b)"/><text x="282" y="279" class="t-math dim" text-anchor="middle" style="font-size:13px"><tspan font-style="italic">x</tspan></text><text x="266" y="264" class="t-math dim" style="font-size:13px"><tspan font-style="italic">t</tspan></text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="238" y="184" class="t-math acc"><tspan font-style="italic">V</tspan></text><text x="160" y="82" class="t-acc" text-anchor="end">뒤집은 <tspan font-style="italic">V</tspan></text></g></svg></div>
+      <figcaption><b>그림 1-5.</b> 화살표 \(V\)와 민코프스키 계량으로 짝지은 묶음. 세로가 \(t\), 가로가 \(x\)이고 점선은 빛이다. 파선 화살표는 \(V\)를 빛의 선에 대해 뒤집은 것으로, 0번 선 위에 놓인다. 작은 화살촉이 값이 커지는 쪽이다. (가) \(V^\mu = (2, 1)\)은 값이 작아지는 쪽으로 세 개를 뚫는다. \(V_\mu V^\mu = -3\)이다. (나) \(V^\mu = (2, 2)\)는 자기 묶음과 나란하다. (다) \(V^\mu = (1, 2)\)는 세 개를 바로 뚫는다.</figcaption>
+    </figure>
+    <!-- sim: oblique-axes -->
+    <p>(가)를 관측자로 읽어 보자. 4-속도가 \(U^\mu = \gamma(1, \beta)\)인 관측자는 \(U_\mu U^\mu = -1\)이므로 고유 시간 1마다 자기 묶음의 선을 하나씩, 값이 작아지는 쪽으로 뚫는다. 선의 값에 \(-1\)을 곱하면 \(-U_\mu x^\mu = \gamma(t - \beta x)\)이고, 이것은 그와 함께 움직이는 관성계의 시각 \(t'\)이다. <b>시간꼴 \(U\)에 짝지은 묶음의 선은 \(U\)로 움직이는 관측자의 동시선</b>이다. 동시선을 어떻게 긋는지는 관성계의 시계를 빛으로 맞춘다는 약속이 정하고(<a class="ref" href="#prob-metric-from-light-speeds"></a>이 다른 약속을 쓴다), 약속과 무관하게 잴 수 있는 것은 \(U\)가 다른 묶음을 뚫는 수, 곧 축약이다. 그래서 \(U_\mu\)라는 기호를 보면 "이 관측자의 시계 눈금을 온 시공간에 그어 놓고 번호를 거꾸로 매긴 것"을 떠올리면 된다. 관측자마다 동시선이 기우는 까닭도 그림에 들어 있다.</p>
+
+    <h3 id="s6-momentum">운동량의 시간 성분은 \(-E\)</h3>
+    <p>4-운동량은 \(p^\mu = mU^\mu\)이고 시간 성분이 에너지다(<a href="../../em-grad/chapters/ch11.html#def-four-momentum">전자기학 11장의 4-운동량</a>). 지수를 내리면 다음과 같다.</p>
+    <div class="formula" id="eq-covariant-momentum-components">\[ \begin{aligned} p^\mu &= (E, \mathbf p) \\ p_\mu &= (-E, \mathbf p) \\ p_\mu p^\mu &= -E^2 + \mathbf p^2 = -m^2 \end{aligned} \]</div>
+    <p>\(-E\)를 계량이 억지로 붙인 부호로 볼 필요는 없다. 1.2절의 표에서 운동량의 본래 자리는 아래였다. 원점을 떠나 \((t, x)\)에 닿은 자유 입자의 작용은 <a href="../../em-grad/chapters/ch13.html#eq-free-particle-action">전자기학 13장의 입자의 작용</a>에서 \(S = -m\sqrt{t^2 - x^2}\)이다. \(x\)와 \(t\)로 미분한 뒤 \(x = vt\)를 넣으면 \(\sqrt{t^2 - x^2} = t/\gamma\)이므로</p>
+    <div class="formula" id="eq-momentum-from-action-gradient">\[ \begin{aligned} \partial_xS &= \frac{mx}{\sqrt{t^2 - x^2}} = \gamma mv = p \\[4pt] \partial_tS &= -\frac{mt}{\sqrt{t^2 - x^2}} = -\gamma m = -E \end{aligned} \]</div>
+    <p>이다. 작용의 기울기 \(\partial_\mu S\)는 지수를 내린 적이 없는데도 \((-E, \mathbf p)\)다. 이 책의 부호에서는 \(p_\mu = \partial_\mu S\)이고, 평면파 \(e^{i(\mathbf p\cdot\mathbf x - Et)} = e^{ip_\mu x^\mu}\)에서 \(-i\partial_\mu\)를 작용하면 나오는 것도 \(p_\mu\)다. 음의 부호는 본래 자리에서 읽은 \(\partial_t\)의 것이고, 오히려 위로 올린 \(p^0\)이 양수가 되게 해 주는 것이 계량이다.</p>
+    <p>관측자가 재는 에너지는 이 둘을 축약해 얻는다. 관측자의 정지틀에서는 \(U^\mu = (1, \mathbf 0)\)이라 \(p_\mu U^\mu = p_0 = -E\)이고, 축약은 기저에 기대지 않으므로(<a class="ref" href="#thm-contraction-basis-independent"></a>) 어느 관성계에서 계산해도 된다.</p>
+    <div class="formula" id="eq-observer-measured-energy">\[ E_{\text{관측}} = -p_\mu U^\mu \]<div class="where">\(p_\mu\)는 재어지는 입자나 빛, \(U^\mu\)는 재는 관측자의 것이다</div></div>
+    <p>그림으로는 관측자의 화살표 \(U\)가 묶음 \(p_\mu\)를 몇 개 뚫는지 세는 것이다. 값이 작아지는 쪽으로 뚫으므로 센 수는 음수이고, 앞의 \(-\)가 그것을 양수로 돌려놓는다. 빛이라면 이 선은 위상의 눈금이고 \(2\pi\)개마다 마루가 하나 있으므로, 에너지를 재는 것은 지나가는 마루를 세는 일이 된다.</p>
+
+    <div class="box ex" id="ex-photon-energy-observer"><div class="box-h">멀어지는 관측자가 재는 빛의 에너지</div>
+      <p>정지한 관측자가 에너지 \(E\)로 재는 빛이 \(+x\)쪽으로 간다. 같은 쪽으로 \(\beta\)로 움직이는 관측자는 얼마로 재는가? \(\beta = \tfrac35\)일 때의 값을 구하라.</p>
+      <p><b>풀이.</b> 빛은 \(p_\mu p^\mu = 0\)이므로 \(p^\mu = E(1, 1)\), 내리면 \(p_\mu = E(-1, 1)\)이다. 관측자는 \(U^\mu = \gamma(1, \beta)\)다.</p>
+      <div class="formula">\[ \begin{aligned} -p_\mu U^\mu &= -\gamma E\,(-1 + \beta) \\ &= \gamma(1 - \beta)E \\ &= \sqrt{\frac{1 - \beta}{1 + \beta}}\;E \end{aligned} \]</div>
+      <p>\(\beta = \tfrac35\)이면 \(\tfrac54\times\tfrac25 = \tfrac12\)이므로 \(E/2\)다.</p>
+      <p><b>확인.</b> <a href="../../em-grad/chapters/ch11.html#eq-doppler-shift">전자기학 11장의 도플러 효과</a>에서 \(\theta = 0\)으로 놓은 것과 같다. 로런츠 변환을 한 번도 쓰지 않았다. 내리지 않고 \(p^\mu\)와 \(U^\mu\)의 성분을 그냥 곱해 더하면 \(\gamma(1 + \beta)E = 2E\)가 나오는데, 이것은 마주 오는 관측자의 값이다. 부호 하나로 멀어지는 사람과 다가오는 사람이 바뀐다.</p>
+      <p><b>어디에 쓰이나.</b> 3장의 중력 적색편이와 9장의 정적 관측자도 \(-p_\mu U^\mu\) 하나로 계산한다. 달라지는 것은 \(U^\mu\)와 계량뿐이다.</p>
+    </div>
+
+    <h3 id="s6-boosted">부스트한 축은 비스듬하지만 정규직교다</h3>
+    <div class="box math" id="math-lorentz-transformation-recap"><div class="box-h">로런츠 변환</div>
+      <p><a href="../../em-grad/chapters/ch11.html#thm-lorentz-transformation">전자기학 11장의 로런츠 변환</a>을 \(c = 1\)로 다시 적는다. 관성계 S에 대해 \(x\)쪽으로 \(\beta\)로 움직이고 축이 나란한 관성계 S′의 좌표는 \(t' = \gamma(t - \beta x)\), \(x' = \gamma(x - \beta t)\), \(y' = y\), \(z' = z\)이다. \(x'^\mu = \Lambda^\mu{}_\nu x^\nu\)로 쓰면 \(\Lambda\)는 계량을 바꾸지 않는다.</p>
+      <div class="formula">\[ \eta_{\rho\sigma}\,\Lambda^\rho{}_\mu\,\Lambda^\sigma{}_\nu = \eta_{\mu\nu} \]</div>
+      <p>사건은 그대로 두고 좌표만 바꾸는 수동 변환이다. 1.3절의 기저 변환과는 \(A = \Lambda^{-1}\)로 이어진다. \(\mathbf e'_\nu = \mathbf e_\mu(\Lambda^{-1})^\mu{}_\nu\)이고, 식 <a class="ref" href="#eq-basis-change-two-laws"></a>이 \(V'^\mu = \Lambda^\mu{}_\nu V^\nu\), \(\omega'_\mu = \omega_\nu(\Lambda^{-1})^\nu{}_\mu\)가 된다.</p>
+    </div>
+    <p>\(\Lambda^{-1}\)은 \(\beta\)의 부호만 바꾼 것이므로 그 열에서 새 기저를 읽으면 \(\mathbf e'_0 = \gamma(1, \beta)\), \(\mathbf e'_1 = \gamma(\beta, 1)\)이다(성분은 \((t, x)\) 순서). \(\mathbf e'_0\)은 움직이는 관측자의 4-속도이고 \(\mathbf e'_1\)은 그것을 빛의 선에 대해 뒤집은 것이다. 종이 위에서는 둘 다 길어지고 사잇각은 좁아졌지만, \(\eta\)로 재면 여전히 정규직교다. 그림 1-3의 비스듬한 축과 그림은 닮았는데 계량의 표는 \(\operatorname{diag}(-1, 1)\) 그대로인 것이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 400" role="img" style="max-width:640px;margin:0 auto" aria-label="베타 3/5로 부스트한 기저. e프라임0은 t프라임 묶음의 선 하나를, e프라임1은 x프라임 묶음의 선 하나를 뚫는다"><defs><marker id="f0106-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0106-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><path d="M412,10 L32,390" class="s-line" stroke-dasharray="2 5"/><line x1="20" y1="336" x2="466" y2="336" class="s-line" marker-end="url(#f0106-b)"/><line x1="86" y1="390" x2="86" y2="16" class="s-line" marker-end="url(#f0106-b)"/><path d="M470,188.8 L134.7,390 M10,381.6 L470,105.6 M10,298.4 L470,22.4 M10,215.2 L352,10" class="s-acc2" style="stroke-width:1.6"/><path d="M281.6,10 L53.6,390 M364.8,10 L136.8,390 M448,10 L220,390" class="s-line" style="stroke-width:1;opacity:.55"/><line x1="86" y1="336" x2="164" y2="206" class="s-acc" style="stroke-width:3" marker-end="url(#f0106-v)"/><line x1="86" y1="336" x2="216" y2="258" class="s-acc" style="stroke-width:3" marker-end="url(#f0106-v)"/><circle cx="86" cy="336" r="3.5" class="f-dim"/><circle cx="164" cy="206" r="4" class="f-acc2"/><circle cx="216" cy="258" r="4" class="f-dim"/><text x="462" y="326" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="78" y="26" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan></text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="444.8" y="111.7" class="t-math acc2" text-anchor="end"><tspan font-style="italic">t</tspan><tspan style="font-family:var(--font)">′</tspan> = 0</text><text x="444.8" y="28.5" class="t-math acc2" text-anchor="end"><tspan font-style="italic">t</tspan><tspan style="font-family:var(--font)">′</tspan> = 1</text><text x="210.8" y="85.7" class="t-math acc2" text-anchor="end"><tspan font-style="italic">t</tspan><tspan style="font-family:var(--font)">′</tspan> = 2</text><text x="153.7" y="377.4" class="t-math dim"><tspan font-style="italic">x</tspan><tspan style="font-family:var(--font)">′</tspan> = 1</text><text x="236.9" y="377.4" class="t-math dim"><tspan font-style="italic">x</tspan><tspan style="font-family:var(--font)">′</tspan> = 2</text><text x="257.8" y="39.6" class="t-math dim" text-anchor="end"><tspan font-style="italic">x</tspan><tspan style="font-family:var(--font)">′</tspan> = 0</text><text x="294.8" y="147.2" class="t-dim">빛</text><text x="156" y="197" class="t-math acc" text-anchor="end"><tspan font-weight="bold">e</tspan><tspan style="font-family:var(--font)">′</tspan><tspan dy="4" font-size="11">0</tspan></text><text x="224" y="276" class="t-math acc"><tspan font-weight="bold">e</tspan><tspan style="font-family:var(--font)">′</tspan><tspan dy="4" font-size="11">1</tspan></text></g></svg>
+      <figcaption><b>그림 1-6.</b> \(\beta = \tfrac35\)로 부스트한 기저와 그 쌍대 기저의 묶음. 굵게 칠한 묶음 \(\mathrm dt'\)의 선은 S′의 동시선으로 \(\mathbf e'_1\)과 나란하고, 연한 묶음 \(\mathrm dx'\)의 선은 S′에 멈춰 있는 점들의 세계선으로 \(\mathbf e'_0\)과 나란하다. \(\mathbf e'_0\)은 \(t' = 1\)인 선에, \(\mathbf e'_1\)은 \(x' = 1\)인 선에 닿는다. 점선은 빛이고 두 축은 점선에 대해 서로 반사다.</figcaption>
+    </figure>
+
+    <div class="box calc" id="calc-boosted-axes-minkowski"><div class="box-h">부스트한 축과 4-운동량: 내적, 에너지, 두 부호</div>
+      <p>\(\beta = \tfrac35\), \(\gamma = \tfrac54\)인 관성계 S′의 기저가 \(\eta\)로 정규직교임을 확인하고, 질량 1인 입자와 빛의 에너지를 두 관측자가 재게 한다. 성분은 모두 \((t, x)\) 순서다. 쓰는 식은 <a class="ref" href="#eq-minkowski-lowered-time-sign"></a>와 <a class="ref" href="#eq-observer-measured-energy"></a>이고, 기저는 <a class="ref" href="#math-lorentz-transformation-recap"></a>에서 읽는다.</p>
+      <p><b>계산.</b> (1) <i>새 기저.</i> \(\mathbf e'_0 = \gamma(1, \beta) = (\tfrac54, \tfrac34)\), \(\mathbf e'_1 = \gamma(\beta, 1) = (\tfrac34, \tfrac54)\)이다.</p>
+      <p>(2) <i>\(\eta\)로 잰 내적.</i> 시간끼리의 곱에 \(-1\)을 붙인다.</p>
+      <div class="formula">\[ \begin{aligned} \eta(\mathbf e'_0, \mathbf e'_0) &= -\tfrac{25}{16} + \tfrac9{16} = -1 \\ \eta(\mathbf e'_0, \mathbf e'_1) &= -\tfrac{15}{16} + \tfrac{15}{16} = 0 \\ \eta(\mathbf e'_1, \mathbf e'_1) &= -\tfrac9{16} + \tfrac{25}{16} = 1 \end{aligned} \]</div>
+      <p>종이 위의 유클리드 내적으로 재면 두 길이의 제곱이 모두 \(\tfrac{34}{16}\)이고 내적이 \(\tfrac{30}{16}\)이라 사잇각은 \(\cos\psi = \tfrac{15}{17}\), \(28.1°\)다.</p>
+      <p>(3) <i>입자.</i> S에서 \(\beta = \tfrac35\)로 움직이는 질량 1의 입자는 \(p^\mu = (\tfrac54, \tfrac34)\), \(p_\mu = (-\tfrac54, \tfrac34)\), \(p_\mu p^\mu = -\tfrac{25}{16} + \tfrac9{16} = -1\)이다.</p>
+      <p>(4) <i>두 관측자.</i> 정지한 관측자 \(U^\mu = (1, 0)\)은 \(-p_\mu U^\mu = \tfrac54\)로, 함께 움직이는 관측자 \(U^\mu = (\tfrac54, \tfrac34)\)는 \(-(-\tfrac{25}{16} + \tfrac9{16}) = 1\)로 잰다.</p>
+      <p>(5) <i>S′의 아래 성분.</i> \(p'_\mu\)는 새 기저가 묶음 \(p_\mu\)를 뚫는 수다. \(p'_0 = -\tfrac54\cdot\tfrac54 + \tfrac34\cdot\tfrac34 = -1\), \(p'_1 = -\tfrac54\cdot\tfrac34 + \tfrac34\cdot\tfrac54 = 0\)이다.</p>
+      <p>(6) <i>빛.</i> \(p^\mu = (1, 1)\), \(p_\mu = (-1, 1)\)이므로 움직이는 관측자는 \(\tfrac54 - \tfrac34 = \tfrac12\)로 잰다.</p>
+      <p>(7) <i>다른 부호로.</i> 계량이 \((+,-)\)이면 입자의 아래 성분은 \((\tfrac54, -\tfrac34)\), 제곱은 \(+1\)이고, 에너지는 부호 없이 축약한 \(\tfrac54\), \(1\), \(\tfrac12\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\mathbf e'_0 = (\tfrac54, \tfrac34)\), \(\mathbf e'_1 = (\tfrac34, \tfrac54)\), 내적 \(-1, 0, 1\), 종이 위의 \(\cos\psi = \tfrac{15}{17}\). \(p_\mu = (-\tfrac54, \tfrac34)\), \(p_\mu p^\mu = -1\), \(p'_\mu = (-1, 0)\). 재는 에너지는 \(\tfrac54\), \(1\), 빛은 \(\tfrac12\). \((+,-)\)에서는 아래 성분 \((\tfrac54, -\tfrac34)\), 제곱 \(+1\), 재는 에너지는 같음.</p>
+      <p><b>확인.</b> \(p'^\mu = (1, 0)\)은 정지한 입자이고, 내리면 \((-1, 0)\)이라 (5)와 맞는다. (5)에서는 지수를 내린 뒤 기저를 바꾸었고, 여기서는 기저를 바꾼 뒤 내렸다.</p>
+    </div>
+    <div class="box code" id="code-minkowski-lowering" data-run="python" data-packages="numpy" data-check="calc-boosted-axes-minkowski">
+      <div class="box-h">4차원 부스트에서 지수를 내리고 에너지를 재기</div>
+      <p><a class="ref" href="#calc-boosted-axes-minkowski"></a>의 값을 \(4\times4\) 행렬로 다시 얻고, 계량의 부호를 통째로 바꾸어 같은 계산을 한 번 더 한다. 함수 <code>energy</code>는 \(p_\mu U^\mu\)를 \(U_\mu U^\mu\)로 나누므로 어느 부호에서나 같은 식이다. 그다음 방향과 크기가 임의인 부스트(<a href="../../em-grad/chapters/ch11.html#eq-lorentz-boost-general">전자기학 11장의 일반 부스트</a>)와 임의의 4-운동량으로 넓힌다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 단위: c = 1. 축은 지수의 순서: Lam[m, n] = Lam^m_n (앞이 위, 뒤가 아래)
+eta = np.diag([-1.0, 1, 1, 1])     # 이 책의 eta_mn. 역행렬도 같은 꼴
+
+def boost(b):
+    """속도 b로 움직이는 관성계로 가는 수동 변환 x'^m = Lam^m_n x^n"""
+    b = np.array(b, float)
+    gam = 1 / np.sqrt(1 - b @ b)
+    Lam = np.eye(4)
+    Lam[0, 0] = gam
+    Lam[0, 1:] = Lam[1:, 0] = -gam * b
+    Lam[1:, 1:] += gam**2 / (gam + 1) * np.outer(b, b)
+    return Lam
+
+def lower(met, v_up):
+    return np.einsum('mn,n-&gt;m', met, v_up)
+
+def energy(met, p_up, U_up):       # E = p.U / U.U : 어느 부호든 같은 식
+    return lower(met, p_up) @ U_up / (lower(met, U_up) @ U_up)
+
+# 1) 손 계산 1.2: beta = 3/5
+Lam = boost([0.6, 0, 0])
+inv = np.linalg.inv(Lam)           # inv[m, n]: 열 n이 기저 e'_n
+e0, e1 = inv[:, 0], inv[:, 1]
+np.set_printoptions(precision=4, suppress=True)
+print("e'_0 =", e0[:2], " e'_1 =", e1[:2])
+dots = [lower(eta, a) @ b for a, b in [(e0, e0), (e0, e1), (e1, e1)]]
+paper = e0 @ e1 / np.sqrt((e0 @ e0) * (e1 @ e1))
+assert np.allclose([e0[:2], e1[:2]], [[1.25, 0.75], [0.75, 1.25]])
+assert np.allclose(dots, [-1, 0, 1]) and np.isclose(paper, 15 / 17)
+p_up = np.array([1.25, 0.75, 0, 0])              # 질량 1
+light = np.array([1.0, 1, 0, 0])                 # E = 1인 빛
+rest, mover = np.array([1.0, 0, 0, 0]), e0       # 두 관측자의 4-속도
+for name, met, want in [("(-+++)", eta, [-1.25, 0.75, -1]),
+                        ("(+---)", -eta, [1.25, -0.75, 1])]:
+    p_dn = lower(met, p_up)
+    got = [energy(met, p, U) for p, U in
+           [(p_up, rest), (p_up, mover), (light, mover)]]
+    print(name, "p_m =", p_dn[:2], f" p.p = {p_dn @ p_up:+.4f}",
+          " 재는 에너지", np.array(got))
+    assert np.allclose([*p_dn[:2], p_dn @ p_up], want)
+    assert np.allclose(got, [1.25, 1, 0.5])
+p_dn = lower(eta, p_up)
+assert np.allclose(np.einsum('nm,n-&gt;m', inv, p_dn), [-1, 0, 0, 0])
+
+# 2) 넓히기: 방향과 크기가 임의인 부스트, 임의의 4-운동량
+rng = np.random.default_rng(1)
+print("beta     p_m U^m: 앞        뒤   sum p^m U^m: 앞         뒤")
+for speed in (0.3, 0.9, 0.999):
+    d = rng.normal(size=3)
+    Lam = boost(speed * d / np.linalg.norm(d))
+    k = rng.normal(size=(2, 3))    # 입자와 관측자의 운동량 (질량 1)
+    p, U = [np.r_[np.sqrt(1 + q @ q), q] for q in k]
+    p2, U2 = Lam @ p, Lam @ U
+    good, good2 = lower(eta, p) @ U, lower(eta, p2) @ U2
+    print(f"{speed:&lt;6} {good:12.4f} {good2:9.4f}",
+          f"{p @ U:16.4f} {p2 @ U2:11.4f}")
+    # 검산: Lam^T eta Lam = eta, 아래 지수는 (Lam^-1)^T로 변한다
+    keep = np.einsum('rm,rs,sn-&gt;mn', Lam, eta, Lam)
+    way = np.einsum('nm,n-&gt;m', np.linalg.inv(Lam), lower(eta, p))
+    assert np.allclose(keep, eta) and np.allclose(way, lower(eta, p2))
+    assert np.isclose(good, good2)
+    assert np.isclose(energy(eta, p, U), energy(-eta, p2, U2))</code></pre>
+      <pre class="code-out"><code>e'_0 = [1.25 0.75]  e'_1 = [0.75 1.25]
+(-+++) p_m = [-1.25  0.75]  p.p = -1.0000  재는 에너지 [1.25 1.   0.5 ]
+(+---) p_m = [ 1.25 -0.75]  p.p = +1.0000  재는 에너지 [1.25 1.   0.5 ]
+beta     p_m U^m: 앞        뒤   sum p^m U^m: 앞         뒤
+0.3         -1.1684   -1.1684           3.9456      3.5341
+0.9         -1.9203   -1.9203           1.3073     23.4117
+0.999       -8.5798   -8.5798           4.8333    605.5529</code></pre>
+      <p class="code-note">둘째 줄과 셋째 줄은 같은 입자를 두 부호로 적은 것이다. 아래 성분과 제곱의 부호가 모두 반대인데 마지막 대괄호, 곧 재는 에너지는 같다. 표에서는 부스트 앞뒤로 \(p_\mu U^\mu\)가 그대로인 반면, 위 지수끼리 곱해 더한 값은 \(\beta = 0.999\)에서 백 배 넘게 달라진다. 반복문 안의 <code>assert</code>는 손으로 하기 번거로운 것들을 확인한다. \(\Lambda^{\mathsf T}\eta\Lambda = \eta\)인지, 아래 성분을 \((\Lambda^{-1})^{\mathsf T}\)로 바꾼 것과 위 성분을 바꾼 뒤 내린 것이 같은지다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 1.7 -->
+  <section id="s7">
+    <h2>다른 교재의 부호로 옮기기</h2>
+    <p>양자장론을 계량 \((+,-,-,-)\)로 배운 사람에게는 \(p^2 = m^2\)이 손에 익어 있다. 이 서재의 책은 \((-,+,+,+)\)를 쓰므로 같은 식이 \(p^2 = -m^2\)이 되고, 두 책을 오가며 식을 옮기다 보면 어느 항의 부호를 바꾸어야 할지 헷갈린다. 바뀌는 부호를 하나씩 외우는 것은 끝이 없다. 그런데 1.5절에서 보았듯이 화살표와 묶음은 계량 없이도 있고, 부호가 다른 두 책은 기계 하나만 다르게 쓴다. 그렇다면 식에서 기계가 몇 번 쓰였는지만 세면 되지 않을까? 이 절은 그 셈을 규칙으로 만들고, 아울러 \(c\)를 되살리는 순서를 정해 둔다.</p>
+
+    <h3 id="s7-rule">기계가 쓰인 횟수를 센다</h3>
+    <p>이 절에서만 물결은 \((+,-,-,-)\)의 양을 나타낸다. \(\tilde\eta_{\mu\nu} = -\eta_{\mu\nu}\)이고 \(\tilde p_\mu = \tilde\eta_{\mu\nu}p^\nu\)이다.</p>
+    <div class="box thm" id="thm-signature-translation-rules"><div class="box-h">계량의 부호를 옮기는 규칙</div>
+      <p>계량 없이 정해지는 성분 \(x^\mu\), \(U^\mu\), \(p^\mu = mU^\mu\)과 미분 \(\partial_\mu\)를 두 관례에서 같은 수로 놓자. 그러면 다음이 성립한다.</p>
+      <ol>
+        <li>지수를 한 번 올리거나 내려서 얻은 성분은 두 관례에서 부호가 반대다. 두 번 옮긴 것은 같다. \(\delta^\mu{}_\nu\)는 같다.</li>
+        <li>이 책의 식을 위의 성분들과 \(\eta_{\mu\nu}\), \(\eta^{\mu\nu}\)로 모두 풀어 쓴 뒤, 항마다 \(\eta\)의 수를 센다. 홀수인 항은 부호를 바꾸고 짝수인 항은 그대로 두면 다른 관례의 식이다. \(\eta\)가 제곱근, 분모, 지수함수 안에 있으면 그 안의 식에 대해 같은 셈을 한다.</li>
+        <li>재는 값(에너지, 고유 시간, 진동수)은 같다. 그것을 적는 식의 부호만 다를 수 있다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> \(\tilde\eta_{\mu\nu} = -\eta_{\mu\nu}\)이면 역행렬도 \(\tilde\eta^{\mu\nu} = -\eta^{\mu\nu}\)이다. (1) 지수를 옮길 때마다 이 가운데 하나가 곱해진다. \(\delta^\mu{}_\nu = \eta^{\mu\lambda}\eta_{\lambda\nu}\)에는 둘이 들어 있다. (2) 이 책에서 성립하는 식에 \(\eta = -\tilde\eta\)를 넣으면 \(\eta\)가 \(n\)개인 항 앞에 \((-1)^n\)이 나오고, 나머지 성분은 두 관례에서 같다. 제곱근이나 분모 안의 식에도 똑같이 넣는다. (3) 재는 값은 관측자의 시계와 자로 정해지고 계량을 어떻게 적는지와 무관하다. ∎</p>
+    <p>4-운동량에서는 다음과 같다. 식 <a class="ref" href="#eq-covariant-momentum-components"></a>와 나란히 놓고 보자.</p>
+    <div class="formula" id="eq-signature-translation-momentum">\[ \begin{aligned} \tilde p_\mu &= (E, -\mathbf p) \\ \tilde p_\mu p^\mu &= E^2 - \mathbf p^2 = +m^2 \\ E_{\text{관측}} &= +\tilde p_\mu U^\mu \end{aligned} \]</div>
+    <p>1.2절의 표에서 본래 자리가 아래였던 작용의 기울기 \(\partial_\mu S = (-E, \mathbf p)\)는 두 관례에서 같은 수다. 이 책은 그것을 \(p_\mu\)로, 다른 관례는 \(-\tilde p_\mu\)로 적는다. 두 관례에서 같게 놓은 글자는 \(p^\mu\)이기 때문이다.</p>
+    <p>자주 만나는 식을 이 규칙으로 옮겨 표로 만든다. 셋째 칸에는 부호를 바꿀 곳을, 괄호 안에는 세어 본 \(\eta\)의 수를 적는다. 1/1은 분자와 분모에 하나씩 있다는 뜻이다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>이 책</th><th>다른 관례</th><th>바꾸는 법</th></tr></thead>
+      <tbody>
+        <tr><td>\(x^\mu = (t, \mathbf x)\), \(p^\mu = (E, \mathbf p)\), \(\partial_\mu = (\partial_t, \nabla)\)</td><td>같음</td><td>그대로 (0)</td></tr>
+        <tr><td>\(p_\mu = (-E, \mathbf p)\)</td><td>\((E, -\mathbf p)\)</td><td>바꿈 (1)</td></tr>
+        <tr><td>\(\partial^\mu = (-\partial_t, \nabla)\)</td><td>\((\partial_t, -\nabla)\)</td><td>바꿈 (1)</td></tr>
+        <tr><td>\(p_\mu p^\mu = -m^2\), \(U_\mu U^\mu = -1\)</td><td>\(+m^2\), \(+1\)</td><td>좌변만 바꿈 (1)</td></tr>
+        <tr><td>\(d\tau^2 = -\eta_{\mu\nu}dx^\mu dx^\nu\)</td><td>\(+\tilde\eta_{\mu\nu}dx^\mu dx^\nu\)</td><td>우변만 바꿈 (1)</td></tr>
+        <tr><td>\(E_{\text{관측}} = -p_\mu U^\mu\)</td><td>\(+\tilde p_\mu U^\mu\)</td><td>우변만 바꿈 (1)</td></tr>
+        <tr><td>\(E_{\text{관측}} = p_\mu U^\mu/(U_\nu U^\nu)\)</td><td>같은 꼴</td><td>그대로 (1/1)</td></tr>
+        <tr><td>평면파 \(e^{ip_\mu x^\mu}\)</td><td>\(e^{-i\tilde p_\mu x^\mu}\)</td><td>위상을 바꿈 (1)</td></tr>
+        <tr><td>\(p_\mu \to -i\partial_\mu\)</td><td>\(\tilde p_\mu \to +i\partial_\mu\)</td><td>좌변만 바꿈 (1)</td></tr>
+        <tr><td>\(\partial^2 = -\partial_t^2 + \nabla^2\)</td><td>\(\partial_t^2 - \nabla^2\)</td><td>바꿈 (1)</td></tr>
+        <tr><td>\((\partial^2 - m^2)\varphi = 0\)</td><td>\((\tilde\partial^2 + m^2)\varphi = 0\)</td><td>\(\partial^2\)만 바꿈 (1)</td></tr>
+        <tr><td>\(-\tfrac12\partial_\mu\varphi\,\partial^\mu\varphi - \tfrac12m^2\varphi^2\)</td><td>\(+\tfrac12\partial_\mu\varphi\,\tilde\partial^\mu\varphi - \tfrac12m^2\varphi^2\)</td><td>운동 항만 바꿈 (1)</td></tr>
+      </tbody>
+    </table></div>
+    <p>전자기장의 식은 <a href="../../em-grad/chapters/ch16.html#thm-signature-flip">전자기학 16장의 부호를 바꾸는 규칙</a>이 이미 표로 만들었다. 거기서는 \(A^\mu\)를 두 관례에서 같게 놓았으므로 \(A_\mu\)와 \(F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu\)에 \(\eta\)가 하나씩 들어 있는 셈이고, 그래서 \(F_{\mu\nu}\)의 부호가 바뀐다. 그 표에서 쌍대 텐서와 전자의 전하를 뺀 모든 줄이 \(\eta\)의 수로 다시 읽힌다.</p>
+
+    <div class="box ex" id="ex-klein-gordon-signature"><div class="box-h">두 부호로 쓴 클라인-고든 방정식</div>
+      <p>이 책의 스칼라 장 방정식 \((\partial^2 - m^2)\varphi = 0\)을 \((+,-,-,-)\)로 옮기고, 두 식이 같은 내용임을 성분으로 확인하라. 평면파를 넣으면 무엇이 나오는가?</p>
+      <p><b>풀이.</b> \(\partial^2\)을 풀어 쓰면 \(\eta^{\mu\nu}\partial_\mu\partial_\nu\varphi - m^2\varphi = 0\)이다. 첫 항에 \(\eta\)가 하나, 둘째 항에는 없다. 첫 항의 부호만 바꾸면 \(-\tilde\eta^{\mu\nu}\partial_\mu\partial_\nu\varphi - m^2\varphi = 0\), 전체에 \(-1\)을 곱해 \((\tilde\partial^2 + m^2)\varphi = 0\)이다.</p>
+      <p>성분으로는 둘 다</p>
+      <div class="formula">\[ -\partial_t^2\varphi + \nabla^2\varphi - m^2\varphi = 0 \]</div>
+      <p>이다. 계량의 부호를 어떻게 정하든 시간과 공간의 미분 사이, 그리고 질량 항과의 사이에 있는 부호는 달라질 수 없다.</p>
+      <p>평면파 \(e^{i(\mathbf p\cdot\mathbf x - Et)}\)을 넣으면 \(E^2 - \mathbf p^2 - m^2 = 0\)이다. 이것을 이 책은 \(p_\mu p^\mu + m^2 = 0\)으로, 다른 관례는 \(\tilde p_\mu p^\mu - m^2 = 0\)으로 적는다.</p>
+      <p><b>확인.</b> \(\mathbf p = 0\)이면 \(\varphi\)는 진동수 \(m\)으로 진동해야 한다. \((\partial^2 + m^2)\varphi = 0\)을 이 책의 \(\partial^2\)으로 읽으면 \(-\partial_t^2\varphi + m^2\varphi = 0\)이 되어 지수함수로 커지는 해가 나온다. 부호를 잘못 옮겼다는 표시다.</p>
+      <p><b>어디에 쓰이나.</b> 『양자장론』의 전파 인자에서 분모가 \(p^2 + m^2\)으로 적히는 것도 같은 까닭이다. 굽은 시공간의 같은 방정식은 <a href="ch04.html#eq-curved-klein-gordon">4장의 스칼라 장 방정식</a>이다.</p>
+    </div>
+    <div class="callout tip"><strong>처음 보는 글의 부호를 알아내는 법</strong><p>\(p^2\)이 \(-m^2\)인지 \(+m^2\)인지를 먼저 찾는다. 적혀 있지 않으면 스칼라 장의 라그랑지안을 본다. 시간 미분의 제곱 \(\tfrac12\dot\varphi^2\)은 어느 관례에서나 양수로 나와야 하므로, 운동 항 앞의 부호가 \(-\)이면 \((-,+,+,+)\)이고 \(+\)이면 \((+,-,-,-)\)다.</p></div>
+    <div class="callout warn"><strong>계량의 부호와 따로 정하는 부호들</strong><p>이 절의 규칙은 계량의 부호만 옮긴다. 감마 행렬의 반교환자, \(\varepsilon_{0123}\)의 부호, 리만 텐서의 부호는 계량의 부호와 상관없이 따로 정하는 약속이다. 감마 행렬은 <a href="../../math-phys-grad/chapters/ch05.html#eq-clifford-relation">대학원 수리 5장의 클리퍼드 대수</a> 뒤의 표에, 리만 텐서의 약속은 이 책 5장이 정한다. 글 하나를 옮길 때는 이 셋을 따로 확인한다.</p></div>
+
+    <h3 id="s7-units">\(c\)를 되살리는 순서</h3>
+    <p>\(c = 1\)도 부호처럼 적는 방식의 선택이라서, 되돌리는 절차를 한 번 정해 두면 된다. 기준은 단위다. 시간과 길이를 같은 단위로 쟀던 것을 풀어서, 더하는 항과 나란히 놓인 성분의 단위가 서로 같아질 때까지 \(c\)를 곱하거나 나눈다. \(c\)의 거듭제곱은 하나로 정해진다(<a href="../../em-grad/chapters/ch16.html#thm-restoring-hbar-c">전자기학 16장의 상수를 되살리는 정리</a>).</p>
+    <div class="box ex" id="ex-electron-momentum-restored-c"><div class="box-h">SI 단위로 쓴 전자의 4-운동량</div>
+      <p>\(\beta = \tfrac35\)인 전자의 \(p^\mu\), \(p_\mu\), \(p_\mu p^\mu\)를 SI 단위로 구하라. \(mc^2 = 0.510\,999\) MeV이다.</p>
+      <p><b>풀이.</b> (1) <i>\(c = 1\)에서 푼다.</i> \(p^\mu = \gamma m(1, \beta) = m(\tfrac54, \tfrac34)\), \(p_\mu = m(-\tfrac54, \tfrac34)\)이다.</p>
+      <p>(2) <i>\(c\)를 되살린다.</i> 네 성분의 단위가 모두 같아지도록 \(c\)를 곱하거나 나눈다. \(x^\mu = (ct, \mathbf x)\), \(U^\mu = \gamma(c, \mathbf v)\), \(p^\mu = (E/c, \mathbf p)\), \(p_\mu p^\mu = -m^2c^2\)이다.</p>
+      <p>(3) <i>넣는다.</i> \(1\ \text{MeV}/c = 5.344\,286\times10^{-22}\) kg m/s이다.</p>
+      <div class="formula">\[ \begin{aligned} E &= \tfrac54mc^2 = 0.638\,749\ \text{MeV} \\ p &= \tfrac34mc = 0.383\,249\ \text{MeV}/c \\ &= 2.048\times10^{-22}\ \text{kg m/s} \\ p_0 &= -E/c = -3.414\times10^{-22}\ \text{kg m/s} \end{aligned} \]</div>
+      <p>\(p_\mu p^\mu = -(mc)^2 = -7.458\times10^{-44}\) (kg m/s)²이다.</p>
+      <p><b>확인.</b> \(10^{-22}\) kg m/s를 단위로 \(-3.414^2 + 2.048^2 = -7.46\)이고, 단위의 제곱을 곱하면 위의 값이다. 운동 에너지는 \(\tfrac14mc^2 = 0.128\) MeV로, 약 128 kV로 가속한 전자다. 투과 전자현미경이 쓰는 전압과 같은 크기다.</p>
+      <p><b>어디에 쓰이나.</b> 이 책의 숫자 예제는 모두 이 순서를 따른다. \(c = 1\)로 끝까지 풀고, 단위를 맞추며 \(c\)를 되살리고, 넣고, 아는 크기와 견준다.</p>
+    </div>
+
+  </section>
+
+  <!-- ============================================================ 1.8 -->
+  <section id="s8">
+    <h2>지수 계산의 규칙과 흔한 실수</h2>
+    <p>차원이 맞지 않는 식은 계산해 보지 않아도 틀렸다는 것을 안다. 지수에도 같은 쓸모가 있다. 자리를 지키며 쓰면 많은 잘못이 눈에 먼저 띄고, 반대로 자리를 대충 쓰면 숫자를 넣어 보기 전까지 아무 경고도 없다. 이 책의 5장부터는 지수가 넷인 양이 잇달아 나오고, 14장의 작용의 2차 변분에서는 한 줄에 붙는 지수가 열 개를 넘는다. 그때마다 그림으로 돌아가 따질 수는 없다. 이 절은 앞 절들에서 얻은 것을 규칙 여섯으로 줄이고, 지수 식을 행렬과 코드로 옮길 때 전치가 어디에 끼는지를 정한다.</p>
+
+    <div class="box thm" id="thm-index-rules"><div class="box-h">지수 계산의 여섯 규칙</div>
+      <ol>
+        <li><span class="term">자유 지수</span> <span class="en">(free index)</span>, 곧 더하지 않는 지수는 모든 항에서 같은 글자가 같은 높이에 있다.</li>
+        <li>한 항에서 같은 글자는 많아야 두 번 나온다. 두 번이면 하나는 위, 하나는 아래이고 더한다는 뜻이다.</li>
+        <li>더하는 지수, 곧 <span class="term">더미 지수</span> <span class="en">(dummy index)</span>의 글자는 그 항에 없는 글자로 바꾸어도 된다.</li>
+        <li>지수를 올리고 내리는 일은 계량과 축약해서만 한다. 축약된 쌍의 높이는 함께 뒤집을 수 있다. \(A_\mu B^\mu = A^\mu B_\mu\)이다.</li>
+        <li>대칭인 \(S^{\mu\nu} = S^{\nu\mu}\)와 반대칭인 \(F_{\mu\nu} = -F_{\nu\mu}\)를 축약하면 0이다.</li>
+        <li>\(\partial_\mu = \partial/\partial x^\mu\)의 지수는 아래다. 이 책에서 \(\partial^\mu = \eta^{\mu\nu}\partial_\nu = (-\partial_t, \nabla)\)이다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1)과 (2)는 <a class="ref" href="#thm-contraction-basis-independent"></a>을 식 전체에 쓴 것이다. 짝이 없는 지수는 변환 행렬을 하나씩 달고 변하므로, 양변의 자유 지수가 다르면 한 기저에서 맞던 식이 다른 기저에서는 틀린다. 높이가 같은 지수를 더하면 남는 것이 불변량이 아니다. (3)은 \(\sum_\mu\)와 \(\sum_\nu\)가 같은 합이라는 것이다. (4) \(A_\mu B^\mu = \eta_{\mu\nu}A^\nu B^\mu = A^\nu B_\nu\)이고, 계량이 대칭이라는 것을 썼다. (5) 더미 지수의 이름을 맞바꾸면 \(S^{\mu\nu}F_{\mu\nu} = S^{\nu\mu}F_{\nu\mu} = -S^{\mu\nu}F_{\mu\nu}\)이므로 0이다. (6) \(\partial_\mu f\)에 \(dx^\mu\)를 축약하면 불변량 \(df\)가 되기 때문이다. ∎</p>
+    <p>규칙 1은 어느 기저에서나 성립하는 식에 대한 것이다. \(V_i = V^i\), \(T_{0i} = -T^{0i}\)처럼 공간 지수의 높이가 양변에서 다른 등식은 \(\eta_{ij} = \delta_{ij}\)를 넣고 성분의 값을 적은 것이라서, 기저를 바꾸면 깨진다. 이 책은 이런 등식을 관성계의 성분을 셀 때만 쓴다. 같은 까닭으로 관성계의 3-벡터는 전자기학에서처럼 \(E_iE_i\), \(\varepsilon_{ijk}B_k\)로 높이가 같은 공간 지수끼리 더해 쓰기도 한다. \(\delta^{ij}\)를 생략한 것이다. 시공간 지수 \(\mu, \nu\)에는 규칙 2를 예외 없이 지킨다.</p>
+    <p>규칙 4에도 조건이 숨어 있다. 계량이 상수라서 미분 기호의 안팎으로 마음대로 드나든다는 것이다. 계량이 점마다 다르면 \(\partial_\mu V_\nu\)와 \(g_{\nu\lambda}\partial_\mu V^\lambda\)는 같지 않다. 4장의 공변 미분이 이 문제를 푼다.</p>
+
+    <div class="box ex" id="ex-spot-wrong-index"><div class="box-h">지수만 보아도 틀린 식</div>
+      <p>다음 가운데 지수만 보아도 틀린 것을 찾고 고쳐라. (가) \(p^\mu = mU_\mu\). (나) \(\partial_\mu x^\nu = \eta_{\mu\nu}\). (다) \(A_\mu B^\mu C_\mu D^\mu\). (라) \(T^{\mu\nu}U_\mu U_\nu = \rho\)(관측자가 재는 에너지 밀도). (마) \(V^\mu W_\mu + V^\nu Y_\nu\). (바) \(F_{\mu\nu}U^\mu U^\nu = \lvert\mathbf E\rvert\)(\(\mathbf E\)는 관측자가 재는 전기장).</p>
+      <p><b>풀이.</b> (가) 자유 지수 \(\mu\)의 높이가 다르다. \(p^\mu = mU^\mu\) 또는 \(p_\mu = mU_\mu\)다.</p>
+      <p>(나) 좌변에는 아래 \(\mu\)와 위 \(\nu\)가 있는데 우변은 둘 다 아래다. \(\partial_\mu x^\nu = \delta^\nu{}_\mu\)이고, \(\eta_{\mu\nu}\)가 되려면 좌변이 \(\partial_\mu x_\nu\)여야 한다.</p>
+      <p>(다) \(\mu\)가 네 번이라 무엇과 무엇을 짝지었는지 알 수 없다. \((A_\mu B^\mu)(C_\nu D^\nu)\)와 \((A_\mu D^\mu)(C_\nu B^\nu)\)는 다른 수다.</p>
+      <p>(라) 지수는 맞다. 자유 지수가 없으니 좌변은 불변량이고, \(\eta\)가 짝수 번이라 부호를 걱정할 것도 없다.</p>
+      <p>(마) 맞다. 항이 다르면 더미 지수의 글자가 달라도 된다.</p>
+      <p>(바) 지수의 높이는 맞지만 \(F\)가 반대칭이라 좌변은 언제나 0이다(규칙 5). 관측자가 재는 전기장은 지수 하나를 남긴 \(F_{\mu\nu}U^\nu\)이고, <a href="ch02.html#eq-observer-electric-field">2장의 관측자가 재는 전기장</a>에서 쓴다.</p>
+      <p><b>어디에 쓰이나.</b> 긴 유도를 읽을 때 줄이 넘어갈 때마다 자유 지수만 확인해도 베껴 쓰다 생긴 잘못의 대부분이 걸린다.</p>
+    </div>
+
+    <h3 id="s8-matrix">행렬과 <code>einsum</code>으로 옮기기</h3>
+    <p>지수가 둘인 양은 앞 지수를 행, 뒤 지수를 열로 하는 행렬로 쓴다. 높이는 행렬에 드러나지 않으므로 따로 기억해야 한다. 더하는 지수가 <b>이웃한 자리</b>에 오면 행렬의 곱이고, 그렇지 않으면 이웃하도록 전치한다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>지수 식</th><th>행렬</th><th><code>einsum</code></th></tr></thead>
+      <tbody>
+        <tr><td>\(V'^\mu = \Lambda^\mu{}_\nu V^\nu\)</td><td>\(\Lambda V\)</td><td><code>'mn,n-&gt;m'</code></td></tr>
+        <tr><td>\(V_\mu = \eta_{\mu\nu}V^\nu\)</td><td>\(\eta V\)</td><td><code>'mn,n-&gt;m'</code></td></tr>
+        <tr><td>\(\omega'_\mu = (\Lambda^{-1})^\nu{}_\mu\,\omega_\nu\)</td><td>\((\Lambda^{-1})^{\mathsf T}\omega\)</td><td><code>'nm,n-&gt;m'</code></td></tr>
+        <tr><td>\(\eta_{\rho\sigma}\Lambda^\rho{}_\mu\Lambda^\sigma{}_\nu = \eta_{\mu\nu}\)</td><td>\(\Lambda^{\mathsf T}\eta\,\Lambda = \eta\)</td><td><code>'rs,rm,sn-&gt;mn'</code></td></tr>
+        <tr><td>\(T^\mu{}_\nu = T^{\mu\lambda}\eta_{\lambda\nu}\)</td><td>\(T\eta\)</td><td><code>'ml,ln-&gt;mn'</code></td></tr>
+        <tr><td>\(M^\mu{}_\mu\)</td><td>\(\operatorname{tr}M\)</td><td><code>'mm-&gt;'</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>셋째 줄과 넷째 줄에 전치가 낀다. 변환 행렬의 <b>앞</b> 지수를 오른쪽에 놓인 양과 더하기 때문이다. 행렬의 곱은 뒤 지수를 오른쪽과 더하므로, 앞뒤를 먼저 바꾸어야 한다. <code>einsum</code>을 쓰면 전치를 따질 필요 없이 본문의 지수를 로마자로 옮겨 적으면 되지만, 높이는 여전히 사람이 지켜야 한다. 이 책의 코드는 배열의 축을 지수의 순서대로 놓고, 이름 끝에 <code>_up</code>, <code>_dn</code>을 붙인다. \(g_{\mu\nu}\)는 <code>g_dn</code>, \(g^{\mu\nu}\)는 <code>g_up</code>이고, 높이가 섞인 양은 첫 주석에 적는다.</p>
+    <p>로런츠 변환의 역행렬도 지수의 자리로 쓸 수 있다. \(\eta_{\rho\sigma}\Lambda^\rho{}_\mu\Lambda^\sigma{}_\nu = \eta_{\mu\nu}\)의 양변에 \(\eta^{\mu\lambda}\)를 축약하면 \(\big(\eta_{\sigma\rho}\Lambda^\rho{}_\mu\eta^{\mu\lambda}\big)\Lambda^\sigma{}_\nu = \delta^\lambda{}_\nu\)이므로 괄호 안이 \((\Lambda^{-1})^\lambda{}_\sigma\)다. 괄호 안은 \(\Lambda\)의 앞 지수를 내리고 뒤 지수를 올린 것이다.</p>
+    <div class="formula" id="eq-lorentz-inverse-index-placement">\[ (\Lambda^{-1})^\mu{}_\nu = \eta_{\nu\rho}\,\Lambda^\rho{}_\sigma\,\eta^{\sigma\mu} = \Lambda_\nu{}^\mu \]</div>
+    <p>그래서 \(\omega'_\mu = \Lambda_\mu{}^\nu\omega_\nu\)라고도 쓴다. 위 성분은 \(\Lambda^\mu{}_\nu\)로, 아래 성분은 \(\Lambda_\mu{}^\nu\)로 변한다. 글자가 같아도 지수의 <b>좌우 순서와 높이</b>가 다르면 다른 행렬이므로, 자리를 비워 가며 적는다.</p>
+    <div class="box ex" id="ex-lorentz-inverse-two-by-two"><div class="box-h">지수를 옮겨 얻은 역변환</div>
+      <p>\(\beta = \tfrac35\)인 \(\Lambda^\mu{}_\nu\)에서 \(\Lambda_\nu{}^\mu\)를 구해 역행렬인지 확인하라.</p>
+      <p><b>풀이.</b> \((t, x)\) 부분만 쓰면 \(\Lambda^0{}_0 = \Lambda^1{}_1 = \tfrac54\), \(\Lambda^0{}_1 = \Lambda^1{}_0 = -\tfrac34\)이다. 지수 둘을 모두 옮길 때 부호는 시간 지수의 수만큼 바뀐다. \(\Lambda_0{}^0\)은 두 번, \(\Lambda_1{}^1\)은 0번이라 그대로이고, \(\Lambda_0{}^1\)과 \(\Lambda_1{}^0\)은 한 번이라 \(+\tfrac34\)이다.</p>
+      <div class="formula">\[ \frac14\begin{pmatrix} 5 & 3 \\ 3 & 5 \end{pmatrix} \frac14\begin{pmatrix} 5 & -3 \\ -3 & 5 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \]</div>
+      <p><b>확인.</b> \(\beta\)의 부호를 바꾼 것과 같다. 부스트의 역은 거꾸로 가는 부스트다.</p>
+      <p><b>어디에 쓰이나.</b> 2장의 텐서 변환 법칙은 위 지수마다 \(\Lambda^\mu{}_\nu\), 아래 지수마다 \(\Lambda_\mu{}^\nu\)를 하나씩 단 것이다.</p>
+    </div>
+
+    <h3 id="s8-mistakes">흔한 실수</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>잘못</th><th>까닭</th><th>바르게</th></tr></thead>
+      <tbody>
+        <tr><td>\(V\cdot W = V^\mu W^\mu\)</td><td>위 지수 둘. 기저마다 값이 다르다</td><td>\(V_\mu W^\mu\)</td></tr>
+        <tr><td>\(p_\mu = (E, \mathbf p)\)</td><td>내리면서 부호를 잊음</td><td>\((-E, \mathbf p)\)</td></tr>
+        <tr><td>\(\partial^\mu = (\partial_t, \nabla)\)</td><td>\(\partial_\mu\)와 혼동</td><td>\((-\partial_t, \nabla)\)</td></tr>
+        <tr><td>\(\delta^\mu{}_\mu = 1\)</td><td>더한다는 것을 잊음</td><td>4 (\(d\)차원이면 \(d\))</td></tr>
+        <tr><td>\(\eta^\mu{}_\nu = \eta_{\mu\nu}\)</td><td>지수를 하나 올린 계량은 단위 행렬</td><td>\(\eta^\mu{}_\nu = \delta^\mu{}_\nu\)</td></tr>
+        <tr><td>\(\sum_\mu T^{\mu\mu}\)를 대각합이라 부름</td><td>위 지수 둘</td><td>\(T^\mu{}_\mu = -T^{00} + T^{11} + T^{22} + T^{33}\)</td></tr>
+        <tr><td>\((\Lambda^{-1})^\mu{}_\nu = \Lambda_\mu{}^\nu\)</td><td>자유 지수의 높이가 다름</td><td>\(\Lambda_\nu{}^\mu\)</td></tr>
+        <tr><td>굽은 계량에서 \(V_0 = -V^0\)</td><td>\(\eta\)에서만 맞는 지름길</td><td>\(V_0 = g_{0\nu}V^\nu\)</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="box ex" id="ex-field-tensor-time-index-count"><div class="box-h">전자기장 텐서의 시간 지수</div>
+      <p><a href="../../em-grad/chapters/ch12.html#eq-field-tensor-components">전자기학 12장의 장 텐서</a>는 \(c = 1\)에서 \(F_{i0} = E_i\), \(F_{ij} = \varepsilon_{ijk}B_k\)이다. 여기서 \(E_i\)와 \(B_i\)는 에너지가 아니라 전기장 \(\mathbf E\)와 자기장 \(\mathbf B\)의 성분이다. \(F_{0i}\), \(F^{0i}\), \(F^0{}_i\), \(F_0{}^i\)와 \(F_{\mu\nu}F^{\mu\nu}\)를 구하라.</p>
+      <p><b>풀이.</b> 반대칭에서 \(F_{0i} = -E_i\)이다. 여기서부터 시간 지수를 옮긴 횟수를 센다.</p>
+      <div class="formula">\[ \begin{aligned} F_0{}^i &= F_{0i} = -E_i \\ F^0{}_i &= -F_{0i} = E_i \\ F^{0i} &= -F_{0i} = E_i \\ F^{ij} &= F_{ij} \end{aligned} \]</div>
+      <p>축약에서는 \((0, i)\)와 \((i, 0)\)이 \(-E_iE_i\)씩, \((i, j)\)가 \(\varepsilon_{ijk}\varepsilon_{ijl}B_kB_l = 2\mathbf B^2\)을 준다. \(F_{\mu\nu}F^{\mu\nu} = 2(\mathbf B^2 - \mathbf E^2)\)이다.</p>
+      <p><b>확인.</b> 아래 지수만으로 제곱해 더하면 \(2(\mathbf B^2 + \mathbf E^2)\)이 되는데, 이 수는 관측자마다 다르다(<a href="../../em-grad/chapters/ch12.html#thm-field-invariants">전자기학 12장의 장의 두 불변량</a>).</p>
+      <p><b>어디에 쓰이나.</b> 부호가 하나 틀린 것 같으면 식을 다시 유도하기 전에 시간 지수를 몇 번 옮겼는지부터 센다.</p>
+    </div>
+    <div class="callout warn"><strong>"공변"의 두 뜻</strong><p>아래 지수의 <b>공변 성분</b>은 기저와 함께 변하는 성분이라는 뜻이다. "맥스웰 방정식의 공변인 꼴"이라고 할 때의 <b>공변인 식</b>은 좌표를 바꾸어도 꼴이 같은 식이라는 뜻으로, 위 지수로만 쓰여 있어도 된다. 양변의 자유 지수가 같은 식은 모두 둘째 뜻에서 공변이다. 4장의 공변 미분도 텐서를 텐서로 보낸다는 둘째 뜻으로 읽으면 된다. 이 책은 "공변 성분", "공변인 식"처럼 늘 뒷말을 붙인다.</p></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>\(V^\mu\)는 <b>화살표</b>의 성분, \(V_\mu\)는 <b>등간격 묶음</b>의 성분이다. 기저를 \(s\)배 하면 위 성분은 \(1/s\)배, 아래 성분은 \(s\)배가 된다. 변위, 속도, 4-속도는 위가, 기울기, 파동 4-벡터, \(\partial_\mu\)는 아래가 본래 자리다.</li>
+      <li>축약 \(\omega_\mu V^\mu\)는 화살표가 묶음의 선을 뚫는 수이고, 기저를 어떻게 잡든 같다. 높이가 같은 지수를 더한 \(\sum_\mu V^\mu W^\mu\)는 기저마다 다르다.</li>
+      <li>비스듬한 기저에서 \(V^i\)는 평행사변형으로 나눈 수, \(V_i = g(V, \mathbf e_i)\)는 \(\mathbf e_i\)와의 내적이다. 둘은 <b>정규직교 기저에서만</b> 같다.</li>
+      <li>계량은 화살표를 묶음으로 바꾸는 기계다. \(g_{\mu\nu} = g(\mathbf e_\mu, \mathbf e_\nu)\), \(V_\mu = g_{\mu\nu}V^\nu\), \(V^\mu = g^{\mu\nu}V_\nu\)이다.</li>
+      <li>\(\eta_{\mu\nu} = \operatorname{diag}(-1, 1, 1, 1)\)에서는 <b>시간 지수를 한 번 옮길 때마다 부호가 바뀌고</b> 공간 지수는 그대로다. 1+1차원의 시공간 도표에서 \(\eta\)로 짝지은 묶음의 선은 화살표를 빛의 선에 대해 뒤집은 방향이고, \(U\)에 짝지은 묶음의 선은 그 관측자의 동시선이다.</li>
+      <li>\(p^\mu = (E, \mathbf p)\), \(p_\mu = (-E, \mathbf p)\), \(p_\mu p^\mu = -m^2\)이고, 4-속도가 \(U^\mu\)인 관측자는 에너지를 \(-p_\mu U^\mu\)로 잰다.</li>
+      <li>\((+,-,-,-)\)로 옮길 때는 \(x^\mu\), \(p^\mu\), \(\partial_\mu\)를 그대로 두고 \(\eta\)가 홀수 번 든 항의 부호를 바꾼다. 재는 값은 바뀌지 않는다.</li>
+      <li>자유 지수는 모든 항에서 글자와 높이가 같고, 더하는 지수는 위아래로 하나씩이다. 로런츠 변환의 역은 \((\Lambda^{-1})^\mu{}_\nu = \Lambda_\nu{}^\mu\)이다.</li>
+    </ol>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>그 책 전체가 이 장의 부호를 쓴다. 입자의 운동량은 \(p_\mu = (-E, \mathbf p)\), 평면파는 \(e^{ip_\mu x^\mu}\)이고, 전파 인자는 분모가 \(p^2 + m^2\)이다. 양자장론 교재에는 \((+,-,-,-)\)로 쓴 것이 많으므로, 거기서 식을 가져올 때는 <a class="ref" href="#thm-signature-translation-rules"></a>으로 옮긴다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 길이의 눈금을 m에서 km로 바꾸었더니 어떤 양의 성분이 1000배가 되었다. 이 양의 지수는 어디에 붙는가?</p><div class="opts">
+        <button class="opt">위. 변위처럼 눈금과 반대로 변한다</button>
+        <button class="opt" data-correct>아래. 기저가 1000배가 될 때 성분도 1000배가 되었다</button>
+        <button class="opt">위. 수가 커졌으므로 반변이다</button>
+        <button class="opt">알 수 없다. 계량을 알아야 한다</button>
+      </div><div class="quiz-exp">기저 화살표가 1 m에서 1 km로 길어졌다. 성분이 기저와 같은 쪽으로 변하면 아래 지수다. 예를 들어 0.01 K/m는 10 K/km다. 변위는 반대로 1/1000배가 된다. 계량은 쓰지 않았다. 지수의 본래 자리는 계량이 없어도 정해진다.</div></div>
+      <div class="quiz-q"><p>2. 묶음 \(\omega_i = (2, -1)\)을 화살표 \(V^i = (1, 4)\)가 뚫는다. 옳은 것은?</p><div class="opts">
+        <button class="opt">선을 여섯 개, 값이 커지는 쪽으로 뚫는다</button>
+        <button class="opt">선을 두 개, 값이 커지는 쪽으로 뚫는다</button>
+        <button class="opt" data-correct>선을 두 개, 값이 작아지는 쪽으로 뚫는다</button>
+        <button class="opt">기저가 직교하는지 모르므로 답할 수 없다</button>
+      </div><div class="quiz-exp">\(\omega_iV^i = 2 - 4 = -2\)이다. 부호는 묶음의 작은 화살촉과 같은 쪽으로 갔는지를 말한다. 축약에는 기저가 직교한다는 조건이 들어가지 않는다.</div></div>
+      <div class="quiz-q"><p>3. 평면의 기저에서 \(\mathbf e_1\)은 그대로 두고 \(\mathbf e_2\)만 다른 방향으로 바꾸었다. 화살표 \(V\)와 묶음 \(\omega\)의 성분 가운데 반드시 그대로인 것은?</p><div class="opts">
+        <button class="opt">\(V^1\)</button>
+        <button class="opt">\(V^2\)</button>
+        <button class="opt" data-correct>\(\omega_1\)</button>
+        <button class="opt">\(V^1\)과 \(\omega_1\) 둘 다</button>
+      </div><div class="quiz-exp">\(\omega_1 = \omega(\mathbf e_1)\)은 \(\mathbf e_1\)이 뚫는 수라서 \(\mathbf e_1\)만 알면 정해진다. \(V^1\)은 평행사변형의 한 변이라 다른 변의 방향 \(\mathbf e_2\)에 따라 달라진다(<a class="ref" href="#ex-change-one-basis-vector"></a>). 위 성분 하나는 기저 전체를 알아야 정해진다.</div></div>
+      <div class="quiz-q"><p>4. \(p^\mu = (5, 3, 0, 0)\)인 입자를 \(U^\mu = (\tfrac54, \tfrac34, 0, 0)\)인 관측자가 재면 에너지는? (\(c = 1\))</p><div class="opts">
+        <button class="opt">\(-4\)</button>
+        <button class="opt" data-correct>4</button>
+        <button class="opt">5</button>
+        <button class="opt">8.5</button>
+      </div><div class="quiz-exp">\(p_\mu = (-5, 3, 0, 0)\)이므로 \(-p_\mu U^\mu = \tfrac{25}4 - \tfrac94 = 4\)다. 입자의 질량도 4이니, 이 관측자는 입자와 함께 움직인다. \(-4\)는 앞의 부호를 잊은 것, 8.5는 지수를 내리지 않고 곱해 더한 것, 5는 처음 관성계의 에너지다.</div></div>
+      <div class="quiz-q"><p>5. \((+,-,-,-)\)로 쓴 교재의 식 \((p_\mu + k_\mu)(p^\mu + k^\mu) = m^2 + M^2 + 2p_\mu k^\mu\)(\(p^2 = m^2\), \(k^2 = M^2\))를 이 책의 부호로 옮기면 우변은?</p><div class="opts">
+        <button class="opt">\(m^2 + M^2 + 2p_\mu k^\mu\)</button>
+        <button class="opt">\(m^2 + M^2 - 2p_\mu k^\mu\)</button>
+        <button class="opt">\(-m^2 - M^2 - 2p_\mu k^\mu\)</button>
+        <button class="opt" data-correct>\(-m^2 - M^2 + 2p_\mu k^\mu\)</button>
+      </div><div class="quiz-exp">좌변과 \(2p_\mu k^\mu\)에는 \(\eta\)가 하나씩, 질량 항에는 없다. \(\eta\)가 하나인 항의 부호를 바꾸면 \(-(p + k)^2 = m^2 + M^2 - 2p_\mu k^\mu\)이고, 전체에 \(-1\)을 곱한다. 이 책에서 \(p^2 = -m^2\)이라는 것을 바로 넣어도 같다.</div></div>
+      <div class="quiz-q"><p>6. \(S^{\mu\nu}\)는 대칭, \(F_{\mu\nu}\)는 반대칭이다. 지수만 보고 틀렸다고 할 수 있는 식은?</p><div class="opts">
+        <button class="opt">\(S^{\mu\nu}F_{\mu\nu} = 0\)</button>
+        <button class="opt">\(F^\mu{}_\nu = \eta^{\mu\lambda}F_{\lambda\nu}\)</button>
+        <button class="opt" data-correct>\(S^{\mu\nu}F_{\nu\lambda} = S^{\mu\nu}F_{\nu}{}^{\lambda}\)</button>
+        <button class="opt">\(F_{\mu\nu}U^\mu = F_{\lambda\nu}U^\lambda\)</button>
+      </div><div class="quiz-exp">셋째 식은 왼쪽의 \(\lambda\)가 아래, 오른쪽의 \(\lambda\)가 위다. 첫째는 <a class="ref" href="#thm-index-rules"></a>의 다섯째 규칙, 둘째는 계량으로 지수를 올린 것, 넷째는 더미 지수의 이름만 바꾼 것이다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+    <div class="prob" id="prob-mixed-axis-units" data-level="1"><p>비행기의 계기는 수평 거리를 km로, 고도를 m로 잰다. 수평으로 3 km, 위로 400 m 움직였고, 기압의 기울기는 수평으로 0.01 hPa/km, 위로 \(-0.12\) hPa/m다. (가) 기압은 얼마나 변하는가? (나) 고도도 km로 재면 네 성분은 어떻게 되는가? (다) 움직인 거리를 \(\sqrt{3^2 + 400^2}\)으로 구하면 안 되는 까닭을 계량의 성분으로 설명하고 바른 값을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\omega_iV^i = 0.01\times3 - 0.12\times400 = 0.03 - 48 = -47.97\) hPa.</p>
+        <p>(나) 둘째 기저가 1000배가 되므로 \(V^2 = 0.4\), \(\omega_2 = -120\) hPa/km이고, 첫째 성분은 그대로다. 합은 \(0.03 - 48\)로 같다. 축마다 눈금이 달라도 축약은 탈이 없다.</p>
+        <p>(다) 거리에는 계량이 필요하다. km, m 기저에서 길이를 km로 재면 \(g_{11} = 1\), \(g_{22} = 10^{-6}\)이다. \(V_iV^i = 9 + 10^{-6}\times400^2 = 9.16\)이므로 거리는 3.027 km다. 두 수를 그냥 제곱해 더한 것은 \(g_{ij} = \delta_{ij}\)인 기저에서만 맞다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-oblique-basis-by-hand" data-level="1"><p>직교 좌표로 \(\mathbf e_1 = (1, 2)\), \(\mathbf e_2 = (-1, 1)\)이다. 화살표 \(V = (1, 5)\)와 묶음 \(\omega = \mathrm d(2x - y)\)에 대해 \(g_{ij}\), \(V^i\), \(V_i\), \(\omega_i\), \(\omega^i\)를 손으로 구하고, \(V_iV^i\)와 \(\omega_iV^i\)를 직교 좌표의 값과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(g_{11} = 5\), \(g_{12} = 1\), \(g_{22} = 2\)이고 행렬식은 9다. \(V = a\mathbf e_1 + b\mathbf e_2\)에서 \(a - b = 1\), \(2a + b = 5\)이므로 \(V^i = (2, 1)\)이다.</p>
+        <p>\(V_1 = 5\cdot2 + 1 = 11\), \(V_2 = 2 + 2 = 4\)이다. 내적으로 바로 구해도 \(V\cdot\mathbf e_1 = 1 + 10\), \(V\cdot\mathbf e_2 = -1 + 5\)로 같다.</p>
+        <p>\(\omega_1 = 2\cdot1 - 2 = 0\), \(\omega_2 = -2 - 1 = -3\)이다. \(\mathbf e_1\)은 이 묶음의 선과 나란하다.</p>
+        <p>\(\omega^i = g^{ij}\omega_j\)이고 \(g^{12} = -\tfrac19\), \(g^{22} = \tfrac59\)이므로 \(\omega^i = (\tfrac13, -\tfrac53)\)이다. 화살표로는 \(\tfrac13(1, 2) - \tfrac53(-1, 1) = (2, -1)\)로, \(2x - y\)의 기울기 벡터다.</p>
+        <p>\(V_iV^i = 22 + 4 = 26 = 1 + 25\), \(\omega_iV^i = 0 - 3 = -3 = 2 - 5\)로 모두 맞는다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-metric-from-three-lengths" data-level="1"><p>계량은 길이만 재어도 정해진다. (가) \(g_{12}\)를 \(\mathbf e_1\), \(\mathbf e_2\), \(\mathbf e_1 + \mathbf e_2\)의 길이의 제곱으로 나타내라. (나) 세 값이 4, 2, 10일 때 \(V = \mathbf e_1 - \mathbf e_2\)의 길이의 제곱과 \(V_i\)를 구하라. \(V_2\)의 값은 무엇을 뜻하는가? (다) 1+1차원에서 \(\mathbf e_0\)의 제곱이 \(-1\), \(\mathbf e_1\)의 제곱이 1이고 \(\mathbf e_0 + \mathbf e_1\)이 빛꼴이면 \(g_{01}\)은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 합의 길이의 제곱은 \(g_{11} + 2g_{12} + g_{22}\)이므로 그 값에서 두 제곱을 빼고 반으로 나눈다.</p>
+        <p>(나) \(g_{12} = (10 - 4 - 2)/2 = 2\)이다. \(V^i = (1, -1)\)이므로 \(V_1 = 4 - 2 = 2\), \(V_2 = 2 - 2 = 0\), \(V_iV^i = 2\)다. \(V_2 = 0\)은 \(V\)가 \(\mathbf e_2\)와 수직이라는 뜻이다. 위 성분 \(V^2 = -1\)은 0이 아니다. 아래 성분이 0인 것과 위 성분이 0인 것은 다른 말이다.</p>
+        <p>(다) \(0 = -1 + 2g_{01} + 1\)에서 \(g_{01} = 0\)이다. 빛이 \(x = t\)로 간다는 것과 두 단위 길이만으로 \(\eta\)가 정해진다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-relative-gamma-invariant" data-level="2"><p>4-속도가 \(U^\mu\), \(W^\mu\)인 두 관측자가 있다. (가) \(-U_\mu W^\mu\)가 한쪽이 본 다른 쪽의 \(\gamma\)임을 계산 없이 보여라. (나) 임의의 관성계에서 두 속도가 \(\mathbf u\), \(\mathbf w\)일 때 이것을 적어라. (다) 서로 반대쪽으로 \(\tfrac35\)씩 움직이는 둘의 상대 속력을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 축약은 어느 관성계에서 계산해도 같다. \(U\)의 정지틀을 고르면 \(U_\mu = (-1, \mathbf 0)\)이므로 \(-U_\mu W^\mu = W^0 = \gamma_{\text{상대}}\)다.</p>
+        <p>(나) \(U_\mu = \gamma_u(-1, \mathbf u)\), \(W^\mu = \gamma_w(1, \mathbf w)\)이므로</p>
+        <div class="formula">\[ \gamma_{\text{상대}} = \gamma_u\gamma_w(1 - \mathbf u\cdot\mathbf w) \]</div>
+        <p>이다. 속도 덧셈 공식을 쓰지 않았다.</p>
+        <p>(다) \(\gamma_{\text{상대}} = \tfrac{25}{16}(1 + \tfrac9{25}) = \tfrac{17}8\)이고, \(\sqrt{1 - \tfrac{64}{289}} = \tfrac{15}{17}\)이다. 속도 덧셈 공식의 \((\tfrac35 + \tfrac35)/(1 + \tfrac9{25}) = \tfrac{15}{17}\)와 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-crystal-planes-stack" data-level="2"><p><a href="../../math-phys/chapters/ch22.html#ex-reciprocal-lattice">학부 22장의 그래핀 격자</a>에서 \(\mathbf e_1 = a(1, 0)\), \(\mathbf e_2 = a(\tfrac12, \tfrac{\sqrt3}2)\), \(a = 0.246\) nm다. 정수 \(h, k\)로 성분이 \(\omega_i = (h, k)\)인 묶음을 생각하자. (가) 모든 격자점이 이 묶음의 선 위에 있음을 보여라. (나) 이웃한 선의 간격을 \(g^{ij}\)로 나타내라. (다) \((1, 0)\), \((1, 1)\), \((1, -1)\)의 간격을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 격자점은 \(V^i = (n^1, n^2)\)이고 정수다. \(\omega_iV^i = hn^1 + kn^2\)도 정수이므로 값이 정수인 선, 곧 묶음의 선 위에 있다. 직교 좌표를 쓰면 \(\sqrt3\)이 잔뜩 나오는데, 격자의 기저에서는 정수만 남는다.</p>
+        <p>(나) 선에 수직인 화살표는 \(\omega^i = g^{ij}\omega_j\)이고, 이것을 따라 \(s\omega^i\)만큼 가면 선을 \(s\,\omega_i\omega^i\)개 뚫는다. 하나를 뚫는 거리는 \(s = 1/(\omega_i\omega^i)\)에 길이 \(\sqrt{\omega_i\omega^i}\)를 곱한 \(d = 1/\sqrt{g^{ij}\omega_i\omega_j}\)다.</p>
+        <p>(다) \(g^{11} = g^{22} = \tfrac4{3a^2}\), \(g^{12} = -\tfrac2{3a^2}\)이므로 다음과 같다.</p>
+        <div class="formula">\[ g^{ij}\omega_i\omega_j = \frac4{3a^2}(h^2 - hk + k^2) \]</div>
+        <p>\((1, 0)\)과 \((1, 1)\)은 \(d = \tfrac{\sqrt3}2a = 0.213\) nm, \((1, -1)\)은 \(d = \tfrac a2 = 0.123\) nm다. \((1, 0)\)은 학부 22장의 값과 같다. 결정학의 밀러 지수는 묶음의 아래 성분이다. 위상이 \(2\pi\)마다 반복되는 파동이라면 \(k_i = 2\pi\omega_i\)이고, 이것이 역격자 벡터의 성분이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-three-traces" data-level="2"><p>[코드] 정지틀에서 \(T^{\mu\nu} = \operatorname{diag}(4, 1, 2, 3)\)인 텐서를 \(x\)쪽으로 부스트한다. \(T^\mu{}_\mu\), \(\sum_\mu T^{\mu\mu}\), \(\sum_\mu T_{\mu\mu}\)를 \(\beta = 0, 0.6, 0.9, 0.99\)에서 견주어라. 먼저 \(\beta = 0.6\)의 \(T'^{00}\), \(T'^{11}\), \(T'^0{}_1\), \(T'^1{}_0\)을 손으로 구하고 코드가 재현하는지 보라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(T'^{\mu\nu} = \Lambda^\mu{}_\rho\Lambda^\nu{}_\sigma T^{\rho\sigma}\)이고 \(\gamma^2 = \tfrac{25}{16}\)이다.</p>
+        <div class="formula">\[ \begin{aligned} T'^{00} &= \gamma^2(4 + \beta^2) = \tfrac{109}{16} \\ T'^{11} &= \gamma^2(4\beta^2 + 1) = \tfrac{61}{16} \\ T'^{01} &= -\gamma^2\beta(4 + 1) = -\tfrac{75}{16} \end{aligned} \]</div>
+        <p>뒤 지수를 내리면 \(T'^0{}_1 = T'^{01} = -\tfrac{75}{16}\), \(T'^1{}_0 = -T'^{10} = +\tfrac{75}{16}\)이다. \(T^{\mu\nu}\)는 대칭인데 \(T^\mu{}_\nu\)의 행렬은 대칭이 아니다. 위 지수끼리의 합은 \(\tfrac{109 + 61}{16} + 5 = 15.625\), 바른 대각합은 \(\tfrac{-109 + 61}{16} + 5 = 2\)다.</p>
+        <pre><code class="language-python">import numpy as np
+
+eta_dn = np.diag([-1.0, 1, 1, 1])      # eta_dn[m,n] = eta_mn
+
+def boost_x(beta):                     # Lam[m,n] = Lam^m_n
+    gam = 1 / np.sqrt(1 - beta**2)
+    Lam = np.eye(4)
+    Lam[:2, :2] = gam * np.array([[1, -beta], [-beta, 1]])
+    return Lam
+
+T_up = np.diag([4.0, 1, 2, 3])         # 정지틀의 T^{mn}
+print(" beta  T^m_m  sum T^mm  sum T_mm")
+for beta in (0, 0.6, 0.9, 0.99):
+    Lam = boost_x(beta)
+    Tp_up = np.einsum("mr,ns,rs-&gt;mn", Lam, Lam, T_up)
+    T_mix = np.einsum("ml,ln-&gt;mn", Tp_up, eta_dn)   # T^m_n
+    T_dn = np.einsum("rm,mn-&gt;rn", eta_dn, T_mix)    # T_mn
+    traces = [np.einsum("mm-&gt;", A) for A in (T_mix, Tp_up, T_dn)]
+    print(f"{beta:5} {traces[0]:6.3f} {traces[1]:9.3f}"
+          f" {traces[2]:9.3f}")
+    assert np.isclose(traces[0], 2)    # 검산: -4 + 1 + 2 + 3
+    if beta == 0.6:                    # 검산: 손으로 구한 성분
+        assert np.isclose(traces[1], 15.625)
+        assert np.isclose(T_mix[0, 1], -75 / 16)
+        assert np.isclose(T_mix[1, 0], 75 / 16)</code></pre>
+        <pre class="code-out"><code> beta  T^m_m  sum T^mm  sum T_mm
+    0  2.000    10.000    10.000
+  0.6  2.000    15.625    15.625
+  0.9  2.000    52.632    52.632
+ 0.99  2.000   502.513   502.513</code></pre>
+        <p>변하지 않는 것은 위아래를 짝지은 첫 열뿐이다. 둘째와 셋째 열이 같은 것은 \(T_{\mu\mu}\)에서 시간 지수를 두 번 내리기 때문이고, 맞다는 증거가 아니다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-dirac-signature-translation" data-level="2"><p>\((+,-,-,-)\)로 쓴 교재의 디랙 방정식은 \((i\gamma^\mu\partial_\mu - m)\psi = 0\)이고, 이 서재는 <a href="../../math-phys-grad/chapters/ch05.html#eq-dirac-equation">대학원 수리 5장의 디랙 방정식</a> \((-i\gamma^\mu\partial_\mu + m)\psi = 0\)을 쓴다. 감마 행렬은 두 쪽이 같은 행렬이다. (가) 두 식이 같은 방정식인가? 계량의 부호를 옮길 때 왜 상대 부호가 바뀌지 않는가? (나) \(\psi = u\,e^{i(\mathbf p\cdot\mathbf x - Et)}\)를 넣은 식을 두 관례의 아래 성분으로 적어라. (다) \(\{\gamma^\mu, \gamma^\nu\}\)는 어떻게 옮겨지는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 전체에 \(-1\)을 곱한 것이므로 같다. \(\gamma^\mu\partial_\mu\)는 위 지수 행렬과 아래 지수 미분을 계량 없이 축약한 것이다. \(\eta\)의 수가 0이라 부호가 바뀔 항이 없다. 클라인-고든 방정식에서는 \(\partial^2\)에 \(\eta\)가 하나 있었다.</p>
+        <p>(나) \(-i\partial_\mu\psi = p_\mu\psi\)이고 \(p_\mu = (-E, \mathbf p)\)이므로 이 서재의 식은 \((\gamma^\mu p_\mu + m)u = 0\)이다. 다른 관례에서는 \(i\partial_\mu\psi = \tilde p_\mu\psi\)이고 \(\tilde p_\mu = (E, -\mathbf p)\)라서 \((\gamma^\mu\tilde p_\mu - m)u = 0\)이다. 이번에는 \(p_\mu\)에 \(\eta\)가 하나 숨어 있어서 상대 부호가 바뀐다. 펼치면 둘 다 \((\gamma^0E - \boldsymbol\gamma\cdot\mathbf p - m)u = 0\)이다.</p>
+        <p>(다) 같은 행렬이므로 좌변은 같고, \(-2\eta^{\mu\nu} = +2\tilde\eta^{\mu\nu}\)이다. (나)의 연산자를 한 번 더 작용해 확인한다. \((\gamma^\mu p_\mu)^2 = -p_\mu p^\mu = m^2\)이고, 다른 관례에서도 \((\gamma^\mu\tilde p_\mu)^2 = \tilde p_\mu p^\mu = m^2\)이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-plane-wave-source" data-level="2"><p>스칼라 장이 원천 \(J\)를 가지면 \((-\partial^2 + m^2)\varphi = J\)이다. (가) 위상 \(k_\mu x^\mu\)에서 \(k_\mu\)의 본래 자리가 아래인 까닭을 말하라. (나) \(\varphi\)와 \(J\)가 모두 \(e^{ik_\mu x^\mu}\)에 비례할 때 둘의 비를 구하라. \(J = 0\)인 해가 있으려면 \(k\)는 어떠해야 하는가? (다) \((+,-,-,-)\)로 옮기고, \(k^0 = 0\)인 정적인 원천에서 두 결과가 같은지 확인하라. (→ 『양자장론』)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 위상은 마루가 몇 개 지나갔는지 센 수라 관측자에 기대지 않는다. 위 성분 \(x^\mu\)와 축약해 불변량이 되는 것은 아래 성분이다. 파면은 처음부터 묶음이다.</p>
+        <p>(나) \(\partial_\mu \to ik_\mu\)이므로 \(-\partial^2 \to k_\mu k^\mu\)이고, 비는 다음과 같다.</p>
+        <div class="formula">\[ \frac{\varphi}{J} = \frac1{k_\mu k^\mu + m^2} \]</div>
+        <p>\(J = 0\)이면서 \(\varphi \ne 0\)이려면 분모가 0이어야 하므로 \(k^2 = -m^2\), 곧 \((k^0)^2 = \mathbf k^2 + m^2\)이다.</p>
+        <p>(다) \(k^2\)에 \(\eta\)가 하나 있으므로 분모는 \(-\tilde k^2 + m^2\)이 되고, 흔히 \(-1/(\tilde k^2 - m^2)\)으로 적는다. \(k^0 = 0\)이면 \(k^2 = \mathbf k^2\), \(\tilde k^2 = -\mathbf k^2\)이라 둘 다 \(1/(\mathbf k^2 + m^2)\)이다. 이것을 푸리에 역변환하면 유카와 퍼텐셜이다. 정적인 양이 양수로 나오는지 보는 것이 전파 인자의 부호를 확인하는 빠른 길이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-boost-rotation-symmetry" data-level="3"><p>대칭과 반대칭은 높이가 같은 지수 사이에서만 뜻이 있다. (가) <a class="ref" href="#ex-rotation-mixed-components"></a>의 \(J^i{}_j\)에서 \(J_{ij} = g_{ik}J^k{}_j\)를 구해 반대칭임을 확인하고, 어느 기저에서나 그러함을 보여라. (나) 아주 작은 로런츠 변환 \(\Lambda^\mu{}_\nu = \delta^\mu{}_\nu + \omega^\mu{}_\nu\)가(이 문제에서만 \(\omega\)는 쌍대 벡터가 아니라 대학원 수리 5장처럼 작은 변환의 성분이다) \(\eta\)를 지키려면 \(\omega_{\mu\nu} = \eta_{\mu\lambda}\omega^\lambda{}_\nu\)가 반대칭이어야 함을 보여라. (다) 그런데 부스트의 행렬은 대칭이고 회전의 행렬은 반대칭이다. 왜 그런가? 자유로운 성분은 몇 개인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 행렬로 곱하면 다음과 같다.</p>
+        <div class="formula">\[ \begin{pmatrix} 4 & 2 \\ 2 & 2 \end{pmatrix} \begin{pmatrix} -1 & -1 \\ 2 & 1 \end{pmatrix} = \begin{pmatrix} 0 & -2 \\ 2 & 0 \end{pmatrix} \]</div>
+        <p>일반으로는 \(J_{ij}V^iV^j = g(V, J(V)) = 0\)이 모든 \(V\)에서 성립한다. 90° 돌린 것은 자신과 수직이기 때문이다. \(V = \mathbf e_i\)에서 \(J_{ii} = 0\)(더하지 않음)이고, \(V = \mathbf e_i + \mathbf e_j\)를 넣으면 \(J_{ij} + J_{ji} = 0\)이다.</p>
+        <p>(나) \(\eta_{\rho\sigma}\Lambda^\rho{}_\mu\Lambda^\sigma{}_\nu = \eta_{\mu\nu}\)에 넣고 \(\omega\)의 1차까지 남긴다.</p>
+        <div class="formula">\[ \eta_{\mu\nu} + \omega_{\nu\mu} + \omega_{\mu\nu} = \eta_{\mu\nu} \]</div>
+        <p>따라서 \(\omega_{\mu\nu} = -\omega_{\nu\mu}\)이다.</p>
+        <p>(다) 행렬로 쓰는 것은 \(\omega^\mu{}_\nu\)다. 앞 지수를 올리면 \(\omega^i{}_j = \omega_{ij}\)는 반대칭 그대로지만, \(\omega^0{}_i = -\omega_{0i}\)이고 \(\omega^i{}_0 = \omega_{i0} = -\omega_{0i}\)라서 시간이 섞인 칸은 대칭이 된다. 부스트 \(\omega^0{}_1 = \omega^1{}_0 = -\beta\)가 그것이다. 부스트와 회전의 차이는 시간 지수 하나의 부호다. 4×4 반대칭의 성분은 6개로, 부스트 셋과 회전 셋이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-metric-from-light-speeds" data-level="3"><p>시계를 이상하게 맞춘 1+1차원의 좌표 \((t, x)\)에서 오른쪽으로 가는 빛의 속력은 \(\tfrac12\), 왼쪽은 1이다. 원점에 멈춘 시계는 \(t\)를 그대로 가리켜 \(g_{00} = -1\)이다. (가) \(g_{01}\)과 \(g_{11}\)을 구하라. (나) 멈춘 관측자 \(V^\mu = (1, 0)\)의 \(V_\mu\)를 구하고, \(V_0 = -V^0\), \(V_i = V^i\)라는 지름길과 견주어라. (다) \(V_\mu\)의 묶음은 이 관측자의 동시선이다. 동시선을 따라 시각을 다시 매긴 \(\hat t\)에서 빛의 속력과 계량은 어떻게 되는가? (→ 4장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 빛의 세계선을 따라 \(g_{00} + 2g_{01}v + g_{11}v^2 = 0\)이다. \(v = \tfrac12\)과 \(v = -1\)을 넣으면</p>
+        <div class="formula">\[ \begin{aligned} -1 + g_{01} + \tfrac14g_{11} &= 0 \\ -1 - 2g_{01} + g_{11} &= 0 \end{aligned} \]</div>
+        <p>이고, \(g_{01} = \tfrac12\), \(g_{11} = 2\)다. 행렬식은 \(-2 - \tfrac14 = -\tfrac94\)로 음수다.</p>
+        <p>(나) \(V_0 = g_{00} = -1\), \(V_1 = g_{10} = \tfrac12\)이다. 공간 성분 \(V^1\)이 0인데 \(V_1\)은 0이 아니다. 지름길은 \(g_{01} = 0\)이고 \(g_{11} = 1\)일 때만 맞다. 점마다 계량이 다른 4장부터는 언제나 \(V_\mu = g_{\mu\nu}V^\nu\)를 다 쓴다.</p>
+        <p>(다) 선의 값에 \(-1\)을 곱한 \(\hat t = t - \tfrac12x\)가 새 시각이다. 오른쪽 빛은 \(t = 2x\)에서 \(\hat t = \tfrac32x\), 왼쪽 빛은 \(t = -x\)에서 \(\hat t = -\tfrac32x\)로, 속력이 둘 다 \(\tfrac23\)이 된다. 계량은 \(-dt^2 + dt\,dx + 2dx^2 = -d\hat t^2 + \tfrac94dx^2\)이다. 길이를 \(\hat x = \tfrac32x\)로 다시 재면 \(\eta\)이고 빛의 속력은 1이다. 평평한 시공간을 이상한 좌표로 적었던 것이다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

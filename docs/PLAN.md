@@ -144,7 +144,10 @@ window.ALBUMS = [
   - [x] 묶음 1~4: 16장 모두 초안 (2026-12-25)
   - [x] 7·8·13·14·15·16장의 검토와 반영, 앞 책의 예고에 링크 걸기 (2026-12-26)
   - [ ] 사용자가 읽고 `done`으로 올리기
-- [ ] `relativity` (L4)
+- [ ] `relativity` (L4): 같은 절차. 장별 진행은 [books/relativity/PROGRESS.md](../books/relativity/PROGRESS.md)
+  - [x] 기획: GUIDE.md, 절 목록, 참고서 판 확인 (2027-01-01)
+  - [x] 1장(기준 장) → 사용자 확인 (2027-01-01)
+  - [ ] 묶음 1~8: 2~15장
 - [ ] `qft` (L4)
 - [ ] `frg` (L5): 기획 fable/xhigh, 집필 fable/high(최근 연구 장은 fable/xhigh), 검토 fable/xhigh
 - [ ] `asymptotic-safety` (L5): `frg`와 같은 배정
