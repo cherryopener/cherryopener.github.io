@@ -148,7 +148,9 @@ window.ALBUMS = [
   - [x] 기획: GUIDE.md, 절 목록, 참고서 판 확인 (2027-01-01)
   - [x] 1장(기준 장) → 사용자 확인 (2027-01-01)
   - [ ] 묶음 1~8: 2~15장 (장별 상태는 PROGRESS.md)
-- [ ] `qft` (L4)
+- [ ] `qft` (L4): 같은 절차. 장별 진행은 [books/qft/PROGRESS.md](../books/qft/PROGRESS.md)
+  - [x] 기획: GUIDE.md, 절 목록, 부호 확인 (2027-01-01)
+  - [ ] 1~21장 (1장을 기다리지 않고 병렬 집필)
 - [ ] `frg` (L5): 기획 fable/xhigh, 집필 fable/high(최근 연구 장은 fable/xhigh), 검토 fable/xhigh
 - [ ] `asymptotic-safety` (L5): `frg`와 같은 배정
 - [ ] 선택: `cm-grad`, `black-holes`

@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 변분 원리와 라그랑주 방정식 · 지식따개</title>
+<meta name="description" content="뉴턴 법칙과 이상 구속에서 라그랑주 방정식을 세우고, 구속력은 승수로 되찾으며, 전자기력과 마찰을 같은 틀에 넣어 SymPy와 RK4로 푼다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="cm-grad" data-field="phys" data-chapter="ch01">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">01</span></div>
+    <h1 data-fill="chapter-title">변분 원리와 라그랑주 방정식</h1>
+    <p class="lead">뉴턴 법칙은 힘을 모두 알면 운동을 정해 주지만, 줄의 장력이나 바닥의 항력처럼 운동을 풀어야 비로소 정해지는 힘이 있다. 이 장은 그런 힘을 식에서 지우는 법(일반화 좌표와 라그랑주 방정식)과 필요할 때 되살리는 법(라그랑주 승수)을 뉴턴 법칙에서부터 세우고, 자기력과 마찰까지 같은 틀에 넣는다. 끝에서는 라그랑지안 하나를 적으면 운동 방정식과 구속력, 수치 풀이까지 나오는 코드를 만들고, 뒤의 모든 장이 그 코드와 이 장의 부호를 이어 쓴다.</p>
+    <ul class="objectives">
+      <li>구속을 분류하고, 일반화 좌표를 골라 자유도를 세고, 가상 변위와 실제 변위를 가려낼 수 있다.</li>
+      <li>뉴턴 법칙과 이상 구속의 가정에서 라그랑주 방정식을 유도하고, 가정이 어디에 쓰였는지 말할 수 있다.</li>
+      <li>라그랑주 승수로 장력, 항력, 마찰력 같은 구속력의 크기와 부호를 구할 수 있다.</li>
+      <li>라그랑지안에 전미분을 더하거나 좌표를 바꾸어도 운동 방정식이 그대로임을 보이고, 게이지 변환을 그 예로 계산할 수 있다.</li>
+      <li>자기력과 마찰이 있는 계의 운동 방정식을 세우고, 라그랑지안에서 만든 식을 수치로 풀어 에너지로 점검할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b>『수리물리학』(줄여서 '학부') 3장의 <a href="../../math-phys/chapters/ch03.html#thm-lagrange-multiplier">라그랑주 승수법</a>, 6장의 <a href="../../math-phys/chapters/ch06.html#def-spherical-coords">구면 좌표</a>, 21장의 <a href="../../math-phys/chapters/ch21.html#thm-hamilton-principle">해밀턴 원리</a>. 뉴턴 역학은 1.1절의 상자 하나에 다시 적는다. 굵은 \(\mathbf L\)은 각운동량, 기울인 \(L\)은 라그랑지안, \(T\)는 언제나 운동 에너지다.</p>
+  </header>
+
+  <!-- ============================================================ 1.1 -->
+  <section id="s1">
+    <h2>뉴턴 역학에서 남는 질문</h2>
+    <p>그네를 타고 바닥을 지나는 순간 줄은 몸무게보다 세게 당긴다. 얼마나 세게 당기는지 뉴턴 법칙으로 구하려면 줄의 힘을 식에 넣어야 하는데, 이 힘은 중력처럼 자리만 알면 정해지는 힘이 아니다. 같은 자리라도 빨리 지나갈수록 커진다. 그러니 힘을 알아야 운동을 풀고, 운동을 풀어야 힘을 안다. 실제로는 줄의 길이가 일정하다는 조건 하나가 이 고리를 풀어 주지만, 물체가 늘고 조건이 늘면 손을 대기 어렵다. 이 절은 진자에서 그 고리를 직접 풀어 보고, 이 장이 답할 물음을 적는다.</p>
+
+    <div class="box math" id="math-newtonian-recap"><div class="box-h">질점계의 뉴턴 역학</div>
+      <p>학부 물리에서 배운 것을 이 책이 쓰는 꼴로 모은다. 이 서재에는 뉴턴 역학만 다룬 책이 없으므로 뒤 장은 이 상자를 가리킨다. 관성계에서 질량 \(m_a\), 위치 \(\mathbf r_a\)인 질점 \(N\)개(\(a = 1, \dots, N\))가 바깥에서 힘 \(\mathbf F_a^{\mathrm{ext}}\)를, 서로에게서 힘 \(\mathbf F_{ab}\)(\(b\)가 \(a\)에 주는 힘)를 받는다. \(\mathbf F_a = \mathbf F_a^{\mathrm{ext}} + \sum_{b\ne a}\mathbf F_{ab}\)로 쓰면</p>
+      <div class="formula">\[ \begin{aligned} m_a\ddot{\mathbf r}_a &= \mathbf F_a \\ \dot{\mathbf P} &= \textstyle\sum_a\mathbf F_a^{\mathrm{ext}} \\ \dot{\mathbf L} &= \textstyle\sum_a\mathbf r_a\times\mathbf F_a^{\mathrm{ext}} \\ \dot T &= \textstyle\sum_a\mathbf F_a\cdot\dot{\mathbf r}_a \end{aligned} \]</div>
+      <p>이다. \(\mathbf P = \sum_am_a\dot{\mathbf r}_a\), \(\mathbf L = \sum_am_a\mathbf r_a\times\dot{\mathbf r}_a\), \(T = \sum_a\tfrac12m_a\dot{\mathbf r}_a^2\)이다. 첫 줄이 <b>뉴턴의 제2법칙</b>이고 나머지는 거기서 나온다. 둘째 줄에는 작용·반작용 \(\mathbf F_{ab} = -\mathbf F_{ba}\)가, 셋째 줄에는 그 힘이 두 질점을 잇는 직선을 따라 작용한다는 조건이 더 든다. 힘이 시간에 기대지 않는 함수 \(V(\mathbf r_1, \dots, \mathbf r_N)\)에서 \(\mathbf F_a = -\partial V/\partial\mathbf r_a\)로 나오면 \(T + V\)가 보존된다.</p>
+      <p>전체 질량 \(M\)의 질량 중심을 \(\mathbf R\), 질량 중심에서 본 위치를 \(\mathbf r_a'\)라 하면 \(T = \tfrac12M\dot{\mathbf R}^2 + T'\), \(\mathbf L = M\mathbf R\times\dot{\mathbf R} + \mathbf L'\)으로 나뉜다. 프라임은 \(\mathbf r_a'\)으로 계산한 값이다.</p>
+    </div>
+
+    <div class="box ex" id="ex-pendulum-newton-components"><div class="box-h">직교 좌표로 푼 진자</div>
+      <p>길이 \(l\)인 줄에 질량 \(m\)인 추를 매달았다. 줄은 늘어나지 않고 질량이 없으며 추는 질점이라고 하자(모형의 가정이다). 수평으로 \(x\), 아래로 \(y\)를 잡는다(그림 1-1). (가) 뉴턴 법칙에서 줄의 장력을 구하라. (나) 장력이 들어 있지 않은 운동 방정식을 만들어라. (다) 줄의 길이 2.5 m, 질량 30 kg인 그네가 바닥을 4.0 m/s로 지날 때 장력은?</p>
+      <p><b>풀이.</b> (가) 장력의 크기를 \(\mathcal T\)라 하면 힘은 추에서 매단 점을 향해 \(-\mathcal T(x, y)/l\)이다.</p>
+      <div class="formula" id="eq-pendulum-newton-cartesian">\[ \begin{aligned} m\ddot x &= -\mathcal T\,x/l \\ m\ddot y &= mg - \mathcal T\,y/l \\ x^2 + y^2 &= l^2 \end{aligned} \]</div>
+      <p>모르는 함수가 \(x, y, \mathcal T\) 셋이고 식도 셋이다. 셋째 식을 시간으로 두 번 미분하면 \(x\ddot x + y\ddot y + v^2 = 0\)(\(v^2 = \dot x^2 + \dot y^2\))이다. 첫 식에 \(x\), 둘째 식에 \(y\)를 곱해 더하면 \(m(x\ddot x + y\ddot y) = mgy - \mathcal Tl\)이므로</p>
+      <div class="formula" id="eq-pendulum-tension-newton">\[ \mathcal T = \frac{mgy}l + \frac{mv^2}l \]</div>
+      <p>이다. 장력은 자리 \(y\)뿐 아니라 속력에도 기댄다.</p>
+      <p>(나) 첫 식에 \(-y\), 둘째 식에 \(x\)를 곱해 더하면 \(\mathcal T\)가 지워지고 \(x\ddot y - y\ddot x = gx\)가 남는다. \(x = l\sin\theta\), \(y = l\cos\theta\)를 넣으면 \(x\dot y - y\dot x = -l^2\dot\theta\)이므로 \(\ddot\theta = -(g/l)\sin\theta\)이다.</p>
+      <p>(다) 바닥에서 \(y = l\)이므로 \(\mathcal T = 30\ \text{kg}\times9.807\ \text{m/s}^2 + 30\ \text{kg}\times(4.0\ \text{m/s})^2/2.5\ \text{m} = 294\ \text{N} + 192\ \text{N} = 486\ \text{N}\)이다. 가만히 앉아 있을 때의 1.65배다.</p>
+      <p><b>확인.</b> \(v = 0\), \(y = l\)이면 \(\mathcal T = mg\)다. \(mv^2/l\)의 단위는 \(\text{kg}\,\text{m/s}^2 = \text{N}\)이다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 290" role="img" aria-label="천장에 매단 진자. 추에는 줄을 따라 위로 당기는 장력과 아래로 향하는 중력이 작용한다. 연직선에서 잰 각 θ와 지름 방향, 접선 방향을 표시했다"><defs><marker id="f0101-f" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0101-u" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="168" y1="38" x2="212" y2="38" class="s-line" style="stroke-width:2"/><path d="M172,38 l7,-8 M178.7,38 l7,-8 M185.3,38 l7,-8 M192,38 l7,-8 M198.7,38 l7,-8 M205.3,38 l7,-8" class="s-line"/><line x1="190" y1="38" x2="190" y2="253" class="s-line" style="stroke-dasharray:5 4"/><line x1="190" y1="38" x2="300.8" y2="179.8" class="s-line" style="stroke-width:2"/><path d="M190,100 A62,62 0 0 0 228.2,86.9" class="s-line" style="stroke-dasharray:4 3"/><line x1="300.8" y1="179.8" x2="339" y2="228.7" class="s-line" style="stroke-dasharray:3 3" marker-end="url(#f0101-u)"/><line x1="300.8" y1="179.8" x2="349.7" y2="141.7" class="s-line" style="stroke-dasharray:3 3" marker-end="url(#f0101-u)"/><line x1="300.8" y1="179.8" x2="244.2" y2="107.3" class="s-acc2" style="stroke-width:3" marker-end="url(#f0101-f)"/><line x1="300.8" y1="179.8" x2="300.8" y2="251.8" class="s-acc2" style="stroke-width:3" marker-end="url(#f0101-f)"/><circle cx="300.8" cy="179.8" r="8" class="f-acc"/><line x1="36" y1="210" x2="86" y2="210" class="s-line" marker-end="url(#f0101-u)"/><line x1="36" y1="210" x2="36" y2="260" class="s-line" marker-end="url(#f0101-u)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="216" y="117.6" class="t-math" text-anchor="middle"><tspan font-style="italic">θ</tspan></text><text x="281" y="132.5" class="t">장력</text><text x="291.8" y="223.8" class="t-math" text-anchor="end"><tspan font-style="italic">mg</tspan></text><text x="348" y="234.7" class="t-math"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11"><tspan font-style="italic">r</tspan></tspan></text><text x="356.7" y="143.7" class="t-math"><tspan font-weight="bold">e</tspan><tspan dy="4" font-size="11"><tspan font-style="italic">θ</tspan></tspan></text><text x="240.6" y="88" class="t-math"><tspan font-style="italic">l</tspan></text><text x="92" y="214" class="t-math"><tspan font-style="italic">x</tspan></text><text x="36" y="277" class="t-math" text-anchor="middle"><tspan font-style="italic">y</tspan></text></g></svg></div>
+      <figcaption><b>그림 1-1.</b> 진자에 작용하는 두 힘. 중력 \(mg\)는 자리와 상관없이 정해져 있고, 장력은 줄의 길이를 지키는 데 필요한 만큼 생긴다. 점선 화살표는 지름 방향과 접선 방향의 단위 벡터 \(\hat{\mathbf e}_r\), \(\hat{\mathbf e}_\theta\)(그림에서는 모자를 뺐다)이고, 장력에는 접선 성분이 없다.</figcaption>
+    </figure>
+    <p>(나)에서 곱한 \((-y, x)\)는 줄에 <b>수직인 방향</b>이다. 장력은 줄을 따라 작용하므로 이 방향의 성분이 0이고, 그래서 지워졌다. 추가 실제로 움직일 수 있는 방향도 이것뿐이다. 이 우연처럼 보이는 일이 이 장의 핵심이다. 구속이 허락하는 방향으로만 뉴턴 법칙을 적으면 모르는 힘이 나오지 않는다.</p>
+    <p>모르는 힘이 몇 개이고 정말로 정해야 할 좌표가 몇 개인지를 몇 가지 계에서 세어 두자.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>계</th><th>직교 좌표</th><th>구속</th><th>모르는 힘</th><th>남는 좌표</th></tr></thead>
+      <tbody>
+        <tr><td>평면 진자</td><td>2</td><td>1</td><td>장력 1</td><td>1</td></tr>
+        <tr><td>평면 이중 진자</td><td>4</td><td>2</td><td>장력 2</td><td>2</td></tr>
+        <tr><td>평면에서 도는 막대 위의 구슬</td><td>2</td><td>1</td><td>항력 1</td><td>1</td></tr>
+        <tr><td>한 직선 위에 있지 않은 질점 \(N \ge 3\)개의 강체</td><td>\(3N\)</td><td>\(3N - 6\)</td><td>서로 미는 힘</td><td>6</td></tr>
+      </tbody>
+    </table></div>
+    <p>강체의 칸은 <a href="ch04.html#def-body-space-frames">4장의 두 좌표계</a>에서 다시 센다. 여기서 볼 것은 물체가 아무리 많은 질점으로 되어 있어도 남는 좌표는 여섯이라는 점이다. 직교 좌표로 적은 뉴턴 법칙은 쓸모없는 미지수를 잔뜩 끌고 다닌다. 그래서 이 장은 다음 세 가지를 묻는다.</p>
+    <ol>
+      <li>구속력을 구하지 않고 남는 좌표만의 운동 방정식을 바로 적을 수 있는가? (1.2~1.4절)</li>
+      <li>구속력이 궁금할 때는 어떻게 되찾는가? (1.5절)</li>
+      <li>퍼텐셜의 기울기가 아닌 힘, 곧 자기력과 마찰은 어떻게 넣는가? (1.6, 1.7절)</li>
+    </ol>
+    <p>첫 물음에 답하려면 "구속이 허락하는 방향"이 무엇인지부터 정해야 한다.</p>
+  </section>
+
+  <!-- ============================================================ 1.2 -->
+  <section id="s2">
+    <h2>구속과 일반화 좌표</h2>
+    <p>일정한 각속도로 돌아가는 긴 막대에 구슬을 꿰면 구슬은 바깥으로 미끄러져 나가며 점점 빨라진다. 막대는 구슬을 옆으로만 밀 뿐 바깥으로 밀지 않는데도 구슬의 운동 에너지는 늘어난다. 에너지를 준 것은 막대다. 그렇다면 "구속력은 일을 하지 않으니 잊어도 된다"는 흔한 설명은 이 막대에서 틀린다. 그런데도 진자에서처럼 구속력을 지울 수 있을까? 이 절은 구속을 수식으로 적고 분류한 뒤, 지울 수 있게 해 주는 정확한 조건이 무엇인지 찾는다.</p>
+
+    <div class="box def" id="def-holonomic-constraint"><div class="box-h">홀로노믹 구속</div>
+      <p>질점들의 자리와 시간 사이의 등식 \(k\)개</p>
+      <div class="formula" id="eq-holonomic-constraint">\[ f_\alpha(\mathbf r_1, \dots, \mathbf r_N, t) = 0 \]<div class="where">\(\alpha = 1, \dots, k\). \(f_\alpha = 0\)인 곳에서 기울기 \(\partial f_\alpha/\partial\mathbf r_a\)를 모은 길이 \(3N\)의 벡터 \(k\)개가 선형 독립이라고 하자</div></div>
+      <p>로 적을 수 있는 구속을 <span class="term">홀로노믹 구속</span> <span class="en">(holonomic constraint)</span>이라 한다. \(f_\alpha\)에 \(t\)가 직접 들어 있으면 <b>시간에 기대는 구속</b>이다. 이렇게 적을 수 없는 구속은 <span class="term">비홀로노믹 구속</span> <span class="en">(nonholonomic constraint)</span>이다.</p>
+    </div>
+    <p>진자의 줄은 \(x^2 + y^2 - l^2 = 0\)이므로 홀로노믹이다. 각속도 \(\omega\)로 도는 막대 위의 구슬은 \(y\cos\omega t - x\sin\omega t = 0\)이므로 시간에 기대는 홀로노믹 구속이다. 비홀로노믹 구속에는 두 종류가 있다. 하나는 그릇 밖으로 나가지 못하는 공처럼 부등식으로 적히는 것이고, 다른 하나는 속도 사이의 관계식인데 <b>적분해도 자리의 관계식이 되지 않는 것</b>이다. 속도의 관계식이라고 모두 비홀로노믹은 아니다. 곧은 길을 미끄러지지 않고 구르는 바퀴의 \(\dot x = R\dot\varphi\)는 적분하면 \(x - R\varphi = \text{상수}\)가 되므로 홀로노믹이다. 적분되지 않는 예는 1.5절의 원판에서 본다.</p>
+
+    <div class="box def" id="def-generalized-coordinates"><div class="box-h">일반화 좌표와 자유도</div>
+      <p>홀로노믹 구속 \(k\)개를 받는 질점 \(N\)개의 배치는 \(n = 3N - k\)개의 독립인 수 \(q_1, \dots, q_n\)으로 나타낼 수 있다(적어도 한 배치의 둘레에서).</p>
+      <div class="formula" id="eq-generalized-coordinates">\[ \mathbf r_a = \mathbf r_a(q_1, \dots, q_n, t) \]</div>
+      <p>오른쪽을 식 <a class="ref" href="#eq-holonomic-constraint"></a>에 넣으면 모든 \(q\)와 \(t\)에서 0이고, \(\partial\mathbf r_a/\partial q_i\)를 모은 벡터 \(n\)개가 선형 독립이어야 한다. \(q_i\)를 <span class="term">일반화 좌표</span> <span class="en">(generalized coordinate)</span>, \(n\)을 <span class="term">자유도</span> <span class="en">(degree of freedom)</span>, \(q\)가 이루는 공간을 <span class="term">배위 공간</span> <span class="en">(configuration space)</span>이라 한다.</p>
+    </div>
+    <p>일반화 좌표는 유일하지 않다. 진자에는 각 \(\theta\)를 써도 되고 바닥에서 잰 호의 길이 \(l\theta\)를 써도 된다. \(x\)를 쓰면 줄이 수평이 되는 두 곳(\(x = \pm l\))에서 \(\partial y/\partial x\)가 발산한다. 그래서 \(x\)는 그 두 곳 사이의 아래쪽 반원에서만 좌표 구실을 하고, 같은 \(x\)를 갖는 위쪽 반원은 따로 덮어야 한다. 정의에 "둘레에서"라는 말이 붙은 것은 이 때문이다. 좌표는 편한 것을 고르면 되고, 고른 좌표가 답을 바꾸지 않는다는 것은 1.4절에서 증명한다.</p>
+    <p>식 <a class="ref" href="#eq-generalized-coordinates"></a>를 시간으로 미분하면 속도는 \(\dot q\)의 1차식이다.</p>
+    <div class="formula" id="eq-velocity-generalized">\[ \dot{\mathbf r}_a = \sum_{i=1}^n\frac{\partial\mathbf r_a}{\partial q_i}\,\dot q_i + \frac{\partial\mathbf r_a}{\partial t} \]</div>
+    <p>그러므로 운동 에너지는 \(\dot q\)의 2차식이고, 세 토막으로 나뉜다.</p>
+    <div class="formula" id="eq-kinetic-energy-quadratic">\[ \begin{aligned} T &= \frac12\sum_{i,j}\mathsf M_{ij}\,\dot q_i\dot q_j + \sum_ib_i\,\dot q_i + T^{(0)} \\ \mathsf M_{ij} &= \sum_am_a\frac{\partial\mathbf r_a}{\partial q_i}\cdot\frac{\partial\mathbf r_a}{\partial q_j} \\ b_i &= \sum_am_a\frac{\partial\mathbf r_a}{\partial q_i}\cdot\frac{\partial\mathbf r_a}{\partial t} \\ T^{(0)} &= \sum_a\frac{m_a}2\Big(\frac{\partial\mathbf r_a}{\partial t}\Big)^2 \end{aligned} \]</div>
+    <p>\(\mathbf r_a(q, t)\)에 \(t\)가 직접 없으면 \(b_i = T^{(0)} = 0\)이다. \(\mathsf M_{ij}(q, t)\)는 대칭이고 <b>양의 정부호</b>다. \(\sum \mathsf M_{ij}u_iu_j = \sum_am_a\lvert\sum_iu_i\,\partial\mathbf r_a/\partial q_i\rvert^2\)인데, 이것이 0이려면 모든 \(a\)에서 \(\sum_iu_i\,\partial\mathbf r_a/\partial q_i = 0\)이어야 하고, 이 벡터들이 선형 독립이므로 \(u = 0\)이기 때문이다. 이 사실은 1.3절 끝에서 가속도를 풀 때 쓴다.</p>
+
+    <h3 id="s2-virtual">가상 변위</h3>
+    <div class="box def" id="def-virtual-displacement"><div class="box-h">가상 변위</div>
+      <p>시각 \(t\)를 <b>고정하고</b>, 그 순간의 구속을 지키면서 배치를 무한히 조금 옮긴 것을 <span class="term">가상 변위</span> <span class="en">(virtual displacement)</span> \(\delta\mathbf r_a\)라 한다. 일반화 좌표로는</p>
+      <div class="formula" id="eq-virtual-displacement">\[ \delta\mathbf r_a = \sum_{i=1}^n\frac{\partial\mathbf r_a}{\partial q_i}\,\delta q_i \]</div>
+      <p>이고 \(\delta q_i\)는 아무 값이나 가질 수 있다.</p>
+    </div>
+    <p>같은 말을 구속 함수로 하면 \(\sum_a(\partial f_\alpha/\partial\mathbf r_a)\cdot\delta\mathbf r_a = 0\)이다. \(f_\alpha(\mathbf r(q, t), t) = 0\)을 \(q_i\)로 미분하면 바로 나온다. 한편 시간 \(\mathrm dt\) 동안의 <b>실제 변위</b>는 식 <a class="ref" href="#eq-velocity-generalized"></a>에 \(\mathrm dt\)를 곱한 것이라 \((\partial\mathbf r_a/\partial t)\,\mathrm dt\)가 더 들어 있다. 구속이 시간에 기대지 않으면 실제 변위도 가상 변위의 하나지만, 막대가 돌면 그렇지 않다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 260" role="img" style="max-width:600px;margin:0 auto" aria-label="한 끝을 축으로 도는 막대와 막대에 꿴 구슬. 시각 t의 막대 위에서 가상 변위는 막대를 따라가고, 실제 변위는 dt 뒤의 막대 위로 간다. 막대가 미는 힘은 막대에 수직이다"><defs><marker id="f0102-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0102-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0102-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="54" y1="222" x2="376.9" y2="12.3" class="s-line" style="stroke-dasharray:6 4"/><line x1="54" y1="222" x2="422.2" y2="109.4" class="s-line" style="stroke-width:2.4"/><circle cx="54" cy="222" r="4.5" class="f-dim"/><path d="M176.4,184.6 A128,128 0 0 0 161.3,152.3" class="s-line" marker-end="url(#f0102-d)"/><line x1="269.2" y1="156.2" x2="340.9" y2="134.3" class="s-acc" style="stroke-width:3" marker-end="url(#f0102-a)"/><line x1="269.2" y1="156.2" x2="284.6" y2="72.2" class="s-acc" style="stroke-width:3;stroke-dasharray:7 4" marker-end="url(#f0102-a)"/><line x1="269.2" y1="156.2" x2="251" y2="96.9" class="s-acc2" style="stroke-width:3" marker-end="url(#f0102-b)"/><circle cx="269.2" cy="156.2" r="7" class="f-acc"/><circle cx="284.6" cy="72.2" r="6" class="f-acc-soft"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="318.9" y="164.3" class="t-math acc" text-anchor="middle">δ<tspan font-weight="bold">r</tspan></text><text x="297.6" y="96.2" class="t-math acc">d<tspan font-weight="bold">r</tspan></text><text x="242" y="104.9" class="t-math acc2" text-anchor="end"><tspan font-style="italic">F</tspan><tspan dy="4" font-size="11">N</tspan></text><text x="189.9" y="162.6" class="t-math" text-anchor="middle">ω d<tspan font-style="italic">t</tspan></text><text x="428.2" y="114.4" class="t-math"><tspan font-style="italic">t</tspan></text><text x="382.9" y="17.3" class="t-math"><tspan font-style="italic">t</tspan> + d<tspan font-style="italic">t</tspan></text><text x="54" y="246" class="t-dim" text-anchor="middle">축</text></g></svg>
+      <figcaption><b>그림 1-2.</b> 도는 막대에 꿴 구슬을 위에서 본 그림. 시각 \(t\)의 막대(굵은 선)를 멈춰 놓고 옮긴 가상 변위 \(\delta\mathbf r\)는 막대를 따라간다. \(\mathrm dt\) 뒤의 실제 변위 \(\mathrm d\mathbf r\)(굵은 점선 화살표)는 돌아간 막대 위에 닿는다. 마찰이 없으면 막대가 미는 힘 \(F_N\)은 막대에 수직이라 \(\delta\mathbf r\)에는 수직이지만 \(\mathrm d\mathbf r\)에는 수직이 아니다.</figcaption>
+    </figure>
+
+    <div class="box def" id="def-ideal-constraint"><div class="box-h">이상 구속</div>
+      <p>구속을 지키려고 생기는 힘을 <b>구속력</b>이라 하고 \(\mathbf F_a^{\mathrm c}\)로 적는다. 모든 시각, 모든 가상 변위에 대해 구속력이 한 일(<span class="term">가상 일</span>, <span class="en">virtual work</span>)의 합이 0이면</p>
+      <div class="formula" id="eq-ideal-constraint">\[ \sum_a\mathbf F_a^{\mathrm c}\cdot\delta\mathbf r_a = 0 \]</div>
+      <p>그 구속을 <span class="term">이상 구속</span> <span class="en">(ideal constraint)</span>이라 한다.</p>
+    </div>
+    <p>이것은 뉴턴 법칙에서 나오는 정리가 아니라 구속을 만드는 장치에 대한 <b>새 가정</b>이다. 실제 장치가 얼마나 이 가정에 가까운지는 하나씩 따져야 한다.</p>
+    <ul>
+      <li><b>매끄러운 면과 철사</b>: 항력은 면에 수직이고 가상 변위는 면을 따라가므로 0이다. 면이 움직여도 그렇다.</li>
+      <li><b>길이가 변하지 않는 가벼운 막대</b>: 두 질점에 \(\mathbf F_{12} = -\mathbf F_{21}\)이 막대를 따라 작용한다. \(\mathbf r_{12} = \mathbf r_1 - \mathbf r_2\)라 하면 \(\mathbf F_{12} = c\,\mathbf r_{12}\)이고, 가상 일의 합은 \(\mathbf F_{12}\cdot(\delta\mathbf r_1 - \delta\mathbf r_2) = c\,\mathbf r_{12}\cdot\delta\mathbf r_{12} = \tfrac c2\,\delta(\mathbf r_{12}^2) = 0\)이다. 질점 <b>하나하나</b>가 받는 가상 일은 0이 아니어도 합은 0이다. 강체 안의 힘도 이렇게 사라진다.</li>
+      <li><b>미끄러지지 않는 구름</b>: 정지 마찰력이 작용하는 접점의 속도가 0이므로, 구름을 지키는 가상 변위에서 접점은 움직이지 않는다.</li>
+      <li><b>이상 구속이 아닌 것</b>: 미끄러지는 면의 운동 마찰. 면을 따라가는 가상 변위에 일을 한다. 이런 힘은 구속력에서 떼어 내 적용한 힘으로 따로 적는다(1.7절).</li>
+    </ul>
+
+    <div class="box ex" id="ex-rotating-rod-constraint-work"><div class="box-h">도는 막대가 구슬에 하는 일</div>
+      <p>수평면에서 일정한 각속도 \(\omega\)로 도는 매끄러운 막대에 질량 \(m\)인 구슬이 꿰어 있다(질점과 마찰 없는 막대는 모형의 가정이다). 구슬은 축에서 \(r_0\)인 곳에 막대에 대해 멈춰 있다가 미끄러져 나간다. (가) 운동과 막대가 미는 힘 \(F_N\)을 뉴턴 법칙으로 구하라. (나) \(F_N\)이 하는 실제 일과 가상 일을 구하라. (다) \(m = 50\ \text{g}\), \(\omega = 5.0\ \text{rad/s}\), \(r_0 = 0.10\ \text{m}\)일 때 \(r = 0.50\ \text{m}\)에서의 \(F_N\)과 그때까지 막대가 한 일을 구하라.</p>
+      <p><b>풀이.</b> (가) 막대 방향의 단위 벡터 \(\hat{\mathbf e}_r\)와 그에 수직인 \(\hat{\mathbf e}_\phi\)로 가속도는 \((\ddot r - r\omega^2)\,\hat{\mathbf e}_r + 2\dot r\omega\,\hat{\mathbf e}_\phi\)이다(<a href="../../math-phys/chapters/ch06.html#ex-polar-acceleration">학부 6장의 극좌표의 가속도</a>). 막대 방향에는 힘이 없으므로 \(\ddot r = \omega^2r\)이고, 처음 조건에서 \(r = r_0\cosh\omega t\), \(\dot r = \omega\sqrt{r^2 - r_0^2}\)이다. 수직 방향에서 \(F_N = 2m\omega\dot r\)이다.</p>
+      <p>(나) 실제 속도의 수직 성분은 \(\omega r\)이므로 막대가 주는 일률은 \(F_N\omega r = 2m\omega^2r\dot r\)이고, 적분하면 한 일은 \(m\omega^2(r^2 - r_0^2)\)이다. 가상 변위는 \(\delta r\,\hat{\mathbf e}_r\)라 \(F_N\hat{\mathbf e}_\phi\cdot\delta\mathbf r = 0\)이다.</p>
+      <p>(다) \(\dot r = 5.0\sqrt{0.50^2 - 0.10^2}\ \text{m/s} = 2.45\ \text{m/s}\)이므로 \(F_N = 2\times0.050\times5.0\times2.45\ \text{N} = 1.22\ \text{N}\)이다. 일은 \(0.050\times5.0^2\times(0.25 - 0.01)\ \text{J} = 0.300\ \text{J}\)다.</p>
+      <p><b>확인.</b> \(T = \tfrac12m(\dot r^2 + \omega^2r^2)\)은 처음에 \(\tfrac12\times0.050\times0.50^2\ \text{J} = 0.006\ \text{J}\), 나중에 \(\tfrac12\times0.050\times(6.00 + 6.25)\ \text{J} = 0.306\ \text{J}\)로 꼭 0.300 J 늘었다.</p>
+    </div>
+    <p>구속력은 실제로 일을 해도 된다. 가상 일만 0이면 충분하다. 다음 절은 이 조건 하나로 구속력을 모두 지운다.</p>
+  </section>
+
+  <!-- ============================================================ 1.3 -->
+  <section id="s3">
+    <h2>달랑베르 원리에서 라그랑주 방정식으로</h2>
+    <p>매끄러운 바닥 위의 쐐기에 토막을 올려놓으면 토막은 미끄러져 내려가고 쐐기는 뒤로 밀려난다. 뉴턴 법칙으로 풀려면 둘 사이의 항력을 미지수로 두고, 움직이는 쐐기에서 본 가속도를 바닥에서 본 가속도로 고쳐 적어야 한다. 그림을 잘못 그리면 부호가 틀린다. 그런데 이 계에서 정할 것은 쐐기의 자리와 토막이 내려온 거리, 둘뿐이다. 힘과 가속도는 벡터라서 방향을 챙겨야 하지만 에너지는 스칼라다. 가상 변위로 뉴턴 법칙을 걸러 내면 운동 에너지와 퍼텐셜 에너지만 적어도 되는 방정식이 나온다는 것을 보이자.</p>
+
+    <div class="box thm" id="thm-dalembert-principle"><div class="box-h">달랑베르 원리</div>
+      <p>홀로노믹 구속을 받는 질점계에서 구속력이 아닌 힘을 <b>적용한 힘</b> \(\mathbf F_a\)라 하자. 구속을 지키는 운동 \(\mathbf r_a(t)\)에 대해 다음 두 말은 같다.</p>
+      <p>(가) 이상 구속의 조건 식 <a class="ref" href="#eq-ideal-constraint"></a>을 만족하는 구속력 \(\mathbf F_a^{\mathrm c}\)가 있어서 \(m_a\ddot{\mathbf r}_a = \mathbf F_a + \mathbf F_a^{\mathrm c}\)이다.</p>
+      <p>(나) 모든 시각에 모든 가상 변위에 대해</p>
+      <div class="formula" id="eq-dalembert-principle">\[ \sum_a\big(\mathbf F_a - m_a\ddot{\mathbf r}_a\big)\cdot\delta\mathbf r_a = 0 \]</div>
+      <p>이다. (나)를 <span class="term">달랑베르 원리</span> <span class="en">(d’Alembert’s principle)</span>라 한다.</p>
+    </div>
+    <p><b>증명.</b> (가)에서 (나): \(\mathbf F_a - m_a\ddot{\mathbf r}_a = -\mathbf F_a^{\mathrm c}\)에 \(\delta\mathbf r_a\)를 곱해 더하면 식 <a class="ref" href="#eq-ideal-constraint"></a>에 따라 0이다. (나)에서 (가): \(\mathbf F_a^{\mathrm c} = m_a\ddot{\mathbf r}_a - \mathbf F_a\)로 <b>정의</b>하면 뉴턴 법칙은 저절로 성립하고, (나)는 이 힘이 식 <a class="ref" href="#eq-ideal-constraint"></a>을 만족한다는 말이다. ∎</p>
+    <p>달랑베르 원리는 새 법칙이 아니다. <b>뉴턴 법칙에 구속이 이상 구속이라는 가정을 더한 것</b>이다. 얻은 것은 모르는 힘이 없는 식이다. 이제 \(\delta\mathbf r_a\)를 독립인 \(\delta q_i\)로 바꾸면 된다.</p>
+
+    <div class="box thm" id="thm-lagrange-from-dalembert"><div class="box-h">라그랑주 방정식</div>
+      <p>홀로노믹 이상 구속을 받는 자유도 \(n\)의 계가 일반화 좌표 \(q_1, \dots, q_n\)으로 \(\mathbf r_a = \mathbf r_a(q, t)\)(두 번 연속 미분 가능)라 하자. 적용한 힘에서 만든 <span class="term">일반화 힘</span> <span class="en">(generalized force)</span>을</p>
+      <div class="formula" id="eq-generalized-force-definition">\[ Q_i = \sum_a\mathbf F_a\cdot\frac{\partial\mathbf r_a}{\partial q_i} \]</div>
+      <p>라 하면, 달랑베르 원리는 다음 \(n\)개의 식과 같다.</p>
+      <div class="formula" id="eq-lagrange-generalized-force">\[ \frac{\mathrm d}{\mathrm dt}\frac{\partial T}{\partial\dot q_i} - \frac{\partial T}{\partial q_i} = Q_i \]</div>
+      <p>적용한 힘이 모두 \(\mathbf F_a = -\partial V/\partial\mathbf r_a\), \(V = V(\mathbf r_1, \dots, \mathbf r_N, t)\)에서 나오면 \(L = T - V\)로</p>
+      <div class="formula" id="eq-lagrange-mechanics">\[ \frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_i} - \frac{\partial L}{\partial q_i} = 0 \]</div>
+      <p>이다. \(\partial/\partial q_i\)에서는 나머지 \(q\)와 모든 \(\dot q\), \(t\)를, \(\partial/\partial\dot q_i\)에서는 모든 \(q\)와 나머지 \(\dot q\), \(t\)를 고정한다.</p>
+    </div>
+    <p><b>유도.</b> (1) <i>힘.</i> 식 <a class="ref" href="#eq-virtual-displacement"></a>을 넣으면 \(\sum_a\mathbf F_a\cdot\delta\mathbf r_a = \sum_iQ_i\,\delta q_i\)이다.</p>
+    <p>(2) <i>두 보조 식.</i> \(\dot{\mathbf r}_a\)를 식 <a class="ref" href="#eq-velocity-generalized"></a>처럼 \((q, \dot q, t)\)의 함수로 본다. \(\dot q_i\)는 1차로만 들어 있으므로</p>
+    <div class="formula" id="eq-dot-cancellation">\[ \frac{\partial\dot{\mathbf r}_a}{\partial\dot q_i} = \frac{\partial\mathbf r_a}{\partial q_i} \]</div>
+    <p>이다. 또 \(\partial\mathbf r_a/\partial q_i\)는 \((q, t)\)의 함수이므로 경로를 따라 미분하면 \(\sum_j\frac{\partial^2\mathbf r_a}{\partial q_j\partial q_i}\dot q_j + \frac{\partial^2\mathbf r_a}{\partial t\,\partial q_i}\)인데, 섞인 2계 미분의 순서를 바꾸면 이것은 식 <a class="ref" href="#eq-velocity-generalized"></a>를 \(q_i\)로 미분한 것(\(\dot q\)는 고정)이다.</p>
+    <div class="formula" id="eq-dot-exchange">\[ \frac{\mathrm d}{\mathrm dt}\frac{\partial\mathbf r_a}{\partial q_i} = \frac{\partial\dot{\mathbf r}_a}{\partial q_i} \]</div>
+    <p>(3) <i>관성 항.</i> \(\delta q_i\)의 계수를 곱의 미분으로 고치고 두 보조 식을 차례로 쓴다.</p>
+    <div class="formula" id="eq-inertial-term-rewrite">\[ \begin{aligned} &\sum_am_a\ddot{\mathbf r}_a\cdot\frac{\partial\mathbf r_a}{\partial q_i} \\ &= \frac{\mathrm d}{\mathrm dt}\sum_am_a\dot{\mathbf r}_a\cdot\frac{\partial\mathbf r_a}{\partial q_i} - \sum_am_a\dot{\mathbf r}_a\cdot\frac{\mathrm d}{\mathrm dt}\frac{\partial\mathbf r_a}{\partial q_i} \\ &= \frac{\mathrm d}{\mathrm dt}\sum_am_a\dot{\mathbf r}_a\cdot\frac{\partial\dot{\mathbf r}_a}{\partial\dot q_i} - \sum_am_a\dot{\mathbf r}_a\cdot\frac{\partial\dot{\mathbf r}_a}{\partial q_i} \\ &= \frac{\mathrm d}{\mathrm dt}\frac{\partial T}{\partial\dot q_i} - \frac{\partial T}{\partial q_i} \end{aligned} \]</div>
+    <p>마지막 줄은 \(T = \sum_a\tfrac12m_a\dot{\mathbf r}_a^2\)을 미분한 것이다.</p>
+    <p>(4) <i>독립성.</i> 달랑베르 원리는 이제 \(\sum_i\big(Q_i - \frac{\mathrm d}{\mathrm dt}\frac{\partial T}{\partial\dot q_i} + \frac{\partial T}{\partial q_i}\big)\delta q_i = 0\)이다. 여기서 <b>구속이 홀로노믹이라는 가정</b>을 쓴다. \(\delta q_i\)를 서로 상관없이 고를 수 있으므로 괄호가 하나씩 0이고, 식 <a class="ref" href="#eq-lagrange-generalized-force"></a>이 나온다.</p>
+    <p>(5) <i>퍼텐셜.</i> \(\mathbf F_a = -\partial V/\partial\mathbf r_a\)이면 연쇄 법칙으로 \(Q_i = -\partial V/\partial q_i\)이다. \(V\)에는 \(\dot q\)가 없으므로 \(\partial V/\partial\dot q_i = 0\)을 더해도 되고, \(T - V\)로 묶으면 식 <a class="ref" href="#eq-lagrange-mechanics"></a>이다. ∎</p>
+    <div class="callout tip"><strong>무엇을 적어야 하나</strong><p>직교 좌표로 쓴 자리 \(\mathbf r_a(q, t)\)만 맞게 적으면 된다. 미분해서 \(T\)를 만들고, 나머지는 기계적으로 한다. 가속도를 성분으로 나누는 일도, 항력의 방향을 그리는 일도 없다. 거꾸로 \(T\)는 반드시 <b>관성계</b>에서 본 속도로 만들어야 한다. 움직이는 좌표를 쓰더라도 \(\dot{\mathbf r}_a\)는 관성계의 속도다.</p></div>
+
+    <div class="box ex" id="ex-polar-generalized-force"><div class="box-h">극좌표의 일반화 힘</div>
+      <p>평면에서 힘 \(\mathbf F = F_r\hat{\mathbf e}_r + F_\phi\hat{\mathbf e}_\phi\)를 받는 질점의 운동 방정식을 \((r, \phi)\)로 적어라.</p>
+      <p><b>풀이.</b> \(\mathbf r = r\hat{\mathbf e}_r\)이므로 \(\partial\mathbf r/\partial r = \hat{\mathbf e}_r\), \(\partial\mathbf r/\partial\phi = r\hat{\mathbf e}_\phi\)이고 \(Q_r = F_r\), \(Q_\phi = rF_\phi\)이다. \(T = \tfrac12m(\dot r^2 + r^2\dot\phi^2)\)에서</p>
+      <div class="formula">\[ \begin{aligned} m\ddot r - mr\dot\phi^2 &= F_r \\ \frac{\mathrm d}{\mathrm dt}\big(mr^2\dot\phi\big) &= rF_\phi \end{aligned} \]</div>
+      <p>이다. 일반화 힘은 힘의 단위를 갖지 않아도 된다. \(Q_\phi\)는 <b>토크</b>(\(\text{N}\,\text{m}\))이고, 둘째 식은 각운동량의 변화율이다. 힘이 \(V(r)\)에서 나오는 경우는 <a href="../../math-phys/chapters/ch21.html#ex-central-force-lagrangian">학부 21장의 중심력 문제</a>가 했다. 언제나 그대로인 것은 \(Q_i\,\delta q_i\)의 단위가 일이라는 것이다.</p>
+      <p><b>확인.</b> \(\partial T/\partial r = mr\dot\phi^2\)은 힘이 아니라 좌표가 굽어서 생긴 항이다. 둘째 식을 펼쳐 \(r\)로 나누면 \(mr\ddot\phi + 2m\dot r\dot\phi = F_\phi\)로, <a class="ref" href="#ex-rotating-rod-constraint-work"></a>에서 쓴 가속도의 두 성분이 그대로 나온다.</p>
+    </div>
+    <div class="callout warn"><strong>\(\partial T/\partial q_i\)를 잊지 않는다</strong><p>운동 에너지에도 좌표가 들어 있다. \(\tfrac12mr^2\dot\phi^2\)을 \(r\)로 미분할 때는 \(\dot\phi\)를 고정한다. 각운동량 \(\ell = mr^2\dot\phi\)가 일정하다고 해서 \(T\)나 \(L\)에 \(\dot\phi = \ell/(mr^2)\)를 <b>먼저 넣고</b> \(r\)로 미분하면 원심력 항의 부호가 뒤집힌다. 라그랑지안을 미분하기 전에는 운동 방정식에서 얻은 관계를 넣지 않는다. 순환 좌표를 미리 지우는 바른 방법은 <a href="ch06.html#def-routhian">6장의 라우스 함수</a>다.</p></div>
+
+    <div class="box ex" id="ex-wedge-and-block"><div class="box-h">미끄러지는 쐐기 위의 토막</div>
+      <p>질량 \(M\), 기울기 \(\alpha\)인 쐐기가 수평면 위에 있고, 그 빗면에서 질량 \(m\)인 토막이 미끄러져 내려간다. 두 면에 마찰이 없다는 것은 모형의 가정이다(빗면의 각 \(\alpha\)는 구속의 번호와 다른 것이다). 두 가속도를 구하라. \(M = 2.0\ \text{kg}\), \(m = 1.0\ \text{kg}\), \(\alpha = 30°\)이면 얼마인가?</p>
+      <p><b>풀이.</b> 쐐기의 자리를 \(X\)(토막이 내려가는 쪽이 양수), 토막이 빗면을 따라 내려간 거리를 \(s\)라 하자. 바닥에서 본 토막의 자리는 \((X + s\cos\alpha,\ h_0 - s\sin\alpha)\)다.</p>
+      <div class="formula">\[ \begin{aligned} L = {}&\tfrac12M\dot X^2 \\ &+ \tfrac12m\big(\dot X^2 + 2\dot X\dot s\cos\alpha + \dot s^2\big) \\ &+ mgs\sin\alpha \end{aligned} \]</div>
+      <p>상수 \(-mgh_0\)은 미분하면 사라지므로 뺐다. \(X\)와 \(s\)의 방정식은</p>
+      <div class="formula">\[ \begin{aligned} (M + m)\ddot X + m\ddot s\cos\alpha &= 0 \\ m\ddot s + m\ddot X\cos\alpha &= mg\sin\alpha \end{aligned} \]</div>
+      <p>이고, 첫 식에서 \(\ddot X\)를 풀어 둘째 식에 넣으면</p>
+      <div class="formula">\[ \begin{aligned} \ddot s &= \frac{(M + m)\,g\sin\alpha}{M + m\sin^2\alpha} \\ \ddot X &= -\frac{mg\sin\alpha\cos\alpha}{M + m\sin^2\alpha} \end{aligned} \]</div>
+      <p>이다. 숫자를 넣으면 분모가 \(2.25\ \text{kg}\)이므로 \(\ddot s = 3.0\times9.807\times0.500/2.25\ \text{m/s}^2 = 6.54\ \text{m/s}^2\), \(\ddot X = -1.89\ \text{m/s}^2\)이다. 붙박인 빗면의 \(4.90\ \text{m/s}^2\)보다 크다.</p>
+      <p><b>확인.</b> \(M \to \infty\)이면 \(\ddot s \to g\sin\alpha\), \(\ddot X \to 0\)이다. 첫 식은 수평 방향의 운동량 \((M + m)\dot X + m\dot s\cos\alpha\)가 보존된다는 말이고, 수평으로 미는 바깥 힘이 없으니 맞다. 토막과 쐐기 사이의 항력은 한 번도 나오지 않았다.</p>
+    </div>
+
+    <p>라그랑주 방정식은 정말로 운동을 정하는가? 식 <a class="ref" href="#eq-lagrange-generalized-force"></a>에 식 <a class="ref" href="#eq-kinetic-energy-quadratic"></a>을 넣고 \(\ddot q\)가 든 항만 왼쪽에 모으면</p>
+    <div class="formula" id="eq-lagrange-mass-matrix-form">\[ \sum_{j=1}^n\mathsf M_{ij}(q, t)\,\ddot q_j = G_i(q, \dot q, t) \]</div>
+    <p>의 꼴이다. 1.2절에서 본 대로 \(\mathsf M_{ij}\)는 양의 정부호라 역행렬이 있고, 가속도 \(\ddot q\)가 \((q, \dot q, t)\)로 하나로 정해진다. 그러므로 \(G_i\)가 매끄러우면 처음 자리와 처음 속도가 운동을 정한다. 일반적인 라그랑지안에서 이 행렬의 자리에 오는 것은 \(\partial^2L/\partial\dot q_i\partial\dot q_j\)이고, 이것의 행렬식이 0이면 가속도가 정해지지 않는다. 그런 계는 <a href="ch13.html#def-singular-lagrangian">13장의 특이 라그랑지안</a>에서 다룬다.</p>
+  </section>
+
+  <!-- ============================================================ 1.4 -->
+  <section id="s4">
+    <h2>해밀턴 원리 다시 보기</h2>
+    <p>달랑베르 원리는 순간마다 세운 조건이다. 그런데 학부의 변분법에서는 처음과 끝을 잇는 경로 전체에 수 하나를 매기고, 그 수가 정지하는 경로를 골라 같은 방정식을 얻었다. 순간의 힘과 경로 전체의 수가 어떻게 같은 내용을 담을까? 수 하나로 적는 쪽에는 덤이 있다. 좌표를 어떻게 잡든 값이 같고, 끝점에서만 정해지는 값을 더해도 어느 경로가 정지하는지는 바뀌지 않는다. 앞의 것은 좌표를 마음대로 고를 자유를, 뒤의 것은 라그랑지안이 하나로 정해지지 않는다는 사실을 준다. 이 절은 두 원리가 같은 것임을 확인하고 이 두 자유를 정리로 적는다.</p>
+
+    <div class="box math" id="math-hamilton-principle-recap"><div class="box-h">해밀턴 원리</div>
+      <p><a href="../../math-phys/chapters/ch21.html#thm-hamilton-principle">학부 21장의 해밀턴 원리</a>를 다시 적는다. 힘이 퍼텐셜에서 나오고 홀로노믹 이상 구속만 받는 계의 작용을 \(S[q] = \int_{t_1}^{t_2}L(q, \dot q, t)\,\mathrm dt\), \(L = T - V\)라 하자. 시각 \(t_1\)과 \(t_2\)의 배치를 고정한 경로 가운데 실제 운동은 작용을 정지시킨다.</p>
+      <div class="formula">\[ \begin{aligned} \delta S &= -\int_{t_1}^{t_2}\sum_i\Big(\frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_i} - \frac{\partial L}{\partial q_i}\Big)\delta q_i\,\mathrm dt \\ &\quad + \Big[\sum_i\frac{\partial L}{\partial\dot q_i}\,\delta q_i\Big]_{t_1}^{t_2} \end{aligned} \]</div>
+      <p>끝점에서 \(\delta q_i = 0\)이므로 둘째 줄이 사라지고, <a href="../../math-phys/chapters/ch21.html#thm-fundamental-lemma-cv">학부 21장의 변분법의 기본 보조정리</a>로 식 <a class="ref" href="#eq-lagrange-mechanics"></a>가 나온다. 둘째 줄의 끝점 항은 버리지 말고 기억해 둔다. 2장의 뇌터 정리와 8장의 해밀턴-야코비 이론이 거기서 나온다.</p>
+    </div>
+    <p><b>달랑베르 원리와의 관계.</b> 식 <a class="ref" href="#eq-dalembert-principle"></a>를 경로를 따라 시간으로 적분하자. 시각마다 가상 변위를 하나씩 골라 이은 \(\delta\mathbf r_a(t)\)는 경로를 통째로 조금 옮긴 것이고, 시각을 고정했으므로 \(\delta\dot{\mathbf r}_a = \frac{\mathrm d}{\mathrm dt}\delta\mathbf r_a\)이다. 관성 항은 \(m_a\ddot{\mathbf r}_a\cdot\delta\mathbf r_a = \frac{\mathrm d}{\mathrm dt}(m_a\dot{\mathbf r}_a\cdot\delta\mathbf r_a) - \delta(\tfrac12m_a\dot{\mathbf r}_a^2)\)이고, 힘의 항은 \(-\delta V\)이므로</p>
+    <div class="formula" id="eq-dalembert-to-hamilton">\[ \begin{aligned} &\int_{t_1}^{t_2}\sum_a(\mathbf F_a - m_a\ddot{\mathbf r}_a)\cdot\delta\mathbf r_a\,\mathrm dt \\ &\quad = \delta\int_{t_1}^{t_2}(T - V)\,\mathrm dt - \Big[\sum_am_a\dot{\mathbf r}_a\cdot\delta\mathbf r_a\Big]_{t_1}^{t_2} \end{aligned} \]</div>
+    <p>이다. 끝점을 고정하면 마지막 항이 0이다. 왼쪽이 모든 \(\delta\mathbf r_a(t)\)에 대해 0인 것과 \(\delta S = 0\)이 같으므로, 두 원리는 같은 가정 아래의 같은 말이다. 달랑베르 쪽이 조금 넓다. 퍼텐셜이 없는 힘도 \(Q_i\)로 넣을 수 있기 때문이다.</p>
+
+    <h3 id="s4-point">좌표를 바꾸는 자유</h3>
+    <p>앞으로 자주 쓸 조합에 이름을 붙인다. 함수 \(L(q, \dot q, t)\)와 경로 \(q(t)\)에 대해</p>
+    <div class="formula" id="eq-euler-lagrange-expression">\[ \mathcal E_i[L] = \frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_i} - \frac{\partial L}{\partial q_i} \]</div>
+    <p>를 <b>오일러-라그랑주 식</b>이라 하자. 이것은 아직 0이 아니어도 된다. 1.8절의 코드에서 <code>euler_lagrange</code>가 계산하는 것이 이것이다.</p>
+    <div class="box thm" id="thm-point-transformation-covariance"><div class="box-h">라그랑주 방정식은 좌표를 가리지 않는다</div>
+      <p>새 좌표 \(q_1', \dots, q_n'\)으로 쓴 \(q_j = q_j(q', t)\)가 두 번 연속 미분 가능하고 \(\det(\partial q_j/\partial q_i') \ne 0\)이라 하자(프라임은 미분이 아니라 새 좌표라는 표시다). 이런 변환을 <span class="term">점 변환</span> <span class="en">(point transformation)</span>이라 한다. \(L\)에 \(q_j(q', t)\)와 \(\dot q_j = \sum_i\frac{\partial q_j}{\partial q_i'}\dot q_i' + \frac{\partial q_j}{\partial t}\)를 넣은 함수를 \(L'(q', \dot q', t)\)라 하면 모든 경로에서</p>
+      <div class="formula" id="eq-euler-lagrange-covariance">\[ \mathcal E_i[L'] = \sum_{j=1}^n\frac{\partial q_j}{\partial q_i'}\,\mathcal E_j[L] \]</div>
+      <p>이다. 따라서 \(q\)로 쓴 라그랑주 방정식과 \(q'\)으로 쓴 라그랑주 방정식은 같은 운동을 정한다.</p>
+    </div>
+    <p><b>증명.</b> 1.3절의 두 보조 식은 \(\mathbf r_a(q, t)\)가 무엇인지 묻지 않았으므로 \(q_j(q', t)\)에도 성립한다: \(\partial\dot q_j/\partial\dot q_i' = \partial q_j/\partial q_i'\), \(\frac{\mathrm d}{\mathrm dt}(\partial q_j/\partial q_i') = \partial\dot q_j/\partial q_i'\). \(p_j = \partial L/\partial\dot q_j\)로 쓰면</p>
+    <div class="formula">\[ \begin{aligned} \frac{\mathrm d}{\mathrm dt}\frac{\partial L'}{\partial\dot q_i'} &= \frac{\mathrm d}{\mathrm dt}\sum_jp_j\frac{\partial q_j}{\partial q_i'} \\ &= \sum_j\Big(\dot p_j\frac{\partial q_j}{\partial q_i'} + p_j\frac{\partial\dot q_j}{\partial q_i'}\Big) \\ \frac{\partial L'}{\partial q_i'} &= \sum_j\Big(\frac{\partial L}{\partial q_j}\frac{\partial q_j}{\partial q_i'} + p_j\frac{\partial\dot q_j}{\partial q_i'}\Big) \end{aligned} \]</div>
+    <p>이다. 빼면 \(p_j\)가 든 항이 지워지고 식 <a class="ref" href="#eq-euler-lagrange-covariance"></a>가 남는다. 행렬 \(\partial q_j/\partial q_i'\)가 가역이므로 한쪽이 모두 0이면 다른 쪽도 모두 0이다. ∎</p>
+
+    <div class="box ex" id="ex-rotating-coordinates-lagrangian"><div class="box-h">회전하는 좌표로 본 자유 입자</div>
+      <p>\(z\)축 둘레로 일정한 각속도 \(\Omega\)로 도는 좌표 \((X, Y)\)로 자유 입자의 운동 방정식을 구하라.</p>
+      <p><b>풀이.</b> \(x = X\cos\Omega t - Y\sin\Omega t\), \(y = X\sin\Omega t + Y\cos\Omega t\)이다. 미분해서 제곱을 더하면 돌아가는 각이 지워지고</p>
+      <div class="formula">\[ L' = \tfrac12m\big[(\dot X - \Omega Y)^2 + (\dot Y + \Omega X)^2\big] \]</div>
+      <p>가 남는다. \(\partial L'/\partial\dot X = m(\dot X - \Omega Y)\), \(\partial L'/\partial X = m\Omega(\dot Y + \Omega X)\)이므로</p>
+      <div class="formula">\[ \begin{aligned} m\ddot X &= 2m\Omega\dot Y + m\Omega^2X \\ m\ddot Y &= -2m\Omega\dot X + m\Omega^2Y \end{aligned} \]</div>
+      <p>이다. 오른쪽 첫 항이 코리올리 힘, 둘째 항이 원심력이다. 힘을 하나도 넣지 않았는데 \(T\)를 관성계의 속도로 만든 것만으로 저절로 나왔다.</p>
+      <p><b>확인.</b> 관성계에서 멈춰 있는 입자는 \(X = a\cos\Omega t\), \(Y = -a\sin\Omega t\)다. 첫 식의 왼쪽은 \(-ma\Omega^2\cos\Omega t\), 오른쪽은 \(-2ma\Omega^2\cos\Omega t + ma\Omega^2\cos\Omega t\)로 같다. 벡터로 쓴 일반적인 꼴은 <a href="ch04.html#thm-rotating-frame-forces">4장의 회전 좌표계의 힘</a>에 있다.</p>
+    </div>
+
+    <h3 id="s4-total-derivative">라그랑지안은 하나로 정해지지 않는다</h3>
+    <div class="box thm" id="thm-lagrangian-total-derivative"><div class="box-h">전미분을 더한 라그랑지안</div>
+      <p>\(F(q, t)\)가 두 번 연속 미분 가능한 함수(\(\dot q\)에는 기대지 않음)이면</p>
+      <div class="formula" id="eq-lagrangian-total-derivative">\[ \begin{aligned} L' &= L + \frac{\mathrm dF}{\mathrm dt} \\ &= L + \sum_j\frac{\partial F}{\partial q_j}\dot q_j + \frac{\partial F}{\partial t} \end{aligned} \]</div>
+      <p>는 모든 경로에서 \(\mathcal E_i[L'] = \mathcal E_i[L]\)이다. 곧 \(L\)과 \(L'\)은 같은 운동 방정식을 준다. 작용은 \(S' = S + F(q(t_2), t_2) - F(q(t_1), t_1)\)로 끝점의 값만큼, 정준 운동량은</p>
+      <div class="formula" id="eq-momentum-shift-total-derivative">\[ p_i' = p_i + \frac{\partial F}{\partial q_i} \]</div>
+      <p>로 바뀐다.</p>
+    </div>
+    <p><b>증명.</b> \(\mathcal E_i\)는 라그랑지안에 대해 1차이므로 \(\mathcal E_i[\mathrm dF/\mathrm dt] = 0\)만 보이면 된다. \(\partial(\mathrm dF/\mathrm dt)/\partial\dot q_i = \partial F/\partial q_i\)이고, 이것을 시간으로 미분하면 \(\sum_j\frac{\partial^2F}{\partial q_j\partial q_i}\dot q_j + \frac{\partial^2F}{\partial t\,\partial q_i}\)이다. 한편 \(\mathrm dF/\mathrm dt\)를 \(\dot q\)를 고정하고 \(q_i\)로 미분해도 같은 식이다. 둘의 차가 0이다. 나머지는 적분하고 미분하면 바로 나온다. 작용으로 보아도 같다. 끝점을 고정하면 \(F\)의 끝점 값은 경로에 상관없는 상수라 정지하는 경로를 바꾸지 못한다. ∎</p>
+    <p>그러므로 \(p_i\)의 값은 운동만으로 정해지지 않는다. 라그랑지안을 어떻게 골랐는지까지 말해야 뜻이 있다. 정리의 이름은 수수하지만 이 책에서 가장 자주 다시 나온다. <a href="ch02.html#thm-noether-mechanics">2장의 뇌터 정리</a>는 대칭 변환이 \(L\)을 전미분만큼 바꾸어도 보존량을 주고, <a href="ch07.html#def-generating-function">7장의 생성 함수</a>도 두 라그랑지안의 차를 전미분으로 만드는 함수이고(거기서는 옛 좌표와 새 좌표에 함께 기댄다), 1.6절의 게이지 변환도 여기에 든다.</p>
+
+    <div class="box ex" id="ex-galilean-lagrangian-shift"><div class="box-h">움직이는 기차에서 쓴 라그랑지안</div>
+      <p>서로의 거리에만 기대는 힘을 주고받는 질점들이 있다. 일정한 속도 \(\mathbf u\)로 움직이는 관성계에서 \(\mathbf r_a = \mathbf r_a' + \mathbf ut\)일 때, \(\mathbf r_a'\)으로 쓴 라그랑지안은 원래와 같은 꼴인가?</p>
+      <p><b>풀이.</b> 퍼텐셜은 \(\mathbf r_a - \mathbf r_b = \mathbf r_a' - \mathbf r_b'\)에만 기대므로 그대로다. 운동 에너지는 \(\tfrac12m_a(\dot{\mathbf r}_a' + \mathbf u)^2\)이라 남는 항이 생긴다.</p>
+      <div class="formula">\[ \begin{aligned} L = {}&L(\mathbf r', \dot{\mathbf r}') \\ &+ \frac{\mathrm d}{\mathrm dt}\Big(M\mathbf R'\cdot\mathbf u + \tfrac12M\mathbf u^2t\Big) \end{aligned} \]</div>
+      <p>\(M\)은 전체 질량, \(\mathbf R'\)은 질량 중심이다. 라그랑지안은 같지 않지만 차가 전미분이므로 두 관성계의 운동 방정식은 꼴이 같다. 갈릴레이 상대성은 \(L\)이 아니라 운동 방정식에서 성립한다.</p>
+      <p><b>확인.</b> 미분하면 \(\sum_am_a\dot{\mathbf r}_a'\cdot\mathbf u + \tfrac12M\mathbf u^2\)으로, 제곱을 펼쳐 남은 두 항과 같다. 이 전미분이 만드는 보존량은 <a href="ch02.html#thm-galilean-boost-charge">2장의 갈릴레이 부스트</a>에 있다.</p>
+    </div>
+    <div class="callout deep"><strong>같은 방정식을 주는 라그랑지안이 전미분만큼만 다른 것은 아니다</strong><p>상수를 곱한 \(cL\)도 같은 방정식을 준다. 더 색다른 예도 있다. 평면의 등방 진동자에서 \(L = \tfrac12m(\dot x^2 + \dot y^2) - \tfrac12m\omega^2(x^2 + y^2)\)과 \(\tilde L = m\dot x\dot y - m\omega^2xy\)는 둘 다 \(\ddot x = -\omega^2x\), \(\ddot y = -\omega^2y\)를 준다(\(\tilde L\)에서는 \(x\)의 방정식이 \(y\)의 운동을 정한다). 둘의 차에는 \(\dot q\)의 2차식이 들어 있어 \(\mathrm dF(q, t)/\mathrm dt\)가 될 수 없다. 반대로 <b>오일러-라그랑주 식이 모든 경로에서 항등적으로 같다</b>고 하면 차는 적어도 국소적으로 전미분이다(증명 없이 쓴다).</p></div>
+
+    <h3 id="s4-second">정지는 언제 최소인가</h3>
+    <p><a href="../../math-phys/chapters/ch21.html#s6-conservation">학부 21장의 해밀턴 원리 절</a>은 끝의 콜아웃에서 조화 진동자의 경로를 \(\sin(\pi t/t_{\mathrm f})\) 모양으로 흔들어, 간격이 반 주기보다 짧으면 최소이고 길면 안장점이라는 것까지 말하고 이 책으로 넘겼다(거기서는 간격을 \(\tau\)로 적었다). 여기서는 모든 모양을 한꺼번에 대각화해, 작용이 줄어드는 방향이 몇 개인지까지 센다.</p>
+    <div class="box ex" id="ex-second-variation-oscillator"><div class="box-h">조화 진동자의 2차 변분</div>
+      <p>\(L = \tfrac12m\dot x^2 - \tfrac12m\omega^2x^2\)의 실제 경로 \(x(t)\), \(0 \le t \le t_{\mathrm f}\)에 끝에서 0인 \(\eta(t)\)를 더하면 작용은 얼마나 바뀌는가? 작용이 최소가 아니게 되는 것은 언제부터인가?</p>
+      <p><b>풀이.</b> \(L\)이 2차식이므로 \(\eta\)의 1차 항은 운동 방정식과 끝점 조건 때문에 사라지고 2차 항이 전부다. \(\eta = \sum_{n\ge1}c_n\sin(n\pi t/t_{\mathrm f})\)로 펼치면 서로 다른 \(n\)의 항은 직교하고, \(\int_0^{t_{\mathrm f}}\sin^2 = \int_0^{t_{\mathrm f}}\cos^2 = t_{\mathrm f}/2\)이므로</p>
+      <div class="formula" id="eq-oscillator-second-variation">\[ \begin{aligned} \Delta S &= \frac m2\int_0^{t_{\mathrm f}}\big(\dot\eta^2 - \omega^2\eta^2\big)\,\mathrm dt \\ &= \sum_{n=1}^\infty\frac{mt_{\mathrm f}}4\Big[\Big(\frac{n\pi}{t_{\mathrm f}}\Big)^2 - \omega^2\Big]c_n^2 \end{aligned} \]</div>
+      <p>이다. \(t_{\mathrm f} \lt \pi/\omega\)이면 모든 계수가 양수라 실제 경로의 작용이 <b>최소</b>다. \(t_{\mathrm f} \gt \pi/\omega\)이면 \(n = 1\)의 계수가 음수라 작용은 안장점이다. 음수인 방향의 수는 \(n \lt \omega t_{\mathrm f}/\pi\)인 \(n\)의 수다. \(t_{\mathrm f} = 3\pi/(2\omega)\)이면 \(n = 1\)에서 \(-0.654m\omega c_1^2\), \(n = 2\)에서 \(+0.916m\omega c_2^2\)로 하나뿐이다. 어느 경우에도 \(n\)이 크면 양수이므로 작용이 <b>최대</b>가 되는 일은 없다.</p>
+      <p><b>확인.</b> \(x(0) = 0\)에서 출발한 진동자는 처음 속도가 얼마든 \(t = \pi/\omega\)에 모두 \(x = 0\)으로 돌아온다. 경로의 다발이 다시 모이는 이 <b>공액점</b>(학부 21장이 구 위의 대척점을 부른 말과 같다)을 지날 때마다 음수인 방향이 하나씩 는다. 공액점에서는 두 끝을 잇는 경로가 하나로 정해지지 않고, <a href="ch08.html#calc-oscillator-endpoint-action">8장의 진동자의 끝점 작용</a>이 바로 그 시각에 발산한다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 270" role="img" style="max-width:620px;margin:0 auto" aria-label="모드 n = 1, 2, 3의 2차 변분을 시간 간격의 함수로 그린 곡선. 곡선 n은 ωt가 nπ인 곳에서 0을 지나 음수가 된다"><defs><clipPath id="f0103-c"><rect x="56" y="24" width="396" height="198"/></clipPath></defs><rect x="176" y="139.5" width="276" height="82.5" style="fill:var(--accent-2-soft);opacity:.55"/><line x1="56" y1="180.8" x2="452" y2="180.8" class="s-grid"/><line x1="56" y1="98.2" x2="452" y2="98.2" class="s-grid"/><line x1="56" y1="57" x2="452" y2="57" class="s-grid"/><line x1="176" y1="24" x2="176" y2="222" class="s-grid"/><line x1="296" y1="24" x2="296" y2="222" class="s-grid"/><line x1="416" y1="24" x2="416" y2="222" class="s-grid"/><line x1="56" y1="139.5" x2="452" y2="139.5" class="s-line"/><line x1="56" y1="24" x2="56" y2="222" class="s-line"/><line x1="56" y1="222" x2="452" y2="222" class="s-line"/><path d="M81.7,24.0 L83.7,33.3 L85.9,42.0 L88.3,50.1 L90.8,57.7 L93.6,64.8 L96.5,71.5 L99.7,77.8 L103.2,83.8 L106.9,89.4 L110.9,94.7 L115.3,99.8 L119.9,104.7 L125.0,109.3 L130.4,113.8 L136.3,118.1 L142.6,122.3 L149.5,126.4 L156.9,130.5 L164.8,134.4 L173.4,138.4 L182.7,142.3 L192.7,146.3 L203.5,150.3 L215.1,154.3 L227.7,158.5 L241.2,162.7 L255.9,167.1 L271.6,171.7 L288.7,176.4 L307.0,181.3 L326.8,186.5 L348.2,192.0 L371.3,197.7 L396.2,203.8 L423.0,210.3 L452.0,217.2" class="s-acc" clip-path="url(#f0103-c)" style="stroke-width:2.6"/><circle cx="176" cy="139.5" r="4" class="f-acc"/><path d="M147.9,24.0 L151.7,30.2 L155.7,36.2 L159.8,42.1 L164.1,47.8 L168.6,53.3 L173.2,58.7 L178.1,64.0 L183.2,69.1 L188.4,74.2 L193.9,79.1 L199.6,83.9 L205.6,88.6 L211.8,93.3 L218.2,97.8 L224.9,102.3 L231.9,106.8 L239.2,111.2 L246.8,115.5 L254.7,119.8 L262.9,124.1 L271.5,128.3 L280.4,132.5 L289.7,136.7 L299.4,140.9 L309.4,145.2 L319.9,149.4 L330.9,153.6 L342.2,157.9 L354.1,162.2 L366.4,166.5 L379.3,170.8 L392.7,175.3 L406.6,179.7 L421.1,184.3 L436.3,188.9 L452.0,193.6" class="s-acc" clip-path="url(#f0103-c)" style="stroke-width:2"/><circle cx="296" cy="139.5" r="4" class="f-acc"/><path d="M237.1,24.0 L241.0,28.2 L245.1,32.3 L249.3,36.4 L253.5,40.4 L257.8,44.4 L262.3,48.4 L266.8,52.3 L271.4,56.1 L276.2,59.9 L281.0,63.7 L286.0,67.4 L291.0,71.2 L296.2,74.8 L301.5,78.5 L306.9,82.1 L312.4,85.7 L318.0,89.3 L323.8,92.8 L329.6,96.3 L335.7,99.8 L341.8,103.3 L348.1,106.8 L354.5,110.2 L361.1,113.6 L367.8,117.1 L374.6,120.5 L381.6,123.9 L388.8,127.3 L396.1,130.7 L403.6,134.0 L411.2,137.4 L419.0,140.8 L427.0,144.2 L435.2,147.6 L443.5,151.0 L452.0,154.3" class="s-acc" clip-path="url(#f0103-c)" style="stroke-width:2"/><circle cx="416" cy="139.5" r="4" class="f-acc"/><line x1="236" y1="24" x2="236" y2="222" class="s-acc2" style="stroke-width:1.5;stroke-dasharray:5 4"/><circle cx="236" cy="161.1" r="4" class="f-acc2"/><circle cx="236" cy="109.3" r="4" class="f-acc2"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="104" y="63.1" class="t-math"><tspan font-style="italic">n</tspan> = 1</text><text x="198.7" y="70.3" class="t-math"><tspan font-style="italic">n</tspan> = 2</text><text x="317.1" y="77.9" class="t-math"><tspan font-style="italic">n</tspan> = 3</text><text x="176" y="239" class="t-dim" text-anchor="middle">π</text><text x="296" y="239" class="t-dim" text-anchor="middle">2π</text><text x="416" y="239" class="t-dim" text-anchor="middle">3π</text><text x="49" y="226" class="t-dim" text-anchor="end">−10</text><text x="49" y="184.8" class="t-dim" text-anchor="end">−5</text><text x="49" y="143.5" class="t-dim" text-anchor="end">0</text><text x="49" y="102.2" class="t-dim" text-anchor="end">5</text><text x="49" y="61" class="t-dim" text-anchor="end">10</text><text x="316" y="258" class="t" text-anchor="middle">시간 간격 ω<tspan font-style="italic">t</tspan><tspan dy="3" font-size="9">f</tspan></text><text x="62" y="16" class="t">Δ<tspan font-style="italic">S</tspan><tspan dy="3" font-size="9">n</tspan><tspan dy="-3"> / (</tspan><tspan font-style="italic">mωc</tspan><tspan dy="3" font-size="9">n</tspan><tspan dy="-9" font-size="9">2</tspan><tspan dy="6"> / 4)</tspan></text></g></svg>
+      <figcaption><b>그림 1-3.</b> 식 <a class="ref" href="#eq-oscillator-second-variation"></a>의 계수를 시간 간격의 함수로 그렸다. 세로축은 \(\Delta S_n\)을 \(m\omega c_n^2/4\)로 나눈 값 \(n^2\pi^2/(\omega t_{\mathrm f}) - \omega t_{\mathrm f}\)이다. 곡선 \(n\)은 \(\omega t_{\mathrm f} = n\pi\)(둥근 점)에서 0을 지난다. 칠한 곳이 작용을 줄이는 방향이 있는 영역이고, 점선은 본문의 \(\omega t_{\mathrm f} = 3\pi/2\)이고, 그 위의 두 점은 \(n = 1\)(\(-2.62\))과 \(n = 2\)(\(+3.67\))의 값이다.</figcaption>
+    </figure>
+    <p>운동 방정식을 얻는 데는 정지하기만 하면 된다. 그래서 이 책은 "최소 작용"이라는 말을 쓰지 않는다.</p>
+  </section>
+
+  <!-- ============================================================ 1.5 -->
+  <section id="s5">
+    <h2>라그랑주 승수와 구속력</h2>
+    <p>놀이터의 그네 줄을 고르는 사람에게 필요한 것은 그네의 운동이 아니라 줄이 받는 가장 큰 힘이다. 앞 절까지의 방법은 이 힘을 너무 잘 지워서, 길이 \(l\)을 처음부터 상수로 넣고 나면 식 어디를 보아도 장력이 없다. 운동을 푼 뒤 뉴턴 법칙으로 돌아가면 구할 수 있지만, 그것은 지운 것을 다시 그리는 일이다. 대신 좌표를 조금 덜 지우는 길이 있다. 알고 싶은 힘이 지키는 길이만은 변수로 남겨 두고, "그 길이가 변하지 않는다"는 조건을 따로 걸면 된다. 조건 하나마다 모르는 함수가 하나 생기고, 그것이 구속력이 된다.</p>
+    <p>좌표를 \(n + k\)개 잡고 그 사이에 홀로노믹 구속 \(f_\alpha(q, t) = 0\), \(\alpha = 1, \dots, k\)를 남겨 둔 계를 생각하자. \(f_\alpha = 0\)인 곳에서 \(k\)개의 기울기 \((\partial f_\alpha/\partial q_1, \dots, \partial f_\alpha/\partial q_{n+k})\)는 선형 독립이라고 한다. \(T\)와 \(V\)는 구속이 없는 것처럼 \(n + k\)개의 좌표 모두로 적는다.</p>
+
+    <div class="box thm" id="thm-multiplier-constraint-force"><div class="box-h">승수는 구속력이다</div>
+      <p>위의 구속이 이상 구속이면, 구속을 지키는 운동마다 함수 \(\lambda_1(t), \dots, \lambda_k(t)\)가 하나씩 있어서</p>
+      <div class="formula" id="eq-lagrange-multiplier-eom">\[ \frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_i} - \frac{\partial L}{\partial q_i} = \sum_{\alpha=1}^k\lambda_\alpha\frac{\partial f_\alpha}{\partial q_i} \]<div class="where">\(i = 1, \dots, n + k\). 이 식과 \(f_\alpha(q, t) = 0\)을 합치면 식과 모르는 함수가 모두 \(n + 2k\)개다</div></div>
+      <p>이다. 오른쪽은 구속력이 만드는 일반화 힘이다.</p>
+      <div class="formula" id="eq-constraint-force-multiplier">\[ Q_i^{\mathrm c} = \sum_a\mathbf F_a^{\mathrm c}\cdot\frac{\partial\mathbf r_a}{\partial q_i} = \sum_{\alpha=1}^k\lambda_\alpha\frac{\partial f_\alpha}{\partial q_i} \]</div>
+      <p>식 <a class="ref" href="#eq-lagrange-multiplier-eom"></a>은 \(L + \sum_\alpha\lambda_\alpha f_\alpha\)를 \(q_i\)와 \(\lambda_\alpha\)를 모두 독립인 변수로 보고 변분해 얻는 식과 같다.</p>
+    </div>
+    <p><b>증명.</b> \(f_\alpha\)를 지키던 장치를 떼어 내고 그 힘 \(\mathbf F_a^{\mathrm c}\)를 적용한 힘처럼 다루면, \(n + k\)개의 좌표는 독립이고 식 <a class="ref" href="#eq-lagrange-generalized-force"></a>에 따라 \(\mathcal E_i[L] = Q_i^{\mathrm c}\)이다. 이상 구속이라는 말은 구속을 지키는 모든 \(\delta q\)에 대해 \(\sum_iQ_i^{\mathrm c}\,\delta q_i = 0\)이라는 뜻이다. 구속을 지키는 \(\delta q\)는 시각을 고정하고 \(\sum_i(\partial f_\alpha/\partial q_i)\,\delta q_i = 0\)을 만족하는 것들이다. 곧 벡터 \(Q^{\mathrm c}\)는 기울기 \(k\)개에 모두 수직인 벡터라면 무엇에든 수직이다. 선형대수에서 그런 벡터는 그 기울기들의 1차 결합뿐이고(기울기가 펼치는 부분 공간의 직교 여공간의 직교 여공간은 자기 자신이다), 기울기가 선형 독립이므로 계수 \(\lambda_\alpha\)는 하나로 정해진다. 마지막 말은 \(\mathcal E_i[L + \sum\lambda_\alpha f_\alpha] = \mathcal E_i[L] - \sum\lambda_\alpha\,\partial f_\alpha/\partial q_i\)이고, \(\lambda_\alpha\)에 대한 식이 \(f_\alpha = 0\)이라는 데서 나온다. ∎</p>
+    <p><a href="../../math-phys/chapters/ch03.html#thm-lagrange-multiplier">학부 3장의 승수법</a>과 뼈대가 같다. 거기서는 함수의 기울기가, 여기서는 오일러-라그랑주 식이 구속면의 기울기와 나란하다. 다른 점은 승수가 수가 아니라 <b>시간의 함수</b>라는 것이다. 구속이 시각마다 하나씩 걸려 있기 때문이다.</p>
+    <p>승수를 구할 때는 구속을 <b>시간으로 두 번 미분한 식</b>을 쓴다. 식 <a class="ref" href="#eq-lagrange-multiplier-eom"></a>에서 \(\ddot q_i\)를 \(\lambda\)로 적어 \(\ddot f_\alpha = 0\)에 넣으면 \(\lambda\)에 대한 1차 연립 방정식이 된다. 1.1절에서 \(x^2 + y^2 = l^2\)을 두 번 미분한 것이 바로 이것이었다.</p>
+    <div class="callout warn"><strong>승수의 값이 아니라 \(\lambda_\alpha\,\partial f_\alpha/\partial q_i\)가 힘이다</strong><p>같은 구속을 \(f = 0\)으로 적든 \(2f = 0\)으로 적든 운동은 같지만 승수는 반이 된다. 부호도 \(f\)를 어느 쪽으로 빼느냐에 달렸다. 힘을 말할 때는 반드시 기울기를 곱한다. 또 \(q_i\)가 각이면 \(Q_i^{\mathrm c}\)는 힘이 아니라 토크다.</p></div>
+    <div class="callout warn"><strong>다른 관례</strong><p>승수 항을 왼쪽에 모아 \(L - \sum\lambda_\alpha f_\alpha\)를 변분하는 글도 있다. 그때의 \(\lambda\)는 이 책의 \(-\lambda\)다. 어느 쪽이든 구속력은 오일러-라그랑주 식의 오른쪽에 남는 것으로 읽으면 헷갈리지 않는다.</p></div>
+
+    <div class="box calc" id="calc-pendulum-multiplier-tension"><div class="box-h">진자: 라그랑주 승수로 구한 줄의 장력</div>
+      <p>길이 \(l\)인 줄에 매단 질량 \(m\)의 추를 연직선에서 각 \(\theta_0\)인 곳에서 가만히 놓는다. 줄의 길이를 변수 \(r\)로 남기고 구속 \(f = r - l = 0\)을 건다. <a class="ref" href="#thm-multiplier-constraint-force"></a>로 승수를 구해 장력을 \(\theta\)의 함수로 적는다.</p>
+      <p><b>계산.</b> (1) <i>라그랑지안.</i> 아래가 \(\theta = 0\)이고 매단 점에서 추까지의 높이 차가 \(r\cos\theta\)이므로 \(V = -mgr\cos\theta\)이다.</p>
+      <div class="formula">\[ L = \tfrac12m\big(\dot r^2 + r^2\dot\theta^2\big) + mgr\cos\theta \]</div>
+      <p>(2) <i>두 식.</i> \(\partial f/\partial r = 1\), \(\partial f/\partial\theta = 0\)이므로 승수는 \(r\)의 식에만 들어간다.</p>
+      <div class="formula">\[ \begin{aligned} m\ddot r - mr\dot\theta^2 - mg\cos\theta &= \lambda \\ \frac{\mathrm d}{\mathrm dt}\big(mr^2\dot\theta\big) + mgr\sin\theta &= 0 \end{aligned} \]</div>
+      <p>(3) <i>구속을 넣는다.</i> \(r = l\), \(\dot r = \ddot r = 0\)이다. 둘째 식은 \(\ddot\theta = -(g/l)\sin\theta\)가 되고, 첫 식은</p>
+      <div class="formula">\[ \lambda = -ml\dot\theta^2 - mg\cos\theta \]</div>
+      <p>(4) <i>속도를 지운다.</i> \(\ddot\theta = -(g/l)\sin\theta\)에 \(\dot\theta\)를 곱해 적분하면 \(\tfrac12\dot\theta^2 = (g/l)(\cos\theta - \cos\theta_0)\)이다(\(\theta = \theta_0\)에서 \(\dot\theta = 0\)). 그러므로 \(ml\dot\theta^2 = 2mg(\cos\theta - \cos\theta_0)\)이고</p>
+      <div class="formula">\[ \lambda = -mg\big(3\cos\theta - 2\cos\theta_0\big) \]</div>
+      <p>(5) <i>뜻.</i> \(Q_r^{\mathrm c} = \lambda\)는 \(r\)이 커지는 방향의 구속력이다. 음수이므로 줄은 안쪽으로 당기고, 장력은 \(\mathcal T = -\lambda\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\mathcal T = mg(3\cos\theta - 2\cos\theta_0)\). \(\theta_0 = 60°\)이면 놓는 순간 \(\tfrac12mg\), 바닥에서 \(2mg\)(1 kg이면 \(2\times1\times9.80665\ \text{N} = 19.6133\ \text{N}\)). \(\theta_0 = 90°\)이면 놓는 순간 0, 바닥에서 \(3mg\).</p>
+      <p><b>확인.</b> 구심력으로 다시 계산한다. \(60°\)에서 놓으면 바닥까지 \(l/2\)만큼 내려오므로 \(v^2 = gl\)이고, \(\mathcal T - mg = mv^2/l = mg\)에서 \(\mathcal T = 2mg\)다. 1.1절의 식 <a class="ref" href="#eq-pendulum-tension-newton"></a>와도 같다.</p>
+    </div>
+    <p>바닥의 장력 \(mg(3 - 2\cos\theta_0)\)에는 줄의 길이가 없다. 긴 그네든 짧은 그네든 같은 각에서 놓으면 줄은 같은 세기로 당긴다. \(\theta_0 \gt 90°\)이면 놓는 순간의 \(\mathcal T = mg\cos\theta_0\)이 음수다. 줄은 밀지 못하므로 그때는 줄이 느슨해지고 구속이 깨진다. 막대라면 그대로 성립한다. 이 상자의 식은 1.8절의 코드가 다시 계산한다.</p>
+
+    <h3 id="s5-rolling">구름과 마찰력</h3>
+    <div class="box ex" id="ex-hoop-rolling-incline"><div class="box-h">빗면을 구르는 고리</div>
+      <p>질량 \(m\), 반지름 \(R\)인 얇은 고리가 기울기 \(\alpha\)인 빗면을 미끄러지지 않고 굴러 내려간다(강체이고 구름 저항이 없다는 것은 모형의 가정이다. 여기서도 \(\alpha\)는 구속의 번호가 아니라 빗면의 각이다). 가속도와 마찰력을 구하고, 미끄러지지 않으려면 정지 마찰 계수 \(\mu_s\)가 얼마여야 하는지 구하라. \(m = 0.50\ \text{kg}\), \(\alpha = 30°\)일 때의 값은?</p>
+      <p><b>풀이.</b> 빗면을 따라 내려간 거리 \(x\)와 고리가 돈 각 \(\varphi\)를 좌표로 둔다(그림 1-4). 고리의 관성 모멘트는 \(mR^2\)이다. 구름 조건 \(\dot x = R\dot\varphi\)는 적분되어 \(f = x - R\varphi = 0\)이다.</p>
+      <div class="formula">\[ L = \tfrac12m\dot x^2 + \tfrac12mR^2\dot\varphi^2 + mgx\sin\alpha \]</div>
+      <p>\(\partial f/\partial x = 1\), \(\partial f/\partial\varphi = -R\)이므로</p>
+      <div class="formula" id="eq-hoop-multiplier">\[ \begin{aligned} m\ddot x - mg\sin\alpha &= \lambda \\ mR^2\ddot\varphi &= -R\lambda \\ \ddot x &= R\ddot\varphi \end{aligned} \]</div>
+      <p>이다. 둘째와 셋째 식에서 \(m\ddot x = -\lambda\)이고 첫 식에 넣으면</p>
+      <div class="formula">\[ \begin{aligned} \lambda &= -\tfrac12mg\sin\alpha \\ \ddot x &= \tfrac12g\sin\alpha \end{aligned} \]</div>
+      <p>이다. \(Q_x^{\mathrm c} = \lambda\)는 \(x\) 방향의 구속력, 곧 접점의 정지 마찰력이다. 음수이므로 빗면 <b>위쪽</b>을 향한다. \(Q_\varphi^{\mathrm c} = -R\lambda = \tfrac12mgR\sin\alpha\)는 이 마찰력이 중심 둘레에 만드는 토크다. 빗면이 고리를 받치는 항력은 \(mg\cos\alpha\)이므로 미끄러지지 않을 조건 \(\lvert\lambda\rvert \le \mu_s\,mg\cos\alpha\)는 \(\mu_s \ge \tfrac12\tan\alpha\)이다.</p>
+      <p>숫자를 넣으면 \(\ddot x = 0.5\times9.807\times0.500\ \text{m/s}^2 = 2.45\ \text{m/s}^2\), 마찰력은 \(0.50\times2.452\ \text{N} = 1.23\ \text{N}\), 항력은 \(0.50\times9.807\times0.866\ \text{N} = 4.25\ \text{N}\)이고 \(\mu_s \ge 0.289\)이다.</p>
+      <p><b>확인.</b> 높이 \(h_0\)을 내려오면 \(x = h_0/\sin\alpha\)이므로 \(v^2 = 2\ddot xx = gh_0\)이다. 에너지로 구한 <a href="../../math-phys/chapters/ch03.html#eq-rolling-speed">학부 3장의 구르는 물체의 속력</a>에 고리의 값 \(c = 1\)을 넣은 것과 같다. 마찰력이 있는데도 에너지가 보존되는 것은 접점이 움직이지 않아 일을 하지 않기 때문이다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 440 262" role="img" style="max-width:560px;margin:0 auto" aria-label="기울기 α인 빗면을 미끄러지지 않고 굴러 내려가는 고리. 접점에서 마찰력이 빗면 위쪽으로 작용한다"><defs><marker id="f0104-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0104-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0104-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><path d="M40,58 L393.5,222.8 L40,222.8 Z" class="f-surface"/><line x1="40" y1="58" x2="393.5" y2="222.8" class="s-line" style="stroke-width:2.2"/><line x1="40" y1="222.8" x2="393.5" y2="222.8" class="s-line"/><path d="M331.5,222.8 A62,62 0 0 1 337.3,196.6" class="s-line" style="stroke-dasharray:4 3"/><circle cx="218" cy="90.3" r="46" class="s-acc" style="stroke-width:5"/><circle cx="218" cy="90.3" r="3.5" class="f-acc"/><line x1="218" y1="90.3" x2="177.6" y2="75.6" class="s-acc" style="stroke-width:1.5"/><path d="M193.6,78.9 A27,27 0 0 1 241.4,76.8" class="s-line" marker-end="url(#f0104-d)"/><line x1="195.6" y1="138.3" x2="139.5" y2="112.1" class="s-acc2" style="stroke-width:3" marker-end="url(#f0104-b)"/><line x1="218" y1="90.3" x2="218" y2="164.3" class="s-acc2" style="stroke-width:3" marker-end="url(#f0104-b)"/><line x1="284.2" y1="154.2" x2="342.2" y2="181.3" class="s-acc" marker-end="url(#f0104-a)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="317.5" y="213.8" class="t-math" text-anchor="middle"><tspan font-style="italic">α</tspan></text><text x="226" y="160.3" class="t-math"><tspan font-style="italic">mg</tspan></text><text x="129.6" y="140.3" class="t" text-anchor="end">마찰력</text><text x="326.2" y="154.2" class="t-math"><tspan font-style="italic">x</tspan></text><text x="270" y="68.3" class="t-math"><tspan font-style="italic">φ</tspan></text><text x="168" y="68.3" class="t-math" text-anchor="end"><tspan font-style="italic">R</tspan></text></g></svg>
+      <figcaption><b>그림 1-4.</b> 빗면을 구르는 고리의 두 좌표와 중력, 접점의 마찰력. 내려간 거리 \(x\)와 돈 각 \(\varphi\)를 모두 남겨 두면 접점의 정지 마찰력이 승수로 나온다. 마찰력은 빗면 위쪽을 향해 내려가는 것을 늦추면서 고리를 돌린다.</figcaption>
+    </figure>
+    <p>에너지만으로 푸는 방법은 속력은 주지만 마찰력이 얼마나 필요한지는 말해 주지 않는다. 실험에서 물체마다 이 조건이 깨지는 기울기가 다르다는 것을 볼 수 있다.</p>
+    <div data-sim="rolling" data-title="빗면 구르기 경주: 언제 미끄러지나" data-note="해볼 것: 처음 설정(기울기 20°, 마찰 계수 0.40)에서는 모두 미끄러지지 않고 구른다. 고리에 필요한 최소 마찰 계수 ½tan 20° ≈ 0.18을 화면의 값과 견주어 보고, 마찰 계수를 그 아래로 내려 고리가 먼저 미끄러지는 것을 보자. 마찰 없이 미끄러지는 블록이 왜 늘 먼저 도착하는가?"></div>
+
+    <h3 id="s5-nonholonomic">적분되지 않는 구속</h3>
+    <p>구름이 늘 적분되는 것은 아니다. 길이 휘기만 해도 사정이 달라진다. 이런 구속은 자리 사이의 식은 아니지만 속도에 대해서는 1차식이다.</p>
+    <div class="formula" id="eq-constraint-linear-velocity">\[ \sum_ia_{\alpha i}(q, t)\,\dot q_i + a_{\alpha t}(q, t) = 0 \]</div>
+    <p>시각을 고정한 가상 변위는 \(\sum_ia_{\alpha i}\,\delta q_i = 0\)을 만족한다고 정한다. 그러면 <a class="ref" href="#thm-multiplier-constraint-force"></a>의 증명은 기울기 \(\partial f_\alpha/\partial q_i\)의 자리에 \(a_{\alpha i}\)를 넣어도 글자 그대로 성립하고, 운동 방정식은</p>
+    <div class="formula" id="eq-multiplier-velocity-constraint">\[ \frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_i} - \frac{\partial L}{\partial q_i} = \sum_\alpha\lambda_\alpha a_{\alpha i} \]</div>
+    <p>이다. 홀로노믹 구속을 미분하면 \(a_{\alpha i} = \partial f_\alpha/\partial q_i\), \(a_{\alpha t} = \partial f_\alpha/\partial t\)이므로 앞의 식을 포함한다.</p>
+    <div class="box ex" id="ex-nonholonomic-rolling-disk"><div class="box-h">굴러가는 원판의 구속은 적분되지 않는다</div>
+      <p>반지름 \(R\)인 얇은 원판이 수평면 위에서 곧게 선 채 미끄러지지 않고 구른다(곧게 서 있다는 것은 모형의 가정이다). 접점 \((x, y)\), 나아가는 방향이 \(x\)축과 이루는 각 \(\theta\), 구른 각 \(\varphi\)가 좌표다. 구름 구속을 적고, 이것이 \(f(x, y, \theta, \varphi, t) = 0\)의 꼴로 적분되지 않음을 보여라.</p>
+      <p><b>풀이.</b> 접점은 원판이 향한 쪽으로 \(R\dot\varphi\)의 빠르기로 나아간다.</p>
+      <div class="formula" id="eq-rolling-disk-constraint">\[ \begin{aligned} \dot x - R\dot\varphi\cos\theta &= 0 \\ \dot y - R\dot\varphi\sin\theta &= 0 \end{aligned} \]</div>
+      <p>이 구속이 허락하는 모든 운동에서 값이 변하지 않는 함수 \(f(x, y, \theta, \varphi, t)\)가 있다고 하자. 가만히 서 있는 것도 허락되므로 \(\partial f/\partial t = 0\)이다. 제자리에서 도는 운동(\(\dot\theta \ne 0\), 나머지 0)도 허락되므로 \(\partial f/\partial\theta = 0\)이다. 방향 \(\theta\)로 똑바로 구르는 운동에서</p>
+      <div class="formula">\[ R\cos\theta\,\frac{\partial f}{\partial x} + R\sin\theta\,\frac{\partial f}{\partial y} + \frac{\partial f}{\partial\varphi} = 0 \]</div>
+      <p>인데, 세 도함수에는 \(\theta\)가 없고 이 식은 <b>모든 \(\theta\)</b>에서 성립해야 한다. 1, \(\cos\theta\), \(\sin\theta\)가 선형 독립이므로 세 도함수가 모두 0이고 \(f\)는 상수다. 그러므로 자리 사이에는 아무 관계도 없다.</p>
+      <p><b>확인.</b> 반지름 \(\rho\)인 원을 따라 한 바퀴 굴러 제자리로 오면 \(x, y, \theta\)는 처음과 같은데(\(\theta\)는 \(2\pi\)만큼 다르고 같은 방향이다) \(\varphi\)는 \(2\pi\rho/R\)만큼 늘어 있다. \(\rho\)를 바꾸면 이 값을 마음대로 할 수 있으므로 \((x, y, \theta)\)가 \(\varphi\)를 정하지 못한다. 순간마다 움직일 수 있는 방향은 둘(\(\dot\theta\)와 \(\dot\varphi\))이지만 닿을 수 있는 배치는 네 좌표 전부다.</p>
+    </div>
+    <p>식 <a class="ref" href="#eq-multiplier-velocity-constraint"></a>로 이 원판의 운동을 끝까지 푸는 것은 연습문제로 둔다.</p>
+    <div class="callout deep"><strong>비홀로노믹 계에는 변분 원리를 그대로 쓰지 못한다</strong><p>속도의 구속(식 <a class="ref" href="#eq-constraint-linear-velocity"></a>의 왼쪽을 \(\Phi_\alpha\)라 하자)도 승수와 함께 \(L + \sum\lambda_\alpha\Phi_\alpha\)로 더해 변분하면 될 것 같지만, 그러면 \(\dot\lambda_\alpha\)가 들어간 다른 식이 나온다. 위의 원판에서 해 보면 \(x\)와 \(y\)의 식이 \(\lambda_1 = c_1 - m\dot x\), \(\lambda_2 = c_2 - m\dot y\)(\(c_1, c_2\)는 상수)를 주고, \(\theta\)의 식에는 \(R\dot\varphi(c_1\sin\theta - c_2\cos\theta)\)라는 토크가 남는다. 달랑베르 원리에서 나온 식 <a class="ref" href="#eq-multiplier-velocity-constraint"></a>에서는 \(\ddot\theta = 0\)이다. 홀로노믹 구속에서는 두 방법이 같은 운동을 주지만 비홀로노믹 구속에서는 일반적으로 다르고, 빗면을 구르는 동전처럼 자명하지 않은 운동이 하나도 겹치지 않는 계도 있다(증명 없이 쓴다. N. A. Lemos, arXiv:2105.02113v1). 미끄러지지 않는 구름의 운동 방정식은 달랑베르 원리 쪽이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 1.6 -->
+  <section id="s6">
+    <h2>속도에 기대는 퍼텐셜: 전자기장 속의 전하</h2>
+    <p>자석 곁을 지나는 전자는 옆으로 휘지만 빨라지지도 느려지지도 않는다. 자기력은 속도에 수직이고 속도에 비례하므로, 자리만의 함수를 미분해서는 얻을 수 없다. 그렇다면 자기장이 있는 계에는 라그랑지안이 없는가? 다행히 식의 모양을 잘 보면 길이 있다. 라그랑주 방정식에서 퍼텐셜은 자리로만 미분되는 것이 아니라 속도로도 미분되는데, 지금까지는 그 항이 0이라서 버렸을 뿐이다. 그 자리를 쓰면 자기력이 꼭 맞게 들어간다. 그 대가로 라그랑지안은 전기장과 자기장이 아니라 그 퍼텐셜로 적히고, 퍼텐셜을 고르는 자유가 라그랑지안에 그대로 옮아온다.</p>
+
+    <div class="box def" id="def-velocity-dependent-potential"><div class="box-h">속도에 기대는 퍼텐셜</div>
+      <p>일반화 힘이 함수 \(U(q, \dot q, t)\)에서</p>
+      <div class="formula" id="eq-velocity-dependent-potential">\[ Q_i = \frac{\mathrm d}{\mathrm dt}\frac{\partial U}{\partial\dot q_i} - \frac{\partial U}{\partial q_i} \]</div>
+      <p>로 나오면 \(U\)를 <span class="term">속도에 기대는 퍼텐셜</span> <span class="en">(velocity-dependent potential)</span> 또는 일반화 퍼텐셜이라 한다. 이때 \(L = T - U\)로 두면 식 <a class="ref" href="#eq-lagrange-generalized-force"></a>은 식 <a class="ref" href="#eq-lagrange-mechanics"></a>와 같다.</p>
+    </div>
+    <p>\(U\)가 \(\dot q\)에 기대지 않으면 \(Q_i = -\partial U/\partial q_i\)로 보통의 퍼텐셜이다. 힘에 \(\ddot q\)가 들어가지 않으려면 \(U\)는 \(\dot q\)에 대해 많아야 1차여야 하므로, 이 꼴로 쓸 수 있는 힘은 많지 않다. 전자기력이 그 가운데 하나다.</p>
+    <p>전하 \(q_e\)인 질점이 전자기장 안에서 받는 힘은 \(\mathbf F = q_e(\mathbf E + \mathbf v\times\mathbf B)\)이다. 전기장과 자기장은 스칼라 퍼텐셜 \(\phi(\mathbf r, t)\)와 벡터 퍼텐셜 \(\mathbf A(\mathbf r, t)\)로 \(\mathbf E = -\nabla\phi - \partial\mathbf A/\partial t\), \(\mathbf B = \nabla\times\mathbf A\)로 적힌다(<a href="../../em-grad/chapters/ch01.html#def-em-potentials">『전자기학 (대학원)』(줄여서 전자기학) 1장의 퍼텐셜</a>. 학부의 벡터 해석만 알면 이 두 식을 정의로 받아들여도 된다). 이 절에서 \(\phi\)는 언제나 스칼라 퍼텐셜이고 각이 아니다.</p>
+    <div class="box thm" id="thm-lorentz-force-velocity-potential"><div class="box-h">전하의 라그랑지안</div>
+      <p>\(U = q_e\phi - q_e\mathbf v\cdot\mathbf A\)는 로런츠 힘의 속도에 기대는 퍼텐셜이다. 그러므로 느린(\(v\)가 빛의 속력보다 훨씬 작은) 전하의 운동 방정식 \(m\dot{\mathbf v} = q_e(\mathbf E + \mathbf v\times\mathbf B)\)는 다음 라그랑지안에서 나온다.</p>
+      <div class="formula" id="eq-charged-particle-lagrangian-nr">\[ L = \tfrac12m\mathbf v^2 - q_e\phi(\mathbf r, t) + q_e\mathbf v\cdot\mathbf A(\mathbf r, t) \]</div>
+      <p>정준 운동량은</p>
+      <div class="formula" id="eq-canonical-momentum-charge">\[ \mathbf p = \frac{\partial L}{\partial\mathbf v} = m\mathbf v + q_e\mathbf A \]</div>
+      <p>이다.</p>
+    </div>
+    <p><b>증명.</b> \(x\) 성분을 계산한다. \(\partial U/\partial v_x = -q_eA_x\)이고, \(A_x(\mathbf r(t), t)\)를 경로를 따라 미분하면 \(\frac{\mathrm dA_x}{\mathrm dt} = \frac{\partial A_x}{\partial t} + v_x\frac{\partial A_x}{\partial x} + v_y\frac{\partial A_x}{\partial y} + v_z\frac{\partial A_x}{\partial z}\)이다. 그러므로</p>
+    <div class="formula" id="eq-lorentz-force-derivation">\[ \begin{aligned} \frac{\mathrm d}{\mathrm dt}\frac{\partial U}{\partial v_x} - \frac{\partial U}{\partial x} &= -q_e\frac{\mathrm dA_x}{\mathrm dt} - q_e\frac{\partial\phi}{\partial x} + q_e\mathbf v\cdot\frac{\partial\mathbf A}{\partial x} \\ &= q_e\Big(-\frac{\partial\phi}{\partial x} - \frac{\partial A_x}{\partial t}\Big) \\ &\quad + q_ev_y\Big(\frac{\partial A_y}{\partial x} - \frac{\partial A_x}{\partial y}\Big) \\ &\quad - q_ev_z\Big(\frac{\partial A_x}{\partial z} - \frac{\partial A_z}{\partial x}\Big) \end{aligned} \]</div>
+    <p>이다. \(v_x\partial A_x/\partial x\)는 두 곳에서 나와 지워졌다. 첫 괄호는 \(E_x\), 둘째는 \(B_z\), 셋째는 \(B_y\)이므로 합은 \(q_e(E_x + v_yB_z - v_zB_y)\), 곧 로런츠 힘의 \(x\) 성분이다. 나머지 성분은 글자를 돌려 쓰면 된다. ∎</p>
+    <p>\(T - V\)라는 외우기 쉬운 꼴은 여기서 깨진다. \(q_e\mathbf v\cdot\mathbf A\)는 운동 에너지도 퍼텐셜 에너지도 아니다. <b>라그랑지안의 뜻은 옳은 운동 방정식을 준다는 것이지 \(T - V\)라는 데 있지 않다.</b> 속력이 빛의 속력에 가까우면 \(\tfrac12m\mathbf v^2\)을 바꾸어야 하고, 그 작용은 <a href="../../em-grad/chapters/ch13.html#eq-charged-particle-action">전자기학 13장의 하전 입자의 작용</a>에 있다.</p>
+
+    <h3 id="s6-gauge">게이지 변환은 전미분이다</h3>
+    <p>같은 \(\mathbf E\), \(\mathbf B\)를 주는 퍼텐셜은 여럿이다. 아무 함수 \(\chi(\mathbf r, t)\)로 \(\mathbf A' = \mathbf A + \nabla\chi\), \(\phi' = \phi - \partial\chi/\partial t\)로 바꾸어도(<a href="../../em-grad/chapters/ch01.html#thm-gauge-freedom">전자기학 1장의 게이지 변환</a>) 전기장과 자기장은 그대로다. 라그랑지안은 얼마나 바뀌는가?</p>
+    <div class="formula" id="eq-gauge-lagrangian-shift">\[ \begin{aligned} L' - L &= q_e\frac{\partial\chi}{\partial t} + q_e\mathbf v\cdot\nabla\chi \\ &= \frac{\mathrm d}{\mathrm dt}\big(q_e\chi\big) \end{aligned} \]</div>
+    <p><a class="ref" href="#thm-lagrangian-total-derivative"></a>에 \(F = q_e\chi\)를 넣은 꼴이다. 그러므로 운동 방정식은 바뀌지 않고, 정준 운동량만 \(\mathbf p' = \mathbf p + q_e\nabla\chi\)로 바뀐다. 가장 간단한 자기장에서 손으로 확인하자.</p>
+    <div class="box calc" id="calc-gauge-lagrangian-total-derivative"><div class="box-h"><span>균일한 자기장의 두 게이지: \(L_1 - L_2\)와 정준 운동량</span></div>
+      <p>\(z\)축 방향의 균일한 자기장 \(\mathbf B = B\hat{\mathbf z}\) 안에서 \(xy\) 평면을 움직이는 전하를 두 벡터 퍼텐셜 \(\mathbf A_1 = (0, Bx, 0)\)과 \(\mathbf A_2 = \tfrac B2(-y, x, 0)\)으로 적고, 식 <a class="ref" href="#eq-gauge-lagrangian-shift"></a>과 운동 방정식을 성분으로 확인한다. \(\mathbf A_1\) 하나로 푸는 것은 <a href="../../math-phys/chapters/ch21.html#prob-charge-magnetic">학부 21장의 자기장 속 전하 문제</a>가 했다. 여기서 더하는 것은 둘째 게이지와, 두 라그랑지안의 차가 전미분이라는 것이다.</p>
+      <p><b>계산.</b> (1) <i>같은 자기장인가.</i> \((\nabla\times\mathbf A)_z = \partial_xA_y - \partial_yA_x\)는 \(\mathbf A_1\)에서 \(B - 0\), \(\mathbf A_2\)에서 \(\tfrac B2 + \tfrac B2\)로 모두 \(B\)다.</p>
+      <p>(2) <i>게이지 함수.</i> \(\mathbf A_1 - \mathbf A_2 = (\tfrac B2y,\ \tfrac B2x,\ 0) = \nabla\big(\tfrac12Bxy\big)\)이므로 \(\chi = \tfrac12Bxy\)다(<a href="../../em-grad/chapters/ch01.html#ex-uniform-fields-gauges">전자기학 1장의 균일한 장을 적는 여러 퍼텐셜</a>도 같은 \(\chi\)를 얻는다. 거기서는 두 퍼텐셜의 번호가 반대다).</p>
+      <p>(3) <i>라그랑지안의 차.</i> \(L_1\)과 \(L_2\)는 \(q_e\mathbf v\cdot\mathbf A\)만 다르다.</p>
+      <div class="formula">\[ \begin{aligned} L_1 - L_2 &= \tfrac12q_eB\,(y\dot x + x\dot y) \\ &= \frac{\mathrm d}{\mathrm dt}\Big(\tfrac12q_eBxy\Big) \end{aligned} \]</div>
+      <p>(4) <i>정준 운동량.</i> \(L_1\)에서 \(p_x = m\dot x\), \(p_y = m\dot y + q_eBx\)이고, \(L_2\)에서 \(p_x = m\dot x - \tfrac12q_eBy\), \(p_y = m\dot y + \tfrac12q_eBx\)이다. 차는 \((\tfrac12q_eBy,\ \tfrac12q_eBx)\)로 \(q_e\nabla\chi\)와 같다.</p>
+      <p>(5) <i>운동 방정식.</i> \(L_1\): \(x\)의 식은 \(m\ddot x = \partial L_1/\partial x = q_eB\dot y\), \(y\)의 식은 \(m\ddot y + q_eB\dot x = 0\)이다. \(L_2\): \(x\)의 식은 \(m\ddot x - \tfrac12q_eB\dot y = \tfrac12q_eB\dot y\), \(y\)의 식은 \(m\ddot y + \tfrac12q_eB\dot x = -\tfrac12q_eB\dot x\)이다. 정리하면 둘 다</p>
+      <div class="formula">\[ \begin{aligned} m\ddot x &= q_eB\dot y \\ m\ddot y &= -q_eB\dot x \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> \(L_1 - L_2 = \frac{\mathrm d}{\mathrm dt}\big(\tfrac12q_eBxy\big)\)이고 정준 운동량의 차는 \((\tfrac12q_eBy,\ \tfrac12q_eBx)\)다. 운동 방정식은 같고 속도 벡터는 각진동수 \(q_eB/m\)으로 돈다. 전자의 전하 크기와 질량(CODATA 2022)으로 \(B = 1\ \text{T}\)이면 \(1.7588\times10^{11}\ \text{rad/s}\)다.</p>
+      <p><b>확인.</b> 두 식에 \(\dot x\), \(\dot y\)를 곱해 더하면 \(\tfrac12m(\dot x^2 + \dot y^2)\)이 일정하다. 자기력은 일을 하지 않는다. 양전하가 \(+x\)로 움직이면 \(\ddot y \lt 0\)으로 오른쪽으로 휘는데, \(\hat{\mathbf x}\times\hat{\mathbf z} = -\hat{\mathbf y}\)와 맞다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 262" role="img" aria-label="벡터 퍼텐셜 A1. 화살표가 모두 y 방향이고 길이가 x에 비례한다"><defs><marker id="f0105-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><text x="12" y="20" class="t">(가) <tspan font-weight="bold">A</tspan><tspan dy="3" font-size="9">1</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">B</tspan>(0, <tspan font-style="italic">x</tspan>, 0)</text><line x1="30" y1="146" x2="352" y2="146" class="s-grid"/><line x1="190" y1="44" x2="190" y2="252" class="s-grid"/><circle cx="190" cy="238" r="2.4" class="f-dim"/><circle cx="190" cy="192" r="2.4" class="f-dim"/><circle cx="190" cy="146" r="2.4" class="f-dim"/><circle cx="190" cy="100" r="2.4" class="f-dim"/><circle cx="190" cy="54" r="2.4" class="f-dim"/><g class="s-acc" style="stroke-width:1.8" marker-end="url(#f0105-a)"><path d="M52,220l0,36"/><path d="M52,174l0,36"/><path d="M52,128l0,36"/><path d="M52,82l0,36"/><path d="M52,36l0,36"/><path d="M98,226l0,24"/><path d="M98,180l0,24"/><path d="M98,134l0,24"/><path d="M98,88l0,24"/><path d="M98,42l0,24"/><path d="M144,232l0,12"/><path d="M144,186l0,12"/><path d="M144,140l0,12"/><path d="M144,94l0,12"/><path d="M144,48l0,12"/><path d="M236,244l0,-12"/><path d="M236,198l0,-12"/><path d="M236,152l0,-12"/><path d="M236,106l0,-12"/><path d="M236,60l0,-12"/><path d="M282,250l0,-24"/><path d="M282,204l0,-24"/><path d="M282,158l0,-24"/><path d="M282,112l0,-24"/><path d="M282,66l0,-24"/><path d="M328,256l0,-36"/><path d="M328,210l0,-36"/><path d="M328,164l0,-36"/><path d="M328,118l0,-36"/><path d="M328,72l0,-36"/></g><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="360" y="151" class="t-math"><tspan font-style="italic">x</tspan></text><text x="198" y="49" class="t-math"><tspan font-style="italic">y</tspan></text></g></svg><svg viewBox="0 0 380 262" role="img" aria-label="벡터 퍼텐셜 A2. 화살표가 원점 둘레를 반시계 방향으로 돈다"><defs><marker id="f0105-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><text x="12" y="20" class="t">(나) <tspan font-weight="bold">A</tspan><tspan dy="3" font-size="9">2</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">B</tspan>(−<tspan font-style="italic">y</tspan>, <tspan font-style="italic">x</tspan>, 0) / 2</text><line x1="30" y1="146" x2="352" y2="146" class="s-grid"/><line x1="190" y1="44" x2="190" y2="252" class="s-grid"/><circle cx="190" cy="146" r="2.4" class="f-dim"/><g class="s-acc" style="stroke-width:1.8" marker-end="url(#f0105-b)"><path d="M46,229l12,18"/><path d="M49,183l6,18"/><path d="M52,137l0,18"/><path d="M55,91l-6,18"/><path d="M58,45l-12,18"/><path d="M92,232l12,12"/><path d="M95,186l6,12"/><path d="M98,140l0,12"/><path d="M101,94l-6,12"/><path d="M104,48l-12,12"/><path d="M138,235l12,6"/><path d="M141,189l6,6"/><path d="M144,143l0,6"/><path d="M147,97l-6,6"/><path d="M150,51l-12,6"/><path d="M184,238l12,-0"/><path d="M187,192l6,-0"/><path d="M193,100l-6,-0"/><path d="M196,54l-12,-0"/><path d="M230,241l12,-6"/><path d="M233,195l6,-6"/><path d="M236,149l0,-6"/><path d="M239,103l-6,-6"/><path d="M242,57l-12,-6"/><path d="M276,244l12,-12"/><path d="M279,198l6,-12"/><path d="M282,152l0,-12"/><path d="M285,106l-6,-12"/><path d="M288,60l-12,-12"/><path d="M322,247l12,-18"/><path d="M325,201l6,-18"/><path d="M328,155l0,-18"/><path d="M331,109l-6,-18"/><path d="M334,63l-12,-18"/></g><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="360" y="151" class="t-math"><tspan font-style="italic">x</tspan></text><text x="198" y="49" class="t-math"><tspan font-style="italic">y</tspan></text></g></svg></div>
+      <figcaption><b>그림 1-5.</b> 같은 자기장(지면에서 나오는 방향)을 주는 두 벡터 퍼텐셜. (가) \(\mathbf A_1 = (0, Bx, 0)\)은 \(y\) 방향으로 옮겨도 같고, (나) \(\mathbf A_2 = \tfrac B2(-y, x, 0)\)은 원점 둘레로 돌려도 같다. 화살표의 길이가 크기에 비례한다. 모양이 이렇게 다른데도 전하의 운동은 같다.</figcaption>
+    </figure>
+    <div class="callout warn"><strong>정준 운동량은 잴 수 있는 양이 아니다</strong><p>\(\mathbf p = m\mathbf v + q_e\mathbf A\)는 게이지를 고르기 전에는 값이 없다. 잴 수 있는 것은 <b>운동학적 운동량</b> \(m\mathbf v\)다. 그래도 정준 운동량은 쓸모가 있다. 게이지를 계의 대칭에 맞게 고르면 그 성분이 보존되기 때문이다. 그림의 (가)에서는 \(p_y\)가, (나)에서는 원점 둘레의 각에 짝인 정준 운동량이 보존된다(연습문제에서 그 뜻을 본다).</p></div>
+
+    <div class="box ex" id="ex-solenoid-switch-on-larmor"><div class="box-h">자기장을 켜면 도는 전하</div>
+      <p>긴 솔레노이드 안에서 전하 \(q_e\), 질량 \(m\)인 질점이 축에서 \(\rho\)만큼 떨어진 곳에 멈춰 있다. 힘은 전자기력뿐이고, 자기장은 솔레노이드 안에서 늘 균일하다고 본다(전자기파를 무시할 만큼 천천히 켠다는 모형의 가정이다). 자기장을 0에서 \(B\)까지 키우면 전하는 축 둘레로 어떤 각속도를 얻는가? 전자와 \(B = 1\ \text{T}\)이면 얼마인가?</p>
+      <p><b>풀이.</b> 축에 대해 대칭인 게이지 \(\mathbf A = \tfrac12B(t)\,(-y, x, 0)\), \(\phi = 0\)을 쓴다. 축 둘레의 각을 \(\theta\)라 하면 \(\mathbf v\cdot\mathbf A = \tfrac12B(x\dot y - y\dot x) = \tfrac12B\rho^2\dot\theta\)이므로</p>
+      <div class="formula">\[ L = \tfrac12m\big(\dot\rho^2 + \rho^2\dot\theta^2\big) + \tfrac12q_eB(t)\,\rho^2\dot\theta \]</div>
+      <p>이다. \(\theta\)가 들어 있지 않으므로 라그랑주 방정식은 \(\frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot\theta} = 0\)이고</p>
+      <div class="formula">\[ m\rho^2\dot\theta + \tfrac12q_eB(t)\,\rho^2 = \text{상수} \]</div>
+      <p>이다. 처음에 \(B = 0\), \(\dot\theta = 0\)이므로 상수는 0이고, \(\rho\)가 그사이 어떻게 변하든</p>
+      <div class="formula" id="eq-larmor-from-rest">\[ \dot\theta = -\frac{q_eB}{2m} \]</div>
+      <p>이다. 속도를 얻은 까닭은 자기장이 변하는 동안 생기는 전기장 \(-\partial\mathbf A/\partial t\)다. 전자는 크기가 \(8.79\times10^{10}\ \text{rad/s}\)이고, 전하가 음수이므로 자기장이 보는 사람 쪽을 향할 때 시계 반대 방향이다.</p>
+      <p><b>확인.</b> 얻은 각속도는 균일한 자기장 속의 원운동 \(q_eB/m\)의 꼭 <b>반</b>이다. 원점이 아니라 다른 점을 중심으로 도는 원운동이기 때문이다. 원운동이 느린 무거운 이온에서 자기장을 한 바퀴 도는 시간보다 훨씬 짧게 켜 \(\rho\)가 변할 틈이 없었다고 하자(전자와 1 T에서는 한 바퀴가 \(3.6\times10^{-11}\ \text{s}\)로 빛이 1 cm 남짓 가는 시간이라, 천천히 켠다는 가정과 함께 설 수 없다). 이온은 \(\rho\dot\theta = -q_eB\rho/(2m)\)의 속도를 얻어 반지름 \(mv/(\lvert q_e\rvert B) = \rho/2\)인 원을 돌고, 그 원은 축을 지난다. 축을 지나는 원 위의 점을 축에서 본 각속도는 중심에서 본 것의 반이다(원주각과 중심각).</p>
+    </div>
+    <p>손 계산의 두 게이지는 1.8절의 코드가 다시 확인한다.</p>
+  </section>
+
+  <!-- ============================================================ 1.7 -->
+  <section id="s7">
+    <h2>마찰과 레일리 흩어지기 함수</h2>
+    <p>밀어 놓은 그네는 결국 멈춘다. 공기가 그네를 붙들고 데워지면서 에너지가 눈에 보이지 않는 수많은 분자의 운동으로 흩어지기 때문이다. 분자까지 모두 좌표로 잡으면 지금까지의 방법으로 충분하겠지만, 그네의 각 하나만 좌표로 남기면 이 힘은 어떤 퍼텐셜에서도 나오지 않는다. 그래도 라그랑주 방정식을 버릴 필요는 없다. 달랑베르 원리에서 온 꼴에는 일반화 힘의 자리가 처음부터 있었다. 남은 일은 그 힘을 좌표에 맞게 고쳐 적는 것인데, 저항이 속도에 비례하면 함수 하나로 그 일을 끝낼 수 있다.</p>
+    <p>질점 \(a\)가 받는 저항이 \(-b_a\mathbf v_a\)라고 하자(\(b_a \gt 0\)은 저항 계수이고, 식 <a class="ref" href="#eq-kinetic-energy-quadratic"></a>의 \(b_i\)와는 다른 양이다). 느린 운동과 작은 물체에서 맞는 모형이다. 식 <a class="ref" href="#eq-dot-cancellation"></a>을 쓰면 이 저항의 일반화 힘은</p>
+    <div class="formula" id="eq-drag-generalized-force">\[ \begin{aligned} Q_i^{\text{저항}} &= -\sum_ab_a\mathbf v_a\cdot\frac{\partial\mathbf r_a}{\partial q_i} = -\sum_ab_a\mathbf v_a\cdot\frac{\partial\mathbf v_a}{\partial\dot q_i} \\ &= -\frac{\partial}{\partial\dot q_i}\sum_a\tfrac12b_a\mathbf v_a^2 \end{aligned} \]</div>
+    <p>이다. 힘마다 성분을 나눌 필요 없이 함수 하나를 \(\dot q_i\)로 미분하면 된다.</p>
+    <div class="box def" id="def-rayleigh-dissipation"><div class="box-h">레일리 흩어지기 함수</div>
+      <p>속도에 비례하는 저항의 일반화 힘이 \(-\partial\mathcal F/\partial\dot q_i\)로 나오는 2차식</p>
+      <div class="formula" id="eq-rayleigh-function">\[ \mathcal F = \frac12\sum_{i,j}c_{ij}(q)\,\dot q_i\dot q_j \]<div class="where">\(c_{ij} = c_{ji}\)이고 \(\mathcal F \ge 0\)</div></div>
+      <p>을 <span class="term">레일리 흩어지기 함수</span> <span class="en">(Rayleigh dissipation function)</span>라 한다. 나머지 힘이 \(L\)에서 나오면 운동 방정식은</p>
+      <div class="formula" id="eq-rayleigh-dissipation">\[ \frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_i} - \frac{\partial L}{\partial q_i} = -\frac{\partial\mathcal F}{\partial\dot q_i} \]</div>
+      <p>이다.</p>
+    </div>
+    <p>구속이 시간에 기대지 않으면 \(\mathbf v_a\)가 \(\dot q\)의 동차 1차식이므로 \(\mathcal F = \sum_a\tfrac12b_a\mathbf v_a^2\)은 정의의 꼴이다. 질점 둘 사이의 저항 \(\mp c(\mathbf v_1 - \mathbf v_2)\)도 \(\mathcal F = \tfrac12c(\mathbf v_1 - \mathbf v_2)^2\)으로 넣을 수 있다.</p>
+    <p>\(\mathcal F\)의 값은 에너지가 사라지는 빠르기를 잰다. 에너지 함수 \(h = \sum_i\dot q_i\,\partial L/\partial\dot q_i - L\)(<a href="../../math-phys/chapters/ch21.html#eq-energy-function">학부 21장의 에너지 함수</a>, 거기서는 \(E\))을 시간으로 미분하자. \(\ddot q_i\)가 든 항은 지워지고 오일러-라그랑주 식만 남는다.</p>
+    <div class="formula" id="eq-rayleigh-energy-loss">\[ \begin{aligned} \frac{\mathrm dh}{\mathrm dt} &= \sum_i\dot q_i\Big(\frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_i} - \frac{\partial L}{\partial q_i}\Big) - \frac{\partial L}{\partial t} \\ &= -\sum_i\dot q_i\frac{\partial\mathcal F}{\partial\dot q_i} - \frac{\partial L}{\partial t} \\ &= -2\mathcal F - \frac{\partial L}{\partial t} \end{aligned} \]</div>
+    <p>마지막 줄은 \(\mathcal F\)가 \(\dot q\)의 동차 2차식이라는 데서 나온다. \(L\)에 시간이 직접 없고 \(T\)가 \(\dot q\)의 동차 2차식이면 \(h = T + V\)이므로, 역학적 에너지는 \(2\mathcal F\)의 빠르기로 준다. \(h\)가 언제 \(T + V\)와 다른지는 <a href="ch02.html#eq-energy-function-h">2장의 에너지 함수</a>에서 본다.</p>
+    <div class="box ex" id="ex-damped-pendulum-drag"><div class="box-h">공기 저항을 받는 진자</div>
+      <p>길이 \(l = 1.00\ \text{m}\), 질량 \(m = 0.200\ \text{kg}\)인 진자의 추가 속도에 비례하는 저항 \(-b\mathbf v\), \(b = 0.0100\ \text{kg/s}\)를 받는다(모형의 가정이고 \(b\)는 계산하기 좋게 고른 값이다. 보통 크기의 공이 공기 속에서 빠르게 움직이면 저항은 속력의 제곱에 가깝다). 운동 방정식을 세우고, 작은 진폭이 반으로 줄 때까지의 시간과 한 번 오갈 때 잃는 에너지의 비율을 구하라.</p>
+      <p><b>풀이.</b> \(L = \tfrac12ml^2\dot\theta^2 + mgl\cos\theta\), \(\mathcal F = \tfrac12bl^2\dot\theta^2\)이므로 식 <a class="ref" href="#eq-rayleigh-dissipation"></a>은</p>
+      <div class="formula" id="eq-damped-pendulum">\[ \ddot\theta + \gamma\dot\theta + \frac gl\sin\theta = 0 \]<div class="where">\(\gamma = b/m\)</div></div>
+      <p>이다. \(\gamma = 0.0100/0.200\ \text{s}^{-1} = 0.0500\ \text{s}^{-1}\)이고 \(\omega_0 = \sqrt{g/l} = 3.13\ \text{s}^{-1}\)보다 훨씬 작다. 작은 진폭에서 해는 \(e^{-\gamma t/2}\)로 줄어드는 진동이므로 진폭이 반이 되는 시간은 \(2\ln2/\gamma = 1.386/0.0500\ \text{s} = 27.7\ \text{s}\)다. 작은 진폭의 주기 \(T_0 = 2\pi/\omega_0 = 2.006\ \text{s}\)로 나누면 약 14번 오가는 동안이다. 에너지는 진폭의 제곱에 비례하므로 한 번 오갈 때 \(1 - e^{-\gamma T_0} = 1 - e^{-0.1003} = 0.095\), 곧 약 10%를 잃는다.</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-rayleigh-energy-loss"></a>에서 에너지가 주는 빠르기는 \(2\mathcal F = bv^2\)이다. 힘 \(bv\)에 속력 \(v\)를 곱한 일률과 같다. 작은 진동에서 \(\tfrac12mv^2\)의 시간 평균은 전체 에너지 \(E\)의 반이므로 평균은 \((b/m)E = \gamma E\)이고, 위의 지수와 맞다.</p>
+    </div>
+    <div class="callout warn"><strong>다른 관례</strong><p>감쇠를 \(\ddot x + 2\gamma\dot x + \omega_0^2x = 0\)으로 적는 글도 많다. <a href="../../math-phys/chapters/ch10.html#eq-damped-oscillator">학부 10장의 감쇠 진동자</a>가 그렇다. 그쪽의 \(\gamma\)는 이 책의 \(\gamma\)의 반이다.</p></div>
+    <div class="callout warn"><strong>마른 마찰은 이 꼴이 아니다</strong><p>미끄러지는 면의 운동 마찰은 크기가 속력과 거의 상관없고 항력에 비례하므로 \(\dot q\)의 2차식에서 나오지 않는다. 이때는 먼저 1.5절의 방법으로 항력을 승수로 남겨 구하고, \(\mu_{\mathrm k}\lvert\text{항력}\rvert\)를 속도의 반대 방향으로 적용한 힘으로 넣어 식 <a class="ref" href="#eq-generalized-force-definition"></a>의 \(Q_i\)를 계산한다. 항력이 속도에 기대면 마찰도 속도에 기댄다.</p></div>
+    <div class="box ex" id="ex-wall-friction-slide"><div class="box-h">둥근 벽을 따라 미끄러지는 토막</div>
+      <p>수평 바닥에 세운 반지름 \(R\)인 원통 벽의 안쪽을 따라 질량 \(m\)인 토막이 미끄러진다. 벽과의 운동 마찰 계수는 \(\mu_{\mathrm k}\)이고 처음 속력은 \(v_0\)이다(바닥에 마찰이 없고 \(\mu_{\mathrm k}\)가 속력에 기대지 않는다는 것은 모형의 가정이다). 속력을 돈 각 \(\theta\)의 함수로 구하라. \(\mu_{\mathrm k} = 0.20\), \(v_0 = 3.0\ \text{m/s}\)이면 반 바퀴 뒤의 속력은?</p>
+      <p><b>풀이.</b> 벽의 항력을 알아야 하므로 \(r\)을 남기고 \(f = r - R = 0\)을 건다. \(L = \tfrac12m(\dot r^2 + r^2\dot\theta^2)\)의 \(r\)의 식에서 \(\lambda = -mR\dot\theta^2\)이다. 음수이므로 벽은 안쪽으로 밀고, 크기는 \(mR\dot\theta^2\)이다. 마찰력은 크기가 \(\mu_{\mathrm k}mR\dot\theta^2\)이고 운동의 반대 방향이므로 일반화 힘은 \(Q_\theta = -\mu_{\mathrm k}mR^2\dot\theta^2\)이다(\(\dot\theta \gt 0\)).</p>
+      <div class="formula">\[ \begin{aligned} mR^2\ddot\theta &= -\mu_{\mathrm k}mR^2\dot\theta^2 \\ \frac{\mathrm d\dot\theta}{\mathrm d\theta} &= \frac{\ddot\theta}{\dot\theta} = -\mu_{\mathrm k}\dot\theta \end{aligned} \]</div>
+      <p>그러므로 \(v = v_0e^{-\mu_{\mathrm k}\theta}\)이다. 반 바퀴 뒤에는 \(3.0\times e^{-0.20\pi}\ \text{m/s} = 3.0\times0.533\ \text{m/s} = 1.6\ \text{m/s}\)다.</p>
+      <p><b>확인.</b> 벽이 굽은 정도 \(R\)과 질량은 답에 없다. 바닥의 마찰로 미끄러지는 토막은 항력이 \(mg\)로 일정해 유한한 시간에 멈추지만, 여기서는 느려질수록 벽이 덜 눌려 마찰도 약해진다. 속력은 돈 각에 대해 지수 함수로, 시간으로는 \(v_0/(1 + \mu_{\mathrm k}v_0t/R)\)로 줄 뿐 0이 되지 않는다.</p>
+    </div>
+    <p>식 <a class="ref" href="#eq-rayleigh-dissipation"></a>은 해밀턴 원리에서 나온 것이 아니다. \(\mathcal F\)는 라그랑지안에 더하는 항이 아니라 오른쪽에 따로 두는 힘이다. 감쇠 진동자만큼은 시간에 직접 기대는 라그랑지안으로 적는 길이 있는데, <a href="ch02.html#ex-damped-oscillator-noether">2장의 감쇠 진동자</a>에서 본다.</p>
+  </section>
+
+  <!-- ============================================================ 1.8 -->
+  <section id="s8">
+    <h2>라그랑지안을 세우는 법과 수치 풀이</h2>
+    <p>막대 끝에 막대를 하나 더 달고 크게 흔들어 놓으면 아래쪽 추는 돌다가 멈칫하고 거꾸로 돌기도 한다. 이 운동에는 손으로 적을 수 있는 해가 없다. 그래도 운동 방정식을 <b>세우는</b> 일은 진자 하나보다 조금 길 뿐이다. 이 장이 얻은 것은 바로 이 나눔이다. 생각이 필요한 일은 좌표를 고르고 자리를 적는 데서 끝나고, 미분과 적분은 기계에 맡길 수 있다. 기계가 낸 답이 맞는지는 손으로 푼 작은 경우와, 변하지 않아야 할 에너지로 가린다. 이 절에서 그 일을 처음부터 끝까지 한 번 한다.</p>
+    <p>라그랑지안을 세우는 차례를 적어 둔다.</p>
+    <ol>
+      <li><b>구속을 적고 좌표를 고른다.</b> 자유도를 센다. 알고 싶은 구속력이 있으면 그 구속만 남기고 좌표를 하나 더 둔다.</li>
+      <li><b>관성계의 직교 좌표로 자리를 적는다.</b> \(\mathbf r_a(q, t)\).</li>
+      <li><b>미분해서 \(T\)를 만들고 \(V\)나 \(U\)를 적는다.</b> 운동 방정식의 결과를 미리 넣지 않는다.</li>
+      <li><b>남긴 구속에 승수를 붙인다.</b> \(L + \sum_\alpha\lambda_\alpha f_\alpha\).</li>
+      <li><b>오일러-라그랑주 식을 쓰고 구속을 넣는다.</b> 저항은 오른쪽에 \(-\partial\mathcal F/\partial\dot q_i\)로 더한다.</li>
+      <li><b>점검한다.</b> 차원, 한쪽 질량이 0이거나 무한대인 극한, 작은 진동, 에너지.</li>
+    </ol>
+
+    <div class="box ex" id="ex-double-pendulum-lagrangian"><div class="box-h">평면 이중 진자</div>
+      <p>길이 \(l_1\), \(l_2\)인 가벼운 막대 끝에 질량 \(m_1\), \(m_2\)인 추를 차례로 이어 연직면에서 흔든다(질점과 질량 없는 막대는 모형의 가정이다). 두 막대가 연직선과 이루는 각 \(\theta_1\), \(\theta_2\)(그림 1-6)로 운동 방정식을 세워라.</p>
+      <p><b>풀이.</b> 수평으로 \(x\), 위로 \(y\)를 잡으면 \(x_1 = l_1\sin\theta_1\), \(y_1 = -l_1\cos\theta_1\), \(x_2 = x_1 + l_2\sin\theta_2\), \(y_2 = y_1 - l_2\cos\theta_2\)이다. 아래 추의 속력의 제곱은 두 막대 끝의 속도를 더한 것의 제곱이라</p>
+      <div class="formula">\[ \begin{aligned} v_2^2 = {}&l_1^2\dot\theta_1^2 + l_2^2\dot\theta_2^2 \\ &+ 2l_1l_2\dot\theta_1\dot\theta_2\cos(\theta_1 - \theta_2) \end{aligned} \]</div>
+      <p>이다. 그러므로</p>
+      <div class="formula" id="eq-double-pendulum-lagrangian">\[ \begin{aligned} L = {}&\tfrac12(m_1 + m_2)l_1^2\dot\theta_1^2 + \tfrac12m_2l_2^2\dot\theta_2^2 \\ &+ m_2l_1l_2\dot\theta_1\dot\theta_2\cos(\theta_1 - \theta_2) \\ &+ (m_1 + m_2)gl_1\cos\theta_1 \\ &+ m_2gl_2\cos\theta_2 \end{aligned} \]</div>
+      <p>이다. \(\theta_1\)의 식에서 \(\frac{\mathrm d}{\mathrm dt}\big(\dot\theta_2\cos(\theta_1 - \theta_2)\big)\)는 \(-\dot\theta_2(\dot\theta_1 - \dot\theta_2)\sin(\theta_1 - \theta_2)\)를 만들고, 여기서 \(\partial L/\partial\theta_1\)의 \(-\dot\theta_1\dot\theta_2\sin(\theta_1 - \theta_2)\)를 빼면 \(\dot\theta_1\dot\theta_2\) 항이 지워진다(공통 인수 \(m_2l_1l_2\)는 적지 않았다). \(\theta_2\)의 식도 같다.</p>
+      <div class="formula" id="eq-double-pendulum-eom">\[ \begin{aligned} &(m_1 + m_2)l_1\ddot\theta_1 + m_2l_2\ddot\theta_2\cos(\theta_1 - \theta_2) \\ &\quad + m_2l_2\dot\theta_2^2\sin(\theta_1 - \theta_2) \\ &\quad + (m_1 + m_2)g\sin\theta_1 = 0 \\ &l_2\ddot\theta_2 + l_1\ddot\theta_1\cos(\theta_1 - \theta_2) \\ &\quad - l_1\dot\theta_1^2\sin(\theta_1 - \theta_2) + g\sin\theta_2 = 0 \end{aligned} \]</div>
+      <p>첫 식은 \(l_1\)로, 둘째 식은 \(m_2l_2\)로 나누었다.</p>
+      <p><b>확인.</b> \(m_2 \to 0\)이면 첫 식은 \(l_1\ddot\theta_1 = -g\sin\theta_1\)로 진자 하나가 된다. 두 막대를 나란히 한 \(\theta_1 = \theta_2 = \theta\)를 넣으면 첫 식은 \(\big((m_1 + m_2)l_1 + m_2l_2\big)\ddot\theta = -(m_1 + m_2)g\sin\theta\), 둘째 식은 \((l_1 + l_2)\ddot\theta = -g\sin\theta\)로 서로 맞지 않는다. 그러므로 두 막대는 한 줄로 뻗은 채 흔들릴 수 없다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 262" role="img" aria-label="막대 두 개를 이어 단 이중 진자. 두 각은 모두 연직선에서 잰다"><line x1="143" y1="36" x2="187" y2="36" class="s-line" style="stroke-width:2"/><path d="M147,36 l7,-8 M153.7,36 l7,-8 M160.3,36 l7,-8 M167,36 l7,-8 M173.7,36 l7,-8 M180.3,36 l7,-8" class="s-line"/><line x1="165" y1="36" x2="165" y2="186" class="s-line" style="stroke-dasharray:5 4"/><line x1="220.4" y1="140.2" x2="220.4" y2="244.2" class="s-line" style="stroke-dasharray:5 4"/><line x1="165" y1="36" x2="220.4" y2="140.2" class="s-line" style="stroke-width:2.2"/><line x1="220.4" y1="140.2" x2="315.4" y2="199.5" class="s-line" style="stroke-width:2.2"/><path d="M165,92 A56,56 0 0 0 191.3,85.4" class="s-line" style="stroke-dasharray:4 3"/><path d="M220.4,184.2 A44,44 0 0 0 257.7,163.5" class="s-line" style="stroke-dasharray:4 3"/><circle cx="165" cy="36" r="3.5" class="f-dim"/><circle cx="220.4" cy="140.2" r="8" class="f-acc"/><circle cx="315.4" cy="199.5" r="8" class="f-acc"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="182.9" y="111.8" class="t-math" text-anchor="middle"><tspan font-style="italic">θ</tspan><tspan dy="4" font-size="11">1</tspan></text><text x="250" y="197.5" class="t-math" text-anchor="middle"><tspan font-style="italic">θ</tspan><tspan dy="4" font-size="11">2</tspan></text><text x="202.7" y="84.1" class="t-math"><tspan font-style="italic">l</tspan><tspan dy="4" font-size="11">1</tspan></text><text x="273.9" y="160.9" class="t-math"><tspan font-style="italic">l</tspan><tspan dy="4" font-size="11">2</tspan></text><text x="234.4" y="136.2" class="t-math"><tspan font-style="italic">m</tspan><tspan dy="4" font-size="11">1</tspan></text><text x="329.4" y="204.5" class="t-math"><tspan font-style="italic">m</tspan><tspan dy="4" font-size="11">2</tspan></text></g></svg></div>
+      <figcaption><b>그림 1-6.</b> 평면 이중 진자. 두 각은 모두 <b>연직선</b>에서 잰다. 아래 막대의 각을 위 막대에서 재면 운동 방정식의 모양은 달라지지만 <a class="ref" href="#thm-point-transformation-covariance"></a>에 따라 운동은 같다.</figcaption>
+    </figure>
+    <p>작게 흔들 때의 두 진동수는 <a href="ch05.html#calc-double-pendulum-modes">5장의 이중 진자의 모드</a>에서 손으로 구한다. 크게 흔들 때는 수치로 풀어야 한다. 식 <a class="ref" href="#eq-lagrange-mass-matrix-form"></a>에서 가속도를 풀고 \(\dot q_i\)를 따로 변수로 세우면 2계 방정식 \(n\)개가 1계 방정식 \(2n\)개가 된다.</p>
+    <div class="formula" id="eq-state-form-lagrange">\[ \frac{\mathrm d}{\mathrm dt}\begin{pmatrix} q \\ \dot q \end{pmatrix} = \begin{pmatrix} \dot q \\ \mathsf M^{-1}(q, t)\,G(q, \dot q, t) \end{pmatrix} \]</div>
+    <p>꼴은 <a href="../../math-phys/chapters/ch10.html#eq-first-order-system">학부 10장의 1계 연립 방정식</a>과 같지만 오른쪽이 선형이 아니라서 행렬 지수로는 풀 수 없다. 대신 오른쪽을 계산하는 함수로 한 걸음씩 나아간다. 아래 코드는 4차 룽게-쿠타 방법(RK4)을 쓴다. 걸음이 \(h\)이면 오차가 \(h^4\)에 비례해 줄고, 걸음마다 오른쪽을 네 번 계산한다. 아주 긴 시간에는 에너지가 한쪽으로 조금씩 새는 단점이 있어서 <a href="ch06.html#eq-leapfrog-step">6장의 도약 개구리</a>로 바꾼다.</p>
+
+    <div class="box code" id="code-lagrange-equations-sympy" data-run="python" data-packages="sympy numpy" data-check="calc-pendulum-multiplier-tension calc-gauge-lagrangian-total-derivative">
+      <div class="box-h">라그랑지안에서 운동 방정식과 구속력을 만들고 적분하기</div>
+      <p>오일러-라그랑주 식을 조립하는 함수 <code>euler_lagrange</code> 하나로 두 손 계산을 다시 한다. 1)은 승수를 붙인 진자의 장력이고 2)는 두 게이지의 라그랑지안이다. 3)은 손으로 못 하는 일로 넘어가, 1)에서 얻은 식을 여러 진폭에서 적분해 주기와 장력의 범위를 구한다. 3)에서는 길이를 \(l\), 시간을 \(\sqrt{l/g}\), 질량을 \(m\)으로 잰다.</p>
+      <pre><code class="language-python">import numpy as np
+import sympy as sp
+
+def euler_lagrange(L, q, t):               # q는 sp.Function("q")(t)
+    return sp.diff(sp.diff(L, q.diff(t)), t) - sp.diff(L, q)
+
+def rk4(f, y, h, n):
+    """dy/dt = f(y)를 n걸음. 모든 시각의 배열 (n+1, len(y))"""
+    out = [np.array(y, float)]
+    for _ in range(n):
+        y = out[-1]
+        k1 = f(y)
+        k2 = f(y + h/2*k1)
+        k3 = f(y + h/2*k2)
+        k4 = f(y + h*k3)
+        out.append(y + h/6*(k1 + 2*k2 + 2*k3 + k4))
+    return np.array(out)
+
+t, w, c0, m, l, g, qe, B = sp.symbols("t w c0 m l g q_e B")
+
+# 1) 손 계산 1.1: (r, th)에 구속 f = r - l을 승수로 붙인다
+r, th, lam, x, y = (sp.Function(s)(t) for s in "r th lam x y".split())
+L = m*(r.diff(t)**2 + r**2*th.diff(t)**2)/2 + m*g*r*sp.cos(th)
+eq_r, eq_th = (euler_lagrange(L + lam*(r - l), q, t)
+               .subs(r, l).doit() for q in (r, th))
+pull = -sp.solve(eq_r, lam)[0].subs(th.diff(t), w)     # 장력 -lam
+hand = pull.subs(w**2, 2*g*(sp.cos(th) - c0)/l)        # c0 = cos(th0)
+assert sp.expand(hand - m*g*(3*sp.cos(th) - 2*c0)) == 0
+for deg in (60, 90):
+    c = sp.cos(sp.rad(deg))
+    top, low = (hand.subs({c0: c, sp.cos(th): u})/(m*g) for u in (c, 1))
+    print(f"{deg}도에서 놓으면: 처음 {top} mg, 바닥 {low} mg")
+    assert (top, low) == (c, 3 - 2*c)
+assert abs(2*1*9.80665 - 19.6133) &lt; 1e-9               # 1 kg, 단위 N
+
+# 2) 손 계산 1.2: 같은 B를 주는 두 벡터 퍼텐셜
+v = (x.diff(t), y.diff(t))
+L1, L2 = (m*(v[0]**2 + v[1]**2)/2 + qe*(v[0]*A[0] + v[1]*A[1])
+          for A in ((0, B*x), (-B*y/2, B*x/2)))
+assert sp.expand(L1 - L2 - sp.diff(qe*B*x*y/2, t)) == 0
+for Lag in (L1, L2):                       # 둘 다 로런츠 힘을 준다
+    for q, F in ((x, qe*B*v[1]), (y, -qe*B*v[0])):
+        eq = euler_lagrange(Lag, q, t)
+        assert sp.expand(eq - m*q.diff(t, 2) + F) == 0
+same = [sp.expand(sp.diff(L1 - L2, u)) for u in v] == [
+    qe*B*y/2, qe*B*x/2]                    # q_e grad(Bxy/2)
+wc = 1.602176634e-19/9.1093837e-31         # 전자 e/m, CODATA
+print(f"p의 차 = q_e grad(chi): {same}, 전자 1 T: {wc:.4e} rad/s")
+assert same and abs(wc/1.7588e11 - 1) &lt; 1e-4
+
+# 3) 넓히기: 1)의 식을 적분. m = l = g = 1, 시간은 sqrt(l/g)로 잰다
+h, one = 0.002, {m: 1, l: 1, g: 1}
+acc = sp.lambdify(th, sp.solve(eq_th, th.diff(t, 2))[0].subs(one))
+tension = sp.lambdify((th, w), pull.subs(one))
+print("진폭      주기  장력 최소   최대  에너지 오차 &lt; 1e-10")
+for deg in (30, 60, 90, 120, 170):
+    a, C = np.radians(deg), np.cos(np.radians(deg))
+    s = rk4(lambda s: np.array([s[1], acc(s[0])]), [a, 0], h, 2000)
+    k = np.argmax(s[:, 0] &lt; 0)             # 바닥을 막 지난 걸음
+    P = 4*(k*h - s[k, 0]/s[k, 1])          # 접선을 따라 되돌린다
+    F, E = tension(*s[:k+1].T), s[:, 1]**2/2 - np.cos(s[:, 0])
+    ok = np.max(abs(E + C)) &lt; 1e-10
+    print(f"{deg:3d}도 {P:9.6f} {F.min():9.4f} {F.max():8.4f}   {ok}")
+    # 검산: 타원 적분 4K(k), 모듈러스 k = sin(th0/2)
+    exact = 4*sp.elliptic_k(sp.sin(sp.rad(deg)/2)**2).evalf()
+    assert abs(P - exact) &lt; 1e-7 and abs(F.max() + 2*C - 3) &lt; 2e-5</code></pre>
+      <pre class="code-out"><code>60도에서 놓으면: 처음 1/2 mg, 바닥 2 mg
+90도에서 놓으면: 처음 0 mg, 바닥 3 mg
+p의 차 = q_e grad(chi): True, 전자 1 T: 1.7588e+11 rad/s
+진폭      주기  장력 최소   최대  에너지 오차 &lt; 1e-10
+ 30도  6.392568    0.8660   1.2679   True
+ 60도  6.743001    0.5000   2.0000   True
+ 90도  7.416299    0.0000   3.0000   True
+120도  8.626063   -0.5000   4.0000   True
+170도 15.326968   -0.9848   4.9696   True</code></pre>
+      <p class="code-note">첫 두 줄은 손 계산의 결과 문단과 같다. 셋째 줄은 두 정준 운동량의 차가 \(q_e\nabla\chi\)라는 확인이고, 두 라그랑지안이 모두 로런츠 힘의 식을 준다는 것은 <code>assert</code>가 확인했다. 표의 주기는 진폭이 커질수록 \(2\pi = 6.283\)에서 멀어지고, 완전 타원 적분 \(4K(k)\), \(k = \sin(\theta_0/2)\)(<a href="../../math-phys/chapters/ch11.html#eq-pendulum-period">학부 11장의 진자의 주기</a>)와 \(10^{-7}\) 안에서 같다. 장력의 최소는 놓는 순간의 \(\cos\theta_0\), 최대는 바닥의 \(3 - 2\cos\theta_0\)이다(\(mg\) 단위). 120도와 170도에서는 최소가 음수다. 줄이라면 느슨해지므로 이 두 줄은 줄 대신 가벼운 막대를 쓴 진자의 값이다.</p>
+    </div>
+    <p>코드의 <code>euler_lagrange</code>와 <code>rk4</code>는 뒤의 장이 그대로 다시 적어 쓴다. 라그랑지안을 이중 진자의 것으로 바꾸고 상태를 네 수로 늘리면 아래 실험의 운동이 나온다. 처음 각을 아주 조금 바꾸었을 뿐인데 운동이 금세 달라지는 까닭은 11장의 주제다.</p>
+    <div data-sim="double-pendulum" data-title="이중 진자: 같은 방정식, 거의 같은 출발" data-note="해볼 것: 이 실험은 본문의 운동 방정식을 m₁ = m₂, l₁ = l₂로 놓고 푼 것이다. 처음 각이 백만분의 1만큼 다른 두 진자가 언제부터 눈에 띄게 갈라지는지 보고, 두 각을 20° 안쪽으로 줄이면 어떻게 되는지 견주어 보자."></div>
+  </section>
+
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>홀로노믹 구속 \(f_\alpha(\mathbf r, t) = 0\)이 \(k\)개면 자유도는 \(3N - k\)이고, 그만큼의 일반화 좌표로 \(\mathbf r_a(q, t)\)를 적는다. <b>가상 변위</b>는 시각을 고정한 변위라서, 구속이 움직이면 실제 변위와 다르다.</li>
+      <li>뉴턴 법칙에 <b>이상 구속</b>(가상 일의 합이 0)이라는 가정을 더하면 달랑베르 원리가 되고, \(\delta q_i\)가 독립이면 \(\frac{\mathrm d}{\mathrm dt}\frac{\partial T}{\partial\dot q_i} - \frac{\partial T}{\partial q_i} = Q_i\)가 나온다. 힘이 퍼텐셜에서 나오면 \(L = T - V\)의 라그랑주 방정식이다. \(T\)는 관성계의 속도로 만든다.</li>
+      <li>라그랑주 방정식은 좌표를 가리지 않는다. 회전하는 좌표로 \(L\)을 적으면 코리올리 힘과 원심력이 저절로 나온다.</li>
+      <li>\(L\)과 \(L + \mathrm dF(q, t)/\mathrm dt\)는 같은 운동 방정식을 준다. 작용은 끝점의 값만큼, 정준 운동량은 \(\partial F/\partial q_i\)만큼 바뀐다.</li>
+      <li>구속력을 알고 싶으면 그 좌표를 남기고 \(L + \sum_\alpha\lambda_\alpha f_\alpha\)를 쓴다. 이상 구속의 구속력은 \(\lambda_\alpha\)가 아니라 \(\sum_\alpha\lambda_\alpha\,\partial f_\alpha/\partial q_i\)다. \(\theta_0\)에서 놓은 진자의 장력은 \(mg(3\cos\theta - 2\cos\theta_0)\)이다.</li>
+      <li>느린 전하의 라그랑지안은 \(\tfrac12m\mathbf v^2 - q_e\phi + q_e\mathbf v\cdot\mathbf A\)이고 정준 운동량은 \(m\mathbf v + q_e\mathbf A\)다. 게이지 변환은 \(q_e\chi\)의 전미분을 더하는 것이라 운동은 그대로고 정준 운동량만 바뀐다.</li>
+      <li>속도에 비례하는 저항은 오른쪽에 \(-\partial\mathcal F/\partial\dot q_i\)로 넣고, \(L\)에 시간이 직접 없으면 에너지 함수는 \(2\mathcal F\)의 빠르기로 준다.</li>
+      <li>실제 운동은 작용을 정지시킬 뿐이다. 진동자에서는 시간 간격이 \(\pi/\omega\)를 넘으면 작용이 최소가 아니라 안장점이다.</li>
+    </ol>
+    <div class="callout deep" data-later="qm-grad"><strong>다음에 쓰이는 곳: 『양자역학 (대학원)』</strong><p>라그랑지안에 \(\mathrm dF/\mathrm dt\)를 더하는 일은 고전역학에서는 아무것도 바꾸지 않지만 양자역학에서는 파동함수에 위상 \(e^{\mathrm iF/\hbar}\)를 곱하는 일이 된다. \(F = q_e\chi\)이면 <a href="../../qm-grad/chapters/ch09.html#thm-gauge-covariance-schrodinger">9장의 게이지 공변성</a>에 나오는 위상이다. 확률은 바뀌지 않는다. 그 책은 이 장을 읽지 않아도 읽힌다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>그 책의 1장에서 좌표의 번호 \(i\)를 공간의 점 \(\mathbf x\)로 바꾸면 \(q_i(t)\)는 장 \(\varphi(\mathbf x, t)\)가 되고 오일러-라그랑주 식은 장의 방정식이 된다(이 책 12장도 용수철 사슬에서 같은 일을 한다). 전미분을 더하는 자유도 그대로 남는다. 그 책은 필요한 것을 처음부터 다시 세우므로 이 책을 먼저 읽지 않아도 된다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. 진자를 \(L = \tfrac12ml^2\dot\theta^2 + mgl\cos\theta\)로 적었다. 이 라그랑지안의 라그랑주 방정식만으로 줄의 장력을 구할 수 있는가?</p><div class="opts">
+        <button class="opt">있다. 정준 운동량 \(ml^2\dot\theta\)가 장력이다</button>
+        <button class="opt">있다. \(\theta\)의 방정식에 장력이 들어 있다</button>
+        <button class="opt" data-correct>없다. 길이를 변수로 남기고 승수를 붙이거나 뉴턴 법칙으로 돌아가야 한다</button>
+        <button class="opt">없다. 장력은 라그랑주 역학으로는 구할 수 없다</button>
+      </div><div class="quiz-exp">\(r = l\)을 미리 넣으면 \(r\) 방향의 식이 사라진다. 장력은 그 방향의 힘이므로 남은 식 어디에도 없다. \(r\)을 남기고 \(\lambda(r - l)\)을 더하면 \(\lambda\)로 나온다(<a class="ref" href="#calc-pendulum-multiplier-tension"></a>). \(\theta\)의 방정식에 들어가는 것은 중력의 접선 성분뿐이다.</div></div>
+      <div class="quiz-q"><p>2. 일정한 각속도로 도는 매끄러운 막대 위의 구슬에서, 막대가 미는 힘에 대해 옳은 것은?</p><div class="opts">
+        <button class="opt">실제로 한 일도 가상 일도 0이다</button>
+        <button class="opt" data-correct>실제로 한 일은 0이 아니지만 가상 일은 0이다</button>
+        <button class="opt">실제로 한 일은 0이지만 가상 일은 0이 아니다</button>
+        <button class="opt">가상 일이 0이 아니므로 이상 구속이 아니다</button>
+      </div><div class="quiz-exp">가상 변위는 시각을 고정하므로 막대를 따라가고 힘에 수직이다. 실제 변위에는 막대가 돌아간 만큼이 더 들어 있어 힘이 일을 한다. 라그랑주 방정식에 필요한 것은 가상 일이 0이라는 것뿐이다.</div></div>
+      <div class="quiz-q"><p>3. 라그랑주 방정식의 유도에서 \(\delta q_i\)의 계수를 <b>하나씩</b> 0으로 놓는 단계가 쓰는 가정은?</p><div class="opts">
+        <button class="opt">구속력의 가상 일이 0이다</button>
+        <button class="opt" data-correct>구속이 홀로노믹이다</button>
+        <button class="opt">힘이 퍼텐셜에서 나온다</button>
+        <button class="opt">구속이 시간에 기대지 않는다</button>
+      </div><div class="quiz-exp">홀로노믹이라야 \(\delta q_i\)를 서로 상관없이 고를 수 있다. 첫째 가정은 그보다 앞에서 구속력을 지울 때, 셋째는 끝에서 \(L = T - V\)로 묶을 때 쓴다. 넷째는 어디에도 쓰지 않는다.</div></div>
+      <div class="quiz-q"><p>4. 같은 진자의 구속을 \(f = r - l\) 대신 \(\tilde f = \tfrac12(r^2 - l^2)\)으로 적었다. 새 승수 \(\tilde\lambda\)는?</p><div class="opts">
+        <button class="opt">\(\tilde\lambda = \lambda\)</button>
+        <button class="opt" data-correct>\(\tilde\lambda = \lambda/l\)</button>
+        <button class="opt">\(\tilde\lambda = l\lambda\)</button>
+        <button class="opt">\(\tilde\lambda = 2\lambda\)</button>
+      </div><div class="quiz-exp">구속력 \(Q_r^{\mathrm c}\)는 구속을 어떻게 적든 같다. \(\partial\tilde f/\partial r = r = l\)이므로 \(\tilde\lambda l = \lambda\)다. 승수의 단위까지 달라졌다.</div></div>
+      <div class="quiz-q"><p>5. \(L = \tfrac12m(\dot r^2 + r^2\dot\phi^2) - V(r)\)에서 \(r\)의 운동 방정식의 \(\partial L/\partial r\)은? 각운동량은 \(\ell = mr^2\dot\phi\)다.</p><div class="opts">
+        <button class="opt">\(-V'(r)\). 운동 에너지는 속도의 함수다</button>
+        <button class="opt">\(-\ell^2/(mr^3) - V'(r)\). \(\dot\phi = \ell/(mr^2)\)를 넣고 미분한다</button>
+        <button class="opt" data-correct>\(mr\dot\phi^2 - V'(r)\). \(\dot\phi\)를 고정하고 미분한다</button>
+        <button class="opt">\(mr\dot\phi^2 + 2mr\dot\phi - V'(r)\)</button>
+      </div><div class="quiz-exp">\(\partial/\partial r\)에서는 \(\dot\phi\)를 고정한다. 그 뒤에 \(\dot\phi = \ell/(mr^2)\)를 넣으면 \(+\ell^2/(mr^3)\)로 바깥쪽 힘이다. 먼저 넣고 미분하면 부호가 반대가 된다.</div></div>
+      <div class="quiz-q"><p>6. 전자기장 속의 전하에서 게이지를 바꾸어도 값이 같은 것은?</p><div class="opts">
+        <button class="opt">라그랑지안 \(L\)</button>
+        <button class="opt">정준 운동량 \(\mathbf p\)</button>
+        <button class="opt">작용 \(S\)</button>
+        <button class="opt" data-correct>\(\mathbf p - q_e\mathbf A\)</button>
+      </div><div class="quiz-exp">\(\mathbf p - q_e\mathbf A = m\mathbf v\)는 운동학적 운동량이고 잴 수 있다. \(L\)은 전미분만큼, \(S\)는 끝점의 \(q_e\chi\)만큼, \(\mathbf p\)는 \(q_e\nabla\chi\)만큼 바뀐다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+    <div class="prob" id="prob-constraint-counting" data-level="1"><p>다음 계의 자유도를 세고, 구속이 홀로노믹인지, 시간에 기대는지 말하라. (가) 나선 모양의 고정된 철사에 꿴 구슬 (나) 평면 위를 미끄러지는, 가벼운 막대로 이은 두 질점 (다) 정해진 각 \(\omega t\)로 도는 곧은 철사에 꿴 구슬 두 개(평면 운동) (라) 평평한 바닥을 미끄러지지 않고 구르는 공</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 좌표 3, 구속 2로 자유도는 1이다. 홀로노믹이고 시간에 기대지 않는다.</p>
+        <p>(나) 평면에서 좌표 4, 길이 구속 1로 3이다. 질량 중심의 두 좌표와 막대의 방향을 쓰면 된다. 홀로노믹이다.</p>
+        <p>(다) 평면에서 좌표 4, 구속은 \(y_a\cos\omega t - x_a\sin\omega t = 0\) 둘로 2다. 홀로노믹이지만 시간에 기댄다.</p>
+        <p>(라) 배치에는 접점의 두 좌표와 공의 방향 셋, 모두 다섯 수가 든다. 구름은 접점의 속도 두 성분이 0이라는 구속인데 적분되지 않는다(원판과 같은 까닭이다). 비홀로노믹이라 좌표는 줄지 않고, 순간마다 허락된 속도의 방향만 셋으로 준다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-atwood-elevator" data-level="1"><p>승강기 천장에 가벼운 도르래를 달고 가벼운 줄 양쪽에 \(m_1 = 1.2\ \text{kg}\), \(m_2 = 1.0\ \text{kg}\)을 매달았다. 승강기는 위로 \(a_0 = 2.00\ \text{m/s}^2\)로 가속한다. 바닥(관성계)에서 잰 두 물체의 높이 \(z_1, z_2\)를 좌표로 두고 승수로 장력과 두 가속도를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>도르래의 높이를 \(Z(t)\), \(\ddot Z = a_0\)이라 하면 줄의 길이가 일정하다는 구속은 \(f = z_1 + z_2 - 2Z(t) + \text{상수} = 0\)이다. 시간에 기대는 홀로노믹 구속이다.</p>
+        <div class="formula">\[ \begin{aligned} m_1\ddot z_1 + m_1g &= \lambda \\ m_2\ddot z_2 + m_2g &= \lambda \\ \ddot z_1 + \ddot z_2 &= 2a_0 \end{aligned} \]</div>
+        <p>앞의 두 식에서 \(\ddot z_i = \lambda/m_i - g\)이고 셋째 식에 넣으면 \(\lambda = 2m_1m_2(g + a_0)/(m_1 + m_2)\)이다. \(\lambda\)는 두 물체를 위로 당기는 힘, 곧 장력이다.</p>
+        <p>\(\lambda = 2.4\times11.807/2.2\ \text{N} = 12.9\ \text{N}\), \(\ddot z_1 = 0.93\ \text{m/s}^2\), \(\ddot z_2 = 3.07\ \text{m/s}^2\)이다. 무거운 쪽도 바닥에서 보면 위로 가속한다. 중력 가속도가 \(g + a_0\)으로 커진 멈춘 승강기와 같은 장력이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-parabolic-wire-normal-force" data-level="2"><p>연직면의 매끄러운 철사 \(z = x^2/(2a)\)에 꿴 구슬(질량 \(m\))을 높이 \(h_0\)에서 가만히 놓았다. \(x, z\)를 모두 좌표로 두고 철사가 구슬을 미는 힘의 크기를 \(x\)와 \(\dot x\)로 나타내고, 바닥에서의 값을 구하라. \(m = 1.0\ \text{kg}\), \(a = 1.0\ \text{m}\), \(h_0 = 0.50\ \text{m}\)이면?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(f = z - x^2/(2a)\), \(L = \tfrac12m(\dot x^2 + \dot z^2) - mgz\)에서 \(m\ddot x = -\lambda x/a\), \(m\ddot z + mg = \lambda\)이다. 구속을 두 번 미분하면 \(\ddot z = (\dot x^2 + x\ddot x)/a\)이므로</p>
+        <div class="formula">\[ \lambda\Big(1 + \frac{x^2}{a^2}\Big) = m\Big(g + \frac{\dot x^2}a\Big) \]</div>
+        <p>이다. 힘은 벡터 \(\lambda(-x/a, 1)\)이고 크기는 \(\lambda\sqrt{1 + x^2/a^2} = m(g + \dot x^2/a)/\sqrt{1 + x^2/a^2}\)이다. \(\lambda\) 자체는 힘의 연직 성분일 뿐이다.</p>
+        <p>바닥에서는 \(x = 0\), \(\dot x^2 = 2gh_0\)이므로 \(mg(1 + 2h_0/a) = 2mg = 19.6\ \text{N}\)이다. 바닥의 곡률 반지름이 \(a\)이므로 \(mg + mv^2/a\)와 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-spherical-pendulum" data-level="2"><p>길이 \(l\)인 진자가 연직면에 매이지 않고 움직인다. 아래에서 잰 각 \(\theta\)와 방위각 \(\phi\)로 \(L\)을 적고, (가) \(\theta = \theta_0\)으로 일정한 원뿔 진자의 \(\dot\phi\)를 구하라. (나) 그 둘레에서 \(\theta\)가 작게 흔들리는 각진동수 \(\Omega_\theta\)를 구하라. (다) \(\theta_0 \to 0\)에서 \(\Omega_\theta/\dot\phi\)는 얼마이고, 왜 그런가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <div class="formula">\[ \begin{aligned} L = {}&\tfrac12ml^2\big(\dot\theta^2 + \sin^2\!\theta\,\dot\phi^2\big) \\ &+ mgl\cos\theta \end{aligned} \]</div>
+        <p>(가) \(\theta\)의 식은 \(\ddot\theta = \sin\theta\cos\theta\,\dot\phi^2 - (g/l)\sin\theta\)이다. 오른쪽이 0이려면 \(\dot\phi^2 = g/(l\cos\theta_0)\)이다.</p>
+        <p>(나) \(\phi\)의 식에서 \(c = \sin^2\!\theta\,\dot\phi\)가 일정하다. <b>운동 방정식에</b> 넣으면 \(\ddot\theta = c^2\cos\theta/\sin^3\!\theta - (g/l)\sin\theta\)이고, 오른쪽을 \(\theta\)로 미분하면</p>
+        <div class="formula">\[ -c^2\,\frac{\sin^2\!\theta + 3\cos^2\!\theta}{\sin^4\!\theta} - \frac gl\cos\theta \]</div>
+        <p>이다. \(c^2 = \sin^4\!\theta_0\;g/(l\cos\theta_0)\)을 넣으면</p>
+        <div class="formula">\[ \Omega_\theta^2 = \frac gl\,\frac{1 + 3\cos^2\!\theta_0}{\cos\theta_0} \]</div>
+        <p>이다. \(\theta_0 = 60°\)이면 \(\dot\phi = 1.414\sqrt{g/l}\), \(\Omega_\theta = 1.871\sqrt{g/l}\)이다.</p>
+        <p>(다) \(\Omega_\theta/\dot\phi = \sqrt{1 + 3\cos^2\!\theta_0} \to 2\)다. 작은 각에서는 평면의 등방 진동자라 궤도가 중심이 원점인 타원이고, 한 바퀴 도는 동안 중심에서 두 번 멀어진다. 각이 커지면 2에서 벗어나므로 타원이 천천히 돈다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-bead-vertical-rotating-rod" data-level="2"><p>매끄러운 막대가 원점을 지나 연직면에서 일정한 각속도 \(\omega\)로 돈다(\(t = 0\)에 수평, 위로 올라가는 쪽). 질량 \(m\)인 구슬이 \(t = 0\)에 원점에서 막대를 따라 속도 \(v_0\)으로 나간다. (가) \(r(t)\)를 구하라. (나) \(r\)이 지수 함수로 커지지 않는 \(v_0\)과 그때의 궤도를 구하라. (다) 그때 막대가 미는 힘을 승수로 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 관성계의 속도로 \(L = \tfrac12m(\dot r^2 + \omega^2r^2) - mgr\sin\omega t\)이고 \(\ddot r = \omega^2r - g\sin\omega t\)이다. 특수해는 \(\big(g/(2\omega^2)\big)\sin\omega t\)이고, 처음 조건을 맞추면</p>
+        <div class="formula">\[ \begin{aligned} r = {}&\frac g{2\omega^2}\sin\omega t \\ &+ \Big(\frac{v_0}\omega - \frac g{2\omega^2}\Big)\sinh\omega t \end{aligned} \]</div>
+        <p>(나) \(v_0 = g/(2\omega)\)이면 \(r = \big(g/(2\omega^2)\big)\sin\omega t\)다. 막대의 각이 \(\omega t\)이므로 궤도는 원점에서 수평 방향에 접하고 지름이 \(g/(2\omega^2)\)인 원이다. \(\omega = 2.0\ \text{rad/s}\)이면 지름은 1.23 m다.</p>
+        <p>(다) 각 \(\varphi\)를 좌표로 남기고 \(f = \varphi - \omega t\)를 건다. \(\varphi\)의 식은 \(\frac{\mathrm d}{\mathrm dt}(mr^2\dot\varphi) + mgr\cos\varphi = \lambda\)이다. \(\lambda\)는 토크이므로 힘은 \(F_N = \lambda/r = 2m\omega\dot r + mg\cos\omega t = 2mg\cos\omega t\)다. 출발할 때 \(2mg\)로 밀어 올려 위로 가속도 \(g\)를 주는데, 구슬은 이 원을 중심각의 각속도 \(2\omega\)로 돌므로 구심 가속도가 \(\big(g/(4\omega^2)\big)(2\omega)^2 = g\)로 맞는다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-crossed-fields-drift" data-level="2"><p>균일한 전기장 \(\mathbf E = E\hat{\mathbf x}\)와 자기장 \(\mathbf B = B\hat{\mathbf z}\) 안에서 전하 \(q_e\), 질량 \(m\)이 원점에 멈춰 있다가 움직이기 시작한다. \(\phi = -Ex\), \(\mathbf A = (0, Bx, 0)\)으로 \(L\)을 적어 운동을 구하고, 평균 속도가 전하와 질량에 기대지 않음을 보여라. 전자, \(E = 1.0\ \text{kV/m}\), \(B = 10\ \text{mT}\)이면 평균 속력과 \(x\) 방향으로 움직이는 폭은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(L = \tfrac12m(\dot x^2 + \dot y^2) + q_eEx + q_eBx\dot y\)이다. \(y\)가 들어 있지 않으므로 \(m\dot y + q_eBx\)가 일정하고, 처음 조건에서 0이다. \(\omega_{\mathrm c} = q_eB/m\)으로 \(\dot y = -\omega_{\mathrm c}x\)를 \(x\)의 식 \(m\ddot x = q_eE + q_eB\dot y\)에 넣으면 \(\ddot x = q_eE/m - \omega_{\mathrm c}^2x\)이다.</p>
+        <div class="formula">\[ \begin{aligned} x &= \frac E{B\omega_{\mathrm c}}(1 - \cos\omega_{\mathrm c}t) \\ \dot y &= -\frac EB(1 - \cos\omega_{\mathrm c}t) \end{aligned} \]</div>
+        <p>사이클로이드다. 평균 속도는 \(-(E/B)\hat{\mathbf y} = \mathbf E\times\mathbf B/B^2\)으로 \(q_e\)도 \(m\)도 없다. 평균 속력은 \((1.0\times10^3)/(1.0\times10^{-2})\ \text{m/s} = 1.0\times10^5\ \text{m/s}\)이고, \(\lvert\omega_{\mathrm c}\rvert = 1.76\times10^9\ \text{rad/s}\)이므로 폭은 \(2E/(B\lvert\omega_{\mathrm c}\rvert) = 0.114\ \text{mm}\)다. 전자는 \(-x\)쪽으로 치우친다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-relative-damper" data-level="2"><p>마찰 없는 직선 위의 두 수레 \(m_1 = 1.0\ \text{kg}\), \(m_2 = 3.0\ \text{kg}\)이 상대 속도에 비례하는 저항(계수 \(c = 0.60\ \text{kg/s}\))을 주는 완충기로 이어져 있다. \(\mathcal F\)를 적고 전체 운동량이 보존됨을 보인 뒤, 상대 속도가 \(1/e\)로 줄 때까지의 시간과 처음 상대 속도가 \(2.0\ \text{m/s}\)일 때 끝내 잃는 에너지를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\mathcal F = \tfrac12c(\dot x_1 - \dot x_2)^2\)이므로 \(m_1\ddot x_1 = -c(\dot x_1 - \dot x_2)\), \(m_2\ddot x_2 = +c(\dot x_1 - \dot x_2)\)이다. 더하면 \(m_1\dot x_1 + m_2\dot x_2\)가 일정하다. \(\mathcal F\)가 속도의 <b>차</b>에만 기대기 때문이다.</p>
+        <p>환산 질량 \(\mu = m_1m_2/(m_1 + m_2) = 0.75\ \text{kg}\)으로 상대 속도는 \(\dot u = -(c/\mu)u\)를 따르고, 시간은 \(\mu/c = 1.25\ \text{s}\)다.</p>
+        <p>잃는 에너지는 \(\int_0^\infty2\mathcal F\,\mathrm dt = \int_0^\infty cu_0^2e^{-2ct/\mu}\,\mathrm dt = \tfrac12\mu u_0^2 = 1.5\ \text{J}\)로, \(c\)와 상관없이 상대 운동의 에너지 전부다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-rolling-coin-circle" data-level="2"><p><a class="ref" href="#ex-nonholonomic-rolling-disk"></a>의 원판(질량 \(m\), 구르는 축의 관성 모멘트 \(I\), 지름 축의 관성 모멘트 \(I_{\mathrm d}\))의 운동 방정식을 식 <a class="ref" href="#eq-multiplier-velocity-constraint"></a>로 세워 풀고, 필요한 마찰력을 구하라. 속력 \(0.50\ \text{m/s}\), \(\dot\theta = 5.0\ \text{rad/s}\)이면 궤도의 반지름과 필요한 \(\mu_s\)는?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(L = \tfrac12m(\dot x^2 + \dot y^2) + \tfrac12I\dot\varphi^2 + \tfrac12I_{\mathrm d}\dot\theta^2\)이고, 식 <a class="ref" href="#eq-rolling-disk-constraint"></a>의 계수를 읽으면</p>
+        <div class="formula">\[ \begin{aligned} m\ddot x &= \lambda_1 \\ m\ddot y &= \lambda_2 \\ I\ddot\varphi &= -R(\lambda_1\cos\theta + \lambda_2\sin\theta) \\ I_{\mathrm d}\ddot\theta &= 0 \end{aligned} \]</div>
+        <p>이다. 구속을 미분하면 \(\ddot x\cos\theta + \ddot y\sin\theta = R\ddot\varphi\)이므로 셋째 식은 \((I + mR^2)\ddot\varphi = 0\)이 된다. 속력 \(v = R\dot\varphi\)와 \(\dot\theta\)가 모두 일정하고, 궤도는 반지름 \(v/\dot\theta\)인 원이다.</p>
+        <p>마찰력 \((\lambda_1, \lambda_2) = m(\ddot x, \ddot y)\)는 나아가는 방향에 수직이고 크기는 \(mv\dot\theta\)다. 반지름은 \(0.10\ \text{m}\)이고 \(\mu_s \ge v\dot\theta/g = 2.5/9.807 = 0.255\)이다. 실제 동전은 기울어지며 돌기 때문에 곧게 선 원판은 어림일 뿐이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-double-pendulum" data-level="2"><p>[코드] \(m_1 = m_2\), \(l_1 = l_2\)인 이중 진자의 식 <a class="ref" href="#eq-double-pendulum-eom"></a>을 질량 행렬로 풀어 적분하라(단위는 \(m = l = g = 1\)). (가) \(\theta_2 = \pm\sqrt2\,\theta_1\)로 작게 벌려 놓으면 하나의 진동수로만 흔들린다. 두 진동수를 구하라. (나) 120°와 \(-20°\)에서 놓고 걸음을 줄여 가며 에너지의 오차를 보아라. (→ 5장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <pre><code class="language-python">import numpy as np
+
+def acc(s):
+    """이중 진자의 각가속도. m = l = g = 1, s = (th1, th2, w1, w2)"""
+    c, sn = np.cos(s[0] - s[1]), np.sin(s[0] - s[1])
+    M = np.array([[2, c], [c, 1]])
+    F = np.array([-s[3]**2*sn - 2*np.sin(s[0]),
+                  s[2]**2*sn - np.sin(s[1])])
+    return np.linalg.solve(M, F)
+
+def rk4(f, y, h, n):
+    out = [np.array(y, float)]
+    for _ in range(n):
+        y = out[-1]
+        k1 = f(y)
+        k2 = f(y + h/2*k1)
+        k3 = f(y + h/2*k2)
+        k4 = f(y + h*k3)
+        out.append(y + h/6*(k1 + 2*k2 + 2*k3 + k4))
+    return np.array(out)
+
+def energy(s):
+    a, b, u, w = s.T
+    return (u**2 + w**2/2 + u*w*np.cos(a - b)
+            - 2*np.cos(a) - np.cos(b))
+
+f = lambda s: np.concatenate([s[2:], acc(s)])
+h = 0.01
+# 1) 작은 진폭: th2 = +-sqrt(2) th1로 놓으면 모드 하나만 흔들린다
+for sign in (1, -1):
+    s = rk4(f, [1e-3, sign*np.sqrt(2)*1e-3, 0, 0], h, 400)
+    k = np.argmax(s[:, 0] &lt; 0)
+    w = 2*np.pi/(4*(k*h - s[k, 0]/s[k, 2]))
+    print(f"th2/th1 = {sign*np.sqrt(2):+.3f}: omega = {w:.4f}")
+    assert abs(w - np.sqrt(2 - sign*np.sqrt(2))) &lt; 1e-4  # 검산
+
+# 2) 큰 진폭 (120도, -20도): 걸음을 반으로 줄이며 에너지를 본다
+y0 = [np.radians(120), np.radians(-20), 0, 0]
+err = [np.max(abs(energy(rk4(f, y0, h/2**i, 1000*2**i))
+                  - energy(np.array([y0])))) for i in range(3)]
+print("에너지 오차 1e-3 미만:", [bool(e &lt; 1e-3) for e in err])
+print("걸음을 반으로 줄이면 10배 넘게 줄어듦:",
+      bool(err[0]/err[1] &gt; 10 and err[1]/err[2] &gt; 10))</code></pre>
+        <pre class="code-out"><code>th2/th1 = +1.414: omega = 0.7654
+th2/th1 = -1.414: omega = 1.8478
+에너지 오차 1e-3 미만: [True, True, True]
+걸음을 반으로 줄이면 10배 넘게 줄어듦: True</code></pre>
+        <p>(가) 두 추가 같은 쪽으로 흔들리는 느린 모드가 \(\sqrt{2 - \sqrt2} = 0.7654\), 반대쪽으로 흔들리는 빠른 모드가 \(\sqrt{2 + \sqrt2} = 1.8478\)이다. 진폭의 비 \(\pm\sqrt2\)가 어디서 나오는지는 <a href="ch05.html#calc-double-pendulum-modes">5장의 이중 진자의 모드</a>에서 손으로 구한다.</p>
+        <p>(나) 큰 진폭에는 견줄 해가 없지만 에너지는 일정해야 한다. 걸음을 반으로 줄일 때마다 오차가 10배 넘게 줄어드는 것이 방정식과 적분기가 맞다는 증거다(RK4의 오차가 \(h^4\)에 비례하므로 \(2^4 = 16\)배에 가까워야 한다).</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-spring-pendulum-limit" data-level="3"><p>[코드] 줄의 장력을 승수로 적는 대신, 줄을 아주 뻣뻣한 용수철(상수 \(k\), 자연 길이 \(l\))로 보면 힘은 \(k(r - l)\)로 바로 읽힌다. \(60°\)에서 놓은 진자의 바닥의 힘과 주기가 \(k \to \infty\)에서 <a class="ref" href="#calc-pendulum-multiplier-tension"></a>의 값과 1.8절의 주기로 가는지 확인하라. \(k\)가 클 때 걸음을 어떻게 잡아야 하는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(L = \tfrac12m(\dot r^2 + r^2\dot\theta^2) + mgr\cos\theta - \tfrac12k(r - l)^2\)이다. \(m = l = g = 1\)로 두면 \(\ddot r = r\dot\theta^2 + \cos\theta - k(r - 1)\), \(r\ddot\theta = -2\dot r\dot\theta - \sin\theta\)이다. 지름 방향의 진동수가 \(\sqrt k\)이므로 걸음은 \(1/\sqrt k\)보다 훨씬 작아야 한다.</p>
+        <pre><code class="language-python">import numpy as np
+
+def rk4(f, y, h, n):
+    out = [np.array(y, float)]
+    for _ in range(n):
+        y = out[-1]
+        k1 = f(y)
+        k2 = f(y + h/2*k1)
+        k3 = f(y + h/2*k2)
+        k4 = f(y + h*k3)
+        out.append(y + h/6*(k1 + 2*k2 + 2*k3 + k4))
+    return np.array(out)
+
+def rhs(s, k):                        # s = (r, th, rdot, w)
+    r, th, u, w = s                   # m = l = g = 1
+    return np.array([u, w, r*w**2 + np.cos(th) - k*(r - 1),
+                     -(2*u*w + np.sin(th))/r])
+
+a = np.pi/3
+print("     k  바닥의 힘    r - 1     주기")
+for k in (1e2, 1e3, 1e4):
+    h = 0.1/np.sqrt(k)                # 빠른 진동의 주기보다 짧게
+    r0 = 1 + np.cos(a)/k              # 놓는 순간의 장력 1/2에 맞춤
+    s = rk4(lambda s: rhs(s, k), [r0, a, 0, 0], h, int(1.9/h))
+    r, th, u, w = s.T
+    E = (u**2 + r**2*w**2)/2 - r*np.cos(th) + k*(r - 1)**2/2
+    assert np.ptp(E) &lt; 1e-5           # 검산: 에너지 보존
+    j = np.argmax(th &lt; 0)             # 바닥을 막 지난 걸음
+    F, P = k*(r[j] - 1), 4*(j*h - th[j]/w[j])
+    print(f"{k:6.0f} {F:10.4f} {F/k:8.5f} {P:8.4f}")
+assert abs(F - 2) &lt; 1e-3 and abs(P - 6.743001) &lt; 2e-3</code></pre>
+        <pre class="code-out"><code>     k  바닥의 힘    r - 1     주기
+   100     2.0057  0.02006   6.8208
+  1000     1.9985  0.00200   6.7508
+ 10000     2.0002  0.00020   6.7438</code></pre>
+        <p>늘어난 길이 \(r - 1\)은 0으로 가지만 그 \(k\)배는 2로 간다. 승수는 "늘어남 0 곱하기 세기 무한대"의 극한이다. 주기는 \(6.7430\)으로 간다. \(r\)을 정확히 1에서 놓으면 처음 힘이 평형과 맞지 않아 줄이 진동수 \(\sqrt k\)로 떨고, 힘은 평균만 승수의 값과 같다(\(k = 10^4\)이면 바닥 둘레에서 1.5와 2.5 사이를 오간다). 뻣뻣한 용수철로 구속을 흉내 내려면 짧은 걸음과 맞춘 처음 조건이 필요하고, 승수는 그 수고를 없앤다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-canonical-momenta-two-gauges" data-level="2"><p><a class="ref" href="#calc-gauge-lagrangian-total-derivative"></a>의 전하가 중심 \((X_{\mathrm c}, Y_{\mathrm c})\), 반지름 \(\rho\)인 원을 돈다(\(q_eB \gt 0\)). \(L_1\)에는 \(y\)가, 극좌표로 쓴 \(L_2\)에는 원점 둘레의 각이 들어 있지 않다. 이 둘에 짝인 보존량을 \(X_{\mathrm c}, Y_{\mathrm c}, \rho\)로 나타내고 뜻을 말하라. (→ 2장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\omega_{\mathrm c} = q_eB/m\)으로 \(x = X_{\mathrm c} + \rho\cos\omega_{\mathrm c}t\), \(y = Y_{\mathrm c} - \rho\sin\omega_{\mathrm c}t\)가 운동 방정식을 만족한다.</p>
+        <p>\(L_1\)에서 \(p_y = m\dot y + q_eBx = -q_eB\rho\cos\omega_{\mathrm c}t + q_eBx = q_eBX_{\mathrm c}\)이다. 운동량이라고 부르지만 재는 것은 원의 <b>중심의 자리</b>다.</p>
+        <p>\(L_2\)에서 각에 짝인 운동량은 \(m(x\dot y - y\dot x) + \tfrac12q_eB(x^2 + y^2)\)이고, 해를 넣으면 시간에 기대는 항이 지워져</p>
+        <div class="formula">\[ \tfrac12q_eB\big(X_{\mathrm c}^2 + Y_{\mathrm c}^2 - \rho^2\big) \]</div>
+        <p>이다. 원이 원점을 둘러싸면 음수, 벗어나 있으면 양수다. \(x\) 방향으로 옮기는 대칭도 있으므로 \(Y_{\mathrm c}\)도 보존되지만, \(L_1\)에서는 이 이동이 \(L_1\)을 전미분만큼 바꾼다. 이런 대칭까지 보존량을 주게 하는 것이 <a href="ch02.html#thm-noether-mechanics">2장의 뇌터 정리</a>다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-sphere-particle-multiplier" data-level="3"><p>힘을 받지 않는 질점이 반지름 \(R\)인 매끄러운 구면에 매여 있다. 직교 좌표 \(\mathbf x\)와 구속 \(f = \mathbf x^2 - R^2\)으로 (가) 승수를 속도로 구하고 궤도가 큰 원임을 보여라. (나) 구속을 \(\lvert\mathbf x\rvert - R\)로 적으면 승수는? (다) \(\mathbf p = m\dot{\mathbf x}\)로 적을 때, 구속이 모든 시각에 지켜지려면 처음의 \(\mathbf x, \mathbf p\)가 만족해야 하는 조건을 모두 적어라. (→ 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(m\ddot{\mathbf x} = 2\lambda\mathbf x\)이다. \(f = 0\)을 두 번 미분하면 \(\mathbf x\cdot\ddot{\mathbf x} + \dot{\mathbf x}^2 = 0\)이므로 \(2\lambda R^2/m = -v^2\), 곧 \(\lambda = -mv^2/(2R^2)\)이다. 힘은 중심을 향하므로 \(\mathbf x\times\dot{\mathbf x}\)가 일정하고, 궤도는 원점을 지나고 이 벡터에 수직인 평면과 구면이 만나는 큰 원이다. \(v\)도 일정하다.</p>
+        <p>(나) 기울기가 \(\mathbf x/R\)이므로 \(\lambda = -mv^2/R\)이다. 힘 \(-mv^2\mathbf x/R^2\)은 (가)와 같다.</p>
+        <p>(다) 처음에 \(\mathbf x^2 = R^2\)인 것만으로는 모자란다. 한 번 미분한 \(\mathbf x\cdot\mathbf p = 0\)도 만족해야 한다. 두 번 미분한 조건은 처음 값을 더 묶지 않고 승수를 \(\lambda = -\mathbf p^2/(2mR^2)\)로 정한다. 조건 하나가 위치와 운동량의 조건 <b>한 쌍</b>이 되는 것이 <a href="ch13.html#def-dirac-bracket">13장의 디랙 괄호</a>의 출발점이다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>
