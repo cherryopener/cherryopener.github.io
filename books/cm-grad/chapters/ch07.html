@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>07 푸아송 괄호와 정준 변환 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="푸아송 괄호와 심플렉틱 조건으로 정준 변환을 세우고, 생성 함수와 생성자로 뇌터 정리를 양쪽으로 보인 뒤, 케플러 문제의 숨은 대칭과 강체의 괄호까지 간다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,83 +25,783 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="cm-grad" data-field="phys" data-chapter="ch07">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">07</span></div>
+    <h1 data-fill="chapter-title">푸아송 괄호와 정준 변환</h1>
+    <p class="lead">앞 장은 좌표와 운동량을 나란히 세워 해밀턴 방정식을 한 줄로 적었다. 이 장은 그 공간에서 두 물리량을 엇갈려 미분한 조합 하나, 푸아송 괄호를 꺼내어 물리량의 시간 변화, 좌표와 운동량을 섞는 변환, 보존량이 만드는 대칭이 모두 거기서 나온다는 것을 보인다. 여기서 정하는 부호는 뒤의 장들이 그대로 이어 쓰므로, 식마다 손으로 확인할 수 있는 점검 값을 붙인다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>푸아송 괄호를 계산하고, 그것으로 물리량의 시간 변화와 보존 여부를 판정할 수 있다.</li>
+      <li>주어진 변환이 정준인지 심플렉틱 조건으로 판정하고, 새 해밀토니안을 구할 수 있다.</li>
+      <li>네 가지 생성 함수의 부호를 유도하고, 생성 함수에서 변환을, 변환에서 생성 함수를 만들 수 있다.</li>
+      <li>생성자가 만드는 변환을 계산하고, 보존량과 대칭이 같은 말임을 양쪽으로 보일 수 있다.</li>
+      <li>각운동량과 룽게-렌츠 벡터의 괄호를 계산해 케플러 문제의 숨은 대칭을 설명할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>『수리물리학』(줄여서 '학부') 4장의 <a href="../../math-phys/chapters/ch04.html#thm-epsilon-delta">\(\varepsilon\)-\(\delta\) 항등식</a>과 <a href="../../math-phys/chapters/ch04.html#thm-bac-cab">벡터 삼중곱</a>, 7장의 <a href="../../math-phys/chapters/ch07.html#def-generator">회전의 생성자</a>, 이 책 6장의 <a href="ch06.html#thm-hamilton-equations">해밀턴 방정식</a>과 <a href="ch06.html#def-symplectic-matrix-j">심플렉틱 행렬 \(\mathbb J\)</a>. 2·3·4장의 식은 쓰는 곳에서 다시 적는다. \(\{\,,\}\)는 언제나 푸아송 괄호, \(K\)는 언제나 새 해밀토니안이고, 2장에서 \(\xi_i\)로 적은 좌표의 변화는 \(\delta q_i\)로 적는다. \(\xi\)는 위상 공간의 좌표다.</p>
   </header>
-
+  <!-- ============================================================ 7.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>푸아송 괄호</h2>
+    <p>인공위성을 추적하는 사람이 날마다 적는 것은 자리와 속도가 아니라 궤도면의 방향, 긴반지름, 근일점의 방향이다. 지구가 완전한 공이면 이 수들은 변하지 않고, 적도가 불룩하면 천천히 변한다. 자리와 운동량의 방정식은 앞 장에서 얻었다. 그것을 적분한 뒤에 이 양들을 다시 계산하는 것은 먼 길이고, 무엇이 왜 변하지 않는지도 보이지 않는다. 알고 싶은 양의 변화율을 풀기 전에 바로 적을 수는 없는가? 이 절의 답은 편미분을 엇갈려 곱한 조합 하나이고, 6장의 리우빌 방정식에 이름 없이 이미 한 번 나왔다.</p>
+    <p>자유도가 \(n\)인 계의 물리량 \(F(q, p, t)\)를 실제 운동을 따라 미분한다. 연쇄 법칙을 쓰고 <a href="ch06.html#eq-hamilton-equations">6장의 해밀턴 방정식</a> \(\dot q_i = \partial H/\partial p_i\), \(\dot p_i = -\partial H/\partial q_i\)를 넣는다.</p>
+    <div class="formula">\[ \begin{aligned} \frac{\mathrm dF}{\mathrm dt} &= \sum_i\left(\frac{\partial F}{\partial q_i}\dot q_i + \frac{\partial F}{\partial p_i}\dot p_i\right) + \frac{\partial F}{\partial t} \\ &= \sum_i\left(\frac{\partial F}{\partial q_i}\frac{\partial H}{\partial p_i} - \frac{\partial F}{\partial p_i}\frac{\partial H}{\partial q_i}\right) + \frac{\partial F}{\partial t} \end{aligned} \]</div>
+    <p>빼기 부호는 \(\dot p_i\)의 부호에서 왔다. 괄호 안의 조합에서 \(H\)의 자리에는 아무 함수나 넣을 수 있다.</p>
+    <div class="box def" id="def-poisson-bracket"><div class="box-h">푸아송 괄호</div>
+      <p>위상 공간의 미분 가능한 함수 \(F(q, p, t)\), \(G(q, p, t)\)의 <span class="term">푸아송 괄호</span> <span class="en">(Poisson bracket)</span>는 다음 함수다.</p>
+      <div class="formula" id="eq-poisson-bracket">\[ \{F, G\} = \sum_{i=1}^n\left(\frac{\partial F}{\partial q_i}\frac{\partial G}{\partial p_i} - \frac{\partial F}{\partial p_i}\frac{\partial G}{\partial q_i}\right) \]<div class="where">\(\partial/\partial q_i\)에서는 나머지 좌표와 모든 운동량, 시각을 고정한다. \(\partial/\partial p_i\)도 마찬가지다</div></div>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>그러면 시간 변화는 한 줄이다.</p>
+    <div class="formula" id="eq-poisson-time-evolution">\[ \frac{\mathrm dF}{\mathrm dt} = \{F, H\} + \frac{\partial F}{\partial t} \]</div>
+    <p>해밀턴 방정식도 이 식의 일부다. \(\dot q_i = \{q_i, H\}\), \(\dot p_i = \{p_i, H\}\)이다. \(F\)에 시간이 직접 들어 있지 않으면 \(\{F, H\} = 0\)이 곧 \(F\)가 보존된다는 말이다. 운동을 풀 필요가 없다. 좌표와 운동량끼리의 괄호는 정의에서 바로 나오고, <span class="term">기본 괄호</span> <span class="en">(fundamental brackets)</span>라 부른다.</p>
+    <div class="formula" id="eq-fundamental-brackets">\[ \begin{aligned} \{q_i, p_j\} &= \delta_{ij} \\ \{q_i, q_j\} &= 0 \\ \{p_i, p_j\} &= 0 \end{aligned} \]</div>
+
+    <div class="box ex" id="ex-oscillator-phase-bracket"><div class="box-h">조화 진동자의 위상</div>
+      <p>\(H = \dfrac{p^2}{2m} + \tfrac12m\omega^2q^2\)에서 \(\varphi = \arctan\dfrac{m\omega q}p\)의 시간 변화를 구하고, 시간이 직접 들어 있는 보존량을 하나 찾아라.</p>
+      <p><b>풀이.</b> \(N = p^2 + m^2\omega^2q^2\)으로 놓으면 \(\partial\varphi/\partial q = m\omega p/N\), \(\partial\varphi/\partial p = -m\omega q/N\)이다.</p>
+      <div class="formula">\[ \begin{aligned} \{\varphi, H\} &= \frac{m\omega p}N\cdot\frac pm + \frac{m\omega q}N\cdot m\omega^2q \\ &= \omega\,\frac{p^2 + m^2\omega^2q^2}N = \omega \end{aligned} \]</div>
+      <p>위상은 어디에서나 같은 빠르기로 자란다. 그러므로 \(\varphi - \omega t\)는 괄호가 \(\omega\), 시간의 편미분이 \(-\omega\)라 보존된다. 값은 처음 위상이다.</p>
+      <p><b>확인.</b> \(q = a\sin(\omega t + \varphi_0)\), \(p = m\omega a\cos(\omega t + \varphi_0)\)을 넣으면 \(\varphi = \omega t + \varphi_0\)이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\{\varphi, H\}\)가 상수라는 것은 \(\varphi\)를 좌표로, \(H/\omega\)를 그 운동량으로 삼을 수 있다는 신호다. 7.4절이 그렇게 한다.</p>
+    </div>
+    <div class="callout warn"><strong>다른 관례</strong><p>괄호 전체의 부호를 반대로 잡는 글이 있다. 그런 글에서는 \(\dot F = \{H, F\} + \partial_tF\)이다. \(\{q, p\}\)가 \(+1\)인지 \(-1\)인지 하나만 보면 가려진다. 이 책은 \(\{q, p\} = +1\)이다. <a href="../../qm-grad/chapters/ch03.html#math-poisson-recap">『양자역학 (대학원)』 3장의 요약</a>은 반교환자와 가리려고 첨자 PB를 붙였지만 부호는 같다.</p></div>
+    <div class="callout warn"><strong>흔한 실수: 물리량과 분포의 부호</strong><p>식 <a class="ref" href="#eq-poisson-time-evolution"></a>는 실제 운동을 따라가며 본 변화다. <a href="ch06.html#eq-liouville-equation">6장의 리우빌 방정식</a>은 \(\partial\rho/\partial t = -\{\rho, H\}\)로 부호가 반대인데, 이것은 위상 공간의 한 점에 서서 본 변화다. \(\mathrm d\rho/\mathrm dt = 0\)을 식 <a class="ref" href="#eq-poisson-time-evolution"></a>에 넣으면 두 식이 같은 말임을 안다.</p></div>
+
+    <h3 id="s1-properties">괄호의 계산 규칙</h3>
+    <div class="box thm" id="thm-poisson-bracket-properties"><div class="box-h">푸아송 괄호의 성질</div>
+      <p>\(F, G, C\)가 \((q, p, t)\)의 두 번 연속 미분 가능한 함수이고 \(a, b\)가 상수, \(g\)가 미분 가능한 한 변수 함수이면 다음이 성립한다.</p>
+      <ol>
+        <li>반대칭: \(\{F, G\} = -\{G, F\}\). 특히 \(\{F, F\} = 0\).</li>
+        <li>선형: \(\{F, aG + bC\} = a\{F, G\} + b\{F, C\}\).</li>
+        <li>곱: \(\{F, GC\} = \{F, G\}\,C + G\,\{F, C\}\).</li>
+        <li>함수의 함수: \(\{F, g(G)\} = g'(G)\,\{F, G\}\).</li>
+        <li><span class="term">야코비 항등식</span> <span class="en">(Jacobi identity)</span>:
+          <div class="formula" id="eq-jacobi-identity-poisson">\[ \begin{aligned} &\{F, \{G, C\}\} + \{G, \{C, F\}\} \\ &\quad + \{C, \{F, G\}\} = 0 \end{aligned} \]</div></li>
+      </ol>
+    </div>
+    <p>1은 정의에서 두 함수를 맞바꾸면 보이고, 2~4는 미분의 선형성, 곱의 미분, 연쇄 법칙이다. 이 셋 덕분에 다항식의 괄호는 미분하지 않고 식 <a class="ref" href="#eq-fundamental-brackets"></a>으로 쪼개어 계산할 수 있다. 예를 들어 \(\{q^2, p^2\} = 2q\{q, p^2\} = 4qp\)다. 5는 짧게 보이는 길이 따로 있어서 7.2절에서 증명한다. 이 항등식에서 바로 나오는 것이 이 절의 둘째 답이다.</p>
+    <div class="box thm" id="thm-poisson-conserved-bracket"><div class="box-h">보존량의 괄호는 보존량 (푸아송의 정리)</div>
+      <p>\(F, G, H\)가 두 번 연속 미분 가능하면 해밀턴 방정식의 해를 따라</p>
+      <div class="formula" id="eq-bracket-rate-leibniz">\[ \frac{\mathrm d}{\mathrm dt}\{F, G\} = \Big\{\frac{\mathrm dF}{\mathrm dt}, G\Big\} + \Big\{F, \frac{\mathrm dG}{\mathrm dt}\Big\} \]</div>
+      <p>이다. \(F\)와 \(G\)가 보존되면 \(\{F, G\}\)도 보존된다. 세 함수에 시간이 직접 들어 있어도 된다.</p>
+    </div>
+    <p><b>증명.</b> \(\mathrm dF/\mathrm dt\)는 식 <a class="ref" href="#eq-poisson-time-evolution"></a>의 오른쪽, 곧 위상 공간의 함수로 본다. (1) 시간의 편미분은 \(q, p\)의 편미분과 순서를 바꿀 수 있으므로 \(\partial_t\{F, G\} = \{\partial_tF, G\} + \{F, \partial_tG\}\)이다. (2) 야코비 항등식에서 \(C = H\)로 놓고 반대칭을 쓰면</p>
+    <div class="formula">\[ \{\{F, G\}, H\} = \{\{F, H\}, G\} + \{F, \{G, H\}\} \]</div>
+    <p>이다. 둘을 더하면 식 <a class="ref" href="#eq-bracket-rate-leibniz"></a>다. 오른쪽의 두 변화율이 0이면 왼쪽도 0이다. ∎</p>
+
+    <div class="box ex" id="ex-poisson-theorem-yield"><div class="box-h">괄호가 새 보존량을 줄 때와 주지 못할 때</div>
+      <p>(가) 입자 하나의 각운동량 성분 \(L_x\)와 \(L_y\)가 보존된다. \(L_z\)는? (나) 균일한 중력 속의 입자 \(H = \dfrac{p^2}{2m} + mgz\)에서 처음 운동량과 처음 높이를 지금의 \(z, p, t\)로 적고 둘의 괄호를 구하라.</p>
+      <p><b>풀이.</b> (가) \(\{L_x, L_y\} = L_z\)이므로(7.6절에서 계산한다) \(L_z\)도 보존된다. 그래서 각운동량은 두 성분만 보존될 수 없다. 하나만 보존되거나 셋 다 보존된다.</p>
+      <p>(나) \(p = p_0 - mgt\), \(z = z_0 + p_0t/m - \tfrac12gt^2\)을 거꾸로 풀면 \(p_0 = p + mgt\), \(z_0 = z - pt/m - \tfrac12gt^2\)이다. 둘 다 시간이 직접 들어 있는 보존량이고</p>
+      <div class="formula">\[ \{z_0, p_0\} = \frac{\partial z_0}{\partial z}\frac{\partial p_0}{\partial p} - \frac{\partial z_0}{\partial p}\frac{\partial p_0}{\partial z} = 1\cdot1 - 0 = 1 \]</div>
+      <p>이다. 상수 1도 보존량이기는 하지만 새로 아는 것이 없다.</p>
+      <p><b>확인.</b> \(\mathrm dz_0/\mathrm dt = \{z_0, H\} + \partial_tz_0 = \big(\tfrac pm + \tfrac tm\,mg\big) - \big(\tfrac pm + gt\big) = 0\)이다.</p>
+      <p><b>뜻.</b> (나)의 답이 1인 것은 우연이 아니다. 시각 \(t\)의 \((z, p)\)로 계산해도 처음 값끼리의 괄호가 \(\{z, p\}\)와 같다는 것은, 시간의 흐름이 괄호를 바꾸지 않는다는 뜻이다. 7.3절에서 일반적으로 보인다.</p>
+    </div>
+    <p>남은 것은 야코비 항등식의 증명이다.</p>
+  </section>
+
+  <!-- ============================================================ 7.2 -->
+  <section id="s2">
+    <h2>심플렉틱 행렬로 쓴 역학</h2>
+    <p>야코비 항등식을 정의에서 곧바로 확인하려고 하면 자유도가 하나뿐이어도 항이 스물네 개 나온다. 모두 둘씩 지워지지만, 왜 지워지는지는 끝까지 보이지 않는다. 좌표와 운동량을 따로 부르기 때문이다. 6장에서 해밀턴 방정식은 둘을 한 벡터로 묶자 한 줄이 되었다. 괄호도 그렇게 적으면 항등식이 기대고 있는 것이 무엇인지 드러난다. 그것을 알면 더 중요한 물음을 던질 수 있다. 좌표와 운동량을 다른 변수로 바꾸었을 때 무엇이 살아남는가?</p>
+    <p>\(\xi = (q_1, \dots, q_n, p_1, \dots, p_n)\)이고 \(\mathbb J\)는 <a href="ch06.html#eq-symplectic-matrix-j">6장의 심플렉틱 행렬</a> \(\begin{pmatrix} 0 & \mathbf 1_n \\ -\mathbf 1_n & 0 \end{pmatrix}\)이다. 기울기 \(\nabla_\xi F\)는 세로 벡터로 본다. \(\mathbb J\,\nabla_\xi G\)의 위쪽 절반은 \(\partial G/\partial p_i\), 아래쪽 절반은 \(-\partial G/\partial q_i\)이므로 정의 그대로 다음과 같다.</p>
+    <div class="formula" id="eq-poisson-matrix-form">\[ \begin{aligned} \{F, G\} &= (\nabla_\xi F)^{\mathsf T}\,\mathbb J\,\nabla_\xi G \\ &= \sum_{a,b=1}^{2n}\mathbb J_{ab}\,\frac{\partial F}{\partial\xi_a}\frac{\partial G}{\partial\xi_b} \end{aligned} \]</div>
+    <p>\(F = \xi_a\), \(G = \xi_b\)를 넣으면 \(\{\xi_a, \xi_b\} = \mathbb J_{ab}\)이다. 기본 괄호 셋이 행렬 하나에 들어 있다.</p>
+    <p><b>야코비 항등식의 증명.</b> 이 증명에서만 아래 첨자로 편미분을 적는다. \(F_a = \partial F/\partial\xi_a\), \(F_{ad} = \partial^2F/\partial\xi_a\partial\xi_d\)이다. (1) 이제 \(\mathbb J_{ab}\)가 <b>상수</b>라는 것을 쓴다. 바깥 미분은 \(F\)나 \(G\)의 미분에만 걸린다.</p>
+    <div class="formula">\[ \begin{aligned} \{C, \{F, G\}\} &= \sum_{abcd}\mathbb J_{cd}\,\mathbb J_{ab}\,C_cF_{ad}G_b \\ &\quad + \sum_{abcd}\mathbb J_{cd}\,\mathbb J_{ab}\,C_cF_aG_{bd} \end{aligned} \]</div>
+    <p>(2) 순환하는 세 항 가운데 \(F\)의 2차 미분이 나오는 것은 이 식의 첫 합과, \(\{G, \{C, F\}\}\)의 둘째 합 \(\sum\mathbb J_{cd}\mathbb J_{ab}G_cC_aF_{bd}\)뿐이다. 뒤의 합에서 더하는 첨자의 이름을 \(c \to b\), \(d \to a\), \(a \to c\), \(b \to d\)로 바꾸면</p>
+    <div class="formula">\[ \begin{aligned} &\sum_{abcd}\mathbb J_{ba}\,\mathbb J_{cd}\,G_bC_cF_{da} \\ &\quad = -\sum_{abcd}\mathbb J_{ab}\,\mathbb J_{cd}\,C_cF_{ad}G_b \end{aligned} \]</div>
+    <p>이다. \(\mathbb J\)가 <b>반대칭</b>이라는 것과 \(F_{da} = F_{ad}\)를 썼다. 첫 합과 지워진다. (3) \(G\)와 \(C\)의 2차 미분도 세 함수를 돌려 같은 방법으로 지워진다. ∎</p>
+    <p>쓴 것은 둘뿐이다. 행렬이 반대칭이고 상수라는 것. \(\mathbb J\)의 꼴은 쓰지 않았다. 7.8절의 강체에서는 상수가 아닌 행렬이 나오고, 그때는 항등식을 따로 확인해야 한다.</p>
+
+    <h3 id="s2-readings">괄호를 읽는 두 가지 방법</h3>
+    <p><b>방향 미분.</b> \(\mathbb J\,\nabla_\xi G\)를 위상 공간의 속도로 보면 \(\{F, G\}\)는 그 속도로 움직일 때 \(F\)가 변하는 빠르기다. \(G = H\)이면 그 속도가 실제 운동이다. \(G\)가 다른 함수여도 흐름은 있다. 이 흐름이 무엇인지가 7.5절의 주제다.</p>
+    <p><b>넓이의 비.</b> 자유도가 1이면 식 <a class="ref" href="#eq-poisson-bracket"></a>은 야코비 행렬식이다.</p>
+    <div class="formula" id="eq-bracket-jacobian-one">\[ \{F, G\} = \det\frac{\partial(F, G)}{\partial(q, p)} \]</div>
+    <p>위상 평면의 작은 조각을 \((F, G)\) 평면으로 옮기면 넓이가 \(\lvert\{F, G\}\rvert\)배가 된다. \(F\)와 \(G\)를 새 좌표와 새 운동량으로 쓸 때 넓이가 그대로이려면 괄호가 1이어야 한다.</p>
+
+    <div class="box ex" id="ex-isotropic-oscillator-brackets"><div class="box-h">등방 진동자의 세 보존량</div>
+      <p>평면의 등방 진동자를 길이와 운동량의 단위를 골라 \(H = \tfrac12(x^2 + y^2 + p_x^2 + p_y^2)\)로 적는다(\(m = \omega = 1\)). 다음 세 함수가 보존됨을 보이고 서로의 괄호를 구하라.</p>
+      <div class="formula" id="eq-oscillator-three-charges">\[ \begin{aligned} N_1 &= \tfrac12(xy + p_xp_y) \\ N_2 &= \tfrac12(xp_y - yp_x) \\ N_3 &= \tfrac14(x^2 + p_x^2 - y^2 - p_y^2) \end{aligned} \]</div>
+      <p><b>풀이.</b> 이차 함수라 기울기가 \(\xi = (x, y, p_x, p_y)\)의 일차식이다. \(\nabla N_1 = \tfrac12(y, x, p_y, p_x)\), \(\nabla N_2 = \tfrac12(p_y, -p_x, -y, x)\), \(\nabla H = (x, y, p_x, p_y)\)를 엇갈려 곱한다.</p>
+      <div class="formula">\[ \begin{aligned} \{N_1, H\} &= \tfrac12(yp_x + xp_y - p_yx - p_xy) = 0 \\ \{N_2, H\} &= \tfrac12(p_yp_x - p_xp_y + yx - xy) = 0 \\ \{N_1, N_2\} &= \tfrac14\big(-y^2 + x^2 - p_y^2 + p_x^2\big) = N_3 \end{aligned} \]</div>
+      <p>\(N_3\)은 <a class="ref" href="#thm-poisson-conserved-bracket"></a>에 따라 계산하지 않아도 보존된다. 같은 방법으로 \(\{N_2, N_3\} = N_1\), \(\{N_3, N_1\} = N_2\)이다. 새로운 것은 더 나오지 않고 셋이 닫힌다.</p>
+      <p><b>확인.</b> \(N_1^2 + N_2^2 + N_3^2 = (H/2)^2\)이다. \(x = 1\)이고 나머지가 0이면 \((0, 0, \tfrac14)\)과 \(H = \tfrac12\)로 맞는다.</p>
+      <p><b>뜻.</b> 이 괄호들은 7.6절에서 볼 각운동량 세 성분의 괄호와 똑같다. \(N_2\)는 각운동량의 절반이지만 \(N_1\)과 \(N_3\)은 공간을 돌리는 것과 상관이 없다. 그런데도 회전의 대수가 나왔다. <a href="ch02.html#prob-isotropic-oscillator-hidden-charges">2장의 문제</a>에서 따로 보존되던 양들이 이렇게 묶인다. 케플러 문제에서 같은 일이 더 크게 일어난다(7.7절).</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 7.3 -->
+  <section id="s3">
+    <h2>정준 변환과 심플렉틱 조건</h2>
+    <p>라그랑주 역학에서는 좌표를 마음대로 바꾸어도 방정식의 꼴이 그대로였다. 해밀턴 역학에서는 좌표와 운동량이 대등하니, 둘을 섞는 변환도 쓰고 싶다. 진동자가 좋은 예다. 위상 평면에서 일정한 빠르기로 원을 도는 운동이므로 각과 반지름을 변수로 삼으면 풀 것이 남지 않을 것 같다. 그런데 각을 새 좌표로, 반지름을 새 운동량으로 부르면 해밀턴 방정식이 깨진다. 반지름의 제곱의 절반을 쓰면 깨지지 않는다. 무엇이 이 둘을 가르는가?</p>
+
+    <div class="box ex" id="ex-polar-phase-plane"><div class="box-h">위상 평면의 극좌표</div>
+      <p>\(m = \omega = 1\)로 재고, \(q = R\sin Q\), \(p = R\cos Q\)로 놓는다. \(Q\)는 \(p\)축에서 시계 방향으로 잰 각이다. (가) 짝 \((Q, R)\)과 (나) 짝 \((Q, P)\), \(P = \tfrac12R^2\)에서 \(H = q\)인 계와 \(H = \tfrac12(q^2 + p^2)\)인 계의 방정식이 해밀턴 방정식의 꼴인지 보라.</p>
+      <p><b>풀이.</b> \(H = q\)이면 \(\dot q = 0\), \(\dot p = -1\)이다. \(R\dot R = q\dot q + p\dot p = -p\)이고 \(R^2\dot Q = \dot qp - q\dot p = q\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \dot Q &= \frac{\sin Q}R \\ \dot R &= -\cos Q \end{aligned} \]</div>
+      <p>이다. (가) \(\dot Q = \partial K/\partial R\), \(\dot R = -\partial K/\partial Q\)인 \(K(Q, R)\)이 있다면 \(\partial^2K/\partial Q\partial R\)이 두 식에서 같아야 한다. 첫 식은 \(\cos Q/R\), 둘째 식은 0이다. 그런 \(K\)는 없다.</p>
+      <p>(나) \(\dot P = R\dot R = -\sqrt{2P}\cos Q\)이고 \(\dot Q = \sin Q/\sqrt{2P}\)이다. \(H\)를 새 변수로 적은 \(\sqrt{2P}\sin Q\)를 미분하면 \(\partial H/\partial P = \dot Q\), \(-\partial H/\partial Q = \dot P\)로 둘 다 맞는다. 진동자에서는 \(H = P\)이고 \(\dot Q = 1\), \(\dot P = 0\)이다.</p>
+      <p><b>차이.</b> 괄호를 계산하면 \(\{Q, R\} = 1/R\), \(\{Q, P\} = R\cdot1/R = 1\)이다. 넓이로는 \(\mathrm dq\,\mathrm dp = R\,\mathrm dR\,\mathrm dQ = \mathrm dP\,\mathrm dQ\)다. 넓이를 그대로 옮기는 짝만 꼴을 지킨다.</p>
+    </div>
+    <p>새 변수를 \(\Xi = (Q_1, \dots, Q_n, P_1, \dots, P_n)\)로 묶고 야코비 행렬을 \(M_{ab} = \partial\Xi_a/\partial\xi_b\)로 적는다.</p>
+    <div class="box def" id="def-canonical-transformation"><div class="box-h">정준 변환</div>
+      <p>위상 공간의 한 영역에서 정의되고 시각 \(t\)마다 역이 있으며 \(\Xi(\xi, t)\)와 그 역이 두 번 연속 미분 가능한 변환이, 그 영역의 모든 점과 모든 시각에서 기본 괄호를 지키면 <span class="term">정준 변환</span> <span class="en">(canonical transformation)</span>이라 한다.</p>
+      <div class="formula" id="eq-canonical-brackets">\[ \begin{aligned} \{Q_i, P_j\} &= \delta_{ij} \\ \{Q_i, Q_j\} &= 0 \\ \{P_i, P_j\} &= 0 \end{aligned} \]</div>
+      <p>괄호는 옛 변수 \((q, p)\)로 계산한다.</p>
+    </div>
+    <div class="box thm" id="thm-symplectic-condition"><div class="box-h">심플렉틱 조건</div>
+      <p>시각마다 역이 있고 두 번 연속 미분 가능한 변환 \(\Xi(\xi, t)\)에 대해 다음 셋은 같은 말이다. 조건은 모든 점, 모든 시각에서 본다.</p>
+      <ol>
+        <li>변환이 정준이다.</li>
+        <li><span class="term">심플렉틱 조건</span> <span class="en">(symplectic condition)</span>이 성립한다:
+          <div class="formula" id="eq-symplectic-condition">\[ M\,\mathbb J\,M^{\mathsf T} = \mathbb J \]</div></li>
+        <li>\(M^{\mathsf T}\,\mathbb J\,M = \mathbb J\)이다.</li>
+      </ol>
+      <p>변환에 시간이 직접 들어 있지 않으면 다음도 같은 말이다.</p>
+      <ol start="4">
+        <li>모든 해밀토니안 \(H(\xi, t)\)에 대해, 같은 값을 새 변수로 적은 \(K(\Xi, t) = H(\xi, t)\)로 새 변수가 해밀턴 방정식 \(\dot\Xi = \mathbb J\,\nabla_\Xi K\)를 따른다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1) <i>1과 2.</i> \(M\)의 \(a\)번째 행이 \(\nabla_\xi\Xi_a\)이므로 식 <a class="ref" href="#eq-poisson-matrix-form"></a>에서 \(\{\Xi_a, \Xi_b\} = (M\mathbb JM^{\mathsf T})_{ab}\)이다. 이것이 \(\mathbb J_{ab}\)라는 것이 식 <a class="ref" href="#eq-canonical-brackets"></a>다.</p>
+    <p>(2) <i>2와 3.</i> \(\mathbb J^{-1} = -\mathbb J\)이므로 조건 2는 \(M\cdot(-\mathbb JM^{\mathsf T}\mathbb J) = \mathbf 1\)과 같다. 괄호 안이 \(M\)의 역행렬이니 순서를 바꾸어 곱해도 \(-\mathbb JM^{\mathsf T}\mathbb JM = \mathbf 1\)이고, 왼쪽에 \(\mathbb J\)를 곱하면 조건 3이다. 거꾸로도 같다.</p>
+    <p>(3) <i>2에서 4.</i> 연쇄 법칙으로 \(\nabla_\xi H = M^{\mathsf T}\nabla_\Xi H\)이다. 변환에 시간이 없으므로</p>
+    <div class="formula" id="eq-new-variable-velocity">\[ \dot\Xi = M\dot\xi = M\,\mathbb J\,\nabla_\xi H = (M\,\mathbb J\,M^{\mathsf T})\,\nabla_\Xi H \]</div>
+    <p>이고 조건 2를 넣으면 끝이다. (4) <i>4에서 2.</i> 이제 <b>모든</b> \(H\)라는 것을 쓴다. \(H = \Xi_b\)로 고르면 \(\nabla_\Xi H\)는 \(b\)번째 성분만 1인 벡터이므로 \(M\mathbb JM^{\mathsf T}\)와 \(\mathbb J\)의 \(b\)번째 열이 같다. \(b\)는 아무 번호나 된다. ∎</p>
+    <p>행렬의 조건이 되자 몇 가지가 바로 나온다. 정준 변환 둘을 이으면 야코비 행렬이 \(M_2M_1\)이라 다시 정준이고, 정준 변환의 역도 정준이다. 양변의 행렬식에서 \((\det M)^2 = 1\)이므로 위상 부피를 지킨다. 부호는 언제나 \(\det M = +1\)인데, 이것은 증명 없이 쓴다. 자유도가 1이면 2×2 행렬에 대해 언제나 \(M\mathbb JM^{\mathsf T} = (\det M)\,\mathbb J\)이므로 조건은 \(\det M = 1\) 하나다. 자유도가 둘 이상이면 조건은 행렬식 하나보다 훨씬 많다. <a href="ch06.html#prob-flow-jacobian-symplectic">6장의 문제</a>가 부피를 지키면서 정준이 아닌 변환을 보였다.</p>
+    <div class="box thm" id="thm-bracket-invariance"><div class="box-h">괄호는 정준 변수를 가리지 않는다</div>
+      <p>변환이 정준이면 모든 미분 가능한 함수 \(F, G\)에 대해 옛 변수로 계산한 괄호와 새 변수로 계산한 괄호가 같다. 거꾸로 모든 \(F, G\)에서 둘이 같으면 변환은 정준이다.</p>
+      <div class="formula" id="eq-bracket-invariance">\[ \{F, G\}_{q,p} = \{F, G\}_{Q,P} \]</div>
+    </div>
+    <p><b>증명.</b> \(\{F, G\}_{q,p} = (\nabla_\xi F)^{\mathsf T}\mathbb J\nabla_\xi G = (\nabla_\Xi F)^{\mathsf T}M\mathbb JM^{\mathsf T}\,\nabla_\Xi G\)이고 식 <a class="ref" href="#eq-symplectic-condition"></a>을 넣는다. 거꾸로는 \(F = \Xi_a\), \(G = \Xi_b\)로 놓는다. ∎</p>
+    <p>그래서 괄호에 변수의 이름을 붙이지 않아도 된다. 강체의 각운동량처럼 직교 좌표의 \(\mathbf r, \mathbf p\)로 쓸 수도 있고 오일러 각과 그 운동량으로 쓸 수도 있는 양은 편한 쪽에서 계산하면 된다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 290" role="img" aria-label="진동자의 위상 평면. 원점을 중심으로 한 원 셋이 궤적이고, 두 원 사이의 부채꼴 띠가 칠해져 있다. 점 (1, 1)은 세로축에서 시계 방향으로 45도 돌아간 자리다"><defs><marker id="f0701-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0701-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="50" y1="150" x2="320" y2="150" class="s-line" style="stroke-width:1" marker-end="url(#f0701-a)"/><line x1="180" y1="268" x2="180" y2="22" class="s-line" style="stroke-width:1" marker-end="url(#f0701-a)"/><circle cx="180" cy="150" r="54" class="s-faint"/><circle cx="180" cy="150" r="76.4" class="s-faint"/><circle cx="180" cy="150" r="93.5" class="s-faint"/><path d="M206.1,78.2 L211.3,80.4 L216.4,82.9 L221.2,85.7 L225.9,88.9 L230.3,92.5 L234.4,96.4 L238.2,100.5 L241.7,104.9 L244.8,109.6 L247.6,114.5 L250.1,119.6 L252.1,124.8 L253.8,130.2 L232.2,136 L231,132.2 L229.5,128.5 L227.8,124.9 L225.8,121.4 L223.6,118.1 L221.1,115 L218.4,112.1 L215.5,109.3 L212.4,106.8 L209.2,104.6 L205.7,102.5 L202.2,100.8 L198.5,99.3 Z" class="f-acc-soft"/><line x1="180" y1="150" x2="234" y2="96" class="s-acc2" style="stroke-width:1.6"/><path d="M180,125.7 L182.7,125.9 L185.4,126.3 L188,127.1 L190.5,128.1 L192.9,129.4 L195.2,131 L197.2,132.8" class="s-acc2" style="stroke-width:1.4"/><circle cx="234" cy="96" r="4" class="f-acc2"/><path d="M155.8,240.3 L147.2,237.6 L138.8,234 L130.9,229.6 L123.4,224.5 L116.5,218.7 L110.1,212.2 L104.4,205.1 L99.5,197.5 L95.2,189.5" class="s-acc" marker-end="url(#f0701-b)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="324" y="142" class="t-math" text-anchor="end"><tspan font-style="italic">q</tspan></text><text x="188" y="32" class="t-math"><tspan font-style="italic">p</tspan></text><text x="190.8" y="121.9" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">Q</tspan></text><text x="20" y="26" class="t-b">(가)</text><text x="68" y="262" class="t-dim">흐름</text></g><text x="190" y="282" class="t-dim" text-anchor="middle">가로 <tspan font-style="italic">q</tspan>, 세로 <tspan font-style="italic">p</tspan></text></svg>
+      <svg viewBox="0 0 380 290" role="img" aria-label="새 변수의 평면. 궤적은 가로 직선이 되고, 부채꼴 띠는 넓이가 같은 직사각형이 된다. 점 (1, 1)은 Q = π/4, P = 1에 있다"><defs><marker id="f0701-c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0701-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="28" y1="210" x2="375.3" y2="210" class="s-line" style="stroke-width:1" marker-end="url(#f0701-c)"/><line x1="28" y1="210" x2="28" y2="85.8" class="s-line" style="stroke-width:1" marker-end="url(#f0701-c)"/><line x1="28" y1="183" x2="367.3" y2="183" class="s-faint"/><line x1="28" y1="156" x2="367.3" y2="156" class="s-faint"/><line x1="28" y1="129" x2="367.3" y2="129" class="s-faint"/><line x1="367.3" y1="210" x2="367.3" y2="102" class="s-line" style="stroke-width:1;stroke-dasharray:3 3"/><path d="M46.8,183 L98.7,183 L98.7,156 L46.8,156 Z" class="f-acc-soft"/><line x1="70.4" y1="210" x2="70.4" y2="156" class="s-acc2" style="stroke-width:1.6;stroke-dasharray:4 3"/><circle cx="70.4" cy="156" r="4" class="f-acc2"/><line x1="211.8" y1="129" x2="258.9" y2="129" class="s-acc" marker-end="url(#f0701-d)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="358.3" y="202" class="t-math" text-anchor="end"><tspan font-style="italic">Q</tspan></text><text x="37" y="93.8" class="t-math"><tspan font-style="italic">P</tspan></text><text x="70.4" y="228" class="t-math" text-anchor="middle">π/4</text><text x="365.3" y="228" class="t-math" text-anchor="middle">2π</text><text x="22" y="161" class="t-dim" text-anchor="end">1</text><text x="20" y="26" class="t-b">(나)</text></g><text x="190" y="282" class="t-dim" text-anchor="middle">가로 <tspan font-style="italic">Q</tspan>, 세로 <tspan font-style="italic">P</tspan> (축척은 (가)와 같다)</text></svg></div>
+      <figcaption><b>그림 7-1.</b> 진동자(\(m = \omega = 1\))의 위상 평면과 정준 변환 \(Q = \arctan(q/p)\), \(P = \tfrac12(q^2 + p^2)\). (가)의 원 궤적은 (나)에서 가로 직선이 되고, \(Q\)는 일정한 빠르기로 자란다. 칠한 부분은 \(20° \le Q \le 75°\), \(\tfrac12 \le P \le 1\)이고 두 평면에서 넓이가 0.480으로 같다. 점은 \((q, p) = (1, 1)\)이다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-hamiltonian-flow-canonical"><div class="box-h">시간의 흐름은 정준 변환</div>
+      <p>처음 상태 \(\xi(0)\)을 시각 \(t\)의 상태 \(\xi(t)\)로 보내는 변환이 정준임을 보이고, 균일한 중력 속의 입자에서 확인하라.</p>
+      <p><b>풀이.</b> 변환의 야코비 행렬 \(M_t\)는 <a href="ch06.html#eq-variational-equation">6장의 \(\dot M_t = \mathbb J\mathsf SM_t\)</a>를 따른다. \(\mathsf S\)는 \(H\)의 2차 미분으로 만든 대칭 행렬이다. \(M_t\mathbb JM_t^{\mathsf T} = \mathbb J\)인 시각에서 이 양의 변화율은</p>
+      <div class="formula">\[ \mathbb J\mathsf S\,\mathbb J + \mathbb J\,(\mathbb J\mathsf S)^{\mathsf T} = \mathbb J\mathsf S\mathbb J - \mathbb J\mathsf S\mathbb J = 0 \]</div>
+      <p>이다. \(t = 0\)에서 \(M_0 = \mathbf 1\)로 시작하므로 \(\mathbb J\)에 머문다. 선형 미분 방정식의 해가 하나뿐이라는 것까지 쓴 증명은 앞에서 말한 6장의 문제에 있다.</p>
+      <p>균일한 중력에서는 \(z(t) = z + pt/m - \tfrac12gt^2\), \(p(t) = p - mgt\)이므로 \(M_t = \begin{pmatrix} 1 & t/m \\ 0 & 1 \end{pmatrix}\)이고 행렬식이 1이다.</p>
+      <p><b>덤.</b> 같은 시각끼리의 괄호는 \(\{z(t), p(t)\} = 1\)로 변하지 않지만, 다른 시각의 높이끼리는 \(\{z(t), z(0)\} = -t/m\)이다. 중력이 있어도 없어도 같다. <a href="../../qm-grad/chapters/ch03.html#ex-heisenberg-uniform-force">양자역학 3장의 일정한 힘을 받는 입자</a>에서 이 괄호가 시각이 다른 위치의 교환자가 되고, 파속이 퍼지는 까닭이 된다.</p>
+    </div>
+
+    <h3 id="s3-time-dependent">시간에 기대는 변환</h3>
+    <p>도는 좌표계나 떨어지는 승강기처럼 변환 자체가 시간에 따라 변하면 \(\dot\Xi\)에 항이 하나 더 붙는다. 이때도 해밀턴 방정식의 꼴은 지켜지지만, 새 해밀토니안은 \(H\)를 새 변수로 적은 것과 다르다.</p>
+    <div class="box thm" id="thm-canonical-new-hamiltonian"><div class="box-h">새 해밀토니안</div>
+      <p>\(\Xi(\xi, t)\)가 정준 변환이고, 시각마다 새 변수의 영역이 별 모양(한 점에서 나머지 모든 점까지 이은 선분이 영역 안에 있음)이라 하자. 그러면 변환만으로 정해지는 함수 \(\Lambda(\Xi, t)\)가 있어서, 모든 \(H\)에 대해 새 변수가 다음 해밀토니안의 해밀턴 방정식을 따른다.</p>
+      <div class="formula" id="eq-new-hamiltonian">\[ \begin{aligned} K &= H + \Lambda \\ \frac{\partial\Xi}{\partial t}\Big|_\xi &= \mathbb J\,\nabla_\Xi\Lambda \end{aligned} \]</div>
+      <p>\(\Lambda\)는 \(t\)만의 함수를 더하는 것을 빼면 하나로 정해진다.</p>
+    </div>
+    <p><b>증명.</b> \(v(\Xi, t) = \partial\Xi/\partial t|_\xi\)를 새 변수의 함수로 적은 것이라 하고 \(\mathsf N_{ab} = \partial v_a/\partial\Xi_b\)라 하자. 연쇄 법칙으로 \(\partial M/\partial t = \mathsf NM\)이다. (1) 식 <a class="ref" href="#eq-symplectic-condition"></a>을 \(\xi\)를 고정하고 \(t\)로 미분하면 \(\mathsf N\mathbb J + \mathbb J\mathsf N^{\mathsf T} = 0\)이다. (2) 왼쪽과 오른쪽에 \(\mathbb J\)를 곱하고 \(\mathbb J^2 = -\mathbf 1\)을 쓰면 \(-\mathbb J\mathsf N = \mathsf N^{\mathsf T}\mathbb J = (-\mathbb J\mathsf N)^{\mathsf T}\), 곧 \(-\mathbb J\mathsf N\)이 대칭이다. (3) 벡터장 \(w = -\mathbb Jv\)의 미분 행렬이 대칭이라는 뜻이므로 \(w\)는 어떤 함수의 기울기다. 실제로 별의 중심을 원점으로 잡고</p>
+    <div class="formula" id="eq-star-shaped-potential">\[ \Lambda(\Xi) = \int_0^1\sum_a\Xi_a\,w_a(s\,\Xi)\,\mathrm ds \]</div>
+    <p>로 놓으면 \(\partial\Lambda/\partial\Xi_b = \int_0^1\big[w_b + s\sum_a\Xi_a\partial_bw_a\big]\mathrm ds\)이고, 대칭이므로 \(\partial_bw_a = \partial_aw_b\)로 바꾸면 적분하는 것이 \(\tfrac{\mathrm d}{\mathrm ds}[s\,w_b(s\Xi)]\)가 되어 \(w_b(\Xi)\)가 나온다. \(w = \nabla_\Xi\Lambda\)의 왼쪽에 \(\mathbb J\)를 곱한 것이 둘째 식이다. (4) 식 <a class="ref" href="#eq-new-variable-velocity"></a>에 \(v\)를 더하면 \(\dot\Xi = \mathbb J\nabla_\Xi H + \mathbb J\nabla_\Xi\Lambda\)이다. ∎</p>
+    <p>별 모양이라는 조건은 (3)에서만 썼다. 어느 점이든 작은 둘레는 별 모양으로 잡을 수 있으므로, 국소적으로는 \(\Lambda\)가 언제나 있다. 이 함수를 손쉽게 구하는 길이 다음 절의 생성 함수다.</p>
+    <div class="callout warn"><strong>배율을 바꾸는 변환</strong><p>\(Q = 2q\), \(P = p\)는 \(K = 2H\)로 해밀턴 방정식의 꼴을 지킨다. 그러나 \(\{Q, P\} = 2\)이므로 이 책에서는 정준 변환이라 부르지 않는다. 작용의 단위를 바꾼 것뿐이다. 이런 배율까지 정준 변환에 넣는 글도 있다. 모든 \(H\)에 대해 꼴을 지키는 변환은 배율을 빼면 정준 변환밖에 없다(<a class="ref" href="#prob-form-preserving-scale"></a>).</p></div>
+  </section>
+
+  <!-- ============================================================ 7.4 -->
+  <section id="s4">
+    <h2>생성 함수</h2>
+    <p>쓸모 있는 정준 변환이 손에 들어오는 일은 드물다. \(2n\)개의 함수를 아무렇게나 적고 심플렉틱 조건을 확인하면 거의 언제나 실패한다. 조건의 수가 함수의 수보다 훨씬 많기 때문이다. 시간에 기대는 변환에서는 새 해밀토니안에 더할 항까지 적분으로 찾아야 했다. 함수 하나만 고르면 조건이 저절로 만족되고 더할 항도 바로 나오는 길이 있다면 이 수고가 모두 없어진다. 8장의 해밀턴-야코비 이론, 10장의 섭동론이 바로 그 길 위에 있다. 단서는 라그랑지안에 전미분을 더해도 운동이 그대로라는 1장의 사실이다.</p>
+
+    <h3 id="s4-condition">전미분 하나의 자유</h3>
+    <p>해밀턴 방정식은 \(\int(\sum_ip_i\,\mathrm dq_i - H\,\mathrm dt)\)를 정지시키는 조건이었다(<a href="ch06.html#thm-phase-space-action-principle">6장의 위상 공간의 변분 원리</a>). 새 변수에서도 같은 꼴의 방정식이 나오려면 두 적분이 끝점에서만 다르면 된다. <a href="ch01.html#eq-lagrangian-total-derivative">1장의 전미분 항</a>과 같은 까닭이다. 곧</p>
+    <div class="formula" id="eq-generating-condition">\[ \begin{aligned} &\sum_ip_i\,\mathrm dq_i - H\,\mathrm dt \\ &\quad = \sum_iP_i\,\mathrm dQ_i - K\,\mathrm dt + \mathrm dF \end{aligned} \]</div>
+    <p>인 함수 \(F\)를 찾는다. \(2n\)개의 변수 \((q, p)\) 대신 옛 변수 \(n\)개와 새 변수 \(n\)개를 독립 변수로 쓰면 이 식이 변환을 통째로 정한다.</p>
+    <div class="box def" id="def-generating-function"><div class="box-h">생성 함수</div>
+      <p>식 <a class="ref" href="#eq-generating-condition"></a>를 만족하는 \(F\)를 \((q, Q, t)\)의 함수로 적은 것 \(F_1(q, Q, t)\)를 그 변환의 <span class="term">생성 함수</span> <span class="en">(generating function)</span>라 한다. 다음 셋도 그 변환의 생성 함수라 부르고, 아래 첨자로 종류를 가린다.</p>
+      <div class="formula" id="eq-generating-functions-legendre">\[ \begin{aligned} F_2(q, P, t) &= F_1 + \sum_iQ_iP_i \\ F_3(p, Q, t) &= F_1 - \sum_iq_ip_i \\ F_4(p, P, t) &= F_1 - \sum_iq_ip_i + \sum_iQ_iP_i \end{aligned} \]</div>
+    </div>
+    <p>\(F_1\)의 미분은 식 <a class="ref" href="#eq-generating-condition"></a>에서 \(\mathrm dF_1 = \sum p_i\,\mathrm dq_i - \sum P_i\,\mathrm dQ_i + (K - H)\,\mathrm dt\)이다. 계수를 견주면 \(p_i = \partial F_1/\partial q_i\), \(P_i = -\partial F_1/\partial Q_i\), \(K = H + \partial F_1/\partial t\)다. 이렇게 시작한 변환이 정말 7.3절의 뜻으로 정준인가?</p>
+    <div class="box thm" id="thm-generating-function-f1"><div class="box-h">생성 함수가 만드는 변환은 정준이다</div>
+      <p>\(F_1(q, Q, t)\)가 세 번 연속 미분 가능하고 \(\det\big(\partial^2F_1/\partial q_i\partial Q_j\big) \ne 0\)이라 하자. 그러면 그런 점의 둘레에서</p>
+      <div class="formula" id="eq-generating-function-f1">\[ \begin{aligned} p_i &= \frac{\partial F_1}{\partial q_i} \\ P_i &= -\frac{\partial F_1}{\partial Q_i} \\ K &= H + \frac{\partial F_1}{\partial t} \end{aligned} \]</div>
+      <p>의 앞의 두 줄이 정준 변환 \((q, p) \to (Q, P)\)를 정하고, 모든 \(H\)에 대해 \(Q, P\)가 \(K\)의 해밀턴 방정식을 따른다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>변환이 있다.</i> 행렬식이 0이 아니므로 음함수 정리로 첫 줄을 \(Q(q, p, t)\)로 풀 수 있고, 둘째 줄이 \(P\)를 준다. 거꾸로는 둘째 줄을 \(q(Q, P, t)\)로 푼다. 같은 행렬식이 쓰인다.</p>
+    <p>(2) <i>정준이다.</i> \(\hat F(\xi, t) = F_1(q, Q(\xi, t), t)\)로 놓고 \(\partial_b = \partial/\partial\xi_b\)로 적으면</p>
+    <div class="formula" id="eq-generating-one-form">\[ \partial_b\hat F = \sum_i\big(p_i\,\partial_bq_i - P_i\,\partial_bQ_i\big) \]</div>
+    <p>이다. 한 번 더 미분한 \(\partial_a\partial_b\hat F\)에서 \(a\)와 \(b\)를 바꾼 것을 빼면 0이다. \(q_i, Q_i\)의 2차 미분은 지워지고</p>
+    <div class="formula">\[ \begin{aligned} 0 &= -\sum_i\big(\partial_aq_i\,\partial_bp_i - \partial_ap_i\,\partial_bq_i\big) \\ &\quad + \sum_i\big(\partial_aQ_i\,\partial_bP_i - \partial_aP_i\,\partial_bQ_i\big) \end{aligned} \]</div>
+    <p>가 남는다. 첫 합은 \(\mathbb J_{ab}\), 둘째 합은 \((M^{\mathsf T}\mathbb JM)_{ab}\)이다. <a class="ref" href="#thm-symplectic-condition"></a>의 조건 3이 나왔다.</p>
+    <p>(3) <i>새 해밀토니안.</i> \(\xi\)를 고정하면 \(\partial_t\hat F = \Lambda - \sum_iP_i\,\partial_tQ_i\)이다. 여기서 \(\Lambda = \partial F_1/\partial t\)는 \(q, Q\)를 고정한 미분이다. \(\partial_b\partial_t\hat F\)와 식 <a class="ref" href="#eq-generating-one-form"></a>을 \(t\)로 미분한 것이 같으므로</p>
+    <div class="formula">\[ \partial_b\Lambda = \sum_i\big(\partial_tQ_i\,\partial_bP_i - \partial_tP_i\,\partial_bQ_i\big) \]</div>
+    <p>이다. \(\Lambda\)를 \((Q, P)\)의 함수로 보면 \(\partial_tQ_i = \partial\Lambda/\partial P_i\), \(\partial_tP_i = -\partial\Lambda/\partial Q_i\)라는 뜻이고, 이것이 식 <a class="ref" href="#eq-new-hamiltonian"></a>의 둘째 줄이다. 그러므로 \(K = H + \Lambda\)다. ∎</p>
+    <p>증명에서 쓴 것은 식 <a class="ref" href="#eq-generating-one-form"></a>뿐이다. 그래서 \(F_2\)에서 시작해도, 다른 둘에서 시작해도 같은 결론이 나온다. 읽는 법만 다르다. \(F_2\)이면 \(\mathrm d(\sum Q_iP_i) = \sum Q_i\,\mathrm dP_i + \sum P_i\,\mathrm dQ_i\)를 더하므로 \(-P_i\,\mathrm dQ_i\)가 \(+Q_i\,\mathrm dP_i\)로 바뀐다. 변수를 바꾸고 짝을 더하거나 빼는 이 일은 <a href="../../math-phys/chapters/ch03.html#def-legendre-transform">학부 3장의 르장드르 변환</a>이다.</p>
+    <div class="formula" id="eq-generating-functions-table">\[ \begin{aligned} F_1(q, Q, t):\quad p_i &= +\frac{\partial F_1}{\partial q_i} \\ P_i &= -\frac{\partial F_1}{\partial Q_i} \\ F_2(q, P, t):\quad p_i &= +\frac{\partial F_2}{\partial q_i} \\ Q_i &= +\frac{\partial F_2}{\partial P_i} \\ F_3(p, Q, t):\quad q_i &= -\frac{\partial F_3}{\partial p_i} \\ P_i &= -\frac{\partial F_3}{\partial Q_i} \\ F_4(p, P, t):\quad q_i &= -\frac{\partial F_4}{\partial p_i} \\ Q_i &= +\frac{\partial F_4}{\partial P_i} \end{aligned} \]<div class="where">넷 모두 \(K = H + \partial F/\partial t\)이다. 시간 미분은 그 함수의 독립 변수를 고정한다.</div></div>
+
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 420 216" role="img" aria-label="네 점 q, p, Q, P. 왼쪽의 옛 변수 하나와 오른쪽의 새 변수 하나를 잇는 선이 넷이고, 각각이 생성 함수 F1, F2, F3, F4다. q와 p, Q와 P는 서로 짝이다"><defs></defs><line x1="120" y1="62" x2="300" y2="62" class="s-acc"/><line x1="120" y1="62" x2="300" y2="182" class="s-acc2"/><line x1="120" y1="182" x2="300" y2="62" class="s-acc2"/><line x1="120" y1="182" x2="300" y2="182" class="s-acc"/><line x1="120" y1="62" x2="120" y2="182" class="s-line" style="stroke-dasharray:4 4"/><line x1="300" y1="62" x2="300" y2="182" class="s-line" style="stroke-dasharray:4 4"/><circle cx="120" cy="62" r="17" class="f-surface"/><text x="120" y="67" class="t-math" text-anchor="middle"><tspan font-style="italic">q</tspan></text><circle cx="120" cy="182" r="17" class="f-surface"/><text x="120" y="187" class="t-math" text-anchor="middle"><tspan font-style="italic">p</tspan></text><circle cx="300" cy="62" r="17" class="f-surface"/><text x="300" y="67" class="t-math" text-anchor="middle"><tspan font-style="italic">Q</tspan></text><circle cx="300" cy="182" r="17" class="f-surface"/><text x="300" y="187" class="t-math" text-anchor="middle"><tspan font-style="italic">P</tspan></text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="210" y="53" class="t-math acc" text-anchor="middle"><tspan font-style="italic">F</tspan><tspan dy="4" font-size="11">1</tspan></text><text x="168" y="100" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">F</tspan><tspan dy="4" font-size="11">2</tspan></text><text x="168" y="156" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">F</tspan><tspan dy="4" font-size="11">3</tspan></text><text x="210" y="202" class="t-math acc" text-anchor="middle"><tspan font-style="italic">F</tspan><tspan dy="4" font-size="11">4</tspan></text><text x="120" y="26" class="t-b" text-anchor="middle">옛 변수</text><text x="300" y="26" class="t-b" text-anchor="middle">새 변수</text><text x="94" y="127" class="t-dim" text-anchor="end">짝</text><text x="326" y="127" class="t-dim">짝</text></g></svg></div>
+      <figcaption><b>그림 7-2.</b> 네 생성 함수의 독립 변수. 왼쪽이 옛 변수, 오른쪽이 새 변수다. 선 하나가 생성 함수 하나이고 두 끝이 독립 변수다. 미분하면 같은 세로줄의 나머지 변수가 나온다. 부호는 \(q\)로 미분하면 \(+p\), \(p\)로 미분하면 \(-q\), \(P\)로 미분하면 \(+Q\), \(Q\)로 미분하면 \(-P\)다.</figcaption>
+    </figure>
+
+    <p>종류마다 그 독립 변수들이 정말 독립이어야 한다. 아무것도 바꾸지 않는 변환에서는 \(q\)와 \(Q\)가 같아서 \(F_1\)이 없다. 대신 \(F_2 = \sum_iq_iP_i\)가 \(p_i = P_i\), \(Q_i = q_i\)를 준다. 거꾸로 \(F_1 = \sum_iq_iQ_i\)는 \(p_i = Q_i\), \(P_i = -q_i\), 곧 좌표와 운동량을 맞바꾸는 변환을 준다. 무엇을 좌표라 부를지는 이름의 문제라는 말이 글자 그대로 맞는 셈이다.</p>
+    <p>모든 정준 변환에 생성 함수가 있는가? \(M^{\mathsf T}\mathbb JM = \mathbb J\)이면 식 <a class="ref" href="#eq-generating-one-form"></a>의 오른쪽 계수들의 교차 미분이 같으므로, 별 모양 영역에서는 식 <a class="ref" href="#eq-star-shaped-potential"></a>의 적분으로 \(\hat F\)를 만들 수 있다. 자유도가 1이면 점마다 그 둘레에서 넷 가운데 적어도 하나의 꼴로 적을 수 있다. \(\{Q, P\} = 1\)이라 \(\partial Q/\partial p\)와 \(\partial P/\partial p\)가 함께 0일 수 없기 때문이다. 자유도가 둘 이상이면 짝마다 종류를 달리해야 할 때가 있다. 둘째 짝만 맞바꾸는 변환은 \(F = q_1P_1 + q_2Q_2\)가 만든다.</p>
+    <div class="callout warn"><strong>다른 관례</strong><p>네 부호는 외우지 말고 식 <a class="ref" href="#eq-generating-condition"></a>에서 읽는다. \(\mathrm dF\)를 왼쪽에 더하는 글에서는 함수 전체의 부호가 반대이고, \(K = H - \partial F/\partial t\)가 된다. 변환 자체는 같다(<a class="ref" href="#prob-generating-function-sign-convention"></a>).</p></div>
+
+    <div class="box ex" id="ex-point-transformation-f2"><div class="box-h">점 변환은 언제나 정준이다</div>
+      <p>좌표만 바꾸는 변환 \(Q_i = f_i(q, t)\)를 정준 변환으로 만드는 운동량과 새 해밀토니안을 구하고, 평면 극좌표와 일정한 각속도 \(\Omega\)로 도는 좌표계에 써라.</p>
+      <p><b>풀이.</b> \(F_2 = \sum_if_i(q, t)\,P_i\)로 놓으면 \(Q_i = \partial F_2/\partial P_i = f_i\)가 저절로 나온다. 나머지는</p>
+      <div class="formula" id="eq-point-transformation-momentum">\[ \begin{aligned} p_j &= \sum_i\frac{\partial f_i}{\partial q_j}\,P_i \\ K &= H + \sum_i\frac{\partial f_i}{\partial t}\,P_i \end{aligned} \]</div>
+      <p>이다. 첫 줄을 거꾸로 풀면 \(P_i = \sum_jp_j\,\partial q_j/\partial Q_i\)다. 점 변환의 운동량은 마음대로 고를 수 없고 좌표가 정한다.</p>
+      <p><i>극좌표.</i> \(x = r\cos\phi\), \(y = r\sin\phi\)이면 \(P_r = p_x\cos\phi + p_y\sin\phi = \mathbf p\cdot\hat{\mathbf r}\), \(P_\phi = -p_xr\sin\phi + p_yr\cos\phi = xp_y - yp_x\)이다. \(P_\phi\)는 \(\mathbf p\)의 \(\hat{\boldsymbol\phi}\) 성분이 <b>아니라</b> 그 \(r\)배, 곧 각운동량이다.</p>
+      <p><i>도는 좌표계.</i> \(\phi' = \phi - \Omega t\)이면 \(P_{\phi'} = P_\phi\)이고 \(K = H - \Omega P_\phi\)다. 값으로도 \(K \ne H\)다.</p>
+      <p><b>확인.</b> <a href="ch06.html#prob-rotating-frame-hamiltonian">6장의 회전 좌표계 문제</a>가 라그랑지안에서 출발해 얻은 \(H - \boldsymbol\Omega\cdot\mathbf L\)과 같다.</p>
+    </div>
+
+    <div class="box calc" id="calc-oscillator-generating-function"><div class="box-h"><span>조화 진동자: \(F_1 = \tfrac12m\omega q^2\cot Q\)</span></div>
+      <p>\(H = \dfrac{p^2}{2m} + \tfrac12m\omega^2q^2\)에 위의 \(F_1\)이 만드는 변환을 쓴다. 변환, 새 해밀토니안, \((q, p) = (1, 1)\)에서의 값과 야코비 행렬, 네 생성 함수의 값을 구한다.</p>
+      <p><b>계산.</b> (1) <i>미분.</i> \((\cot Q)' = -1/\sin^2Q\)이므로</p>
+      <div class="formula">\[ \begin{aligned} p &= \frac{\partial F_1}{\partial q} = m\omega q\cot Q \\ P &= -\frac{\partial F_1}{\partial Q} = \frac{m\omega q^2}{2\sin^2Q} \end{aligned} \]</div>
+      <p>(2) <i>푼다.</i> 둘째 줄에서 \(q\)를, 첫 줄에서 \(p\)를 얻는다.</p>
+      <div class="formula" id="eq-oscillator-canonical-map">\[ \begin{aligned} q &= \sqrt{\frac{2P}{m\omega}}\,\sin Q \\ p &= \sqrt{2m\omega P}\,\cos Q \end{aligned} \]</div>
+      <p>거꾸로는 \(Q = \arctan(m\omega q/p)\)(각은 \((p, m\omega q)\)의 사분면에서 고른다), \(P = \dfrac{p^2}{2m\omega} + \tfrac12m\omega q^2\)이다.</p>
+      <p>(3) <i>새 해밀토니안.</i> \(F_1\)에 \(t\)가 없으므로 \(K = H\)다. \(p^2/(2m) = \omega P\cos^2Q\), \(\tfrac12m\omega^2q^2 = \omega P\sin^2Q\)를 더하면 \(K = \omega P\)다. \(Q\)가 사라졌다.</p>
+      <p>(4) <i>운동.</i> \(\dot P = -\partial K/\partial Q = 0\), \(\dot Q = \partial K/\partial P = \omega\)이다. \(P = E/\omega\), \(Q = \omega t + \alpha\)를 (2)에 넣으면 \(q = \sqrt{2E/(m\omega^2)}\,\sin(\omega t + \alpha)\)다.</p>
+      <p>(5) <i>숫자.</i> \(m = \omega = 1\), \((q, p) = (1, 1)\)이면 \(Q = \pi/4\), \(P = \tfrac12 + \tfrac12 = 1\)이다. 야코비 행렬은</p>
+      <div class="formula">\[ \begin{aligned} M &= \begin{pmatrix} \dfrac p{p^2 + q^2} & \dfrac{-q}{p^2 + q^2} \\ q & p \end{pmatrix} \\ &= \begin{pmatrix} \tfrac12 & -\tfrac12 \\ 1 & 1 \end{pmatrix} \end{aligned} \]</div>
+      <p>이고 \(\det M = \tfrac12 + \tfrac12 = 1\)이다.</p>
+      <p>(6) <i>네 함수.</i> \(F_1 = \tfrac12\cot\tfrac\pi4 = \tfrac12\)이다. \(QP = \pi/4\)와 \(qp = 1\)을 더하고 빼면 나머지가 나온다.</p>
+      <p class="calc-result"><b>결과.</b> \(K = \omega P\). \((1, 1)\)에서 \(Q = \pi/4 = 0.785398\), \(P = 1\), \(H = K = 1\), \(\det M = 1\)이고 \(M\mathbb JM^{\mathsf T} = \mathbb J\)이다. \(F_1 = 0.5\), \(F_2 = 1.285398\), \(F_3 = -0.5\), \(F_4 = 0.285398\).</p>
+      <p><b>확인.</b> \(P\)의 단위는 에너지를 진동수로 나눈 것, 곧 작용이다. 타원 궤적의 넓이는 \(\pi\sqrt{2mE}\sqrt{2E/(m\omega^2)} = 2\pi E/\omega = 2\pi P\)다. \(Q\)의 한 바퀴 \(2\pi\)에 \(P\)를 곱한 직사각형과 넓이가 같아야 하는 그대로다.</p>
+    </div>
+    <p>진동이 한 방향으로 고르게 흐르는 운동이 되었다. 넓이를 \(2\pi\)로 나눈 이 \(P\)가 <a href="ch09.html#eq-action-variable">9장의 작용 변수</a>이고, 일반적인 퍼텐셜에서 이런 변환을 만드는 생성 함수를 찾는 방법이 8장의 주제다.</p>
+
+    <h3 id="s4-step">항등 변환에 가까운 생성 함수</h3>
+    <p>\(h\)가 작을 때 \(F_2 = \sum_iq_iP_i + h\,H(q, P)\)를 넣어 보자.</p>
+    <div class="formula" id="eq-generating-function-step">\[ \begin{aligned} P_i &= p_i - h\,\frac{\partial H}{\partial q_i}(q, P) \\ Q_i &= q_i + h\,\frac{\partial H}{\partial P_i}(q, P) \end{aligned} \]</div>
+    <p>\(H = T(p) + V(q)\)이면 <a href="ch06.html#eq-symplectic-euler-step">6장의 심플렉틱 오일러 방법</a>이다. 시간 \(h\) 동안의 운동과는 \(h^2\)의 크기로 다르지만, 정준 변환이라는 성질은 어림이 아니라 정확하다. 생성 함수에서 나왔기 때문이다. 6장은 \(H\)가 둘로 나뉠 때만 이 방법을 썼는데, 생성 함수로 보면 나뉘지 않는 \(H\)에도 쓸 수 있다. 대신 첫 줄이 \(P\)의 방정식이 되어 되풀이해 풀어야 한다.</p>
+
+    <div class="box code" id="code-oscillator-generating-function" data-run="python" data-packages="numpy sympy" data-check="calc-oscillator-generating-function eq-generating-functions-table">
+      <div class="box-h">진동자의 생성 함수, 그리고 생성 함수로 만든 적분기</div>
+      <p>1)은 손 계산을 기호로 다시 하고, 2)는 네 생성 함수를 각자의 독립 변수로 적어 미분의 부호를 확인한다. 3)은 식 <a class="ref" href="#eq-generating-function-step"></a>를 도는 좌표계에 놓인 사발 \(H = \tfrac12\mathbf p^2 - \Omega(xp_y - yp_x) + \tfrac14r^4\)에 쓴다. \(\mathbf p\)와 \(\mathbf r\)이 섞여 6장의 방법을 그대로 쓸 수 없는 계다. 모든 양은 단위를 골라 잰 값이다.</p>
+      <pre><code class="language-python">import numpy as np
+import sympy as sp
+
+# xi = (q1..qn, p1..pn). 새 변수도 (Q1..Qn, P1..Pn)
+# 1) 손 계산 7.1: F1 = (1/2) m w q^2 cot Q
+q, p, Q, P, m, w = sp.symbols("q p Q P m w", positive=True)
+F1 = m*w*q**2*sp.cot(Q)/2
+Qn = sp.atan(m*w*q/p)                      # 새 변수를 옛 변수로
+Pn = (p**2/(m*w) + m*w*q**2)/2
+Ham = p**2/(2*m) + m*w**2*q**2/2
+assert sp.simplify(sp.diff(F1, q).subs(Q, Qn) - p) == 0
+assert sp.simplify(-sp.diff(F1, Q).subs(Q, Qn) - Pn) == 0
+assert sp.simplify(Ham - w*Pn) == 0        # K = w P
+M = sp.Matrix([Qn, Pn]).jacobian([q, p])
+J2 = sp.Matrix([[0, 1], [-1, 0]])
+assert sp.simplify(M*J2*M.T - J2) == sp.zeros(2, 2)
+at = {m: 1, w: 1, q: 1, p: 1}
+val = [e.subs(at) for e in (Qn, Pn, Ham, M.det())]
+assert val == [sp.pi/4, 1, 1, 1]
+print("(q, p) = (1, 1) -&gt; (Q, P) =", *val[:2])
+
+# 2) 네 생성 함수: 독립 변수 둘, 그 미분이 주는 짝과 부호
+F2 = q*sp.sqrt(2*P - q**2)/2 + P*sp.asin(q/sp.sqrt(2*P))
+F3 = -p**2*sp.tan(Q)/2
+F4 = P*sp.acos(p/sp.sqrt(2*P)) - p*sp.sqrt(2*P - p**2)/2
+pt = {q: 1.0, p: 1.0, Q: float(sp.pi/4), P: 1.0}
+table = [("F1", F1.subs({m: 1, w: 1}), (q, p, +1), (Q, P, -1)),
+         ("F2", F2, (q, p, +1), (P, Q, +1)),
+         ("F3", F3, (p, q, -1), (Q, P, -1)),
+         ("F4", F4, (p, q, -1), (P, Q, +1))]
+for name, F, *pairs in table:
+    for var, mate, sign in pairs:
+        assert abs(sign*sp.diff(F, var).subs(pt) - pt[mate]) &lt; 1e-12
+    print(name, "=", f"{float(F.subs(pt)):+.6f}")
+
+# 3) 넓히기: F2 = q.P + h H(q, P)로 만든 한 걸음. 자유도 2
+#    H = p^2/2 - Om (x py - y px) + r^4/4, 회전계의 사발
+Om = 0.5
+def energy(x, y, a, b):
+    return (a*a + b*b)/2 - Om*(x*b - y*a) + (x*x + y*y)**2/4
+def grad(s):                               # (dH/dq, dH/dp)
+    x, y, a, b, r2 = *s, s[0]**2 + s[1]**2
+    return np.array([-Om*b + r2*x, Om*a + r2*y, a + Om*y, b - Om*x])
+def step(s, h, canonical):                 # p = P + h H_q(q, P)
+    g = grad(s)
+    for _ in range(30 if canonical else 0):
+        g = grad(np.r_[s[:2], s[2:] - h*g[:2]])
+    return s + h*np.r_[g[2:], -g[:2]]
+def defect(s, h, canonical, d=1e-5):       # |M J M^T - J|의 최댓값
+    M = np.array([step(s + d*e, h, canonical)
+                  - step(s - d*e, h, canonical) for e in np.eye(4)]).T
+    Jm = np.kron([[0, 1], [-1, 0]], np.eye(2))
+    return np.abs(M @ Jm @ M.T/(4*d*d) - Jm).max()
+
+s0 = np.array([1.0, 0.2, 0.1, 0.9])
+assert defect(s0, 0.1, True) &lt; 1e-8
+print("심플렉틱 조건의 어긋남. 생성 함수 걸음: &lt; 1e-8")
+print(f"보통 오일러 걸음: {defect(s0, 0.1, False):.4f}")
+for canonical in (True, False):
+    s, dev = s0, 0.0
+    for _ in range(2000):
+        s = step(s, 0.02, canonical)
+        dev = max(dev, abs(energy(*s) - energy(*s0)))
+    print("2000걸음의 에너지 오차:", f"{dev:.3f}")</code></pre>
+      <pre class="code-out"><code>(q, p) = (1, 1) -&gt; (Q, P) = pi/4 1
+F1 = +0.500000
+F2 = +1.285398
+F3 = -0.500000
+F4 = +0.285398
+심플렉틱 조건의 어긋남. 생성 함수 걸음: &lt; 1e-8
+보통 오일러 걸음: 0.0329
+2000걸음의 에너지 오차: 0.004
+2000걸음의 에너지 오차: 1.098</code></pre>
+      <p class="code-note">앞의 다섯 줄이 손 계산의 결과 문단과 같다. 3)의 앞 두 줄은 \(h = 0.1\)에서 \(M\mathbb JM^{\mathsf T} - \mathbb J\)의 가장 큰 성분이다. 생성 함수의 걸음은 차분으로 잰 \(M\)의 오차 안에서 0이고, 보통 오일러 걸음은 \(h^2\)에 비례하는 만큼 어긋난다. 마지막 두 줄은 \(h = 0.02\)로 2000걸음을 갔을 때 에너지가 처음 값에서 가장 멀어진 정도이고, 위가 생성 함수, 아래가 보통 오일러다. 한 걸음의 정확도는 둘이 같은 차수인데 긴 시간의 결과는 다르다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 7.5 -->
+  <section id="s5">
+    <h2>무한소 정준 변환과 생성자</h2>
+    <p>회전은 각운동량과, 평행 이동은 운동량과, 시간의 흐름은 에너지와 늘 함께 나온다. 2장에서는 대칭이 있으면 보존량이 나온다는 한 방향만 보았다. 그런데 양자역학 책을 펴면 운동량은 처음부터 이동을 만드는 연산자로, 각운동량은 회전을 만드는 연산자로 나온다. 대칭이 있든 없든 그렇다. 고전역학에도 그런 뜻이 있을까? 앞 절의 마지막 계산이 답에 가까이 가 있다. 항등 변환에 아주 가까운 생성 함수에서 \(H\)의 자리에 다른 함수를 넣어 보면 된다.</p>
+    <p>\(G(q, p)\)를 아무 함수나 고르고 \(F_2 = \sum_iq_iP_i + \epsilon\,G(q, P)\)로 놓는다. \(\epsilon\)의 1차까지만 적으면 \(G\)의 미분 안의 \(P\)를 \(p\)로 바꾸어도 된다.</p>
+    <div class="box thm" id="thm-infinitesimal-canonical"><div class="box-h">무한소 정준 변환</div>
+      <p>\(G\)가 세 번 연속 미분 가능하면 \(\epsilon\)의 1차까지 다음이 정준 변환이고, 모든 미분 가능한 함수 \(F(q, p)\)가 셋째 줄처럼 변한다.</p>
+      <div class="formula" id="eq-infinitesimal-canonical">\[ \begin{aligned} \delta q_i &= \epsilon\,\frac{\partial G}{\partial p_i} = \epsilon\,\{q_i, G\} \\ \delta p_i &= -\epsilon\,\frac{\partial G}{\partial q_i} = \epsilon\,\{p_i, G\} \\ \delta F &= \epsilon\,\{F, G\} \end{aligned} \]</div>
+      <p>거꾸로, \(s = 0\)에서 항등 변환이고 \(s\)에 매끄럽게 기대는 정준 변환의 모임 \(\Xi(\xi, s)\)는 별 모양 영역에서 이런 함수 \(G\)를 가진다. \(G\)는 상수를 더하는 것을 빼면 하나로 정해진다.</p>
+    </div>
+    <p>\(G\)를 그 변환의 <span class="term">생성자</span> <span class="en">(generator)</span>라 한다. \(\delta F\)는 점을 옮긴 뒤 같은 함수를 다시 읽은 값의 변화 \(F(q + \delta q, p + \delta p) - F(q, p)\)다.</p>
+    <p><b>증명.</b> (1) 앞의 두 줄은 식 <a class="ref" href="#eq-generating-function-step"></a>의 1차이고, 셋째 줄은 연쇄 법칙 \(\delta F = \sum_i(\partial F/\partial q_i)\delta q_i + (\partial F/\partial p_i)\delta p_i\)에 넣은 것이다. (2) 거꾸로는 <a class="ref" href="#thm-canonical-new-hamiltonian"></a>를 시간 \(t\)의 자리에 \(s\)를 놓고 읽는다. \(\partial\Xi/\partial s = \mathbb J\,\nabla_\Xi\Lambda\)이고, \(s = 0\)에서 \(G = \Lambda\)로 놓으면 첫 두 줄이다. ∎</p>
+    <p>해밀턴 방정식과 견주어 보라. \(\epsilon\)이 \(\mathrm dt\)이고 \(G\)가 \(H\)이면 글자까지 같다. <b>시간의 흐름은 해밀토니안이 만드는 정준 변환</b>이고, 다른 물리량도 저마다 흐름 하나를 만든다. 위상 공간의 함수는 모두 재는 양이면서 동시에 움직이는 방법이다.</p>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th>생성자 \(G\)</th><th>좌표의 변화</th><th>운동량의 변화</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td>\(p_x\)</td><td>\(\delta x = \epsilon\)</td><td>없음</td><td>\(x\) 방향 이동</td></tr>
+        <tr><td>\(x\)</td><td>없음</td><td>\(\delta p_x = -\epsilon\)</td><td>운동량의 이동</td></tr>
+        <tr><td>\(L_z\)</td><td>\(\delta x = -\epsilon y\), \(\delta y = \epsilon x\)</td><td>\(\delta p_x = -\epsilon p_y\), \(\delta p_y = \epsilon p_x\)</td><td>\(z\)축 둘레의 반시계 회전</td></tr>
+        <tr><td>\(H\)</td><td>\(\delta q_i = \epsilon\,\dot q_i\)</td><td>\(\delta p_i = \epsilon\,\dot p_i\)</td><td>시간의 흐름</td></tr>
+        <tr><td>\(pt - mx\)</td><td>\(\delta x = \epsilon t\)</td><td>\(\delta p = \epsilon m\)</td><td>갈릴레이 부스트(속도 \(\epsilon\))</td></tr>
+        <tr><td>\(xp\)</td><td>\(\delta x = \epsilon x\)</td><td>\(\delta p = -\epsilon p\)</td><td>늘이기</td></tr>
+      </tbody>
+    </table></div>
+    <p>늘이기를 보면 괄호가 무엇을 지키는지 분명하다. 좌표가 늘어난 만큼 운동량이 줄어 넓이가 그대로다. 부스트는 시각마다 다른 생성자를 쓰는 경우이고, 그때도 \(t\)를 고정하고 식을 쓰면 된다.</p>
+
+    <h3 id="s5-finite">유한한 변환</h3>
+    <p>작은 변환을 이어 붙이면 매개변수 \(s\)의 흐름이 된다. 물리량은 \(\mathrm dF/\mathrm ds = \{F, G\}\)를 따르고, \(G\) 자신은 \(\{G, G\} = 0\)이라 변하지 않는다. \(s = 0\)에서 되풀이해 미분하면 테일러 급수가 괄호로 적힌다.</p>
+    <div class="formula" id="eq-finite-canonical-series">\[ \begin{aligned} F(s) &= F + s\,\{F, G\} \\ &\quad + \frac{s^2}{2!}\,\{\{F, G\}, G\} + \cdots \end{aligned} \]</div>
+    <p>급수가 모이는 \(s\)에서 성립한다. 이 흐름이 정준이라는 것은 <a class="ref" href="#ex-hamiltonian-flow-canonical"></a>에서 \(H\)를 \(G\)로, \(t\)를 \(s\)로 바꾸면 된다.</p>
+    <div class="box ex" id="ex-rotation-generator-series"><div class="box-h"><span>\(L_z\)가 만드는 유한한 회전</span></div>
+      <p>\(G = L_z = xp_y - yp_x\)의 흐름을 급수로 더하라.</p>
+      <p><b>풀이.</b> \(\{x, L_z\} = -y\), \(\{y, L_z\} = x\)이므로 괄호를 한 번 더 하면 \(\{\{x, L_z\}, L_z\} = -x\)로 부호만 바뀐 제자리다. 짝수 차와 홀수 차를 따로 모으면</p>
+      <div class="formula">\[ \begin{aligned} x(s) &= x\Big(1 - \frac{s^2}2 + \cdots\Big) - y\Big(s - \frac{s^3}6 + \cdots\Big) \\ &= x\cos s - y\sin s \end{aligned} \]</div>
+      <p>이고 같은 방법으로 \(y(s) = x\sin s + y\cos s\)다. 운동량도 같은 식을 따르므로 \((p_x, p_y)\)가 같은 각 \(s\)만큼 돈다.</p>
+      <p><b>확인.</b> \(s = \pi/2\)이면 \((1, 0)\)이 \((0, 1)\)로 간다. 반시계 회전이다. <a href="../../math-phys/chapters/ch07.html#eq-rotation-exponential">학부 7장의 회전 행렬의 지수</a>가 괄호의 급수로 다시 나왔다.</p>
+    </div>
+
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 275" role="img" aria-label="(x, y) 평면. 원점 둘레를 반시계로 도는 짧은 화살표들. 입자의 자리가 40도 돌아간다"><defs><marker id="f0703-a0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0703-b0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0703-c0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><line x1="60" y1="145" x2="320" y2="145" class="s-line" style="stroke-width:1" marker-end="url(#f0703-a0)"/><line x1="185" y1="265" x2="185" y2="17" class="s-line" style="stroke-width:1" marker-end="url(#f0703-a0)"/><g class="s-line" style="stroke-width:1.2;marker-end:url(#f0703-a0)"><path d="M230.8,126 L226.6,115.9"/><path d="M204,99.2 L193.9,95"/><path d="M166,99.2 L155.9,103.4"/><path d="M139.2,126 L135,136.1"/><path d="M139.2,164 L143.4,174.1"/><path d="M166,190.8 L176.1,195"/><path d="M204,190.8 L214.1,186.6"/><path d="M230.8,164 L235,153.9"/><path d="M210.7,49.2 L189.6,43.5"/><path d="M159.3,49.2 L138.2,54.8"/><path d="M114.9,74.9 L99.4,90.3"/><path d="M89.2,119.3 L83.5,140.4"/><path d="M89.2,170.7 L94.8,191.8"/><path d="M114.9,215.1 L130.3,230.6"/><path d="M159.3,240.8 L180.4,246.5"/><path d="M210.7,240.8 L231.8,235.2"/><path d="M255.1,215.1 L270.6,199.7"/><path d="M280.8,170.7 L286.5,149.6"/></g><path d="M259.4,129.5 L257.8,123.1 L255.6,116.8 L252.9,110.8 L249.6,105 L245.9,99.5 L241.7,94.4 L237.1,89.6 L232,85.3" class="s-acc2" style="stroke-dasharray:4 3"/><line x1="185" y1="145" x2="259.4" y2="129.5" class="s-acc" style="stroke-width:2.2;opacity:.55" marker-end="url(#f0703-b0)"/><line x1="185" y1="145" x2="232" y2="85.3" class="s-acc" style="stroke-width:2.8" marker-end="url(#f0703-b0)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="324" y="137" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="193" y="27" class="t-math"><tspan font-style="italic">y</tspan></text><text x="20" y="26" class="t-b">(가)</text><text x="274.6" y="132.2" class="t-dim">처음</text><text x="239.1" y="74.3" class="t-dim" text-anchor="middle">40° 뒤</text></g></svg>
+      <svg viewBox="0 0 380 275" role="img" aria-label="운동량 평면. 같은 방향으로 도는 화살표들. 운동량도 같은 40도만큼 돌아간다"><defs><marker id="f0703-a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0703-b1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0703-c1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><line x1="60" y1="145" x2="320" y2="145" class="s-line" style="stroke-width:1" marker-end="url(#f0703-a1)"/><line x1="185" y1="265" x2="185" y2="17" class="s-line" style="stroke-width:1" marker-end="url(#f0703-a1)"/><g class="s-line" style="stroke-width:1.2;marker-end:url(#f0703-a1)"><path d="M230.8,126 L226.6,115.9"/><path d="M204,99.2 L193.9,95"/><path d="M166,99.2 L155.9,103.4"/><path d="M139.2,126 L135,136.1"/><path d="M139.2,164 L143.4,174.1"/><path d="M166,190.8 L176.1,195"/><path d="M204,190.8 L214.1,186.6"/><path d="M230.8,164 L235,153.9"/><path d="M280.8,119.3 L275.2,98.2"/><path d="M210.7,49.2 L189.6,43.5"/><path d="M114.9,74.9 L99.4,90.3"/><path d="M89.2,119.3 L83.5,140.4"/><path d="M89.2,170.7 L94.8,191.8"/><path d="M114.9,215.1 L130.3,230.6"/><path d="M159.3,240.8 L180.4,246.5"/><path d="M210.7,240.8 L231.8,235.2"/><path d="M255.1,215.1 L270.6,199.7"/><path d="M280.8,170.7 L286.5,149.6"/></g><path d="M219.1,83 L213.6,80.3 L207.8,78 L201.9,76.3 L195.8,75.1 L189.7,74.4 L183.5,74.3 L177.4,74.7 L171.3,75.6" class="s-acc2" style="stroke-dasharray:4 3"/><line x1="185" y1="145" x2="219.1" y2="83" class="s-acc" style="stroke-width:2.2;opacity:.55" marker-end="url(#f0703-b1)"/><line x1="185" y1="145" x2="171.3" y2="75.6" class="s-acc" style="stroke-width:2.8" marker-end="url(#f0703-b1)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="324" y="137" class="t-math" text-anchor="end"><tspan font-style="italic">p</tspan><tspan dy="4" font-size="11"><tspan font-style="italic">x</tspan></tspan></text><text x="193" y="27" class="t-math"><tspan font-style="italic">p</tspan><tspan dy="4" font-size="11"><tspan font-style="italic">y</tspan></tspan></text><text x="20" y="26" class="t-b">(나)</text><text x="228.2" y="78.7" class="t-dim">처음</text><text x="161.2" y="63.2" class="t-dim" text-anchor="end">40° 뒤</text></g></svg></div>
+      <figcaption><b>그림 7-3.</b> \(L_z\)가 만드는 흐름. (가) 자리, (나) 운동량. 한 번의 정준 변환이 두 평면을 같은 쪽으로 같은 각(40°)만큼 돌린다. 짧은 화살표는 점마다의 \(\{x, L_z\} = -y\), \(\{y, L_z\} = x\)의 방향이다.</figcaption>
+    </figure>
+
+    <div class="callout warn"><strong>다른 관례</strong><p>점을 옮기지 않고 좌표축을 옮기거나, 옮긴 함수를 제자리에서 읽는 글에서는 \(\delta F = \epsilon\{G, F\}\)가 된다. 이 책은 점을 옮기고 같은 함수를 읽는다. 어느 쪽인지 모르면 \(F = x\), \(G = p_x\)를 넣어 \(\delta x\)의 부호를 본다.</p></div>
+    <div class="callout tip"><strong>생성 함수와 생성자</strong><p>이름이 비슷하지만 다르다. 생성 함수는 옛 변수와 새 변수를 반씩 가진 함수로, 유한한 변환 하나를 통째로 정한다. 생성자는 위상 공간의 보통 함수로, 항등 변환에서 출발하는 방향을 정한다. \(F_2 = \sum_iq_iP_i + \epsilon G\)가 둘을 잇는다. 양자역학에서는 괄호가 <a href="../../qm-grad/chapters/ch03.html#math-poisson-recap">교환자를 \(\mathrm i\hbar\)로 나눈 것</a>으로 바뀌고, 식 <a class="ref" href="#eq-finite-canonical-series"></a>의 급수는 유니터리 연산자 둘 사이에 끼운 꼴이 된다.</p></div>
+  </section>
+
+  <!-- ============================================================ 7.6 -->
+  <section id="s6">
+    <h2>대칭과 보존량: 해밀턴 쪽의 뇌터 정리</h2>
+    <p>2장의 뇌터 정리는 대칭에서 보존량을 만들었다. 거꾸로 보존량을 먼저 알 때 대칭을 찾는 일은 그 장에서 끝내지 못했다. 케플러 문제의 룽게-렌츠 벡터가 그런 보존량이다. 속도에 기대는 이상한 변환을 어디선가 알아 와야만 정리를 쓸 수 있었다. 이제는 사정이 다르다. 보존량이든 아니든 위상 공간의 함수는 모두 변환을 하나씩 만든다. 그 변환이 언제 대칭인지만 물으면 되고, 답은 괄호의 반대칭에 들어 있다.</p>
+    <p>\(\{G, H\} = 0\)을 두 가지로 읽어 보자. 시간의 흐름을 따라 \(G\)가 변하지 않는다. 그리고 \(\{H, G\} = 0\)이므로 \(G\)가 만드는 변환을 해도 \(H\)가 변하지 않는다. 시간이 직접 들어 있을 때까지 담으면 다음과 같다.</p>
+    <div class="box thm" id="thm-noether-hamiltonian"><div class="box-h">해밀턴 쪽의 뇌터 정리</div>
+      <p>\(G(q, p, t)\)와 \(H(q, p, t)\)가 세 번 연속 미분 가능하다고 하자. 시각마다 \(G\)가 만드는 무한소 정준 변환 \(\Xi = \xi + \epsilon\{\xi, G\}\)를 하면 새 해밀토니안 \(K\)는 다음을 만족한다.</p>
+      <div class="formula" id="eq-noether-hamiltonian-form">\[ K(\Xi, t) - H(\Xi, t) = \epsilon\,\frac{\mathrm dG}{\mathrm dt} + O(\epsilon^2) \]</div>
+      <p>오른쪽은 \(\{G, H\} + \partial G/\partial t\)이다. 그러므로 \(G\)가 보존되는 것과, \(G\)가 만드는 변환이 해밀토니안의 함수꼴을 \(\epsilon\)의 1차까지 바꾸지 않는 것은 같은 말이다. \(G\)에 시간이 직접 들어 있지 않으면 조건은 \(\{H, G\} = 0\)이다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(F_2 = \sum_iq_iP_i + \epsilon\,G(q, P, t)\)이므로 \(K = H(\xi, t) + \epsilon\,\partial G/\partial t\)이다. 왼쪽은 새 변수로 적은 값, \(H(\xi, t)\)는 옛 점에서 읽은 값이다. (2) 같은 함수 \(H\)를 새 점에서 읽으면 \(H(\Xi, t) = H(\xi, t) + \epsilon\{H, G\}\)이다. (3) 빼면 \(\epsilon\big(\partial G/\partial t - \{H, G\}\big)\)이고 반대칭을 쓴다. ∎</p>
+    <p>두 함수의 차가 \(t\)만의 함수 \(\epsilon\,c(t)\)여도 운동 방정식은 같다. 그때는 \(\mathrm dG/\mathrm dt = c(t)\)이므로 \(G - \int c\,\mathrm dt\)가 보존된다.</p>
+    <div class="box ex" id="ex-gravity-translation-generator"><div class="box-h">중력 속의 평행 이동</div>
+      <p>\(H = \dfrac{p^2}{2m} + mgz\)에서 높이를 옮기는 변환은 대칭인가? 보존량은?</p>
+      <p><b>풀이.</b> \(G = p\)이면 \(Z = z + \epsilon\), \(P = p\)이고 \(K = p^2/(2m) + mg(Z - \epsilon)\)이다. 함수꼴이 상수 \(-\epsilon mg\)만큼 바뀌었다. \(\{p, H\} = -mg\)와 맞는다. 운동 방정식은 그대로이므로 \(c = -mg\)이고, 보존량은 \(G + mgt = p + mgt\)다.</p>
+      <p><b>확인.</b> \(p(t) = p_0 - mgt\)를 넣으면 \(p_0\)이다. \(G = p + mgt\)로 다시 계산하면 \(\partial G/\partial t = mg\)가 더해져 함수꼴까지 그대로다.</p>
+    </div>
+    <p>2장과 견주어 보자. 그 장의 보존량은 <a href="ch02.html#eq-noether-charge-mechanics">\(\mathcal Q = \sum_ip_i\xi_i - h\tau - K\)</a>였다(여기서만 \(\xi_i\)는 좌표의 변화, \(K\)는 전미분 항이다). \(h\)를 \(H\)로 바꾸고 \(p_i\)로 미분하면 \(\{q_i, \mathcal Q\} = \xi_i - \tau\dot q_i\)다. 같은 시각에서 본 <a href="ch02.html#eq-noether-same-time-variation">2장의 변화 \(\bar\xi_i\)</a>가 그대로 나온다. 시간을 미는 변환 \(\tau = 1\)의 보존량이 \(-H\)이고 만드는 변화가 \(-\dot q_i\)인 것도 맞다. \(\mathcal Q\)는 \(p\)의 일차식에 \(H\)의 배수를 더한 것뿐이지만, 여기의 \(G\)는 아무 함수여도 된다. 앞의 <a class="ref" href="#ex-isotropic-oscillator-brackets"></a>에서 본 \(N_1\)처럼 \(p\)의 이차식이면 좌표의 변화가 운동량에 기댄다. 라그랑지안에서는 자연스럽지 않던 변환이 위상 공간에서는 특별할 것이 없다.</p>
+
+    <h3 id="s6-angular-momentum">각운동량의 괄호</h3>
+    <p>\(\varepsilon_{ijk}\)가 든 식에서는 되풀이된 첨자를 1에서 3까지 더한다. \(L_j = \varepsilon_{jkl}x_kp_l\)을 미분하면 \(\partial L_j/\partial p_i = \varepsilon_{jki}x_k = \varepsilon_{ijk}x_k\)이고 \(-\partial L_j/\partial x_i = -\varepsilon_{jil}p_l = \varepsilon_{ijl}p_l\)이다.</p>
+    <div class="formula" id="eq-angular-momentum-brackets">\[ \begin{aligned} \{x_i, L_j\} &= \varepsilon_{ijk}\,x_k \\ \{p_i, L_j\} &= \varepsilon_{ijk}\,p_k \\ \{L_i, L_j\} &= \varepsilon_{ijk}\,L_k \end{aligned} \]</div>
+    <p>셋째 줄까지 한꺼번에 보는 방법이 있다. 고정된 단위 벡터 \(\hat{\mathbf n}\)으로 앞의 두 줄을 묶으면 \(\mathbf V = \mathbf r, \mathbf p\)에 대해</p>
+    <div class="formula" id="eq-vector-rotation-bracket">\[ \{\mathbf V,\ \hat{\mathbf n}\cdot\mathbf L\} = \hat{\mathbf n}\times\mathbf V \]</div>
+    <p>이다. \(\hat{\mathbf n}\) 둘레로 반시계로 도는 빠르기다. 괄호의 곱 규칙으로 두 벡터의 외적과 내적을 돌려 보면 \(\{\mathbf V\times\mathbf W, \hat{\mathbf n}\cdot\mathbf L\} = (\hat{\mathbf n}\times\mathbf V)\times\mathbf W + \mathbf V\times(\hat{\mathbf n}\times\mathbf W) = \hat{\mathbf n}\times(\mathbf V\times\mathbf W)\)이고 \(\{\mathbf V\cdot\mathbf W, \hat{\mathbf n}\cdot\mathbf L\} = 0\)이다. <b>\(\mathbf r\)과 \(\mathbf p\)로 만든 벡터는 모두 벡터로 돌고, 스칼라는 변하지 않는다.</b> \(\mathbf L = \mathbf r\times\mathbf p\)도 벡터이므로 셋째 줄이 나온다. 중심력의 \(H\)는 \(\mathbf p^2\)과 \(\mathbf r^2\)의 함수라서 \(\{H, L_i\} = 0\)이고, 뇌터 정리로 \(\mathbf L\)이 보존된다.</p>
+    <div class="box calc" id="calc-angular-momentum-brackets"><div class="box-h">각운동량의 괄호를 성분으로</div>
+      <p>\(L_x = yp_z - zp_y\), \(L_y = zp_x - xp_z\), \(L_z = xp_y - yp_x\)의 괄호를 정의대로 계산해 부호를 확인한다. \(\{F, G\}\)는 짝마다 \(\partial_{x_i}F\,\partial_{p_i}G - \partial_{p_i}F\,\partial_{x_i}G\)를 더한 것이다.</p>
+      <p><b>계산.</b> (1) <i>좌표와 운동량.</i> \(\{x, G\} = \partial G/\partial p_x\), \(\{p_x, G\} = -\partial G/\partial x\)이므로 \(L_z\)를 미분하기만 하면 된다.</p>
+      <div class="formula">\[ \begin{aligned} \{x, L_z\} &= -y \\ \{y, L_z\} &= x \\ \{p_x, L_z\} &= -p_y \\ \{p_y, L_z\} &= p_x \end{aligned} \]</div>
+      <p>(2) <i>\(\{L_x, L_y\}\).</i> 세 짝을 따로 센다.</p>
+      <div class="formula">\[ \begin{aligned} (x, p_x):&\quad 0\cdot z - 0\cdot(-p_z) = 0 \\ (y, p_y):&\quad p_z\cdot0 - (-z)\cdot0 = 0 \\ (z, p_z):&\quad (-p_y)(-x) - y\,p_x \end{aligned} \]</div>
+      <p>합은 \(xp_y - yp_x = L_z\)다.</p>
+      <p>(3) <i>\(\{L_z, \mathbf r^2\}\).</i> 반대칭과 곱 규칙으로 \(-2x\{x, L_z\} - 2y\{y, L_z\} = 2xy - 2yx = 0\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\{x, L_z\} = -y\), \(\{y, L_z\} = x\), \(\{p_x, L_z\} = -p_y\), \(\{L_x, L_y\} = L_z\), \(\{L_z, \mathbf r^2\} = 0\).</p>
+      <p><b>확인.</b> \(L_z\)가 만드는 변환은 \(\delta x = -\epsilon y\), \(\delta y = \epsilon x\)이다. \((1, 0)\)은 \((1, \epsilon)\)으로 간다. 반시계 회전이고, 부호가 반대였다면 시계 방향이었을 것이다.</p>
+    </div>
+    <div class="box ex" id="ex-magnetic-moment-precession"><div class="box-h">자기 모멘트의 세차</div>
+      <p>각운동량 \(\mathbf L\)에 비례하는 자기 모멘트 \(\gamma\mathbf L\)이 균일한 자기장 \(\mathbf B\) 안에 있다. \(H = -\gamma\mathbf B\cdot\mathbf L\)로 \(\mathbf L\)의 운동을 구하라. 물속 양성자의 \(\gamma/(2\pi) = 42.58\ \text{MHz/T}\)이면 \(3.0\ \text{T}\)에서 몇 헤르츠로 도는가?</p>
+      <p><b>풀이.</b> 괄호 규칙만 있으면 \(\mathbf r\)과 \(\mathbf p\)는 몰라도 된다. 식 <a class="ref" href="#eq-vector-rotation-bracket"></a>에 \(\mathbf V = \mathbf L\)을 넣으면</p>
+      <div class="formula">\[ \dot{\mathbf L} = -\gamma\,\{\mathbf L, \mathbf B\cdot\mathbf L\} = \gamma\,\mathbf L\times\mathbf B \]</div>
+      <p>이다. \(\lvert\mathbf L\rvert\)와 \(\mathbf B\cdot\mathbf L\)은 변하지 않고, \(\gamma \gt 0\)이면 \(\mathbf L\)이 \(\mathbf B\) 둘레를 각속도 \(\gamma B\)로 시계 방향으로 돈다. 진동수는 \(42.58\times3.0\ \text{MHz} = 128\ \text{MHz}\)로 병원의 자기 공명 장치가 쓰는 전파의 진동수다.</p>
+      <p><b>확인.</b> 자기 모멘트 \(\gamma\mathbf L\)이 받는 돌림힘 \(\gamma\mathbf L\times\mathbf B\)와 같다.</p>
+    </div>
+    <div class="callout warn"><strong>흔한 실수: 물체 성분은 부호가 반대</strong><p>4장의 \(\Pi_i\), 곧 각운동량을 강체에 박힌 축으로 잰 성분은 \(\{\Pi_i, \Pi_j\} = -\varepsilon_{ijk}\Pi_k\)를 따른다. 축도 함께 돌기 때문이다. <a href="ch04.html#prob-body-momentum-bracket">4장의 문제</a>가 이 부호로 오일러 방정식을 다시 얻었고, 7.8절에서 오일러 각으로 직접 계산한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 7.7 -->
+  <section id="s7">
+    <h2>케플러 문제의 숨은 대칭</h2>
+    <p>행성의 궤도는 닫혀 있다. 중심력이면 각운동량이 보존되어 궤도가 한 평면에 놓이지만, 그것만으로는 타원이 제자리에 머물 까닭이 없다. 보통의 중심력에서는 근일점이 조금씩 돌아간다. 거리의 제곱에 반비례하는 힘만 근일점을 붙들어 두고, 그 방향을 가리키는 벡터가 하나 더 보존된다. 보존량은 변환을 만든다고 했으니 이 벡터가 만드는 변환도 있을 것이다. 공간을 돌리는 것도 미는 것도 아닌 그 변환은 궤도를 어떻게 옮기는가?</p>
+    <p>\(H = \dfrac{\mathbf p^2}{2m} - \dfrac\kappa r\), \(\kappa \gt 0\)이고 <a href="ch03.html#eq-runge-lenz-mechanics">3장의 룽게-렌츠 벡터</a>는 \(\mathbf A = \tfrac1m\mathbf p\times\mathbf L - \kappa\hat{\mathbf r}\)이다. 근일점을 향하고 크기는 이심률의 \(\kappa\)배다. 시간에 기대지 않는 보존량이므로 \(\{A_i, H\} = 0\)이다.</p>
+    <div class="box thm" id="thm-kepler-poisson-algebra"><div class="box-h"><span>\(\mathbf L\)과 \(\mathbf A\)의 괄호</span></div>
+      <p>\(\mathbf r \ne 0\)인 위상 공간에서 다음이 성립한다.</p>
+      <div class="formula" id="eq-kepler-poisson-algebra">\[ \begin{aligned} \{L_i, A_j\} &= \varepsilon_{ijk}\,A_k \\ \{A_i, A_j\} &= -\frac{2H}m\,\varepsilon_{ijk}\,L_k \\ \mathbf A\cdot\mathbf L &= 0 \\ \mathbf A^2 &= \kappa^2 + \frac{2H}m\,\mathbf L^2 \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) <i>첫 줄.</i> \(\mathbf A\)는 \(\mathbf r\)과 \(\mathbf p\)로 만든 벡터이므로 식 <a class="ref" href="#eq-vector-rotation-bracket"></a>을 따른다. 성분으로 \(\{A_j, L_i\} = \varepsilon_{jik}A_k\)이고 앞뒤를 바꾸면 된다.</p>
+    <p>(2) <i>둘째 줄.</i> \(\mathbf p\times(\mathbf r\times\mathbf p) = \mathbf p^2\mathbf r - (\mathbf r\cdot\mathbf p)\mathbf p\)이다. 고정된 벡터 \(\mathbf b\)에 대해 \(\mathbf b\cdot\mathbf A\)의 기울기는</p>
+    <div class="formula">\[ \begin{aligned} \nabla_{\mathbf p}(\mathbf b\cdot\mathbf A) &= \frac1m\big[2(\mathbf b\cdot\mathbf r)\mathbf p - (\mathbf b\cdot\mathbf p)\mathbf r \\ &\qquad - (\mathbf r\cdot\mathbf p)\mathbf b\big] \\ \nabla_{\mathbf r}(\mathbf b\cdot\mathbf A) &= \frac1m\big[\mathbf p^2\mathbf b - (\mathbf b\cdot\mathbf p)\mathbf p\big] \\ &\qquad - \kappa\Big[\frac{\mathbf b}r - \frac{(\mathbf b\cdot\mathbf r)\mathbf r}{r^3}\Big] \end{aligned} \]</div>
+    <p>이다. \(\{\mathbf a\cdot\mathbf A, \mathbf b\cdot\mathbf A\}\)는 \(\nabla_{\mathbf r}(\mathbf a\cdot\mathbf A)\cdot\nabla_{\mathbf p}(\mathbf b\cdot\mathbf A)\)에서 \(\mathbf a\)와 \(\mathbf b\)를 맞바꾼 것을 뺀 것이므로, 곱을 펼친 뒤 \(\mathbf a, \mathbf b\)에 대칭인 항은 버려도 된다. \(1/m^2\)이 붙은 항에서 남는 것은 \(-\mathbf p^2(\mathbf a\cdot\mathbf r)(\mathbf b\cdot\mathbf p)\) 하나, \(\kappa\)가 붙은 항에서 남는 것은 \(-\tfrac{2\kappa}{mr}(\mathbf a\cdot\mathbf p)(\mathbf b\cdot\mathbf r)\) 하나다. 맞바꾼 것을 빼고 \((\mathbf a\times\mathbf b)\cdot\mathbf L = (\mathbf a\cdot\mathbf r)(\mathbf b\cdot\mathbf p) - (\mathbf a\cdot\mathbf p)(\mathbf b\cdot\mathbf r)\)을 쓰면</p>
+    <div class="formula">\[ \begin{aligned} &\{\mathbf a\cdot\mathbf A, \mathbf b\cdot\mathbf A\} \\ &\quad = \Big(-\frac{\mathbf p^2}{m^2} + \frac{2\kappa}{mr}\Big)(\mathbf a\times\mathbf b)\cdot\mathbf L \\ &\quad = -\frac{2H}m\,(\mathbf a\times\mathbf b)\cdot\mathbf L \end{aligned} \]</div>
+    <p>이다. \(\mathbf a = \hat{\mathbf e}_i\), \(\mathbf b = \hat{\mathbf e}_j\)로 놓는다.</p>
+    <p>(3) <i>나머지.</i> \(\mathbf p\times\mathbf L\)과 \(\mathbf r\)은 모두 \(\mathbf L\)에 수직이므로 셋째 줄이 나온다. \(\mathbf p\perp\mathbf L\)이므로 \((\mathbf p\times\mathbf L)^2 = \mathbf p^2\mathbf L^2\)이고 \(\hat{\mathbf r}\cdot(\mathbf p\times\mathbf L) = \mathbf L^2/r\)이다. \(\mathbf A^2 = \mathbf p^2\mathbf L^2/m^2 - 2\kappa\mathbf L^2/(mr) + \kappa^2\)을 묶으면 넷째 줄이다. ∎</p>
+
+    <h3 id="s7-so4">묶인 궤도와 두 개의 각운동량</h3>
+    <p>둘째 줄의 계수 \(-2H/m\)이 눈에 거슬린다. \(H\)는 \(\mathbf L, \mathbf A\)와 괄호가 0이라 이 대수에서는 상수처럼 다닌다. 에너지가 음수인 영역에서는 나누어 없앨 수 있다. \(\mathbf D = \mathbf A\sqrt{m/(-2H)}\)로 놓으면</p>
+    <div class="formula" id="eq-kepler-scaled-algebra">\[ \begin{aligned} \{L_i, D_j\} &= \varepsilon_{ijk}\,D_k \\ \{D_i, D_j\} &= \varepsilon_{ijk}\,L_k \end{aligned} \]</div>
+    <p>이다. 식 <a class="ref" href="#eq-kepler-poisson-algebra"></a>의 마지막 줄에 \(m/(-2H)\)를 곱해 \(H\)에 대해 풀면 에너지가 두 벡터의 제곱만으로 적힌다.</p>
+    <div class="formula" id="eq-kepler-so4-hamiltonian">\[ H = -\frac{m\kappa^2}{2\,(\mathbf L^2 + \mathbf D^2)} \]</div>
+    <p>더 쪼갤 수 있다. \(\mathbf U_\pm = \tfrac12(\mathbf L\pm\mathbf D)\)의 괄호는 식 <a class="ref" href="#eq-kepler-scaled-algebra"></a>를 펼쳐</p>
+    <div class="formula" id="eq-kepler-two-spheres">\[ \begin{aligned} \{U_{+i}, U_{+j}\} &= \varepsilon_{ijk}\,U_{+k} \\ \{U_{-i}, U_{-j}\} &= \varepsilon_{ijk}\,U_{-k} \\ \{U_{+i}, U_{-j}\} &= 0 \\ \mathbf U_+^2 = \mathbf U_-^2 &= \tfrac14(\mathbf L^2 + \mathbf D^2) \end{aligned} \]</div>
+    <p>이다. 서로 간섭하지 않는 각운동량이 둘 있고 크기가 같다. 에너지를 정하면 두 벡터는 반지름이 같은 구면 위의 점이고, 두 점을 고르는 것이 궤도 하나를 고르는 것이다. 대칭이 공간의 회전보다 크다는 뜻이다. 이 대수는 4차원 공간의 회전의 대수와 같은데, 그 사실은 이름만 적어 두고 쓰지 않는다. 에너지가 양수이면 \(\mathbf A\sqrt{m/(2H)}\)끼리의 괄호가 \(-\varepsilon_{ijk}L_k\)로 부호가 바뀌고, 로런츠 변환의 대수가 된다. 쌍곡선 궤도에는 두 구면이 없다.</p>
+    <p>보존량의 수도 세어 보자. \(\mathbf L\)과 \(\mathbf A\)의 여섯 성분에 \(\mathbf A\cdot\mathbf L = 0\)이라는 관계가 하나 있어 독립인 것은 다섯이다. 6차원 위상 공간에서 조건 다섯은 곡선 하나를 남기고, 그것이 궤도다. 에너지가 음수이면 이 곡선은 유한한 영역을 벗어나지 못하므로 제자리로 돌아와 닫힌다. 자유도가 \(n\)인 계에서 시간에 기대지 않는 독립 보존량은 많아야 \(2n - 1\)개이므로 케플러 문제는 그 끝까지 간 경우다. 작용 변수로 보면 <a href="ch09.html#def-degenerate-frequencies">9장의 겹친 진동수</a>가 된다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 280" role="img" aria-label="반지름이 같은 두 구면의 단면. 벡터 U+와 U−가 L 방향에서 좌우로 30도씩 벌어져 있고, D_y가 만드는 흐름에서 둘은 서로 반대로 돈다"><defs><marker id="f0704-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0704-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0704-c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><line x1="45" y1="150" x2="335" y2="150" class="s-line" style="stroke-width:1" marker-end="url(#f0704-a)"/><line x1="185" y1="262" x2="185" y2="12" class="s-line" style="stroke-width:1" marker-end="url(#f0704-a)"/><circle cx="185" cy="150" r="105" class="s-faint" style="stroke-width:1.6"/><line x1="185" y1="150" x2="237.5" y2="59.1" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0704-b)"/><line x1="185" y1="150" x2="132.5" y2="59.1" class="s-acc2" style="stroke-width:2.6" marker-end="url(#f0704-c)"/><path d="M249.6,54.2 L256.1,59 L262.3,64.2 L268.1,69.8 L273.5,75.8 L278.4,82.1 L282.9,88.8" class="s-acc" style="stroke-width:1.6" marker-end="url(#f0704-b)"/><path d="M120.4,54.2 L113.9,59 L107.7,64.2 L101.9,69.8 L96.5,75.8 L91.6,82.1 L87.1,88.8" class="s-acc2" style="stroke-width:1.6" marker-end="url(#f0704-c)"/><line x1="237.5" y1="59.1" x2="132.5" y2="59.1" class="s-line" style="stroke-width:1.4;stroke-dasharray:4 3"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="338" y="139" class="t-math" text-anchor="end"><tspan font-weight="bold">D</tspan> 쪽</text><text x="194" y="22" class="t-math"><tspan font-weight="bold">L</tspan> 쪽</text><text x="225.5" y="101.4" class="t-math acc"><tspan font-weight="bold">U</tspan><tspan dy="4" font-size="11">+</tspan></text><text x="144.5" y="101.4" class="t-math acc2" text-anchor="end"><tspan font-weight="bold">U</tspan><tspan dy="4" font-size="11">−</tspan></text><text x="294" y="168" class="t-dim">½</text><text x="20" y="26" class="t-b">(가)</text></g></svg>
+      <svg viewBox="0 0 380 280" role="img" aria-label="같은 초점을 둔 세 궤도. 반지름 1인 원, 이심률 0.5인 타원, 이심률 0.866인 길쭉한 타원. 긴반지름이 모두 같다"><defs><marker id="f0704-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="30" y1="142" x2="363" y2="142" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><ellipse cx="245" cy="142" rx="82" ry="82" class="s-line" style="stroke-width:1.6"/><ellipse cx="204" cy="142" rx="82" ry="71" class="s-acc" style="stroke-width:2.2"/><ellipse cx="174" cy="142" rx="82" ry="41" class="s-acc2" style="stroke-width:2.2"/><circle cx="245" cy="142" r="5" class="f-dim"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="281.9" y="62" class="t-dim">0°</text><text x="153.2" y="75" class="t-math acc" text-anchor="middle">30°</text><text x="127.7" y="133" class="t-math acc2">60°</text><text x="20" y="26" class="t-b">(나)</text></g></svg></div>
+      <figcaption><b>그림 7-4.</b> 에너지가 같은 케플러 궤도들(\(m = \kappa = 1\), \(H = -\tfrac12\)). (가) 반지름 \(\tfrac12\)인 구면의 단면에 그린 \(\mathbf U_+\)와 \(\mathbf U_-\). 세로축이 \(z\), 가로축이 \(x\)이고 합이 \(\mathbf L\), 차가 \(\mathbf D\)다. \(D_y\)의 흐름은 둘을 서로 반대로 돌린다. (나) 그때의 궤도. \(s = 0°, 30°, 60°\)에서 이심률이 \(0, \tfrac12, 0.866\)이고 긴반지름은 모두 1이다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-runge-lenz-flow"><div class="box-h"><span>\(D_y\)가 만드는 변환</span></div>
+      <p>\(m = \kappa = 1\)로 재고 \(H = -\tfrac12\)인 원 궤도(\(L_z = 1\), \(\mathbf D = 0\))에서 출발한다. \(D_y\)가 만드는 흐름을 따라 궤도가 어떻게 변하는가?</p>
+      <p><b>풀이.</b> 식 <a class="ref" href="#eq-kepler-scaled-algebra"></a>에서 \(\{L_z, D_y\} = -D_x\), \(\{D_x, D_y\} = L_z\)이고 \(D_y\) 자신은 변하지 않는다.</p>
+      <div class="formula">\[ \begin{aligned} \frac{\mathrm dL_z}{\mathrm ds} &= -D_x \\ \frac{\mathrm dD_x}{\mathrm ds} &= L_z \end{aligned} \]</div>
+      <p>처음 값을 넣으면 \(L_z = \cos s\), \(D_x = \sin s\)다. 여기서는 \(\mathbf D = \mathbf A\)이고 \(\lvert\mathbf A\rvert\)가 이심률이므로 \(e = \sin s\)다. 에너지는 \(\{H, D_y\} = 0\)이라 그대로이고 긴반지름도 1에 머문다.</p>
+      <p><b>확인.</b> \(s = 30°\)이면 \(L_z = 0.866025\), \(e = \tfrac12\)이다. <a href="ch03.html#calc-kepler-orbit-half-eccentricity">3장에서 계산하는 궤도</a>이고 \(\mathbf L^2 + \mathbf D^2 = \tfrac34 + \tfrac14 = 1\)에서 \(H = -\tfrac12\)이 맞는다.</p>
+      <p><b>뜻.</b> 숨은 대칭은 모양이 다른 궤도를 서로 옮긴다. 원과 길쭉한 타원이 같은 에너지를 가진 것은 우연이 아니라, 같은 벡터를 다른 방향으로 돌려 놓은 것이기 때문이다.</p>
+    </div>
+    <div class="callout deep"><strong>수소 원자의 겹친 준위</strong><p>양자역학에서도 이 대수가 그대로 산다. <a href="../../qm-grad/chapters/ch08.html#thm-runge-lenz-algebra">양자역학 8장</a>은 괄호를 교환자로 바꾼 두 각운동량을 더해 수소 원자의 준위를 구한다(그 책은 \(\mathbf D\)를 \(\mathbf K\)로 적는다). 각운동량이 다른 상태들의 에너지가 같은 것은 타원과 원의 에너지가 같은 것의 양자역학판이다. 두 식의 차이는 \(\mathbf L^2 + \mathbf D^2\) 자리에 \(\hbar^2\)이 더해지는 것 하나다(<a class="ref" href="#prob-hydrogen-levels-from-spheres"></a>).</p></div>
+
+    <div class="box code" id="code-poisson-brackets" data-run="python" data-packages="numpy sympy" data-check="calc-angular-momentum-brackets eq-kepler-poisson-algebra">
+      <div class="box-h">괄호를 계산하는 함수 하나로 확인하는 대수</div>
+      <p>1)은 각운동량의 손 계산을 다시 하고 야코비 항등식을 한 벌의 함수로 확인한다. 2)는 케플러 문제의 괄호를 기호로 미분한 뒤 무작위로 고른 점 다섯 개(씨앗 고정)에서 값을 잰다. 3)은 7.8절에서 쓸 부호로, 강체의 물체 성분 \(\Pi_i\)를 오일러 각과 그 운동량으로 적어 확인한다. 4)는 <a class="ref" href="#ex-runge-lenz-flow"></a>의 흐름을 자리와 운동량의 방정식으로 적분해 원 궤도 위의 한 점을 옮긴다.</p>
+      <pre><code class="language-python">import numpy as np
+import sympy as sp
+
+# xi = (q1..qn, p1..pn). {q, p} = +1
+def pb(F, G, q, p):
+    """푸아송 괄호 {F, G}. q, p는 같은 길이의 리스트"""
+    return sum(sp.diff(F, a)*sp.diff(G, b) - sp.diff(F, b)*sp.diff(G, a)
+               for a, b in zip(q, p))
+
+x, y, z, px, py, pz, m, k = sp.symbols("x y z px py pz m k", real=True)
+q, p = [x, y, z], [px, py, pz]
+r, pv = sp.Matrix(q), sp.Matrix(p)
+Lv, br = r.cross(pv), lambda F, G: pb(F, G, q, p)
+
+# 1) 손 계산 7.2: 기본 괄호와 각운동량의 괄호
+assert [br(a, b) for a in q for b in p] == [1, 0, 0, 0, 1, 0, 0, 0, 1]
+assert [br(a, Lv[2]) for a in q + p] == [-y, x, 0, -py, px, 0]
+f3 = [x*Lv[0], Lv[1], pz*Lv[2]]             # 야코비 항등식
+jac = sum(br(f3[i], br(f3[i-2], f3[i-1])) for i in range(3))
+for e in (br(Lv[0], Lv[1]) - Lv[2], br(Lv[2], r.dot(r)), jac):
+    assert sp.expand(e) == 0
+print("{x, Lz} =", br(x, Lv[2]), "  {px, Lz} =", br(px, Lv[2]))
+
+# 2) 케플러 대수를 무작위 점 다섯 개에서
+Ham = pv.dot(pv)/(2*m) - k/sp.sqrt(r.dot(r))
+Av = pv.cross(Lv)/m - k*r/sp.sqrt(r.dot(r))
+zero = {"{Ax, H}": br(Av[0], Ham),
+        "{Lx, Ay} - Az": br(Lv[0], Av[1]) - Av[2],
+        "{Ax, Ay} + 2H Lz/m": br(Av[0], Av[1]) + 2*Ham*Lv[2]/m,
+        "A.L": Av.dot(Lv),
+        "A^2 - k^2 - 2H L^2/m": Av.dot(Av) - k**2 - 2*Ham*Lv.dot(Lv)/m}
+pts = np.random.default_rng(0).uniform(0.5, 2.0, (5, 8))
+for name, expr in zero.items():
+    f = sp.lambdify(q + p + [m, k], expr)
+    assert max(abs(f(*u)) for u in pts) &lt; 1e-12
+    print(f"{name:22s} 최댓값 &lt; 1e-12")
+
+# 3) 강체: 오일러 각(zyz)의 정준 변수로 쓴 물체 성분
+ph, th, ps, pph, pth, pps = sp.symbols("ph th ps pph pth pps")
+a = (pph - pps*sp.cos(th))/sp.sin(th)
+Pi = [pth*sp.sin(ps) - a*sp.cos(ps), pth*sp.cos(ps) + a*sp.sin(ps), pps]
+ang, mom = [ph, th, ps], [pph, pth, pps]
+for i in range(3):
+    f = sp.lambdify(ang + mom, pb(Pi[i-2], Pi[i-1], ang, mom) + Pi[i])
+    assert max(abs(f(*u[:6])) for u in pts) &lt; 1e-12
+print("{Pi_1, Pi_2} + Pi_3 등 셋도 &lt; 1e-12")
+
+# 4) 넓히기: D_y가 만드는 흐름 dxi/ds = {xi, D_y} (m = k = 1)
+def rk4(f, y, h, n):
+    Y = [np.array(y, float)]
+    for _ in range(n):
+        y = Y[-1]
+        k1 = f(y); k2 = f(y + h/2*k1)
+        k3 = f(y + h/2*k2); k4 = f(y + h*k3)
+        Y.append(y + h/6*(k1 + 2*k2 + 2*k3 + k4))
+    return np.array(Y)
+v, num = [x, y, px, py], {z: 0, pz: 0, m: 1, k: 1}
+Dy = Av[1]*sp.sqrt(m/(-2*Ham))
+g = sp.lambdify(v, [br(c, Dy).subs(num) for c in v])
+obs = sp.lambdify(v, [e.subs(num) for e in (Ham, Lv[2], *Av[:2])])
+orb = rk4(lambda u: np.array(g(*u)), [.6, .8, -.8, .6], np.pi/1800, 600)
+print("   s        H       Lz       Ax")
+for deg in (0, 30, 60):
+    val, s = obs(*orb[10*deg]), np.radians(deg)
+    print(f"{deg:4d}", *(f"{c:8.5f}" for c in val[:3]))
+    assert np.allclose(val, [-0.5, np.cos(s), np.sin(s), 0])</code></pre>
+      <pre class="code-out"><code>{x, Lz} = -y   {px, Lz} = -py
+{Ax, H}                최댓값 &lt; 1e-12
+{Lx, Ay} - Az          최댓값 &lt; 1e-12
+{Ax, Ay} + 2H Lz/m     최댓값 &lt; 1e-12
+A.L                    최댓값 &lt; 1e-12
+A^2 - k^2 - 2H L^2/m   최댓값 &lt; 1e-12
+{Pi_1, Pi_2} + Pi_3 등 셋도 &lt; 1e-12
+   s        H       Lz       Ax
+   0 -0.50000  1.00000  0.00000
+  30 -0.50000  0.86603  0.50000
+  60 -0.50000  0.50000  0.86603</code></pre>
+      <p class="code-note">첫 줄이 손 계산의 결과다. \(\{L_x, L_y\} = L_z\)와 \(\{L_z, \mathbf r^2\} = 0\)은 <code>assert</code>가 확인했다. 가운데 줄들은 식 <a class="ref" href="#eq-kepler-poisson-algebra"></a>의 왼쪽에서 오른쪽을 뺀 값이다. 점은 \(m\)과 \(\kappa\)까지 바꾸어 가며 골랐으므로 특별한 단위 때문에 맞은 것이 아니다. 마지막 표는 \(s\)(도), 에너지, \(L_z\), \(A_x\)이고 \(\cos s\), \(\sin s\)와 같다. 적분한 것은 \((x, y, p_x, p_y)\)의 식인데 궤도의 두 벡터가 천천히 도는 것으로 읽힌다. 함수 <code>pb</code>는 뒤의 장이 그대로 다시 적어 쓴다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 7.8 -->
+  <section id="s8">
+    <h2>심플렉틱 형식과 비정준 괄호 (선택 절)</h2>
+    <p>『수리물리학 (대학원)』 6·7장(다양체와 미분 형식)을 읽은 독자를 위한 절이다. 뒤의 장은 이 절에 기대지 않는다.</p>
+    <p>자유롭게 도는 팽이는 세 수 \((\Pi_1, \Pi_2, \Pi_3)\)만으로 닫힌 방정식을 가진다. 그런데 변수가 셋이면 좌표와 운동량으로 짝지을 수 없다. 해밀턴 역학은 여기서 쓸 수 없는가? 정준 변수를 고집하지 않으면 쓸 수 있다. 괄호가 지켜야 할 것은 반대칭, 곱 규칙, 야코비 항등식뿐이고 \(\mathbb J\)라는 꼴은 좌표를 잘 골랐을 때의 모습이다. 좌표와 무관한 알맹이를 먼저 적고, 그것이 어디까지 \(\mathbb J\)로 되돌아가는지 본 뒤 팽이로 간다.</p>
+    <div class="box def" id="def-symplectic-form"><div class="box-h">심플렉틱 형식</div>
+      <p>다양체 위의 2-형식 \(\omega\)가 닫혀 있고(\(\mathrm d\omega = 0\)) 비퇴화이면, 곧 \(\omega(X, Y) = 0\)이 모든 \(Y\)에서 성립하는 벡터가 \(X = 0\)뿐이면 <span class="term">심플렉틱 형식</span> <span class="en">(symplectic form)</span>이라 한다. 정준 좌표에서는</p>
+      <div class="formula" id="eq-symplectic-form-canonical">\[ \omega = \sum_i\mathrm dq_i\wedge\mathrm dp_i = -\mathrm d\theta \]</div>
+      <p>이고 \(\theta = \sum_ip_i\,\mathrm dq_i\)를 정준 1-형식이라 한다.</p>
+    </div>
+    <p>이 절에서 \(\omega\)는 언제나 이 형식이고 각속도가 아니다. \(\omega\)의 성분 행렬은 \(\mathbb J\)다. 비퇴화라는 것은 행렬이 뒤집힌다는 뜻이므로 1-형식 \(\mathrm dF\)마다 벡터장이 하나씩 정해진다.</p>
+    <div class="formula" id="eq-hamiltonian-vector-field">\[ \begin{aligned} \iota_{X_F}\,\omega &= \mathrm dF \\ X_F &= \sum_i\Big(\frac{\partial F}{\partial p_i}\frac{\partial}{\partial q_i} - \frac{\partial F}{\partial q_i}\frac{\partial}{\partial p_i}\Big) \\ \{F, G\} &= \omega(X_F, X_G) = X_G[F] \end{aligned} \]</div>
+    <p>둘째 줄은 \(\iota_X(\mathrm dq_i\wedge\mathrm dp_i) = \mathrm dq_i(X)\,\mathrm dp_i - \mathrm dp_i(X)\,\mathrm dq_i\)에서 나온다. \(X_H\)를 따라가는 것이 해밀턴 방정식이고, \(X_G\)를 따라가는 것이 \(G\)가 만드는 변환이다. 앞 절들의 사실이 이 말로는 짧아진다.</p>
+    <ul>
+      <li><b>정준 변환</b>은 \(\omega\)를 지키는 사상, \(\Phi^*\omega = \omega\)다. 성분으로 쓰면 \(M^{\mathsf T}\mathbb JM = \mathbb J\)다.</li>
+      <li><b>흐름이 정준이라는 것.</b> <a href="../../math-phys-grad/chapters/ch07.html#thm-cartan-formula">대학원 수리 7장의 카르탄 공식</a>으로 \(\mathcal L_{X_H}\omega = \mathrm d(\iota_{X_H}\omega) + \iota_{X_H}\mathrm d\omega = \mathrm d(\mathrm dH) + 0 = 0\)이다.</li>
+      <li><b>야코비 항등식</b>은 \([X_F, X_G] = -X_{\{F, G\}}\)와 같은 말이고, \(\mathrm d\omega = 0\)에서 나온다. 벡터장의 괄호와는 부호가 반대다.</li>
+    </ul>
+    <div class="box thm" id="thm-darboux"><div class="box-h">다르부 정리</div>
+      <p>\(\omega\)가 \(2n\)차원 다양체의 심플렉틱 형식이면, 어느 점이든 그 둘레에 \(\omega = \sum_i\mathrm dq_i\wedge\mathrm dp_i\)가 되는 좌표 \((q_1, \dots, q_n, p_1, \dots, p_n)\)가 있다.</p>
+    </div>
+    <p><b>증명의 생각.</b> 한 점에서는 선형대수다. 반대칭이고 뒤집히는 행렬은 좌표를 선형으로 바꾸어 \(\mathbb J\)로 만들 수 있다. 그 좌표로 만든 상수 형식을 \(\omega_0\)이라 하면 두 형식은 그 점에서 같다. 사이를 \(\omega_s = (1 - s)\,\omega_0 + s\,\omega\)로 잇는다. 점에 가까우면 모두 비퇴화다. 차는 닫혀 있으므로 <a href="../../math-phys-grad/chapters/ch07.html#thm-poincare-lemma">푸앵카레 보조정리</a>로 \(\omega - \omega_0 = \mathrm d\sigma\)이고, 그 점에서 \(\sigma = 0\)이 되게 고를 수 있다. \(\iota_{v_s}\omega_s = -\sigma\)로 벡터장 \(v_s\)를 정하면, 그 흐름을 따라 \(\omega_s\)가 변하는 빠르기는 카르탄 공식으로 \(\mathrm d(\iota_{v_s}\omega_s) + \mathrm d\sigma = 0\)이다. 흐름의 \(s = 1\)이 찾던 좌표 변환이다. 자세한 증명은 <a href="https://arxiv.org/abs/math/0505366">A. Cannas da Silva, <i>Symplectic Geometry</i></a>의 정리 1.9에 있다.</p>
+    <p>계량과 견주면 이 정리의 뜻이 보인다. 계량은 한 점에서 단위 행렬로 만들 수 있어도 둘레에서는 곡률이 막는다. 심플렉틱 형식에는 곡률에 해당하는 것이 없다. 국소적으로는 모든 위상 공간이 똑같고, 차이는 전체 모양과 \(H\)에만 있다.</p>
+
+    <h3 id="s8-lie-poisson">짝이 없는 변수의 괄호</h3>
+    <p>비퇴화라는 조건을 내려놓자. 좌표 \(\xi_a\)의 괄호가 자리의 함수인 반대칭 행렬 \(\mathsf B_{ab}(\xi) = \{\xi_a, \xi_b\}\)로 주어지면 \(\{F, G\} = \sum_{ab}\mathsf B_{ab}\,\partial_aF\,\partial_bG\)이다. 7.2절의 증명은 행렬이 상수일 때만 통했으므로 이제는 야코비 항등식을 따로 요구해야 한다.</p>
+    <div class="formula" id="eq-noncanonical-jacobi">\[ \begin{aligned} \sum_d\big(&\mathsf B_{ad}\,\partial_d\mathsf B_{bc} + \mathsf B_{bd}\,\partial_d\mathsf B_{ca} \\ &+ \mathsf B_{cd}\,\partial_d\mathsf B_{ab}\big) = 0 \end{aligned} \]</div>
+    <p>강체의 괄호가 그런 예다. 물체 성분의 세 함수 \(F(\boldsymbol\Pi), G(\boldsymbol\Pi)\)에 대해</p>
+    <div class="formula" id="eq-lie-poisson-bracket">\[ \{F, G\} = -\boldsymbol\Pi\cdot\big(\nabla_\Pi F\times\nabla_\Pi G\big) \]</div>
+    <p>로 놓는다. \(F = \Pi_i\), \(G = \Pi_j\)이면 \(\{\Pi_i, \Pi_j\} = -\varepsilon_{ijk}\Pi_k\)이고, 행렬이 \(\boldsymbol\Pi\)의 일차식이라 이런 괄호를 <span class="term">리-푸아송 괄호</span> <span class="en">(Lie-Poisson bracket)</span>라 한다.</p>
+    <div class="box ex" id="ex-lie-poisson-rigid-body"><div class="box-h">강체의 리-푸아송 괄호와 오일러 방정식</div>
+      <p>(가) 식 <a class="ref" href="#eq-lie-poisson-bracket"></a>가 오일러 각의 정준 괄호에서 나오는 것을 보여라. (나) \(H = \sum_i\Pi_i^2/(2I_i)\)의 운동 방정식을 구하라. (다) 어떤 \(H\)에 대해서도 보존되는 양을 찾아라.</p>
+      <p><b>풀이.</b> (가) <a href="ch04.html#eq-euler-momenta-projection">4장의 오일러 각 운동량</a>은 \(\mathbf L\)을 세 회전축에 내린 그림자였다. 그것을 물체 성분에 대해 풀면 \(a = (p_\phi - p_\psi\cos\theta)/\sin\theta\)로</p>
+      <div class="formula" id="eq-body-momentum-euler-angles">\[ \begin{aligned} \Pi_1 &= p_\theta\sin\psi - a\cos\psi \\ \Pi_2 &= p_\theta\cos\psi + a\sin\psi \\ \Pi_3 &= p_\psi \end{aligned} \]</div>
+      <p>이다. \(\phi\)는 나오지 않으므로 두 짝만 센다. \(\partial a/\partial\theta = p_\psi - a\cot\theta\), \(\partial a/\partial p_\psi = -\cot\theta\)를 쓰면 \(\{\Pi_1, \Pi_2\}\)에서 \((\theta, p_\theta)\)의 몫은 \(-\partial a/\partial\theta = -p_\psi + a\cot\theta\)이고, \((\psi, p_\psi)\)의 몫은 \(\cot\theta\,(\Pi_1\cos\psi - \Pi_2\sin\psi) = -a\cot\theta\)다. 합은 \(-p_\psi = -\Pi_3\)이다. \(p_\psi\)와의 괄호는 \(\psi\)의 미분이므로 \(\{\Pi_2, \Pi_3\} = \partial\Pi_2/\partial\psi = -\Pi_1\), \(\{\Pi_3, \Pi_1\} = -\partial\Pi_1/\partial\psi = -\Pi_2\)다.</p>
+      <p>(나) \(\{\Pi_i, H\} = -\boldsymbol\Pi\cdot(\hat{\mathbf e}_i\times\nabla_\Pi H) = (\boldsymbol\Pi\times\nabla_\Pi H)_i\)이므로</p>
+      <div class="formula">\[ \dot{\boldsymbol\Pi} = \boldsymbol\Pi\times\nabla_\Pi H \]</div>
+      <p>이다. \(\nabla_\Pi H\)의 성분 \(\Pi_i/I_i\)는 물체 축으로 잰 각속도이고, 이것은 <a href="ch04.html#eq-euler-equations-momentum">4장의 오일러 방정식</a>이다.</p>
+      <p>(다) \(\{\boldsymbol\Pi^2, G\} = -2\boldsymbol\Pi\cdot(\boldsymbol\Pi\times\nabla_\Pi G) = 0\)이 모든 \(G\)에서 성립한다. \(\boldsymbol\Pi^2\)은 \(H\)가 무엇이든 보존된다.</p>
+      <p><b>확인.</b> \((I_1, I_2, I_3) = (1, 2, 3)\), \(\boldsymbol\Pi = (1, 1, 1)\)이면 \(\nabla_\Pi H = (1, \tfrac12, \tfrac13)\)이고 \(\dot{\boldsymbol\Pi} = (-\tfrac16, \tfrac23, -\tfrac12)\)이다. \(\boldsymbol\Pi\)와의 내적이 0이라 크기가 변하지 않는다.</p>
+    </div>
+    <p>부호가 공간 성분과 반대인 까닭은 물체 축 \(\hat{\mathbf e}'_i\)도 \(\mathbf L\)이 돌리는 벡터이기 때문이다. \(\Pi_i = \hat{\mathbf e}'_i\cdot\mathbf L\)의 괄호를 곱 규칙으로 펼치면 \(\mathbf L\)끼리의 괄호가 \(+1\), 축과 \(\mathbf L\)의 괄호 둘이 \(-1\)씩 주어 합이 \(-1\)이다.</p>
+    <p>모든 함수와 괄호가 0인 \(\boldsymbol\Pi^2\) 같은 함수는 괄호 행렬이 뒤집히지 않는 곳에서만 나온다. 세 변수의 반대칭 행렬은 언제나 행렬식이 0이다. 운동은 \(\boldsymbol\Pi^2\)이 일정한 구면을 벗어나지 못하고, 그 구면 위에서는 괄호가 다시 비퇴화다. 4장이 구면 위에 그린 등에너지 곡선은 2차원 위상 공간의 궤적이었던 셈이다.</p>
+    <div class="callout deep"><strong>대칭으로 위상 공간을 줄이기</strong><p>오일러 각 셋과 운동량 셋의 6차원에서 \(\boldsymbol\Pi\)의 3차원으로 내려온 것은 \(H\)가 공간의 회전으로 변하지 않아서다. 보존량을 생성자의 묶음으로 보는 모멘트 사상과, 대칭만큼 위상 공간을 줄이는 심플렉틱 축소가 이 일을 일반화한다. 이 책은 여기서 멈춘다. 구속이 있는 계에서 뒤집히지 않는 괄호를 다루는 방법은 <a href="ch13.html#def-dirac-bracket">13장의 디랙 괄호</a>다.</p></div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>\(\{F, G\} = \sum_i(\partial_{q_i}F\,\partial_{p_i}G - \partial_{p_i}F\,\partial_{q_i}G)\), \(\{q, p\} = +1\)이고 \(\dot F = \{F, H\} + \partial_tF\)이다. 보존량 둘의 괄호는 다시 보존량이다.</li>
+      <li>\(\xi = (q, p)\)로 묶으면 \(\{F, G\} = (\nabla F)^{\mathsf T}\,\mathbb J\,\nabla G\)다. 야코비 항등식은 \(\mathbb J\)가 상수이고 반대칭이라는 것에서 나온다.</li>
+      <li><b>정준 변환</b>은 기본 괄호를 지키는 변환이고, 조건은 \(M\mathbb JM^{\mathsf T} = \mathbb J\)다. 괄호의 값과 해밀턴 방정식의 꼴을 지킨다. \(\det M = 1\)은 필요조건이고, 자유도가 1일 때만 충분하다.</li>
+      <li>변환에 시간이 들어 있으면 \(K = H + \partial F/\partial t\)로 \(K \ne H\)다. 생성 함수의 부호는 \(\mathrm dF_1 = \sum p\,\mathrm dq - \sum P\,\mathrm dQ + (K - H)\,\mathrm dt\)에서 읽는다.</li>
+      <li>진동자는 \(F_1 = \tfrac12m\omega q^2\cot Q\)로 \(K = \omega P\)가 된다. 각은 고르게 흐르고 \(P = E/\omega\)는 궤적의 넓이를 \(2\pi\)로 나눈 값이다.</li>
+      <li>위상 공간의 함수 \(G\)는 모두 변환 \(\delta F = \epsilon\{F, G\}\)를 만든다. \(p\)는 이동, \(\mathbf L\)은 반시계 회전, \(H\)는 시간의 흐름이다.</li>
+      <li>\(G\)가 보존되는 것과 \(G\)가 만드는 변환이 해밀토니안의 함수꼴을 지키는 것은 같은 말이다.</li>
+      <li>\(\{L_i, L_j\} = \varepsilon_{ijk}L_k\)다. 케플러 문제에서는 \(\{A_i, A_j\} = -\tfrac{2H}m\varepsilon_{ijk}L_k\)이고, \(E \lt 0\)이면 크기가 같고 서로 간섭하지 않는 각운동량 둘로 나뉜다. 강체의 물체 성분은 \(\{\Pi_i, \Pi_j\} = -\varepsilon_{ijk}\Pi_k\)로 부호가 반대다.</li>
     </ol>
+    <div class="callout deep" data-later="qm-grad"><strong>다음에 쓰이는 곳: 『양자역학 (대학원)』</strong><p><a href="../../qm-grad/chapters/ch03.html#math-poisson-recap">3장</a>은 괄호를 교환자로 바꾸어 하이젠베르크 그림의 운동 방정식을 적고, <a href="../../qm-grad/chapters/ch08.html#thm-hydrogen-so4">8장</a>은 이 장의 케플러 대수로 수소 원자의 준위를 구한다. 그 책은 필요한 만큼을 스스로 요약하므로 이 장을 읽지 않아도 읽힌다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>좌표의 번호가 공간의 점이 되면 \(\{q_i, p_j\} = \delta_{ij}\)는 장과 그 운동량의 괄호가 되고, 양자화는 그것을 교환자로 바꾸는 일이다. 대칭의 생성자도 같은 꼴로 나온다. 그 책은 이 이야기를 처음부터 다시 세운다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 이 책의 부호로 \(\{L_z, x\}\)는?</p><div class="opts">
+        <button class="opt">\(-y\)</button>
+        <button class="opt" data-correct>\(y\)</button>
+        <button class="opt">\(-x\)</button>
+        <button class="opt">0</button>
+      </div><div class="quiz-exp">\(\{x, L_z\} = \partial L_z/\partial p_x = -y\)이고 순서를 바꾸면 부호가 바뀐다. 변환에 쓰는 것은 \(\delta x = \epsilon\{x, L_z\}\)다.</div></div>
+      <div class="quiz-q"><p>2. 중심력 문제를 \(\phi' = \phi - \Omega t\)인 도는 좌표로 옮겼다. 새 해밀토니안은?</p><div class="opts">
+        <button class="opt">\(K = H\). 좌표만 바꾸었으니 값이 같다</button>
+        <button class="opt">\(K = H + \Omega P_\phi\)</button>
+        <button class="opt" data-correct>\(K = H - \Omega P_\phi\)</button>
+        <button class="opt">정준 변환이 아니라 \(K\)가 없다</button>
+      </div><div class="quiz-exp">\(F_2 = rP_r + (\phi - \Omega t)P_{\phi'}\)의 시간 미분이 \(-\Omega P_{\phi'}\)이다. 검산: \(\dot\phi' = \partial K/\partial P_\phi = \dot\phi - \Omega\)로 맞는다.</div></div>
+      <div class="quiz-q"><p>3. 자유도가 2인 변환의 야코비 행렬식이 모든 점에서 1이다. 이 변환은?</p><div class="opts">
+        <button class="opt" data-correct>정준일 수도 아닐 수도 있다</button>
+        <button class="opt">언제나 정준이다</button>
+        <button class="opt">정준이 아니다</button>
+        <button class="opt">시간에 기대지 않으면 정준이다</button>
+      </div><div class="quiz-exp">\(Q_1 = 2q_1\), \(Q_2 = \tfrac12q_2\)이고 운동량은 그대로인 변환은 행렬식이 1이지만 \(\{Q_1, P_1\} = 2\)다. 부피뿐 아니라 짝마다의 넓이와 짝 사이의 괄호까지 맞아야 한다.</div></div>
+      <div class="quiz-q"><p>4. \(F_2 = (q + a)P - bq\)(\(a, b\)는 상수)가 만드는 변환은?</p><div class="opts">
+        <button class="opt">\(Q = q + a\), \(P = p - b\)</button>
+        <button class="opt">\(Q = q - a\), \(P = p + b\)</button>
+        <button class="opt">\(Q = q - a\), \(P = p - b\)</button>
+        <button class="opt" data-correct>\(Q = q + a\), \(P = p + b\)</button>
+      </div><div class="quiz-exp">\(p = \partial F_2/\partial q = P - b\)이고 \(Q = \partial F_2/\partial P = q + a\)다. 첫 식을 \(P\)에 대해 푸는 것을 잊으면 부호가 반대가 된다.</div></div>
+      <div class="quiz-q"><p>5. 어떤 계에서 \(L_x\)와 \(p_y\)가 보존된다. 반드시 함께 보존되는 것은?</p><div class="opts">
+        <button class="opt">\(p_x\)</button>
+        <button class="opt" data-correct>\(p_z\)</button>
+        <button class="opt">\(L_y\)</button>
+        <button class="opt">더 있다고 할 수 없다</button>
+      </div><div class="quiz-exp">\(\{L_x, p_y\} = p_z\)다. \(y\) 방향으로 옮겨도 같고 \(x\)축 둘레로 돌려도 같다면, 돌린 뒤의 방향 \(z\)로 옮겨도 같아야 한다.</div></div>
+      <div class="quiz-q"><p>6. 강체의 물체 성분에서 \(\{\Pi_2, \Pi_1\}\)은?</p><div class="opts">
+        <button class="opt" data-correct>\(\Pi_3\)</button>
+        <button class="opt">\(-\Pi_3\)</button>
+        <button class="opt">0</button>
+        <button class="opt">관성 모멘트에 따라 다르다</button>
+      </div><div class="quiz-exp">\(\{\Pi_1, \Pi_2\} = -\Pi_3\)이므로 순서를 바꾸면 \(+\Pi_3\)이다. 공간 성분이라면 \(\{L_2, L_1\} = -L_3\)이다. 괄호는 운동학의 관계라 관성 모멘트와 상관이 없다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-canonical-test" data-level="1"><p>다음 변환이 정준인지 판정하라. 아니면 \(Q\)는 그대로 두고 \(P\)를 고쳐 정준으로 만들어라. (가) \(Q = p/q\), \(P = -\tfrac12q^2\) (나) \(Q = q^2\), \(P = p/q\) (다) \(Q_1 = q_1 + q_2\), \(Q_2 = q_2\), \(P_1 = p_1\), \(P_2 = p_2\)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\{Q, P\} = 0 - \tfrac1q\cdot(-q) = 1\). 정준이다.</p>
+        <p>(나) \(\{Q, P\} = 2q\cdot\tfrac1q = 2\). 아니다. \(P = p/(2q)\)로 고치면 1이다.</p>
+        <p>(다) \(\{Q_1, P_2\} = \{q_2, p_2\} = 1\)로 0이 아니다. 야코비 행렬식은 1인데도 정준이 아니다. 점 변환이므로 운동량은 \(P_i = \sum_jp_j\,\partial q_j/\partial Q_i\)로 정해진다. \(q_1 = Q_1 - Q_2\), \(q_2 = Q_2\)에서 \(P_1 = p_1\), \(P_2 = p_2 - p_1\)이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-find-generating-functions" data-level="2"><p>앞 문제 (가)의 변환 \(Q = p/q\), \(P = -\tfrac12q^2\)(\(q \gt 0\))의 네 생성 함수를 있는 대로 구하라. 없는 것은 왜 없는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(p = qQ = \partial F_1/\partial q\)에서 \(F_1 = \tfrac12q^2Q + g(Q)\)이고, \(P = -\tfrac12q^2 - g'(Q)\)가 주어진 식과 같으려면 \(g\)는 상수다. \(F_1 = \tfrac12q^2Q\)로 잡는다.</p>
+        <p>\(F_3 = F_1 - qp = -\tfrac12q^2Q\)를 \(q = p/Q\)로 적으면 \(-p^2/(2Q)\)다. \(-\partial F_3/\partial p = p/Q = q\), \(-\partial F_3/\partial Q = -p^2/(2Q^2) = P\)로 맞는다.</p>
+        <p>\(F_4 = F_3 + QP = -\tfrac12qp - \tfrac12qp = -qp\)이고 \(q = \sqrt{-2P}\)이므로 \(F_4 = -p\sqrt{-2P}\)다. \(\partial F_4/\partial P = p/\sqrt{-2P} = Q\)다.</p>
+        <p>\(F_2(q, P)\)는 없다. \(P\)가 \(q\)만의 함수라 \(q\)와 \(P\)를 따로 고를 수 없다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-remove-uniform-gravity" data-level="2"><p>균일한 중력 \(H = \dfrac{p^2}{2m} + mgz\)를 함께 떨어지는 좌표 \(Q = z + \tfrac12gt^2\), \(P = p + mgt\)로 옮긴다. \(K = P^2/(2m)\)가 되게 하는 \(F_2(z, P, t)\)를 구하라. 이 결과를 무엇이라 읽는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\partial F_2/\partial P = z + \tfrac12gt^2\)과 \(\partial F_2/\partial z = P - mgt\)를 함께 만족하는 것은 \(F_2 = (z + \tfrac12gt^2)P - mgtz + c(t)\)다. 그러면</p>
+        <div class="formula">\[ \begin{aligned} K &= \frac{(P - mgt)^2}{2m} + mgz \\ &\quad + gtP - mgz + \dot c \\ &= \frac{P^2}{2m} + \tfrac12mg^2t^2 + \dot c \end{aligned} \]</div>
+        <p>이므로 \(c = -\tfrac16mg^2t^3\)이다. 떨어지는 승강기 안에서는 중력이 없다는 등가 원리가 정준 변환 하나로 적혔다. \(c(t)\)는 운동에 영향이 없지만, 양자역학에서는 \(F_2\)가 파동함수의 위상으로 들어가므로 버릴 수 없다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-generating-function-sign-convention" data-level="2"><p>관례 옮기기. 어떤 글은 (가) 생성 함수를 \(\sum p_i\,\mathrm dq_i - H\,\mathrm dt + \mathrm d\tilde F = \sum P_i\,\mathrm dQ_i - K\,\mathrm dt\)로 정의하고, 다른 글은 (나) 괄호를 \([F, G] = \sum_i(\partial_{p_i}F\,\partial_{q_i}G - \partial_{q_i}F\,\partial_{p_i}G)\)로 정의한다. 각 글에서 \(p, P, K\)의 식, 진동자의 생성 함수, \(\dot F\)의 식, \([L_i, L_j]\)를 적어라. 정준 변환의 조건은 달라지는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 이 책의 식 <a class="ref" href="#eq-generating-condition"></a>와 견주면 \(\tilde F = -F\)다. \(p_i = -\partial\tilde F_1/\partial q_i\), \(P_i = +\partial\tilde F_1/\partial Q_i\), \(K = H - \partial\tilde F_1/\partial t\)이고 진동자는 \(\tilde F_1 = -\tfrac12m\omega q^2\cot Q\)다.</p>
+        <p>(나) \([F, G] = -\{F, G\}\)이므로 \([p, q] = 1\), \(\dot F = [H, F] + \partial_tF\), \([L_i, L_j] = -\varepsilon_{ijk}L_k\)다.</p>
+        <p>조건은 같다. (가)는 함수의 이름을 바꾼 것이고, (나)에서도 \(M\mathbb JM^{\mathsf T} = \mathbb J\)의 양변에 같은 부호가 붙을 뿐이다. 다른 글의 식을 가져올 때는 \([q, p]\)와 \(\mathrm dF\)의 자리 둘만 확인하면 된다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-dilation-algebra" data-level="2"><p>\(H = \dfrac{p^2}{2m} + \dfrac c{x^2}\)(<a href="ch02.html#ex-inverse-square-dilation">2장의 늘이기 대칭</a>)에서 \(G = xp\), \(C = \tfrac12mx^2\)으로 놓는다. 세 함수의 괄호가 닫힘을 보이고, 시간이 직접 들어 있는 보존량 둘을 만들어 \(x(t)^2\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\{xp, p^2\} = 2p^2\), \(\{xp, x^{-2}\} = 2x^{-2}\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \{G, H\} &= 2H \\ \{C, H\} &= G \\ \{G, C\} &= -2C \end{aligned} \]</div>
+        <p>이다. \(\dot G = 2H\)이므로 \(G - 2Ht\)가 보존된다(2장의 보존량이다). \(\dot C = G\)이므로 \(C - Gt + Ht^2\)도 보존된다. 시간 미분이 \(G - G - 2Ht + 2Ht = 0\)이다.</p>
+        <p>처음 값을 \(x_0, p_0\), 에너지를 \(E\)라 하면 \(C = C_0 + G_0t + Et^2\), 곧 \(x^2 = x_0^2 + 2x_0p_0t/m + 2Et^2/m\)이다. 운동 방정식을 적분하지 않고 괄호만으로 얻었다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-boost-generator" data-level="1"><p>자유 입자에서 \(G = pt - mx\)가 만드는 유한한 변환을 식 <a class="ref" href="#eq-finite-canonical-series"></a>로 구하고, \(G\)가 보존됨을 괄호로 보여라. \(\{G, p\}\)는 얼마인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\{x, G\} = t\), \(\{p, G\} = m\)이고 둘 다 \(x, p\)가 없어 다음 괄호부터 0이다. \(x(s) = x + st\), \(p(s) = p + sm\)으로 속도 \(s\)의 부스트다.</p>
+        <p>\(\mathrm dG/\mathrm dt = \{G, H\} + \partial_tG = -m\{x, p^2/(2m)\} + p = -p + p = 0\)이다. \(H\)는 부스트로 변하는데도(\(\{H, G\} = p\)) \(G\)가 보존된다. 시간이 직접 들어 있기 때문이다.</p>
+        <p>\(\{G, p\} = -m\)이다. 부스트와 이동은 순서를 바꾸어도 자리와 속도에는 차이가 없지만, 괄호에는 질량이 상수로 남는다. 상수는 아무 변환도 만들지 않으므로 고전역학에서는 보이지 않고, 양자역학에서는 위상이 된다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-kinetic-momentum-brackets" data-level="2"><p>\(z\) 방향의 균일한 자기장 \(B\) 안에서 평면을 움직이는 전하의 운동학적 운동량은 \(m\mathbf v = \mathbf p - q_e\mathbf A\)다. (가) 게이지를 고르지 않고 \(\{mv_x, mv_y\}\)를 구하라. (나) 회전 중심 \(X_{\mathrm c} = x + \dfrac{mv_y}{q_eB}\), \(Y_{\mathrm c} = y - \dfrac{mv_x}{q_eB}\)의 괄호와 \(m\mathbf v\)와의 괄호를 구하라. (다) \(H = \tfrac12m\mathbf v^2\)을 진동자로 적어라. (→ 양자역학 9장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\{p_x, A_y\} = -\partial_xA_y\)이므로 \(-q_e\{p_x, A_y\} - q_e\{A_x, p_y\} = q_e(\partial_xA_y - \partial_yA_x) = q_eB\)다. 퍼텐셜이 아니라 자기장만 나온다.</p>
+        <p>(나) \(\{X_{\mathrm c}, mv_x\} = 1 + \{mv_y, mv_x\}/(q_eB) = 1 - 1 = 0\)이고 \(\{X_{\mathrm c}, mv_y\} = 0\)이다. \(Y_{\mathrm c}\)도 같다. \(Y_{\mathrm c}\)에서 \(mv_x\)의 몫은 그래서 0이고 \(y\)의 몫만 남아</p>
+        <div class="formula">\[ \{X_{\mathrm c}, Y_{\mathrm c}\} = \frac{\{mv_y, y\}}{q_eB} = -\frac1{q_eB} \]</div>
+        <p>이다. 중심의 두 좌표가 서로의 운동량 노릇을 한다.</p>
+        <p>(다) \(Q = mv_x/(q_eB)\), \(P = mv_y\)이면 \(\{Q, P\} = 1\)이고 \(H = P^2/(2m) + \tfrac12m\omega_{\mathrm c}^2Q^2\), \(\omega_{\mathrm c} = q_eB/m\)이다. 자유도 둘 가운데 하나만 에너지에 나온다. 양자화하면 <a href="../../qm-grad/chapters/ch09.html#thm-landau-levels">란다우 준위</a>이고, 나오지 않는 중심 좌표가 준위마다 겹친 상태의 수를 정한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-symplectic-check" data-level="2"><p>[코드] 자유도가 2인 변환을 받아 \(M\)을 차분으로 만들고 \(M\mathbb JM^{\mathsf T}\)와 \(\mathbb J\)의 차의 최댓값과 \(\det M\)을 내는 함수를 짜라. 다음 넷을 판정하라. (가) \(x = \tfrac12(u^2 - v^2)\), \(y = uv\)로 자리를 바꾸고 운동량도 맞추어 바꾼 것 (나) 극좌표 \((r, \phi)\)에 \(\mathbf p\cdot\hat{\mathbf r}\)과 \(\mathbf p\cdot\hat{\boldsymbol\phi}\)를 붙인 것 (다) \(q_1\)과 \(p_2\)를, \(q_2\)와 \(p_1\)을 각 0.7로 섞어 돌린 것 (라) \((q_1, q_2, p_2, -p_1)\)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가)는 옛 변수를 \((u, v)\), 새 변수를 \((x, y)\)로 잡는다. 식 <a class="ref" href="#eq-point-transformation-momentum"></a>에서 \(p_u = up_x + vp_y\), \(p_v = -vp_x + up_y\)이고, 이것을 \(p_x, p_y\)에 대해 푼 것이 코드의 식이다.</p>
+        <pre><code class="language-python">import numpy as np
+
+Jm = np.kron([[0, 1], [-1, 0]], np.eye(2))  # xi = (q1, q2, p1, p2)
+def check(f, xi, d=1e-5):
+    """det M과 |M J M^T - J|의 최댓값. M은 차분으로"""
+    M = np.array([(f(*(xi + d*e)) - f(*(xi - d*e)))/(2*d)
+                  for e in np.eye(4)]).T
+    return np.linalg.det(M), np.abs(M @ Jm @ M.T - Jm).max()
+
+def parabolic(u, v, pu, pv):
+    s = u*u + v*v
+    return np.array([(u*u - v*v)/2, u*v,
+                     (u*pu - v*pv)/s, (v*pu + u*pv)/s])
+def polar(x, y, px, py):
+    r = np.hypot(x, y)
+    return np.array([r, np.arctan2(y, x), (x*px + y*py)/r,
+                     (x*py - y*px)/r])
+def mix(q1, q2, p1, p2, a=0.7):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([c*q1 + s*p2, c*q2 + s*p1,
+                     c*p1 - s*q2, c*p2 - s*q1])
+def swap(q1, q2, p1, p2):
+    return np.array([q1, q2, p2, -p1])
+
+xi = np.array([0.8, 0.5, -0.3, 1.1])
+for name, f in (("parabolic", parabolic), ("polar", polar),
+                ("mix", mix), ("swap", swap)):
+    det, bad = check(f, xi)
+    print(f"{name:10s} det M = {det:.4f}", "정준" if bad &lt; 1e-6
+          else f"정준 아님 ({bad:.4f})")</code></pre>
+        <pre class="code-out"><code>parabolic  det M = 1.0000 정준
+polar      det M = 1.0600 정준 아님 (1.1573)
+mix        det M = 1.0000 정준
+swap       det M = 1.0000 정준 아님 (1.0000)</code></pre>
+        <p>괄호 안은 차의 최댓값이다. 정준이 아닌 둘의 까닭이 다르다. (나)는 \(\phi\)의 짝이 \(\mathbf p\cdot\hat{\boldsymbol\phi}\)가 아니라 그 \(r\)배라는 것을 잊었고, 행렬식부터 1이 아니다. (라)는 행렬식이 1인데 짝이 어긋났다. 행렬식만 보았다면 놓쳤다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-hydrogen-levels-from-spheres" data-level="2"><p>(→ 양자역학 8장) 식 <a class="ref" href="#eq-kepler-so4-hamiltonian"></a>을 \(\mathbf U_+^2\)으로 적고, 각운동량의 규칙 \(\mathbf U_+^2 \to \hbar^2\mu(\mu + 1)\), \(\mu = 0, \tfrac12, 1, \dots\)를 그대로 넣어 보라. \(n = 2\mu + 1\)로 적은 결과를 실제 준위 \(-m\kappa^2/(2\hbar^2n^2)\)과 견주어라. 준위마다 상태는 몇 개인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\mathbf L^2 + \mathbf D^2 = 4\mathbf U_+^2\)이므로 \(H = -m\kappa^2/(8\mathbf U_+^2)\)이다. \(4\mu(\mu + 1) = (2\mu + 1)^2 - 1 = n^2 - 1\)이므로 \(E = -m\kappa^2/\big(2\hbar^2(n^2 - 1)\big)\)이 나온다.</p>
+        <p>\(n\)이 크면 맞지만(\(n = 10\)에서 1 %) \(n = 1\)에서는 발산한다. 모자란 것은 분모의 \(\hbar^2\)이다. 양자역학에서는 \(\mathbf p\times\mathbf L\)의 순서를 바꿀 수 없어서 <a href="../../qm-grad/chapters/ch08.html#eq-runge-lenz-square">\(\mathbf A^2\)의 식</a>에 \(\mathbf L^2 + \hbar^2\)이 나오고, 그만큼을 더하면 정확히 \(n^2\)이 된다.</p>
+        <p>두 각운동량의 크기가 같으므로 상태는 \((2\mu + 1)^2 = n^2\)개다. 이 수는 고전 대수만으로 맞게 나온다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-form-preserving-scale" data-level="3"><p>시간에 기대지 않는 변환이, 모든 \(H\)마다 알맞은 \(K\)를 골라 새 변수의 해밀턴 방정식을 만들 수 있다고 하자(\(K = H\)라고는 하지 않는다). \(M\mathbb JM^{\mathsf T} = c\,\mathbb J\)이고 \(c\)가 0이 아닌 상수임을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\dot\Xi = M\mathbb JM^{\mathsf T}\,\nabla H = \mathbb J\,\nabla K\)이므로(기울기는 \(\Xi\)에 대한 것) \(\mathsf C = -\mathbb J\,M\mathbb JM^{\mathsf T}\)로 놓으면 \(\nabla K = \mathsf C\,\nabla H\)다. 오른쪽이 모든 \(H\)에서 기울기여야 한다. 교차 미분이 같다는 조건은</p>
+        <div class="formula">\[ \begin{aligned} &\sum_e\big(\partial_a\mathsf C_{be} - \partial_b\mathsf C_{ae}\big)\partial_eH \\ &\quad + \sum_e\big(\mathsf C_{be}\,\partial_a\partial_eH - \mathsf C_{ae}\,\partial_b\partial_eH\big) = 0 \end{aligned} \]</div>
+        <p>이다. 한 점에서 1차 미분과 2차 미분은 따로 고를 수 있으므로 두 줄이 저마다 0이다.</p>
+        <p>둘째 줄은 모든 대칭 행렬 \(\mathsf S\)에 대해 \(\mathsf C\mathsf S\)가 대칭이라는 뜻이다. \(\mathsf S = \mathbf 1\)에서 \(\mathsf C\)가 대칭이고, 그러면 \(\mathsf C\)는 모든 대칭 행렬과 교환한다. 대각 행렬과 교환하니 대각이고, 두 축을 맞바꾸는 행렬과 교환하니 대각 성분이 모두 같다. \(\mathsf C = c\,\mathbf 1\)이다.</p>
+        <p>첫 줄에서 \(e = b \ne a\)로 놓으면 \(\partial_ac = 0\)이므로 \(c\)는 상수다. \(\mathbb J\)를 곱하면 \(M\mathbb JM^{\mathsf T} = c\,\mathbb J\)이고, \(M\)이 뒤집히므로 \(c \ne 0\)이다. 이때 \(K = cH\)다. 배율을 빼면 정준 변환뿐이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-constraint-pair-matrix" data-level="3"><p>(→ 13장) 위상 공간의 변수들이 조건 \(\chi_a(q, p) = 0\)(\(a = 1, \dots, k\))에 묶여 있을 때 행렬 \(\mathsf C_{ab} = \{\chi_a, \chi_b\}\)가 뒤집히는지가 중요하다. (가) 구면 위의 입자 \(\chi_1 = \mathbf r^2 - R^2\), \(\chi_2 = \mathbf r\cdot\mathbf p\)에서 구하라. (나) \(k\)가 홀수이면 결코 뒤집히지 않음을 보여라. (다) \(\chi_1 = p_x\), \(\chi_2 = p_y - q_eBx\)에서 구하고 <a class="ref" href="#prob-kinetic-momentum-brackets"></a>과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\{\mathbf r^2, \mathbf r\cdot\mathbf p\} = \sum_jx_j\{\mathbf r^2, p_j\} = 2\mathbf r^2 = 2R^2\)이다. \(\det\mathsf C = 4R^4\)으로 뒤집힌다. 두 조건이 서로의 짝이 되어 자유도를 하나 없앤다.</p>
+        <p>(나) 반대칭이므로 \(\det\mathsf C = \det\mathsf C^{\mathsf T} = \det(-\mathsf C) = (-1)^k\det\mathsf C\)이고, \(k\)가 홀수이면 0이다. 짝을 찾지 못한 조건이 적어도 하나 남는다.</p>
+        <p>(다) \(\{p_x, p_y - q_eBx\} = -q_eB\{p_x, x\} = q_eB\)로 뒤집힌다. 이 조건들은 \(A_x = 0\), \(A_y = Bx\)인 게이지에서 \(m\mathbf v = 0\)이라는 뜻이다. 질량이 아주 작은 전하의 극한이고, 그때 중심 \((X_{\mathrm c}, Y_{\mathrm c})\)는 \((x, y)\)와 같아진다. 그러니 남은 두 변수의 괄호는 \(\{x, y\} = 0\)이 아니라 \(-1/(q_eB)\)여야 한다. 조건에 맞추어 괄호를 고치는 방법이 <a href="ch13.html#eq-dirac-bracket">13장의 디랙 괄호</a>다.</p>
+      </details>
     </div>
   </section>
 </main>
