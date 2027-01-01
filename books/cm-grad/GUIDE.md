@@ -333,7 +333,7 @@ def pb(F, G, qs, ps):
     return sum(sp.diff(F, q)*sp.diff(G, p) - sp.diff(F, p)*sp.diff(G, q)
                for q, p in zip(qs, ps))
 
-def leapfrog(q, p, h, force):
+def leapfrog(dV, q, p, h, n, m=1.0):  # 꼴은 11-0절을 따른다
     """도약 개구리 한 걸음 (H = p^2/2 + V(q), force = -dV/dq)"""
     p = p + 0.5*h*force(q)
     q = q + h*p
@@ -396,7 +396,7 @@ def leapfrog(q, p, h, force):
 | 위상 공간 좌표 | \(\xi = (q_1, \dots, q_n, p_1, \dots, p_n)\). 좌표가 먼저, 운동량이 뒤 | |
 | 푸아송 괄호 | \(\{F, G\} = \sum_i\left(\dfrac{\partial F}{\partial q_i}\dfrac{\partial G}{\partial p_i} - \dfrac{\partial F}{\partial p_i}\dfrac{\partial G}{\partial q_i}\right)\). 이 책의 \(\{\,,\}\)는 **언제나** 푸아송 괄호 | \(\{q, p\} = +1\), \(\{x, L_z\} = -y\) |
 | 시간 변화 | \(\dfrac{\mathrm dF}{\mathrm dt} = \{F, H\} + \dfrac{\partial F}{\partial t}\) | \(\dot q = \{q, H\} = \partial H/\partial p\), \(\dot p = \{p, H\} = -\partial H/\partial q\) |
-| 심플렉틱 행렬 | \(\mathbb J = \begin{pmatrix} 0 & \mathbb 1_n \\ -\mathbb 1_n & 0\end{pmatrix}\), \(\mathbb J^{\mathsf T} = \mathbb J^{-1} = -\mathbb J\), \(\mathbb J^2 = -\mathbb 1\), \(\det\mathbb J = 1\) | \(\dot\xi = \mathbb J\,\nabla_\xi H\). 진동자에서 \(\mathbb J\nabla H = (p/m, -m\omega^2q)\) |
+| 심플렉틱 행렬 | \(\mathbb J = \begin{pmatrix} 0 & \mathbf 1_n \\ -\mathbf 1_n & 0\end{pmatrix}\), \(\mathbb J^{\mathsf T} = \mathbb J^{-1} = -\mathbb J\), \(\mathbb J^2 = -\mathbf 1\), \(\det\mathbb J = 1\) | \(\dot\xi = \mathbb J\,\nabla_\xi H\). 진동자에서 \(\mathbb J\nabla H = (p/m, -m\omega^2q)\) |
 | 괄호의 행렬 꼴 | \(\{F, G\} = (\nabla_\xi F)^{\mathsf T}\,\mathbb J\,\nabla_\xi G\), \(\{\xi_a, \xi_b\} = \mathbb J_{ab}\) | |
 | 정준 변환의 조건 | \(M = \partial(Q, P)/\partial(q, p)\)일 때 \(M\mathbb JM^{\mathsf T} = \mathbb J\) (심플렉틱 조건). 같은 말: \(M^{\mathsf T}\mathbb JM = \mathbb J\), \(\{Q_i, P_j\}_{q,p} = \delta_{ij}\) | 1 자유도에서는 \(\det M = 1\)과 같음 |
 | 무한소 정준 변환 | 생성자 \(G\)가 만드는 변화는 \(\delta F = \epsilon\{F, G\}\). 곧 \(\delta q_i = \epsilon\,\partial G/\partial p_i\), \(\delta p_i = -\epsilon\,\partial G/\partial q_i\) | \(G = p_x\): \(\delta x = \epsilon\). \(G = L_z\): \(\delta x = -\epsilon y\), \(\delta y = \epsilon x\) (**반시계 방향의 능동 회전**). \(G = H\), \(\epsilon = \mathrm dt\): 시간 흐름 |
@@ -511,7 +511,7 @@ def leapfrog(q, p, h, force):
 
 ### 5-8. KaTeX에서 쓰는 법과 겹치는 글자
 
-- 벡터는 `\mathbf`(그리스 글자는 `\boldsymbol`), 단위 벡터는 `\hat{\mathbf e}`, 행렬은 `\mathsf`, 심플렉틱 행렬은 `\mathbb J`, 단위 행렬은 `\mathbb 1`, 밀도는 `\mathcal`(\(\mathcal L, \mathcal H, \mathcal E\)), 전치는 `^{\mathsf T}`, 미분의 d는 `\mathrm d`, 허수 단위는 `\mathrm i`, 자연 상수는 `e`(이심률과 한 식에 나오면 `\exp`).
+- 벡터는 `\mathbf`(그리스 글자는 `\boldsymbol`), 단위 벡터는 `\hat{\mathbf e}`, 행렬은 `\mathsf`, 심플렉틱 행렬은 `\mathbb J`, 단위 행렬은 `\mathbf 1`, 밀도는 `\mathcal`(\(\mathcal L, \mathcal H, \mathcal E\)), 전치는 `^{\mathsf T}`, 미분의 d는 `\mathrm d`, 허수 단위는 `\mathrm i`, 자연 상수는 `e`(이심률과 한 식에 나오면 `\exp`).
 - 시간 미분은 점(`\dot q`, `\ddot q`), 자리 미분은 프라임이나 아래 첨자. 평균은 `\langle\,\rangle`, 시간 평균과 각 평균을 가려야 하면 아래 첨자(\(\langle\,\rangle_t\), \(\langle\,\rangle_w\)).
 - 푸아송 괄호는 `\{F, G\}`, 디랙 괄호는 `\{F, G\}_D`. 리 괄호와 교환자는 `[\,,]`.
 - `\tag`를 쓰지 않습니다. `\label`, `\ref`, `\eqref`도 쓰지 않습니다(번호는 엔진이 붙임). 인라인 식에 `\displaystyle`은 표 안에서만 씁니다. 마크다운이 아니라 HTML이므로 `<` 는 `\lt`나 `&lt;`로 씁니다.
@@ -755,7 +755,7 @@ def leapfrog(q, p, h, force):
 - 장동 주기 \(T_\theta = 2K(\tfrac12) = 3.371501\)(\(u = \tfrac12s^2\)로 치환하면 진자 60°의 타원 적분과 같음), 한 장동 동안 \(\phi\)의 전진 1.685750, 평균 세차 각속도 0.500000(빠른 팽이 어림 \(Mgl/p_\psi = 0.5\)와 같음).
 - 60°에서의 정상 세차: \(I_1\dot\phi^2\cos\theta - p_\psi\dot\phi + Mgl = 0\)에서 \(\dot\phi = 2 \pm \sqrt2 = 0.585786,\ 3.414214\).
 - 잠자는 팽이의 조건 \(p_\psi^2 > 4I_1Mgl\): 이 값(\(p_\psi = 2\))이 꼭 경계입니다.
-- 빠른 팽이(\(p_\psi = 10\), 같은 처음 조건): \(\theta\)가 60°~61.007°, \(\Delta u = 0.015301\)(어림 \(2MglI_1\sin^2\theta_0/p_\psi^2 = 0.015\)), 평균 세차 0.100158(어림 0.1).
+- 빠른 팽이(\(p_\psi = 10\), 같은 처음 조건): \(\theta\)가 60°~61.007°, \(\Delta u = 0.015301\)(어림 \(2MglI_1\sin^2\theta_0/p_\psi^2 = 0.015\)), 장동 한 번의 평균 세차 0.100489(어림 0.1. 기획 때의 0.100158은 \(\phi(30)/30\)이라 장동이 정수 번이 아니었음).
 - 해밀토니안(6장): \(H = \dfrac{p_\theta^2}{2I_1} + \dfrac{(p_\phi - p_\psi\cos\theta)^2}{2I_1\sin^2\theta} + \dfrac{p_\psi^2}{2I_3} + Mgl\cos\theta\).
 - 자유 비대칭 팽이(4장 6절, 7장 8절): \((I_1, I_2, I_3) = (1, 2, 3)\). 가운데 축 둘레 회전의 성장률 \(\omega/\sqrt3 = 0.577350\,\omega\), 1축 둘레의 흔들림 진동수 \(0.577350\,\omega\), 3축 둘레 \(1.000000\,\omega\).
 
@@ -1184,6 +1184,15 @@ CLAUDE.md 5절의 병렬 집필 절차를 따릅니다. 이 책에 맞춘 내용
 - **학부 링크의 글귀**: 처음 한 번 "『수리물리학』 21장", 그 뒤로 "학부 21장의 ○○".
 - **무차원화**: "길이를 \(\ell\), 시간을 \(\sqrt{\ell/g}\)로 잰다"처럼 무엇으로 나누었는지 코드 앞 문장에 적습니다. SI 값을 넣는 예제는 결과에 단위를 붙입니다.
 - **다른 관례**: `callout warn`에 제목 "다른 관례", 교재 이름 없이 차이와 옮기는 법을 적습니다.
+
+**묶음 1을 쓰며 정한 것**(2027-01-01)
+
+- 단위 행렬은 \(\mathbf 1\)(KaTeX 0.16.9는 `\mathbb 1`을 보통 글자로 그립니다).
+- 뇌터 보존량은 \(\mathcal Q\), 일반화 힘은 \(Q_i\). 점 변환의 새 좌표는 \(q_i'\). 속도가 없는 운동 에너지 항은 \(T^{(0)}\). 오일러-라그랑주 식은 \(\mathcal E_i[L]\).
+- 감쇠 계수는 \(\gamma = b/m\)이고 학부 10장 감쇠율의 두 배입니다. 처음 쓰는 곳에 밝힙니다.
+- `leapfrog(dV, q, p, h, n, m=1.0)`은 모든 시각의 `q`, `p` 배열을 돌려줍니다(6장의 꼴).
+- 코드 상자는 짝인 손 계산과 같은 절에 두되, 여러 절의 결과를 묶는 코드는 마지막 절에 둘 수 있습니다.
+- 장은 150KB를 넘기지 않도록 씁니다. 처음 네 장은 143~164KB였습니다.
 
 **검토에서 더한 것**
 

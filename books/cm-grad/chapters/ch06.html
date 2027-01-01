@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>06 해밀턴 방정식과 위상 공간 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="라그랑지안을 르장드르 변환해 해밀토니안과 해밀턴 방정식을 세우고, 진자의 위상 초상과 자기장 속 전하, 라우스 함수를 거쳐 리우빌 정리와 넓이를 지키는 수치 적분기까지 다룬다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,83 +25,834 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="cm-grad" data-field="phys" data-chapter="ch06">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">06</span></div>
+    <h1 data-fill="chapter-title">해밀턴 방정식과 위상 공간</h1>
+    <p class="lead">라그랑주 방정식은 좌표 \(n\)개의 2계 방정식이다. 이 장은 속도 대신 운동량을 변수로 삼아 그것을 \(2n\)개의 1계 방정식으로 바꾸고, 운동을 위상 공간이라는 한 공간 안의 흐름으로 본다. 출발점은 1장에서 세운 라그랑지안 그대로이고, 여기서 얻는 흐름의 성질은 정준 변환과 작용-각 변수, 혼돈을 다루는 뒤 장들의 바탕이 된다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>라그랑지안을 르장드르 변환해 해밀토니안을 구하고, 그것이 \(T + V\)와 같은지 다른지를 가려낼 수 있다.</li>
+      <li>해밀턴 방정식을 유도하고 행렬 \(\mathbb J\)로 적으며, 진자의 위상 초상을 그려 읽을 수 있다.</li>
+      <li>전자기장 속의 전하에서 정준 운동량과 운동학적 운동량을 가르고, 보존되는 정준 운동량에서 원운동의 중심을 읽을 수 있다.</li>
+      <li>위상 공간의 변분 원리에서 해밀턴 방정식을 얻고, 라우스 함수로 순환 좌표를 부호를 틀리지 않고 지울 수 있다.</li>
+      <li>리우빌 정리를 증명하고, 긴 수치 적분에서 넓이를 지키는 적분기를 골라 쓸 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>『수리물리학』(줄여서 '학부') 3장의 <a href="../../math-phys/chapters/ch03.html#def-legendre-transform">르장드르 변환</a>, 10장의 <a href="../../math-phys/chapters/ch10.html#def-fixed-point-types">평형점의 종류</a>, 21장의 <a href="../../math-phys/chapters/ch21.html#thm-hamilton-principle">해밀턴 원리와 라그랑주 방정식</a>. 이 책 1장의 <a href="ch01.html#eq-lagrange-mechanics">라그랑주 방정식</a>과 <a href="ch01.html#eq-charged-particle-lagrangian-nr">전하의 라그랑지안</a>. 2장의 <a href="ch02.html#eq-energy-function-h">에너지 함수</a>와 4장의 <a href="ch04.html#eq-symmetric-top-lagrangian">대칭 팽이</a>도 쓰지만, 필요한 식은 그 자리에서 다시 적는다.</p>
   </header>
 
+  <!-- ============================================================ 6.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>르장드르 변환과 해밀토니안</h2>
+    <p>라그랑지안에 들어가는 변수는 좌표와 속도다. 그런데 운동을 풀다 보면 일정하게 남는 것은 대개 속도가 아니라 운동량이다. 행성의 각속도는 궤도를 도는 동안 계속 바뀌지만 각운동량은 바뀌지 않는다. 그렇다면 처음부터 운동량을 변수로 쓰는 편이 나을 텐데, 라그랑지안에 든 속도를 운동량으로 바꾸어 적기만 하면 틀린 운동 방정식이 나온다(6.6절). 변수를 바꾸려면 함수도 함께 바꾸어야 한다. 어떤 함수로 바꾸어야 라그랑지안에 든 정보를 하나도 잃지 않는가? 학부 3장의 콜아웃이 이름만 적어 둔 답을 이 절에서 끝까지 편다.</p>
+
+    <div class="box math" id="math-legendre-recap-mechanics"><div class="box-h">르장드르 변환</div>
+      <p><a href="../../math-phys/chapters/ch03.html#def-legendre-transform">학부 3장의 르장드르 변환</a>은 \(f'' \gt 0\)인 함수 \(f(x)\)를 기울기 \(p = f'(x)\)의 함수 \(g(p) = px - f\)로 바꾼다. \(\mathrm dg/\mathrm dp = x\)이고, <a href="../../math-phys/chapters/ch03.html#eq-legendre-involution">\(f + g = px\)</a>가 두 함수에 대칭이므로 같은 변환을 한 번 더 하면 \(f\)로 돌아온다. \(f\)와 \(g\)에는 같은 정보가 들어 있다. \(f\)가 바꾸지 않는 변수 \(y\)에도 기대면</p>
+      <div class="formula">\[ \left(\frac{\partial g}{\partial y}\right)_p = -\left(\frac{\partial f}{\partial y}\right)_x \]</div>
+      <p>이다. 아래 첨자는 고정한 변수다. \(y\)를 바꾸면 \(x\)도 따라 변하지만, 거기서 생기는 두 항 \(p\,\partial x/\partial y\)와 \(-f_x\,\partial x/\partial y\)는 \(p = f_x\)라서 지워진다. 이 책에서는 \(f\)가 라그랑지안, \(x\)가 속도, \(y\)가 좌표와 시간, \(g\)가 해밀토니안이다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 330" role="img" style="max-width:560px;margin:0 auto" aria-label="속도 v의 포물선 L(v) = (v의 제곱)/2 − 1/2와 v = 1.5에서의 접선. 기울기는 1.5이고 접선은 세로축을 −1.625에서 자른다. 세로축에서 0부터 그 점까지의 길이가 H(p) = 1.625다"><defs><marker id="f0601-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="38" y1="150" x2="440" y2="150" class="s-line" marker-end="url(#f0601-a)"/><line x1="110" y1="311.2" x2="110" y2="16.7" class="s-line" marker-end="url(#f0601-a)"/><path d="M38,169.8 L46.8,172.4 L55.5,174.6 L64.3,176.5 L73.1,178.1 L81.8,179.3 L90.6,180.2 L99.4,180.8 L108.2,181 L116.9,180.9 L125.7,180.5 L134.5,179.7 L143.2,178.6 L152,177.2 L160.8,175.5 L169.5,173.4 L178.3,171 L187.1,168.2 L195.8,165.1 L204.6,161.7 L213.4,158 L222.2,153.9 L230.9,149.5 L239.7,144.8 L248.5,139.7 L257.2,134.3 L266,128.6 L274.8,122.6 L283.5,116.2 L292.3,109.5 L301.1,102.4 L309.8,95 L318.6,87.3 L327.4,79.3 L336.2,70.9 L344.9,62.2 L353.7,53.2 L362.5,43.8 L371.2,34.1 L380,24.1" class="s-acc" style="stroke-width:2.6"/><path d="M80,274 L398,27.6" class="s-acc2"/><line x1="290" y1="111.2" x2="290" y2="150" class="s-line" style="stroke-dasharray:4 4"/><line x1="76.4" y1="151.9" x2="76.4" y2="248.9" class="s-line" marker-start="url(#f0601-a)" marker-end="url(#f0601-a)"/><line x1="70.4" y1="250.8" x2="110" y2="250.8" class="s-faint"/><circle cx="290" cy="111.2" r="4.5" class="f-acc"/><circle cx="110" cy="250.8" r="4" class="f-acc2"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="66.8" y="205.4" class="t-math" text-anchor="end"><tspan font-style="italic">H</tspan>(<tspan font-style="italic">p</tspan>)</text><text x="436.4" y="172" class="t" text-anchor="end">속도 <tspan font-style="italic">v</tspan></text><text x="120" y="22.9" class="t-math"><tspan font-style="italic">L</tspan>(<tspan font-style="italic">v</tspan>)</text><text x="338" y="42.7" class="t-math acc" text-anchor="end"><tspan font-style="italic">L</tspan> = ½<tspan font-style="italic">v</tspan><tspan dy="-5" font-size="11">2</tspan><tspan dy="5"> − ½</tspan></text><text x="368" y="72.1" class="t f-acc2">기울기 <tspan font-style="italic">p</tspan> = 1.5</text><text x="297" y="168" class="t-dim">1.5</text><text x="120" y="264.8" class="t-dim">−1.625</text></g></svg>
+      <figcaption><b>그림 6-1.</b> \(L(v) = \tfrac12v^2 - \tfrac12\)(무차원)의 르장드르 변환. \(v = 1.5\)에서 그은 접선은 기울기가 \(p = 1.5\)이고 세로축을 \(L - pv = -1.625\)에서 자른다. 절편의 부호를 바꾼 것이 \(H(p) = \tfrac12p^2 + \tfrac12 = 1.625\)다. 접선을 모두 알면 곡선을 되살릴 수 있으므로 \(H\)에는 \(L\)과 같은 정보가 들어 있다.</figcaption>
+    </figure>
+
+    <div class="box def" id="def-hamiltonian-legendre"><div class="box-h">해밀토니안</div>
+      <p>라그랑지안 \(L(q, \dot q, t)\)의 정준 운동량을 \(p_i = \partial L/\partial\dot q_i\)라 하자. 미분할 때 \(q\), \(t\)와 나머지 속도는 고정한다. 헤세 행렬 \(W_{ij} = \partial^2L/\partial\dot q_i\partial\dot q_j\)의 행렬식이 0이 아니면 이 \(n\)개의 식을 속도에 대해 풀어 \(\dot q_i = \dot q_i(q, p, t)\)로 쓸 수 있다. 이런 라그랑지안을 <span class="term">정칙</span> <span class="en">(regular)</span>이라 하고, 다음 함수를 <span class="term">해밀토니안</span> <span class="en">(Hamiltonian)</span>이라 한다.</p>
+      <div class="formula" id="eq-hamiltonian-legendre">\[ H(q, p, t) = \sum_{i=1}^n p_i\dot q_i - L(q, \dot q, t) \]<div class="where">오른쪽의 속도에는 모두 \(\dot q_i(q, p, t)\)를 넣는다</div></div>
+    </div>
+    <p>조건 \(\det W_{ij} \ne 0\)은 역함수 정리의 조건이라, 일반적으로 보장되는 것은 국소적인 풀이다. 보통의 역학에서는 운동 에너지가 속도의 양의 정부호 이차식이고 \(p_i\)가 속도의 일차식이므로 전체에서 하나로 풀린다. 행렬식이 0이면 운동량 사이에 관계식이 생겨 속도를 다 풀 수 없다. 그 경우는 13장의 <a href="ch13.html#def-singular-lagrangian">특이 라그랑지안</a>이 맡고, 이 장에서는 라그랑지안이 정칙이라고 가정한다.</p>
+    <p>값만 보면 \(H\)는 2장의 <a href="ch02.html#eq-energy-function-h">에너지 함수</a> \(h = \sum_ip_i\dot q_i - L\)과 같다. 다른 것은 변수다. \(h\)는 \((q, \dot q, t)\)의 함수이고 \(H\)는 \((q, p, t)\)의 함수다. 뒤에서 할 일은 모두 편미분이고 편미분은 무엇을 고정하는지에 기대므로, 이 차이는 적는 방식의 차이가 아니다.</p>
+
+    <p>속도를 푸는 일을 매번 처음부터 할 필요는 없다. 역학에서 만나는 라그랑지안은 거의 모두 속도의 이차식이고, 그때는 답이 한 줄로 나온다.</p>
+    <div class="box thm" id="thm-hamiltonian-quadratic-kinetic"><div class="box-h">속도의 이차식인 라그랑지안의 해밀토니안</div>
+      <p>라그랑지안이 \(L = \tfrac12\dot q^{\mathsf T}\mathsf M\,\dot q + b^{\mathsf T}\dot q - V_0\)이고, \(\mathsf M(q, t)\)가 대칭이고 양의 정부호인 \(n\times n\) 행렬, \(b(q, t)\)가 \(n\)성분 벡터, \(V_0(q, t)\)가 속도가 들지 않은 나머지라고 하자. 그러면</p>
+      <div class="formula" id="eq-hamiltonian-quadratic">\[ H = \tfrac12(p - b)^{\mathsf T}\mathsf M^{-1}(p - b) + V_0 \]</div>
+      <p>이다. 특히 운동 에너지가 \(T = \tfrac12\dot q^{\mathsf T}\mathsf M\,\dot q\)이고 퍼텐셜 \(V(q, t)\)가 속도에 기대지 않으면 \(b = 0\), \(V_0 = V\)이므로 \(H = T + V\)이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(p = \mathsf M\dot q + b\)이고 \(W_{ij} = \mathsf M_{ij}\)는 가역이다. \(\dot q = \mathsf M^{-1}(p - b)\)이다. 정의에 넣으면 \(b^{\mathsf T}\dot q\)가 지워진다.</p>
+        <div class="formula">\[ \begin{aligned} H &= (\mathsf M\dot q + b)^{\mathsf T}\dot q - L \\ &= \tfrac12\dot q^{\mathsf T}\mathsf M\,\dot q + V_0 \end{aligned} \]</div>
+        <p>남은 속도에 \(\mathsf M^{-1}(p - b)\)를 넣고 \(\mathsf M^{-1}\)이 대칭임을 쓰면 정리의 식이다.</p>
+      </details>
+    </div>
+    <p>속도의 일차항 \(b^{\mathsf T}\dot q\)는 \(H\)의 <b>값</b>에서 사라지고 운동량의 원점만 옮긴다. 이 한 줄이 6.4절에서 자기장이 해밀토니안에 들어가는 방식이다.</p>
+
+    <div class="box ex" id="ex-spherical-hamiltonian"><div class="box-h">구면 좌표의 한 입자</div>
+      <p>퍼텐셜 \(V(r, \theta, \phi)\) 속의 질량 \(m\)인 입자의 해밀토니안을 구면 좌표로 적고, 각 항의 뜻을 읽어라.</p>
+      <p><b>풀이.</b> <a href="../../math-phys/chapters/ch06.html#eq-velocity-spherical">학부 6장의 구면 좌표의 속도</a>에서 \(v^2 = \dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\phi^2\)이다. \(\mathsf M\)은 대각 성분이 \(m\), \(mr^2\), \(mr^2\sin^2\theta\)인 대각 행렬이고 \(b = 0\)이다. 운동량은 \(p_r = m\dot r\), \(p_\theta = mr^2\dot\theta\), \(p_\phi = mr^2\sin^2\theta\,\dot\phi\)이고, <a class="ref" href="#thm-hamiltonian-quadratic-kinetic"></a>에서</p>
+      <div class="formula" id="eq-hamiltonian-spherical">\[ H = \frac{p_r^2}{2m} + \frac{p_\theta^2}{2mr^2} + \frac{p_\phi^2}{2mr^2\sin^2\theta} + V \]</div>
+      <p>이다. 셋은 단위가 다르다. \(p_r\)은 kg·m/s이고 \(p_\theta\), \(p_\phi\)는 각운동량의 단위 J·s다. 정준 운동량은 벡터 \(m\mathbf v\)의 성분이 아니라 라그랑지안을 그 좌표의 속도로 미분한 것이기 때문이다.</p>
+      <p><b>확인.</b> 각운동량의 크기를 \(\ell\)이라 하면 \(\ell^2 = m^2r^4(\dot\theta^2 + \sin^2\theta\,\dot\phi^2) = p_\theta^2 + p_\phi^2/\sin^2\theta\)이다. 가운데 두 항은 합쳐서 \(\ell^2/(2mr^2)\), 곧 학부 21장의 원심 퍼텐셜이다.</p>
+    </div>
+
+    <div class="box ex" id="ex-rotating-hoop-hamiltonian"><div class="box-h">일정한 각속도로 도는 고리 위의 구슬</div>
+      <p>반지름 \(R\)인 고리가 연직 지름을 축으로 일정한 각속도 \(\omega\)로 돌고, 질량 \(m\)인 구슬이 고리를 따라 마찰 없이 미끄러진다(모형의 가정이다). 바닥에서 잰 각 \(\theta\)로 쓴 라그랑지안은 2장의 <a href="ch02.html#calc-bead-hoop-energy-function">고리 위의 구슬</a>에서 나온</p>
+      <div class="formula">\[ \begin{aligned} L &= \tfrac12mR^2(\dot\theta^2 + \omega^2\sin^2\theta) \\ &\quad + mgR\cos\theta \end{aligned} \]</div>
+      <p>이다. 해밀토니안을 구하고 \(T + V\)와 견주어라.</p>
+      <p><b>풀이.</b> \(\mathsf M = mR^2\), \(b = 0\)이지만 운동 에너지에 속도가 들지 않은 항 \(\tfrac12mR^2\omega^2\sin^2\theta\)가 있다. 그래서 \(V_0\)은 \(V = -mgR\cos\theta\)가 아니라 \(V\)에서 그 항을 뺀 것이다.</p>
+      <div class="formula">\[ \begin{aligned} H &= \frac{p_\theta^2}{2mR^2} - \tfrac12mR^2\omega^2\sin^2\theta \\ &\quad - mgR\cos\theta \end{aligned} \]</div>
+      <p>\(T + V = H + mR^2\omega^2\sin^2\theta\)이다. \(H\)에는 시간이 없으므로 곧 볼 식 <a class="ref" href="#eq-hamiltonian-time-derivative"></a>에 따라 \(H\)가 보존되고, 역학적 에너지 \(T + V\)는 보존되지 않는다. 고리의 각속도를 일정하게 붙드는 전동기가 일을 하기 때문이다.</p>
+      <p><b>숫자로 보기.</b> \(\omega^2 = 2g/R\)이면 구슬은 \(\theta = 60°\)에서 고리에 대해 멈추어 있을 수 있다. 그때 \(mgR = \tfrac12mR^2\omega^2\)이므로 \(H = (-\tfrac38 - \tfrac14)mR^2\omega^2 = -\tfrac58mR^2\omega^2\)이고 \(T + V = +\tfrac18mR^2\omega^2\)이다. 부호마저 다르다.</p>
+    </div>
+    <div class="callout warn"><strong>흔한 실수: \(H = T + V\)를 정의로 쓰기</strong><p>\(H = T + V\)는 <a class="ref" href="#thm-hamiltonian-quadratic-kinetic"></a>의 조건이 맞을 때 얻는 결과다. 좌표가 움직이는 틀에 붙어 있거나 구속이 시간에 기대면 운동 에너지에 속도의 일차항이나 0차항이 생기고, 그때는 정의 식 <a class="ref" href="#eq-hamiltonian-legendre"></a>로 돌아가야 한다. \(H\)가 보존되는가와 \(H\)가 에너지인가는 서로 다른 물음이다.</p></div>
+    <p>이제 운동량을 변수로 쓰는 함수가 생겼다. 이 함수로 운동 방정식을 적으면 어떤 꼴이 되는가?</p>
+  </section>
+
+  <!-- ============================================================ 6.2 -->
+  <section id="s2">
+    <h2>해밀턴 방정식</h2>
+    <p>이중 진자의 라그랑주 방정식을 수치로 풀려면 두 각가속도가 섞인 식을 매 순간 연립해서 풀어야 한다. 컴퓨터가 원하는 것은 지금의 상태를 넣으면 변화율이 바로 나오는 1계 방정식이다. 속도를 새 변수로 두면 그런 꼴이 되기는 하지만, 좌표와 속도가 식 안에서 전혀 다른 구실을 하고 규칙이 보이지 않는다. 운동량을 변수로 쓰면 사정이 다르다. 모든 변화율이 한 함수의 편미분이 되고, 좌표와 운동량은 부호 하나를 빼면 똑같은 자리에 선다. 이 절은 그 방정식을 유도하고, 부호 하나의 차이를 행렬로 적어 둔다.</p>
+
+    <div class="box thm" id="thm-hamilton-equations"><div class="box-h">해밀턴 방정식</div>
+      <p>라그랑지안 \(L(q, \dot q, t)\)이 정칙이고 해밀토니안 \(H(q, p, t)\)가 식 <a class="ref" href="#eq-hamiltonian-legendre"></a>로 정의되었다고 하자. 그러면 경로 \(q(t)\)가 라그랑주 방정식을 만족하는 것과, \(q(t)\)와 \(p_i(t) = \partial L/\partial\dot q_i\)가 다음 <span class="term">해밀턴 방정식</span> <span class="en">(Hamilton's equations)</span>을 만족하는 것은 같은 말이다.</p>
+      <div class="formula" id="eq-hamilton-equations">\[ \begin{aligned} \dot q_i &= \frac{\partial H}{\partial p_i} \\ \dot p_i &= -\frac{\partial H}{\partial q_i} \end{aligned} \]</div>
+      <p>또 실제 운동을 따라 \(H\)의 변화율은 \(H\)에 직접 든 시간에서만 나온다.</p>
+      <div class="formula" id="eq-hamiltonian-time-derivative">\[ \frac{\mathrm dH}{\mathrm dt} = \left(\frac{\partial H}{\partial t}\right)_{q,p} = -\left(\frac{\partial L}{\partial t}\right)_{q,\dot q} \]</div>
+    </div>
+    <p><b>증명.</b> (1) <i>두 가지로 쓴 \(\mathrm dH\).</i> \(H\)는 \((q, p, t)\)의 함수이므로</p>
+    <div class="formula">\[ \mathrm dH = \sum_i\left(\frac{\partial H}{\partial q_i}\mathrm dq_i + \frac{\partial H}{\partial p_i}\mathrm dp_i\right) + \frac{\partial H}{\partial t}\mathrm dt \]</div>
+    <p>이다. 한편 정의 \(H = \sum_ip_i\dot q_i - L(q, \dot q, t)\)를 그대로 미분하면</p>
+    <div class="formula">\[ \begin{aligned} \mathrm dH &= \sum_i\left(\dot q_i\,\mathrm dp_i + p_i\,\mathrm d\dot q_i\right) \\ &\quad - \sum_i\left(\frac{\partial L}{\partial q_i}\mathrm dq_i + \frac{\partial L}{\partial\dot q_i}\mathrm d\dot q_i\right) - \frac{\partial L}{\partial t}\mathrm dt \end{aligned} \]</div>
+    <p>이다. \(p_i = \partial L/\partial\dot q_i\)이므로 \(\mathrm d\dot q_i\)가 든 두 항이 지워진다. 르장드르 변환이 하는 일이 이것이다.</p>
+    <p>(2) <i>계수 비교.</i> 라그랑지안이 정칙이므로 \((q, p, t)\)는 서로 독립인 변수로 쓸 수 있고, 두 식의 계수가 하나씩 같아야 한다.</p>
+    <div class="formula" id="eq-legendre-partials-mechanics">\[ \begin{aligned} \left(\frac{\partial H}{\partial p_i}\right)_q &= \dot q_i \\ \left(\frac{\partial H}{\partial q_i}\right)_p &= -\left(\frac{\partial L}{\partial q_i}\right)_{\dot q} \\ \left(\frac{\partial H}{\partial t}\right)_{q,p} &= -\left(\frac{\partial L}{\partial t}\right)_{q,\dot q} \end{aligned} \]</div>
+    <p>여기까지는 운동 방정식을 쓰지 않았다. 이 셋은 두 함수 사이의 항등식이고, 첫째 식은 \(p = \partial L/\partial\dot q\)를 거꾸로 푼 것일 뿐이다.</p>
+    <p>(3) <i>운동 방정식.</i> 이제 라그랑주 방정식을 쓴다. \(\dot p_i = \tfrac{\mathrm d}{\mathrm dt}\tfrac{\partial L}{\partial\dot q_i} = \tfrac{\partial L}{\partial q_i}\)이므로 둘째 항등식에서 \(\dot p_i = -\partial H/\partial q_i\)이다. 거꾸로 해밀턴 방정식이 성립하면 첫째 식이 \(p_i = \partial L/\partial\dot q_i\)를, 둘째 식이 \(\dot p_i = \partial L/\partial q_i\)를 주므로 라그랑주 방정식이 된다.</p>
+    <p>(4) <i>\(H\)의 변화율.</i> 해밀턴 방정식을 \(\mathrm dH/\mathrm dt\)에 넣으면</p>
+    <div class="formula">\[ \sum_i\left(\frac{\partial H}{\partial q_i}\frac{\partial H}{\partial p_i} - \frac{\partial H}{\partial p_i}\frac{\partial H}{\partial q_i}\right) = 0 \]</div>
+    <p>이라 \(\partial H/\partial t\)만 남는다. 셋째 항등식이 나머지 등호다. ∎</p>
+    <p>\(n\)개의 2계 방정식이 \(2n\)개의 1계 방정식이 되었다. 필요한 처음 조건의 수는 \(2n\)개로 같다. 풀기 쉬워진 것이 아니라 구조가 드러난 것이다. \(H\)에 \(t\)가 없으면 \(H\)가 보존된다는 것, \(H\)에 \(q_i\)가 없으면 \(p_i\)가 보존된다는 것을 우변에서 바로 읽는다.</p>
+    <div class="callout warn"><strong>흔한 실수: 속도가 남은 \(H\)를 미분하기</strong><p>\(\partial H/\partial q_i\)는 \(p\)를 고정한 미분이고 \(\partial L/\partial q_i\)는 \(\dot q\)를 고정한 미분이다. 극좌표에서 \(H = \tfrac12m\dot r^2 + \tfrac12mr^2\dot\phi^2 + V\)로 적어 둔 채 \(r\)로 미분하면 \(-\partial H/\partial r = -mr\dot\phi^2 - V'\)으로 원심력의 부호가 뒤집힌다. \(p_\phi\)로 바꾸어 적은 \(p_\phi^2/(2mr^2)\)을 미분해야 \(+p_\phi^2/(mr^3) = +mr\dot\phi^2\)이 나온다.</p></div>
+
+    <div class="box ex" id="ex-oscillator-hamilton-flow"><div class="box-h">조화 진동자</div>
+      <p>\(H = \dfrac{p^2}{2m} + \tfrac12m\omega^2q^2\)의 해밀턴 방정식을 풀고, 위상 평면에서 궤적이 두르는 넓이를 구하라.</p>
+      <p><b>풀이.</b> \(\dot q = p/m\), \(\dot p = -m\omega^2q\)이다. \(z = q + \mathrm ip/(m\omega)\)로 묶으면</p>
+      <div class="formula">\[ \dot z = \frac pm - \mathrm i\omega q = -\mathrm i\omega z \]</div>
+      <p>이므로 \(z(t) = e^{-\mathrm i\omega t}z(0)\)이다. \((q, p/(m\omega))\) 평면의 모든 점이 같은 각속도 \(\omega\)로 <b>시계 방향</b>으로 돈다. 궤적은 반축이 \(\sqrt{2E/(m\omega^2)}\)과 \(\sqrt{2mE}\)인 타원이고, 두르는 넓이는</p>
+      <div class="formula">\[ \oint p\,\mathrm dq = \pi\sqrt{\frac{2E}{m\omega^2}}\,\sqrt{2mE} = \frac{2\pi E}{\omega} \]</div>
+      <p>이다. 단위는 J·s로, 작용의 단위와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 이 넓이를 \(2\pi\)로 나눈 \(E/\omega\)가 9장의 <a href="ch09.html#eq-action-variable">작용 변수</a>다.</p>
+    </div>
+
+    <h3 id="s2-symplectic">부호 하나를 행렬로</h3>
+    <p>좌표와 운동량을 세로 벡터 하나로 묶으면 두 줄의 방정식이 한 줄이 된다. 순서는 언제나 좌표가 먼저, 운동량이 뒤다.</p>
+    <div class="box def" id="def-symplectic-matrix-j"><div class="box-h">심플렉틱 행렬</div>
+      <p>위상 공간의 좌표를 \(\xi = (q_1, \dots, q_n, p_1, \dots, p_n)\)으로 묶고, \(n\times n\) 단위 행렬 \(\mathbf 1_n\)으로 만든 다음 \(2n\times2n\) 행렬을 <span class="term">심플렉틱 행렬</span> <span class="en">(symplectic matrix)</span> \(\mathbb J\)라 한다.</p>
+      <div class="formula" id="eq-symplectic-matrix-j">\[ \mathbb J = \begin{pmatrix} 0 & \mathbf 1_n \\ -\mathbf 1_n & 0 \end{pmatrix} \]</div>
+      <p>\(\mathbb J^{\mathsf T} = \mathbb J^{-1} = -\mathbb J\), \(\mathbb J^2 = -\mathbf 1_{2n}\), \(\det\mathbb J = 1\)이다.</p>
+    </div>
+    <p>\(\nabla_\xi H = (\partial H/\partial q_i,\ \partial H/\partial p_i)\)에 \(\mathbb J\)를 곱하면 아래 반이 위로 올라오고 위 반이 부호를 바꾸어 내려간다. 해밀턴 방정식은</p>
+    <div class="formula" id="eq-hamilton-symplectic-form">\[ \dot\xi = \mathbb J\,\nabla_\xi H \]</div>
+    <p>이다. 진동자에서 \(\nabla_\xi H = (m\omega^2q,\ p/m)\)이고 \(\mathbb J\nabla_\xi H = (p/m,\ -m\omega^2q)\)로, 예제의 식과 부호까지 같다. 자유도 1에서 \(\mathbb J(a, b)^{\mathsf T} = (b, -a)^{\mathsf T}\)은 벡터를 시계 방향으로 90° 돌린 것이다. 그래서 위상 평면의 속도는 언제나 \(H\)의 등고선을 따라간다. 자유도가 여럿이어도 반대칭 행렬이므로 모든 벡터 \(v\)에 대해 \(v^{\mathsf T}\mathbb Jv = 0\)이고, \(v = \nabla_\xi H\)로 놓으면 속도가 기울기에 수직이라는 말, 곧 \(H\)가 보존된다는 말이 된다.</p>
+    <div class="callout tip"><strong>부호를 잊었을 때</strong><p>자유 입자 \(H = p^2/(2m)\)에서 \(\dot q = +\partial H/\partial p = p/m\)이어야 하고, 힘은 퍼텐셜이 낮은 쪽을 향하므로 \(\dot p = -\partial H/\partial q\)이다. 부호가 반대인 행렬 \(\mathbb J' = -\mathbb J\)를 쓰는 글도 있다. 그런 글에서는 \(\dot\xi = -\mathbb J'\nabla_\xi H\)처럼 식에도 부호가 하나 더 붙으므로, 진동자에서 \(\dot q = p/m\)이 나오는지로 가려낸다.</p></div>
+
+    <div class="box calc" id="calc-hamiltonian-from-lagrangian"><div class="box-h">무거운 대칭 팽이: 운동량, 해밀토니안, 해밀턴 방정식</div>
+      <p>고정점 둘레로 도는 질량 \(M\)인 대칭 팽이의 라그랑지안은 4장의 <a href="ch04.html#eq-symmetric-top-lagrangian">오일러 각으로 쓴 식</a>이다.</p>
+      <div class="formula">\[ \begin{aligned} L &= \tfrac12I_1(\dot\theta^2 + \dot\phi^2\sin^2\theta) \\ &\quad + \tfrac12I_3(\dot\psi + \dot\phi\cos\theta)^2 - Mgl\cos\theta \end{aligned} \]</div>
+      <p>\(\theta\)는 팽이 축이 연직에서 기운 각, \(\phi\)는 세차각, \(\psi\)는 자전각, \(l\)은 고정점에서 질량 중심까지의 거리다. 식 <a class="ref" href="#eq-hamiltonian-legendre"></a>과 <a class="ref" href="#thm-hamilton-equations"></a>를 쓴다.</p>
+      <p><b>계산.</b> (1) <i>운동량.</i></p>
+      <div class="formula">\[ \begin{aligned} p_\theta &= I_1\dot\theta \\ p_\psi &= I_3(\dot\psi + \dot\phi\cos\theta) \\ p_\phi &= I_1\dot\phi\sin^2\theta + p_\psi\cos\theta \end{aligned} \]</div>
+      <p>\(p_\phi\)의 둘째 항은 \(I_3\)이 든 항을 \(\dot\phi\)로 미분해 생긴 \(I_3(\dot\psi + \dot\phi\cos\theta)\cos\theta\)를 \(p_\psi\)로 적은 것이다.</p>
+      <p>(2) <i>속도를 푼다.</i> \(p_\phi\)의 식에는 \(\dot\phi\)만 남아 있으므로 차례로 풀린다.</p>
+      <div class="formula">\[ \begin{aligned} \dot\theta &= \frac{p_\theta}{I_1} \\ \dot\phi &= \frac{p_\phi - p_\psi\cos\theta}{I_1\sin^2\theta} \\ \dot\psi &= \frac{p_\psi}{I_3} - \dot\phi\cos\theta \end{aligned} \]</div>
+      <p>(3) <i>해밀토니안.</i> 운동 에너지가 속도의 순수한 이차식이므로 \(H = T + V\)이다. \(T\)의 세 항에 (2)를 넣는다.</p>
+      <div class="formula" id="eq-hamiltonian-symmetric-top">\[ \begin{aligned} H &= \frac{p_\theta^2}{2I_1} + \frac{(p_\phi - p_\psi\cos\theta)^2}{2I_1\sin^2\theta} \\ &\quad + \frac{p_\psi^2}{2I_3} + Mgl\cos\theta \end{aligned} \]</div>
+      <p>(4) <i>해밀턴 방정식.</i> \(H\)에 \(\phi\)와 \(\psi\)가 없으므로 \(\dot p_\phi = \dot p_\psi = 0\)이다. \(\partial H/\partial p_\phi\)는 (2)의 \(\dot\phi\)와 같다.</p>
+      <p>(5) <i>숫자.</i> \(I_1 = Mgl = 1\)로 재고 \(p_\psi = 2\)인 팽이를 \(\theta = 60°\)에서 \(\dot\theta = \dot\phi = 0\)으로 놓는다. \(p_\phi = p_\psi\cos60° = 1\), \(p_\theta = 0\)이므로 둘째 항이 0이고 \(H - p_\psi^2/(2I_3) = \cos60° = \tfrac12\)이다. 둘째 항은 제곱이라 \(\theta\)로 미분해도 이 점에서 0이고, \(\dot p_\theta = Mgl\sin60° = \tfrac{\sqrt3}2\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(H\)는 식 <a class="ref" href="#eq-hamiltonian-symmetric-top"></a>. \(\dot p_\phi = \dot p_\psi = 0\), \(\dot\phi = (p_\phi - p_\psi\cos\theta)/(I_1\sin^2\theta)\). 처음 점 \((\theta, p_\theta, p_\phi, p_\psi) = (60°, 0, 1, 2)\)에서 \(H - p_\psi^2/(2I_3) = 0.5\), \(\dot\phi = 0\), \(\dot p_\theta = \tfrac{\sqrt3}2 = 0.866025\).</p>
+      <p><b>확인.</b> \(\dot p_\theta \gt 0\)이므로 팽이는 먼저 아래로 기운다. 4장의 <a href="ch04.html#calc-top-nutation-bounds">장동의 범위</a>가 60°에서 시작해 90°까지인 것과 맞는다.</p>
+    </div>
+    <div class="box code" id="code-legendre-transform-sympy" data-run="python" data-packages="sympy numpy" data-check="calc-hamiltonian-from-lagrangian">
+      <div class="box-h">라그랑지안에서 해밀토니안과 해밀턴 방정식 만들기</div>
+      <p>르장드르 변환을 정의대로 짠다. 운동량의 식을 속도에 대해 풀고, \(\sum_ip_i\dot q_i - L\)에 넣고, 편미분으로 우변을 만든다. <a class="ref" href="#calc-hamiltonian-from-lagrangian"></a>의 식과 숫자를 확인한 다음, \(\mathsf M\)이 좌표에 기대는 이중 진자로 넓힌다. 여기서는 두 추의 질량을 \(m\), 길이를 \(l\), 시간을 \(\sqrt{l/g}\)로 재어 모두 1로 놓았다. 식 <a class="ref" href="#eq-legendre-partials-mechanics"></a>의 둘째 줄을 한 점에서 숫자로 견주고, 만든 방정식을 적분해 \(H\)가 지켜지는지 본다.</p>
+      <pre><code class="language-python">import numpy as np
+import sympy as sp
+
+# q, v(속도), p는 서로 독립인 기호. xi = (q1..qn, p1..pn)
+def legendre(Lag, q, v, p):
+    """L(q, v) -&gt; (H(q, p), 속도를 p로 푼 식). p = dL/dv"""
+    eqs = [sp.diff(Lag, vk) - pk for vk, pk in zip(v, p)]
+    sol = sp.solve(eqs, v, dict=True)[0]
+    Ham = sum(pk*vk for pk, vk in zip(p, v)) - Lag
+    return sp.simplify(Ham.subs(sol)), sol
+
+def hamilton_rhs(Ham, q, p):
+    """해밀턴 방정식의 우변 (dH/dp, -dH/dq)"""
+    return ([sp.diff(Ham, pk) for pk in p]
+            + [-sp.diff(Ham, qk) for qk in q])
+
+# 1) 손 계산 6.1: 무거운 대칭 팽이
+th, ph, ps, vth, vph, vps = sp.symbols("th ph ps vth vph vps")
+pth, pph, pps = sp.symbols("pth pph pps")
+I1, I3, Mgl = sp.symbols("I1 I3 Mgl", positive=True)
+Lag = (I1*(vth**2 + vph**2*sp.sin(th)**2)/2
+       + I3*(vps + vph*sp.cos(th))**2/2 - Mgl*sp.cos(th))
+q, v, p = [th, ph, ps], [vth, vph, vps], [pth, pph, pps]
+Ham, vel = legendre(Lag, q, v, p)
+hand = (pth**2/(2*I1) + pps**2/(2*I3) + Mgl*sp.cos(th)
+        + (pph - pps*sp.cos(th))**2/(2*I1*sp.sin(th)**2))
+rhs = hamilton_rhs(Ham, q, p)
+assert sp.simplify(Ham - hand) == 0
+assert rhs[4] == 0 and rhs[5] == 0         # p_phi, p_psi는 보존
+assert sp.simplify(rhs[1]*I1*sp.sin(th)**2
+                   - (pph - pps*sp.cos(th))) == 0
+at = {th: sp.pi/3, pth: 0, pph: 1, pps: 2, I1: 1, Mgl: 1}
+E1 = sp.simplify((Ham - pps**2/(2*I3)).subs(at))
+pthdot = sp.simplify(rhs[3].subs(at))
+print(f"팽이: H - p_psi^2/2I3 = {E1}, phi' = {rhs[1].subs(at)},",
+      f"p_theta' = {float(pthdot):.6f}")
+assert E1 == sp.Rational(1, 2) and pthdot == sp.sqrt(3)/2
+
+# 2) 넓히기: 이중 진자 (질량, 길이, g를 모두 1로). M이 좌표에 기댄다
+a, b, va, vb, pa, pb = sp.symbols("a b va vb pa pb")
+Lag = va**2 + vb**2/2 + va*vb*sp.cos(a-b) + 2*sp.cos(a) + sp.cos(b)
+Ham, vel = legendre(Lag, [a, b], [va, vb], [pa, pb])
+rhs = hamilton_rhs(Ham, [a, b], [pa, pb])
+pt = {a: 0.7, b: -0.4, pa: 0.3, pb: 1.1}
+vpt = {k: float(e.subs(pt)) for k, e in vel.items()}
+for qk, e in zip((a, b), rhs[2:]):         # -dH/dq|_p 와 dL/dq|_v
+    dL = float(sp.diff(Lag, qk).subs({**pt, **vpt}))
+    assert abs(float(e.subs(pt)) - dL) &lt; 1e-12
+    print(f"d/d{qk}: -H는 {float(e.subs(pt)):+.6f}, L은 {dL:+.6f}")
+
+# 3) 만든 방정식을 RK4로 적분하고 H가 보존되는지 본다
+def rk4(f, y, h, n):
+    out = [np.array(y, float)]
+    for _ in range(n):
+        y = out[-1]
+        k1 = f(y); k2 = f(y + h/2*k1)
+        k3 = f(y + h/2*k2); k4 = f(y + h*k3)
+        out.append(y + h/6*(k1 + 2*k2 + 2*k3 + k4))
+    return np.array(out)
+
+f = sp.lambdify((a, b, pa, pb), rhs)
+Hnum = sp.lambdify((a, b, pa, pb), Ham)
+Y = rk4(lambda y: np.array(f(*y)), [0.5, 0.5, 0, 0], 0.01, 1000)
+E = Hnum(*Y.T)
+print(f"이중 진자: H(0) = {E[0]:.6f}, t = 10까지 |dH| &lt; 1e-7:",
+      abs(E - E[0]).max() &lt; 1e-7)</code></pre>
+      <pre class="code-out"><code>팽이: H - p_psi^2/2I3 = 1/2, phi' = 0, p_theta' = 0.866025
+d/da: -H는 -1.174761, L은 -1.174761
+d/db: -H는 +0.275744, L은 +0.275744
+이중 진자: H(0) = -2.632748, t = 10까지 |dH| &lt; 1e-7: True</code></pre>
+      <p class="code-note">첫 줄이 손 계산의 세 값이다. 가운데 두 줄은 \(p\)를 고정한 \(-\partial H/\partial q\)와 \(\dot q\)를 고정한 \(\partial L/\partial q\)가 같은 수라는 것을 보인다. \(H\)를 미분할 때는 \(p\)로 적은 식을, \(L\)을 미분할 때는 속도로 적은 식을 썼고, 속도는 <code>vel</code>에서 얻은 값을 넣었다. 마지막 줄은 두 각을 0.5 rad에서 놓은 이중 진자의 에너지가 \(t = 10\)까지 \(10^{-7}\) 안에서 일정하다는 것이다.</p>
+    </div>
+    <p>식은 만들었다. 이제 식을 풀지 않고도 운동의 전체 모습을 볼 차례다.</p>
+  </section>
+
+  <!-- ============================================================ 6.3 -->
+  <section id="s3">
+    <h2>위상 공간과 위상 흐름: 진자</h2>
+    <p>진자를 90°에서 놓는 운동과 바닥에서 세게 밀어 빙글빙글 돌리는 운동은 같은 방정식의 해지만 시간의 그래프로 그리면 닮은 데가 없다. 처음 조건을 하나 바꿀 때마다 방정식을 새로 풀어야 한다면, 어떤 처음 조건이 흔들림이 되고 어떤 것이 회전이 되는지를 한눈에 알 수 없다. 그래프에서 시간을 빼고 좌표와 운동량만 남기면 사정이 달라진다. 모든 운동이 한 장의 그림에 서로 엇갈리지 않는 곡선으로 들어가고, 흔들림과 회전의 경계도 곡선 하나로 나타난다. 학부 10장이 세로축을 각속도로 그린 그림을 이 절은 운동량으로 다시 그리고, 해밀턴 방정식이 이 그림에 무엇을 더 요구하는지를 본다.</p>
+
+    <div class="box def" id="def-phase-flow"><div class="box-h">위상 공간과 위상 흐름</div>
+      <p>좌표와 운동량의 쌍 \(\xi = (q, p)\)가 이루는 \(2n\)차원 공간을 <span class="term">위상 공간</span> <span class="en">(phase space)</span>이라 한다. 처음에 \(\xi(0)\)에 있던 계를 해밀턴 방정식을 따라 시각 \(t\)의 상태로 보내는 사상</p>
+      <div class="formula" id="eq-phase-flow">\[ \Phi_t:\ \xi(0) \longmapsto \xi(t) \]</div>
+      <p>을 <span class="term">위상 흐름</span> <span class="en">(phase flow)</span>이라 하고, \(t\)가 변할 때 한 점이 그리는 곡선을 위상 궤적이라 한다. 궤적의 모양을 모아 그린 그림이 <span class="term">위상 초상</span> <span class="en">(phase portrait)</span>이다.</p>
+    </div>
+    <p>1계 방정식의 해는 처음 점 하나로 정해진다(우변이 연속 미분 가능하면 된다). 그래서 \(H\)가 시간에 기대지 않으면 \(\Phi_{t+s} = \Phi_t\circ\Phi_s\), \(\Phi_{-t} = \Phi_t^{-1}\)이고, <b>서로 다른 궤적은 만나지 않는다.</b> 배위 공간에서는 그렇지 않다. 진자의 같은 각을 오른쪽으로도 왼쪽으로도 지날 수 있다. 운동량까지 적어야 상태가 정해진다.</p>
+
+    <h3 id="s3-pendulum">진자를 세 척도로 재기</h3>
+    <p>길이 \(l\)인 늘어나지 않는 가벼운 막대에 질량 \(m\)인 질점이 달린 진자(모형의 가정이다)에서 \(L = \tfrac12ml^2\dot\theta^2 + mgl\cos\theta\)이므로 \(p_\theta = ml^2\dot\theta\)이고</p>
+    <div class="formula">\[ H = \frac{p_\theta^2}{2ml^2} - mgl\cos\theta \]</div>
+    <p>이다. 에너지를 \(mgl\), 시간을 \(1/\omega_0 = \sqrt{l/g}\), 운동량을 \(ml^2\omega_0\)으로 재고 각 \(\theta\)를 \(q\)로 적으면 매개변수가 모두 사라진다.</p>
+    <div class="formula" id="eq-pendulum-hamiltonian-scaled">\[ \begin{aligned} H &= \tfrac12p^2 - \cos q \\ \dot q &= p \\ \dot p &= -\sin q \end{aligned} \]</div>
+    <p>1 kg, 1 m짜리 진자면 시간의 단위가 0.319 s, 운동량의 단위가 3.13 J·s다. 이 진자는 9장의 작용 변수, 10장의 섭동론, 11장의 혼돈에도 같은 척도로 다시 나온다.</p>
+
+    <div class="box ex" id="ex-pendulum-phase-portrait"><div class="box-h">진자의 위상 초상</div>
+      <p>식 <a class="ref" href="#eq-pendulum-hamiltonian-scaled"></a>의 평형점과 분리선을 구하고, 진폭마다 궤적이 지나는 자리를 적어라. 분리선이 두르는 넓이는 얼마인가?</p>
+      <p><b>풀이.</b> (1) <i>평형점.</i> \(p = 0\), \(\sin q = 0\)이다. \(q = 0\)에서 \(H\)는 최솟값 \(-1\)이고, \(q = \pm\pi\)(원통 위의 같은 점)에서는 \(q\) 방향으로 극대, \(p\) 방향으로 극소인 안장이다.</p>
+      <p>(2) <i>궤적.</i> \(H = E\)인 등고선 \(p = \pm\sqrt{2(E + \cos q)}\)이다. \(-1 \lt E \lt 1\)이면 \(\cos q = -E\)에서 \(p = 0\)이 되어 닫힌 곡선이고(진동), \(E \gt 1\)이면 \(p\)의 부호가 바뀌지 않는다(회전). 진폭 \(\theta_0\)인 진동의 에너지는 \(-\cos\theta_0\)이고 바닥을 지날 때의 운동량은 \(2\sin\tfrac{\theta_0}2\)이다.</p>
+      <p>(3) <i>분리선.</i> 경계 \(E = 1\)에서 \(1 + \cos q = 2\cos^2\tfrac q2\)이므로</p>
+      <div class="formula" id="eq-pendulum-separatrix-momentum">\[ p = \pm2\cos\frac q2 \]</div>
+      <p>이다. 두르는 넓이는 \(2\int_{-\pi}^{\pi}2\cos\tfrac q2\,\mathrm dq = 16\)이다. 척도를 되돌리면 \(16\,ml^2\omega_0\)이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>진폭</th><th>\(E\)</th><th>바닥에서 \(p\)</th><th>주기</th></tr></thead>
+        <tbody>
+          <tr><td>30°</td><td>\(-0.866025\)</td><td>0.517638</td><td>6.392568</td></tr>
+          <tr><td>60°</td><td>\(-0.5\)</td><td>1</td><td>6.743001</td></tr>
+          <tr><td>90°</td><td>0</td><td>1.414214</td><td>7.416299</td></tr>
+          <tr><td>120°</td><td>0.5</td><td>1.732051</td><td>8.626063</td></tr>
+          <tr><td>170°</td><td>0.984808</td><td>1.992389</td><td>15.326968</td></tr>
+        </tbody>
+      </table></div>
+      <p>주기는 여기서 유도하지 않고 <a href="../../math-phys/chapters/ch11.html#eq-pendulum-period">학부 11장의 진자의 주기</a> \(4K(\sin\tfrac{\theta_0}2)\)로 계산했다.</p>
+      <p>(4) <i>분리선 위의 운동.</i> \(\dot q = 2\cos\tfrac q2\)의 해는 \(q = 4\arctan e^t - \pi\), \(p = 2/\cosh t\)이다. 바닥에서 꼭대기까지 한없이 오래 걸린다.</p>
+      <p><b>확인.</b> (4)에서 \(\cos\tfrac q2 = \sin(2\arctan e^t) = 2e^t/(1 + e^{2t}) = 1/\cosh t\)이므로 \(p = 2\cos\tfrac q2\)이 맞다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 392" role="img" style="max-width:640px;margin:0 auto" aria-label="진자의 위상 초상. 가로축은 각 q, 세로축은 운동량 p. 원점 둘레에 진폭 30, 60, 90, 120도의 닫힌 궤도가 있고, 꼭대기 q = ±π의 두 안장점을 잇는 분리선이 p = ±2에서 세로축을 지난다. 분리선 밖은 회전이다. 진폭 90도 궤도 위의 한 점에 기울기와 속도를 그렸고 둘은 서로 수직이다"><defs><marker id="f0602-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0602-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text)"/></marker><clipPath id="f0602-clip"><rect x="20.5" y="15.8" width="438.9" height="336.3"/></clipPath></defs><g clip-path="url(#f0602-clip)"><path d="M240,154.5 L245.5,155 L251.3,156.7 L256.6,159.6 L261,163.1 L264.9,167.8 L267.5,172.7 L269.3,178.5 L269.8,184 L269.3,189.5 L267.5,195.3 L264.9,200.2 L261,204.9 L256.6,208.4 L251.3,211.3 L245.5,213 L240,213.5 L234.5,213 L228.7,211.3 L223.4,208.4 L219,204.9 L215.1,200.2 L212.5,195.3 L210.7,189.5 L210.2,184 L210.7,178.5 L212.5,172.7 L215.1,167.8 L219,163.1 L223.4,159.6 L228.7,156.7 L234.5,155 Z" class="s-acc" style="stroke-width:1.6"/><path d="M240,127 L250.7,128 L261.9,131.3 L272.5,136.9 L281.9,144.3 L289.7,153.5 L295.1,163 L298.5,173.3 L299.7,184 L298.5,194.7 L295.1,205 L289.7,214.5 L281.9,223.7 L272.5,231.1 L261.9,236.7 L250.7,240 L240,241 L229.3,240 L218.1,236.7 L207.5,231.1 L198.1,223.7 L190.3,214.5 L184.9,205 L181.5,194.7 L180.3,184 L181.5,173.3 L184.9,163 L190.3,153.5 L198.1,144.3 L207.5,136.9 L218.1,131.3 L229.3,128 Z" class="s-acc" style="stroke-width:2.6"/><path d="M240,103.4 L247.6,103.7 L255.1,104.8 L262.6,106.6 L271.2,109.5 L278.4,112.8 L286.6,117.3 L294.4,122.7 L300.7,127.9 L307.6,134.6 L312.9,140.8 L318.4,148.5 L322.4,155.5 L325.6,162.7 L327.9,170.1 L329.2,177.7 L329.5,184 L329.2,190.3 L327.9,197.9 L325.6,205.3 L322.4,212.5 L318.4,219.5 L312.9,227.2 L307.6,233.4 L300.7,240.1 L294.4,245.3 L286.6,250.7 L278.4,255.2 L271.2,258.5 L262.6,261.4 L255.1,263.2 L247.6,264.3 L240,264.6 L232.4,264.3 L224.9,263.2 L217.4,261.4 L208.8,258.5 L201.6,255.2 L193.4,250.7 L185.6,245.3 L179.3,240.1 L172.4,233.4 L167.1,227.2 L161.6,219.5 L157.6,212.5 L154.4,205.3 L152.1,197.9 L150.8,190.3 L150.5,184 L150.8,177.7 L152.1,170.1 L154.4,162.7 L157.6,155.5 L161.6,148.5 L167.1,140.8 L172.4,134.6 L179.3,127.9 L185.6,122.7 L193.4,117.3 L201.6,112.8 L208.8,109.5 L217.4,106.6 L224.9,104.8 L232.4,103.7 Z" class="s-acc" style="stroke-width:1.6"/><path d="M240,85.3 L249.3,85.7 L260.1,87.3 L269.4,89.6 L280,93.4 L289.1,97.5 L299.4,103.2 L308.1,108.9 L317.9,116.4 L327.2,124.7 L334.7,132.4 L342.7,142 L348.6,150.6 L353.4,159.4 L356.5,167 L358.8,176.3 L359.4,184 L358.8,191.7 L356.5,201 L353.4,208.6 L348.6,217.4 L342.7,226 L334.7,235.6 L327.2,243.3 L317.9,251.6 L308.1,259.1 L299.4,264.8 L289.1,270.5 L280,274.6 L269.4,278.4 L260.1,280.7 L249.3,282.3 L240,282.7 L230.7,282.3 L219.9,280.7 L210.6,278.4 L200,274.6 L190.9,270.5 L180.6,264.8 L171.9,259.1 L162.1,251.6 L152.8,243.3 L145.3,235.6 L137.3,226 L131.4,217.4 L126.6,208.6 L123.5,201 L121.2,191.7 L120.6,184 L121.2,176.3 L123.5,167 L126.6,159.4 L131.4,150.6 L137.3,142 L145.3,132.4 L152.8,124.7 L162.1,116.4 L171.9,108.9 L180.6,103.2 L190.9,97.5 L200,93.4 L210.6,89.6 L219.9,87.3 L230.7,85.7 Z" class="s-acc" style="stroke-width:1.6"/><path d="M20.5,110.1 L36.7,117.1 L44,119.3 L51.4,120.8 L58.7,121.5 L64.6,121.5 L70.5,120.8 L77.8,119.3 L89.5,115.4 L101.3,110.1 L114.5,103 L157.1,78.4 L170.3,71.7 L183.5,65.9 L198.2,60.6 L211.4,57.1 L226.1,54.8 L239.3,54 L252.5,54.6 L267.2,56.8 L281.8,60.6 L296.5,65.9 L309.7,71.7 L322.9,78.4 L365.5,103 L378.7,110.1 L390.5,115.4 L402.2,119.3 L409.5,120.8 L415.4,121.5 L421.3,121.5 L428.6,120.8 L436,119.3 L443.3,117.1 L459.5,110.1" class="s-acc" style="stroke-width:1.6"/><path d="M20.5,68.8 L36.7,73.2 L52.8,75.5 L67.5,75.6 L82.2,73.8 L95.4,70.6 L110.1,65.8 L164.4,43.4 L189.4,34.7 L202.6,31.2 L214.3,28.9 L227.5,27.4 L239.3,26.9 L251,27.2 L264.2,28.7 L277.4,31.2 L290.6,34.7 L315.6,43.4 L369.9,65.8 L384.6,70.6 L397.8,73.8 L412.5,75.6 L427.2,75.5 L443.3,73.2 L459.5,68.8" class="s-acc" style="stroke-width:1.6"/><path d="M20.5,223.5 L85.1,160 L105.7,140.4 L129.2,119.8 L151.2,102.9 L162.9,95.1 L174.7,88.2 L186.4,82.4 L196.7,78.1 L208.4,74.3 L218.7,72 L229,70.5 L239.3,70 L249.5,70.4 L259.8,71.7 L270.1,73.9 L281.8,77.6 L292.1,81.7 L303.9,87.4 L315.6,94.2 L327.3,101.9 L349.4,118.6 L372.8,139 L393.4,158.5 L459.5,223.5" class="s-acc2" style="stroke-width:2.8"/><path d="M20.5,257.9 L36.7,250.9 L44,248.7 L51.4,247.2 L58.7,246.5 L64.6,246.5 L70.5,247.2 L77.8,248.7 L89.5,252.6 L101.3,257.9 L114.5,265 L157.1,289.6 L170.3,296.3 L183.5,302.1 L198.2,307.4 L211.4,310.9 L226.1,313.2 L239.3,314 L252.5,313.4 L267.2,311.2 L281.8,307.4 L296.5,302.1 L309.7,296.3 L322.9,289.6 L365.5,265 L378.7,257.9 L390.5,252.6 L402.2,248.7 L409.5,247.2 L415.4,246.5 L421.3,246.5 L428.6,247.2 L436,248.7 L443.3,250.9 L459.5,257.9" class="s-acc" style="stroke-width:1.6"/><path d="M20.5,299.2 L36.7,294.8 L52.8,292.5 L67.5,292.4 L82.2,294.2 L95.4,297.4 L110.1,302.2 L164.4,324.6 L189.4,333.3 L202.6,336.8 L214.3,339.1 L227.5,340.6 L239.3,341.1 L251,340.8 L264.2,339.3 L277.4,336.8 L290.6,333.3 L315.6,324.6 L369.9,302.2 L384.6,297.4 L397.8,294.2 L412.5,292.4 L427.2,292.5 L443.3,294.8 L459.5,299.2" class="s-acc" style="stroke-width:1.6"/><path d="M20.5,144.5 L85.1,208 L105.7,227.6 L129.2,248.2 L151.2,265.1 L162.9,272.9 L174.7,279.8 L186.4,285.6 L196.7,289.9 L208.4,293.7 L218.7,296 L229,297.5 L239.3,298 L249.5,297.6 L259.8,296.3 L270.1,294.1 L281.8,290.4 L292.1,286.3 L303.9,280.6 L315.6,273.8 L327.3,266.1 L349.4,249.4 L372.8,229 L393.4,209.5 L459.5,144.5" class="s-acc2" style="stroke-width:2.8"/></g><line x1="20.5" y1="184" x2="467.5" y2="184" class="s-line" style="stroke-width:1" marker-end="url(#f0602-a)"/><line x1="240" y1="352.1" x2="240" y2="7.8" class="s-line" style="stroke-width:1" marker-end="url(#f0602-a)"/><path d="M219.3,130.6 L212.2,138.6 L208.6,131.2 Z" class="f-acc"/><path d="M260.7,237.4 L267.8,229.4 L271.4,236.8 Z" class="f-acc"/><path d="M219.6,105.8 L211.4,112.8 L208.9,104.9 Z" class="f-acc"/><path d="M260.4,262.2 L268.6,255.2 L271.1,263.1 Z" class="f-acc"/><path d="M219.7,87.2 L211.1,93.7 L209.1,85.7 Z" class="f-acc"/><path d="M260.3,280.8 L268.9,274.3 L270.9,282.3 Z" class="f-acc"/><path d="M136.4,90.1 L130,98.7 L125.8,91.6 Z" class="f-acc"/><path d="M127,272.3 L137.6,273.8 L133.4,280.9 Z" class="f-acc"/><path d="M353,95.7 L342.4,94.2 L346.6,87.1 Z" class="f-acc"/><path d="M343.6,277.9 L350,269.3 L354.2,276.4 Z" class="f-acc"/><path d="M136.8,55 L129.3,62.7 L126,55.1 Z" class="f-acc"/><path d="M126.6,308.7 L137.4,308.8 L134.1,316.4 Z" class="f-acc"/><path d="M353.4,59.3 L342.6,59.2 L345.9,51.6 Z" class="f-acc"/><path d="M343.2,313 L350.7,305.3 L354,312.9 Z" class="f-acc"/><path d="M136,114.2 L130.9,123.7 L125.7,117.3 Z" class="f-acc2"/><path d="M127.4,246.8 L137.7,249.9 L132.5,256.3 Z" class="f-acc2"/><path d="M352.6,121.2 L342.3,118.1 L347.5,111.7 Z" class="f-acc2"/><path d="M344,253.8 L349.1,244.3 L354.3,250.7 Z" class="f-acc2"/><circle cx="240" cy="184" r="4.5" class="f-acc"/><path d="M55.9,179 L65.9,189 M55.9,189 L65.9,179" class="s-acc2" style="stroke-width:3"/><path d="M414.1,179 L424.1,189 M414.1,189 L424.1,179" class="s-acc2" style="stroke-width:3"/><line x1="299.7" y1="127" x2="330.3" y2="91.7" class="s-line" style="stroke-width:2" marker-end="url(#f0602-a)"/><line x1="299.7" y1="127" x2="335" y2="157.6" style="stroke:var(--text);stroke-width:2.4" marker-end="url(#f0602-b)"/><circle cx="299.7" cy="127" r="3" class="f-dim"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="335.3" y="92.7" class="t-math">∇<tspan font-style="italic">H</tspan></text><text x="340" y="161.6" class="t-b">속도</text><text x="25.7" y="141.8" class="t f-acc2">분리선</text><text x="26.2" y="34.7" class="t-dim">회전</text><text x="234.3" y="174.3" class="t-dim" text-anchor="end">진동</text><text x="247" y="65" class="t-dim">2</text><text x="247" y="123" class="t-dim">1</text><text x="247" y="200" class="t-dim">0</text><text x="60.9" y="206" class="t-math" text-anchor="middle">−π</text><text x="419.1" y="206" class="t-math" text-anchor="middle">π</text><text x="463.5" y="174" class="t-math" text-anchor="end"><tspan font-style="italic">q</tspan></text><text x="250" y="13.8" class="t-math"><tspan font-style="italic">p</tspan></text></g><text x="240" y="382.1" class="t-dim" text-anchor="middle">가로 <tspan font-style="italic">q</tspan> (rad), 세로 <tspan font-style="italic">p</tspan> (정준 운동량, 무차원)</text></svg>
+      <figcaption><b>그림 6-2.</b> 진자의 위상 초상. 닫힌 궤적은 안쪽부터 진폭 30°, 60°(굵은 선), 90°, 120°이고, 바깥의 물결은 \(E = 1.6\)과 \(2.8\)의 회전이다. 채운 점은 \(q = 0\)의 평형점, ×표는 \(q = \pm\pi\)의 평형점이며, 둘을 잇는 분리선의 안쪽 넓이가 16이다. 90° 궤적 위의 한 점에서 속도 \((p, -\sin q)\)는 기울기 \(\nabla H = (\sin q, p)\)를 시계 방향으로 90° 돌린 것이다. 위쪽 절반은 오른쪽으로, 아래쪽 절반은 왼쪽으로 흐른다.</figcaption>
+    </figure>
+
+    <h3 id="s3-types">평형점은 두 가지뿐이다</h3>
+    <p>학부 10장의 분류에는 안장점, 마디, 나선, 중심의 네 가지가 있었다. 그림 6-2에는 두 가지만 보인다. 우연이 아니다.</p>
+    <div class="box thm" id="thm-hamiltonian-equilibrium-types"><div class="box-h">자유도 1인 해밀턴 계의 평형점</div>
+      <p>자유도가 1이고 \(H(q, p)\)가 시간에 기대지 않으며 두 번 연속 미분 가능하다고 하자. 평형점 \(\xi_*\)에서 2차 미분의 행렬 \(\mathsf S_{ab} = \partial^2H/\partial\xi_a\partial\xi_b\)의 행렬식이 0이 아니면, \(\det\mathsf S \gt 0\)일 때 평형점 둘레의 궤적은 닫힌 곡선이고 \(\det\mathsf S \lt 0\)일 때 평형점은 안장점이다. 마디와 나선은 없다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(\xi = \xi_* + \eta\)로 놓고 식 <a class="ref" href="#eq-hamilton-symplectic-form"></a>을 1차까지 펴면 \(\dot\eta = \mathbb J\mathsf S\,\eta\)이다. \(H_{qq}\)처럼 아래 첨자로 편미분을 적으면</p>
+        <div class="formula">\[ \mathbb J\mathsf S = \begin{pmatrix} H_{qp} & H_{pp} \\ -H_{qq} & -H_{qp} \end{pmatrix} \]</div>
+        <p>이므로 대각합이 0, 행렬식이 \(\det\mathsf S\)다. 고유값은 \(\pm\sqrt{-\det\mathsf S}\)이다. \(\det\mathsf S \lt 0\)이면 부호가 다른 두 실수라 안장점이다. \(\det\mathsf S \gt 0\)이면 \(\mathsf S\)가 정부호라서 \(H\)가 \(\xi_*\)에서 극소나 극대이고, 궤적은 극점 둘레의 등고선이므로 닫혀 있다. 이 경우에는 선형화만으로 판정하지 않고 \(H\)의 보존을 썼다.</p>
+      </details>
+    </div>
+    <p>나선과 마디에서는 둘레의 점들이 평형점으로 모여들거나 흩어진다. 그런 일이 없다는 것은 더 큰 사실의 한 조각이다. 6.7절에서 해밀턴 흐름이 넓이를 지킨다는 것을 증명하면, 모여드는 평형점이 있을 수 없다는 것이 자유도와 상관없이 따라 나온다. 진자의 두 평형점은 뒤 장에서 <b>타원 고정점</b>(채운 점)과 <b>쌍곡 고정점</b>(×표)이라고 부른다.</p>
+    <div data-sim="pendulum" data-title="진자의 위상 궤적과 분리선" data-note="해볼 것: 감쇠 γ를 0으로 두고 줄 길이 1.5 m에서 처음 각도를 60°, 120°, 170°로 바꿔 보세요. 이론 주기가 2.637 s, 3.373 s, 5.993 s로 길어집니다. 이 값을 √(L/g) = 0.3910 s로 나누면 본문 표의 주기입니다. 이 실험의 세로축은 각속도라서 본문의 운동량과 축척만 다릅니다. 감쇠를 켜면 궤적이 안쪽으로 감겨 들어갑니다. 해밀턴 흐름이 아니기 때문입니다."></div>
+    <p>\(H\)가 시간에 직접 기대면 같은 점을 지나는 궤적도 시각마다 방향이 달라서, \((q, p)\) 평면의 그림에서는 궤적이 엇갈릴 수 있다. 그때는 시간을 축으로 하나 더 세워야 엇갈리지 않는다. 11장이 쓰는 푸앵카레 단면은 그 그림을 일정한 시간 간격으로 자른 것이다.</p>
+  </section>
+
+  <!-- ============================================================ 6.4 -->
+  <section id="s4">
+    <h2>전자기장 속의 전하</h2>
+    <p>사이클로트론 속의 양성자는 1초에 천만 번 넘게 원을 그리지만 그 원의 중심은 제자리에 있다. 중심의 자리는 분명히 보존되는 양인데, 입자의 위치나 속도 가운데 그대로 남는 것은 없다. 자기장은 일을 하지 않으므로 에너지를 적어 보아도 자기장이 드러나지 않는다. 그렇다면 해밀토니안은 자기장이 있다는 것을 어디에 기억해 두는가? 답은 6.1절에서 본 한 줄, 속도의 일차항은 운동량의 원점을 옮긴다는 것이다. 이 절에서는 그 원점이 어떻게 원의 중심이 되는지를 보고, 정준 운동량과 눈에 보이는 운동량 \(m\mathbf v\)를 가른다.</p>
+    <p>전하 \(q_e\)는 로런츠 힘 \(q_e(\mathbf E + \mathbf v\times\mathbf B)\)를 받는다. 장은 퍼텐셜로 \(\mathbf B = \nabla\times\mathbf A\), \(\mathbf E = -\nabla\phi - \partial\mathbf A/\partial t\)로 적는다(『전자기학 (대학원)』 1장의 <a href="../../em-grad/chapters/ch01.html#def-em-potentials">스칼라 퍼텐셜과 벡터 퍼텐셜</a>). 라그랑지안은 1장의 <a href="ch01.html#eq-charged-particle-lagrangian-nr">전하의 라그랑지안</a>이다.</p>
+    <div class="formula">\[ L = \tfrac12m\mathbf v^2 - q_e\phi(\mathbf r, t) + q_e\mathbf v\cdot\mathbf A(\mathbf r, t) \]</div>
+
+    <div class="box thm" id="thm-charged-particle-hamiltonian"><div class="box-h">전자기장 속의 전하의 해밀토니안</div>
+      <p>위 라그랑지안의 정준 운동량은 \(\mathbf p = m\mathbf v + q_e\mathbf A\)이고 해밀토니안은</p>
+      <div class="formula" id="eq-charged-particle-hamiltonian-nr">\[ H = \frac{\big(\mathbf p - q_e\mathbf A(\mathbf r, t)\big)^2}{2m} + q_e\phi(\mathbf r, t) \]</div>
+      <p>이다. 이 \(H\)의 해밀턴 방정식은 \(m\dot{\mathbf v} = q_e(\mathbf E + \mathbf v\times\mathbf B)\)와 같다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>해밀토니안.</i> \(L\)은 \(\mathsf M = m\mathbf 1_3\), \(b = q_e\mathbf A\), \(V_0 = q_e\phi\)인 속도의 이차식이다. <a class="ref" href="#thm-hamiltonian-quadratic-kinetic"></a>에 넣으면 식 <a class="ref" href="#eq-charged-particle-hamiltonian-nr"></a>이다.</p>
+    <p>(2) <i>첫째 방정식.</i> \(\dot x_i = \partial H/\partial p_i = (p_i - q_eA_i)/m = v_i\)이다.</p>
+    <p>(3) <i>둘째 방정식.</i> \(\mathbf p\)를 고정하고 \(x_i\)로 미분하면</p>
+    <div class="formula">\[ \dot p_i = -\frac{\partial H}{\partial x_i} = q_e\sum_jv_j\frac{\partial A_j}{\partial x_i} - q_e\frac{\partial\phi}{\partial x_i} \]</div>
+    <p>이다. 이것은 아직 힘이 아니다. \(m\dot v_i = \dot p_i - q_e\,\mathrm dA_i/\mathrm dt\)이고, 움직이는 입자의 자리에서 본 \(A_i\)의 변화율은 \(\partial A_i/\partial t + \sum_jv_j\,\partial A_i/\partial x_j\)이므로</p>
+    <div class="formula">\[ \begin{aligned} m\dot v_i &= q_e\left(-\frac{\partial\phi}{\partial x_i} - \frac{\partial A_i}{\partial t}\right) \\ &\quad + q_e\sum_jv_j\left(\frac{\partial A_j}{\partial x_i} - \frac{\partial A_i}{\partial x_j}\right) \end{aligned} \]</div>
+    <p>이다. 첫 괄호는 \(E_i\)이고, 둘째 줄의 합은 <a href="../../math-phys/chapters/ch04.html#thm-bac-cab">학부 4장의 BAC-CAB 공식</a>과 같은 계산으로 \([\mathbf v\times(\nabla\times\mathbf A)]_i = (\mathbf v\times\mathbf B)_i\)이다. ∎</p>
+    <p>\(H\)의 값은 \(\tfrac12m\mathbf v^2 + q_e\phi\)다. 벡터 퍼텐셜은 값에서 사라졌다. 자기장은 에너지를 바꾸지 않고, \(\mathbf p\)와 \(\mathbf v\) 사이의 관계에만 들어 있다.</p>
+
+    <h3 id="s4-gauge">어느 운동량이 게이지에 기대는가</h3>
+    <p>같은 \(\mathbf E\), \(\mathbf B\)를 주는 퍼텐셜은 여럿이다. 퍼텐셜을 바꾸면 \(\mathbf p\)도 바뀐다. 운동은 그대로여야 하므로, 무엇이 바뀌고 무엇이 바뀌지 않는지를 적어 둔다.</p>
+    <div class="box thm" id="thm-gauge-canonical-momentum"><div class="box-h">게이지 변환과 정준 운동량</div>
+      <p>\(\chi(\mathbf r, t)\)가 두 번 연속 미분 가능하고 \(\mathbf A' = \mathbf A + \nabla\chi\), \(\phi' = \phi - \partial\chi/\partial t\)라고 하자. 같은 운동에 대해</p>
+      <div class="formula" id="eq-canonical-momentum-gauge">\[ \begin{aligned} \mathbf p' &= \mathbf p + q_e\nabla\chi \\ H' &= H - q_e\frac{\partial\chi}{\partial t} \\ \mathbf p' - q_e\mathbf A' &= \mathbf p - q_e\mathbf A = m\mathbf v \end{aligned} \]</div>
+      <p>이고 운동 방정식은 바뀌지 않는다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(L' - L = q_e\,\partial\chi/\partial t + q_e\mathbf v\cdot\nabla\chi = \mathrm d(q_e\chi)/\mathrm dt\)이다. 1장의 <a href="ch01.html#thm-lagrangian-total-derivative">전미분 항</a>에 따라 운동 방정식은 같다. \(\mathbf v\)로 미분하면 첫째 식이고, 둘째 식은 \(H' = \mathbf p'\cdot\mathbf v - L' = H + q_e\mathbf v\cdot\nabla\chi - \mathrm d(q_e\chi)/\mathrm dt\)이다. 셋째 식은 \(\mathbf A\)의 변화와 \(\mathbf p\)의 변화가 지워진 것이다.</p>
+      </details>
+    </div>
+    <div class="callout warn"><strong>흔한 실수: 정준 운동량을 재려고 하기</strong><p>게이지에 기대는 쪽은 정준 운동량 \(\mathbf p\)이고, 잴 수 있는 쪽은 운동학적 운동량 \(m\mathbf v = \mathbf p - q_e\mathbf A\)다. 정준 운동량의 값 하나만 놓고 크다 작다를 말하는 것은 뜻이 없다. 그래도 정준 운동량은 쓸모가 있다. 게이지를 잘 고르면 그 성분이 순환 좌표의 짝이 되어 보존되기 때문이다.</p></div>
+
+    <div class="box ex" id="ex-landau-gauge-guiding-center"><div class="box-h">균일한 자기장과 안내 중심</div>
+      <p>\(\mathbf B = B\hat{\mathbf z}\)(\(B \gt 0\)) 속에서 \(xy\) 평면을 도는 양전하 \(q_e\)를 \(\mathbf A = (0, Bx, 0)\)으로 다루어라. 보존되는 \(p_y\)는 무엇을 뜻하는가? \(B = 1.00\) T, 운동 에너지 1.00 MeV인 양성자로 숫자를 넣어라.</p>
+      <p><b>풀이.</b> (1) <i>해밀토니안.</i> \(\phi = 0\)이고 \(y\)가 \(H\)에 없으므로 \(p_y\)가 상수다. \(\omega_c = q_eB/m\)으로 두고</p>
+      <div class="formula" id="eq-landau-gauge-classical">\[ \begin{aligned} H &= \frac{p_x^2}{2m} + \frac{(p_y - q_eBx)^2}{2m} \\ &= \frac{p_x^2}{2m} + \tfrac12m\omega_c^2(x - X)^2 \\ X &= \frac{p_y}{q_eB} \end{aligned} \]</div>
+      <p>로 적으면, 상수 \(p_y\)가 정하는 자리 \(X\)를 중심으로 하는 진동자다. \(p_y\)는 \(y\) 방향의 빠르기가 아니라 <b>원의 중심의 \(x\) 좌표</b>를 적은 것이다.</p>
+      <p>(2) <i>\(y\)의 운동.</i> \(\dot y = \partial H/\partial p_y = -\omega_c(x - X)\)이고 \(\dot p_x = -m\omega_c^2(x - X) = m\omega_c\dot y\)이다. 그래서 \(Y = y - p_x/(q_eB)\)도 상수다. \((x - X)^2 + (y - Y)^2 = 2H/(m\omega_c^2)\)이므로 궤적은 중심 \((X, Y)\), 반지름 \(v/\omega_c\)인 원이다. 이 중심을 <span class="term">안내 중심</span> <span class="en">(guiding center)</span>이라 한다. 오른쪽(\(x \gt X\))에서 \(\dot y \lt 0\)이므로 시계 방향으로 돈다.</p>
+      <p>(3) <i>숫자.</i> \(m = 1.673\times10^{-27}\) kg, \(q_e = 1.602\times10^{-19}\) C이다. 회전 진동수는 \(\omega_c/(2\pi) = 15.2\) MHz, \(mv = \sqrt{2m\times1.602\times10^{-13}\ \mathrm J} = 2.32\times10^{-20}\) kg·m/s이고 반지름은</p>
+      <div class="formula">\[ \frac{mv}{q_eB} = \frac{2.32\times10^{-20}\ \mathrm{kg\,m/s}}{1.602\times10^{-19}\ \mathrm C\times1.00\ \mathrm T} = 0.144\ \mathrm m \]</div>
+      <p>이다. 원점에서 \(X = 0.20\) m만큼 떨어진 원이면 \(p_y = q_eBX = 3.20\times10^{-20}\) kg·m/s로 일정하다. \(m\dot y\)는 그동안 \(\pm2.32\times10^{-20}\) kg·m/s 사이를 오가며 한 번도 \(p_y\)와 같아지지 않는다. 운동 에너지는 정지 에너지의 0.1%라 비상대론적인 식을 써도 된다.</p>
+      <p><b>확인.</b> 원점을 \(x\) 방향으로 옮기면 \(X\)와 \(p_y\)는 달라지지만 반지름과 진동수는 그대로다. \(\mathbf A\)에서 \(x\)의 원점을 고르는 것이 게이지의 선택이기 때문이다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 440 420" role="img" style="max-width:500px;margin:0 auto" aria-label="위: 종이에서 나오는 자기장 속에서 양성자가 시계 방향으로 원을 그린다. 원의 중심이 안내 중심이다. 아래: 같은 x 축 위에 그린 진동자 퍼텐셜. 바닥이 안내 중심의 x 좌표 X = p_y/(q_e B)에 있고, H의 높이에서 자른 폭이 원의 지름과 같다"><defs><marker id="f0603-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0603-v" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="40" y1="190" x2="417.2" y2="190" class="s-line" marker-end="url(#f0603-a)"/><line x1="70" y1="205.5" x2="70" y2="25.7" class="s-line" marker-end="url(#f0603-a)"/><circle cx="231.2" cy="118.7" r="62" class="s-acc" style="stroke-width:2.4"/><path d="M226.3,56.6 L216.5,62.9 L214.9,54 Z" class="f-acc"/><path d="M236.1,180.8 L245.9,174.5 L247.5,183.4 Z" class="f-acc"/><line x1="282" y1="83.1" x2="310.4" y2="123.8" class="s-acc" marker-end="url(#f0603-v)"/><circle cx="282" cy="83.1" r="5" class="f-acc"/><circle cx="231.2" cy="118.7" r="4" class="f-acc2"/><line x1="231.2" y1="118.7" x2="231.2" y2="390" class="s-acc2" style="stroke-dasharray:5 4;stroke-width:1.5"/><line x1="169.2" y1="118.7" x2="169.2" y2="300" class="s-line" style="stroke-dasharray:3 4;stroke-width:1"/><line x1="293.2" y1="118.7" x2="293.2" y2="300" class="s-line" style="stroke-dasharray:3 4;stroke-width:1"/><line x1="40" y1="390" x2="417.2" y2="390" class="s-line" marker-end="url(#f0603-a)"/><path d="M153.7,249.4 L158.9,267.5 L164,284.4 L169.2,300 L174.4,314.4 L179.5,327.5 L184.7,339.4 L189.9,350 L195,359.4 L200.2,367.5 L205.4,374.4 L210.5,380 L215.7,384.4 L220.9,387.5 L226,389.4 L231.2,390 L236.4,389.4 L241.5,387.5 L246.7,384.4 L251.9,380 L257,374.4 L262.2,367.5 L267.4,359.4 L272.5,350 L277.7,339.4 L282.9,327.5 L288,314.4 L293.2,300 L298.4,284.4 L303.5,267.5 L308.7,249.4" class="s-line" style="stroke:var(--text);stroke-width:2"/><line x1="169.2" y1="300" x2="293.2" y2="300" class="s-acc" style="stroke-width:3"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="223.2" y="123.7" class="t-math acc2" text-anchor="end">(<tspan font-style="italic">X</tspan>, <tspan font-style="italic">Y</tspan>)</text><text x="291" y="76.1" class="t-acc">양성자</text><text x="319.4" y="129.8" class="t-math"><tspan font-style="italic">v</tspan></text><text x="414.1" y="182" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="79" y="35" class="t-math"><tspan font-style="italic">y</tspan></text><text x="414.1" y="382" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="231.2" y="411" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">X</tspan> = <tspan font-style="italic">p</tspan><tspan font-style="italic" dy="4" font-size="11">y</tspan><tspan dy="-4">/</tspan><tspan font-style="italic">q</tspan><tspan dy="4" font-size="11">e</tspan><tspan dy="-4" font-style="italic">B</tspan></text><text x="305.2" y="304" class="t-math"><tspan font-style="italic">H</tspan></text><text x="145.7" y="272" class="t-math" text-anchor="end">½<tspan font-style="italic">mω</tspan><tspan dy="4" font-size="11">c</tspan><tspan dy="-9" font-size="11">2</tspan><tspan dy="5">(</tspan><tspan font-style="italic">x</tspan> − <tspan font-style="italic">X</tspan>)<tspan dy="-5" font-size="11">2</tspan></text></g><circle cx="373.8" cy="44.3" r="8" class="s-line"/><circle cx="373.8" cy="44.3" r="2.5" class="f-dim"/><text x="387.8" y="49.3" class="t-math"><tspan font-weight="700">B</tspan></text></svg>
+      <figcaption><b>그림 6-3.</b> 종이에서 나오는 자기장 속의 양성자(위)와, 같은 \(x\)축 위에 그린 식 <a class="ref" href="#eq-landau-gauge-classical"></a>의 퍼텐셜(아래). 퍼텐셜의 바닥이 안내 중심 \((X, Y)\)의 바로 아래에 있고, \(H\)의 높이에서 자른 폭이 원의 지름이다. 바닥의 자리를 정하는 것이 보존되는 \(p_y\)다.</figcaption>
+    </figure>
+    <p>같은 해밀토니안을 연산자로 읽으면 『양자역학 (대학원)』 9장의 <a href="../../qm-grad/chapters/ch09.html#eq-landau-gauge-hamiltonian">란다우 게이지의 해밀토니안</a>이 된다. 거기서도 \(p_y\)의 고유값이 파동 함수의 중심을 정하고, 에너지는 중심이 어디인지와 상관없다. 고전역학의 말로 하면, 이 \(H\)의 최솟값을 주는 점은 하나가 아니라 \((X, Y)\) 평면 전체다.</p>
+  </section>
+
+  <!-- ============================================================ 6.5 -->
+  <section id="s5">
+    <h2>위상 공간의 변분 원리</h2>
+    <p>해밀턴 원리는 배위 공간의 경로를 흔든다. 속도는 경로의 미분이라 따로 흔들 수 없고, 운동량도 그 속도에서 나온다. 그런데 해밀턴 방정식에서는 좌표와 운동량이 부호 하나를 빼면 같은 자격의 변수다. 그러면 좌표와 운동량을 <b>서로 상관없이</b> 흔드는 원리가 있어야 하지 않을까? 흔드는 함수가 두 배로 늘었으니 끝점에서 붙들 것도 두 배가 될 것 같지만 그렇지 않다. 이 원리는 7장에서 좌표와 운동량을 섞는 변환을 만드는 출발점이 되고, 6.8절의 적분기도 여기서 나온다.</p>
+
+    <div class="box thm" id="thm-phase-space-action-principle"><div class="box-h">위상 공간의 변분 원리</div>
+      <p>\(t_1 \le t \le t_2\)에서 미분이 연속인 함수 \(q_i(t)\)와 \(p_i(t)\)를 서로 독립으로 잡고, \(q_i(t_1)\)과 \(q_i(t_2)\)만 고정하자. \(p_i\)의 끝점에는 아무 조건도 두지 않는다. 작용</p>
+      <div class="formula" id="eq-phase-space-action-mechanics">\[ S[q, p] = \int_{t_1}^{t_2}\Big(\sum_ip_i\dot q_i - H(q, p, t)\Big)\mathrm dt \]</div>
+      <p>가 이 모든 변분에 대해 정지하는 것과 \(q(t)\), \(p(t)\)가 해밀턴 방정식을 만족하는 것은 같은 말이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>변분.</i> \(q_i \to q_i + \delta q_i\), \(p_i \to p_i + \delta p_i\)로 흔들면 1차 변화는</p>
+    <div class="formula">\[ \begin{aligned} \delta S = \int_{t_1}^{t_2}\sum_i\Big(&\dot q_i\,\delta p_i + p_i\,\delta\dot q_i \\ &- \frac{\partial H}{\partial q_i}\delta q_i - \frac{\partial H}{\partial p_i}\delta p_i\Big)\mathrm dt \end{aligned} \]</div>
+    <p>이다. (2) <i>부분 적분.</i> \(p_i\,\delta\dot q_i = \tfrac{\mathrm d}{\mathrm dt}(p_i\,\delta q_i) - \dot p_i\,\delta q_i\)이므로</p>
+    <div class="formula">\[ \begin{aligned} \delta S &= \Big[\sum_ip_i\,\delta q_i\Big]_{t_1}^{t_2} \\ &\quad + \int_{t_1}^{t_2}\sum_i\Big(\dot q_i - \frac{\partial H}{\partial p_i}\Big)\delta p_i\,\mathrm dt \\ &\quad - \int_{t_1}^{t_2}\sum_i\Big(\dot p_i + \frac{\partial H}{\partial q_i}\Big)\delta q_i\,\mathrm dt \end{aligned} \]</div>
+    <p>이다. 끝점 항은 \(\delta q_i(t_1) = \delta q_i(t_2) = 0\)으로 사라진다. \(\delta p_i\)는 미분되지 않았으므로 부분 적분할 일이 없고, 끝점의 조건도 필요 없다. (3) <i>기본 보조정리.</i> \(\delta q_i\)와 \(\delta p_i\)가 서로 독립이고 안쪽에서 임의이므로 <a href="../../math-phys/chapters/ch21.html#thm-fundamental-lemma-cv">학부 21장의 변분법의 기본 보조정리</a>에서 두 괄호가 각각 0이다. 그것이 해밀턴 방정식이다. ∎</p>
+    <p>끝점의 수를 세어 보면 이 비대칭이 당연하다. 1계 방정식 \(2n\)개의 해는 조건 \(2n\)개로 정해진다. \(q(t_1)\)과 \(q(t_2)\)가 벌써 \(2n\)개이므로 \(p\)의 끝점까지 고정하면 실제 운동이 대개 그 조건을 맞출 수 없다.</p>
+
+    <div class="box ex" id="ex-phase-space-action-square"><div class="box-h">운동량을 먼저 없애면 해밀턴 원리</div>
+      <p>\(H = p^2/(2m) + V(q)\)에서 \(S[q, p]\)와 해밀턴 원리의 작용 \(S[q]\)의 관계를 구하고, 실제 운동이 \(S[q, p]\)의 최소나 최대가 아님을 자유 입자로 보여라.</p>
+      <p><b>풀이.</b> 피적분 함수를 \(p\)에 대해 완전제곱으로 묶는다.</p>
+      <div class="formula">\[ \begin{aligned} p\dot q - H &= \tfrac12m\dot q^2 - V(q) \\ &\quad - \frac{(p - m\dot q)^2}{2m} \end{aligned} \]</div>
+      <p>따라서 \(S[q, p] = S[q] - \int(p - m\dot q)^2/(2m)\,\mathrm dt\)이다. 경로 \(q(t)\)를 붙들어 두고 \(p\)만 흔들면 \(p = m\dot q\)에서 <b>최대</b>가 되고 그 값이 \(S[q]\)다. 운동량을 먼저 없애면 해밀턴 원리로 돌아온다.</p>
+      <p>\(m = 1\)인 자유 입자가 \(t = 0\)에 \(q = 0\), \(t = 1\)에 \(q = 1\)에 있다고 하자. 실제 운동은 \(q = t\), \(p = 1\)이고 \(S = \tfrac12\)이다. \(q = t + a\sin\pi t\), \(p = \dot q + b\)로 흔들면 1차 항이 모두 사라지고</p>
+      <div class="formula">\[ S = \frac12 + \frac{\pi^2a^2}4 - \frac{b^2}2 \]</div>
+      <p>이다. \(a = b = 0.1\)이면 첫 보정은 \(+0.0247\), 둘째 보정은 \(-0.0050\)이다. 실제 운동은 \(a\) 쪽으로는 골짜기, \(b\) 쪽으로는 마루인 안장이다.</p>
+      <p><b>확인.</b> \(\int_0^1\pi^2a^2\cos^2\pi t\,\mathrm dt = \tfrac12\pi^2a^2\)이고 여기에 \(\tfrac12m\)을 곱한 것이 첫 보정이다.</p>
+    </div>
+
+    <p>작용에 전미분을 더하면 어떻게 되는가? \(\mathrm dF(q, t)/\mathrm dt\)를 더하면 \(F\)의 끝값만 더해지고 끝점에서 \(q\)가 고정되어 있으므로 방정식은 그대로다. \(F\)가 \(p\)에도 기대면 끝점에서 \(p\)도 고정해야 같은 말을 할 수 있다. 정준 변환은 이 자유를 쓴다. 좌표와 운동량을 섞어 새 변수로 바꾸어도 작용이 전미분만큼만 달라지면 방정식의 꼴이 그대로인데, 그 \(F\)가 7장의 <a href="ch07.html#eq-generating-functions-table">생성 함수</a>다.</p>
+
+    <h3 id="s5-discrete">작용을 잘라 쓰면 적분기가 나온다</h3>
+    <div class="box ex" id="ex-discrete-phase-space-action"><div class="box-h">잘게 나눈 위상 공간의 작용</div>
+      <p>시간을 \(h\)씩 \(N\)개로 나누고 \(q_k\)와 \(p_k\)만으로 작용을 적는다. 작용 \(\int(p\,\mathrm dq - H\,\mathrm dt)\)를 그대로 흉내 내되, 한 칸의 운동량으로 오른쪽 끝의 값을 쓴다.</p>
+      <div class="formula" id="eq-discrete-phase-space-action">\[ S_h = \sum_{k=0}^{N-1}\big[p_{k+1}(q_{k+1} - q_k) - h\,H(q_k, p_{k+1})\big] \]</div>
+      <p>\(q_0\)과 \(q_N\)을 고정하고 정지 조건을 구하라.</p>
+      <p><b>풀이.</b> \(p_{k+1}\)은 한 칸에만 나온다. 미분해 0으로 놓으면 \(q_{k+1} - q_k = h\,\partial H/\partial p(q_k, p_{k+1})\)이다. 안쪽의 \(q_k\)는 이웃한 두 칸에 나온다. 앞 칸이 \(p_k\), 뒤 칸이 \(-p_{k+1} - h\,\partial H/\partial q(q_k, p_{k+1})\)을 준다. \(H = p^2/(2m) + V(q)\)이면</p>
+      <div class="formula" id="eq-symplectic-euler-step">\[ \begin{aligned} p_{k+1} &= p_k - h\,V'(q_k) \\ q_{k+1} &= q_k + \frac hm\,p_{k+1} \end{aligned} \]</div>
+      <p>이다. 부분 적분이 합의 자리 옮김으로 바뀌었을 뿐 연속일 때의 유도와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 운동량을 먼저 바꾸고 <b>바뀐 운동량으로</b> 좌표를 옮긴다. 보통의 오일러 방법과 다른 점은 이 순서 하나인데, 6.8절에서 그 차이가 얼마나 큰지 본다. 『양자역학 (대학원)』 4장의 <a href="../../qm-grad/chapters/ch04.html#eq-phase-space-path-integral">위상 공간의 경로적분</a>도 지수에 이렇게 자른 작용을 쓰고, 좌표는 안쪽의 점만, 운동량은 칸마다 적분한다. 끝점의 운동량이 자유롭다는 것이 거기서도 그대로다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 6.6 -->
+  <section id="s6">
+    <h2>순환 좌표와 라우스 함수</h2>
+    <p>행성의 궤도를 구할 때 정작 궁금한 것은 태양까지의 거리이고, 각은 나중에 따라 나온다. 각운동량이 보존되므로 각속도를 거리로 적어 없앨 수 있다. 그런데 이 관계를 라그랑지안에 넣고 거리만의 라그랑주 방정식을 세우면, 원심력이 밖으로 밀지 않고 안으로 당기는 이상한 결과가 나온다. 보존 법칙도 맞고 대입도 맞는데 답이 틀린다. 해밀토니안에서는 같은 대입이 아무 탈 없이 된다. 이 절은 무엇이 다른지를 밝히고, 필요한 좌표만 골라 르장드르 변환하는 중간 길을 만든다.</p>
+
+    <div class="box thm" id="thm-cyclic-hamiltonian"><div class="box-h">해밀토니안에서 순환 좌표 지우기</div>
+      <p>\(H\)에 \(q_n\)이 들어 있지 않으면 \(p_n\)은 상수 \(\alpha\)이고, 나머지 \(n - 1\)쌍의 변수는 \(p_n\)을 숫자 \(\alpha\)로 바꾼 해밀토니안 \(H(q_1, \dots, q_{n-1}, p_1, \dots, p_{n-1}, \alpha, t)\)의 해밀턴 방정식을 따른다. \(q_n\)은 나중에 적분 \(q_n(t) = q_n(0) + \int_0^t(\partial H/\partial p_n)\,\mathrm dt'\)으로 얻는다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(\dot p_n = -\partial H/\partial q_n = 0\)이다. 나머지 변수의 방정식은 \(p_n\)을 고정하고 \(q_i\), \(p_i\)(\(i \lt n\))로 미분한 것뿐이므로, 미분하기 전에 \(p_n = \alpha\)를 넣어도 결과가 같다.</p>
+      </details>
+    </div>
+    <p>증명의 마지막 문장이 핵심이다. 해밀턴 방정식은 \(p_n\)을 <b>고정하고</b> 미분하므로 상수를 먼저 넣어도 된다. 라그랑주 방정식은 \(\dot q_n\)을 고정하고 미분하는데, 상수인 것은 \(\dot q_n\)이 아니다. \(\dot\phi = \ell/(mr^2)\)를 먼저 넣으면 \(r\)로 미분할 때 \(\dot\phi\)도 따라 변해서 없어야 할 항이 더 생긴다. 라그랑지안을 계속 쓰고 싶으면 상수인 것이 변수가 되도록 순환 좌표만 르장드르 변환하면 된다.</p>
+
+    <div class="box def" id="def-routhian"><div class="box-h">라우스 함수</div>
+      <p>좌표를 순환 좌표 \(\phi_s\)(\(s = 1, \dots, k\))와 나머지 \(q_i\)로 나누고, \(k\times k\) 행렬 \(\partial^2L/\partial\dot\phi_s\partial\dot\phi_{s'}\)의 행렬식이 0이 아니라고 하자. \(p_s = \partial L/\partial\dot\phi_s\)를 \(\dot\phi_s\)에 대해 풀어 넣은</p>
+      <div class="formula" id="eq-routhian">\[ \mathcal R(q, \dot q, p_s, t) = \sum_{s=1}^kp_s\dot\phi_s - L \]</div>
+      <p>을 <span class="term">라우스 함수</span> <span class="en">(Routhian)</span>라 한다. 부호를 반대로 정의하는 글도 있다. \(k = n\)이면 \(\mathcal R = H\)이고 \(k = 0\)이면 \(\mathcal R = -L\)이다.</p>
+    </div>
+    <div class="box thm" id="thm-routh-equations"><div class="box-h">라우스 방정식</div>
+      <p>라우스 함수의 순환 좌표 쪽은 해밀턴 방정식을, 나머지 쪽은 라그랑주 방정식을 따른다.</p>
+      <div class="formula" id="eq-routh-equations">\[ \begin{aligned} \dot\phi_s &= \frac{\partial\mathcal R}{\partial p_s} \\ \dot p_s &= 0 \\ \frac{\mathrm d}{\mathrm dt}\frac{\partial\mathcal R}{\partial\dot q_i} - \frac{\partial\mathcal R}{\partial q_i} &= 0 \end{aligned} \]</div>
+      <p>곧 \(p_s\)를 상수로 넣은 \(-\mathcal R(q, \dot q)\)가 남은 좌표의 라그랑지안이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>정의를 미분하면 \(p_s = \partial L/\partial\dot\phi_s\)라서 \(\mathrm d\dot\phi_s\)가 지워지고, \(\phi_s\)는 \(L\)에 없으므로</p>
+        <div class="formula">\[ \begin{aligned} \mathrm d\mathcal R &= \sum_s\dot\phi_s\,\mathrm dp_s - \frac{\partial L}{\partial t}\mathrm dt \\ &\quad - \sum_i\Big(\frac{\partial L}{\partial q_i}\mathrm dq_i + \frac{\partial L}{\partial\dot q_i}\mathrm d\dot q_i\Big) \end{aligned} \]</div>
+        <p>이다. 계수를 비교하면 \(\partial\mathcal R/\partial p_s = \dot\phi_s\), \(\partial\mathcal R/\partial q_i = -\partial L/\partial q_i\), \(\partial\mathcal R/\partial\dot q_i = -\partial L/\partial\dot q_i\)이다. 뒤의 둘을 라그랑주 방정식에 넣으면 셋째 식이 전체 부호만 바뀌어 나온다. \(\dot p_s = \partial L/\partial\phi_s = 0\)이다.</p>
+      </details>
+    </div>
+
+    <div class="box ex" id="ex-routhian-central-force"><div class="box-h">중심력 문제의 지름 방향 운동</div>
+      <p>\(L = \tfrac12m(\dot r^2 + r^2\dot\phi^2) - V(r)\)에서 \(\phi\)를 지워라. \(\dot\phi\)를 \(L\)에 그냥 대입한 결과와 견주고, \(m = \kappa = 1\), \(\ell = 0.866025\)인 케플러 퍼텐셜 \(V = -1/r\)에서 두 답의 차이를 보여라.</p>
+      <p><b>풀이.</b> \(p_\phi = mr^2\dot\phi = \ell\)이므로 \(\dot\phi = \ell/(mr^2)\)이다.</p>
+      <div class="formula">\[ \begin{aligned} -\mathcal R &= L - \ell\dot\phi \\ &= \tfrac12m\dot r^2 + \frac{\ell^2}{2mr^2} - V - \frac{\ell^2}{mr^2} \\ &= \tfrac12m\dot r^2 - \Big(V + \frac{\ell^2}{2mr^2}\Big) \end{aligned} \]</div>
+      <p>괄호 안이 3장의 <a href="ch03.html#eq-effective-potential-central">유효 퍼텐셜</a>이다. \(L\)에 그냥 대입하면 \(-\ell\dot\phi\)가 빠져서 원심 항의 부호가 반대가 된다. \(-\mathcal R\)에서 빼는 \(\ell\dot\phi\)가 정확히 그 두 배다.</p>
+      <p><b>숫자로 보기.</b> \(\ell^2 = \tfrac34\)이면 \(V_{\mathrm{eff}} = \tfrac38r^{-2} - r^{-1}\)은 \(r = \tfrac34\)에서 최솟값 \(-\tfrac23\)을 갖는다. \(E = -\tfrac12\)이면 \(V_{\mathrm{eff}} = E\)의 두 근이 \(r = \tfrac12\)과 \(\tfrac32\)이고, 이것이 3장의 <a href="ch03.html#calc-kepler-orbit-half-eccentricity">이심률 \(\tfrac12\)인 궤도</a>의 근일점과 원일점이다. 부호를 틀린 \(-\tfrac38r^{-2} - r^{-1}\)은 극값이 없어서 어떤 입자도 중심으로 떨어진다(그림 6-4).</p>
+      <p><b>확인.</b> \(\tfrac38r^{-2} - r^{-1} = -\tfrac12\)에 \(2r^2\)을 곱하면 \(r^2 - 2r + \tfrac34 = 0\), 곧 \((r - \tfrac12)(r - \tfrac32) = 0\)이다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 420 300" role="img" style="max-width:560px;margin:0 auto" aria-label="케플러 문제의 지름 방향 퍼텐셜 두 개. 바른 부호의 곡선은 r = 0.75에서 바닥을 갖고, 높이 −0.5의 선분이 r = 0.5와 1.5에서 곡선과 만난다. 부호를 틀린 곡선은 바닥 없이 r이 0으로 갈 때 아래로 떨어진다"><defs><marker id="f0604-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0604-clip"><rect x="60" y="14" width="334.4" height="276"/></clipPath></defs><line x1="60" y1="100" x2="403.2" y2="100" class="s-line" marker-end="url(#f0604-a)"/><line x1="60" y1="285.2" x2="60" y2="9.8" class="s-line" marker-end="url(#f0604-a)"/><g clip-path="url(#f0604-clip)"><path d="M82.9,-61.6 L85,-7.8 L87.7,42.9 L90.5,77.8 L91.9,91.1 L94,107.2 L95.4,116 L97.5,126.7 L99.6,135.1 L102.3,143.6 L105.1,149.8 L107.9,154.3 L110.7,157.6 L114.2,160.3 L118.3,162.2 L122.5,163.1 L128.1,163.3 L134.3,162.5 L146.1,159.9 L184.3,149.4 L204,144.8 L218.1,141.8 L232.2,139.2 L263.2,134.5 L291.4,131 L319.5,128.1 L353.4,125.3 L390,122.8" class="s-acc" style="stroke-width:2.6"/><path d="M121.8,307.5 L124.6,295.6 L128.1,282.4 L130.8,273 L134.3,262.4 L137.8,253 L142,243.1 L146.1,234.2 L150.3,226.4 L154.5,219.4 L159.3,212.1 L164.9,204.8 L170.2,198.6 L175.8,192.8 L181.5,187.5 L187.1,182.9 L195.5,176.7 L201.2,173.1 L209.6,168.2 L218.1,163.9 L226.5,160.1 L235,156.8 L246.3,152.8 L257.5,149.4 L268.8,146.4 L280.1,143.7 L294.2,140.7 L308.3,138.1 L322.4,135.9 L353.4,131.7 L390,127.9" class="s-acc2" style="stroke-dasharray:7 5"/></g><line x1="104" y1="147.5" x2="192" y2="147.5" style="stroke:var(--text);stroke-width:2.4"/><circle cx="104" cy="147.5" r="3.5" style="fill:var(--text)"/><line x1="104" y1="100" x2="104" y2="147.5" class="s-line" style="stroke-dasharray:3 4;stroke-width:1"/><circle cx="192" cy="147.5" r="3.5" style="fill:var(--text)"/><line x1="192" y1="100" x2="192" y2="147.5" class="s-line" style="stroke-dasharray:3 4;stroke-width:1"/><circle cx="126" cy="163.3" r="4.5" class="f-acc"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="104" y="92" class="t-dim" text-anchor="middle">0.5</text><text x="192" y="92" class="t-dim" text-anchor="middle">1.5</text><text x="53" y="151.5" class="t-dim" text-anchor="end">−0.5</text><text x="53" y="104" class="t-dim" text-anchor="end">0</text><text x="104" y="41.1" class="t-acc">바른 부호: +<tspan font-style="italic">ℓ</tspan><tspan dy="-5" font-size="11">2</tspan><tspan dy="5">/2</tspan><tspan font-style="italic">mr</tspan><tspan dy="-5" font-size="11">2</tspan></text><text x="161.2" y="228.2" class="t f-acc2">틀린 부호: −<tspan font-style="italic">ℓ</tspan><tspan dy="-5" font-size="11">2</tspan><tspan dy="5">/2</tspan><tspan font-style="italic">mr</tspan><tspan dy="-5" font-size="11">2</tspan></text><text x="398.8" y="91" class="t-math" text-anchor="end"><tspan font-style="italic">r</tspan></text><text x="69" y="16.4" class="t-dim">퍼텐셜</text></g><line x1="56" y1="147.5" x2="60" y2="147.5" class="s-line"/></svg>
+      <figcaption><b>그림 6-4.</b> 3장의 케플러 궤도(\(m = \kappa = 1\), \(\ell^2 = \tfrac34\))의 지름 방향 퍼텐셜. 실선은 라우스 함수에서 나온 바른 것이고, 가로 선분은 \(E = -\tfrac12\)인 입자가 오가는 구간 \(\tfrac12 \le r \le \tfrac32\)이다. 파선은 \(\dot\phi\)를 라그랑지안에 그냥 대입했을 때의 것으로 바닥이 없다.</figcaption>
+    </figure>
+    <div class="callout tip"><strong>셋 가운데 무엇을 쓰는가</strong><p>모든 속도를 바꾸면 해밀토니안, 하나도 바꾸지 않으면 라그랑지안, 순환 좌표만 바꾸면 라우스 함수다. 남은 좌표에 라그랑주 방법(구속, 작은 진동의 전개)을 쓰고 싶을 때 라우스 함수가 편하다. 남은 \(-\mathcal R\)에는 속도의 일차항이 생길 수도 있다. 지운 좌표의 운동이 자기장처럼 작용하는 경우로, <a class="ref" href="#prob-hidden-rotor-magnetic"></a>에서 본다.</p></div>
+  </section>
+
+  <!-- ============================================================ 6.7 -->
+  <section id="s7">
+    <h2>리우빌 정리</h2>
+    <p>가속기의 빔은 수많은 양성자가 저마다 조금씩 다른 위치와 운동량을 가진 구름이다. 자석으로 빔을 한 점에 모을 수도 있고 평행하게 펼 수도 있는데, 둘을 한꺼번에 하지는 못한다. 점으로 모으면 방향이 흩어지고, 방향을 가지런히 하면 굵어진다. 렌즈를 아무리 잘 만들어도 마찬가지다. 궤도 하나하나는 해밀턴 방정식이 정하지만, 이 제한은 궤도 하나를 보아서는 알 수 없다. 구름 전체가 위상 공간에서 차지하는 자리를 보아야 한다. 모양은 얼마든지 바뀌는데 바뀌지 않는 것이 하나 있다는 것을 이 절에서 증명한다.</p>
+
+    <div class="box ex" id="ex-free-streaming-phase-area"><div class="box-h">서로 부딪히지 않는 원자 다발</div>
+      <p>길이 \(\Delta x = 1.0\) mm인 원자 덩어리가 속도 \(v_0\)과 \(v_0 + \Delta v\)(\(\Delta v = 10\) m/s) 사이에 고르게 퍼진 채로 놓여났다. 힘을 받지 않고 1.0 s 날아간 뒤의 모양을 \((x, v)\) 평면에서 그리고, 한 지점에서 본 속도의 폭을 구하라.</p>
+      <p><b>풀이.</b> \((x, v) \to (x + vt, v)\)이므로 직사각형이 평행사변형으로 밀린다. 위쪽 변이 아래쪽 변보다 \(\Delta v\,t = 10\) m 앞서 간다. 밑변 \(\Delta x\)와 높이 \(\Delta v\)가 그대로이므로 넓이는 \(\Delta x\,\Delta v = 0.010\ \mathrm{m^2/s}\)로 처음과 같다.</p>
+      <p>덩어리는 10 m로 길어졌지만, 한 지점 \(x\)를 지나는 원자의 속도는 폭</p>
+      <div class="formula">\[ \frac{\Delta x}{t} = \frac{1.0\ \mathrm{mm}}{1.0\ \mathrm s} = 1.0\ \mathrm{mm/s} \]</div>
+      <p>안에 모여 있다. 처음 폭 10 m/s의 만분의 일이다. 길이가 만 배가 된 대가다.</p>
+      <p><b>어디에 쓰이나.</b> 멀리 떨어진 곳에서 도착 시각으로 원자를 고르면 속도가 거의 같은 것만 남는다. 속도를 좁힌 것이 아니라 위상 공간의 넓이를 길게 늘인 것이므로, 고른 원자의 수는 그만큼 적다.</p>
+    </div>
+    <p>자유 입자에서는 밑변과 높이로 바로 보였다. 힘이 있으면 모양이 이렇게 단순하지 않다. 그래도 넓이는 지켜진다.</p>
+
+    <div class="box thm" id="thm-liouville-phase-volume"><div class="box-h">리우빌 정리</div>
+      <p>해밀토니안 \(H(q, p, t)\)가 두 번 연속 미분 가능하고, 위상 공간의 유계 영역 \(D_0\)의 모든 점이 해밀턴 방정식을 따라 시각 \(t\)까지 움직여 영역 \(D_t\)를 이룬다고 하자. 그러면 위상 부피가 같다.</p>
+      <div class="formula" id="eq-liouville-volume">\[ \int_{D_t}\mathrm d^nq\,\mathrm d^np = \int_{D_0}\mathrm d^nq\,\mathrm d^np \]</div>
+      <p>\(H\)가 시간에 기대도 성립한다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>변수 바꾸기.</i> 처음 점 \(\xi(0)\)을 적분 변수로 쓰면 <a href="../../math-phys/chapters/ch03.html#thm-change-of-variables">학부 3장의 다중 적분의 변수 바꾸기</a>에서 \(D_t\)의 부피는 \(\int_{D_0}\lvert\det M_t\rvert\,\mathrm d^{2n}\xi(0)\)이다. \(M_t\)는 흐름의 야코비 행렬 \((M_t)_{ab} = \partial\xi_a(t)/\partial\xi_b(0)\)이다. 그러므로 \(\det M_t = 1\)을 보이면 된다.</p>
+    <p>(2) <i>\(M_t\)의 방정식.</i> \(\dot\xi = \mathbb J\,\nabla_\xi H\)를 처음 점의 성분으로 미분한다. 연쇄 법칙으로</p>
+    <div class="formula" id="eq-variational-equation">\[ \dot M_t = \mathbb J\,\mathsf S\,M_t \]<div class="where">\(\mathsf S_{ab} = \partial^2H/\partial\xi_a\partial\xi_b\). 궤적 위의 점에서 계산한 대칭 행렬이다</div></div>
+    <p>이다. 처음에는 \(M_0 = \mathbf 1_{2n}\)이다.</p>
+    <p>(3) <i>행렬식의 변화율.</i> 짧은 시간 \(\mathrm dt\) 뒤에는 \(M_{t+\mathrm dt} = (\mathbf 1 + \mathrm dt\,\mathbb J\mathsf S)M_t\)이다. <a href="../../math-phys/chapters/ch07.html#thm-det-product">곱의 행렬식은 행렬식의 곱</a>이고, \(\det(\mathbf 1 + \mathrm dt\,A) = 1 + \mathrm dt\,\operatorname{tr}A\)에 \(\mathrm dt^2\)의 항이 더해진 것이다(행렬식을 펼치면 \(\mathrm dt\)의 1차 항은 대각 성분의 곱에서만 나온다). 따라서</p>
+    <div class="formula" id="eq-phase-volume-rate">\[ \frac{\mathrm d}{\mathrm dt}\det M_t = \operatorname{tr}(\mathbb J\mathsf S)\,\det M_t \]</div>
+    <p>이다. (4) <i>대각합.</i> 이제 해밀턴 방정식이라는 것을 쓴다. \(\mathbb J\)는 반대칭이고 \(\mathsf S\)는 대칭이므로 \(\operatorname{tr}(\mathbb J\mathsf S) = \sum_{ab}\mathbb J_{ab}\mathsf S_{ba} = 0\)이다. 성분으로는 섞인 2차 미분의 순서를 바꾸어도 된다는 것이다.</p>
+    <div class="formula">\[ \sum_i\left(\frac{\partial\dot q_i}{\partial q_i} + \frac{\partial\dot p_i}{\partial p_i}\right) = \sum_i\left(\frac{\partial^2H}{\partial q_i\partial p_i} - \frac{\partial^2H}{\partial p_i\partial q_i}\right) = 0 \]</div>
+    <p>(5) \(\det M_t\)는 상수이고 \(\det M_0 = 1\)이므로 언제나 1이다. ∎</p>
+    <p>(4)의 식은 위상 공간의 속도장의 발산이 0이라는 말이다. 위상 공간의 점들은 압축되지 않는 유체처럼 흐른다. 진자의 \(\dot q = p\), \(\dot p = -\sin q\)에서 \(\partial p/\partial q = 0\), \(\partial(-\sin q)/\partial p = 0\)임은 바로 보인다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 290" role="img" style="max-width:640px;margin:0 auto" aria-label="진자의 위상 평면에서 중심 (1, 0.5), 반지름 0.3인 원이 시각 0, 1.5, 3에 놓인 자리. 시계 방향으로 돌며 타원처럼 눌리지만 넓이는 같다"><defs><marker id="f0605-a0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0605-c0"><rect x="10" y="10" width="360" height="270"/></clipPath></defs><g clip-path="url(#f0605-c0)"><path d="M190,94.4 L193.7,94.5 L197.5,95 L201.1,95.7 L204.7,96.7 L208.3,98 L211.7,99.6 L215,101.4 L218.1,103.5 L221.1,105.8 L223.9,108.3 L226.5,111.1 L228.8,114 L230.9,117.1 L232.8,120.4 L234.4,123.8 L235.8,127.3 L236.8,130.9 L237.6,134.6 L238,138.3 L238.2,142 L238,145.7 L237.6,149.4 L236.8,153.1 L235.8,156.7 L234.4,160.2 L232.8,163.6 L230.9,166.9 L228.8,170 L226.5,172.9 L223.9,175.7 L221.1,178.2 L218.1,180.5 L215,182.6 L211.7,184.4 L208.3,186 L204.7,187.3 L201.1,188.3 L197.5,189 L193.7,189.5 L190,189.6 L186.3,189.5 L182.5,189 L178.9,188.3 L175.3,187.3 L171.7,186 L168.3,184.4 L165,182.6 L161.9,180.5 L158.9,178.2 L156.1,175.7 L153.5,172.9 L151.2,170 L149.1,166.9 L147.2,163.6 L145.6,160.2 L144.2,156.7 L143.2,153.1 L142.4,149.4 L142,145.7 L141.8,142 L142,138.3 L142.4,134.6 L143.2,130.9 L144.2,127.3 L145.6,123.8 L147.2,120.4 L149.1,117.1 L151.2,114 L153.5,111.1 L156.1,108.3 L158.9,105.8 L161.9,103.5 L165,101.4 L168.3,99.6 L171.7,98 L175.3,96.7 L178.9,95.7 L182.5,95 L186.3,94.5 Z" class="s-faint"/><path d="M190,50 L197.2,50.3 L204.4,51.1 L211.5,52.5 L218.5,54.5 L225.4,57 L232.1,60 L238.6,63.6 L244.9,67.6 L250.9,72 L256.5,76.9 L261.8,82.3 L266.6,87.9 L271,93.9 L275,100.2 L278.4,106.8 L281.2,113.6 L283.4,120.5 L285,127.6 L286,134.8 L286.3,142 L286,149.2 L285,156.4 L283.4,163.5 L281.2,170.4 L278.4,177.2 L275,183.8 L271,190.1 L266.6,196.1 L261.8,201.7 L256.5,207.1 L250.9,212 L244.9,216.4 L238.6,220.4 L232.1,224 L225.4,227 L218.5,229.5 L211.5,231.5 L204.4,232.9 L197.2,233.7 L190,234 L182.8,233.7 L175.6,232.9 L168.5,231.5 L161.5,229.5 L154.6,227 L147.9,224 L141.4,220.4 L135.1,216.4 L129.1,212 L123.5,207.1 L118.2,201.7 L113.4,196.1 L109,190.1 L105,183.8 L101.6,177.2 L98.8,170.4 L96.6,163.5 L95,156.4 L94,149.2 L93.7,142 L94,134.8 L95,127.6 L96.6,120.5 L98.8,113.6 L101.6,106.8 L105,100.2 L109,93.9 L113.4,87.9 L118.2,82.3 L123.5,76.9 L129.1,72 L135.1,67.6 L141.4,63.6 L147.9,60 L154.6,57 L161.5,54.5 L168.5,52.5 L175.6,51.1 L182.8,50.3 Z" class="s-faint"/><path d="M190,11.9 L200.2,12.3 L210.4,13.5 L220.5,15.5 L230.5,18.3 L240.4,21.8 L250.1,26.1 L259.6,31.1 L268.9,36.7 L277.8,43.1 L286.3,50 L294.5,57.5 L302.1,65.5 L309.1,74 L315.4,82.9 L321,92.2 L325.7,101.8 L329.5,111.6 L332.3,121.6 L333.9,131.8 L334.5,142 L333.9,152.2 L332.3,162.4 L329.5,172.4 L325.7,182.2 L321,191.8 L315.4,201.1 L309.1,210 L302.1,218.5 L294.5,226.5 L286.3,234 L277.8,240.9 L268.9,247.3 L259.6,252.9 L250.1,257.9 L240.4,262.2 L230.5,265.7 L220.5,268.5 L210.4,270.5 L200.2,271.7 L190,272.1 L179.8,271.7 L169.6,270.5 L159.5,268.5 L149.5,265.7 L139.6,262.2 L129.9,257.9 L120.4,252.9 L111.1,247.3 L102.2,240.9 L93.7,234 L85.5,226.5 L77.9,218.5 L70.9,210 L64.6,201.1 L59,191.8 L54.3,182.2 L50.5,172.4 L47.7,162.4 L46.1,152.2 L45.5,142 L46.1,131.8 L47.7,121.6 L50.5,111.6 L54.3,101.8 L59,92.2 L64.6,82.9 L70.9,74 L77.9,65.5 L85.5,57.5 L93.7,50 L102.2,43.1 L111.1,36.7 L120.4,31.1 L129.9,26.1 L139.6,21.8 L149.5,18.3 L159.5,15.5 L169.6,13.5 L179.8,12.3 Z" class="s-faint"/><path d="M309.6,96 L309.1,90.6 L307.5,85.4 L304.9,80.7 L301.5,76.5 L297.3,73.1 L292.6,70.5 L287.4,68.9 L282,68.4 L276.6,68.9 L271.4,70.5 L266.7,73.1 L262.5,76.5 L259.1,80.7 L256.5,85.4 L254.9,90.6 L254.4,96 L254.9,101.4 L256.5,106.6 L259.1,111.3 L262.5,115.5 L266.7,118.9 L271.4,121.5 L276.6,123.1 L282,123.6 L287.4,123.1 L292.6,121.5 L297.3,118.9 L301.5,115.5 L304.9,111.3 L307.5,106.6 L309.1,101.4 Z" class="f-acc-soft" style="stroke-width:1.8"/><path d="M277.5,228.1 L288.9,221.3 L293.4,217.5 L296.9,213.7 L299.1,210.1 L300.1,206.8 L299.7,203.8 L298.2,201.2 L295,198.6 L290.3,196.5 L284.1,194.8 L276.9,193.6 L261.8,193.1 L254.7,193.8 L248.1,195.2 L241.4,197.5 L235.5,200.6 L230.7,204.5 L227.3,208.8 L225.2,213.6 L224.6,218.6 L225.8,223.2 L228.4,227.4 L232.2,230.6 L237,233 L242.6,234.5 L249,235 L255.8,234.7 L263,233.4 L270.3,231.1 Z" class="f-acc-soft" style="stroke-width:1.8"/><path d="M112.8,236.3 L121.9,245.5 L126.9,249.1 L131.8,251.8 L136.4,253.5 L140.4,254.1 L143.6,253.5 L146.1,251.8 L147.7,249.1 L148.7,245.1 L148.7,233.2 L146.1,217.4 L141.9,203.9 L138.6,197.4 L134.7,192 L130.4,188 L125.7,185.3 L120.6,184.1 L115.6,184.4 L110.9,186.4 L106.8,189.8 L103.9,194.1 L101.9,199.2 L101,205 L101.3,211.2 L102.6,217.5 L105.1,223.9 L108.5,230.3 Z" class="f-acc-soft" style="stroke-width:1.8"/></g><line x1="14" y1="142" x2="368" y2="142" class="s-line" style="stroke-width:1" marker-end="url(#f0605-a0)"/><line x1="190" y1="276" x2="190" y2="12" class="s-line" style="stroke-width:1" marker-end="url(#f0605-a0)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="315.6" y="85" class="t-acc"><tspan font-style="italic">t</tspan> = 0</text><text x="304.1" y="249" class="t-acc"><tspan font-style="italic">t</tspan> = 1.5</text><text x="128" y="272.1" class="t-acc" text-anchor="middle"><tspan font-style="italic">t</tspan> = 3</text><text x="20" y="32" class="t-acc">(가)</text><text x="364" y="134" class="t-math" text-anchor="end"><tspan font-style="italic">q</tspan></text><text x="199" y="24" class="t-math"><tspan font-style="italic">p</tspan></text></g></svg>
+      <svg viewBox="0 0 380 290" role="img" style="max-width:640px;margin:0 auto" aria-label="같은 덩어리의 시각 40에서의 모양. 바깥쪽이 안쪽보다 늦게 돌아 길게 휘어진 띠가 되었다. 넓이는 처음과 같다"><defs><marker id="f0605-a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0605-c1"><rect x="10" y="10" width="360" height="270"/></clipPath></defs><g clip-path="url(#f0605-c1)"><path d="M190,94.4 L193.7,94.5 L197.5,95 L201.1,95.7 L204.7,96.7 L208.3,98 L211.7,99.6 L215,101.4 L218.1,103.5 L221.1,105.8 L223.9,108.3 L226.5,111.1 L228.8,114 L230.9,117.1 L232.8,120.4 L234.4,123.8 L235.8,127.3 L236.8,130.9 L237.6,134.6 L238,138.3 L238.2,142 L238,145.7 L237.6,149.4 L236.8,153.1 L235.8,156.7 L234.4,160.2 L232.8,163.6 L230.9,166.9 L228.8,170 L226.5,172.9 L223.9,175.7 L221.1,178.2 L218.1,180.5 L215,182.6 L211.7,184.4 L208.3,186 L204.7,187.3 L201.1,188.3 L197.5,189 L193.7,189.5 L190,189.6 L186.3,189.5 L182.5,189 L178.9,188.3 L175.3,187.3 L171.7,186 L168.3,184.4 L165,182.6 L161.9,180.5 L158.9,178.2 L156.1,175.7 L153.5,172.9 L151.2,170 L149.1,166.9 L147.2,163.6 L145.6,160.2 L144.2,156.7 L143.2,153.1 L142.4,149.4 L142,145.7 L141.8,142 L142,138.3 L142.4,134.6 L143.2,130.9 L144.2,127.3 L145.6,123.8 L147.2,120.4 L149.1,117.1 L151.2,114 L153.5,111.1 L156.1,108.3 L158.9,105.8 L161.9,103.5 L165,101.4 L168.3,99.6 L171.7,98 L175.3,96.7 L178.9,95.7 L182.5,95 L186.3,94.5 Z" class="s-faint"/><path d="M190,50 L197.2,50.3 L204.4,51.1 L211.5,52.5 L218.5,54.5 L225.4,57 L232.1,60 L238.6,63.6 L244.9,67.6 L250.9,72 L256.5,76.9 L261.8,82.3 L266.6,87.9 L271,93.9 L275,100.2 L278.4,106.8 L281.2,113.6 L283.4,120.5 L285,127.6 L286,134.8 L286.3,142 L286,149.2 L285,156.4 L283.4,163.5 L281.2,170.4 L278.4,177.2 L275,183.8 L271,190.1 L266.6,196.1 L261.8,201.7 L256.5,207.1 L250.9,212 L244.9,216.4 L238.6,220.4 L232.1,224 L225.4,227 L218.5,229.5 L211.5,231.5 L204.4,232.9 L197.2,233.7 L190,234 L182.8,233.7 L175.6,232.9 L168.5,231.5 L161.5,229.5 L154.6,227 L147.9,224 L141.4,220.4 L135.1,216.4 L129.1,212 L123.5,207.1 L118.2,201.7 L113.4,196.1 L109,190.1 L105,183.8 L101.6,177.2 L98.8,170.4 L96.6,163.5 L95,156.4 L94,149.2 L93.7,142 L94,134.8 L95,127.6 L96.6,120.5 L98.8,113.6 L101.6,106.8 L105,100.2 L109,93.9 L113.4,87.9 L118.2,82.3 L123.5,76.9 L129.1,72 L135.1,67.6 L141.4,63.6 L147.9,60 L154.6,57 L161.5,54.5 L168.5,52.5 L175.6,51.1 L182.8,50.3 Z" class="s-faint"/><path d="M190,11.9 L200.2,12.3 L210.4,13.5 L220.5,15.5 L230.5,18.3 L240.4,21.8 L250.1,26.1 L259.6,31.1 L268.9,36.7 L277.8,43.1 L286.3,50 L294.5,57.5 L302.1,65.5 L309.1,74 L315.4,82.9 L321,92.2 L325.7,101.8 L329.5,111.6 L332.3,121.6 L333.9,131.8 L334.5,142 L333.9,152.2 L332.3,162.4 L329.5,172.4 L325.7,182.2 L321,191.8 L315.4,201.1 L309.1,210 L302.1,218.5 L294.5,226.5 L286.3,234 L277.8,240.9 L268.9,247.3 L259.6,252.9 L250.1,257.9 L240.4,262.2 L230.5,265.7 L220.5,268.5 L210.4,270.5 L200.2,271.7 L190,272.1 L179.8,271.7 L169.6,270.5 L159.5,268.5 L149.5,265.7 L139.6,262.2 L129.9,257.9 L120.4,252.9 L111.1,247.3 L102.2,240.9 L93.7,234 L85.5,226.5 L77.9,218.5 L70.9,210 L64.6,201.1 L59,191.8 L54.3,182.2 L50.5,172.4 L47.7,162.4 L46.1,152.2 L45.5,142 L46.1,131.8 L47.7,121.6 L50.5,111.6 L54.3,101.8 L59,92.2 L64.6,82.9 L70.9,74 L77.9,65.5 L85.5,57.5 L93.7,50 L102.2,43.1 L111.1,36.7 L120.4,31.1 L129.9,26.1 L139.6,21.8 L149.5,18.3 L159.5,15.5 L169.6,13.5 L179.8,12.3 Z" class="s-faint"/><path d="M58.8,147.9 L59.4,162 L62.3,175.9 L67.5,190.1 L71.1,197.3 L74,201.6 L68.4,187.8 L65,176.3 L62.9,164.4 L62.5,152.5 L63.6,140.4 L66.3,128.5 L70.6,116.9 L76.5,105.3 L84.2,93.7 L93.5,82.8 L103.8,72.9 L115.1,64.2 L127.2,57 L139.7,51.3 L152.6,47.1 L165.7,44.7 L175,44 L184.1,44.2 L193,45.2 L201.8,47.1 L210.5,49.9 L218.8,53.4 L226.7,57.8 L234.3,62.9 L241.3,68.9 L247.6,75.4 L253.1,82.3 L257.9,89.9 L261.8,97.6 L264.8,105.7 L266.8,114 L267.9,122.4 L267.8,134.2 L265.6,152.7 L266.2,153.1 L267.5,152.1 L270.6,147.2 L273.1,141 L274.9,134 L275.8,127.6 L276,120.8 L274.3,107.2 L270.1,94.5 L263.7,82.3 L255,70.8 L244.5,60.6 L236.2,54.3 L227.2,48.9 L217.7,44.4 L208,41.1 L198.1,38.7 L187.8,37.3 L177.3,37 L166.9,37.8 L156.9,39.5 L147,42.1 L137.3,45.6 L127.6,50.1 L118.3,55.3 L109.3,61.4 L100.7,68.4 L92.6,76 L85.2,84.1 L78.7,92.6 L73,101.3 L68.2,110.6 L64.4,119.7 L61.5,129.1 L59.7,138.4 Z" class="f-acc-soft" style="stroke-width:1.6"/></g><line x1="14" y1="142" x2="368" y2="142" class="s-line" style="stroke-width:1" marker-end="url(#f0605-a1)"/><line x1="190" y1="276" x2="190" y2="12" class="s-line" style="stroke-width:1" marker-end="url(#f0605-a1)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="20" y="32" class="t-acc">(나) <tspan font-style="italic">t</tspan> = 40</text><text x="364" y="134" class="t-math" text-anchor="end"><tspan font-style="italic">q</tspan></text><text x="199" y="24" class="t-math"><tspan font-style="italic">p</tspan></text></g></svg></div>
+      <figcaption><b>그림 6-5.</b> 진자의 위상 평면에서 처음에 중심 \((1, 0.5)\), 반지름 0.3인 원이던 덩어리. 옅은 곡선은 진폭 30°, 60°, 90°의 궤적이다. (가) 시각 0, 1.5, 3. 돌면서 찌그러진다. (나) 시각 40. 바깥 궤적의 주기가 안쪽보다 길어서 뒤처지고, 덩어리는 길게 휘어진 띠가 된다. 둘레는 1.88에서 8.67로 늘었지만 넓이는 0.2827로 같다.</figcaption>
+    </figure>
+    <!-- sim: phase-flow-area -->
+
+    <div class="box ex" id="ex-damped-phase-area"><div class="box-h">감쇠가 있는 진자</div>
+      <p>진자에 운동량에 비례하는 저항을 더한다. \(\dot q = p\), \(\dot p = -\sin q - \gamma p\)이다. 덩어리의 넓이는 어떻게 변하는가?</p>
+      <p><b>풀이.</b> 속도장의 발산이 \(0 - \gamma = -\gamma\)이다. 증명의 (1)~(3)은 \(\mathbb J\mathsf S\)의 자리에 속도장을 미분한 행렬을 넣으면 어떤 흐름에도 성립하고, 그 행렬의 대각합이 \(-\gamma\)다. \(\mathrm d(\det M_t)/\mathrm dt = -\gamma\det M_t\)에서</p>
+      <div class="formula" id="eq-damped-area">\[ A(t) = A(0)\,e^{-\gamma t} \]</div>
+      <p>이다. 자리에 상관없이 같은 비율로 준다. \(\gamma = 0.1\), \(t = 10\)이면 \(e^{-1} = 0.3679\)배다. 오래 두면 이 덩어리의 모든 점이 바닥의 평형점으로 모인다. 평형점은 나선이 되고, 6.3절에서 없다고 한 것이 나타난다.</p>
+      <p><b>표기.</b> 학부 10장은 저항을 \(2\gamma\dot x\)로 적었다. 그 \(\gamma\)를 쓰면 지수가 \(-2\gamma t\)가 된다.</p>
+    </div>
+    <div class="callout warn"><strong>흔한 실수: 정리가 말하지 않는 것</strong><p>리우빌 정리가 지키는 것은 부피다. 모양도, 이웃한 두 점 사이의 거리도 지키지 않는다. 자유도가 둘 이상이면 지켜지는 것은 \(2n\)차원 부피이고, 덩어리를 \((q_1, p_1)\) 평면에 비춘 그림자의 넓이는 바뀔 수 있다. 에너지가 줄거나 밖에서 저항이 걸린 계에는 정리가 적용되지 않는다. \(H\)가 시간에 기대어 에너지가 보존되지 않는 계에는 적용된다.</p></div>
+
+    <h3 id="s7-density">분포의 리우빌 방정식</h3>
+    <p>상태를 정확히 모를 때는 위상 공간의 확률 분포 \(\rho(q, p, t)\)로 적는다. 점은 생기거나 없어지지 않으므로 연속 방정식 \(\partial\rho/\partial t + \sum_a\partial(\rho\,\dot\xi_a)/\partial\xi_a = 0\)이 성립한다. 발산이 0이라 \(\rho\)를 미분한 항만 남고, 해밀턴 방정식을 넣으면 <span class="term">리우빌 방정식</span> <span class="en">(Liouville equation)</span>이 된다.</p>
+    <div class="formula" id="eq-liouville-equation">\[ \frac{\partial\rho}{\partial t} = -\sum_i\left(\frac{\partial\rho}{\partial q_i}\frac{\partial H}{\partial p_i} - \frac{\partial\rho}{\partial p_i}\frac{\partial H}{\partial q_i}\right) \]</div>
+    <p>왼쪽으로 모두 옮기면 \(\mathrm d\rho/\mathrm dt = 0\), 곧 흐름을 따라가며 본 밀도는 일정하다. 오른쪽의 괄호 안 조합에는 이름이 있다. 7장이 <a href="ch07.html#eq-poisson-bracket">푸아송 괄호</a> \(\{\rho, H\}\)라고 부르고, 모든 물리량의 시간 변화를 이것 하나로 적는다. 밀도가 에너지만의 함수 \(\rho = f(H)\)이면 괄호 안이 \(f'(H)(H_qH_p - H_pH_q) = 0\)이라 분포가 시간에 따라 변하지 않는다. 통계역학의 평형 분포가 이 꼴인 까닭은 <a class="ref" href="#prob-stationary-ensemble"></a>에서 본다.</p>
+
+    <h3 id="s7-recurrence">되돌아오기</h3>
+    <div class="box thm" id="thm-poincare-recurrence"><div class="box-h">푸앵카레 재귀 정리</div>
+      <p>\(H\)가 시간에 기대지 않고, 위상 부피가 유한한 영역 \(D\)를 흐름이 자기 자신으로 옮긴다고 하자(\(\Phi_t(D) = D\)). 시간 간격 \(\tau \gt 0\)을 하나 정하고 \(D\) 안에서 부피가 0이 아닌 영역 \(U\)를 잡으면, \(U\)에서 출발한 점은 부피가 0인 예외를 빼고 모두 어떤 시각 \(k\tau\)(\(k \ge 1\))에 \(U\)로 돌아온다.</p>
+      <details class="proof"><summary>증명의 생각</summary>
+        <p>한 번도 돌아오지 않는 점의 모임을 \(U_0 \subset U\)라 하자. \(U_0\), \(\Phi_\tau(U_0)\), \(\Phi_{2\tau}(U_0)\), …은 리우빌 정리로 부피가 모두 같다. 둘이 겹친다면 \(\Phi_{j\tau}(x) = \Phi_{k\tau}(y)\)(\(j \lt k\))인 \(x, y \in U_0\)이 있고, 흐름을 \(j\tau\)만큼 거꾸로 돌리면 \(x = \Phi_{(k-j)\tau}(y)\)이다. \(y\)가 \(U\)로 돌아왔다는 뜻이라 모순이다. 겹치지 않는 같은 부피의 영역이 \(D\) 안에 무한히 많이 들어가려면 그 부피가 0이어야 한다. \(U_0\)의 부피를 잴 수 있다는 것은 따지지 않았다. 적어도 한 점이 돌아온다는 꼴의 증명은 D. Tong의 강의록 <i>Classical Dynamics</i> 4.2.3절에 있다.</p>
+      </details>
+    </div>
+    <p>에너지가 보존되고 \(H \le E\)인 영역이 유계이면 그 영역을 \(D\)로 잡을 수 있다. 벽을 가파르고 매끄러운 퍼텐셜로 본 상자 속의 기체와 진자의 진동이 그렇고, 달아나는 입자는 그렇지 않다. 한 점의 둘레를 아무리 작게 잡아도 정리가 성립하므로, 유계인 해밀턴 계는 처음 상태에 얼마든지 가까이 되돌아온다. 그림 6-5의 띠도 끝없이 가늘어지면서 처음에 걸쳐 있던 에너지의 고리를 누빈다.</p>
+    <div class="callout deep"><strong>얼마나 기다려야 하는가</strong><p>정리는 되돌아오는 시각을 말하지 않는다. 진동수의 비가 유리수로 얽히지 않은 진동자 \(N\)개의 위상이 모두 처음 값의 ±10° 안에 들어와 있는 시간의 비율은 \((20/360)^N\)이다(긴 시간 평균이 위상의 평균과 같다는 것을 증명 없이 썼다). \(N = 2\)면 0.3%지만 \(N = 20\)이면 \(8\times10^{-26}\)이다. 입자가 아주 많은 기체에서 처음 상태로 되돌아가는 것을 보지 못하는 까닭은 정리가 틀려서가 아니라 기다릴 수 없어서다.</p></div>
+  </section>
+
+  <!-- ============================================================ 6.8 -->
+  <section id="s8">
+    <h2>심플렉틱 적분기</h2>
+    <p>궤도가 오래 지나도 안정한지를 물으려면 긴 시간을 적분해야 한다. 걸음마다 생기는 오차는 작아도 십만 걸음이 쌓이면 사정이 달라진다. 90°에서 놓은 진자를 가장 간단한 오일러 방법으로 풀면(걸음 0.1) 50걸음 만에 진폭이 109°로 커지고, 158걸음째에는 꼭대기를 넘어 돌 만한 에너지가 된다. 차수가 높은 RK4를 쓰면 나아지지만 에너지가 한쪽으로만 새는 것은 그대로다. 앞 절에서 진짜 흐름은 넓이를 지킨다는 것을 보았다. 수치 적분의 한 걸음도 위상 평면을 위상 평면으로 보내는 사상이므로, 이 사상이 넓이를 지키는지를 물을 수 있다. 넓이를 지키는 걸음은 만들기 어려운가, 만들면 무엇을 얻는가?</p>
+    <p>이 절에서는 \(H = p^2/(2m) + V(q)\)인 계를 걸음 크기 \(h\)로 적분하고, \(k\)번째 걸음의 값을 \((q_k, p_k)\)로 적는다. \(h\)는 이 절에서 언제나 걸음이고 에너지 함수가 아니다. 보통의 오일러 방법은 두 줄 모두에 옛 값을 쓴다.</p>
+    <div class="formula" id="eq-explicit-euler-step">\[ \begin{aligned} q_{k+1} &= q_k + \frac hm\,p_k \\ p_{k+1} &= p_k - h\,V'(q_k) \end{aligned} \]</div>
+    <p>6.5절에서 작용을 잘라 얻은 식 <a class="ref" href="#eq-symplectic-euler-step"></a>은 좌표를 옮길 때 <b>새</b> 운동량을 쓴다는 것만 다르다. 두 방법은 계산량이 같고 정확도의 차수도 같다.</p>
+
+    <div class="box def" id="def-symplectic-integrator"><div class="box-h">심플렉틱 적분기</div>
+      <p>한 걸음의 사상 \(\psi_h: (q_k, p_k) \mapsto (q_{k+1}, p_{k+1})\)의 야코비 행렬 \(M = \partial(q_{k+1}, p_{k+1})/\partial(q_k, p_k)\)이 위상 공간의 모든 점에서</p>
+      <div class="formula" id="eq-symplectic-step-condition">\[ M\,\mathbb J\,M^{\mathsf T} = \mathbb J \]</div>
+      <p>을 만족하면 이 적분법을 <span class="term">심플렉틱 적분기</span> <span class="en">(symplectic integrator)</span>라 한다. \(h\)는 걸음마다 같은 상수다.</p>
+    </div>
+    <p>양변의 행렬식을 잡으면 \((\det M)^2 = 1\)이므로 심플렉틱 적분기는 위상 부피를 지킨다. 자유도가 1이면 2×2 행렬을 곱해 \(M\mathbb JM^{\mathsf T} = (\det M)\,\mathbb J\)임을 확인할 수 있어서, 조건은 \(\det M = 1\), 곧 <b>방향을 지키며 넓이를 보존한다</b>는 것과 같다. 자유도가 둘 이상이면 이 조건이 부피 보존보다 강하다. 이 식은 정준 변환의 조건이기도 해서, 이름과 뜻은 7장의 <a href="ch07.html#thm-symplectic-condition">심플렉틱 조건</a>에서 다시 본다.</p>
+
+    <div class="box thm" id="thm-splitting-symplectic"><div class="box-h">차기와 흐르기를 이은 걸음은 심플렉틱</div>
+      <p>\(H = T(p) + V(q)\)이고 \(T\), \(V\)가 두 번 연속 미분 가능하다고 하자. 차기 \((q, p) \mapsto (q,\ p - s\nabla V(q))\)와 흐르기 \((q, p) \mapsto (q + s\nabla T(p),\ p)\)는 상수 \(s\)가 무엇이든 식 <a class="ref" href="#eq-symplectic-step-condition"></a>을 만족하고, 이런 사상을 몇 개든 이어 만든 사상도 그렇다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(\nabla V\)를 미분한 행렬을 \(\mathsf V\)(대칭)라 하면 차기의 야코비 행렬은</p>
+        <div class="formula">\[ M = \begin{pmatrix} \mathbf 1 & 0 \\ -s\mathsf V & \mathbf 1 \end{pmatrix} \]</div>
+        <p>이다. \(M\mathbb J\)와 \(M\mathbb JM^{\mathsf T}\)를 차례로 곱하면</p>
+        <div class="formula">\[ \begin{aligned} M\mathbb J &= \begin{pmatrix} 0 & \mathbf 1 \\ -\mathbf 1 & -s\mathsf V \end{pmatrix} \\ M\mathbb JM^{\mathsf T} &= \begin{pmatrix} 0 & \mathbf 1 \\ -\mathbf 1 & s\mathsf V - s\mathsf V \end{pmatrix} = \mathbb J \end{aligned} \]</div>
+        <p>이다. 오른쪽 아래 칸은 \(\mathsf V\)가 대칭이라 지워진다. 흐르기도 좌표와 운동량의 자리를 바꾸면 같은 계산이다. 이은 사상의 야코비 행렬은 \(M_2M_1\)이고, \(M_2(M_1\mathbb JM_1^{\mathsf T})M_2^{\mathsf T} = M_2\mathbb JM_2^{\mathsf T} = \mathbb J\)이다.</p>
+      </details>
+    </div>
+    <p>차기는 \(H = V(q)\)만 있을 때의, 흐르기는 \(H = T(p)\)만 있을 때의 <b>정확한</b> 해다. 둘은 따로 풀리고, 이어 붙인 것이 근사다. 심플렉틱 오일러는 차기 \(h\) 다음에 흐르기 \(h\)를 이은 것이다. 차기를 반으로 쪼개어 앞뒤에 놓으면 시간을 거꾸로 돌려도 같은 꼴이 되고, 정확도의 차수가 하나 오른다. 이것이 <span class="term">도약 개구리</span> <span class="en">(leapfrog)</span> 방법이다.</p>
+    <div class="formula" id="eq-leapfrog-step">\[ \begin{aligned} p_{k+1/2} &= p_k - \frac h2\,V'(q_k) \\ q_{k+1} &= q_k + \frac hm\,p_{k+1/2} \\ p_{k+1} &= p_{k+1/2} - \frac h2\,V'(q_{k+1}) \end{aligned} \]</div>
+    <p>걸음마다 마지막 차기와 다음 걸음의 첫 차기를 한 번에 할 수 있으므로 힘을 계산하는 횟수도 걸음당 한 번이다. 이 책의 긴 적분은 모두 이것을 쓴다.</p>
+
+    <div class="box calc" id="calc-symplectic-euler-area"><div class="box-h">진자와 진동자: 한 걸음의 행렬식과 지켜지는 양</div>
+      <p>식 <a class="ref" href="#eq-pendulum-hamiltonian-scaled"></a>의 진자(\(m = 1\), \(V' = \sin q\))에서 세 방법의 한 걸음의 야코비 행렬식을 구하고, 진동자(\(V' = q\))에서 걸음마다 에너지가 어떻게 되는지를 본다.</p>
+      <p><b>계산.</b> (1) <i>보통의 오일러.</i> \(q' = q + hp\), \(p' = p - h\sin q\)이다.</p>
+      <div class="formula">\[ \det\begin{pmatrix} 1 & h \\ -h\cos q & 1 \end{pmatrix} = 1 + h^2\cos q \]</div>
+      <p>바닥 근처에서는 걸음마다 넓이가 늘고, 꼭대기 근처(\(\cos q \lt 0\))에서는 준다.</p>
+      <p>(2) <i>심플렉틱 오일러.</i> \(p' = p - h\sin q\)를 먼저 하고 \(q' = q + hp'\)이다.</p>
+      <div class="formula">\[ \begin{aligned} &\det\begin{pmatrix} 1 - h^2\cos q & h \\ -h\cos q & 1 \end{pmatrix} \\ &\quad = 1 - h^2\cos q + h^2\cos q = 1 \end{aligned} \]</div>
+      <p>(3) <i>도약 개구리.</i> 반 걸음 차기, 한 걸음 흐르기, 반 걸음 차기의 행렬은 모두 대각 성분이 1이고 한쪽 귀퉁이가 0이라 행렬식이 1이다. 곱의 행렬식도 1이다.</p>
+      <p>(4) <i>진동자의 에너지.</i> 보통의 오일러에서는 \(q'^2 + p'^2 = (q + hp)^2 + (p - hq)^2 = (1 + h^2)(q^2 + p^2)\)이다. 에너지가 걸음마다 정확히 \(1 + h^2\)배가 된다.</p>
+      <p>(5) <i>심플렉틱 오일러가 지키는 것.</i> \(p' = p - hq\)와 \(q' = q + hp'\)에서 \(q'^2 - hq'p' = q'(q' - hp') = q'q\)이다. 그러므로 \(q'^2 + p'^2 - hq'p' = qq' + p'^2\)이고, \(q' = q + hp'\)를 넣으면 \(q^2 + p'(p' + hq) = q^2 + p'p = q^2 + p^2 - hqp\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 행렬식은 차례로 \(1 + h^2\cos q\)(\(h = 0.1\), \(q = 0\)에서 1.01), 1, 1. 진동자에서 보통의 오일러는 에너지를 걸음마다 \(1 + h^2\)배로 키우고(\(h = 0.1\)이면 1.01배), 심플렉틱 오일러는 \(q^2 + p^2 - hqp\)를 정확히 지킨다.</p>
+      <p><b>확인.</b> \(0 \lt h \lt 2\)이면 \(q^2 + p^2 - hqp = \text{상수}\)는 닫힌 타원이다. 점은 이 타원을 벗어나지 못하므로 에너지는 \(h\)에 비례하는 폭 안에서 흔들리기만 한다. \(h \to 0\)이면 원이 된다.</p>
+    </div>
+    <div class="box code" id="code-symplectic-integrators" data-run="python" data-packages="numpy" data-check="calc-symplectic-euler-area">
+      <div class="box-h">네 적분기의 넓이와 에너지</div>
+      <p>길이를 \(l\), 시간을 \(\sqrt{l/g}\), 에너지를 \(mgl\)로 잰 진자를 쓴다. 먼저 한 걸음의 행렬식을 차분으로 구해 <a class="ref" href="#calc-symplectic-euler-area"></a>와 맞추고, 진동자에서 두 등식을 확인한다. 다음으로 진자를 90°에서 놓아(\(E = 0\)) 만 걸음과 십만 걸음 동안 에너지 오차의 최댓값을 잰다. 끝으로 그림 6-5의 덩어리를 \(t = 10\)까지 흘려 넓이를 재고, 감쇠를 켜서 식 <a class="ref" href="#eq-damped-area"></a>와 견준다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 단위: 길이 l, 시간 sqrt(l/g), 에너지 mgl. H = p^2/2 - cos q
+# xi = (q, p). 함수는 모두 모든 시각의 q, p 배열을 돌려준다
+def euler(dV, q, p, h, n, symplectic=False):  # True면 새 p로 흐른다
+    Q, P = [q], [p]
+    for _ in range(n):
+        pnew = p - h*dV(q)
+        q, p = q + h*(pnew if symplectic else p), pnew
+        Q.append(q); P.append(p)
+    return np.array(Q), np.array(P)
+
+def leapfrog(dV, q, p, h, n, m=1.0):
+    """도약 개구리: 차기 h/2, 흐르기 h, 차기 h/2"""
+    Q, P = [q], [p]
+    for _ in range(n):
+        p = p - 0.5*h*dV(q)
+        q = q + h*p/m
+        p = p - 0.5*h*dV(q)
+        Q.append(q); P.append(p)
+    return np.array(Q), np.array(P)
+
+def rk4(f, y, h, n):
+    out = [np.array(y, float)]
+    for _ in range(n):
+        y = out[-1]
+        k1 = f(y); k2 = f(y + h/2*k1)
+        k3 = f(y + h/2*k2); k4 = f(y + h*k3)
+        out.append(y + h/6*(k1 + 2*k2 + 2*k3 + k4))
+    return np.array(out)
+
+sympl = lambda *args: euler(*args, symplectic=True)
+
+def pend(gam):                     # 진자. 감쇠 힘 -gam*p
+    return lambda y: np.array([y[1], -np.sin(y[0]) - gam*y[1]])
+
+# 1) 손 계산 6.2: 한 걸음의 야코비 행렬식과 진동자의 불변량
+h, d, dets = 0.1, 1e-5, []
+for step in (euler, sympl, leapfrog):
+    q = np.array([d, -d, 0, 0]); p = np.array([0, 0, d, -d]) + 0.5
+    (_, q1), (_, p1) = step(np.sin, q, p, h, 1)
+    dets.append(((q1[0]-q1[1])*(p1[2]-p1[3])
+                 - (q1[2]-q1[3])*(p1[0]-p1[1]))/(2*d)**2)
+print("행렬식: 오일러 {:.6f}, 심플렉틱 {:.6f}, 도약 {:.6f}".format(*dets))
+assert np.allclose(dets, [1 + h**2, 1, 1], atol=1e-8)
+q, p = euler(lambda q: q, 1.0, 0.0, h, 10)
+assert np.allclose((q**2 + p**2)[1:]/(q**2 + p**2)[:-1], 1 + h**2)
+q, p = sympl(lambda q: q, 1.0, 0.0, h, 1000)
+assert np.allclose(q**2 + p**2 - h*q*p, 1)
+
+# 2) 진자를 90도에서 놓음 (E = 0). 에너지 오차의 최댓값
+err = lambda q, p: np.abs(p**2/2 - np.cos(q)).max()
+run = lambda f, n: err(*f(np.sin, np.pi/2, 0.0, h, n))
+rk = lambda dV, q, p, h, n: rk4(pend(0), [q, p], h, n).T
+for n in (10**4, 10**5):
+    print(f"{n}걸음 (심플렉틱, 도약, RK4):",
+          *[f"{run(f, n):.2e}" for f in (sympl, leapfrog, rk)])
+print("보통의 오일러, 10000걸음: 오차 &gt; 40", run(euler, 10**4) &gt; 40)
+
+# 3) 넓히기: 처음 조건의 원을 t = 10까지 흘려 넓이를 잰다
+area = lambda q, p: abs(np.sum(q*np.roll(p, 1) - np.roll(q, 1)*p))/2
+s = 2*np.pi*np.arange(2000)/2000
+blob = [1.0 + 0.3*np.cos(s), 0.5 + 0.3*np.sin(s)]
+for gam in (0, 0.1):
+    Y = rk4(pend(gam), blob, 0.01, 1000)
+    A0, A1 = area(*Y[0]), area(*Y[-1])
+    print(f"감쇠 {gam}: 넓이 {A0:.4f} -&gt; {A1:.4f}, 비 {A1/A0:.4f}")
+    assert abs(A1/A0 - np.exp(-gam*10)) &lt; 1e-6  # 검산: e^(-gam t)</code></pre>
+      <pre class="code-out"><code>행렬식: 오일러 1.010000, 심플렉틱 1.000000, 도약 1.000000
+10000걸음 (심플렉틱, 도약, RK4): 4.53e-02 2.08e-03 7.95e-05
+100000걸음 (심플렉틱, 도약, RK4): 4.53e-02 2.08e-03 7.91e-04
+보통의 오일러, 10000걸음: 오차 &gt; 40 True
+감쇠 0: 넓이 0.2827 -&gt; 0.2827, 비 1.0000
+감쇠 0.1: 넓이 0.2827 -&gt; 0.1040, 비 0.3679</code></pre>
+      <p class="code-note">둘째와 셋째 줄이 이 절의 요점이다. 걸음 수를 열 배로 늘려도 심플렉틱 오일러(0.045)와 도약 개구리(0.0021)의 오차는 그대로인데, RK4의 오차는 열 배가 된다. 만 걸음에서는 RK4가 26배 정확하지만 그 이점은 걸음 수에 비례해 줄어든다. 보통의 오일러는 진자를 회전으로 넘겨 버렸다(\(E \gt 1\)이면 회전이다). 마지막 두 줄에서 해밀턴 흐름은 넓이를 지키고, 감쇠가 있으면 \(e^{-1}\)배로 준다. 이 적분에는 걸음이 0.01인 RK4를 썼다. 짧은 시간에는 차수가 높은 방법이 낫다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 348" role="img" style="max-width:640px;margin:0 auto" aria-label="네 적분기의 에너지 오차를 걸음 수에 대해 로그-로그로 그린 그래프. 보통의 오일러는 계속 커져 10을 넘는다. 심플렉틱 오일러는 0.045, 도약 개구리는 0.0021에서 수평이다. RK4는 처음에는 가장 작지만 걸음 수에 비례해 자라 약 26만 걸음에서 도약 개구리를 넘어선다"><defs><clipPath id="f0606-clip"><rect x="70" y="24" width="372" height="280"/></clipPath></defs><line x1="70" y1="30" x2="70" y2="300" class="s-grid"/><text x="70" y="318" class="t-dim" text-anchor="middle">10<tspan dy="-6" font-size="10">1</tspan></text><line x1="144" y1="30" x2="144" y2="300" class="s-grid"/><text x="144" y="318" class="t-dim" text-anchor="middle">10<tspan dy="-6" font-size="10">2</tspan></text><line x1="218" y1="30" x2="218" y2="300" class="s-grid"/><text x="218" y="318" class="t-dim" text-anchor="middle">10<tspan dy="-6" font-size="10">3</tspan></text><line x1="292" y1="30" x2="292" y2="300" class="s-grid"/><text x="292" y="318" class="t-dim" text-anchor="middle">10<tspan dy="-6" font-size="10">4</tspan></text><line x1="366" y1="30" x2="366" y2="300" class="s-grid"/><text x="366" y="318" class="t-dim" text-anchor="middle">10<tspan dy="-6" font-size="10">5</tspan></text><line x1="440" y1="30" x2="440" y2="300" class="s-grid"/><text x="440" y="318" class="t-dim" text-anchor="middle">10<tspan dy="-6" font-size="10">6</tspan></text><line x1="70" y1="300" x2="440" y2="300" class="s-grid"/><text x="63" y="304" class="t-dim" text-anchor="end">10<tspan dy="-6" font-size="10">−7</tspan></text><line x1="70" y1="240" x2="440" y2="240" class="s-grid"/><text x="63" y="244" class="t-dim" text-anchor="end">10<tspan dy="-6" font-size="10">−5</tspan></text><line x1="70" y1="180" x2="440" y2="180" class="s-grid"/><text x="63" y="184" class="t-dim" text-anchor="end">10<tspan dy="-6" font-size="10">−3</tspan></text><line x1="70" y1="120" x2="440" y2="120" class="s-grid"/><text x="63" y="124" class="t-dim" text-anchor="end">10<tspan dy="-6" font-size="10">−1</tspan></text><line x1="70" y1="60" x2="440" y2="60" class="s-grid"/><text x="63" y="64" class="t-dim" text-anchor="end">10<tspan dy="-6" font-size="10">1</tspan></text><g clip-path="url(#f0606-clip)"><path d="M70,128.5 L75.9,125.6 L83,121.4 L88.9,117.6 L95.3,113.5 L100.7,110.9 L107.4,108.8 L112.9,107.3 L119,105.6 L125.4,102.6 L131.6,98.6 L138,97.2 L144,95.2 L150.1,92 L156.4,91.5 L162.5,88.2 L168.6,86.6 L174.8,84.4 L181,82.5 L187.2,80.2 L193.3,77.9 L199.5,75.7 L205.7,73.2 L211.8,70.9 L218,68.6 L224.2,66 L230.3,63.6 L236.5,61.2 L242.7,58.8 L248.8,56.4 L255,53.9 L261.2,51.5 L267.3,49.1 L273.5,46.6 L279.7,44.2 L285.8,41.8 L292,39.4 L298.2,37.1 L304.3,34.7 L310.5,32.4 L316.7,30.1 L322.8,27.9 L329,25.7 L335.2,23.6 L341.3,21.5 L347.5,19.6 L353.7,17.7 L359.8,16 L366,14.5 L372.2,13.1 L378.3,12 L384.5,11 L390.7,10.3 L396.8,9.8 L403,9.5 L409.2,9.3 L415.3,9.2 L421.5,9.2 L427.7,9.2 L433.8,9.2 L440,9.2" class="s-line" style="stroke:var(--text)"/><path d="M70,131.3 L75.9,131.1 L83,131.1 L88.9,131.1 L95.3,131.1 L100.7,130.3 L107.4,130.3 L112.9,130.3 L119,130.3 L125.4,130.3 L131.6,130.3 L138,130.3 L144,130.3 L150.1,130.3 L156.4,130.3 L162.5,130.3 L168.6,130.3 L174.8,130.3 L181,130.3 L187.2,130.3 L193.3,130.3 L199.5,130.3 L205.7,130.3 L211.8,130.3 L218,130.3 L224.2,130.3 L230.3,130.3 L236.5,130.3 L242.7,130.3 L248.8,130.3 L255,130.3 L261.2,130.3 L267.3,130.3 L273.5,130.3 L279.7,130.3 L285.8,130.3 L292,130.3 L298.2,130.3 L304.3,130.3 L310.5,130.3 L316.7,130.3 L322.8,130.3 L329,130.3 L335.2,130.3 L341.3,130.3 L347.5,130.3 L353.7,130.3 L359.8,130.3 L366,130.3 L372.2,130.3 L378.3,130.3 L384.5,130.3 L390.7,130.3 L396.8,130.3 L403,130.3 L409.2,130.3 L415.3,130.3 L421.5,130.3 L427.7,130.3 L433.8,130.3 L440,130.3" class="s-acc" style="stroke-dasharray:7 4"/><path d="M70,189.8 L75.9,181.7 L83,173.7 L88.9,170.5 L95.3,170.5 L100.7,170.5 L107.4,170.5 L112.9,170.5 L119,170.5 L125.4,170.5 L131.6,170.5 L138,170.5 L144,170.5 L150.1,170.5 L156.4,170.5 L162.5,170.4 L168.6,170.4 L174.8,170.4 L181,170.4 L187.2,170.4 L193.3,170.4 L199.5,170.4 L205.7,170.4 L211.8,170.4 L218,170.4 L224.2,170.4 L230.3,170.4 L236.5,170.4 L242.7,170.4 L248.8,170.4 L255,170.4 L261.2,170.4 L267.3,170.4 L273.5,170.4 L279.7,170.4 L285.8,170.4 L292,170.4 L298.2,170.4 L304.3,170.4 L310.5,170.4 L316.7,170.4 L322.8,170.4 L329,170.4 L335.2,170.4 L341.3,170.4 L347.5,170.4 L353.7,170.4 L359.8,170.4 L366,170.4 L372.2,170.4 L378.3,170.4 L384.5,170.4 L390.7,170.4 L396.8,170.4 L403,170.4 L409.2,170.4 L415.3,170.4 L421.5,170.4 L427.7,170.4 L433.8,170.4 L440,170.4" class="s-acc" style="stroke-width:2.8"/><path d="M70,283 L75.9,282.8 L83,282.8 L88.9,282.8 L95.3,282.8 L100.7,276.2 L107.4,275.9 L112.9,275.9 L119,275.9 L125.4,275.2 L131.6,271 L138,271 L144,267.6 L150.1,267.2 L156.4,264.6 L162.5,262.3 L168.6,260.3 L174.8,258.6 L181,257 L187.2,254.4 L193.3,252.3 L199.5,249.7 L205.7,247.4 L211.8,245 L218,242.5 L224.2,240 L230.3,237.8 L236.5,235.2 L242.7,232.8 L248.8,230.4 L255,227.9 L261.2,225.4 L267.3,223 L273.5,220.5 L279.7,218 L285.8,215.5 L292,213 L298.2,210.5 L304.3,208 L310.5,205.5 L316.7,203 L322.8,200.5 L329,198 L335.2,195.5 L341.3,193 L347.5,190.6 L353.7,188.1 L359.8,185.6 L366,183.1 L372.2,180.6 L378.3,178.1 L384.5,175.6 L390.7,173.1 L396.8,170.6 L403,168.1 L409.2,165.6 L415.3,163.1 L421.5,160.6 L427.7,158.1 L433.8,155.6 L440,153.1" class="s-acc2" style="stroke-width:2.6"/></g><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="118.3" y="70.4" class="t">보통의 오일러</text><text x="327.3" y="121.4" class="t-acc" text-anchor="middle">심플렉틱 오일러</text><text x="243.3" y="161.3" class="t-acc" text-anchor="middle">도약 개구리</text><text x="300.4" y="239.7" class="t-b f-acc2">RK4</text></g><text x="255" y="340" class="t-dim" text-anchor="middle">걸음 수 (걸음 크기 0.1)</text><text x="20" y="18" class="t-dim">에너지 오차의 최댓값</text></svg>
+      <figcaption><b>그림 6-6.</b> 90°에서 놓은 진자(\(h = 0.1\))의 에너지 오차. 세로값은 그때까지의 최댓값이고 두 축 모두 로그다. 심플렉틱 방법 둘은 수평이고, RK4는 기울기 1로 자라 약 26만 걸음에서 도약 개구리를 넘어선다.</figcaption>
+    </figure>
+
+    <h3 id="s8-modified">왜 오차가 쌓이지 않는가</h3>
+    <p>넓이를 지킨다는 것만으로 에너지가 묶여 있다고 할 수는 없다. 진짜 까닭은 손 계산의 (5)에 있다. 심플렉틱 오일러는 \(H\)를 지키지 않지만 \(H\)와 조금 다른 \(H - \tfrac h2qp\)를 정확히 지켰다. 도약 개구리도 그렇다.</p>
+    <div class="box ex" id="ex-leapfrog-oscillator"><div class="box-h">도약 개구리로 푼 진동자</div>
+      <p>\(m = \omega = 1\)인 진동자에서 도약 개구리가 지키는 양과 진동수를 구하라. 걸음을 얼마까지 키울 수 있는가?</p>
+      <p><b>풀이.</b> 세 줄을 이으면 한 걸음은 다음 행렬이다.</p>
+      <div class="formula">\[ M = \begin{pmatrix} 1 - \tfrac12h^2 & h \\ -h(1 - \tfrac14h^2) & 1 - \tfrac12h^2 \end{pmatrix} \]</div>
+      <p>\(\Omega_h^2 = 1 - \tfrac14h^2\)이라 하면 이 행렬은 \((\Omega_hq, p)\) 평면의 회전이다. 대각 성분이 \(\cos\alpha = 1 - \tfrac12h^2\), 비대각 성분이 \(\sin\alpha/\Omega_h\)와 \(-\Omega_h\sin\alpha\)이고 \(\sin\alpha = h\Omega_h\)라서 \(\cos^2\alpha + \sin^2\alpha = 1\)이 맞는다. 따라서</p>
+      <div class="formula" id="eq-leapfrog-oscillator-invariant">\[ p^2 + \left(1 - \tfrac14h^2\right)q^2 = \text{상수} \]</div>
+      <p>이 정확히 지켜진다. 한 걸음에 도는 각은 \(1 - \cos\alpha = 2\sin^2\tfrac\alpha2\)에서 \(\alpha = 2\arcsin\tfrac h2\)이고, 진동수는 \(\alpha/h = 1 + \tfrac1{24}h^2 + \dots\)이다. \(h = 0.1\)이면 0.042% 빠르다. 에너지는 쌓이지 않지만 <b>위상의 오차는 시간에 비례해 쌓인다.</b></p>
+      <p>\(h \gt 2\)이면 \(\cos\alpha \lt -1\)이 되어 고유값이 실수가 되고 궤적이 지수적으로 달아난다. 한 주기 \(2\pi\)를 적어도 네 걸음으로는 나누어야 한다.</p>
+    </div>
+    <p>비선형계에서는 정확히 지켜지는 양을 닫힌 식으로 쓸 수 없지만, \(h\)의 거듭제곱으로 편 <b>고친 해밀토니안</b>이 있어서 적분기가 그것을 거의 완벽하게 지킨다. 도약 개구리에서는</p>
+    <div class="formula" id="eq-modified-hamiltonian-leapfrog">\[ \begin{aligned} \tilde H = H &+ \frac{h^2}{12}\,\frac{p^2}{m^2}V''(q) \\ &- \frac{h^2}{24m}\,V'(q)^2 + O(h^4) \end{aligned} \]</div>
+    <p>이다. 이 식과 아래의 일반적인 말은 유도하지 않고 결과만 쓴다. \(V = \tfrac12q^2\)을 넣으면 \(\tfrac12p^2(1 + \tfrac16h^2) + \tfrac12q^2(1 - \tfrac1{12}h^2)\)이고, 두 계수의 비가 \(1 - \tfrac14h^2 + O(h^4)\)로 예제와 맞는다. 진자에서도 확인할 수 있다. 90°에서 놓은 처음 점에서 \(\tilde H = -h^2/24\)이므로, \(h^2\)의 항에 \(p^2 = 2\cos q\)를 넣으면 \(H \approx -\tfrac5{24}h^2\cos^2q\)이다. \(h = 0.1\)에서 가장 큰 오차는 0.002083으로, 코드가 찍은 0.00208과 같다.</p>
+    <div class="callout deep"><strong>고친 해밀토니안은 얼마나 믿을 수 있나</strong><p>\(\tilde H\)의 급수는 대개 수렴하지 않는다. 그래도 \(H\)가 해석적이고 수치해가 유계 영역에 머물면, 알맞은 차수에서 끊은 \(\tilde H\)가 \(1/h\)에 대해 지수적으로 긴 시간 동안 거의 보존되고, 그동안 \(H\)의 오차는 \(h^2\)의 크기에 묶여 있다. 도약 개구리에 대한 진술과 증명은 E. Hairer, C. Lubich, G. Wanner, "Geometric numerical integration illustrated by the Störmer-Verlet method", <i>Acta Numerica</i> 12, 399 (2003)의 4절과 5절에 있다. RK4에는 이런 보존량이 없다. 진동자에서 RK4의 한 걸음의 행렬식은 \(1 - h^6/72 + h^8/576\)이어서, 넓이와 에너지가 걸음마다 같은 비율로 조금씩 준다.</p></div>
+    <div class="callout warn"><strong>흔한 실수: 차수가 높으면 오래 견딘다</strong><p>차수는 \(h\)를 줄일 때 오차가 얼마나 빨리 주는가를 말하고, 오래 견디는가는 구조가 정한다. 짧은 시간의 정확한 답에는 RK4가, 긴 시간의 성질에는 심플렉틱 적분기가 맞다. 또 걸음 크기를 상태에 따라 바꾸면 \(M\)에 \(h\)의 미분이 들어와 <a class="ref" href="#thm-splitting-symplectic"></a>의 가정이 깨진다. 어느 방법이든 에너지가 잘 지켜진다고 해서 궤도가 정확한 것은 아니다.</p></div>
+
+    <h3 id="s8-map">적분기를 사상으로 보면</h3>
+    <p>걸음 크기를 줄이는 대신 키우면 적분기는 진자와 다른 계가 된다. 심플렉틱 오일러로 쓴 진자에서 \(P = hp\), \(\theta = q + \pi\)로 놓으면 \(-h\sin q = h\sin\theta\)이므로</p>
+    <div class="formula" id="eq-symplectic-euler-as-map">\[ \begin{aligned} P_{k+1} &= P_k + h^2\sin\theta_k \\ \theta_{k+1} &= \theta_k + P_{k+1} \end{aligned} \]</div>
+    <p>이다. 이것이 \(K = h^2\)인 11장의 <a href="ch11.html#eq-standard-map">표준 사상</a>이다. \(h = 0.1\)이면 \(K = 0.01\)이라 궤적이 진자의 등고선과 거의 구별되지 않지만, \(h\)가 1에 가까워지면 분리선 둘레가 흐트러지기 시작한다. 적분기의 오차로만 보이던 것이 그 장에서는 연구할 대상이 된다.</p>
+    <!-- sim: standard-map -->
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>\(p_i = \partial L/\partial\dot q_i\)를 속도에 대해 풀고 \(H(q, p, t) = \sum_ip_i\dot q_i - L\)에 넣으면 해밀토니안이다. 풀 수 있는 조건은 \(\det\partial^2L/\partial\dot q_i\partial\dot q_j \ne 0\)이다. 운동 에너지가 속도의 순수한 이차식이고 \(V\)가 속도에 기대지 않을 때만 \(H = T + V\)이다.</li>
+      <li>해밀턴 방정식은 \(\dot q_i = \partial H/\partial p_i\), \(\dot p_i = -\partial H/\partial q_i\), 한 줄로 \(\dot\xi = \mathbb J\,\nabla_\xi H\)다. \(\mathrm dH/\mathrm dt = \partial H/\partial t = -\partial L/\partial t\)이고, <b>편미분할 때 고정하는 것은 \(p\)이지 \(\dot q\)가 아니다.</b></li>
+      <li>위상 공간에서는 한 점이 한 운동을 정하고 궤적끼리 만나지 않는다. 자유도 1인 해밀턴 계의 평형점은 (퇴화한 경우를 빼면) 중심과 안장뿐이다. 진자에서는 분리선 \(p = \pm2\cos\tfrac q2\)가 진동과 회전을 가른다.</li>
+      <li>전자기장 속에서 \(\mathbf p = m\mathbf v + q_e\mathbf A\), \(H = (\mathbf p - q_e\mathbf A)^2/(2m) + q_e\phi\)다. 게이지에 기대는 쪽은 \(\mathbf p\), 잴 수 있는 쪽은 \(m\mathbf v\)다. 란다우 게이지의 보존량 \(p_y\)는 안내 중심의 자리 \(q_eBX\)다.</li>
+      <li>\(\int(\sum p_i\dot q_i - H)\,\mathrm dt\)를 \(q\)와 \(p\)에 대해 따로 흔들면 해밀턴 방정식이 나온다. 끝점에서 고정하는 것은 \(q\)뿐이다.</li>
+      <li>순환 좌표의 운동량은 \(H\)에 상수로 바로 넣어도 되지만 \(L\)에 넣으면 틀린다. \(L\)의 꼴을 남기려면 라우스 함수 \(\mathcal R = \sum_sp_s\dot\phi_s - L\)을 만들고 \(-\mathcal R\)을 라그랑지안으로 쓴다.</li>
+      <li>해밀턴 흐름은 위상 부피를 지킨다(리우빌). 속도장의 발산이 0이기 때문이고, \(H\)가 시간에 기대도 성립한다. 모양은 지키지 않으며, 감쇠 \(-\gamma p\)가 있으면 자유도 1의 넓이가 \(e^{-\gamma t}\)로 준다.</li>
+      <li>심플렉틱 적분기는 걸음마다 \(M\mathbb JM^{\mathsf T} = \mathbb J\)를 정확히 지킨다. 도약 개구리는 \(H\)에서 \(h^2\)만큼 벗어난 \(\tilde H\)를 거의 지키므로 에너지 오차가 쌓이지 않는다. RK4는 짧게는 더 정확하지만 에너지가 한쪽으로 샌다.</li>
     </ol>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>그 책의 1장은 상태의 모임을 \(\mathrm d^nq\,\mathrm d^np\)로 잰 부피와 무게 \(e^{-\beta H}\)에서 출발한다. 왜 하필 그 부피인가에 대한 답이 <a class="ref" href="#thm-liouville-phase-volume"></a>이다. 흐름이 지키는 부피로 재야 평형 분포가 시간이 지나도 그대로다. 이 장을 읽지 않아도 그 책은 읽힌다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>3장의 정준 양자화는 장 \(\phi\)의 운동량 \(\pi = \partial\mathcal L/\partial\dot\phi\)와 \(H\)를 이 장과 같은 르장드르 변환으로 만든다. 7장의 유효 작용 \(\Gamma[\varphi]\)도 원천 \(J\)를 평균장 \(\varphi\)로 바꾸는 르장드르 변환이다. 역시 이 장을 읽지 않아도 된다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 평면의 중심력에서 \(H = p_r^2/(2m) + p_\phi^2/(2mr^2) + V(r)\)이다. 어떤 사람이 둘째 항을 \(\tfrac12mr^2\dot\phi^2\)으로 고쳐 쓴 다음 \(r\)로 미분해 \(\dot p_r = -mr\dot\phi^2 - V'\)을 얻었다. 무엇이 틀렸는가?</p><div class="opts">
+        <button class="opt">\(p_\phi = mr^2\dot\phi\)가 틀렸다. \(mr\dot\phi\)여야 한다</button>
+        <button class="opt" data-correct>\(r\)로 미분할 때 \(p_\phi\)가 아니라 \(\dot\phi\)를 고정했다</button>
+        <button class="opt">\(\dot p_r = +\partial H/\partial r\)을 써야 한다</button>
+        <button class="opt">틀리지 않았다. 원심력은 안쪽으로 당긴다</button>
+      </div><div class="quiz-exp">\(p_\phi\)를 고정하면 \(-\partial H/\partial r = p_\phi^2/(mr^3) - V' = +mr\dot\phi^2 - V'\)이다. 값이 같은 식이라도 무엇의 함수로 적었는지에 따라 편미분이 다르고, 여기서는 부호가 뒤집힌다.</div></div>
+      <div class="quiz-q"><p>2. 다음 가운데 \(H \ne T + V\)인 것은? (전하의 \(V\)는 \(q_e\phi\)로 센다)</p><div class="opts">
+        <button class="opt">구면 좌표로 적은 중심력 문제</button>
+        <button class="opt">균일한 자기장 속의 전하</button>
+        <button class="opt" data-correct>일정한 각속도로 돌리는 고리 위의 구슬</button>
+        <button class="opt">두 각으로 적은 이중 진자</button>
+      </div><div class="quiz-exp">돌리는 고리에서는 운동 에너지에 속도가 들지 않은 항 \(\tfrac12mR^2\omega^2\sin^2\theta\)가 있어 \(H\)에 그 항이 음의 부호로 들어간다(<a class="ref" href="#ex-rotating-hoop-hamiltonian"></a>). 자기장은 속도의 일차항을 더하지만 \(H\)의 값은 \(\tfrac12mv^2 + q_e\phi\) 그대로다. 나머지 둘은 순수한 이차식이다.</div></div>
+      <div class="quiz-q"><p>3. 균일한 자기장 \(B\hat{\mathbf z}\)를 \(\mathbf A = (0, Bx, 0)\)으로 적다가 \(\mathbf A' = (-\tfrac12By, \tfrac12Bx, 0)\)으로 바꾸었다. 같은 운동에서 값이 달라지는 것은?</p><div class="opts">
+        <button class="opt">원운동의 반지름</button>
+        <button class="opt">\(mv_y\)</button>
+        <button class="opt">\(H\)</button>
+        <button class="opt" data-correct>\(p_y\)</button>
+      </div><div class="quiz-exp">\(\chi = -\tfrac12Bxy\)인 게이지 변환이다. \(p_y\)는 \(q_e\,\partial\chi/\partial y = -\tfrac12q_eBx\)만큼 달라지고, 새 게이지에서는 보존되지도 않는다. \(\chi\)가 시간에 기대지 않으므로 \(H\)의 값은 그대로다.</div></div>
+      <div class="quiz-q"><p>4. 위상 공간의 작용 \(\int(p\dot q - H)\,\mathrm dt\)에서 해밀턴 방정식을 얻을 때 끝점 \(t_1\), \(t_2\)에서 고정해야 하는 것은?</p><div class="opts">
+        <button class="opt" data-correct>\(q\)만</button>
+        <button class="opt">\(q\)와 \(p\) 모두</button>
+        <button class="opt">\(q\)와 \(\dot q\)</button>
+        <button class="opt">\(p\)만</button>
+      </div><div class="quiz-exp">끝점 항은 \(p\,\delta q\)뿐이다. \(\delta p\)는 미분되지 않은 채로 들어 있어 부분 적분을 하지 않는다. 둘 다 고정하면 1계 방정식 둘에 조건이 넷이라 실제 운동이 대개 맞출 수 없다. \(p\)만 고정하려면 작용에서 \(pq\)의 끝값을 빼야 한다.</div></div>
+      <div class="quiz-q"><p>5. \((x, p_x)\) 평면에서 축에 나란한 직사각형이던 빔을 해밀턴 계인 렌즈들로 다시 축에 나란한 직사각형으로 만들었더니 굵기가 \(\tfrac15\)이 되었다. \(x\)의 운동이 다른 방향과 섞이지 않는다면 \(p_x\)의 폭은?</p><div class="opts">
+        <button class="opt">\(\tfrac15\)배</button>
+        <button class="opt">그대로</button>
+        <button class="opt" data-correct>5배</button>
+        <button class="opt">렌즈의 배치에 따라 다르다</button>
+      </div><div class="quiz-exp">자유도 1의 리우빌 정리에서 넓이 \(\Delta x\,\Delta p_x\)가 그대로다. 배치를 어떻게 바꾸어도 결과는 같다. 둘을 한꺼번에 줄이려면 해밀턴 계가 아닌 과정(저항, 입자를 골라 버리기)이 있어야 한다.</div></div>
+      <div class="quiz-q"><p>6. 행성의 궤도를 걸음 크기를 고정하고 천 걸음 풀었더니 RK4의 에너지 오차가 도약 개구리의 \(\tfrac1{100}\)이었다. 같은 걸음으로 천만 걸음을 풀 때의 예상으로 알맞은 것은?</p><div class="opts">
+        <button class="opt">RK4의 오차가 계속 도약 개구리의 \(\tfrac1{100}\)이다</button>
+        <button class="opt" data-correct>RK4의 오차는 걸음 수에 비례해 자라 도약 개구리를 훨씬 넘어선다</button>
+        <button class="opt">둘 다 걸음 수에 비례해 자란다</button>
+        <button class="opt">도약 개구리는 넓이를 지키므로 궤도의 위치도 정확하다</button>
+      </div><div class="quiz-exp">걸음 수가 만 배가 되면 RK4의 오차도 약 만 배가 되어 도약 개구리의 백 배쯤이 된다. 도약 개구리의 에너지 오차는 \(h^2\)의 크기에 머문다. 그렇다고 위치가 정확하지는 않다. 궤도를 도는 진동수가 \(h^2\)만큼 틀려서 위상의 오차가 시간에 비례해 쌓인다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-parabolic-wire-hamiltonian" data-level="1"><p>마찰 없는 포물선 철사 \(z = x^2/(2a)\) 위를 질량 \(m\)인 구슬이 미끄러진다. (가) \(p = \partial L/\partial\dot x\)와 \(H(x, p)\)를 구하라. (나) 해밀턴 방정식을 적어라. (다) \(x = a = 0.50\) m에서 가만히 놓은 구슬이 바닥을 지날 때의 속력을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\dot z = x\dot x/a\)이므로 \(T = \tfrac12m(1 + x^2/a^2)\dot x^2\)이고 \(p = m(1 + x^2/a^2)\dot x\)이다. <a class="ref" href="#thm-hamiltonian-quadratic-kinetic"></a>에서</p>
+        <div class="formula">\[ H = \frac{p^2}{2m(1 + x^2/a^2)} + \frac{mgx^2}{2a} \]</div>
+        <p>(나) \(\dot x = \partial H/\partial p\)는 (가)의 관계이고, 나머지는</p>
+        <div class="formula">\[ \dot p = \frac{p^2x}{ma^2(1 + x^2/a^2)^2} - \frac{mgx}a \]</div>
+        <p>이다. 첫 항은 힘이 아니라 \(\mathsf M\)이 자리에 따라 달라서 생긴 것이다.</p>
+        <p>(다) \(H = \tfrac12mga\)가 보존된다. 바닥에서 \(p^2/(2m) = \tfrac12mga\)이므로 \(p = m\sqrt{ga}\)이고, 바닥에서는 \(p = m\dot x\)이므로 속력은 \(\sqrt{9.81\ \mathrm{m/s^2}\times0.50\ \mathrm m} = 2.2\) m/s다. 높이 \(a/2\)에서 떨어진 것과 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-spherical-pendulum-hamiltonian" data-level="1"><p>길이 \(l\)인 가벼운 막대의 끝에 달린 질량 \(m\)이 고정점 둘레를 모든 방향으로 움직인다. \(\theta\)는 아래쪽 연직에서 잰 각이다. (가) \(H\)와 보존량을 적어라. (나) \(\theta = 60°\)로 일정한 원운동의 \(p_\phi^2\), \(\dot\phi\), \(H\)를 구하라. (다) 그 원운동에서 조금 벗어날 때 \(\theta\)가 떨리는 진동수와 \(\dot\phi\)의 비를 구하라. 궤도는 닫히는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-hamiltonian-spherical"></a>에서 \(r = l\)로 고정하면</p>
+        <div class="formula">\[ H = \frac{p_\theta^2}{2ml^2} + \frac{p_\phi^2}{2ml^2\sin^2\theta} - mgl\cos\theta \]</div>
+        <p>이다. \(p_\phi\)와 \(H\)가 보존된다.</p>
+        <p>(나) \(\partial H/\partial\theta = 0\)에서 \(p_\phi^2\cos\theta/(ml^2\sin^3\theta) = mgl\sin\theta\), 곧 \(p_\phi^2 = m^2gl^3\sin^4\theta/\cos\theta\)이다. 60°에서 \(\tfrac98m^2gl^3\)이다. \(\dot\phi = p_\phi/(ml^2\sin^2\theta)\)에서 \(\dot\phi^2 = g/(l\cos\theta) = 2g/l\)이고, \(H = (\tfrac34 - \tfrac12)mgl = \tfrac14mgl\)이다.</p>
+        <p>(다) 뒤의 두 항을 \(\theta\)로 두 번 미분하고 (나)의 \(p_\phi^2\)을 넣어 \(ml^2\)으로 나누면</p>
+        <div class="formula">\[ \Omega^2 = \frac gl\,\frac{1 + 3\cos^2\theta}{\cos\theta} = 3.5\,\frac gl \]</div>
+        <p>이다. \(\Omega/\dot\phi = \sqrt{1.75} = 1.32\)다. \(\theta\)가 한 번 오가는 동안 \(360°/1.3229 = 272°\)를 돌고, 비가 무리수라, 떨림이 작을 때 궤도는 닫히지 않는다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-rotating-frame-hamiltonian" data-level="2"><p>\(z\)축 둘레를 일정한 각속도 \(\Omega\)로 도는 좌표계의 좌표를 \((x, y)\)라 하면 관성계에서 본 속도의 성분은 \((\dot x - \Omega y,\ \dot y + \Omega x)\)다. 퍼텐셜은 \(V(x, y)\)다. (가) 정준 운동량과 \(H\)를 구하라. (나) \(H\)를 관성계의 에너지 \(E\)와 각운동량 \(L_z\)로, 또 회전계의 속도로 나타내라. (다) 해밀턴 방정식에서 코리올리 힘과 원심력을 찾아라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(p_x = m(\dot x - \Omega y)\), \(p_y = m(\dot y + \Omega x)\)이다. \(\mathbf p\)는 관성계의 운동량을 도는 축의 성분으로 적은 것이다. \(\dot x = p_x/m + \Omega y\), \(\dot y = p_y/m - \Omega x\)를 넣으면</p>
+        <div class="formula">\[ H = \frac{p_x^2 + p_y^2}{2m} + V - \Omega(xp_y - yp_x) \]</div>
+        <p>(나) 앞의 두 항이 \(E\)이므로 \(H = E - \Omega L_z\)다. 속도로 적으면 \(H = \tfrac12m(\dot x^2 + \dot y^2) - \tfrac12m\Omega^2(x^2 + y^2) + V\)이다. \(V\)가 회전계에서 시간에 기대지 않으면 \(H\)가 보존되지만, \(E\)와 \(L_z\)는 따로 보존되지 않을 수 있다.</p>
+        <p>(다) \(\dot p_x = -\partial_xV + \Omega p_y\)이고 \(m\ddot x = \dot p_x + m\Omega\dot y\)이다. \(p_y\)를 속도로 적으면</p>
+        <div class="formula">\[ \begin{aligned} m\ddot x &= -\partial_xV + 2m\Omega\dot y + m\Omega^2x \\ m\ddot y &= -\partial_yV - 2m\Omega\dot x + m\Omega^2y \end{aligned} \]</div>
+        <p>이다. 둘째 항이 코리올리 힘, 셋째 항이 원심력이다. 속도의 일차항이 벡터 퍼텐셜 \(q_e\mathbf A = m\Omega(-y, x)\)와 같은 꼴이라, 코리올리 힘은 \(q_eB = 2m\Omega\)인 자기력과 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-relativistic-constant-force" data-level="2"><p><a href="../../math-phys/chapters/ch03.html#prob-relativistic-hamiltonian">학부 3장의 문제</a>에서 자유 입자의 \(H = \sqrt{p^2c^2 + m^2c^4}\)을 구했다. 여기에 일정한 힘 \(F\)를 더해 \(L = -mc^2\sqrt{1 - \dot q^2/c^2} + Fq\)라 하자. (가) \(H\)와 해밀턴 방정식의 해를 구하라. 처음에 \(q = p = 0\)이다. (나) 전기장 1.0 MV/m 속에서 전자가 1.0 m를 가는 데 걸리는 시간과 그때의 속력을 구하라. 뉴턴 역학의 답은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 퍼텐셜이 속도에 기대지 않으므로 \(H = \sqrt{p^2c^2 + m^2c^4} - Fq\)다. 이것은 속도의 이차식이 아니라서 <a class="ref" href="#thm-hamiltonian-quadratic-kinetic"></a>이 아니라 정의로 구한다. \(\dot p = F\)에서 \(p = Ft\)이고, \(\dot q = pc^2/\sqrt{p^2c^2 + m^2c^4}\)은 \(t \to \infty\)에서 \(c\)에 다가간다. \(H = mc^2\)이 보존되므로 \(Fq = \sqrt{F^2t^2c^2 + m^2c^4} - mc^2\)이다.</p>
+        <p>(나) \(Fq = 1.0\) MeV이므로 \(\gamma = 1 + 1.0/0.511 = 2.957\)이고 \(pc = \sqrt{1.511^2 - 0.511^2}\ \mathrm{MeV} = 1.422\) MeV다. 시간은</p>
+        <div class="formula">\[ \begin{aligned} t &= \frac pF = \frac{1.422\ \mathrm{MeV}}{(1.0\ \mathrm{MeV/m})\,c} \\ &= \frac{1.422\ \mathrm m}{2.998\times10^8\ \mathrm{m/s}} = 4.74\ \mathrm{ns} \end{aligned} \]</div>
+        <p>이고 \(v/c = pc/(\gamma mc^2) = 1.422/1.511 = 0.941\)이다. 뉴턴 역학은 3.37 ns와 \(1.98c\)를 준다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-routhian-heavy-top" data-level="2"><p><a class="ref" href="#calc-hamiltonian-from-lagrangian"></a>의 팽이에서 \(\phi\)와 \(\psi\)를 모두 지워라. (가) 라우스 함수를 구하고 \(\theta\)의 운동이 어떤 1차원 문제인지 적어라. (나) \(I_1 = Mgl = 1\), \(p_\phi = 1\), \(p_\psi = 2\), \(H - p_\psi^2/(2I_3) = \tfrac12\)일 때 \(u = \cos\theta\)로 되돌이점을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\mathcal R = p_\phi\dot\phi + p_\psi\dot\psi - L\)이다. \(H = p_\theta\dot\theta + \mathcal R\)이므로 \(\mathcal R = H - I_1\dot\theta^2\)이고</p>
+        <div class="formula">\[ \begin{aligned} -\mathcal R &= \tfrac12I_1\dot\theta^2 - V_{\mathrm{eff}}(\theta) - \frac{p_\psi^2}{2I_3} \\ V_{\mathrm{eff}} &= \frac{(p_\phi - p_\psi\cos\theta)^2}{2I_1\sin^2\theta} \\ &\quad + Mgl\cos\theta \end{aligned} \]</div>
+        <p>이다. 관성 \(I_1\)인 입자가 퍼텐셜 \(V_{\mathrm{eff}}\) 속에서 움직인다. \(p_\psi^2/(2I_3)\)은 상수라 방정식에 영향이 없다.</p>
+        <p>(나) \(V_{\mathrm{eff}} = \tfrac12\)에 \(2(1 - u^2)\)을 곱하면 \((1 - 2u)^2 = (1 - 2u)(1 - u^2)\)이다. 한쪽으로 모으면 \((1 - 2u)\,u\,(u - 2) = 0\)이라 \(u = \tfrac12\), 0, 2이고, 2는 각이 아니다. 팽이는 60°와 90° 사이를 오간다. 4장의 장동과 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-exb-drift-hamiltonian" data-level="2"><p><a class="ref" href="#ex-landau-gauge-guiding-center"></a>에 전기장 \(\mathbf E = E_0\hat{\mathbf x}\)를 더한다. (가) \(\phi = -E_0x\)로 \(H\)를 적고 완전제곱으로 묶어라. (나) 원의 중심이 \(y\) 방향으로 흐르는 속도를 구하라. 전하와 질량에 기대는가? (다) \(E_0 = 1.0\times10^5\) V/m, \(B = 1.0\) T에서 양성자의 중심은 \(x\) 방향으로 얼마나 옮겨지는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(p_y\)는 여전히 상수다. \(x\)에 대해 묶으면</p>
+        <div class="formula">\[ \begin{aligned} H &= \frac{p_x^2}{2m} + \tfrac12m\omega_c^2(x - x_0)^2 \\ &\quad - \frac{E_0}Bp_y - \frac{mE_0^2}{2B^2} \\ x_0 &= \frac{p_y}{q_eB} + \frac{mE_0}{q_eB^2} \end{aligned} \]</div>
+        <p>(나) \(\dot y = \partial H/\partial p_y = -\omega_c(x - x_0) - E_0/B\)다. 첫 항은 한 바퀴의 평균이 0이므로 중심은 \(-(E_0/B)\hat{\mathbf y}\)로 흐른다. \(\mathbf E\times\mathbf B/B^2\)이고, 전하와 질량은 들어 있지 않다.</p>
+        <p>(다) 표류 속력은 \(1.0\times10^5\) m/s다. \(mE_0/(q_eB^2) = (1.673\times10^{-27}\times1.0\times10^5)/(1.602\times10^{-19}\times1.0^2)\ \mathrm m = 1.0\) mm다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-hidden-rotor-magnetic" data-level="3"><p>평면을 움직이는 입자에 관성 \(I\)인 작은 회전자가 달려 있고, 둘이 다음처럼 얽혀 있다. \(\alpha\)는 상수다.</p>
+      <div class="formula">\[ \begin{aligned} L &= \tfrac12m(\dot x^2 + \dot y^2) \\ &\quad + \tfrac12I(\dot\psi + \alpha x\dot y)^2 \end{aligned} \]</div>
+      <p>(가) \(\psi\)를 라우스 함수로 지우고, 남은 평면 운동이 균일한 자기장 속의 전하와 같음을 보여라. (나) \(\dot\psi = p_\psi/I - \alpha x\dot y\)를 \(L\)에 그냥 대입하면 어떤 운동이 나오는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(p_\psi = I(\dot\psi + \alpha x\dot y)\)가 상수다. \(\mathcal R = p_\psi\dot\psi - L\)에 \(\dot\psi\)를 넣고 부호를 바꾸면</p>
+        <div class="formula">\[ \begin{aligned} -\mathcal R &= \tfrac12m(\dot x^2 + \dot y^2) \\ &\quad + p_\psi\alpha x\dot y - \frac{p_\psi^2}{2I} \end{aligned} \]</div>
+        <p>이다. 란다우 게이지의 \(q_e\mathbf v\cdot\mathbf A = q_eBx\dot y\)와 견주면 \(q_eB = p_\psi\alpha\)다. 입자는 각진동수 \(p_\psi\alpha/m\)으로 원을 그린다. \(p_\psi\)는 J·s, \(\alpha\)는 \(\mathrm{m^{-2}}\)이므로 단위도 kg/s로 맞는다.</p>
+        <p>(나) \(L\)에 넣으면 \(\tfrac12m(\dot x^2 + \dot y^2) + p_\psi^2/(2I)\)라서 자유 입자가 된다. 원운동이 통째로 사라진다. 라우스 함수의 \(-p_\psi\dot\psi\)에 들어 있던 \(+p_\psi\alpha x\dot y\)를 빠뜨렸기 때문이다.</p>
+        <p>보이지 않는 좌표의 운동량이 전하의 구실을 한다. 그 좌표를 원으로 말린 다섯째 차원으로 읽는 것이 칼루차-클라인 이론의 생각이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-damped-canonical-area" data-level="2"><p>2장의 <a href="ch02.html#ex-damped-oscillator-noether">감쇠 진동자</a>의 라그랑지안은 \(L = e^{\gamma t}(\tfrac12m\dot x^2 - \tfrac12kx^2)\)이다. (가) \(p\)와 \(H\)를 구하고 해밀턴 방정식이 \(m\ddot x + m\gamma\dot x + kx = 0\)임을 확인하라. (나) \(H\)는 에너지인가, 보존되는가? (다) 리우빌 정리는 성립하는데 <a class="ref" href="#ex-damped-phase-area"></a>에서는 넓이가 줄었다. 어떻게 둘 다 맞는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(p = e^{\gamma t}m\dot x\)이고</p>
+        <div class="formula">\[ H = e^{-\gamma t}\frac{p^2}{2m} + e^{\gamma t}\tfrac12kx^2 \]</div>
+        <p>이다. \(\dot p = -e^{\gamma t}kx\)이고 왼쪽은 \(e^{\gamma t}(m\ddot x + m\gamma\dot x)\)이므로 주어진 방정식이다.</p>
+        <p>(나) \(H = e^{\gamma t}(T + V)\)라 에너지가 아니다. \(\partial H/\partial t = \gamma e^{\gamma t}(V - T)\)가 0이 아니므로 보존되지도 않는다.</p>
+        <p>(다) 지켜지는 것은 \((x, p)\) 평면의 넓이다. \(m\dot x = e^{-\gamma t}p\)이므로 \((x, m\dot x)\) 평면의 넓이는 그 \(e^{-\gamma t}\)배로, 예제와 같다. 리우빌 정리는 정준 운동량으로 재는 넓이에 대한 정리다. \(\mathbf p\)와 \(m\mathbf v\)의 차이가 \(\mathbf A(\mathbf r, t)\)를 더한 것뿐이면 두 위상 부피가 같지만(밀기의 행렬식은 1이다), 여기서는 곱해져 있어 다르다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-stationary-ensemble" data-level="2"><p>(→ 『함수적 재규격화군』 1장) 처음 분포가 \(\rho_0(\xi)\)인 모임이 시간에 기대지 않는 \(H\)로 움직인다. (가) \(\rho(\xi, t) = \rho_0(\Phi_{-t}\,\xi)\)임을 보여라. (나) \(\rho = f(H)\)가 변하지 않음을 (가)에서 바로 보여라. (다) \(S = -\int\rho\ln\rho\,\mathrm d^nq\,\mathrm d^np\)가 시간에 따라 변하지 않음을 보여라. 그림 6-5의 덩어리가 고르게 퍼져 가는 것처럼 보이는 것과 모순인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 흐름을 따라가며 본 밀도가 일정하다. 시각 \(t\)에 \(\xi\)에 있는 점은 처음에 \(\Phi_{-t}\,\xi\)에 있었으므로 그 점의 처음 밀도와 같다.</p>
+        <p>(나) \(H(\Phi_{-t}\,\xi) = H(\xi)\)이므로 \(f(H)\)의 값이 그대로다. \(e^{-\beta H}\)이든 \(H = E\)인 면 둘레의 얇은 껍질에 고르게 퍼진 분포든 마찬가지다.</p>
+        <p>(다) 변수를 \(\eta = \Phi_{-t}\,\xi\)로 바꾸면 <a class="ref" href="#thm-liouville-phase-volume"></a>에서 부피 요소가 같으므로</p>
+        <div class="formula">\[ \begin{aligned} S(t) &= -\int\rho_0(\eta)\ln\rho_0(\eta)\,\mathrm d^{2n}\eta \\ &= S(0) \end{aligned} \]</div>
+        <p>이다. 모순은 아니다. 정확한 \(\rho\)는 끝없이 가는 띠가 될 뿐 넓어지지 않는다. 유한한 해상도로 뭉뚱그려 본 밀도는 띠와 빈 곳을 평균하므로 퍼진 것처럼 보이고, 그 밀도로 계산한 \(S\)는 커진다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-integrator-order" data-level="2"><p>[코드] <a class="ref" href="#code-symplectic-integrators"></a>의 진자(90°, \(E = 0\))를 \(t = 20\)까지 풀면서 걸음을 \(h = 0.2\), 0.1, 0.05, 0.025로 줄여라. \(t = 20\)에서 위상 평면의 위치의 오차와, 그때까지의 에너지 오차의 최댓값이 \(h\)의 몇 제곱으로 주는지를 세 방법에서 재라. 먼저 \(h = 0.1\)에서 도약 개구리의 에너지 오차를 식 <a class="ref" href="#eq-modified-hamiltonian-leapfrog"></a>으로 예측하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>예측은 \(\tfrac5{24}h^2 = 2.1\times10^{-3}\)이다. 정확한 답 대신 걸음 0.0025인 RK4를 쓴다.</p>
+        <pre><code class="language-python">import numpy as np
+
+V1 = np.sin                        # 진자: H = p^2/2 - cos q
+def sympl(q, p, h):
+    p = p - h*V1(q)
+    return q + h*p, p
+def leap(q, p, h):
+    p = p - h/2*V1(q); q = q + h*p
+    return q, p - h/2*V1(q)
+def rk4(q, p, h):
+    f = lambda y: np.array([y[1], -V1(y[0])])
+    y = np.array([q, p]); k1 = f(y); k2 = f(y + h/2*k1)
+    k3 = f(y + h/2*k2); k4 = f(y + h*k3)
+    return y + h/6*(k1 + 2*k2 + 2*k3 + k4)
+
+def solve(step, h, t=20.0):        # 90도에서 놓음 (E = 0)
+    q, p, worst = np.pi/2, 0.0, 0.0
+    for _ in range(round(t/h)):
+        q, p = step(q, p, h)
+        worst = max(worst, abs(p*p/2 - np.cos(q)))
+    return q, p, worst
+
+q0, p0, _ = solve(rk4, 0.0025)     # 아주 작은 걸음의 답
+hs = (0.2, 0.1, 0.05, 0.025)
+for name, step in (("심플렉틱", sympl), ("도약", leap),
+                   ("RK4", rk4)):
+    q, p, dE = np.array([solve(step, h) for h in hs]).T
+    for what, d in (("위치", np.hypot(q - q0, p - p0)),
+                    ("에너지", dE)):
+        print(name, what, *[f"{v:.1e}" for v in d], "| 차수",
+              *[f"{v:.1f}" for v in np.log2(d[:-1]/d[1:])])</code></pre>
+        <pre class="code-out"><code>심플렉틱 위치 1.3e-01 6.5e-02 3.3e-02 1.6e-02 | 차수 1.0 1.0 1.0
+심플렉틱 에너지 9.4e-02 4.5e-02 2.2e-02 1.1e-02 | 차수 1.0 1.0 1.0
+도약 위치 3.0e-02 7.5e-03 1.9e-03 4.7e-04 | 차수 2.0 2.0 2.0
+도약 에너지 8.3e-03 2.1e-03 5.2e-04 1.3e-04 | 차수 2.0 2.0 2.0
+RK4 위치 3.6e-05 5.7e-06 5.1e-07 3.7e-08 | 차수 2.7 3.5 3.8
+RK4 에너지 5.3e-05 1.8e-06 6.9e-08 2.8e-09 | 차수 4.8 4.7 4.6</code></pre>
+        <p>걸음을 반으로 줄이면 심플렉틱 오일러의 오차는 \(\tfrac12\), 도약 개구리의 오차는 \(\tfrac14\)이 된다. 예측한 \(2.1\times10^{-3}\)도 나온다. RK4의 위치는 걸음이 작아지면서 4차에 다가간다. RK4의 에너지가 4차보다 빨리 주는 것은 이 진자에서 한쪽으로 쌓이는 부분이 \(h^5\)에 비례하기 때문이다. \(t = 20\)은 짧아서 RK4가 모든 칸에서 가장 정확하다. 차수는 짧은 시간의 정확도를 말해 준다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-flow-jacobian-symplectic" data-level="3"><p>(→ 7장) <a class="ref" href="#thm-liouville-phase-volume"></a>의 증명에서 \(M_t = \partial\xi(t)/\partial\xi(0)\)은 \(\dot M_t = \mathbb J\mathsf SM_t\)를 따른다. (가) \(M_t\mathbb JM_t^{\mathsf T} = \mathbb J\)임을 보여라. (나) 조화 진동자(\(m = \omega = 1\))에서 확인하라. (다) 자유도 2에서 \((q_1, q_2, p_1, p_2) \mapsto (2q_1, \tfrac12q_2, p_1, p_2)\)는 부피를 지킨다. 해밀턴 흐름일 수 있는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(N_t = M_t\mathbb JM_t^{\mathsf T}\)라 하면 \(\mathsf S^{\mathsf T} = \mathsf S\), \(\mathbb J^{\mathsf T} = -\mathbb J\)에서</p>
+        <div class="formula">\[ \dot N_t = \mathbb J\mathsf S\,N_t - N_t\,\mathsf S\mathbb J \]</div>
+        <p>이다. \(N_t = \mathbb J\)를 넣으면 오른쪽이 \(\mathbb J\mathsf S\mathbb J - \mathbb J\mathsf S\mathbb J = 0\)이라 해이고, 처음 값 \(N_0 = \mathbb J\)도 맞다. 1계 선형 방정식의 해는 하나뿐이므로 언제나 \(N_t = \mathbb J\)다.</p>
+        <p>(나) 진동자의 흐름은 다음 회전이다.</p>
+        <div class="formula">\[ M_t = \begin{pmatrix} \cos t & \sin t \\ -\sin t & \cos t \end{pmatrix} \]</div>
+        <p>\(\mathbb J\)도 평면의 회전이라 \(M_t\)와 순서를 바꿀 수 있고, \(M_t\mathbb JM_t^{\mathsf T} = \mathbb JM_tM_t^{\mathsf T} = \mathbb J\)다.</p>
+        <p>(다) 일 수 없다. \(M = \operatorname{diag}(2, \tfrac12, 1, 1)\)은 행렬식이 1이지만 \(M\mathbb JM^{\mathsf T}\)의 \((q_1, p_1)\) 성분이 \(2\), \((q_2, p_2)\) 성분이 \(\tfrac12\)이라 \(\mathbb J\)가 아니다. (가)의 조건은 부피 보존보다 강하다. 이 조건을 만족하는 변환을 7장에서 정준 변환이라 부르고, 흐름이 <a href="ch07.html#ex-hamiltonian-flow-canonical">그 예</a>임을 다시 본다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-symplectic-euler-standard-map" data-level="2"><p>(→ 11장) 식 <a class="ref" href="#eq-symplectic-euler-as-map"></a>에서 \(K = h^2\)이다. (가) 진자의 바닥 \(q = 0\)은 \(\theta\)로 어디인가? 그 점 둘레에서 선형화한 사상의 대각합과 행렬식을 구하라. (나) 점이 둘레를 도는 \(h\)의 범위와 \(K\)의 범위를 구하라. (다) \(h = 1\)이면 몇 걸음에 한 바퀴를 도는가? 진짜 진자와 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\theta = \pi\), \(P = 0\)이다. \(\sin q \approx q\)로 두면 한 걸음은 \(p' = p - hq\), \(q' = (1 - h^2)q + hp\)이므로 대각합 \(2 - h^2\), 행렬식 1이다.</p>
+        <p>(나) 행렬식이 1이면 고유값은 \(\lambda\)와 \(1/\lambda\)다. 대각합의 크기가 2보다 작으면 \(e^{\pm i\alpha}\)이고 \(2\cos\alpha = 2 - h^2\)이다. \(0 \lt h \lt 2\), 곧 \(0 \lt K \lt 4\)다. \(K \gt 4\)이면 고유값이 실수라 점이 달아난다.</p>
+        <p>(다) \(\cos\alpha = \tfrac12\), \(\alpha = 60°\)이므로 여섯 걸음이다. 직접 밀어 보면 \((q, p) = (1, 0) \to (0, -1) \to (-1, -1) \to (-1, 0)\)으로 세 걸음에 반 바퀴를 돈다. 작은 진동의 진짜 주기는 \(2\pi = 6.28\)걸음이니, 이렇게 거친 걸음으로도 4.5% 빠를 뿐이다.</p>
+      </details>
     </div>
   </section>
 </main>
