@@ -61,7 +61,7 @@
 
 - 전자기학 11장의 \(\Lambda\)는 **수동 변환**(좌표를 바꿈), 대학원 수리 5장의 \(B(\boldsymbol\zeta)\)는 **능동 변환**입니다. 이 책은 좌표 변환 \(x'^\mu = \Lambda^\mu{}_\nu x^\nu\)를 수동으로 씁니다.
 - 앞 책들은 유클리드 시간을 \(\tau\)로 썼습니다. 이 책에서 \(\tau\)는 **고유 시간**이고 유클리드 시간은 \(t_{\mathrm E}\)입니다(5-2절).
-- 대학원 수리 8장은 사다리꼴을 \(e^a{}_\mu\), 역을 \(E_a{}^\mu\)로 쓰고 예제가 리만 부호입니다. 이 책 8장은 같은 글자를 쓰고 평평한 지수의 계량만 \(\eta_{ab}\)로 바꿉니다.
+- 대학원 수리 8장은 사다리꼴을 \(e^a{}_\mu\), 역을 \(E_a{}^\mu\)로 쓰고 예제가 리만 부호입니다. 정리는 이미 \(\eta_{ab}\)로 적혀 있습니다. 이 책 8장은 같은 글자를 씁니다.
 - 대학원 수리 8장은 de Sitter 공간을 "더시터르 공간"으로 적었습니다. 이 책도 **더시터르**, **반더시터르**로 적습니다(5-9절).
 
 ## 1. 책의 성격
@@ -123,7 +123,7 @@
 | S. M. Carroll, *Lecture Notes on General Relativity*, arXiv:gr-qc/9712019 | 뼈대 교재의 바탕이 된 강의록. 부호 대조 | TeX 원문에서 확인: \(\eta_{\mu\nu} = \operatorname{diag}(-1,+1,+1,+1)\), 리만 텐서 \(R^\rho{}_{\sigma\mu\nu} = \partial_\mu\Gamma^\rho_{\nu\sigma} - \partial_\nu\Gamma^\rho_{\mu\sigma} + \cdots\)(이 책과 같음), 아인슈타인 방정식 \(R_{\mu\nu} - \tfrac12Rg_{\mu\nu} = 8\pi GT_{\mu\nu}\). 나머지는 읽지 않음 |
 | D. Tong, *General Relativity* 강의록 (`damtp.cam.ac.uk/user/tong/gr.html`, 지금은 `davidtong.org/teaching/general-relativity/`로 넘어감) | 4~7, 9, 10, 12장의 순서 대조 | 목차만 확인: 측지선, 미분기하 입문, 리만 기하 입문, 아인슈타인 방정식, 약한 중력, 블랙홀의 여섯 장. 본문과 부호는 확인 필요 |
 | É. Gourgoulhon, *3+1 Formalism and Bases of Numerical Relativity*, arXiv:gr-qc/0703035 | 15장의 순서와 대조 | TeX 원문에서 확인: 외재 곡률의 정의가 \(\mathbf K(\mathbf u, \mathbf v) = -\mathbf u\cdot\nabla_{\mathbf v}\mathbf n\)이고 \(\mathcal L_{\mathbf m}\boldsymbol\gamma = -2N\mathbf K\), 해밀턴 구속이 \(R + K^2 - K_{ij}K^{ij} = 16\pi E\). **이 책과 \(K_{ij}\)의 부호가 반대**(5-5절) |
-| R. Arnowitt, S. Deser, C. W. Misner, *The Dynamics of General Relativity*, arXiv:gr-qc/0405109 (1962년 글의 재수록) | 15장의 원전 | 서지만 확인. 부호는 확인 필요 |
+| R. Arnowitt, S. Deser, C. W. Misner, *The Dynamics of General Relativity*, arXiv:gr-qc/0405109 (1962년 글의 재수록) | 15장의 원전 | 확인함(3.3절 \(K_{ij} = -n_{(i;j)}\), 이 책과 부호가 반대) |
 | A. Codello, R. Percacci, C. Rahmede, *Investigating the Ultraviolet Properties of Gravity with a Wilsonian Renormalization Group Equation*, arXiv:0805.2909 (Annals Phys. 324 (2009) 414) | 14장의 헤세, 요크 분해, 게이지 고정, \(f(R)\)의 2차 변분 | TeX 원문(v5)에서 요크 분해의 식, 게이지 고정 뒤의 블록, 유령 연산자, 야코비안, \(f(R)\)의 스칼라 블록을 읽어 **기획 때의 독립 계산과 대조함**(9절). 이 글은 유클리드 부호이고 리만 텐서의 부호 약속은 본문에서 찾지 않았으나, 구면의 \(R > 0\)과 결과 식이 이 책과 맞음 |
 | M. Reuter, arXiv:hep-th/9605030 (Phys. Rev. D57 (1998) 971); O. Lauscher, M. Reuter, arXiv:hep-th/0108040 (Phys. Rev. D65 (2002) 025013); D. Dou, R. Percacci, arXiv:hep-th/9707239 (Class. Quant. Grav. 15 (1998) 3449) | 14장 끝의 "다음에 쓰이는 곳"에서 가리킬 원전 | 서지만 확인. 식은 대조하지 않음 |
 | D. V. Vassilevich, *Heat kernel expansion: user's manual*, arXiv:hep-th/0306138 (Phys. Rept. 388 (2003) 279) | 8장의 열 대각합 | 서지만 확인. 대학원 수리의 가이드에 "리만 텐서의 부호가 이 서재와 반대, 리치와 \(R\)은 같음"이라고 적혀 있음(이번에 다시 열어 보지 않음) |
@@ -149,7 +149,7 @@
 
 | 주제 | 넘기는 곳 | 이 책에서 하는 만큼 |
 |---|---|---|
-| 펜로즈 도형, 인과 구조의 일반론, 특이점 정리 | `black-holes` 2장 | 10장에서 크러스컬 그림까지 |
+| 펜로즈 도형, 인과 구조의 일반론, 특이점 정리 | `black-holes` 2·3장 | 10장에서 크러스컬 그림까지 |
 | 표면 중력의 일반 정의, 블랙홀 역학 법칙의 증명, 호킹 복사의 유도, 운루 효과 | `black-holes` 4~7장 | 10장에서 유클리드 주기로 온도를 읽는 데까지(B) |
 | 커 해의 유도와 궤도 | `black-holes` | 10장에서 계량을 적고 성질을 진술(C) |
 | 굽은 공간의 양자장, 배경장 방법, 1루프 유효 작용 | `asymptotic-safety` 1·2장 | 하지 않음. 7·8·14장이 고전 작용과 헤세까지 |
@@ -405,7 +405,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 | 외재 곡률 | \(K_{\mu\nu} = \gamma_\mu{}^\alpha\gamma_\nu{}^\beta\nabla_\alpha n_\beta = \tfrac12(\mathcal L_n\gamma)_{\mu\nu}\), \(K = \nabla_\mu n^\mu\). 공간꼴 면의 \(n^\mu\)는 **미래를 향함**: \(n_\mu = -N\partial_\mu t\). \(K_{ij} = \dfrac{1}{2N}\big(\partial_t\gamma_{ij} - D_iN_j - D_jN_i\big)\) | 팽창하는 FLRW: \(K_{ij} = (\dot a/(aN))\gamma_{ij}\), \(K = +3\dot a/(aN)\). 평평한 공간 속 반지름 \(r_0\)의 구면(바깥 법선): \(K = +2/r_0\) | **다름: 구르굴롱의 3+1 강의록은 \(\mathbf K(\mathbf u, \mathbf v) = -\mathbf u\cdot\nabla_{\mathbf v}\mathbf n\)으로 부호가 반대**(원문에서 확인). 그 글의 식을 옮길 때 \(K_{ij} \to -K_{ij}\). 월드, 캐럴, MTW, ADM 원전의 부호는 확인 필요 |
 | 3+1 분해한 곡률 | \({}^{(4)}R = {}^{(3)}R + K_{ij}K^{ij} - K^2 + 2\nabla_\mu\big(n^\mu\nabla_\nu n^\nu - n^\nu\nabla_\nu n^\mu\big)\) | 기획 때 일반 계량의 한 점에서 수치로 확인(양변의 차 \(3\times10^{-16}\)) | \(K_{ij}\)의 부호에 기대지 않음(2차) |
 | 경계 항 | \(S_{\mathrm{GHY}} = \dfrac{1}{8\pi G}\displaystyle\oint d^3y\,(n\cdot n)\sqrt{\lvert\gamma\rvert}\,K\). \(n^\mu\)는 **바깥을 향하는** 단위 법선, \(n\cdot n = +1\)(시간꼴 경계), \(-1\)(공간꼴 경계) | 위 미니슈퍼스페이스의 전미분 항을 정확히 지움(손으로 확인) | 확인 필요: 월드, 푸아송의 꼴과 같은지 |
-| 사다리꼴 | \(g_{\mu\nu} = \eta_{ab}\,e^a{}_\mu e^b{}_\nu\). 역은 \(E_a{}^\mu\). 평평한 지수 \(a, b, \dots\)는 \(\eta_{ab}\)로 올리고 내림 | | 같음: 대학원 수리 8장 `def-vielbein`(그 장은 \(\delta_{ab}\), 이 책은 \(\eta_{ab}\)) |
+| 사다리꼴 | \(g_{\mu\nu} = \eta_{ab}\,e^a{}_\mu e^b{}_\nu\). 역은 \(E_a{}^\mu\). 평평한 지수 \(a, b, \dots\)는 \(\eta_{ab}\)로 올리고 내림 | | 같음: 대학원 수리 8장 `def-vielbein`(그 장의 예제는 \(\delta_{ab}\), 이 책은 \(\eta_{ab}\)) |
 | 스핀 접속과 구조 방정식 | \(\nabla_\mu V^a = \partial_\mu V^a + \omega_\mu{}^a{}_bV^b\). \(T^a = \mathrm de^a + \omega^a{}_b\wedge e^b = 0\), \(R^a{}_b = \mathrm d\omega^a{}_b + \omega^a{}_c\wedge\omega^c{}_b\), \(R^a{}_b = \tfrac12R^a{}_{b\mu\nu}\,\mathrm dx^\mu\wedge\mathrm dx^\nu\) | 평평한 FLRW, \(e^0 = \mathrm dt\), \(e^i = a\,\mathrm dx^i\): \(\omega^i{}_0 = \dot a\,\mathrm dx^i = \omega^0{}_i\) | 같음: 대학원 수리 8장 `eq-cartan-structure-equations` |
 | 감마 행렬 | \(\{\gamma^a, \gamma^b\} = -2\eta^{ab}\) | \((\gamma^0)^2 = +1\), \((\gamma^i)^2 = -1\) | 같음: 대학원 수리 5장 `eq-clifford-relation` |
 | 스피너의 공변 미분(로런츠) | \(\nabla_\mu\psi = \partial_\mu\psi - \tfrac14\omega_{\mu ab}\gamma^a\gamma^b\psi\). \((\gamma^\mu\nabla_\mu)^2 = -\nabla^2 + \tfrac14R\) | \([\,-\tfrac14\omega_{cd}\gamma^c\gamma^d,\ \gamma^a] + \omega^a{}_b\gamma^b = 0\)(부호가 \(+\tfrac14\)이면 성립하지 않음. 기획 때 행렬로 확인) | 같음: 대학원 수리 8장 `eq-spinor-derivative-lorentzian` |
@@ -576,7 +576,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - 수식은 `\( … \)`와 `\[ … \]`입니다. `$`는 쓰지 않습니다.
 - 벡터의 굵은 글자는 `\mathbf`(로마자), `\boldsymbol`(그리스 글자)입니다. 곧은 글자의 이름표는 `\mathrm`(`t_{\mathrm E}`, `S_{\mathrm{EH}}`, `T_{\mathrm H}`)입니다.
 - 지수의 자리를 비울 때는 `R^\rho{}_{\sigma\mu\nu}`, `\omega_\mu{}^a{}_b`, `e^a{}_\mu`처럼 `{}`를 씁니다.
-- 윗줄은 `\bar`(글자 하나), 물결은 `\tilde`입니다. 세 번 미분한 점은 `\dddot`입니다.
+- 윗줄은 `\bar`(글자 하나), 물결은 `\tilde`입니다. 세 번 미분한 점은 `\dddot`가 KaTeX 0.16.9에 없으므로 `\overset{\text{...}}{\mathcal I}`로 적습니다.
 - `\epsilon`은 **14장의 게이지 매개변수 \(\epsilon^\mu\)에만** 씁니다. 나머지 장에서는 0건이어야 합니다. 작은 매개변수와 레비치비타는 `\varepsilon`입니다.
 - 방위각은 `\phi`, 스칼라 장은 `\varphi`, 뉴턴 퍼텐셜은 `\Phi`입니다.
 - 수식 안에 ″, ′ 같은 유니코드 기호를 넣지 않습니다. 각의 초는 수식 밖에 "각초"로 씁니다.
@@ -1353,6 +1353,10 @@ def scalar(g, Ric, simp=sp.simplify):
 - 2027-01-01, 12장(검토 반영): \(Y_\nu = \partial^\mu h_{\mu\nu}\)(예제 12.4와 12.8절).
 - 2027-01-01, 14장: \(\mathcal E = \Lambda - \tfrac{d-2}{2d}\bar R\), \(\mathcal W = \Delta_L + \tfrac{d-4}d\bar R - 2\Lambda\), 블록 \(\mathcal B\)(작용은 \(\tfrac Z2\int\)를 곱한 것), \(s = h + \Delta\sigma\), \(D_1 = \Delta - \tfrac{\bar R}{d-1}\). **유령 작용의 부호는 \(S_{\mathrm{gh}} = -\int\bar C\mathcal MC\)**입니다.
 - 2027-01-01, 15장: 짝은 `calc-falling-slice-curvature` → `code-adm-decomposition-check`, `calc-minisuperspace-hamiltonian` → `code-constraint-algebra-check`, `calc-adm-energy-schwarzschild` → `code-adm-energy-surfaces`입니다. 용어: 법선 관측자, 초계량, 점근 평탄.
+- 2027-01-01, 8장(검토 반영): 빠르기 \(\zeta\), 8.7절의 진폭 \(\mathcal A\)와 스핀 상태 \(\mathcal S\). 수학 상자 8.1 안의 번호 식은 예외입니다.
+- 2027-01-01, 13장: 중력장의 응력 \(t_{\mu\nu}\), 관성 모멘트 \(\mathcal J\), 배경 인자 \(\mathcal A\), 안테나 무늬 \(F_+\)와 \(F_\times\). \(\dot f\)의 적분은 둘째 코드 `code-interferometer-response`에 있습니다.
+- 2027-01-01, 15장(검토 반영): \(\psi\)는 등각 인자입니다. 전개 식은 \(R_{ij}\) 꼴과 \(G_{ij}\) 꼴이 구속면 밖에서 \(\tfrac12\mathcal C\gamma_{ij}\)만큼 다르므로 어느 꼴인지 밝힙니다. 점근 평탄의 \(O(1/r)\)은 충분조건입니다.
+- 코드의 출력에 반올림 잡음의 크기를 찍지 않습니다. `assert`한 뒤 한계만 글자로 찍습니다.
 - **정리의 증명은 정리 상자 밖에 둡니다.** "증명의 생각"만 `details.proof`로 둡니다. 정리의 가정은 인용하는 정리의 가정보다 넓게 적지 않고, 정리가 다루는 영역과 뒤에서 부르는 영역이 같은지 봅니다.
 - 통계역학의 낱말(분배 함수, 엔트로피, 열 평형)은 처음 나올 때 한 문장으로 풀어 씁니다. photon은 "광자"입니다.
 - 본문이 "0이다"라고 말하는 것은 코드에서 찍기만 하지 않고 `assert`합니다. 큰 수에서 작은 차를 빼 찍는 출력은 셈하는 방식을 바꿔 잡음을 재고 자릿수를 정합니다.
@@ -1491,3 +1495,24 @@ def scalar(g, Ric, simp=sp.simplify):
 - 손 계산: `calc-linearized-static-source` 12.1, `calc-graviton-polarization-count` 12.2
 - 코드: `code-linearized-einstein-check` 12.1, `code-de-donder-propagator` 12.2
 - 문제: `prob-quadratic-perturbation-curvature` 12.1, `prob-constant-perturbation` 12.2, `prob-trace-reversal-d-dimensions` 12.3, `prob-moving-lens` 12.4, `prob-light-beams` 12.5, `prob-sign-normalization-translation` 12.6, `prob-gyroscope-frame-dragging` 12.7, `prob-massive-graviton-count` 12.8, `prob-general-alpha-propagator` 12.9, `prob-code-quadratic-action-fit` 12.10
+
+**8장**
+
+- 식: `eq-spinor-half-angle` 8.1, `eq-stretch-and-rotation-generators` 8.2, `eq-polar-frame-spinor` 8.3, `eq-lorentzian-tetrad-metric` 8.4, `eq-tetrad-inverse-relations` 8.5, `eq-tetrad-determinant` 8.6, `eq-curved-gamma-matrices` 8.7, `eq-tetrad-local-lorentz` 8.8, `eq-rindler-frame-boost` 8.9, `eq-falling-tetrad` 8.10, `eq-falling-frame-metric` 8.11, `eq-lorentzian-structure-equations` 8.12, `eq-spin-connection-antisymmetry` 8.13, `eq-lorentz-connection-gauge-law` 8.14, `eq-diagonal-tetrad-connection` 8.15, `eq-rindler-spin-connection` 8.16, `eq-curvature-two-form-components` 8.17, `eq-flrw-spin-connection` 8.18, `eq-flrw-curvature-forms` 8.19, `eq-lorentzian-bianchi-forms` 8.20, `eq-four-tetrads-wedge` 8.21, `eq-tetrad-einstein-hilbert` 8.22, `eq-first-order-omega-variation` 8.23, `eq-torsion-field-equation` 8.24, `eq-first-order-tetrad-variation` 8.25, `eq-first-order-minisuperspace` 8.26, `eq-lifted-generator-commutator` 8.27, `eq-lorentzian-spinor-derivative` 8.28, `eq-curved-dirac-action` 8.29, `eq-curved-dirac-equation` 8.30, `eq-symmetric-dirac-lagrangian` 8.31, `eq-dirac-current-conservation` 8.32, `eq-dirac-operator-flrw` 8.33, `eq-dirac-stress-energy` 8.34, `eq-dirac-expanding-energy` 8.35, `eq-lorentzian-spinor-curvature` 8.36, `eq-lichnerowicz-lorentzian` 8.37, `eq-three-gamma-reduction` 8.38, `eq-lorentzian-gamma-riemann` 8.39, `eq-flrw-dirac-squared` 8.40, `eq-electron-geometric-optics` 8.41, `eq-neutron-gravity-phase` 8.42, `eq-euclidean-dirac-action` 8.43, `eq-sphere-killing-spinor` 8.44, `eq-dirac-spectrum-s4` 8.45, `eq-dirac-on-product` 8.46, `eq-shifted-dirac-square` 8.47, `eq-dirac-split-of-harmonics` 8.48, `eq-dirac-degeneracy-recursion` 8.49, `eq-dirac-heat-trace-s4` 8.50, `eq-dirac-operator-diagonal` 8.51
+- 정리: `thm-no-spinor-from-coordinates` 8.1, `thm-diagonal-tetrad-connection` 8.2, `thm-first-order-torsion-free` 8.3, `thm-spinor-derivative-covariance` 8.4, `thm-lichnerowicz-lorentzian` 8.5, `thm-dirac-spectrum-s4` 8.6
+- 예제: `ex-polar-frame-constant-spinor` 8.1, `ex-rindler-frames` 8.2, `ex-falling-frame-black-hole` 8.3, `ex-rindler-spin-connection` 8.4, `ex-first-order-expanding-universe` 8.5, `ex-dirac-expanding-universe` 8.6, `ex-curvature-versus-electron-mass` 8.7, `ex-neutron-gravity-phase` 8.8, `ex-stereographic-killing-spinor` 8.9
+- 정의: `def-lorentzian-tetrad` 8.1, `def-local-lorentz-transformation` 8.2, `def-first-order-gravity-action` 8.3, `def-curved-dirac-action` 8.4
+- 수학 상자: `math-cartan-structure-summary` 8.1
+- 손 계산: `calc-flrw-cartan` 8.1, `calc-flrw-dirac-square` 8.2, `calc-dirac-heat-trace-s4` 8.3
+- 코드: `code-cartan-curvature-forms` 8.1, `code-spinor-connection-sign` 8.2, `code-dirac-heat-trace-s4` 8.3
+- 문제: `prob-falling-observer-light` 8.1, `prob-curved-space-flrw-cartan` 8.2, `prob-kasner-cartan` 8.3, `prob-falling-frame-connection` 8.4, `prob-clifford-sign-translation` 8.5, `prob-dirac-conformal-invariance` 8.6, `prob-local-lorentz-symmetric-stress` 8.7, `prob-torsion-equation-rank` 8.8, `prob-symmetric-tetrad-expansion` 8.9, `prob-matter-heat-coefficients` 8.10, `prob-torsion-from-spin` 8.11, `prob-dirac-spectrum-any-dimension` 8.12
+
+**10장**
+
+- 식: `eq-hovering-acceleration` 10.1, `eq-schwarzschild-infall-proper-time` 10.2, `eq-infall-coordinate-time` 10.3, `eq-tortoise-coordinate` 10.4, `eq-ingoing-null-coordinate` 10.5, `eq-eddington-finkelstein-metric` 10.6, `eq-outgoing-light-ef` 10.7, `eq-light-shell-horizon` 10.8, `eq-maximum-interior-time` 10.9, `eq-last-light-redshift` 10.10, `eq-kruskal-coordinates` 10.11, `eq-kruskal-metric` 10.12, `eq-kruskal-relations` 10.13, `eq-kruskal-boost` 10.14, `eq-surface-gravity-static` 10.15, `eq-surface-gravity-schwarzschild` 10.16, `eq-near-horizon-exact` 10.17, `eq-near-horizon-rindler` 10.18, `eq-hover-inverse-distance` 10.19, `eq-euclidean-schwarzschild` 10.20, `eq-hawking-temperature` 10.21, `eq-euclidean-schwarzschild-action` 10.22, `eq-bekenstein-hawking-entropy` 10.23, `eq-euclidean-metric-with-lapse` 10.24, `eq-euclidean-action-two-terms` 10.25, `eq-reissner-nordstrom-metric` 10.26, `eq-reissner-nordstrom-horizons` 10.27, `eq-reissner-nordstrom-surface-gravity` 10.28, `eq-kerr-metric` 10.29, `eq-black-hole-shadow-size` 10.30
+- 예제: `ex-distance-to-horizon` 10.1, `ex-light-shell-horizon` 10.2, `ex-lights-from-both-sides` 10.3, `ex-de-sitter-surface-gravity` 10.4, `ex-hover-above-horizon` 10.5, `ex-entropy-of-tea` 10.6, `ex-charged-black-hole` 10.7, `ex-no-standing-still` 10.8, `ex-gw150914-separation` 10.9
+- 정의: `def-tortoise-coordinate` 10.1, `def-event-horizon-schwarzschild` 10.2, `def-surface-gravity-static` 10.3
+- 정리: `thm-inside-r-decreases` 10.1, `thm-euclidean-schwarzschild-period` 10.2, `thm-euclidean-schwarzschild-action` 10.3
+- 손 계산: `calc-infall-proper-time` 10.1, `calc-hawking-temperature-solar` 10.2, `calc-black-hole-shadow-angle` 10.3
+- 코드: `code-infall-geodesic` 10.1, `code-euclidean-action-mass` 10.2, `code-ring-versus-shadow` 10.3
+- 문제: `prob-painleve-gullstrand` 10.1, `prob-drop-from-rest` 10.2, `prob-area-merger-bound` 10.3, `prob-ef-christoffel` 10.4, `prob-kruskal-exponent` 10.5, `prob-two-temperatures` 10.6, `prob-rotational-energy` 10.7, `prob-evaporation-estimate` 10.8, `prob-last-photon` 10.9, `prob-ringdown-light-ring` 10.10, `prob-code-thick-light-shell` 10.11, `prob-minimum-mass-running-g` 10.12
