@@ -1263,12 +1263,20 @@ CLAUDE.md 5-2절의 항목에 더해 다음을 프롬프트에 넣습니다(`AGE
 - 규칙 상자가 금한 꼴을 같은 장이 쓰면 그 자리에서 까닭을 적습니다(1장).
 - "이 장에서 \(\omega\)는 언제나 …"처럼 뜻을 못 박은 글자는 연습문제 풀이까지 `grep`으로 확인합니다(1장).
 - "\(\eta\)의 수를 센다" 같은 셈 규칙에는 제곱근, 분모, 지수 안일 때의 말을 함께 적습니다(1장).
+- 신호가 닿는 때를 구하는 식에는 사건의 위치와 빛의 방향을 조건으로 적습니다(2장).
+- 보존량 정리의 조건은 "시각마다 공간의 유계인 영역 밖에서 0"처럼 공간의 조건으로 적고, 충분조건이라는 말과 필요한 감쇠를 덧붙입니다(2장).
+- "평평한 시공간"(곡률이 0)과 "민코프스키 시공간"(평평하고 말아 붙이지 않음)을 가려 씁니다(2장).
+- 상태 방정식 같은 모형에 기대는 천체의 값에는 꼬리표를 답니다(2장).
+- 앞 책의 문제와 같은 숫자를 퀴즈에 되풀이하지 않습니다(2장).
 
 ### 11-1. 관례와 기호
 
 - 2027-01-01, 1장: **프라임은 지수가 아니라 글자에 붙입니다**(\(\mathbf e'_0\), \(p'_\mu\), \(x'^\mu\)). 전자기학 11장과 같습니다.
 - 2027-01-01, 1장: 관성계의 3-벡터는 같은 높이의 공간 지수로 합을 쓸 수 있습니다(\(E_iE_i\), \(\varepsilon_{ijk}B_k\)). 굽은 공간의 식에서는 쓰지 않습니다.
 - 2027-01-01, 1장: 손 계산 1.1과 코드 1.1은 계량을 쓰므로 3절이 아니라 5절 끝에 있습니다. 정리는 넷입니다.
+- 2027-01-01, 2장: 무한소 로런츠 매개변수는 \(\alpha_{\mu\nu}\)입니다. 완전 반대칭 텐서는 \(\varepsilon_{0123} = +1\)이고(전자기학 12장과 같음) \(B_\mu = \tfrac12\varepsilon_{\nu\mu\rho\sigma}U^\nu F^{\rho\sigma}\)입니다.
+- 2027-01-01, 2장: 수학 상자 2.1 안의 `eq-interval-natural`은 번호 식을 상자에 둔 예외입니다. `calc-rindler-horizon`의 짝 코드는 `code-rindler-signals`입니다.
+- 2027-01-01, 2장: 8절의 "\(\beta = \tfrac35\)로 움직이는 틀"은 유체가 \(+x\)로 흐르는 관성계입니다(\(T^{0x} > 0\)).
 
 ### 11-2. 장 사이의 몫
 
@@ -1277,6 +1285,7 @@ CLAUDE.md 5-2절의 항목에 더해 다음을 프롬프트에 넣습니다(`AGE
 ### 11-3. 더한 용어
 
 - 1장: 묶음 (stack), 짝지은 묶음, 뚫는 수, 합 규약 (summation convention), 자유 지수 (free index), 더미 지수 (dummy index), 역계량 (inverse metric), 빛의 선, 동시선, 정규직교 (orthonormal. "직교 정규"로 쓰지 않음), 파동 4-벡터
+- 2장: 시간꼴, 빛꼴, 공간꼴, 빛원뿔, 사영, 먼지, 완전 유체, 상태 방정식, 지평선
 
 ### 11-4. 장마다 실제로 만든 `id`
 
@@ -1292,3 +1301,14 @@ CLAUDE.md 5-2절의 항목에 더해 다음을 프롬프트에 넣습니다(`AGE
 - 손 계산: `calc-oblique-basis-components` 1.1, `calc-boosted-axes-minkowski` 1.2
 - 코드: `code-oblique-basis-einsum` 1.1, `code-minkowski-lowering` 1.2
 - 문제: `prob-mixed-axis-units` 1.1, `prob-oblique-basis-by-hand` 1.2, `prob-metric-from-three-lengths` 1.3, `prob-relative-gamma-invariant` 1.4, `prob-crystal-planes-stack` 1.5, `prob-code-three-traces` 1.6, `prob-dirac-signature-translation` 1.7, `prob-plane-wave-source` 1.8, `prob-boost-rotation-symmetry` 1.9, `prob-metric-from-light-speeds` 1.10
+
+**2장**
+
+- 수학 상자: `math-special-relativity-summary` 2.1
+- 식: `eq-interval-natural` 2.1, `eq-time-difference-observer` 2.2, `eq-proper-time-functional` 2.3, `eq-straight-line-stationary` 2.4, `eq-reversed-inequality` 2.5, `eq-proper-time-bound` 2.6, `eq-small-velocity-proper-time` 2.7, `eq-projection-tensor` 2.8, `eq-observer-decomposition` 2.9, `eq-observer-electric-field` 2.10, `eq-observer-electric-components` 2.11, `eq-lorentz-tensor-transformation` 2.12, `eq-symmetric-antisymmetric-split` 2.13, `eq-epsilon-invariance` 2.14, `eq-observer-magnetic-field` 2.15, `eq-field-tensor-observer-split` 2.16, `eq-rocket-worldline` 2.17, `eq-rindler-coordinates` 2.18, `eq-rindler-differentials` 2.19, `eq-rindler-metric` 2.20, `eq-rindler-signal-reception` 2.21, `eq-rindler-horizon` 2.22, `eq-particle-sum-stress-energy` 2.23, `eq-dust-stress-energy` 2.24, `eq-perfect-fluid-stress-energy` 2.25, `eq-fluid-trace` 2.26, `eq-flat-stress-energy-conservation` 2.27, `eq-fluid-energy-equation` 2.28, `eq-relativistic-euler` 2.29, `eq-fluid-divergence` 2.30, `eq-density-volume-power` 2.31, `eq-newtonian-fluid-limit` 2.32, `eq-accelerated-hydrostatic` 2.33, `eq-flat-killing-equation` 2.34, `eq-minkowski-killing-vectors` 2.35, `eq-killing-charge` 2.36, `eq-poincare-charges` 2.37, `eq-rindler-energy` 2.38
+- 예제: `ex-cosmic-proton-crossing` 2.1, `ex-mars-command-order` 2.2, `ex-three-trips` 2.3, `ex-moving-observer-particle` 2.4, `ex-solar-wind-electric-field` 2.5, `ex-moving-dust-box` 2.6, `ex-ball-dropped-in-rocket` 2.7, `ex-mixed-plane-waves` 2.8, `ex-room-air-pressure` 2.9, `ex-accelerated-fluid-column` 2.10, `ex-rocket-frame-energy` 2.11
+- 정의: `def-causal-classification` 2.1, `def-observer-projection` 2.2, `def-lorentz-tensor` 2.3, `def-rindler-coordinates` 2.4, `def-dust-stress-energy` 2.5, `def-perfect-fluid` 2.6, `def-equation-of-state` 2.7
+- 정리: `thm-causal-order-invariant` 2.1, `thm-proper-time-maximal` 2.2, `thm-relativistic-fluid-equations` 2.3, `thm-poincare-conserved-charges` 2.4
+- 손 계산: `calc-rindler-horizon` 2.1, `calc-perfect-fluid-boost` 2.2
+- 코드: `code-rindler-signals` 2.1, `code-perfect-fluid-boost` 2.2
+- 문제: `prob-null-coordinates` 2.1, `prob-vacuum-energy-tensor` 2.2, `prob-read-fluid-from-components` 2.3, `prob-light-direction-observer` 2.4, `prob-two-rockets-rope` 2.5, `prob-code-proper-times` 2.6, `prob-sound-speed-fluid` 2.7, `prob-perfect-fluid-signature` 2.8, `prob-electromagnetic-field-as-fluid` 2.9, `prob-particle-number-adiabatic` 2.10, `prob-scalar-field-as-fluid` 2.11
