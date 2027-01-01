@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>20 유한 온도 장론 맛보기 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="상태를 세어 온도와 분배 함수를 세우고, 유클리드 시간을 둘레 1/T로 만 경로적분에서 마쓰바라 합, 흑체 복사, 열적 질량, 대칭 회복의 온도, 차원 축소, 운루 온도를 차례로 유도한다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,804 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="qft" data-field="phys" data-chapter="ch20">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">20</span></div>
+    <h1 data-fill="chapter-title">유한 온도 장론 맛보기</h1>
+    <p class="lead">지금까지의 장은 진공 위에 입자 몇 개를 올려놓고 계산했다. 이 장은 진공 자리에 온도 \(T\)의 뜨거운 기체를 놓는다. 바뀌는 것은 유클리드 시간이 둘레 \(1/T\)인 원으로 말린다는 사실 하나이고, 거기서 흑체 복사, 입자가 기체 속에서 얻는 질량, 깨졌던 대칭이 되돌아오는 온도, 가속하는 관측자가 느끼는 온도가 나온다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>상태를 세는 일에서 온도와 볼츠만 무게를 세우고, 분배 함수를 주기 \(1/T\)의 유클리드 경로적분으로 바꿀 수 있다.</li>
+      <li>보손은 주기, 페르미온은 반주기 경계 조건을 따르는 까닭과 KMS 조건을 보일 수 있다.</li>
+      <li>마쓰바라 진동수의 합을 윤곽 적분으로 구해 진공의 몫과 온도의 몫으로 나누고, 이상 기체의 압력을 계산할 수 있다.</li>
+      <li>\(\varphi^4\) 이론의 열적 질량 \(\lambda T^2/24\)과 유한 온도 유효 퍼텐셜을 유도해 대칭이 회복되는 온도를 구할 수 있다.</li>
+      <li>높은 온도에서 4차원 이론이 3차원 이론으로 줄어드는 까닭과, 가속 관측자가 온도 \(a/(2\pi)\)를 보는 까닭을 유클리드 시간의 모양으로 설명할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b><a href="ch07.html#def-effective-potential-field">7장의 유효 퍼텐셜</a>과 <a href="ch07.html#def-self-energy-field">자체 에너지</a>, <a href="ch09.html#eq-one-loop-integrals-msbar">9장의 1루프 적분표</a>, <a href="ch05.html#def-field-path-integral">5장의 장의 경로적분</a>. 통계역학은 미리 알지 않아도 된다. 처음부터 세운다. 곁에 두면 좋은 것은 『양자역학 (대학원)』(줄여서 '양자역학') <a href="../../qm-grad/chapters/ch18.html#def-partition-function">18장의 분배 함수</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') <a href="../../math-phys-grad/chapters/ch20.html#eq-fermion-coherent-trace">20장의 결맞은 상태의 대각합</a>, 『전자기학 (대학원)』(줄여서 '전자기학') <a href="../../em-grad/chapters/ch08.html#prob-cavity-mode-count">8장의 공동의 모드 세기</a>, 『상대성이론』 <a href="../../relativity/chapters/ch02.html#def-rindler-coordinates">2장의 린들러 좌표</a>다.</p>
   </header>
 
+  <p>이 장의 계산은 거의 모두 유클리드 시공간에서 한다. 그래서 아래 글자 E를 뺀다. \(\tau = it\)는 유클리드 시간, \(k^2 = (k^4)^2 + \mathbf k^2\), \(S\)는 유클리드 작용이다. \(\hbar = c = 1\)에 더해 볼츠만 상수도 \(k_{\mathrm B} = 1\)로 두므로 온도는 에너지의 단위로 잰다. 공간의 부피는 \(\mathcal V\)로 적어 퍼텐셜 \(V\)와 가른다. 통계역학 책이 역온도를 \(\beta\)로 적는 자리에는 언제나 \(1/T\)를 쓴다. 이 책에서 \(\beta\)는 재규격화군의 함수에 쓰는 글자다.</p>
+
+  <!-- ============================================================ 20.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>분배 함수는 주기적인 경로적분이다</h2>
+
+    <p>앞의 장들은 진공에 입자 한둘을 넣고 무슨 일이 일어나는지 물었다. 태양의 속이나 빅뱅 직후의 우주에는 그런 진공이 없다. 공간은 쉬지 않고 부딪치는 입자로 가득하고, 장이 어느 양자 상태에 있는지 아무도 모른다. 알 수 있는 것은 온도뿐이다. 모르는 상태를 온도 하나로 대신하는 방법이 통계역학이고, 이 책은 아직 그것을 쓴 적이 없다. 그래서 이 절은 상태를 세는 일에서 시작해 온도와 분배 함수를 세운다. 그 끝에서 보게 될 것은 낯익은 얼굴이다. 분배 함수는 <a href="ch05.html#eq-field-path-integral">5장의 경로적분</a>에서 시간을 허수로 돌리고 양 끝을 이어 붙인 것이다.</p>
+
+    <h3 id="s1-temperature">온도는 상태 수의 기울기다</h3>
+
+    <p>바깥과 떨어진 큰 물체를 생각하자. 에너지가 \(E\)와 \(E + \delta E\) 사이인 양자 상태의 수를 \(\Omega(E)\)라 한다. 통계역학의 출발점은 가정 하나다. <b>오래 놓아 둔 고립된 물체는 허용된 상태 어느 것에나 같은 확률로 있다.</b> 이 가정은 여기서 증명하지 않는다.</p>
+    <p>두 물체 1, 2를 붙여 에너지만 주고받게 하자. 전체 에너지 \(E\)는 그대로이므로 물체 1이 \(E_1\)을 가질 확률은 그렇게 나누는 방법의 수 \(\Omega_1(E_1)\,\Omega_2(E - E_1)\)에 비례한다. 입자가 많으면 \(\Omega\)가 에너지에 따라 엄청나게 가파르게 늘어서, 이 곱은 어느 한 \(E_1\)에서 아주 날카로운 봉우리를 이룬다. 봉우리의 자리는 로그를 미분해 찾는다.</p>
+    <div class="formula">\[ \frac{d\ln\Omega_1}{dE_1} = \frac{d\ln\Omega_2}{dE_2} \]</div>
+    <p>두 물체가 에너지를 더는 주고받지 않게 되었을 때 같아지는 양이 있다는 뜻이다. 일상에서 그런 양을 온도라 부른다.</p>
+
+    <div class="box def" id="def-temperature-from-counting"><div class="box-h">온도와 엔트로피</div>
+      <p>에너지 \(E\)인 상태가 \(\Omega(E)\)개인 물체의 <span class="term">엔트로피</span> <span class="en">(entropy)</span> \(\mathcal S\)와 <span class="term">온도</span> <span class="en">(temperature)</span> \(T\)는 다음과 같다.</p>
+      <div class="formula" id="eq-temperature-definition">\[ \begin{aligned} \mathcal S &= \ln\Omega(E) \\ \frac1T &= \frac{d\mathcal S}{dE} \end{aligned} \]</div>
+      <p>켈빈 단위의 온도는 \(T/k_{\mathrm B}\)이고 \(k_{\mathrm B} = 8.617\times10^{-5}\) eV/K다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+
+    <p>역수로 정한 까닭은 방향에 있다. \(1/T_1 > 1/T_2\)이면 에너지를 조금 2에서 1로 옮길 때 \(\ln\Omega_1\)이 느는 양이 \(\ln\Omega_2\)가 주는 양보다 크다. 에너지는 \(1/T\)가 큰 쪽, 곧 \(T\)가 작은 쪽으로 흐른다. 열이 뜨거운 데서 찬 데로 흐른다는 말과 맞는다.</p>
+
+    <div class="box thm" id="thm-boltzmann-weight"><div class="box-h">볼츠만 무게</div>
+      <p>작은 계가 온도 \(T\)의 아주 큰 물체(열원)와 에너지를 주고받으며 평형에 있다. 이 계가 에너지 \(E_n\)인 양자 상태 \(n\)에 있을 확률은 다음과 같다.</p>
+      <div class="formula" id="eq-boltzmann-weight">\[ \begin{aligned} p_n &= \frac{e^{-E_n/T}}{\mathcal Z} \\[10pt] \mathcal Z &= \sum_ne^{-E_n/T} \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> 계와 열원을 합친 것은 고립되어 있고 전체 에너지는 \(E_0\)이다. 계가 상태 \(n\) 하나로 정해지면 남는 방법의 수는 열원의 상태 수 \(\Omega_{\mathrm R}(E_0 - E_n)\)이고, 가정에 따라 \(p_n\)은 이 수에 비례한다. \(E_n\)은 \(E_0\)에 견주어 아주 작으므로 로그를 전개한다.</p>
+    <div class="formula">\[ \begin{aligned} \ln\Omega_{\mathrm R}(E_0 - E_n) = {}&\ln\Omega_{\mathrm R}(E_0) - \frac{E_n}T \\[10pt] &+ \frac{E_n^2}2\,\frac{d}{dE_0}\frac1T + \cdots \end{aligned} \]</div>
+    <p>첫 항은 \(n\)과 무관한 상수다. 셋째 항은 열원의 온도가 \(E_n\)만큼의 에너지에 얼마나 흔들리는지를 재는데, 열원이 클수록 \(1/(\text{열원의 크기})\)로 작아져 0으로 간다. 남는 것은 \(p_n \propto e^{-E_n/T}\)이고, 확률의 합이 1이 되게 나누면 된다. ∎</p>
+
+    <p>지수 \(e^{-E_n/T}\)를 <span class="term">볼츠만 무게</span> <span class="en">(Boltzmann weight)</span>라 한다. 양자역학 18장은 <a href="../../qm-grad/chapters/ch18.html#thm-maximum-entropy-gibbs">평균 에너지를 고정하고 엔트로피를 가장 크게 하는 분포</a>로 같은 식에 이르렀다. 여기서는 열원의 상태를 세었다.</p>
+
+    <div class="box ex" id="ex-two-level-counting"><div class="box-h">손으로 세는 온도</div>
+      <p>에너지가 0 또는 \(\Delta\)인 알갱이 \(\mathcal N\)개가 있고 그 가운데 \(k\)개가 들떠 있다. (가) 상태를 세어 \(1/T\)을 구하라. (나) 알갱이 하나를 작은 계, 나머지를 열원으로 보고 볼츠만 무게와 견주어라.</p>
+      <p><b>풀이.</b> (가) 에너지 \(k\Delta\)인 상태의 수는 \(\binom{\mathcal N}k\)다. 하나를 더 들뜨게 하면 상태 수가 \(\tfrac{\mathcal N - k}{k + 1}\)배가 되고 에너지는 \(\Delta\)만큼 는다.</p>
+      <div class="formula" id="eq-two-level-temperature">\[ \begin{aligned} \frac1T &= \frac{\mathcal S(k + 1) - \mathcal S(k)}\Delta \\[10pt] &= \frac1\Delta\ln\frac{\mathcal N - k}{k + 1} \end{aligned} \]</div>
+      <p>\(\mathcal N = 100\), \(k = 20\)이면 \(\Delta/T = \ln\tfrac{80}{21} = 1.34\)다. (나) 한 알갱이가 들떠 있을 확률과 아닐 확률의 비는 \(k/(\mathcal N - k) = 0.25\)이고, 볼츠만 무게의 비는 \(e^{-\Delta/T} = \tfrac{21}{80} = 0.26\)이다.</p>
+      <p><b>확인.</b> 차이는 \(k\)와 \(k + 1\)의 차이이고 \(\mathcal N\)이 크면 사라진다. \(k\)가 늘면 \(T\)도 오른다(\(k < \mathcal N/2\)).</p>
+      <p><b>어디에 쓰이나.</b> \(k/\mathcal N = 1/(e^{\Delta/T} + 1)\)은 아래에서 페르미온 모드의 평균 입자 수로 다시 나온다. 비어 있거나 차 있거나 둘 중 하나라는 점이 같다.</p>
+    </div>
+
+    <h3 id="s1-partition">분배 함수와 자유 에너지</h3>
+
+    <p>확률을 1로 맞추려고 나눈 \(\mathcal Z\)가 이 장의 주인공이다. 에너지 고유 상태로 적은 합은 대각합이므로 기저를 고르지 않고 적을 수 있다.</p>
+
+    <div class="box def" id="def-thermal-partition-function"><div class="box-h">분배 함수와 열적 평균</div>
+      <p>해밀토니언 \(H\)인 계의 <span class="term">분배 함수</span> <span class="en">(partition function)</span>와, 연산자 \(O\)의 온도 \(T\)에서의 평균은 다음과 같다.</p>
+      <div class="formula" id="eq-thermal-trace">\[ \begin{aligned} \mathcal Z &= \operatorname{Tr}e^{-H/T} \\ \langle O\rangle_T &= \frac1{\mathcal Z}\operatorname{Tr}\big[e^{-H/T}\,O\big] \end{aligned} \]</div>
+    </div>
+
+    <p>\(\mathcal Z\)를 알면 잴 수 있는 양이 모두 미분으로 나온다. <span class="term">자유 에너지</span> <span class="en">(free energy)</span>를 \(F = -T\ln\mathcal Z\)로 놓자. 먼저 \(T\)로 미분한다. \(\partial_T e^{-E_n/T} = \tfrac{E_n}{T^2}e^{-E_n/T}\)이므로 \(\partial_T\ln\mathcal Z = \bar E/T^2\)이고, \(\bar E = \sum_np_nE_n\)은 평균 에너지다. 따라서 \(-\partial F/\partial T = \ln\mathcal Z + \bar E/T = (\bar E - F)/T\)다. 다음으로 부피를 조금 늘리자. 상태마다 준위가 \(\partial E_n/\partial\mathcal V\)만큼 움직이고, 계가 바깥에 하는 일은 그만큼 준 에너지다. 압력 \(P\)는 부피당 그 일의 평균이므로 \(P = -\sum_np_n\,\partial E_n/\partial\mathcal V\)이고, 이것은 \(-\partial F/\partial\mathcal V\)와 같다.</p>
+    <div class="formula" id="eq-free-energy-definition">\[ \begin{aligned} F &= -T\ln\mathcal Z \\ \mathcal S &= -\frac{\partial F}{\partial T} \\[10pt] P &= -\frac{\partial F}{\partial\mathcal V} \\ \bar E &= F + T\mathcal S \end{aligned} \]<div class="where">엔트로피는 상태를 확률 \(p_n\)으로 셀 때의 \(\mathcal S = -\sum_np_n\ln p_n\)과 같다. \(\ln p_n = -E_n/T - \ln\mathcal Z\)를 넣으면 \((\bar E - F)/T\)가 된다.</div></div>
+    <p>장은 큰 부피를 채운다. 그러면 \(F\)는 부피에 비례하므로 밀도 \(\mathcal F = F/\mathcal V\)를 쓰고, 압력은 \(P = -\mathcal F\)다. 이 장의 답은 대부분 \(\mathcal F\)의 꼴로 나온다.</p>
+
+    <div class="box ex" id="ex-single-mode-thermal"><div class="box-h">모드 하나의 온도</div>
+      <p>자유장은 진동수 \(\omega\)인 모드의 모임이다. 모드 하나의 자유 에너지와 평균 입자 수를 (가) 보손, (나) 페르미온에서 구하라. (다) 300 K의 방에서 \(\omega = 0.1\) eV(적외선)와 2.3 eV(초록빛)인 모드에는 광자가 평균 몇 개 있는가?</p>
+      <p><b>풀이.</b> (가) 입자가 \(N\)개이면 에너지가 \((N + \tfrac12)\omega\)이고 \(N = 0, 1, 2, \ldots\)이다. 등비급수를 더하면 \(\mathcal Z = e^{-\omega/(2T)}/(1 - e^{-\omega/T})\)이다. (나) 페르미온 모드의 에너지는 <a href="ch04.html#eq-dirac-hamiltonian-modes">4장</a>에서 \((N - \tfrac12)\omega\)였고 \(N\)은 0이나 1이다. \(\mathcal Z = e^{\omega/(2T)}(1 + e^{-\omega/T})\)이다.</p>
+      <div class="formula" id="eq-single-mode-free-energy">\[ \begin{aligned} F_{\mathrm B} &= +\frac\omega2 + T\ln\big(1 - e^{-\omega/T}\big) \\[10pt] F_{\mathrm F} &= -\frac\omega2 - T\ln\big(1 + e^{-\omega/T}\big) \end{aligned} \]</div>
+      <p>평균 입자 수는 \(\bar E = F - T\,\partial F/\partial T\)에서 영점 에너지를 빼고 \(\omega\)로 나눈 것이다.</p>
+      <div class="formula" id="eq-bose-fermi-distributions">\[ \begin{aligned} n_{\mathrm B}(\omega) &= \frac1{e^{\omega/T} - 1} \\[10pt] n_{\mathrm F}(\omega) &= \frac1{e^{\omega/T} + 1} \end{aligned} \]</div>
+      <p>(다) 300 K는 \(0.02585\) eV다. \(\omega/T\)는 3.87과 89.0이고 \(n_{\mathrm B}\)는 \(0.021\)과 \(2.3\times10^{-39}\)이다.</p>
+      <p><b>확인.</b> \(\omega \ll T\)이면 \(n_{\mathrm B} \approx T/\omega\)로 커지고 \(n_{\mathrm F} \to \tfrac12\)이다. 페르미온은 한 모드에 둘이 들어갈 수 없으므로 1을 넘지 않는다. \(T \to 0\)이면 둘 다 0이고 \(F\)에는 영점 에너지만 남는다.</p>
+      <p><b>어디에 쓰이나.</b> \(n_{\mathrm B}\)를 <span class="term">보스-아인슈타인 분포</span> <span class="en">(Bose–Einstein distribution)</span>, \(n_{\mathrm F}\)를 <span class="term">페르미-디랙 분포</span> <span class="en">(Fermi–Dirac distribution)</span>라 한다. 이 장의 모든 온도 효과는 결국 이 둘의 적분이다. 방 안의 물체가 적외선으로만 빛나고 눈에 보이지 않는 것이 (다)다.</p>
+    </div>
+
+    <h3 id="s1-path-integral">시간을 둥글게 만다</h3>
+
+    <p>\(e^{-H/T}\)를 시간 발전 연산자 \(e^{-iHt}\)와 견주면 \(t = -i/T\)이다. 유클리드 시간 \(\tau = it\)로는 \(\tau = 1/T\)만큼의 발전이다. 그렇다면 분배 함수도 경로적분이어야 한다. <a href="../../qm-grad/chapters/ch18.html#eq-partition-function-path-integral">양자역학 18장의 주기 경로</a>가 질점 하나에서 보인 것을 장으로 옮긴다.</p>
+
+    <p><b>유도.</b> (1) 공간을 간격 \(a\)의 격자로 나누고, 장의 값이 정해진 상태 \(\lvert\varphi\rangle\)을 기저로 대각합을 적는다.</p>
+    <div class="formula">\[ \mathcal Z = \int d\varphi_0\;\langle\varphi_0\rvert e^{-H/T}\lvert\varphi_0\rangle \]</div>
+    <p>왼쪽과 오른쪽이 <b>같은</b> 상태라는 점이 대각합의 뜻이다.</p>
+    <p>(2) \(1/T\)를 \(N\)조각으로 나누고 \(a_\tau = 1/(NT)\)라 하자. \(e^{-H/T} = (e^{-a_\tau H})^N\)의 사이마다 완전한 기저 \(\int d\varphi_j\lvert\varphi_j\rangle\langle\varphi_j\rvert\)를 끼운다.</p>
+    <p>(3) 조각 하나를 계산한다. 격자에서 \(H = a^3\sum\big[\tfrac12\pi^2 + \tfrac12(\nabla\varphi)^2 + V\big]\)이고, \(\varphi\)만 든 부분은 \(\lvert\varphi_j\rangle\)에서 숫자다. \(\pi\)가 든 부분은 격자점마다 가우스 적분이다.</p>
+    <div class="formula">\[ \begin{aligned} &\int\frac{a^3d\pi}{2\pi}\,e^{ia^3\pi(\varphi_{j+1} - \varphi_j) - \frac12a_\tau a^3\pi^2} \\[10pt] &= \sqrt{\frac{a^3}{2\pi a_\tau}}\;e^{-\frac{a^3}{2a_\tau}(\varphi_{j+1} - \varphi_j)^2} \end{aligned} \]</div>
+    <p>\(\pi\)와 \(\varphi\)가 든 부분을 나누어 쓴 잘못은 조각마다 \(O(a_\tau^2)\)이라 \(N \to \infty\)에서 사라진다.</p>
+    <p>(4) 조각을 모두 곱하면 지수에 \(-a_\tau a^3\sum\big[\tfrac12(\tfrac{\varphi_{j+1} - \varphi_j}{a_\tau})^2 + \tfrac12(\nabla\varphi)^2 + V\big]\)가 쌓인다. 마지막 조각의 \(\varphi_N\)은 (1)에 따라 \(\varphi_0\)과 같다. 극한을 취하면 다음을 얻는다.</p>
+    <div class="formula" id="eq-thermal-path-integral">\[ \begin{gathered} \mathcal Z = \int_{\varphi(1/T, \mathbf x) = \varphi(0, \mathbf x)}\mathcal D\varphi\;e^{-S[\varphi]} \\ S = \int_0^{1/T}\!\!d\tau\int\!d^3x\Big[\frac12(\partial_\tau\varphi)^2 \\[10pt] + \frac12(\nabla\varphi)^2 + V(\varphi)\Big] \end{gathered} \]<div class="where">측도는 \(\mathcal D\varphi = \prod\sqrt{a^3/(2\pi a_\tau)}\,d\varphi\)다. \(a_\tau\)에 \(T\)가 들어 있으므로 온도에 기대는 상수를 지닌다. 그 상수는 경로적분으로 세지 않고 식 <a class="ref" href="#eq-single-mode-free-energy"></a>처럼 대각합을 직접 한 결과로 맞춘다.</div></div>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 224" role="img" style="max-width:640px;margin:0 auto" aria-label="왼쪽은 낮은 온도의 굵은 원통. 둘레가 1/T이고 축은 공간 x다. 원통을 한 바퀴 도는 닫힌 길이 그려져 있다. 오른쪽은 높은 온도의 가는 원통. 둘레가 짧아 공간만 남은 선처럼 보인다"><defs><marker id="f2001-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f2001-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><path d="M64.0,96.0 L63.6,84.2 L62.4,72.9 L61.5,67.6 L60.4,62.6 L59.2,58.0 L57.9,53.9 L56.3,50.2 L54.7,47.0 L53.0,44.4 L51.2,42.4 L49.3,41.0 L47.4,40.2 L45.5,40.0 L43.6,40.5 L41.7,41.6 L39.9,43.3 L38.1,45.6 L36.5,48.5 L34.9,52.0 L33.4,55.9 L32.1,60.3 L31.0,65.0 L30.0,70.2 L28.6,81.3 L28.0,93.0 L28.0,99.0 L28.6,110.7 L29.2,116.4 L31.0,127.0 L32.1,131.7 L33.4,136.1 L34.9,140.0 L36.5,143.5 L38.1,146.4 L39.9,148.7 L41.7,150.4 L43.6,151.5 L45.5,152.0 L47.4,151.8 L49.3,151.0 L51.2,149.6 L53.0,147.6 L54.7,145.0 L56.3,141.8 L57.9,138.1 L59.2,134.0 L60.4,129.4 L62.4,119.1 L63.6,107.8 L64.0,96.0" class="f-surface" style="stroke:none"/><path d="M46.0,40.0 L44.1,40.3 L43.1,40.7 L41.3,42.0 L39.4,43.8 L37.7,46.3 L36.0,49.3 L33.8,54.9 L31.8,61.4 L29.8,71.5 L28.8,79.8 L28.1,91.5 L28.2,103.4 L28.8,112.2 L29.8,120.5 L31.8,130.6 L33.8,137.1 L35.3,141.0 L36.9,144.2 L39.4,148.2 L41.3,150.0 L43.1,151.3 L44.1,151.7 L46.0,152.0 L250.0,152.0 L251.9,151.7 L252.9,151.3 L254.7,150.0 L257.4,147.0 L260.0,142.7 L262.2,137.1 L264.2,130.6 L265.3,125.7 L266.6,117.8 L267.2,112.2 L267.8,103.4 L268.0,94.5 L267.7,85.6 L266.9,77.0 L265.7,68.9 L264.2,61.4 L262.2,54.9 L260.7,51.0 L258.3,46.3 L255.7,42.8 L254.7,42.0 L252.9,40.7 L251.9,40.3 L250.0,40.0 L46.0,40.0" class="f-surface" style="stroke:none"/><line x1="46.0" y1="40.0" x2="250.0" y2="40.0" class="s-line" style="stroke-width:2"/><line x1="46.0" y1="152.0" x2="250.0" y2="152.0" class="s-line" style="stroke-width:2"/><path d="M64.0,96.0 L63.6,84.2 L62.4,72.9 L61.5,67.6 L60.4,62.6 L59.2,58.0 L57.9,53.9 L56.3,50.2 L54.7,47.0 L53.0,44.4 L51.2,42.4 L49.3,41.0 L47.4,40.2 L45.5,40.0 L43.6,40.5 L41.7,41.6 L39.9,43.3 L38.1,45.6 L36.5,48.5 L34.9,52.0 L33.4,55.9 L32.1,60.3 L31.0,65.0 L30.0,70.2 L28.6,81.3 L28.0,93.0 L28.0,99.0 L28.6,110.7 L29.2,116.4 L31.0,127.0 L32.1,131.7 L33.4,136.1 L34.9,140.0 L36.5,143.5 L38.1,146.4 L39.9,148.7 L41.7,150.4 L43.6,151.5 L45.5,152.0 L47.4,151.8 L49.3,151.0 L51.2,149.6 L53.0,147.6 L54.7,145.0 L56.3,141.8 L57.9,138.1 L59.2,134.0 L60.4,129.4 L62.4,119.1 L63.6,107.8 L64.0,96.0" class="s-line" style="stroke-width:2"/><path d="M250.0,152.0 L251.9,151.7 L252.9,151.3 L254.7,150.0 L256.6,148.2 L259.1,144.2 L260.7,141.0 L262.2,137.1 L264.2,130.6 L266.2,120.5 L267.5,109.3 L268.0,97.5 L267.7,85.6 L266.9,77.0 L265.3,66.3 L264.2,61.4 L262.9,56.9 L261.5,52.9 L260.0,49.3 L258.3,46.3 L256.6,43.8 L254.7,42.0 L252.9,40.7 L251.9,40.3 L250.0,40.0" class="s-line" style="stroke-width:2"/><path d="M250.0,40.0 L248.1,40.3 L247.1,40.7 L245.3,42.0 L243.4,43.8 L241.7,46.3 L240.0,49.3 L238.5,52.9 L237.1,56.9 L235.8,61.4 L234.7,66.3 L233.1,77.0 L232.2,88.6 L232.0,97.5 L232.3,106.4 L233.4,117.8 L234.7,125.7 L235.8,130.6 L237.1,135.1 L238.5,139.1 L240.0,142.7 L241.7,145.7 L243.4,148.2 L245.3,150.0 L246.2,150.7 L248.1,151.7 L250.0,152.0" class="s-faint" style="stroke-dasharray:3 3"/><path d="M132.5,40.0 L128.6,40.3 L127.2,40.7 L126.1,41.3 L125.4,42.0 L125.0,42.8 L124.9,43.8 L125.1,45.0 L125.5,46.3 L127.0,49.3 L132.8,59.1 L135.2,63.8 L137.2,68.9 L138.8,74.2 L139.9,79.8 L140.2,82.7 L140.6,88.6 L140.5,94.5 L139.8,109.3 L139.7,115.0 L140.0,120.5 L140.6,125.7 L141.7,130.6 L143.1,135.1 L145.6,141.0 L150.5,150.0 L151.0,151.3 L151.0,151.7 L150.5,152.0" class="s-acc" style="stroke-width:1.4;stroke-dasharray:5 4"/><path d="M150.5,152.0 L148.9,151.3 L146.7,149.2 L145.0,146.7 L143.8,143.5 L143.4,141.0 L143.5,138.3 L144.1,135.2 L145.3,131.9 L148.3,126.5 L151.1,122.7 L154.4,118.7 L160.2,112.5 L171.1,101.6 L177.5,94.9 L181.3,90.4 L184.6,86.0 L187.2,81.7 L189.0,77.4 L189.9,73.3 L189.9,71.3 L189.8,69.3 L189.4,67.4 L188.7,65.5 L187.8,63.6 L185.3,60.1 L183.7,58.4 L180.0,55.2 L177.8,53.7 L173.0,51.0 L165.0,47.3 L159.4,45.3 L153.7,43.5 L148.3,42.2 L143.1,41.1 L138.4,40.4 L132.5,40.0" class="s-acc" style="stroke-width:2.6"/><path d="M51.5,130.6 L52.8,127.4 L53.7,124.5 L54.8,120.2 L55.6,115.4 L56.3,110.1 L56.7,104.6 L57.0,94.6 L56.5,84.6 L56.0,79.2 L55.2,74.2 L53.4,66.5 L52.2,62.9 L51.2,60.7" class="s-line" style="stroke-width:1.3" marker-end="url(#f2001-a)"/><text x="44.0" y="101.0" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan></text><text x="214.0" y="101.0" class="t-math acc" text-anchor="start"><tspan font-style="italic">φ</tspan></text><line x1="64.0" y1="170.0" x2="232.0" y2="170.0" class="s-line" style="stroke-width:1.2" marker-end="url(#f2001-a)"/><text x="148.0" y="188.0" class="t" text-anchor="middle">공간 <tspan font-style="italic">x</tspan></text><text x="148.0" y="214.0" class="t" text-anchor="middle">(가) 낮은 온도: 둘레 1/<tspan font-style="italic">T</tspan>가 길다</text><path d="M322.0,96.0 L321.6,92.3 L321.2,90.6 L320.3,88.6 L319.6,87.7 L318.7,87.2 L317.9,87.0 L317.1,87.3 L315.9,88.4 L314.9,90.3 L314.5,91.9 L314.1,94.6 L314.1,97.4 L314.3,99.3 L314.7,101.0 L315.5,103.1 L316.3,104.1 L317.5,104.9 L318.7,104.8 L319.9,103.9 L320.9,102.1 L321.4,100.6 L321.8,98.8 L322.0,96.0" class="f-surface" style="stroke:none"/><path d="M318.0,87.0 L317.4,87.1 L316.5,87.6 L315.3,89.4 L314.4,92.1 L314.0,95.8 L314.3,99.5 L315.1,102.3 L316.3,104.2 L316.9,104.7 L317.8,105.0 L452.0,105.0 L452.6,104.9 L453.5,104.4 L454.6,102.9 L455.4,100.8 L455.9,97.7 L455.9,93.9 L455.1,90.4 L454.6,89.1 L453.8,88.0 L453.1,87.3 L452.2,87.0 L318.0,87.0" class="f-surface" style="stroke:none"/><line x1="318.0" y1="87.0" x2="452.0" y2="87.0" class="s-line" style="stroke-width:2"/><line x1="318.0" y1="105.0" x2="452.0" y2="105.0" class="s-line" style="stroke-width:2"/><path d="M322.0,96.0 L321.6,92.3 L321.2,90.6 L320.3,88.6 L319.6,87.7 L318.7,87.2 L317.9,87.0 L317.1,87.3 L315.9,88.4 L314.9,90.3 L314.5,91.9 L314.1,94.6 L314.1,97.4 L314.3,99.3 L314.7,101.0 L315.5,103.1 L316.3,104.1 L317.5,104.9 L318.7,104.8 L319.9,103.9 L320.9,102.1 L321.4,100.6 L321.8,98.8 L322.0,96.0" class="s-line" style="stroke-width:2"/><path d="M452.0,105.0 L452.6,104.9 L453.5,104.4 L454.7,102.6 L455.6,99.9 L456.0,96.2 L455.7,92.5 L454.9,89.7 L454.2,88.5 L453.5,87.6 L452.6,87.1 L452.0,87.0" class="s-line" style="stroke-width:2"/><path d="M452.0,87.0 L451.4,87.1 L450.5,87.6 L449.3,89.4 L448.4,92.1 L448.0,95.8 L448.3,99.5 L449.1,102.3 L449.8,103.5 L450.5,104.4 L451.4,104.9 L452.0,105.0" class="s-faint" style="stroke-dasharray:3 3"/><line x1="300.0" y1="87.0" x2="300.0" y2="105.0" class="s-line" style="stroke-width:1.2" marker-start="url(#f2001-a)" marker-end="url(#f2001-a)"/><text x="300.0" y="77.0" class="t-math" text-anchor="middle">1/<tspan font-style="italic">T</tspan></text><line x1="318.0" y1="170.0" x2="452.0" y2="170.0" class="s-line" style="stroke-width:1.2" marker-end="url(#f2001-a)"/><text x="385.0" y="188.0" class="t" text-anchor="middle">공간 <tspan font-style="italic">x</tspan></text><text x="378.0" y="214.0" class="t" text-anchor="middle">(나) 높은 온도</text></svg>
+      <figcaption><b>그림 20-1.</b> 온도가 있는 장이 사는 곳. 유클리드 시간 \(\tau\)는 둘레 \(1/T\)인 원이고 공간은 그대로 뻗어 있다. 온도가 낮으면 원통이 굵어져 평평한 4차원과 구별되지 않고, 온도가 높으면 가늘어져 멀리서는 공간만 남은 것처럼 보인다.</figcaption>
+    </figure>
+
+    <p>위상 \(e^{iS}\) 대신 무게 \(e^{-S}\)가 나왔고, 적분할 장은 원통 위의 함수다. 둘레의 크기를 보자. \(\hbar\)와 \(c\)를 되살리면 둘레는 \(\hbar c/(k_{\mathrm B}T)\)다. 300 K에서 \(7.6\,\mu\mathrm m\), 태양 표면의 5772 K에서 \(0.40\,\mu\mathrm m\), \(T = 100\) GeV에서 \(2.0\times10^{-18}\) m다. 이 길이보다 훨씬 작은 일은 원통이 말린 줄 모르고 일어난다. 그래서 짧은 거리의 물리, 특히 자외선 발산은 온도를 켜도 달라지지 않는다. 5절에서 식으로 확인한다.</p>
   </section>
 
+
+  <!-- ============================================================ 20.2 -->
+  <section id="s2">
+    <h2>주기와 반주기</h2>
+
+    <p>분배 함수 하나로는 기체 전체의 에너지와 압력밖에 모른다. 기체 속을 지나는 입자나 기체에 담근 검출기가 무엇을 보는지 알려면 상관 함수가 필요하다. 그런데 온도 \(T\)의 상관 함수에는 진공의 것에 없는 표지가 하나 있다. 유클리드 시간으로 \(1/T\)만큼 가면 제자리로 돌아온다는 것이다. 페르미온은 여기에 부호가 하나 붙는데, 이 부호가 다음 절의 진동수와 4절의 압력을 바꾼다. 거꾸로 어떤 상관 함수가 허수 시간으로 주기를 지니면 거기에 온도가 숨어 있다고 읽을 수 있다. 8절은 이 읽는 법 하나로 가속하는 관측자의 온도를 찾는다.</p>
+
+    <h3 id="s2-periodicity">원통 위의 상관 함수</h3>
+
+    <p>유클리드 시간으로 옮긴 연산자는 \(\varphi(\tau) = e^{H\tau}\varphi\,e^{-H\tau}\)다. 온도 \(T\)의 상관 함수는 <a href="ch04.html#def-fermion-time-ordering">4장의 시간 순서 곱</a>을 \(\tau\)의 순서로 읽어 \(G(\tau) = \langle\mathrm T\,\varphi(\tau)\varphi(0)\rangle_T\)로 둔다. 공간 좌표는 적지 않았다. 대각합 속의 순서 바꿈이 모든 것을 정한다.</p>
+
+    <div class="box thm" id="thm-periodicity-boson-fermion"><div class="box-h">보손은 주기, 페르미온은 반주기</div>
+      <p>보손장 \(\varphi\)와 페르미온장 \(\Psi\)의 상관 함수는 \(-\tfrac1T < \tau < 0\)에서 다음을 만족한다.</p>
+      <div class="formula" id="eq-thermal-periodicity">\[ \begin{aligned} G_{\mathrm B}\big(\tau + \tfrac1T\big) &= +G_{\mathrm B}(\tau) \\ G_{\mathrm F}\big(\tau + \tfrac1T\big) &= -G_{\mathrm F}(\tau) \end{aligned} \]</div>
+      <p>경로적분으로는 보손장을 \(\varphi(\tfrac1T) = \varphi(0)\), 페르미온장을 \(\Psi(\tfrac1T) = -\Psi(0)\)인 경로에서 적분한다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(-\tfrac1T < \tau < 0\)이면 \(\tau\)가 0보다 이르므로 순서 곱은 \(\pm\bar\Psi(0)\Psi(\tau)\)다. 위의 부호는 보손, 아래는 페르미온이고, 보손이면 두 장을 모두 \(\varphi\)로 읽는다. (2) \(\tau + \tfrac1T\)는 0보다 늦으므로 순서 곱은 \(\Psi(\tau + \tfrac1T)\bar\Psi(0)\)이다. \(\Psi(\tau + \tfrac1T) = e^{H/T}\Psi(\tau)e^{-H/T}\)를 넣고 대각합을 한 바퀴 돌린다.</p>
+    <div class="formula">\[ \begin{aligned} &\operatorname{Tr}\big[e^{-H/T}\,e^{H/T}\Psi(\tau)e^{-H/T}\,\bar\Psi(0)\big] \\ &= \operatorname{Tr}\big[\Psi(\tau)\,e^{-H/T}\,\bar\Psi(0)\big] \\ &= \operatorname{Tr}\big[e^{-H/T}\,\bar\Psi(0)\Psi(\tau)\big] \end{aligned} \]</div>
+    <p>(3) 양쪽을 \(\mathcal Z\)로 나누면 \(G(\tau + \tfrac1T) = \langle\bar\Psi(0)\Psi(\tau)\rangle_T\)이고, (1)과 견주면 \(\pm G(\tau)\)다. (4) 경로적분의 보손 쪽은 식 <a class="ref" href="#eq-thermal-path-integral"></a>이다. 페르미온 쪽은 아래 상자의 부호가 준다. ∎</p>
+
+    <div class="box math" id="math-fermion-trace-recap"><div class="box-h">페르미온의 대각합에 붙는 부호</div>
+      <p><a href="../../math-phys-grad/chapters/ch20.html#eq-fermion-coherent-trace">대학원 수리 20장</a>이 보인 것이다. 페르미온 모드 하나의 결맞은 상태를 \(\lvert\psi\rangle = \lvert0\rangle - \psi\lvert1\rangle\)이라 하면, 대각합은 왼쪽 상태의 부호를 뒤집어 적는다.</p>
+      <div class="formula">\[ \operatorname{Tr}O = \int d\bar\psi\,d\psi\;e^{-\bar\psi\psi}\,\langle-\psi\rvert O\lvert\psi\rangle \]</div>
+      <p>\(O = e^{-H/T}\)를 조각으로 나누면 첫 조각은 \(\psi(0) = \psi\)에서 떠나고 마지막 조각은 \(-\psi\)에 닿는다. 이것이 \(\psi(\tfrac1T) = -\psi(0)\)이다. 같은 장은 이 조건으로 <a href="../../math-phys-grad/chapters/ch20.html#eq-antiperiodic-determinant">행렬식 \(1 + e^{-\omega/T}\)</a>을 얻었다. 식 <a class="ref" href="#eq-single-mode-free-energy"></a>의 페르미온 모드다. 부호를 뒤집지 않으면 \(1 - e^{-\omega/T}\)가 나오는데, 그것은 대각합이 아니라 입자가 홀수인 상태를 빼서 센 값이다. 디랙장은 <a href="ch08.html#eq-fermion-antiperiodic-trace">8장</a>에서 모드마다 이 일을 한다.</p>
+    </div>
+
+    <h3 id="s2-kms">KMS 조건</h3>
+
+    <p>같은 순환을 실제 시간에서 해 보자. 하이젠베르크 연산자 \(A(t) = e^{iHt}Ae^{-iHt}\)에 \(e^{-H/T}\)를 왼쪽에서, \(e^{H/T}\)를 오른쪽에서 곱하면 \(iH(t + \tfrac iT) = iHt - \tfrac HT\)이므로 \(A(t + \tfrac iT)\)가 된다. 따라서 \(\operatorname{Tr}[e^{-H/T}A(t)B] = \operatorname{Tr}[A(t + \tfrac iT)e^{-H/T}B]\)이고, 대각합을 돌리면 다음을 얻는다.</p>
+    <div class="formula" id="eq-kms-condition">\[ \langle A(t)\,B(0)\rangle_T = \big\langle B(0)\,A\big(t + \tfrac iT\big)\big\rangle_T \]<div class="where">보손과 페르미온의 연산자에 모두 성립한다. 시간 순서를 매기지 않은 식이므로 부호가 없다. 오른쪽은 \(t\)의 함수를 \(0 \le \operatorname{Im}t \le \tfrac1T\)인 띠로 이어 읽은 것이다. 띠 안에서는 모든 에너지 인수가 줄어드는 지수라 합이 수렴한다.</div></div>
+    <p>이것을 <span class="term">KMS 조건</span> <span class="en">(Kubo–Martin–Schwinger condition)</span>이라 한다. 구보, 마틴, 슈윙거의 이름을 땄다. 곱의 순서를 바꾸는 일과 시간을 허수로 \(1/T\)만큼 미는 일이 같다는 뜻이다. 해밀토니언이 무엇이든 성립하고, 상관 함수만 보고 온도를 읽게 해 준다. 시간에 대해 푸리에 변환하면 뜻이 더 또렷하다. \(G^>(\omega) = \int dt\,e^{i\omega t}\langle A(t)B(0)\rangle_T\), \(G^<(\omega) = \int dt\,e^{i\omega t}\langle B(0)A(t)\rangle_T\)라 하자. 둘째 함수를 \(\int\tfrac{d\omega'}{2\pi}e^{-i\omega't}G^<(\omega')\)로 되돌려 \(t \to t + \tfrac iT\)를 넣으면 \(e^{\omega'/T}\)가 나온다.</p>
+    <div class="formula" id="eq-kms-detailed-balance">\[ G^<(\omega) = e^{-\omega/T}\,G^>(\omega) \]</div>
+    <p>\(B = A^\dagger\)로 두고 완전한 기저를 끼우면 \(G^>(\omega)\)는 계가 에너지 \(\omega\)를 받아들이는 비율, \(G^<(\omega)\)는 \(\omega\)를 내주는 비율에 비례한다. 내주는 비율이 \(e^{-\omega/T}\)배로 적다. 볼츠만 무게를 상관 함수로 적은 것이 KMS 조건이다.</p>
+
+    <div class="box ex" id="ex-image-sum-massless-scalar"><div class="box-h">거울상의 합으로 얻는 질량 없는 장의 상관 함수</div>
+      <p>질량 없는 자유 스칼라장의 진공 상관 함수는 <a href="ch03.html#calc-wightman-massless">3장</a>에서 \(\tfrac1{4\pi^2(\tau^2 + r^2)}\)이다. (가) 온도 \(T\)의 상관 함수를 구하라. (나) \(r = 0\)이면? (다) \(\langle\varphi^2\rangle_T\)에서 진공의 값을 뺀 것은?</p>
+      <p><b>풀이.</b> (가) \(\tau\)를 \(1/T\)의 정수배만큼 민 것을 모두 더하면 주기 함수가 되고, 한 주기 안에서 \((-\partial_\tau^2 - \nabla^2)G = \delta(\tau)\delta^3(\mathbf x)\)를 만족한다. 멀리서 0으로 가는 해는 하나이므로 이것이 답이다.</p>
+      <div class="formula" id="eq-image-sum-thermal">\[ \begin{aligned} G_T(\tau, r) &= \sum_{n\in\mathbb Z}\frac1{4\pi^2}\,\frac1{(\tau + \frac nT)^2 + r^2} \\[10pt] &= \frac T{8\pi r}\big[\coth\pi T(r + i\tau) \\ &\;\; + \coth\pi T(r - i\tau)\big] \end{aligned} \]</div>
+      <p>둘째 줄은 항마다 \(\tfrac1{2r}\big[\tfrac1{r + i(\tau + n/T)} + \tfrac1{r - i(\tau + n/T)}\big]\)로 나누고 \(\sum_n\tfrac1{z + in/T} = \pi T\coth\pi Tz\)를 쓴 것이다. (나) \(r \to 0\)이면 \(\sum_n\tfrac1{(x + n)^2} = \tfrac{\pi^2}{\sin^2\pi x}\)에서</p>
+      <div class="formula" id="eq-massless-thermal-correlator">\[ G_T(\tau, 0) = \frac{T^2}{4\sin^2(\pi T\tau)} \]</div>
+      <p>이다. (다) \(\tfrac1{\sin^2x} = \tfrac1{x^2} + \tfrac13 + \cdots\)이므로 진공의 \(\tfrac1{4\pi^2\tau^2}\)을 빼고 \(\tau \to 0\)으로 보내면 \(\tfrac{T^2}{12}\)이 남는다.</p>
+      <p><b>확인.</b> \(\tau \to \tau + \tfrac1T\)에서 (나)는 그대로다. 온도를 0으로 보내면 \(\tfrac1{4\pi^2\tau^2}\)으로 돌아간다.</p>
+      <p><b>어디에 쓰이나.</b> (다)의 \(T^2/12\)은 5절에서 열적 질량을 정하는 바로 그 숫자다. (나)는 \(\tau \to it\)로 돌리면 \(-\tfrac{T^2}{4\sinh^2\pi Tt}\)이 되어 8절에서 가속 관측자의 상관 함수와 글자까지 겹친다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 20.3 -->
+  <section id="s3">
+    <h2>마쓰바라 진동수와 진동수 합</h2>
+
+    <p>진공의 1루프 적분에서는 유클리드 에너지 \(k^4\)를 \(-\infty\)에서 \(\infty\)까지 적분했다. 시간이 원으로 말리면 그 적분을 할 수 없다. 원 위의 파동은 둘레에 정수 개가 들어가야 하고, 그래서 에너지는 띄엄띄엄한 값만 지닌다. <a href="ch09.html#eq-one-loop-integrals-msbar">9장의 적분표</a>가 모두 합으로 바뀐다는 뜻이다. 다행히 이 합은 닫힌 꼴로 더해진다. 그리고 더한 결과가 진공의 적분과 온도의 몫으로 깨끗이 갈라진다. 이 갈라짐이 유한 온도 계산을 쉽게 만든다. 발산은 앞쪽에만 있고, 앞쪽은 이미 9장에서 계산했다.</p>
+
+    <h3 id="s3-frequencies">원 위의 모드</h3>
+
+    <div class="box def" id="def-matsubara-frequencies-field"><div class="box-h">마쓰바라 진동수</div>
+      <p>주기 또는 반주기 경계 조건을 만족하는 \(e^{i\omega_n\tau}\)의 진동수를 <span class="term">마쓰바라 진동수</span> <span class="en">(Matsubara frequency)</span>라 한다. \(n\)은 모든 정수다.</p>
+      <div class="formula" id="eq-matsubara-frequencies-field">\[ \begin{aligned} \omega_n &= 2n\pi T &&(\text{보손}) \\ \omega_n &= (2n + 1)\pi T &&(\text{페르미온}) \end{aligned} \]</div>
+      <p>장은 \(\varphi(\tau, \mathbf x) = T\sum_n\int\tfrac{d^3k}{(2\pi)^3}\,e^{i\omega_n\tau + i\mathbf k\cdot\mathbf x}\,\tilde\varphi_n(\mathbf k)\)로 펼친다.</p>
+    </div>
+
+    <p>\(e^{i\omega_n/T} = \pm1\)을 푼 것이 전부다. 보손에는 \(n = 0\)인 모드가 있고 페르미온에는 없다. 이 차이가 7절을 결정한다. 유클리드 작용에 이 전개를 넣으면 진공의 파인만 규칙에서 바뀌는 것은 에너지의 적분과 보존뿐이다.</p>
+    <div class="formula" id="eq-thermal-replacement">\[ \begin{aligned} k^4 &\to \omega_n \\ \int\!\frac{d^4k}{(2\pi)^4} &\to T\sum_n\int\!\frac{d^3k}{(2\pi)^3} \\[10pt] 2\pi\,\delta(k^4) &\to \frac1T\,\delta_{n,0} \end{aligned} \]<div class="where">전파 함수는 \(\dfrac1{\omega_n^2 + \mathbf k^2 + m^2}\), 꼭짓점은 \(-\lambda\) 그대로다. 둘레가 길면 \(\omega_n\)의 간격 \(2\pi T\)가 좁아지고 \(T\sum_n\)은 \(\int dk^4/(2\pi)\)의 리만 합이 된다.</div></div>
+
+    <h3 id="s3-sum">합을 유수로 더한다</h3>
+
+    <div class="box thm" id="thm-matsubara-sum"><div class="box-h">마쓰바라 합</div>
+      <p>\(\omega > 0\)이면 다음이 성립한다. 첫 식의 \(\omega_n\)은 보손, 둘째 식은 페르미온의 것이다.</p>
+      <div class="formula" id="eq-matsubara-sum-boson">\[ T\sum_n\frac1{\omega_n^2 + \omega^2} = \frac1{2\omega}\big[1 + 2n_{\mathrm B}(\omega)\big] \]</div>
+      <div class="formula" id="eq-matsubara-sum-fermion">\[ T\sum_n\frac1{\omega_n^2 + \omega^2} = \frac1{2\omega}\big[1 - 2n_{\mathrm F}(\omega)\big] \]</div>
+    </div>
+    <p><b>증명.</b> (1) <i>극을 심는다.</i> \(\tfrac12\coth\tfrac z{2T}\)는 \(z = i\omega_n = 2\pi inT\)에서 단순 극을 지니고 유수는 모두 \(T\)다. 거기에 \(h(z) = \tfrac1{\omega^2 - z^2}\)을 곱하면 \(h(i\omega_n) = \tfrac1{\omega_n^2 + \omega^2}\)이므로, 더하려는 수가 그대로 유수가 된다.</p>
+    <p>(2) <i>큰 원.</i> 원점 중심, 반지름 \(R_N = (2N + 1)\pi T\)인 원 \(C_N\)을 따라 적분한다. 이 원은 허수축 위의 두 극의 한가운데를 지난다.</p>
+    <div class="formula" id="eq-matsubara-contour">\[ \oint_{C_N}\!\frac{dz}{2\pi i}\,\frac12\coth\frac z{2T}\,\frac1{\omega^2 - z^2} \to 0 \]</div>
+    <p>\(x = \operatorname{Re}\tfrac z{2T}\), \(y = \operatorname{Im}\tfrac z{2T}\)라 하면 \(\lvert\coth\rvert^2 = \tfrac{\sinh^2x + \cos^2y}{\sinh^2x + \sin^2y}\)이다. \(\lvert x\rvert \ge 1\)이면 이 값은 \(\coth^21\)을 넘지 않는다. \(\lvert x\rvert < 1\)이면 원 위의 \(\lvert y\rvert\)가 \((N + \tfrac12)\pi\)에서 0.36 안에 있어 \(\cos^2y < \sin^2y\)이고 값은 1보다 작다. 그래서 피적분 함수는 \(R_N^{-2}\)의 크기이고 둘레는 \(2\pi R_N\)이므로 적분은 \(1/N\)으로 사라진다.</p>
+    <p>(3) <i>유수의 합은 0이다.</i> <a href="../../math-phys/chapters/ch19.html#thm-residue">유수 정리</a>에서 \(z = i\omega_n\)의 유수와 \(z = \pm\omega\)의 유수를 더하면 0이다. \(\tfrac1{\omega^2 - z^2}\)의 유수는 \(z = \omega\)에서 \(-\tfrac1{2\omega}\), \(z = -\omega\)에서 \(+\tfrac1{2\omega}\)이고 \(\coth\)는 홀함수이므로</p>
+    <div class="formula">\[ \begin{aligned} T\sum_n\frac1{\omega_n^2 + \omega^2} &= \frac1{4\omega}\coth\frac\omega{2T} + \frac1{4\omega}\coth\frac\omega{2T} \\[10pt] &= \frac1{2\omega}\coth\frac\omega{2T} \end{aligned} \]</div>
+    <p>이다. \(\coth\tfrac x2 = \tfrac{e^x + 1}{e^x - 1} = 1 + \tfrac2{e^x - 1}\)이 첫 식이다.</p>
+    <p>(4) <i>페르미온.</i> \(\coth\)를 \(\tanh\)로 바꾸면 극이 \(z = (2n + 1)\pi iT\)로 옮겨 가고 유수는 역시 \(T\)다. 원의 반지름은 \(2N\pi T\)로 잡는다. 같은 계산이 \(\tfrac1{2\omega}\tanh\tfrac\omega{2T}\)를 주고 \(\tanh\tfrac x2 = 1 - \tfrac2{e^x + 1}\)이다. ∎</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 330" role="img" style="max-width:600px;margin:0 auto" aria-label="z의 복소 평면. 허수축 위에 간격 2πT로 늘어선 극 일곱 개와 실수축 위의 극 둘 ω와 −ω가 ×표로 있다. 원점 중심의 원이 4πT의 극과 6πT의 극 한가운데를 지난다"><defs><marker id="f2002-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f2002-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="30.0" y1="166.0" x2="428.0" y2="166.0" class="s-line" style="stroke-width:1" marker-end="url(#f2002-a)"/><line x1="220.0" y1="320.0" x2="220.0" y2="12.0" class="s-line" style="stroke-width:1" marker-end="url(#f2002-a)"/><path d="M172.5,248.3 L180.5,252.4 L188.8,255.7 L197.5,258.3 L206.3,260.0 L210.7,260.5 L219.7,261.0 L228.7,260.6 L237.6,259.4 L242.0,258.4 L250.6,255.9 L259.0,252.6 L267.0,248.6 L274.6,243.7 L281.7,238.2 L288.3,232.1 L294.2,225.3 L299.5,218.0 L301.8,214.2 L306.0,206.3 L309.5,198.0 L312.1,189.4 L313.9,180.6 L314.8,171.6 L314.9,162.6 L314.2,153.7 L312.6,144.8 L311.5,140.5 L308.7,131.9 L305.1,123.7 L300.7,115.8 L298.2,112.1 L292.8,104.9" class="s-acc" style="stroke-width:2.2" marker-end="url(#f2002-b)"/><path d="M296.9,110.2 L293.3,105.6 L289.6,101.3 L285.5,97.2 L281.3,93.4 L276.8,89.8 L272.1,86.6 L267.2,83.6 L262.1,80.9 L256.9,78.5 L251.6,76.4 L246.1,74.7 L240.6,73.3 L234.9,72.2 L229.3,71.5 L223.5,71.1 L217.8,71.0 L212.1,71.3 L206.4,72.0 L200.7,73.0 L195.2,74.3 L189.7,76.0 L184.3,78.0 L179.1,80.3 L174.0,82.9 L169.0,85.8 L164.3,89.0 L159.8,92.5 L155.4,96.3 L151.4,100.3 L147.5,104.6 L143.9,109.1 L140.6,113.8 L137.6,118.6 L134.9,123.7 L132.5,128.9 L130.5,134.2 L128.7,139.7 L127.3,145.3 L126.2,150.9 L125.5,156.6 L125.1,162.3 L125.0,168.0 L125.3,173.7 L126.0,179.4 L126.9,185.1 L128.3,190.7 L129.9,196.2 L131.9,201.5 L134.2,206.8 L136.8,211.9 L139.7,216.8 L142.9,221.6 L146.4,226.1 L150.2,230.4 L154.2,234.5 L158.5,238.4 L162.9,242.0 L167.6,245.3 L172.5,248.3" class="s-acc" style="stroke-width:2.2"/><line x1="215.0" y1="275.0" x2="225.0" y2="285.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="285.0" x2="225.0" y2="275.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="237.0" x2="225.0" y2="247.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="247.0" x2="225.0" y2="237.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="199.0" x2="225.0" y2="209.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="209.0" x2="225.0" y2="199.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="161.0" x2="225.0" y2="171.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="171.0" x2="225.0" y2="161.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="123.0" x2="225.0" y2="133.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="133.0" x2="225.0" y2="123.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="85.0" x2="225.0" y2="95.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="95.0" x2="225.0" y2="85.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="47.0" x2="225.0" y2="57.0" class="s-acc2" style="stroke-width:2.4"/><line x1="215.0" y1="57.0" x2="225.0" y2="47.0" class="s-acc2" style="stroke-width:2.4"/><line x1="153.0" y1="161.0" x2="163.0" y2="171.0" class="s-line" style="stroke-width:2.4"/><line x1="153.0" y1="171.0" x2="163.0" y2="161.0" class="s-line" style="stroke-width:2.4"/><line x1="277.0" y1="161.0" x2="287.0" y2="171.0" class="s-line" style="stroke-width:2.4"/><line x1="277.0" y1="171.0" x2="287.0" y2="161.0" class="s-line" style="stroke-width:2.4"/><text x="282.0" y="188.0" class="t-math" text-anchor="middle"><tspan font-style="italic">ω</tspan></text><text x="158.0" y="188.0" class="t-math" text-anchor="middle">−<tspan font-style="italic">ω</tspan></text><text x="233.0" y="133.0" class="t-math" text-anchor="start" style="font-size:14px">i2π<tspan font-style="italic">T</tspan></text><text x="233.0" y="95.0" class="t-math" text-anchor="start" style="font-size:14px">i4π<tspan font-style="italic">T</tspan></text><text x="233.0" y="57.0" class="t-math" text-anchor="start" style="font-size:14px">i6π<tspan font-style="italic">T</tspan></text><text x="426.0" y="156.0" class="t-math" text-anchor="end" style="font-size:14px">Re <tspan font-style="italic">z</tspan></text><text x="230.0" y="22.0" class="t-math" text-anchor="start" style="font-size:14px">Im <tspan font-style="italic">z</tspan></text><text x="300.4" y="93.6" class="t-math acc" text-anchor="start"><tspan font-style="italic">C</tspan><tspan dy="4" style="font-size:10px">2</tspan><tspan dy="-4">​</tspan></text><text x="331.0" y="226.0" class="t" text-anchor="start">coth의 극</text><line x1="327.0" y1="222.0" x2="230.0" y2="205.0" class="s-faint"/><text x="331.0" y="258.0" class="t" text-anchor="start">1/(<tspan font-style="italic">ω</tspan><tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan> − <tspan font-style="italic">z</tspan><tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan>)의 극</text><line x1="327.0" y1="250.0" x2="288.0" y2="173.0" class="s-faint"/></svg>
+      <figcaption><b>그림 20-2.</b> 증명의 윤곽 \(C_2\). 허수축 위의 극은 간격 \(2\pi T\)로 늘어선 \(\coth\)의 극이고, 실수축 위의 둘은 \(\omega^2 - z^2\)이 0이 되는 자리다. 원을 키우면 적분이 0으로 가므로 허수축의 유수를 모두 더한 것은 실수축의 두 유수의 합에 음의 부호를 붙인 것과 같다.</figcaption>
+    </figure>
+
+    <p>합을 적분으로 바꾸는 이 수법은 <a href="../../math-phys/chapters/ch19.html#prob-cot-sum">수리물리학 19장의 \(\cot\) 합</a>과 같고, 양자역학 18장은 <a href="../../qm-grad/chapters/ch18.html#eq-thermal-position-variance">같은 값</a>을 진동자에서 썼다. 여기서 눈여겨볼 것은 결과의 꼴이다. 1은 온도가 없고, 나머지는 \(T \to 0\)에서 지수로 사라진다. \(\int\tfrac{dk^4}{2\pi}\tfrac1{(k^4)^2 + \omega^2} = \tfrac1{2\omega}\)이므로 1은 바로 진공의 적분이다.</p>
+    <div class="formula" id="eq-vacuum-thermal-split">\[ \begin{aligned} T\sum_n\frac1{\omega_n^2 + \omega^2} = {}&\underbrace{\int\!\frac{dk^4}{2\pi}\frac1{(k^4)^2 + \omega^2}}_{\text{진공의 몫}} \\[10pt] &\pm \underbrace{\frac{n_{\mathrm{B,F}}(\omega)}\omega}_{\text{온도의 몫}} \end{aligned} \]<div class="where">위의 부호는 보손, 아래는 페르미온. \(\omega \gg T\)이면 온도의 몫은 \(e^{-\omega/T}\)이므로 운동량 적분의 큰 \(\lvert\mathbf k\rvert\) 쪽에 아무 발산도 더하지 않는다.</div></div>
+    <p>온도는 이미 떠 있는 입자가 더하는 몫으로 들어온다. 보손이 이미 \(n_{\mathrm B}\)개 있으면 새로 만드는 일이 더 쉬워지고(유도 방출), 페르미온이 자리를 차지하고 있으면 그만큼 막힌다. 그래서 부호가 다르다.</p>
+
+    <div class="box ex" id="ex-two-propagator-frequency-sum"><div class="box-h">전파 함수 둘의 합과 영 모드의 몫</div>
+      <p>(가) 바깥 운동량이 0인 거품 도형에 나오는 \(T\sum_n\tfrac1{(\omega_n^2 + \omega^2)^2}\)을 보손에서 구하라. (나) \(\omega = 0.1\,T\)일 때 식 <a class="ref" href="#eq-matsubara-sum-boson"></a>과 (가)에서 \(n = 0\)인 항 하나가 차지하는 몫은?</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-matsubara-sum-boson"></a>을 \(-\tfrac{\partial}{\partial(\omega^2)} = -\tfrac1{2\omega}\tfrac{\partial}{\partial\omega}\)로 미분한다. \(n_{\mathrm B}' = -\tfrac1Tn_{\mathrm B}(1 + n_{\mathrm B})\)이므로</p>
+      <div class="formula" id="eq-two-propagator-sum">\[ \begin{aligned} T\sum_n\frac1{(\omega_n^2 + \omega^2)^2} = {}&\frac{1 + 2n_{\mathrm B}}{4\omega^3} \\[10pt] &+ \frac{n_{\mathrm B}(1 + n_{\mathrm B})}{2\omega^2T} \end{aligned} \]</div>
+      <p>이다. (나) \(T = 1\)로 두면 한 겹의 합은 \(5\coth0.05 = 100.083\)이고 \(n = 0\) 항은 \(1/\omega^2 = 100\)이다. (가)는 \(n_{\mathrm B} = 9.508\)에서 \(5004.2 + 4995.8 = 10000.0\)이고 \(n = 0\) 항은 \(1/\omega^4 = 10000\)이다. 몫은 99.9%와 거의 100%다.</p>
+      <p><b>확인.</b> \(n \ne 0\)인 항은 \(\omega \to 0\)에서도 유한해 (가)에서 \(2\sum_{n\ge1}\tfrac1{(2\pi n)^4} = \tfrac1{720}\)밖에 되지 않는다.</p>
+      <p><b>어디에 쓰이나.</b> \(\omega \ll T\)이면 무한한 합이 사실상 항 하나다. 전파 함수가 많아질수록 더 그렇다. 7절의 차원 축소가 이 관찰을 이론으로 만든다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 20.4 -->
+  <section id="s4">
+    <h2>자유 기체</h2>
+
+    <p>1900년의 물리학이 풀지 못한 문제는 뜨거운 화덕 속의 빛이었다. 전자기학 8장은 <a href="../../em-grad/chapters/ch08.html#prob-cavity-mode-count">상자 속의 모드를 셌고</a>, 양자역학 18장은 거기에 모드마다의 에너지를 곱해 <a href="../../qm-grad/chapters/ch18.html#ex-black-body-radiation">빛의 에너지 밀도</a>를 얻었다. 이 절은 같은 합을 자유 에너지로 다시 한다. 그러면 압력이 곧바로 나오고 페르미온도 같은 줄에서 계산된다. 답은 \(T^4\)에 숫자 하나를 곱한 것이고, 그 숫자를 손으로 구한다. 초기 우주의 팽창 속도부터 별의 밝기까지 이 숫자로 정해진다.</p>
+
+    <h3 id="s4-modes">모드를 더한다</h3>
+
+    <p>부피 \(\mathcal V\)에는 운동량 공간의 \(d^3k\)마다 모드가 \(\mathcal Vd^3k/(2\pi)^3\)개 있다. 자유장의 \(\mathcal Z\)는 모드마다의 곱이므로 \(F\)는 식 <a class="ref" href="#eq-single-mode-free-energy"></a>의 합이다. 자유도 하나의 밀도를 적으면 다음과 같다.</p>
+    <div class="formula" id="eq-free-energy-mode-integral">\[ \begin{aligned} \mathcal F_{\mathrm B} &= \int\!\frac{d^3k}{(2\pi)^3}\Big[\frac\omega2 + T\ln\big(1 - e^{-\omega/T}\big)\Big] \\[10pt] \mathcal F_{\mathrm F} &= -\!\int\!\frac{d^3k}{(2\pi)^3}\Big[\frac\omega2 + T\ln\big(1 + e^{-\omega/T}\big)\Big] \end{aligned} \]<div class="where">\(\omega = \sqrt{\mathbf k^2 + m^2}\). 자유도는 스칼라 1, 광자 2, 디랙장 4(입자와 반입자, 스핀 둘)</div></div>
+    <p>경로적분으로도 같다. 가우스 적분은 \(\tfrac12T\sum_n\ln(\omega_n^2 + \omega^2)\)를 주고, 이것을 \(\omega^2\)으로 미분하면 식 <a class="ref" href="#eq-matsubara-sum-boson"></a>의 절반 \(\tfrac1{4\omega}(1 + 2n_{\mathrm B})\)이다. 다시 적분하면 \(\tfrac\omega2 + T\ln(1 - e^{-\omega/T})\)와 \(\omega\)에 기대지 않는 상수가 나오고, 상수는 앞에서 말한 대로 대각합이 정한다.</p>
+    <p>첫 항은 온도와 무관한 진공의 에너지다. 부피당 에너지를 진공에서부터 재면 사라진다. 배경장이 있으면 그럴 수 없다. 그때 첫 항은 <a href="ch07.html#eq-potential-zero-point-sum">7장의 1루프 퍼텐셜</a>이고, 6절에서 둘을 함께 쓴다. 지금은 둘째 항만 계산한다.</p>
+
+    <div class="box calc" id="calc-free-energy-boson"><div class="box-h">질량 없는 기체의 자유 에너지</div>
+      <p>\(m = 0\)이면 \(\omega = k\)다. 자유도 하나의 온도의 몫을 보손과 페르미온에서 구한다.</p>
+      <p><b>계산.</b> (1) <i>각도와 단위.</i> \(d^3k = 4\pi k^2dk\)이고 \(x = k/T\)로 두면 \(T\)가 모두 밖으로 나온다.</p>
+      <div class="formula">\[ \mathcal F_{\mathrm B} = \frac{T^4}{2\pi^2}\int_0^\infty x^2\ln(1 - e^{-x})\,dx \]</div>
+      <p>(2) <i>로그를 편다.</i> \(\ln(1 - e^{-x}) = -\sum_{j\ge1}\tfrac{e^{-jx}}j\)이고 \(\int_0^\infty x^2e^{-jx}dx = \tfrac2{j^3}\)이다.</p>
+      <div class="formula">\[ \int_0^\infty x^2\ln(1 - e^{-x})\,dx = -2\sum_{j\ge1}\frac1{j^4} = -\frac{\pi^4}{45} \]</div>
+      <p>여기서 \(\zeta(4) = \tfrac{\pi^4}{90}\)을 썼다.</p>
+      <p>(3) <i>페르미온.</i> \(-\ln(1 + e^{-x}) = \sum_{j\ge1}\tfrac{(-1)^j}je^{-jx}\)이므로 합이 \(2\sum_j\tfrac{(-1)^j}{j^4}\)로 바뀐다. 짝수 \(j\)의 합은 \(\tfrac1{16}\zeta(4)\), 홀수의 합은 \(\tfrac{15}{16}\zeta(4)\)이므로 이것은 \(-2\cdot\tfrac{14}{16}\zeta(4) = -\tfrac78\cdot\tfrac{\pi^4}{45}\)이다.</p>
+      <p>(4) <i>모은다.</i> \(\tfrac1{2\pi^2}\cdot\tfrac{\pi^4}{45} = \tfrac{\pi^2}{90} = 0.109662\)이다.</p>
+      <div class="formula" id="eq-free-boson-free-energy">\[ \mathcal F_{\mathrm B} = -\frac{\pi^2}{90}\,T^4 \]</div>
+      <div class="formula" id="eq-free-fermion-free-energy">\[ \mathcal F_{\mathrm F} = -\frac78\,\frac{\pi^2}{90}\,T^4 \]</div>
+      <p class="calc-result"><b>결과.</b> \(\mathcal F/T^4\)은 보손 \(-\dfrac{\pi^2}{90} = -0.109662\), 페르미온 \(-\dfrac{7\pi^2}{720} = -0.095954\)이고 비는 \(\dfrac78\)이다.</p>
+      <p><b>확인.</b> 다른 길로 에너지를 구한다. \(\rho = \int\tfrac{d^3k}{(2\pi)^3}\,k\,n_{\mathrm B} = \tfrac{T^4}{2\pi^2}\Gamma(4)\zeta(4) = \tfrac{\pi^2T^4}{30}\)이다. 식 <a class="ref" href="#eq-free-energy-definition"></a>에서 \(\rho = \mathcal F - T\partial_T\mathcal F = -3\mathcal F\)이므로 맞는다. 숫자는 6절의 <a class="ref" href="#code-thermal-potential"></a>가 적분으로 다시 얻는다.</p>
+    </div>
+
+    <p>압력은 \(P = -\mathcal F\), 에너지 밀도는 \(\rho = 3P\), 엔트로피 밀도는 \(4P/T\)다. \(P = \rho/3\)은 질량 없는 입자의 기체라면 언제나 성립한다. 온도밖에 크기를 정할 것이 없으므로 \(\mathcal F \propto T^4\)이고, 그것만으로 \(\rho = 3P\)가 따라 나온다.</p>
+
+    <div class="box ex" id="ex-blackbody-photon-gas"><div class="box-h">흑체 복사</div>
+      <p>광자의 편광은 둘이다. (가) 온도 \(T\)의 빛의 에너지 밀도와 광자의 수 밀도를 구하라. (나) 뜨거운 물체의 구멍에서 단위 넓이, 단위 시간에 나오는 에너지를 SI 단위로 구하라. (다) 태양 표면(5772 K)과 우주 배경 복사(약 2.7 K)에서 값을 어림하라.</p>
+      <p><b>풀이.</b> (가) 자유도가 둘이므로 \(\rho = 2\cdot\tfrac{\pi^2}{30}T^4\)이다. 수는 \(2\int\tfrac{d^3k}{(2\pi)^3}n_{\mathrm B} = \tfrac{T^3}{\pi^2}\Gamma(3)\zeta(3)\)이다.</p>
+      <div class="formula" id="eq-photon-gas-energy">\[ \begin{aligned} \rho_\gamma &= \frac{\pi^2}{15}\,T^4 \\[10pt] N_\gamma/\mathcal V &= \frac{2\zeta(3)}{\pi^2}\,T^3 \end{aligned} \]</div>
+      <p>(나) 구멍 쪽으로 가는 빛은 절반이고 그 법선 속도의 평균은 \(\tfrac c2\)이므로 흐름은 \(\tfrac c4\rho_\gamma\)다. \(\rho_\gamma\)의 차원을 J/m³으로 맞추려면 \((\hbar c)^3\)으로 나눈다.</p>
+      <div class="formula" id="eq-photon-gas-flux">\[ \begin{gathered} \frac c4\,\frac{\pi^2(k_{\mathrm B}T)^4}{15(\hbar c)^3} = \sigma_{\mathrm{SB}}T^4 \\[10pt] \sigma_{\mathrm{SB}} = \frac{\pi^2k_{\mathrm B}^4}{60\hbar^3c^2} \\ = 5.670\times10^{-8}\ \mathrm{W\,m^{-2}K^{-4}} \end{gathered} \]</div>
+      <p>(다) 태양 표면에서 \(\rho_\gamma = 0.84\) J/m³, 흐름은 \(6.3\times10^7\) W/m²다. 배경 복사는 2.725 K를 넣으면 1 cm³에 광자가 411개, \(\rho_\gamma = 4.2\times10^{-14}\) J/m³다.</p>
+      <p><b>확인.</b> \(h = 2\pi\hbar\)를 넣으면 \(\sigma_{\mathrm{SB}}\)는 수리물리학 11장의 <a href="../../math-phys/chapters/ch11.html#eq-stefan-boltzmann">슈테판-볼츠만 상수</a>와 같다. \(k\)로 적분하기 전의 식은 양자역학 18장의 <a href="../../qm-grad/chapters/ch18.html#eq-black-body-density">빛의 에너지 밀도</a>다. 4장의 공변 양자화에서는 광자장의 성분이 넷인데도 둘만 셌다. <a href="ch04.html#thm-gupta-bleuler-physical-space">물리적 상태의 에너지에는 가로 광자만</a> 남기 때문이다.</p>
+      <p><b>어디에 쓰이나.</b> 별의 밝기에서 반지름을 재고, 초기 우주의 팽창 속도를 정한다. 뒤의 것은 <a class="ref" href="#prob-relativistic-degrees-of-freedom"></a>이 다룬다.</p>
+    </div>
+
+    <div class="box ex" id="ex-thermal-casimir-duality"><div class="box-h">옆으로 읽은 카시미르 에너지</div>
+      <p>1+1차원의 질량 없는 스칼라 기체가 길이 \(L\)의 관에 있다. (가) \(F/L\)을 구하라. (나) 3장에서 둘레 \(\ell\)인 원 위의 진공 에너지는 <a href="ch03.html#prob-casimir-periodic">\(-\tfrac\pi{6\ell}\)</a>였다. 둘의 관계는?</p>
+      <p><b>풀이.</b> (가) \(d^3k/(2\pi)^3\)이 \(dk/(2\pi)\)로 바뀌고 \(k\)의 부호가 둘이다.</p>
+      <div class="formula" id="eq-one-dimensional-gas">\[ \begin{aligned} \frac FL &= \frac{T^2}\pi\int_0^\infty\ln(1 - e^{-x})\,dx \\[10pt] &= -\frac{T^2}\pi\,\zeta(2) = -\frac\pi6\,T^2 \end{aligned} \]</div>
+      <p>(나) 유클리드 경로적분은 둘레 \(1/T\)와 길이 \(L\)인 원통 위의 적분이고, 어느 축을 시간이라 부를지는 우리가 고른다. \(L\) 쪽을 시간으로 읽으면 둘레 \(\ell = 1/T\)인 원 위의 이론이 오래 흐른 것이라 \(\mathcal Z = e^{-LE_0(\ell)}\)이다. 같은 \(\mathcal Z\)가 \(e^{-F/T}\)이므로 \(F/L = T\,E_0(1/T) = -\tfrac\pi6T^2\)이다.</p>
+      <p><b>확인.</b> 적분 하나와 발산하는 합의 유한한 부분이라는 서로 다른 계산이 같은 값을 주었다.</p>
+      <p><b>어디에 쓰이나.</b> 온도는 유클리드 시공간의 한 방향을 만 것일 뿐이라는 말이 숫자로 확인된 셈이다. 공간을 말면 카시미르 힘, 시간을 말면 흑체 복사다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 20.5 -->
+  <section id="s5">
+    <h2>열적 질량</h2>
+
+    <p>유리 속의 빛이 느려지듯, 기체 속을 지나는 입자는 진공에서와 다르게 움직인다. 둘레의 입자가 그것을 끊임없이 앞으로 산란시키고, 그 효과가 쌓여 질량이 바뀐 것처럼 보인다. 이 값은 뜨거운 플라스마에서 힘이 얼마나 멀리 미치는지, 초기 우주에서 대칭이 언제 깨졌는지를 정한다. 가장 단순한 경우가 \(\varphi^4\) 모형의 <a href="ch05.html#ex-first-order-mass-shift">올챙이</a>다. 진공에서는 발산하는 상수라 반대항에 묻혀 버렸던 도형이, 온도를 켜면 유한하고 잴 수 있는 값을 남긴다. 그리고 다음 차수를 보려는 순간 섭동론이 처음으로 삐걱댄다.</p>
+
+    <h3 id="s5-tadpole">올챙이에서 온도의 몫만 남는다</h3>
+
+    <p>작용의 퍼텐셜은 \(V = \tfrac12m^2\varphi^2 + \tfrac\lambda{24}\varphi^4\)이고, 자연의 특정한 입자를 그린 것이 아닌 모형이다. 자체 에너지 \(\Sigma\)는 <a href="ch07.html#eq-exact-propagator-self-energy">7장</a>처럼 \(k^2 + m^2 + \Sigma\)의 자리에 놓인다.</p>
+
+    <div class="box thm" id="thm-thermal-mass-phi4"><div class="box-h"><span>\(\varphi^4\) 이론의 열적 질량</span></div>
+      <p>\(m \ll T\)인 \(\varphi^4\) 이론에서 질량의 제곱은 \(\lambda\)의 첫 차수에서 다음만큼 커진다.</p>
+      <div class="formula" id="eq-thermal-mass-phi4">\[ m_{\mathrm{th}}^2 = \frac{\lambda T^2}{24} \]</div>
+      <p>자외선 발산은 온도와 무관하고, \(T = 0\)에서 정한 반대항이 그대로 지운다.</p>
+    </div>
+    <p><b>유도.</b> (1) <i>도형과 규칙.</i> \(\lambda\)의 1차는 올챙이 하나다. 대칭 인자 \(\tfrac12\), 꼭짓점 \(-\lambda\), 그리고 \(-\Sigma\)가 도형의 값이므로 부호가 지워진다. 진공의 식 <a href="ch07.html#eq-one-loop-self-energy-phi4">\(\Sigma = \tfrac\lambda2I_1\)</a>에 식 <a class="ref" href="#eq-thermal-replacement"></a>의 바꿈만 넣는다.</p>
+    <div class="formula" id="eq-thermal-self-energy">\[ \Sigma = \frac\lambda2\,T\sum_n\int\!\frac{d^3k}{(2\pi)^3}\frac1{\omega_n^2 + \mathbf k^2 + m^2} \]</div>
+    <p>바깥 운동량이 들어 있지 않으므로 이 도형은 순전히 질량의 이동이다. 고리에 전파 함수가 하나뿐이라 파인만 매개변수와 운동량의 이동은 필요 없다.</p>
+    <p>(2) <i>진동수의 합.</i> \(\omega = \sqrt{\mathbf k^2 + m^2}\)로 두고 식 <a class="ref" href="#eq-vacuum-thermal-split"></a>를 쓴다.</p>
+    <div class="formula" id="eq-thermal-tadpole-split">\[ \begin{aligned} \Sigma &= \frac\lambda2\,I_1(m^2) + \frac\lambda2\,\Theta(m, T) \\[10pt] \Theta &= \int\!\frac{d^3k}{(2\pi)^3}\,\frac{n_{\mathrm B}(\omega)}\omega \end{aligned} \]</div>
+    <p>(3) <i>극.</i> \(I_1\)은 9장의 적분표 그대로다. \(d = 4 - \varepsilon\)에서 \(-\tfrac{m^2}{8\pi^2\varepsilon}\)의 극이 있고, \(T\)는 어디에도 없다. 그래서 <a href="ch10.html#eq-phi4-self-energy-one-loop">10장</a>이 진공에서 정한 질량의 반대항이 이것을 지운다. 온도마다 새 반대항이 필요했다면 이론은 쓸모가 없었을 것이다. \(\Theta\)는 큰 \(k\)에서 \(e^{-k/T}\)로 줄어 유한하다.</p>
+    <p>(4) <i>유한 부분.</i> \(m \ll T\)이면 \(\Theta\)의 \(m\)을 버린다. 남는 적분을 손으로 계산하면 <a class="ref" href="#calc-thermal-mass"></a>에서 \(\Theta = \tfrac{T^2}{12}\)이고 정리의 식이 된다. 버린 항은 상대적으로 \(\tfrac{3m}{\pi T}\)의 크기이고 다음 절에서 구한다.</p>
+
+    <div class="box calc" id="calc-thermal-mass"><div class="box-h">온도의 몫 하나: 열적 질량의 숫자</div>
+      <p>질량을 버린 \(\Theta = \int\tfrac{d^3p}{(2\pi)^3}\tfrac{n_{\mathrm B}(p)}p\)와 \(m_{\mathrm{th}}^2\)를 구한다.</p>
+      <p><b>계산.</b> (1) <i>각도와 단위.</i> \(d^3p = 4\pi p^2dp\), \(x = p/T\)이다.</p>
+      <div class="formula">\[ \Theta = \frac{T^2}{2\pi^2}\int_0^\infty\frac{x\,dx}{e^x - 1} \]</div>
+      <p>(2) <i>등비급수.</i> \(\tfrac1{e^x - 1} = \sum_{j\ge1}e^{-jx}\)이고 \(\int_0^\infty xe^{-jx}dx = \tfrac1{j^2}\)이므로 적분은 \(\zeta(2) = \tfrac{\pi^2}6\)이다.</p>
+      <div class="formula" id="eq-thermal-tadpole-integral">\[ \int\!\frac{d^3p}{(2\pi)^3}\,\frac{n_{\mathrm B}(p)}p = \frac{T^2}{12} \]</div>
+      <p>(3) <i>질량.</i> \(m_{\mathrm{th}}^2 = \tfrac\lambda2\cdot\tfrac{T^2}{12} = \tfrac{\lambda T^2}{24}\)이다.</p>
+      <p>(4) <i>크기.</i> \(\lambda = 0.1\)이면 \(m_{\mathrm{th}} = 0.0645\,T\), \(\lambda = 1\)이면 \(0.204\,T\)다.</p>
+      <p class="calc-result"><b>결과.</b> \(\Theta = \dfrac{T^2}{12} = 0.083333\,T^2\)이고 \(m_{\mathrm{th}}^2 = \dfrac{\lambda T^2}{24}\)이다.</p>
+      <p><b>확인.</b> \(\Theta\)는 \(\langle\varphi^2\rangle_T\)에서 진공의 값을 뺀 것이고, 2절에서 거울상을 더해 얻은 <a class="ref" href="#ex-image-sum-massless-scalar"></a>의 (다)와 같다. 진동수를 더하는 길과 거울상을 더하는 길이 한곳에서 만났다.</p>
+    </div>
+
+    <div class="box code" id="code-matsubara-sum" data-run="python" data-packages="numpy scipy" data-check="calc-thermal-mass"><div class="box-h">진동수를 직접 더하고, 질량이 있는 적분으로 넓힌다</div>
+      <p>손으로 얻은 \(\tfrac1{12}\)을 수치 적분으로 확인하고, 식 <a class="ref" href="#eq-matsubara-sum-boson"></a>과 식 <a class="ref" href="#eq-matsubara-sum-fermion"></a>의 왼쪽을 항마다 더해 닫힌 꼴과 견준다. 그다음 \(m \ne 0\)인 \(\Theta\)를 구해 6절의 높은 온도 전개와 비교한다.</p>
+      <pre><code class="language-python"># 유클리드, hbar = c = k_B = 1. 자유 실수 스칼라장, 온도 T = 1
+import numpy as np
+from scipy.integrate import quad
+
+def direct_sum(w, N, odd=0):
+    """T sum_n 1/(w_n^2 + w^2), w_n = (2n + odd) pi T를 차례로 더한다"""
+    n = np.arange(-N, N + 1 - odd)
+    wn = (2 * n + odd) * np.pi
+    return np.sum(1 / (wn**2 + w**2))
+
+def n_B(w):
+    return 1 / np.expm1(w)
+
+def n_F(w):
+    return 1 / (np.exp(w) + 1)
+
+def thermal(m):
+    """int d^3p/(2 pi)^3 n_B(w)/w, 온도의 제곱 단위"""
+    f = lambda p: p**2 * n_B(np.hypot(p, m)) / np.hypot(p, m)
+    return (quad(f, 0, 1)[0] + quad(f, 1, 60)[0]) / (2 * np.pi**2)
+
+# 1. 손 계산 20.2 재현: 질량 0이면 1/12, 열적 질량은 lambda/24
+I0 = thermal(1e-9)
+assert abs(I0 - 1 / 12) &lt; 1e-9
+assert abs(I0 / 2 - 1 / 24) &lt; 1e-9
+print(f"thermal(0) = {I0:.8f},  1/12 = {1/12:.8f}")
+
+# 2. 진동수의 합을 직접 더한다 (omega = 0.5)
+w = 0.5
+boson = (1 + 2 * n_B(w)) / (2 * w)
+fermion = (1 - 2 * n_F(w)) / (2 * w)
+print("    N     boson    fermion   tail*2pi^2*N")
+for N in (10, 100, 1000):
+    b, f = direct_sum(w, N), direct_sum(w, N, odd=1)
+    print(f"{N:5d}  {b:.6f}  {f:.6f}   {(boson - b)*2*np.pi**2*N:.4f}")
+print(f"closed {boson:.6f}  {fermion:.6f}")
+zero_mode = 1 / w**2
+print(f"n = 0 share of boson sum: {zero_mode / boson:.4f}")
+
+# 3. 질량이 있을 때의 열 적분과 높은 온도 전개
+def expand(m, log_term):
+    out = 1 / 12 - m / (4 * np.pi)
+    c = np.log(m / (4 * np.pi)) + np.euler_gamma - 0.5
+    return out - log_term * m**2 / (8 * np.pi**2) * c
+
+print("  m/T   integral   2 terms   3 terms")
+for m in (0.05, 0.2, 1.0):
+    print(f"{m:5.2f}   {thermal(m):.6f}  {expand(m, 0):.6f}"
+          f"  {expand(m, 1):.6f}")
+
+# 검산: 닫힌 꼴, 꼬리, 본문의 두 값
+tail = 1 / (2 * np.pi**2 * 1000.5)
+assert abs(direct_sum(w, 1000) + tail - boson) &lt; 1e-9
+tail_f = 1 / (2 * np.pi**2 * 1000)
+assert abs(direct_sum(w, 1000, 1) + tail_f - fermion) &lt; 1e-9
+assert abs(thermal(0.05) - 0.07953) &lt; 5e-6
+assert abs(expand(0.05, 0) - 0.07935) &lt; 5e-6
+assert abs(thermal(0.05) - expand(0.05, 1)) &lt; 1e-8</code></pre>
+      <pre class="code-out"><code>thermal(0) = 0.08333333,  1/12 = 0.08333333
+    N     boson    fermion   tail*2pi^2*N
+   10  4.078167  0.239857   0.9516
+  100  4.082484  0.244412   0.9950
+ 1000  4.082938  0.244868   0.9995
+closed 4.082988  0.244919
+n = 0 share of boson sum: 0.9797
+  m/T   integral   2 terms   3 terms
+ 0.05   0.079527  0.079354  0.079527
+ 0.20   0.069476  0.067418  0.069476
+ 1.00   0.034929  0.003756  0.034834</code></pre>
+      <p class="code-note">합은 느리게 모인다. \(\lvert n\rvert \le N\)까지 더하면 \(\tfrac1{2\pi^2NT}\)이 모자라고, 마지막 세로줄이 1로 가는 것이 그 확인이다. \(\omega = 0.5\,T\)에서 이미 \(n = 0\) 한 항이 98%를 차지한다. 마지막 표의 두 항은 \(\tfrac1{12} - \tfrac m{4\pi T}\)이고, 세 항은 로그 항까지 넣은 것이다. \(m = 0.05\,T\)이면 두 항만으로 0.2% 안에서 맞지만 \(m = T\)이면 두 항은 열 배 가까이 틀린다.</p>
+    </div>
+
+    <h3 id="s5-ring">왜 다시 더해야 하는가</h3>
+
+    <p>다음 차수를 보자. 질량 없는 이론에서 올챙이의 고리에 올챙이를 하나 더 달면 전파 함수가 하나 늘어 \(T\sum_n\int d^3k\,\tfrac1{(\omega_n^2 + \mathbf k^2)^2}\)이 나온다. \(n = 0\)인 항은 \(\int d^3k/\mathbf k^4\)이고 \(\mathbf k \to 0\)에서 발산한다. 올챙이를 \(N\)개 달면 \(\int d^3k/\mathbf k^{2N + 2}\)로 더 심해진다. 진공에서는 \(\int d^4k\)가 막아 주던 발산이 시간 방향이 말리면서 드러났다. 그러나 원인을 알면 처방도 보인다. 입자가 이미 \(m_{\mathrm{th}}\)를 얻었는데 전파 함수에는 그것을 넣지 않은 것이 잘못이다. 올챙이를 단 고리를 모두 더하면 등비급수가 된다.</p>
+    <div class="formula">\[ \frac1{k^2} - \frac{M^2}{k^4} + \frac{M^4}{k^6} - \cdots = \frac1{k^2 + M^2} \]</div>
+    <p>그래서 고리 안의 질량을 구하려는 질량 \(M\) 자신으로 두고 방정식을 푼다.</p>
+    <div class="formula" id="eq-thermal-gap-equation">\[ \begin{aligned} M^2 &= \frac\lambda2\,\Theta(M, T) \\[10pt] &= \frac{\lambda T^2}{24}\Big[1 - \frac{3M}{\pi T} + \cdots\Big] \end{aligned} \]<div class="where">\(m = 0\). 둘째 줄은 \(\Theta = \tfrac{T^2}{12} - \tfrac{MT}{4\pi} + \cdots\)를 넣은 것이다. 이 전개는 다음 절에서 유도한다. 진공의 몫 \(\tfrac\lambda2I_1(M^2)\)은 \(M^2\)의 \(\lambda/(32\pi^2)\)배에 로그를 곱한 크기라 뺐다.</div></div>
+    <p>이 일을 <span class="term">고리 사슬의 재합</span> <span class="en">(ring resummation)</span>이라 한다. 가장 심한 적외선 발산이 이 도형들에서 나오고 이 합으로 모두 사라진다는 것은 여기서 증명하지 않고 받아들인다. 자세한 계산은 <a href="https://arxiv.org/abs/1701.01554">라이네와 부오리넨의 강의록</a> <span class="en">(Laine, Vuorinen)</span>에 있다.</p>
+
+    <div class="box ex" id="ex-thermal-mass-nonanalytic"><div class="box-h"><span>\(\lambda^{3/2}\)이라는 차수</span></div>
+      <p>(가) 식 <a class="ref" href="#eq-thermal-gap-equation"></a>을 \(\lambda\)의 다음 차수까지 풀어라. (나) \(\lambda = 0.1\)과 1에서 보정은 몇 %인가?</p>
+      <p><b>풀이.</b> (가) 괄호 속의 \(M\)에 앞선 답 \(T\sqrt{\lambda/24}\)를 넣는다.</p>
+      <div class="formula" id="eq-ring-resummed-mass">\[ M^2 = \frac{\lambda T^2}{24}\Big[1 - \frac3\pi\sqrt{\frac\lambda{24}} + O(\lambda)\Big] \]</div>
+      <p>(나) \(\tfrac3\pi\sqrt{\lambda/24}\)는 \(\lambda = 0.1\)에서 0.062, \(\lambda = 1\)에서 0.195다. \(M^2\)이 6%와 19% 작아진다.</p>
+      <p><b>확인.</b> 방정식을 수치로 풀면 <a class="ref" href="#prob-code-gap-equation"></a>에서 \(\lambda = 1\)일 때 \(M = 0.187\,T\)다. 첫 차수는 \(0.204\,T\), (가)는 \(0.183\,T\)다.</p>
+      <p><b>어디에 쓰이나.</b> 보정이 \(\lambda\)가 아니라 \(\lambda^{3/2}\)에 비례한다. 파인만 도형은 \(\lambda\)의 정수 차수만 주므로, 도형을 무한히 많이 더하지 않고는 이 항을 볼 수 없다. 진공에서 보정의 크기는 \(\lambda/(16\pi^2)\)이었는데 \(\lambda = 1\)에서 19%라는 것은 온도가 섭동론을 훨씬 느리게 수렴하게 만든다는 경고다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 20.6 -->
+  <section id="s6">
+    <h2>유한 온도 유효 퍼텐셜과 대칭 회복</h2>
+
+    <p>자석을 달구면 어느 온도에서 자성을 잃는다. 줄을 맞추던 스핀이 흩어져 방향의 대칭이 되살아나는 것이다. 장도 그럴까? <a href="ch01.html#def-on-sigma-model">1장</a>부터 써 온 \(O(N)\) 모형의 진공은 \(\lvert\phi\rvert = v\)인 점에 내려앉아 대칭을 깼다. 그 골짜기의 모양은 <a href="ch07.html#def-effective-potential-field">7장의 유효 퍼텐셜</a>이 알려 주는데, 그것은 \(T = 0\)의 에너지였다. 온도가 있으면 에너지 대신 자유 에너지를 가장 작게 해야 한다. 이 절은 앞 절의 열 적분 하나로 퍼텐셜이 온도에 따라 어떻게 변하는지 구하고, 골짜기가 사라지는 온도를 찾는다.</p>
+
+    <h3 id="s6-potential">온도가 더하는 퍼텐셜</h3>
+
+    <p><a href="ch07.html#math-minimum-energy-fixed-average">7장</a>에서 \(V_{\mathrm{eff}}(\phi)\)는 평균장을 \(\phi\)로 묶은 상태들의 가장 낮은 에너지 밀도였다. 온도가 있으면 같은 자리에 자유 에너지 밀도가 온다. 1루프에서 배경 \(\phi\)는 모드의 질량 \(M(\phi)\)만 바꾸므로, 7장의 \(\tfrac12\int\tfrac{d^4k}{(2\pi)^4}\ln(k^2 + M^2)\)에 식 <a class="ref" href="#eq-thermal-replacement"></a>의 바꿈을 넣으면 4절에서 더한 모드의 합과 같다. 영점 에너지의 몫은 7장의 \(V_1\)이고 나머지가 온도의 몫이다.</p>
+    <div class="formula" id="eq-thermal-effective-potential">\[ \begin{aligned} V(\phi, T) &= V(\phi) + V_1(\phi) + V_T(\phi) \\ V_T &= T\int\!\frac{d^3k}{(2\pi)^3}\ln\big(1 - e^{-\omega/T}\big) \\[10pt] &= \frac{T^4}{2\pi^2}\,J_{\mathrm B}\Big(\frac{M^2(\phi)}{T^2}\Big) \\[10pt] J_{\mathrm B}(y^2) &= \int_0^\infty\!x^2\ln\big(1 - e^{-\sqrt{x^2 + y^2}}\big)dx \end{aligned} \]<div class="where">\(\omega = \sqrt{\mathbf k^2 + M^2(\phi)}\). 질량이 다른 스칼라가 여럿이면 \(V_1\)과 \(V_T\)를 저마다 더한다.</div></div>
+    <p>\(M\)이 커지면 \(J_{\mathrm B}\)의 크기가 준다. 무거운 입자는 기체에 드물게 나타나 압력을 거의 만들지 못하기 때문이다. \(V_T\)는 압력에 음의 부호를 붙인 것이므로, 온도는 입자를 가볍게 하는 \(\phi\)를 좋아한다. \(\bar E - T\mathcal S\)의 말로는 가벼운 입자가 많을수록 엔트로피가 크다. 대칭이 깨진 골짜기에서는 입자가 질량을 얻으므로 온도와 사이가 나쁘다.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 M 나누기 T, 세로축은 질량이 있을 때의 압력을 질량 0일 때의 압력으로 나눈 값이다. 보손의 곡선은 1에서 시작해 M이 T의 1배에서 0.78, 2배에서 0.48, 5배에서 0.06으로 줄어든다. 페르미온의 곡선은 0.875에서 시작해 보손보다 조금 아래에 있다. 로그 항까지의 전개는 M이 T의 1.5배까지 곡선과 겹치고 그 뒤에 벗어난다"><defs><marker id="f2003-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="58.0" y1="196.0" x2="458.0" y2="196.0" class="s-grid"/><text x="50.0" y="200.0" class="t-dim" text-anchor="end">0.25</text><line x1="58.0" y1="146.0" x2="458.0" y2="146.0" class="s-grid"/><text x="50.0" y="150.0" class="t-dim" text-anchor="end">0.5</text><line x1="58.0" y1="96.0" x2="458.0" y2="96.0" class="s-grid"/><text x="50.0" y="100.0" class="t-dim" text-anchor="end">0.75</text><line x1="58.0" y1="46.0" x2="458.0" y2="46.0" class="s-grid"/><text x="50.0" y="50.0" class="t-dim" text-anchor="end">1</text><text x="50.0" y="250.0" class="t-dim" text-anchor="end">0</text><line x1="58.0" y1="246.0" x2="58.0" y2="250.0" class="s-line"/><text x="58.0" y="264.0" class="t-dim" text-anchor="middle">0</text><line x1="138.0" y1="246.0" x2="138.0" y2="250.0" class="s-line"/><text x="138.0" y="264.0" class="t-dim" text-anchor="middle">1</text><line x1="218.0" y1="246.0" x2="218.0" y2="250.0" class="s-line"/><text x="218.0" y="264.0" class="t-dim" text-anchor="middle">2</text><line x1="298.0" y1="246.0" x2="298.0" y2="250.0" class="s-line"/><text x="298.0" y="264.0" class="t-dim" text-anchor="middle">3</text><line x1="378.0" y1="246.0" x2="378.0" y2="250.0" class="s-line"/><text x="378.0" y="264.0" class="t-dim" text-anchor="middle">4</text><line x1="458.0" y1="246.0" x2="458.0" y2="250.0" class="s-line"/><text x="458.0" y="264.0" class="t-dim" text-anchor="middle">5</text><line x1="58.0" y1="246.0" x2="466.0" y2="246.0" class="s-line" marker-end="url(#f2003-a)"/><line x1="58.0" y1="246.0" x2="58.0" y2="22.0" class="s-line" marker-end="url(#f2003-a)"/><path d="M58.0,46.0 L64.7,46.5 L71.3,47.9 L78.0,50.1 L84.7,52.9 L91.3,56.3 L98.0,60.2 L104.7,64.4 L111.3,69.0 L124.7,78.8 L138.0,89.3 L178.0,121.2 L198.0,136.4 L211.3,146.0 L231.3,159.3 L244.7,167.5 L251.3,171.3 L264.7,178.7 L271.3,182.1 L284.7,188.6 L291.3,191.6 L304.7,197.3 L324.7,204.8 L344.7,211.3 L364.7,216.9 L384.7,221.7 L398.0,224.5 L411.3,227.0 L431.3,230.2 L458.0,233.7" class="s-acc" style="stroke-width:2.6"/><path d="M58.0,71.0 L64.7,71.3 L71.3,72.0 L78.0,73.3 L84.7,75.0 L91.3,77.2 L98.0,79.8 L104.7,82.7 L111.3,85.9 L124.7,93.1 L138.0,101.2 L151.3,109.8 L191.3,136.6 L204.7,145.3 L218.0,153.8 L231.3,161.8 L251.3,173.1 L264.7,180.0 L278.0,186.4 L298.0,195.2 L311.3,200.4 L331.3,207.5 L351.3,213.5 L371.3,218.8 L391.3,223.2 L411.3,227.0 L431.3,230.2 L458.0,233.7" class="s-acc2" style="stroke-width:2.2;stroke-dasharray:9 4"/><path d="M58.0,46.0 L63.3,46.3 L68.5,47.2 L73.8,48.6 L79.1,50.5 L84.4,52.8 L89.6,55.4 L100.2,61.5 L110.7,68.6 L121.3,76.2 L137.1,88.5 L168.7,113.7 L189.8,129.7 L200.4,137.2 L210.9,144.3 L221.5,150.8 L226.7,153.8 L237.3,159.4 L242.5,162.0 L253.1,166.5 L258.4,168.4 L268.9,171.5 L274.2,172.7 L279.5,173.7 L284.7,174.3 L290.0,174.7" class="s-line" style="stroke-width:1.6;stroke-dasharray:2.5 3"/><text x="188.0" y="108.0" class="t-acc" text-anchor="start">보손</text><text x="102.0" y="114.0" class="t" text-anchor="middle">페르미온</text><text x="298.0" y="176.7" class="t" text-anchor="start">높은 온도 전개</text><text x="262.0" y="288.0" class="t-math" text-anchor="middle"><tspan font-style="italic">M</tspan> / <tspan font-style="italic">T</tspan></text><text x="68.0" y="26.0" class="t-math" text-anchor="start"><tspan font-style="italic">P</tspan>(<tspan font-style="italic">M</tspan>) / <tspan font-style="italic">P</tspan><tspan dy="4" style="font-size:10px">B</tspan><tspan dy="-4">​</tspan>(0)</text></svg>
+      <figcaption><b>그림 20-3.</b> 질량 \(M\)인 자유도 하나의 압력. 질량 없는 보손의 압력 \(P_{\mathrm B}(0) = \tfrac{\pi^2}{90}T^4\)으로 나누었다. 페르미온은 \(\tfrac78\)에서 시작하고, \(M\)이 \(T\)의 몇 배가 되면 둘이 같아지며 지수로 줄어든다. 점선은 식 <a class="ref" href="#eq-high-temperature-expansion"></a>이고 \(M \approx 1.5\,T\)까지 곡선과 겹친다.</figcaption>
+    </figure>
+
+    <h3 id="s6-expansion">높은 온도 전개</h3>
+
+    <p>\(M \ll T\)이면 \(J_{\mathrm B}\)를 \(M/T\)로 전개할 수 있다. 피적분 함수를 \(y^2\)으로 바로 전개하면 둘째 항부터 \(x = 0\)에서 발산하므로 그렇게는 할 수 없다. 진동수의 합으로 되돌아가 \(n = 0\)인 항을 따로 떼면 된다.</p>
+    <p><b>유도.</b> (1) <i>미분한다.</i> \(\partial\omega/\partial M^2 = \tfrac1{2\omega}\)이므로 \(\partial V_T/\partial M^2 = \tfrac12\int\tfrac{d^3k}{(2\pi)^3}\tfrac{n_{\mathrm B}(\omega)}\omega = \tfrac12\Theta(M, T)\)이다. 식 <a class="ref" href="#eq-thermal-tadpole-split"></a>에서 \(\Theta\)는 합 \(T\sum_n\int\)에서 \(I_1(M^2)\)을 뺀 것이다. 둘 다 <a href="ch09.html#def-msbar-scale">9장</a>처럼 공간의 차원을 \(3 - \varepsilon\)으로 낮추어 계산한다.</p>
+    <p>(2) <i>\(n = 0\).</i> <a href="ch09.html#eq-d-dimensional-integral-simple">9장의 적분</a>에 \(d = 3\), \(b = 1\)을 넣으면 \(\Gamma(-\tfrac12) = -2\sqrt\pi\)에서</p>
+    <div class="formula" id="eq-zero-mode-tadpole">\[ T\int\!\frac{d^3k}{(2\pi)^3}\frac1{\mathbf k^2 + M^2} = -\frac{MT}{4\pi} \]</div>
+    <p>이다. 잘려 나간 것은 \(M\)과 무관한 거듭제곱 발산이고, 차원 정규화는 그것을 0으로 둔다.</p>
+    <p>(3) <i>\(n \ne 0\).</i> \(M \ll 2\pi T\)이므로 \(\tfrac1{\mathbf k^2 + \omega_n^2 + M^2}\)을 \(M^2\)으로 전개해도 된다. 첫 항은 (2)의 식에서 \(M\)을 \(\omega_n\)으로 바꾼 것이고, \(n\)과 \(-n\)이 같으므로 두 배다.</p>
+    <div class="formula" id="eq-nonzero-mode-tadpole">\[ -2T\sum_{n\ge1}\frac{2\pi nT}{4\pi} = -T^2\,\zeta(-1) = \frac{T^2}{12} \]<div class="where">\(3 - \varepsilon\)차원에서는 \(\sum_nn^{1-\varepsilon} = \zeta(-1 + \varepsilon)\)이고 <a href="../../math-phys-grad/chapters/ch14.html#eq-zeta-special-values">\(\zeta(-1) = -\tfrac1{12}\)</a>이다.</div></div>
+    <p>둘째 항에는 \(b = 2\)인 적분이 든다.</p>
+    <div class="formula">\[ \begin{aligned} &-2TM^2\sum_{n\ge1}\frac{\tilde\mu^\varepsilon\,\Gamma(\frac{1 + \varepsilon}2)}{(4\pi)^{(3-\varepsilon)/2}}\,\frac1{(2\pi nT)^{1+\varepsilon}} \\[10pt] &= -\frac{M^2}{8\pi^2}\Big[\frac1\varepsilon + \gamma - \ln\frac{4\pi T}\mu\Big] \end{aligned} \]</div>
+    <p>\(\sum n^{-1-\varepsilon} = \zeta(1 + \varepsilon) = \tfrac1\varepsilon + \gamma + \cdots\), \(\Gamma'(\tfrac12)/\Gamma(\tfrac12) = -\gamma - 2\ln2\), \(4\pi\tilde\mu^2 = e^\gamma\mu^2\)을 썼다.</p>
+    <p>(4) <i>진공을 뺀다.</i> \(I_1(M^2) = \tfrac{M^2}{16\pi^2}\big[-\tfrac2\varepsilon + \ln\tfrac{M^2}{\mu^2} - 1\big]\)의 극은 (3)의 극과 같다. 자외선 발산이 온도와 무관하다는 5절의 말이 여기서 다시 확인되고, \(\mu\)도 지워진다.</p>
+    <div class="formula" id="eq-thermal-tadpole-expansion">\[ \begin{aligned} \Theta = {}&\frac{T^2}{12} - \frac{MT}{4\pi} \\[10pt] &- \frac{M^2}{8\pi^2}\Big[\ln\frac M{4\pi T} + \gamma - \frac12\Big] \\[10pt] &+ O\Big(\frac{M^4}{T^2}\Big) \end{aligned} \]</div>
+    <p>(5) <i>적분한다.</i> \(\tfrac12\Theta\)를 \(M^2\)으로 적분한다. \(\int M\,dM^2 = \tfrac23M^3\)이고, 적분 상수는 \(M = 0\)에서 식 <a class="ref" href="#eq-free-boson-free-energy"></a>이다.</p>
+    <div class="formula" id="eq-high-temperature-expansion">\[ \begin{aligned} V_T = {}&-\frac{\pi^2T^4}{90} + \frac{M^2T^2}{24} - \frac{M^3T}{12\pi} \\[10pt] &- \frac{M^4}{64\pi^2}\ln\frac{M^2}{a_{\mathrm B}T^2} + O\Big(\frac{M^6}{T^2}\Big) \end{aligned} \]<div class="where">\(a_{\mathrm B} = 16\pi^2e^{3/2 - 2\gamma} = 223.1\). \(M \ll T\)에서만 쓴다. 버린 항의 계수는 \(1.6\times10^{-5}\)이다.</div></div>
+    <p>\(M^3\)은 \(M^2\)의 정수 거듭제곱이 아니다. 온전히 \(n = 0\)인 모드에서 나왔고, 5절의 \(\lambda^{3/2}\)과 뿌리가 같다. 로그 항은 \(\overline{\mathrm{MS}}\)의 \(V_1 = \tfrac{M^4}{64\pi^2}(\ln\tfrac{M^2}{\mu^2} - \tfrac32)\)과 더하면 \(\ln M^2\)이 지워져 \(\tfrac{M^4}{32\pi^2}\big(\ln\tfrac{4\pi T}\mu - \gamma\big)\)가 된다. 그래서 눈금을 \(\mu = 4\pi e^{-\gamma}T \approx 7\,T\)로 고르면 로그가 사라진다.</p>
+
+    <h3 id="s6-restoration">대칭이 돌아오는 온도</h3>
+
+    <p>앞선 두 항만 쓰자. \(O(N)\) 모형에서 배경 \(\phi\)의 질량은 <a href="ch07.html#eq-on-background-masses">7장</a>에서 \(M_h^2 = m^2 + \tfrac\lambda2\phi^2\)인 것이 하나, \(M_{\mathrm G}^2 = m^2 + \tfrac\lambda6\phi^2\)인 것이 \(N - 1\)개다. 합은 \(Nm^2 + \tfrac{N + 2}6\lambda\phi^2\)이고, \(m^2 = -\tfrac{\lambda v^2}6\)을 넣으면 \(\phi\)에 기대는 부분은 다음과 같다.</p>
+    <div class="formula" id="eq-on-thermal-potential">\[ \begin{gathered} V(\phi, T) = \tfrac12m^2(T)\,\phi^2 + \tfrac\lambda{24}\phi^4 \\ m^2(T) = -\frac{\lambda v^2}6 + \frac{(N + 2)\lambda T^2}{72} \end{gathered} \]</div>
+    <p>\(N = 1\)이면 둘째 항은 식 <a class="ref" href="#eq-thermal-mass-phi4"></a>의 \(\tfrac{\lambda T^2}{24}\)이다. \(m^2(T)\)가 음수이면 골짜기가 \(\phi \ne 0\)에 있고, 양수이면 원점이 가장 낮다. 부호가 바뀌는 온도가 <span class="term">임계 온도</span> <span class="en">(critical temperature)</span> \(T_{\mathrm c}\)다.</p>
+    <div class="formula" id="eq-critical-temperature">\[ \begin{aligned} T_{\mathrm c}^2 &= \frac{12\,v^2}{N + 2} \\[10pt] \phi_{\min}^2 &= v^2\Big(1 - \frac{T^2}{T_{\mathrm c}^2}\Big) &&(T < T_{\mathrm c}) \end{aligned} \]</div>
+    <p>\(\lambda\)가 약분되었다. 골짜기의 깊이와 온도의 몫이 모두 \(\lambda\)에 비례하기 때문이다. 버린 \(M^3T\) 항은 앞선 항에 견주어 \(\tfrac{2M}{\pi T}\)의 크기이고 \(M \sim \sqrt\lambda\,T\)이므로 \(\sqrt\lambda\)만큼 작다. 또 \(\phi < v\)에서는 \(M_{\mathrm G}^2 < 0\)이라 \(M^3\)이 허수가 된다. 앞선 두 항은 \(M^2\)에만 기대므로 이 문제를 만나지 않는다. 그 너머는 섭동론만으로 다룰 수 없고 7절이 까닭을 말한다.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 φ 나누기 v, 세로축은 퍼텐셜이다. 온도 0에서는 φ가 ±v인 두 최솟값이 있고, 0.6 Tc에서는 ±0.8 v로 다가오고 얕아지며, Tc에서는 원점에서 평평한 하나의 최솟값, 1.2 Tc에서는 원점이 뚜렷한 최솟값이다"><defs><marker id="f2004-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="24.0" y1="152.0" x2="456.0" y2="152.0" class="s-line" style="stroke-width:1" marker-end="url(#f2004-a)"/><line x1="240.0" y1="294.0" x2="240.0" y2="20.0" class="s-line" style="stroke-width:1" marker-end="url(#f2004-a)"/><line x1="100.0" y1="148.0" x2="100.0" y2="156.0" class="s-line"/><line x1="380.0" y1="148.0" x2="380.0" y2="156.0" class="s-line"/><text x="380.0" y="142.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">v</tspan></text><text x="100.0" y="142.0" class="t-math" text-anchor="middle" style="font-size:14px">−<tspan font-style="italic">v</tspan></text><path d="M30.0,78.9 L37.0,124.0 L44.0,162.2 L51.0,194.1 L58.0,220.1 L65.0,240.9 L72.0,256.8 L79.0,268.5 L86.0,276.3 L93.0,280.6 L100.0,282.0 L107.0,280.8 L114.0,277.3 L121.0,272.0 L128.0,265.2 L135.0,257.1 L142.0,248.2 L149.0,238.6 L170.0,208.9 L177.0,199.3 L184.0,190.3 L191.0,181.9 L198.0,174.3 L205.0,167.7 L212.0,162.2 L219.0,157.8 L226.0,154.6 L233.0,152.6 L240.0,152.0 L247.0,152.6 L254.0,154.6 L261.0,157.8 L268.0,162.2 L275.0,167.7 L282.0,174.3 L289.0,181.9 L296.0,190.3 L303.0,199.3 L310.0,208.9 L331.0,238.6 L338.0,248.2 L345.0,257.1 L352.0,265.2 L359.0,272.0 L366.0,277.3 L373.0,280.8 L380.0,282.0 L387.0,280.6 L394.0,276.3 L401.0,268.5 L408.0,256.8 L415.0,240.9 L422.0,220.1 L429.0,194.1 L436.0,162.2 L443.0,124.0 L450.0,78.9" class="s-acc" style="stroke-width:2.8"/><path d="M52.1,29.8 L58.3,63.7 L64.6,92.9 L70.9,118.0 L77.1,139.1 L83.4,156.7 L89.7,171.0 L95.9,182.4 L102.2,191.2 L108.5,197.6 L114.7,201.9 L121.0,204.4 L127.2,205.2 L133.5,204.8 L139.8,203.1 L146.0,200.6 L152.3,197.3 L158.6,193.4 L164.8,189.2 L189.9,171.2 L196.2,167.1 L202.4,163.3 L208.7,160.0 L214.9,157.2 L221.2,155.0 L227.5,153.3 L233.7,152.3 L240.0,152.0 L246.3,152.3 L252.5,153.3 L258.8,155.0 L265.1,157.2 L271.3,160.0 L277.6,163.3 L283.8,167.1 L290.1,171.2 L315.2,189.2 L321.4,193.4 L327.7,197.3 L334.0,200.6 L340.2,203.1 L346.5,204.8 L352.8,205.2 L359.0,204.4 L365.3,201.9 L371.5,197.6 L377.8,191.2 L384.1,182.4 L390.3,171.0 L396.6,156.7 L402.9,139.1 L409.1,118.0 L415.4,92.9 L421.7,63.7 L427.9,29.8" class="s-acc2" style="stroke-width:2.2;stroke-dasharray:10 4"/><path d="M102.1,29.8 L106.7,45.3 L111.3,59.3 L115.9,71.8 L120.5,83.1 L125.1,93.1 L129.7,101.9 L134.3,109.8 L138.9,116.7 L143.5,122.7 L148.1,127.9 L152.7,132.3 L157.3,136.2 L161.9,139.4 L166.5,142.1 L171.1,144.4 L175.7,146.2 L180.3,147.7 L184.9,148.9 L194.0,150.5 L203.2,151.4 L217.0,151.9 L240.0,152.0 L263.0,151.9 L276.8,151.4 L286.0,150.5 L295.1,148.9 L299.7,147.7 L304.3,146.2 L308.9,144.4 L313.5,142.1 L318.1,139.4 L322.7,136.2 L327.3,132.3 L331.9,127.9 L336.5,122.7 L341.1,116.7 L345.7,109.8 L350.3,101.9 L354.9,93.1 L359.5,83.1 L364.1,71.8 L368.7,59.3 L373.3,45.3 L377.9,29.8" class="s-line" style="stroke-width:2.4"/><path d="M129.3,29.8 L133.0,40.9 L136.7,51.2 L140.4,60.8 L144.1,69.7 L147.8,77.9 L151.5,85.5 L155.2,92.5 L158.9,98.9 L162.5,104.8 L166.2,110.2 L169.9,115.2 L173.6,119.7 L177.3,123.8 L181.0,127.6 L184.7,131.0 L188.4,134.0 L192.1,136.8 L199.4,141.5 L206.8,145.2 L214.2,148.0 L221.6,150.0 L228.9,151.3 L232.6,151.7 L240.0,152.0 L247.4,151.7 L251.1,151.3 L258.4,150.0 L265.8,148.0 L273.2,145.2 L280.6,141.5 L287.9,136.8 L291.6,134.0 L295.3,131.0 L299.0,127.6 L302.7,123.8 L306.4,119.7 L310.1,115.2 L313.8,110.2 L317.5,104.8 L321.1,98.9 L324.8,92.5 L328.5,85.5 L332.2,77.9 L335.9,69.7 L339.6,60.8 L343.3,51.2 L347.0,40.9 L350.7,29.8" class="s-line" style="stroke-width:1.8;stroke-dasharray:3 3"/><circle cx="100.0" cy="282.0" r="4.2" class="f-acc"/><circle cx="380.0" cy="282.0" r="4.2" class="f-acc"/><circle cx="128.0" cy="205.2" r="4.2" class="f-acc2"/><circle cx="352.0" cy="205.2" r="4.2" class="f-acc2"/><text x="402.0" y="286.0" class="t-acc" text-anchor="start"><tspan font-style="italic">T</tspan> = 0</text><text x="352.0" y="225.2" class="t" text-anchor="middle">0.6 <tspan font-style="italic">T</tspan><tspan dy="4" style="font-size:10px">c</tspan><tspan dy="-4">​</tspan></text><text x="462.0" y="172.0" class="t-math" text-anchor="end"><tspan font-style="italic">φ</tspan></text><text x="252.0" y="26.0" class="t-math" text-anchor="start"><tspan font-style="italic">V</tspan>(<tspan font-style="italic">φ</tspan>, <tspan font-style="italic">T</tspan>) − <tspan font-style="italic">V</tspan>(0, <tspan font-style="italic">T</tspan>)</text><text x="111.6" y="78.9" class="t" text-anchor="end"><tspan font-style="italic">T</tspan><tspan dy="4" style="font-size:10px">c</tspan><tspan dy="-4">​</tspan></text><text x="170.0" y="90.0" class="t" text-anchor="start">1.2 <tspan font-style="italic">T</tspan><tspan dy="4" style="font-size:10px">c</tspan><tspan dy="-4">​</tspan></text></svg>
+      <figcaption><b>그림 20-4.</b> 식 <a class="ref" href="#eq-on-thermal-potential"></a>의 퍼텐셜. 원점의 값을 뺐다. 점은 골짜기의 바닥이다. 온도가 오르면 바닥이 얕아지며 원점으로 다가오고, \(T_{\mathrm c}\)에서 원점과 만나 \(\phi^4\)만 남는다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-higgs-like-critical-temperature"><div class="box-h">힉스의 숫자를 넣은 네 성분 스칼라</div>
+      <p>\(N = 4\), \(v = 246.22\) GeV, \(m_h = 125.09\) GeV(<a href="https://arxiv.org/abs/1503.07589">ATLAS와 CMS의 결합 측정</a>)인 선형 시그마 모형에서 \(\lambda\)와 \(T_{\mathrm c}\)를 구하라. 숫자만 표준모형의 힉스장에서 빌린 모형이고, \(W\), \(Z\), 톱 쿼크의 몫은 들어 있지 않다.</p>
+      <p><b>풀이.</b> \(m_h^2 = \tfrac{\lambda v^2}3\)이므로 \(\lambda = 3m_h^2/v^2 = 0.774\)이다. 임계 온도는 다음과 같다.</p>
+      <div class="formula">\[ T_{\mathrm c} = \sqrt{\tfrac{12}6}\,v = \sqrt2\,v = 348\ \mathrm{GeV} \]</div>
+      <p>\(1\ \mathrm{GeV} = 1.16\times10^{13}\) K이므로 \(4.0\times10^{15}\) K다.</p>
+      <p><b>확인.</b> \(\sqrt{\lambda/24} = 0.18\)이므로 버린 항은 상대적으로 10~20%(\(\sqrt\lambda\)의 차수)다. 이 모형 안에서도 348은 어림값이다.</p>
+      <p><b>어디에 쓰이나.</b> 표준모형에서는 게이지 보손과 톱 쿼크가 \(\phi\)에 비례하는 질량을 지녀 \(T^2\phi^2\)의 계수를 키우므로 온도가 더 낮다. 격자 계산은 <a href="https://arxiv.org/abs/1508.07161">\(159.5 \pm 1.5\) GeV</a>를 얻었고, 날카로운 전이가 아니라 폭이 5 GeV쯤인 매끄러운 바뀜이었다. 그보다 뜨거웠던 우주에서는 입자가 힉스장에서 질량을 얻지 못했다.</p>
+    </div>
+
+    <div class="box code" id="code-thermal-potential" data-run="python" data-packages="numpy scipy" data-check="calc-free-energy-boson"><div class="box-h"><span>\(J_{\mathrm B}\)의 수치 적분과 움직이는 골짜기</span></div>
+      <p>손으로 얻은 \(-\tfrac{\pi^2}{90}\)과 \(\tfrac78\)을 적분으로 확인하고, 높은 온도 전개가 \(M/T\)의 어디까지 맞는지 본다. 그다음 \(O(N)\) 퍼텐셜을 질량에서부터 조립해 최솟값을 수치로 찾고, \(N = 1\)에서는 전개하지 않은 \(J_{\mathrm B}\)로도 찾는다.</p>
+      <pre><code class="language-python"># 유클리드, hbar = c = k_B = 1. J_B, J_F는 온도의 몫, y = M/T
+import numpy as np
+from scipy.integrate import quad
+from scipy.optimize import minimize_scalar
+
+def J(y2, s=+1):
+    """s = +1: J_B, s = -1: J_F. s*int x^2 ln(1 - s e^(-sqrt))"""
+    f = lambda x: x**2 * np.log1p(-s * np.exp(-np.sqrt(x*x + y2)))
+    return s * (quad(f, 0, 2)[0] + quad(f, 2, 60)[0])
+
+def J_high(y2):
+    """J_B의 높은 온도 전개, 로그 항까지"""
+    lab = np.log(16 * np.pi**2) + 1.5 - 2 * np.euler_gamma
+    return (-np.pi**4 / 45 + np.pi**2 * y2 / 12
+            - np.pi * y2**1.5 / 6 - y2**2 / 32 * (np.log(y2) - lab))
+
+# 1. 손 계산 20.1 재현: -pi^2/90 = J_B(0)/(2 pi^2), 페르미온은 7/8
+FB, FF = J(0) / (2 * np.pi**2), J(0, -1) / (2 * np.pi**2)
+assert abs(FB + np.pi**2 / 90) &lt; 1e-10
+assert abs(FF / FB - 7 / 8) &lt; 1e-10
+print(f"F/(V T^4): boson {FB:.6f}, fermion {FF:.6f},"
+      f" ratio {FF/FB:.6f}")
+
+# 2. 높은 온도 전개가 어디까지 맞나
+print("   y      J_B      expansion   difference")
+for y in (0.3, 1.0, 2.0):
+    a, b = J(y * y), J_high(y * y)
+    print(f"{y:5.1f}  {a:.6f}  {b:.6f}   {a - b:.1e}")
+
+# 3. O(N) 모형, 앞선 항: 퍼텐셜을 질량에서 조립해 최솟값을 찾는다
+v, lam = 1.0, 0.1
+def V_lead(f, T, N):
+    Mh2 = lam * (3 * f**2 - v**2) / 6
+    MG2 = lam * (f**2 - v**2) / 6
+    tree = -lam * v**2 * f**2 / 12 + lam * f**4 / 24
+    return tree + T**2 / 24 * (Mh2 + (N - 1) * MG2)
+
+def argmin(V, lo, hi):
+    r = minimize_scalar(V, bounds=(lo, hi), method="bounded",
+                        options={"xatol": 1e-9})
+    return r.x
+
+print(" T/Tc    N=1      N=4     closed form")
+for t in (0.0, 0.5, 0.9, 0.99, 1.1):
+    m = [argmin(lambda f: V_lead(f, t * v * np.sqrt(12 / (N + 2)), N),
+                0, 1.5 * v) for N in (1, 4)]
+    exact = v * np.sqrt(max(0, 1 - t * t))
+    assert max(abs(x - exact) for x in m) &lt; 1e-5
+    print(f"{t:5.2f}  {m[0]:.4f}   {m[1]:.4f}   {exact:.4f}")
+
+# 4. N = 1에서 J_B 전체를 쓰면 (T = Tc/2 = v, M_h^2 &gt; 0인 구간)
+def V_full(f, T):
+    Mh2 = lam * (3 * f**2 - v**2) / 6
+    tree = -lam * v**2 * f**2 / 12 + lam * f**4 / 24
+    return tree + T**4 / (2 * np.pi**2) * J(Mh2 / T**2)
+
+full = argmin(lambda f: V_full(f, v), 0.7, 1.0)
+print(f"T = Tc/2, N = 1: leading {np.sqrt(0.75):.4f}, full {full:.4f}")
+
+# 검산: Tc에서 2차 항이 0, 전개의 정확도, 3차 항이 옮긴 최솟값
+for N in (1, 4):
+    Tc = v * np.sqrt(12 / (N + 2))
+    rise = V_lead(0.3, Tc, N) - V_lead(0, Tc, N)
+    assert abs(rise - lam * 0.3**4 / 24) &lt; 1e-15
+assert abs(J(0.09) - J_high(0.09)) &lt; 3e-7
+Mh = np.sqrt(lam * (3 * full**2 - v**2) / 6)
+assert abs(full**2 - (0.75 + 3 * Mh / (4 * np.pi))) &lt; 5e-3</code></pre>
+      <pre class="code-out"><code>F/(V T^4): boson -0.109662, fermion -0.095954, ratio 0.875000
+   y      J_B      expansion   difference
+  0.3  -2.102783  -2.102783   2.3e-07
+  1.0  -1.696476  -1.696790   3.1e-04
+  2.0  -1.033243  -1.052907   2.0e-02
+ T/Tc    N=1      N=4     closed form
+ 0.00  1.0000   1.0000   1.0000
+ 0.50  0.8660   0.8660   0.8660
+ 0.90  0.4359   0.4359   0.4359
+ 0.99  0.1411   0.1411   0.1411
+ 1.10  0.0000   0.0000   0.0000
+T = Tc/2, N = 1: leading 0.8660, full 0.8843</code></pre>
+      <p class="code-note">\(N = 1\)과 \(N = 4\)는 \(T_{\mathrm c}\)가 다르지만 \(T/T_{\mathrm c}\)로 재면 같은 곡선이다. \(J_{\mathrm B}\)를 모두 쓰면 최솟값이 0.866에서 0.884로 밀리는데, \(\phi^2\)이 \(\tfrac{3MT}{4\pi}\)만큼 커진 것이고 3차 항의 일이다. \(T_{\mathrm c}\) 가까이에서는 바닥의 \(M_h^2\)이 0으로 가서 이 방법도 믿을 수 없다.</p>
+    </div>
+
+    <div class="callout deep"><strong>상전이의 차수</strong>
+      <p>식 <a class="ref" href="#eq-critical-temperature"></a>에서 \(\phi_{\min}\)은 이어진 채 0이 된다. 이런 바뀜을 2차 상전이라 한다. 3차 항 \(-\tfrac{M^3T}{12\pi}\)을 \(M \propto \phi\)로 읽어 넣으면 이야기가 달라진다. 퍼텐셜에 \(-\lvert\phi\rvert^3\)이 생겨 원점과 골짜기 사이에 언덕이 남고, 바닥이 한꺼번에 건너뛰는 1차 상전이처럼 보인다. 스칼라만 있는 모형에서 이것은 헛것이다. \(T_{\mathrm c}\) 가까이에서는 다음 절의 전개 변수가 커져 3차 항을 믿을 근거가 없고, \(O(N)\) 모형의 전이는 2차다. 게이지 보손이 가벼운 힉스와 결합한 모형에서는 3차 항이 믿을 만해서 정말로 1차가 되기도 한다. 섭동론의 범위와 적외선 문제는 <a href="https://arxiv.org/abs/hep-ph/9901312">키로스의 강의록</a> <span class="en">(Quiros)</span>이 자세하다.</p></div>
+  </section>
+
+
+  <!-- ============================================================ 20.7 -->
+  <section id="s7">
+    <h2>차원 축소</h2>
+
+    <p>가는 대롱을 멀리서 보면 선이다. 둘레 방향으로 무슨 일이 일어나는지는 보이지 않는다. 온도가 높으면 유클리드 시간의 둘레 \(1/T\)이 짧아지고, 먼 거리의 물리는 시간 방향을 잊는다. 4차원 이론에서 출발했는데 남는 것은 3차원 이론이다. 이것은 계산을 줄여 주는 편법이 아니라 상전이를 이해하는 열쇠다. 3차원의 유클리드 이론은 자석과 끓는 물을 그리는 통계역학의 이론과 같은 꼴이기 때문이다. 그리고 앞 절까지 쌓인 수상한 징조, \(M^3\)과 \(\lambda^{3/2}\)과 적외선 발산이 모두 여기서 온다.</p>
+
+    <h3 id="s7-reduction">가벼운 모드는 하나뿐이다</h3>
+
+    <p>원통 위의 장을 모드로 펼치면 \(\varphi(\tau, \mathbf x) = \sqrt T\,\sum_n\phi_n(\mathbf x)e^{i\omega_n\tau}\)다. 인수 \(\sqrt T\)는 아래에서 3차원의 운동항을 \(\tfrac12\)로 맞추려고 넣었다. \(\int_0^{1/T}d\tau\)로 \(\tau\)를 적분하면 2차항은</p>
+    <div class="formula" id="eq-mode-tower-action">\[ S_2 = \frac12\int\!d^3x\sum_n\phi_{-n}\big[-\nabla^2 + m^2 + \omega_n^2\big]\phi_n \]</div>
+    <p>이다. 4차원의 장 하나는 질량의 제곱이 \(m^2 + (2\pi nT)^2\)인 3차원 장의 무한한 탑이다. \(m \ll T\)이면 \(n = 0\)만 가볍고 나머지는 모두 \(2\pi T\)보다 무겁다. 거리 \(r \gg 1/(2\pi T)\)에서 무거운 모드는 \(e^{-2\pi Tr}\)로 꺼지므로, <a href="ch12.html#thm-decoupling">12장의 분리 정리</a>처럼 가벼운 모드의 매개변수만 바꾸고 사라진다.</p>
+
+    <div class="box def" id="def-dimensional-reduction"><div class="box-h">차원 축소</div>
+      <p>높은 온도에서 \(n \ne 0\)인 마쓰바라 모드를 적분해 없애고, \(\tau\)에 기대지 않는 영 모드 \(\phi_0(\mathbf x)\)만의 3차원 유클리드 이론을 얻는 일을 <span class="term">차원 축소</span> <span class="en">(dimensional reduction)</span>라 한다. \(\varphi^4\) 이론에서는 다음과 같다.</p>
+      <div class="formula" id="eq-reduced-action">\[ \begin{gathered} \mathcal Z \approx \int\mathcal D\phi_0\;e^{-S_3[\phi_0]} \\ S_3 = \int\!d^3x\Big[\frac12(\nabla\phi_0)^2 + \frac{m_3^2}2\phi_0^2 + \frac{\lambda_3}{24}\phi_0^4\Big] \end{gathered} \]</div>
+      <div class="formula" id="eq-reduced-parameters">\[ \begin{aligned} m_3^2 &= m^2 + \frac{\lambda T^2}{24} + O(\lambda^2T^2) \\ \lambda_3 &= \lambda T\,\big[1 + O(\lambda)\big] \end{aligned} \]</div>
+    </div>
+    <p><b>유도.</b> (1) <i>\(\lambda_3\).</i> \(\varphi = \sqrt T\phi_0\)를 4차항에 넣는다. \(\int d\tau\)가 \(1/T\), \(\varphi^4\)이 \(T^2\)을 주므로 \(\tfrac\lambda{24}\cdot\tfrac1T\cdot T^2 = \tfrac{\lambda T}{24}\)이다. (2) <i>\(m_3^2\).</i> 4차항에는 \(\phi_0^2\)에 무거운 모드의 짝 \(\phi_n\phi_{-n}\)이 곱해진 항이 있다. 무거운 모드를 적분하면 그 짝이 평균으로 바뀌고, 이것은 5절의 올챙이에서 고리에 \(n \ne 0\)만 도는 것이다. 식 <a class="ref" href="#eq-nonzero-mode-tadpole"></a>가 그 값을 \(\tfrac{T^2}{12}\)으로 주므로</p>
+    <div class="formula">\[ \frac\lambda2\,T\sum_{n\ne0}\int\!\frac{d^3k}{(2\pi)^3}\frac1{\mathbf k^2 + \omega_n^2} = \frac{\lambda T^2}{24} \]</div>
+    <p>이다. (3) <i>남는 항.</i> 무거운 모드가 만드는 \(\phi_0^6\)이나 \(\nabla^2\)이 더 든 항은 \(2\pi T\)의 거듭제곱으로 눌린다. 바깥 운동량이 \(k\)이면 \((k/2\pi T)^2\), 퍼텐셜에서는 식 <a class="ref" href="#eq-high-temperature-expansion"></a>의 \(O(M^6/T^2)\)이다.</p>
+    <p>5절의 \(m_{\mathrm{th}}^2\)이 온전히 무거운 모드에서 왔다는 점이 중요하다. 그래서 \(m_{\mathrm{th}}^2\)은 3차원 이론의 <b>출발점</b>이 되는 질량이고, 영 모드의 고리가 주는 \(-\tfrac{MT}{4\pi}\)는 3차원 이론 안에서 따로 계산할 몫이다. 5절에서 두 가지를 한꺼번에 하려다 적외선 발산을 만난 것이다. 페르미온에는 영 모드가 없다. 가장 가벼운 모드도 \(\pi T\)의 무게를 지니므로 페르미온은 3차원 이론에 아예 남지 않는다.</p>
+
+    <div class="box ex" id="ex-long-distance-correlator"><div class="box-h">먼 거리에서 보는 3차원</div>
+      <p>질량 없는 자유장의 같은 시각 상관 함수를 식 <a class="ref" href="#eq-image-sum-thermal"></a>에서 구하고, \(r \gg 1/T\)과 \(r \ll 1/T\)에서 견주어라. \(r = 1/T\)에서 영 모드만 남기는 잘못은?</p>
+      <p><b>풀이.</b> \(\tau = 0\)을 넣는다.</p>
+      <div class="formula" id="eq-equal-time-thermal-correlator">\[ \begin{aligned} G_T(0, r) &= \frac T{4\pi r}\coth\pi Tr \\[10pt] &= \frac T{4\pi r}\big[1 + 2e^{-2\pi Tr} + \cdots\big] \end{aligned} \]</div>
+      <p>첫 항은 \(T\)에 3차원 질량 없는 전파 함수 \(\tfrac1{4\pi r}\)을 곱한 것, 곧 영 모드의 몫이다. 둘째 항부터가 \(n = \pm1\) 이상의 모드다. \(r = 1/T\)에서 \(\coth\pi = 1.00374\)이므로 잘못은 0.4%다.</p>
+      <p><b>확인.</b> \(r \ll 1/T\)이면 \(\coth\pi Tr \approx \tfrac1{\pi Tr}\)이고 \(G \to \tfrac1{4\pi^2r^2}\), 진공의 4차원 값이다. 가까이서는 4차원, 멀리서는 3차원이 보인다.</p>
+      <p><b>어디에 쓰이나.</b> 300 K에서 \(1/T\)은 \(7.6\,\mu\mathrm m\)다. 이보다 멀리 떨어진 두 점에서 빛의 요동은 고전 전자기학의 열 잡음으로 충분하다.</p>
+    </div>
+
+    <h3 id="s7-classical">고전 통계역학으로, 그리고 적외선 문제</h3>
+
+    <p>식 <a class="ref" href="#eq-reduced-action"></a>에서 \(\phi_0 = \varphi/\sqrt T\)를 되돌리면 지수가 낯익다.</p>
+    <div class="formula" id="eq-classical-field-limit">\[ \begin{gathered} S_3 = \frac{H_{\mathrm{cl}}[\varphi]}T \\[10pt] H_{\mathrm{cl}} = \int\!d^3x\Big[\frac12(\nabla\varphi)^2 + \frac{m_3^2}2\varphi^2 + \frac\lambda{24}\varphi^4\Big] \end{gathered} \]</div>
+    <p>\(e^{-H_{\mathrm{cl}}/T}\)은 시간에 따라 변하지 않는 고전적인 장의 배치에 붙는 볼츠만 무게다. 양자장론의 높은 온도 극한이 고전 장의 통계역학이라는 뜻이다. 까닭은 분포에도 보인다. \(\omega \ll T\)이면 \(n_{\mathrm B} \approx T/\omega \gg 1\)이라 한 모드에 입자가 수없이 많고, 그런 모드는 파동으로 다루어도 된다. 거꾸로 \(2\pi T\)보다 큰 운동량은 이 이론의 바깥이다. 이 관계를 뒤집어 읽으면 3차원 자석이나 액체의 이론은 \(d = 3\)인 유클리드 장론이다. 이 다리를 건너 상전이를 다루는 책이 『함수적 재규격화군』이다.</p>
+
+    <p>3차원 이론에는 대가가 있다. \(\lambda_3 = \lambda T\)는 질량의 차원을 지닌다. 차원 없는 전개 변수를 만들려면 이 이론에 하나뿐인 다른 질량 \(m_3\)으로 나누어야 한다.</p>
+    <div class="formula" id="eq-infrared-expansion-parameter">\[ \frac{\lambda_3}{8\pi m_3} = \frac{\lambda T}{8\pi m_3} \]<div class="where">\(\tfrac1{8\pi}\)은 <a href="ch09.html#eq-three-dimensional-bubble">3차원의 거품 적분</a> \(\tfrac1{8\pi m_3}\)에서 왔다.</div></div>
+    <p>\(\lambda\)가 아무리 작아도 \(m_3\)이 더 작아지면 이 비는 커진다. 이것이 <span class="term">적외선 문제</span> <span class="en">(infrared problem)</span>다. 섭동론이 실패하는 까닭이 결합의 세기가 아니라 먼 거리까지 이어지는 요동에 있다.</p>
+
+    <div class="box ex" id="ex-infrared-breakdown"><div class="box-h">섭동론이 무너지는 온도의 폭</div>
+      <p>(가) \(m = 0\)에서 식 <a class="ref" href="#eq-infrared-expansion-parameter"></a>의 값은? (나) \(N = 1\)의 깨진 모형에서 \(T\)가 \(T_{\mathrm c}\)에 얼마나 가까우면 이 값이 1을 넘는가?</p>
+      <p><b>풀이.</b> (가) \(m_3 = T\sqrt{\lambda/24}\)를 넣으면 \(\tfrac{\sqrt{24\lambda}}{8\pi} = 0.195\sqrt\lambda\)다. 식 <a class="ref" href="#eq-ring-resummed-mass"></a>의 보정과 같은 수다. (나) 식 <a class="ref" href="#eq-on-thermal-potential"></a>에서 \(T_{\mathrm c}\) 위의 질량은 \(m_3^2 = \tfrac\lambda{24}(T^2 - T_{\mathrm c}^2)\)이다. \(m_3 = \tfrac{\lambda T}{8\pi}\)로 두면</p>
+      <div class="formula" id="eq-ginzburg-window">\[ \frac{T^2 - T_{\mathrm c}^2}{T^2} = \frac{24\lambda}{64\pi^2} = 0.038\,\lambda \]</div>
+      <p>이다. \(\lambda = 0.1\)이면 \(T - T_{\mathrm c}\)가 \(T_{\mathrm c}\)의 0.2%보다 작을 때다.</p>
+      <p><b>확인.</b> \(\lambda \to 0\)이면 폭이 0으로 간다. 결합이 없으면 무너질 섭동론도 없다.</p>
+      <p><b>어디에 쓰이나.</b> \(T_{\mathrm c}\)의 값이 밀리는 정도도 이 폭과 같은 \(\lambda\)의 차수라 \(T_{\mathrm c}\)의 어림은 대체로 믿을 만하다. 그러나 \(T_{\mathrm c}\)에서 양들이 어떤 거듭제곱으로 0이 되거나 발산하는지는 이 폭 안의 일이고, 다른 도구가 필요하다. <a href="ch11.html#eq-wilson-fisher-fixed-point">11장의 윌슨-피셔 고정점</a>이 그 도구의 시작이다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 20.8 -->
+  <section id="s8">
+    <h2>가속 관측자의 온도</h2>
+
+    <p>지금까지 온도는 뜨거운 열원이 주는 것이었다. 그런데 2절의 KMS 조건은 열원을 말하지 않는다. 허수 시간의 주기가 \(1/T\)이면 온도가 \(T\)라고만 한다. 그렇다면 아무도 데우지 않았는데 주기가 저절로 생기는 곳이 있을까? 있다. 텅 빈 공간을 일정하게 가속하며 지나는 관측자의 시계가 그렇다. 3장의 연습문제는 <a href="ch03.html#prob-accelerated-wightman">진공의 상관 함수를 그 세계선 위에서 읽으면</a> 허수 시간으로 주기가 있음을 보았다. 이 절은 그 까닭을 그림 하나로 설명하고, 상호작용이 있어도 성립함을 보인다. 블랙홀의 온도가 이 논법의 바로 다음 칸에 있다.</p>
+
+    <h3 id="s8-angle">유클리드 시간이 각도가 된다</h3>
+
+    <p>고유 가속도 \(a\)로 \(x\)쪽으로 움직이는 관측자를 보자. 상대성이론 2장의 <a href="../../relativity/chapters/ch02.html#def-rindler-coordinates">린들러 좌표</a>에서 지평선부터 잰 거리를 \(\rho\), 관측자의 고유 시간을 \(\tilde t\)라 하면 다음과 같다. 그 장의 \(g_{\mathrm n}\)이 여기의 \(a\)이고 \(\rho = \tfrac1a + \tilde x\)다.</p>
+    <div class="formula" id="eq-rindler-wedge">\[ \begin{gathered} t = \rho\sinh a\tilde t \\ x = \rho\cosh a\tilde t \\ ds^2 = -a^2\rho^2\,d\tilde t^2 + d\rho^2 + dy^2 + dz^2 \end{gathered} \]<div class="where">\(\rho > 0\). 관측자는 \(\rho = 1/a\)에 있고 그곳에서 \(\tilde t\)가 고유 시간이다. 덮는 곳은 쐐기 \(x > \lvert t\rvert\)뿐이고, 관측자는 지평선 \(x = t\) 너머의 신호를 끝내 받지 못한다.</div></div>
+    <p>\(\tilde t\)를 허수로 돌린다. \(\tilde t = -i\tilde\tau\)로 두고 \(\theta = a\tilde\tau\)라 하면 \(\sinh(-i\theta) = -i\sin\theta\)이므로 \(t = -i\rho\sin\theta\), 곧 유클리드 시간은 \(\tau = it = \rho\sin\theta\)다.</p>
+    <div class="formula" id="eq-euclidean-polar">\[ \begin{gathered} \tau = \rho\sin\theta \\ x = \rho\cos\theta \\ ds^2 = \rho^2d\theta^2 + d\rho^2 + dy^2 + dz^2 \end{gathered} \]</div>
+    <p>유클리드 평면의 극좌표다. 관측자의 시간은 각도가 되었고, 지평선 \(\rho = 0\)은 원점이라는 평범한 점이 되었다. 각도는 \(2\pi\)를 돌면 제자리다. 주기가 \(2\pi\)가 아니라면 원점에 뾰족한 원뿔의 꼭지가 생기는데, 진공의 유클리드 공간에는 그런 점이 없다. 그러므로 \(\tilde\tau = \theta/a\)의 주기는 \(2\pi/a\)이고, 온도는 그 역수다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row">
+      <svg viewBox="0 0 380 300" role="img" aria-label="민코프스키 평면. 가로축 x, 세로축 t. 오른쪽 쐐기 x > |t| 안에 ρ가 일정한 쌍곡선 두 개가 있고, 기울기 ±1인 두 직선이 지평선이다. 쌍곡선 위의 점은 관측자의 시간이 흐를수록 위로 간다"><defs><marker id="f2005-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f2005-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><path d="M92.0,150.0 L220.0,22.0 L302.0,22.0 L302.0,278.0 L220.0,278.0 L92.0,150.0" class="f-surface" style="stroke:none"/><line x1="18.0" y1="150.0" x2="350.0" y2="150.0" class="s-line" style="stroke-width:1" marker-end="url(#f2005-a)"/><line x1="92.0" y1="286.0" x2="92.0" y2="14.0" class="s-line" style="stroke-width:1" marker-end="url(#f2005-a)"/><line x1="32.0" y1="210.0" x2="220.0" y2="22.0" class="s-line" style="stroke-width:1.4;stroke-dasharray:5 4"/><line x1="32.0" y1="90.0" x2="220.0" y2="278.0" class="s-line" style="stroke-width:1.4;stroke-dasharray:5 4"/><path d="M231.5,269.5 L214.4,249.0 L200.3,230.9 L188.9,214.9 L185.7,209.9 L179.9,200.4 L177.4,195.9 L173.1,187.2 L169.6,178.9 L168.2,174.9 L167.0,171.0 L165.2,163.2 L164.6,159.4 L164.0,151.9 L164.0,148.1 L164.6,140.6 L166.0,132.9 L168.2,125.1 L169.6,121.1 L173.1,112.8 L177.4,104.1 L179.9,99.6 L185.7,90.1 L188.9,85.1 L200.3,69.1 L214.4,51.0 L231.5,30.5" class="s-acc" style="stroke-width:2.6" marker-end="url(#f2005-b)"/><path d="M277.4,275.2 L265.8,257.2 L255.9,240.2 L247.6,224.2 L245.2,219.0 L240.9,208.9 L237.3,199.1 L235.8,194.2 L233.1,184.7 L232.1,180.0 L231.1,175.3 L229.7,166.1 L229.3,161.5 L228.8,152.3 L228.8,147.7 L229.3,138.5 L230.4,129.3 L231.1,124.7 L233.1,115.3 L234.4,110.6 L237.3,100.9 L239.1,96.0 L243.0,86.1 L245.2,81.0 L250.2,70.6 L255.9,59.8 L265.8,42.8 L277.4,24.8" class="s-acc2" style="stroke-width:2"/><line x1="92.0" y1="150.0" x2="269.1" y2="37.5" class="s-line" style="stroke-width:1.2"/><circle cx="185.2" cy="90.8" r="4.2" class="f-acc"/><text x="171.0" y="168.0" class="t-acc" text-anchor="start"><tspan font-style="italic">ρ</tspan> = 1/<tspan font-style="italic">a</tspan></text><text x="346.0" y="168.0" class="t-math" text-anchor="middle"><tspan font-style="italic">x</tspan></text><text x="80.0" y="24.0" class="t-math" text-anchor="middle"><tspan font-style="italic">t</tspan></text><text x="275.1" y="39.5" class="t" text-anchor="start"><tspan font-style="italic">at&#771;</tspan> = 일정</text><text x="26.0" y="228.0" class="t" text-anchor="start">지평선</text></svg>
+      <svg viewBox="0 0 380 300" role="img" aria-label="유클리드 평면. 가로축 x, 세로축 유클리드 시간 τ. 원점 중심의 원 두 개가 ρ가 일정한 길이고, 각도 θ는 관측자의 유클리드 시간에 a를 곱한 것이다. 반지름 1/a인 원의 둘레는 2π/a다"><defs><marker id="f2005-c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f2005-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="22.0" y1="150.0" x2="350.0" y2="150.0" class="s-line" style="stroke-width:1" marker-end="url(#f2005-c)"/><line x1="180.0" y1="286.0" x2="180.0" y2="14.0" class="s-line" style="stroke-width:1" marker-end="url(#f2005-c)"/><path d="M295.2,150.0 L294.8,140.8 L293.7,131.8 L291.9,122.8 L289.4,114.0 L286.2,105.4 L282.3,97.1 L277.8,89.1 L272.7,81.5 L266.9,74.4 L260.6,67.7 L253.9,61.6 L246.6,56.0 L238.9,51.0 L230.9,46.6 L222.5,42.9 L213.9,39.9 L205.0,37.5 L196.0,35.9 L186.9,35.0 L177.7,34.8 L168.6,35.4 L159.5,36.6 L150.6,38.6 L141.8,41.3 L133.3,44.7 L125.1,48.7 L117.2,53.4 L109.7,58.7 L102.7,64.6 L96.1,71.0 L90.1,77.9 L84.7,85.3 L79.9,93.1 L75.6,101.2 L72.1,109.6 L69.2,118.3 L67.1,127.2 L65.6,136.3 L64.9,145.4 L64.9,154.6 L65.6,163.7 L67.1,172.8 L69.2,181.7 L72.1,190.4 L75.6,198.8 L79.9,206.9 L84.7,214.7 L90.1,222.1 L96.1,229.0 L102.7,235.4 L109.7,241.3 L117.2,246.6 L125.1,251.3 L133.3,255.3 L141.8,258.7 L150.6,261.4 L159.5,263.4 L168.6,264.6 L177.7,265.2 L186.9,265.0 L196.0,264.1 L205.0,262.5 L213.9,260.1 L222.5,257.1 L230.9,253.4 L238.9,249.0 L246.6,244.0 L253.9,238.4 L260.6,232.3 L266.9,225.6 L272.7,218.5 L277.8,210.9 L282.3,202.9 L286.2,194.6 L289.4,186.0 L291.9,177.2 L293.7,168.2 L294.8,159.2 L295.2,150.0" class="s-acc2" style="stroke-width:2"/><path d="M252.0,150.0 L251.8,144.4 L251.1,138.8 L250.0,133.3 L248.5,127.9 L246.6,122.6 L244.3,117.5 L241.5,112.6 L238.4,107.9 L235.0,103.5 L231.2,99.4 L227.1,95.5 L222.7,92.0 L218.0,88.9 L213.2,86.1 L208.1,83.7 L202.8,81.7 L197.4,80.1 L191.9,79.0 L186.4,78.3 L180.8,78.0 L175.1,78.2 L169.6,78.8 L164.0,79.8 L158.6,81.2 L153.3,83.1 L148.2,85.4 L143.3,88.1 L138.5,91.1 L134.1,94.5 L129.9,98.3 L126.0,102.4 L122.5,106.7 L119.3,111.3 L116.4,116.2 L114.0,121.2 L112.0,126.5 L110.3,131.8 L109.1,137.3 L108.4,142.9 L108.0,148.5 L108.1,154.1 L108.7,159.7 L109.6,165.2 L111.0,170.7 L112.8,176.0 L115.1,181.1 L117.7,186.1 L120.7,190.8 L124.1,195.3 L127.8,199.6 L131.8,203.5 L136.1,207.1 L140.7,210.3 L145.5,213.2 L150.5,215.7 L155.7,217.8 L161.1,219.5 L166.6,220.7 L172.1,221.6 L177.7,222.0 L183.3,221.9 L188.9,221.4 L194.5,220.5 L199.9,219.2 L205.3,217.4 L210.4,215.2 L215.4,212.7 L220.2,209.7 L224.7,206.4 L229.0,202.7 L233.0,198.8 L236.6,194.5 L239.9,189.9 L242.8,185.2 L245.4,180.1 L247.5,175.0 L249.3,169.6 L250.6,164.2 L251.5,158.6" class="s-acc" style="stroke-width:2.6" marker-end="url(#f2005-d)"/><line x1="180.0" y1="150.0" x2="272.7" y2="44.5" class="s-line" style="stroke-width:1.2"/><circle cx="227.5" cy="95.9" r="4.2" class="f-acc"/><path d="M208.0,150.0 L207.9,147.1 L207.4,144.3 L205.9,139.4 L204.7,136.8 L203.2,134.3 L201.5,132.0 L199.5,129.9" class="s-line" style="stroke-width:1.2" marker-end="url(#f2005-c)"/><text x="220.0" y="138.0" class="t-math" text-anchor="middle"><tspan font-style="italic">θ</tspan></text><text x="276.7" y="40.5" class="t" text-anchor="start"><tspan font-style="italic">θ</tspan> = 일정</text><text x="346.0" y="168.0" class="t-math" text-anchor="middle"><tspan font-style="italic">x</tspan></text><text x="164.0" y="24.0" class="t-math" text-anchor="middle"><tspan font-style="italic">τ</tspan></text><text x="173.0" y="174.0" class="t-acc" text-anchor="end" style="font-size:12px">둘레 2π/<tspan font-style="italic">a</tspan></text><circle cx="180.0" cy="150.0" r="3.4" class="f-dim"/></svg>
+      </div>
+      <figcaption><b>그림 20-5.</b> 왼쪽은 민코프스키 시공간의 린들러 쐐기. \(\rho\)가 일정한 관측자는 쌍곡선을 따라가고 두 점선이 지평선이다. 오른쪽은 시간을 허수로 돌린 것. \(\theta = a\tilde\tau\)이고, 쌍곡선이 원이 되고 지평선은 원점 하나로 모인다. 관측자의 원은 둘레가 \(2\pi/a\)다.</figcaption>
+    </figure>
+
+    <div class="box thm" id="thm-unruh-temperature"><div class="box-h">운루 온도</div>
+      <p>로런츠 불변인 장론의 진공을 쐐기 \(x > \lvert t\rvert\) 안의 연산자로만 관측하면, 고유 가속도 \(a\)인 관측자의 시간 \(\tilde t\)에 대해 다음 온도의 열적 상태와 같다. 이것을 <span class="term">운루 온도</span> <span class="en">(Unruh temperature)</span>라 한다.</p>
+      <div class="formula" id="eq-unruh-temperature">\[ T = \frac a{2\pi} = \frac{\hbar a}{2\pi ck_{\mathrm B}} \]</div>
+    </div>
+    <p><b>증명.</b> 경로적분으로 보인다. (1) <i>진공.</i> \(e^{-H\tau}\)를 오래 작용하면 가장 낮은 상태만 남는다(<a href="ch05.html#thm-ieps-selects-vacuum">5장</a>이 \(i\varepsilon\)으로 한 일이다). 그래서 진공의 파동 범함수 \(\langle\varphi\vert0\rangle\)은 아래 절반 \(\tau < 0\)의 경로적분이고, 경계 \(\tau = 0\)에서 장의 값이 \(\varphi\)다. \(\langle0\vert\varphi\rangle\)은 위 절반의 것이다.</p>
+    <p>(2) <i>보지 못하는 쪽을 더한다.</i> \(\tau = 0\)에서 \(x < 0\)의 값을 \(\varphi_{\mathrm L}\), \(x > 0\)의 값을 \(\varphi_{\mathrm R}\)이라 하자. 관측자는 \(\varphi_{\mathrm L}\)을 볼 수 없으므로, 그가 쓸 밀도 행렬은 \(\varphi_{\mathrm L}\)을 모두 더한 것이다.</p>
+    <div class="formula" id="eq-reduced-density-matrix">\[ \begin{aligned} &\langle\varphi_{\mathrm R}''\rvert\,\hat\rho_{\mathrm R}\,\lvert\varphi_{\mathrm R}'\rangle \\ &= \int\!\mathcal D\varphi_{\mathrm L}\,\langle\varphi_{\mathrm L}\varphi_{\mathrm R}''\vert0\rangle\langle0\vert\varphi_{\mathrm L}\varphi_{\mathrm R}'\rangle \end{aligned} \]</div>
+    <p>이 적분은 위아래 두 절반을 \(x < 0\)을 따라 풀로 붙인다. 남는 것은 양의 \(x\)축만 칼로 벤 평면 전체의 경로적분이고, 벤 자리의 두 가장자리에서 장의 값이 \(\varphi_{\mathrm R}'\)과 \(\varphi_{\mathrm R}''\)이다.</p>
+    <p>(3) <i>각도로 읽는다.</i> 같은 적분을 \(\theta\)가 늘어나는 순서로 조각낸다. 1절에서 \(\tau\)의 조각마다 \(e^{-a_\tau H}\)가 나왔듯이, 각도의 조각마다 원점 둘레의 회전을 만드는 연산자 \(K\)가 나온다. 한 가장자리에서 다른 가장자리까지 각도는 \(2\pi\)이므로 다음을 얻는다.</p>
+    <div class="formula" id="eq-rindler-density-operator">\[ \begin{aligned} \hat\rho_{\mathrm R} &= \frac{e^{-2\pi K}}{\operatorname{Tr}e^{-2\pi K}} \\[10pt] K &= \int_{x>0}\!d^3x\;x\,\mathcal H(\mathbf x) \end{aligned} \]<div class="where">\(K\)의 꼴: \(\theta\)가 \(d\theta\)만큼 늘 때 \(x\)에 있는 점은 \(\tau\)로 \(x\,d\theta\)만큼 나아가므로, 에너지 밀도 \(\mathcal H\)에 \(x\)를 곱해 더한다. 부스트의 생성자다.</div></div>
+    <p>(4) <i>관측자의 해밀토니언.</i> \(\theta = a\tilde\tau\)이므로 \(\tilde t\)를 미는 연산자는 \(\tilde H = aK\)다. \(e^{-2\pi K} = e^{-\tilde H/(a/2\pi)}\)이고, 식 <a class="ref" href="#eq-thermal-trace"></a>의 꼴에서 \(T = \tfrac a{2\pi}\)다. 차원을 맞추면 가속도를 \(c\)로 나눈 것이 진동수이고 거기에 \(\hbar\)를 곱하면 에너지다. ∎</p>
+    <p>상호작용이 있는지는 묻지 않았다. 쓴 것은 진공이 유클리드 경로적분의 절반이라는 것과 작용이 회전에 불변이라는 것뿐이다. 다만 원점 가까이의 짧은 거리를 조심스럽게 다루지 않았으므로 물리학자의 증명이다. 온도를 낸 것은 \(\varphi_{\mathrm L}\)을 잃어버린 일이다. 진공은 순수한 상태이지만 \(x < 0\)과 \(x > 0\)이 얽혀 있어, 한쪽만 보면 섞인 상태로 보인다.</p>
+
+    <h3 id="s8-check">상관 함수로 확인하기</h3>
+
+    <p>3장에서 가속하는 세계선 위의 질량 없는 상관 함수를 구했다. 2절의 식 <a class="ref" href="#eq-massless-thermal-correlator"></a>을 실제 시간으로 돌린 것과 나란히 놓자.</p>
+    <div class="formula" id="eq-unruh-correlator-match">\[ \begin{aligned} \text{진공, 가속:}&\;\; -\frac{a^2}{16\pi^2\sinh^2(a\tilde t/2)} \\[10pt] \text{온도 }T\text{, 정지:}&\;\; -\frac{T^2}{4\sinh^2(\pi Tt)} \end{aligned} \]</div>
+    <p>\(T = \tfrac a{2\pi}\)를 넣으면 앞의 계수는 \(\tfrac{T^2}4 = \tfrac{a^2}{16\pi^2}\), 괄호 속은 \(\pi T = \tfrac a2\)로 둘 다 같아진다. 이 장만 듣는 점 모양의 검출기는 자기가 텅 빈 공간을 가속하는지 뜨거운 기체 속에 서 있는지 가릴 수 없다. 식 <a class="ref" href="#eq-kms-detailed-balance"></a>에 따르면 에너지 간격이 \(E\)인 검출기가 들뜨는 비율은 가라앉는 비율의 \(e^{-2\pi E/a}\)배다. 들뜨는 데 쓴 에너지는 진공이 아니라 검출기를 밀고 있는 로켓이 낸다.</p>
+
+    <div class="box ex" id="ex-unruh-numbers"><div class="box-h">얼마나 가속해야 뜨거운가</div>
+      <p>(가) \(a = 9.8\) m/s²일 때의 온도와, 1 K를 느끼는 데 필요한 가속도를 구하라. (나) 지평선에서 \(\rho\)만큼 떨어진 관측자의 온도를 \(\rho\)로 적어라. 함께 가속하는 다른 높이의 관측자와 견주면 어떤가?</p>
+      <p><b>풀이.</b> (가) \(\tfrac\hbar{2\pi ck_{\mathrm B}} = 4.055\times10^{-21}\) K s²/m이다. 9.8을 곱하면 \(4.0\times10^{-20}\) K이고, 1 K에는 \(2.5\times10^{20}\) m/s²가 필요하다. (나) \(a = c^2/\rho\)이므로</p>
+      <div class="formula" id="eq-local-unruh-temperature">\[ T(\rho) = \frac1{2\pi\rho} = \frac{\hbar c}{2\pi k_{\mathrm B}\,\rho} \]</div>
+      <p>이다. \(\rho = 1\,\mu\mathrm m\)이면 364 K다. \(T\rho\)는 모든 높이에서 같다.</p>
+      <p><b>확인.</b> 상대성이론 2장은 <a href="../../relativity/chapters/ch02.html#ex-accelerated-fluid-column">로켓 안의 복사</a>가 평형에 있으려면 (온도)\(\times(1 + g_{\mathrm n}\tilde x)\)가 일정해야 함을 역학으로 얻었다. \(1 + g_{\mathrm n}\tilde x = a\rho\)이므로 같은 말이다. 거기서 증명 없이 쓴 \(P \propto T^4\)은 4절이 채웠다.</p>
+      <p><b>어디에 쓰이나.</b> 보통의 가속에서는 온도가 너무 낮아 직접 재기가 매우 어렵다. 이 논법의 값어치는 다른 데 있다. 지평선이 있는 곳이라면 어디에나 통한다.</p>
+    </div>
+
+    <div class="callout deep" data-later="black-holes"><strong>호킹 온도</strong>
+      <p>블랙홀의 지평선 가까이에서 계량은 식 <a class="ref" href="#eq-rindler-wedge"></a>과 꼴이 같다. \(a\) 자리에 먼 곳의 시계로 잰 지평선의 중력 \(\kappa\)가 온다. 유클리드로 돌려 원뿔의 꼭지가 없기를 요구하면 \(T = \tfrac\kappa{2\pi}\)이고, 회전하지 않는 질량 \(M\)의 블랙홀은 \(\kappa = \tfrac{c^4}{4GM}\)이라 \(T = \tfrac{\hbar c^3}{8\pi GMk_{\mathrm B}}\)이다. 태양의 질량이면 \(6.2\times10^{-8}\) K다. 그 온도로 무엇이 나오는지, 곧 호킹 복사 <span class="en">(Hawking radiation)</span>는 『블랙홀』에서 다룬다.</p></div>
+  </section>
+
+
+  <!-- ============================================================ 핵심 정리 -->
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li><b>온도와 볼츠만 무게.</b> 온도는 상태 수의 로그를 에너지로 미분한 것의 역수다(<a class="ref" href="#def-temperature-from-counting"></a>). 큰 열원과 에너지를 주고받는 계는 에너지 \(E_n\)인 상태에 \(e^{-E_n/T}\)에 비례하는 확률로 있고(<a class="ref" href="#thm-boltzmann-weight"></a>), 분배 함수 \(\mathcal Z = \operatorname{Tr}e^{-H/T}\)와 \(F = -T\ln\mathcal Z\)에서 에너지, 엔트로피, 압력이 모두 나온다.</li>
+      <li><b>원통 위의 경로적분.</b> \(\mathcal Z\)는 유클리드 시간이 둘레 \(1/T\)인 원일 때의 경로적분이다(식 <a class="ref" href="#eq-thermal-path-integral"></a>). 보손은 주기, 페르미온은 반주기이고(<a class="ref" href="#thm-periodicity-boson-fermion"></a>), 실제 시간으로는 KMS 조건(식 <a class="ref" href="#eq-kms-condition"></a>)이 된다.</li>
+      <li><b>마쓰바라 합.</b> 에너지의 적분이 \(T\sum_n\)으로 바뀌고, \(T\sum_n\tfrac1{\omega_n^2 + \omega^2} = \tfrac1{2\omega}[1 + 2n_{\mathrm B}]\)이다(<a class="ref" href="#thm-matsubara-sum"></a>). 1은 진공, \(n_{\mathrm B}\)는 온도의 몫이다. 온도의 몫은 지수로 잘리므로 자외선 발산은 \(T = 0\)의 것과 같다.</li>
+      <li><b>자유 기체.</b> 질량 없는 보손 자유도 하나의 압력은 \(\tfrac{\pi^2}{90}T^4\), 페르미온은 그 \(\tfrac78\)이다(식 <a class="ref" href="#eq-free-boson-free-energy"></a>, 식 <a class="ref" href="#eq-free-fermion-free-energy"></a>). 에너지 밀도는 압력의 세 배다.</li>
+      <li><b>열적 질량.</b> \(m \ll T\)인 \(\varphi^4\) 이론에서 질량의 제곱은 \(\tfrac{\lambda T^2}{24}\)만큼 커진다(<a class="ref" href="#thm-thermal-mass-phi4"></a>). 다음 보정은 상대적으로 \(\tfrac3\pi\sqrt{\lambda/24}\)이고, 도형을 무한히 더해야 보인다.</li>
+      <li><b>대칭 회복.</b> \(M \ll T\)에서 온도는 퍼텐셜에 \(\tfrac{M^2T^2}{24} - \tfrac{M^3T}{12\pi} + \cdots\)를 더한다(식 <a class="ref" href="#eq-high-temperature-expansion"></a>). \(O(N)\) 모형의 대칭은 앞선 차수에서 \(T_{\mathrm c}^2 = \tfrac{12v^2}{N + 2}\)에서 돌아온다.</li>
+      <li><b>차원 축소.</b> \(T\)가 높으면 \(n = 0\)인 모드만 가볍고, 4차원 이론은 \(m_3^2 = m^2 + \tfrac{\lambda T^2}{24}\), \(\lambda_3 = \lambda T\)인 3차원 이론이 된다(<a class="ref" href="#def-dimensional-reduction"></a>). 전개 변수는 \(\tfrac{\lambda T}{8\pi m_3}\)이라 \(T_{\mathrm c}\)의 바로 곁에서는 섭동론이 무너진다.</li>
+      <li><b>운루 온도.</b> 가속 관측자의 유클리드 시간은 각도이고 주기는 \(2\pi/a\)다. 쐐기만 보는 관측자에게 진공은 온도 \(T = \tfrac{\hbar a}{2\pi ck_{\mathrm B}}\)의 열적 상태다(<a class="ref" href="#thm-unruh-temperature"></a>).</li>
     </ol>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>그 책의 1장은 이 장의 첫 절을 출발점으로 통계역학을 넓힌다. 5장은 식 <a class="ref" href="#eq-classical-field-limit"></a>의 다리를 반대쪽에서 건너, 자석의 이론을 유클리드 장론으로 적는다. 4장과 15장이 푸는 문제가 이 장이 손대지 못한 \(T_{\mathrm c}\) 곁의 물리다. 마쓰바라 합은 온도가 있는 흐름 방정식에서 그대로 다시 쓰인다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>그 책의 5장은 <a class="ref" href="#thm-unruh-temperature"></a>를 모드 전개와 보골류보프 변환으로 다시 유도하고, 가속하는 검출기가 실제로 몇 번 켜지는지 센다. 7장은 블랙홀의 유클리드 시간에 같은 주기를 요구해 분배 함수를 계산하고 거기서 엔트로피를 얻는다.</p></div>
   </section>
 
+
+  <!-- ============================================================ 확인 퀴즈 -->
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 온도를 두 배로 올리면 경로적분의 무엇이 바뀌는가?</p>
+        <div class="opts"><button class="opt">작용의 결합 상수가 두 배가 된다</button><button class="opt" data-correct>유클리드 시간의 둘레가 절반이 된다</button><button class="opt">공간의 부피가 절반이 된다</button><button class="opt">측도가 허수가 된다</button></div>
+        <div class="quiz-exp">둘레는 \(1/T\)다. 작용의 꼴과 결합 상수는 그대로이고, 적분할 장이 사는 원통만 가늘어진다(식 <a class="ref" href="#eq-thermal-path-integral"></a>).</div></div>
+      <div class="quiz-q"><p>2. 페르미온에 \(\omega_n = 0\)인 마쓰바라 모드가 없는 까닭은?</p>
+        <div class="opts"><button class="opt">페르미온은 모두 질량이 있어서</button><button class="opt">페르미온의 에너지가 음수일 수 없어서</button><button class="opt" data-correct>대각합이 반주기 경계 조건을 주어서</button><button class="opt">페르미온의 작용이 시간에 대해 1차여서</button></div>
+        <div class="quiz-exp">상수 함수는 \(\Psi(\tfrac1T) = -\Psi(0)\)을 만족하지 못한다. 가장 낮은 진동수는 \(\pi T\)다. 질량과는 무관하다.</div></div>
+      <div class="quiz-q"><p>3. 유한 온도의 1루프 도형에서 자외선 발산이 \(T\)에 기대지 않는 까닭으로 맞는 것은?</p>
+        <div class="opts"><button class="opt" data-correct>온도의 몫에는 \(n_{\mathrm B}(\omega)\)가 곱해져 \(\omega \gg T\)에서 지수로 꺼진다</button><button class="opt">온도가 높으면 \(\lambda\)가 작아진다</button><button class="opt">\(T\sum_n\)은 언제나 유한하다</button><button class="opt">차원 정규화가 \(T\)를 0으로 두기 때문이다</button></div>
+        <div class="quiz-exp">짧은 거리에서는 시간이 말린 것을 알 수 없다는 말의 식이 \(n_{\mathrm B} \approx e^{-\omega/T}\)다. \(T\)를 남긴 채 발산을 계산해도 극이 같다는 것을 6절의 유도 (4)에서 보았다.</div></div>
+      <div class="quiz-q"><p>4. 광자만 있던 상자를 데워 \(T \gg m_e\)가 되자 전자와 양전자도 평형에 들었다. 같은 온도에서 압력은 광자만 있을 때의 몇 배인가?</p>
+        <div class="opts"><button class="opt">2배</button><button class="opt" data-correct>\(\tfrac{11}4\)배</button><button class="opt">3배</button><button class="opt">\(\tfrac74\)배</button></div>
+        <div class="quiz-exp">광자의 자유도는 2, 디랙장은 4이고 페르미온에는 \(\tfrac78\)이 붙는다. \((2 + \tfrac72)/2 = \tfrac{11}4\)다.</div></div>
+      <div class="quiz-q"><p>5. \(O(N)\) 모형에서 \(v\)와 \(N\)을 고정하고 \(\lambda\)를 절반으로 줄이면 앞선 차수의 \(T_{\mathrm c}\)는?</p>
+        <div class="opts"><button class="opt">절반이 된다</button><button class="opt">\(\sqrt2\)배가 된다</button><button class="opt">두 배가 된다</button><button class="opt" data-correct>그대로다</button></div>
+        <div class="quiz-exp">깨뜨리는 항 \(-\tfrac{\lambda v^2}6\)과 되돌리는 항 \(\tfrac{(N+2)\lambda T^2}{72}\)이 모두 \(\lambda\)에 비례해 약분된다. 바뀌는 것은 버린 항의 크기 \(\sqrt\lambda\)다.</div></div>
+      <div class="quiz-q"><p>6. 차원 축소에서 3차원 이론의 질량 \(m_3^2\)에 들어 있는 \(\tfrac{\lambda T^2}{24}\)은 어느 모드에서 왔는가?</p>
+        <div class="opts"><button class="opt">\(n = 0\)인 모드</button><button class="opt" data-correct>\(n \ne 0\)인 모드 전부</button><button class="opt">\(n = \pm1\)인 모드만</button><button class="opt">모든 모드에서 고르게</button></div>
+        <div class="quiz-exp">\(n \ne 0\)의 합이 \(-T^2\zeta(-1) = \tfrac{T^2}{12}\)을 준다(식 <a class="ref" href="#eq-nonzero-mode-tadpole"></a>). \(n = 0\)의 몫은 \(-\tfrac{MT}{4\pi}\)이고 3차원 이론 안에서 계산한다.</div></div>
     </div>
   </section>
 
+
+  <!-- ============================================================ 연습문제 -->
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+
+    <div class="prob" id="prob-relativistic-degrees-of-freedom" data-level="1"><p>빅뱅 뒤 1초가 되기 전, 온도가 \(T = 10\) MeV였을 때 우주에는 광자, 전자와 양전자, 세 종류의 중성미자와 반중성미자가 평형에 있었다. 중성미자는 저마다 스핀 상태가 하나다. 모두 질량을 무시하고 에너지 밀도를 구하라. 광자만 있을 때의 몇 배인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>보손 자유도는 광자의 2, 페르미온 자유도는 전자와 양전자의 4와 중성미자의 \(3\times2 = 6\)이다. 자유도 하나의 에너지 밀도는 \(\tfrac{\pi^2}{30}T^4\), 페르미온은 그 \(\tfrac78\)이므로 유효 자유도는 \(g_* = 2 + \tfrac78\cdot10 = 10.75\)이다.</p>
+        <div class="formula">\[ \rho = \frac{\pi^2}{30}\,g_*\,T^4 \]</div>
+        <p>광자만 있을 때의 \(10.75/2 = 5.4\)배다. \((\hbar c)^3\)으로 나누고 \(T = 1.602\times10^{-12}\) J를 넣으면 \(7.4\times10^{29}\) J/m³, \(c^2\)으로 나누면 1 cm³에 \(8\times10^9\) g이다. 전자의 질량을 버린 잘못은 \((m_e/T)^2 = 0.3\%\)의 크기다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-one-dimensional-fermion-gas" data-level="1"><p>1+1차원의 질량 없는 페르미온 기체다. (가) 자유도 하나의 \(F/L\)을 손으로 구하고 보손과 견주어라. 4차원의 \(\tfrac78\)에 해당하는 수는? (나) 3장에서 반주기 경계 조건의 스칼라장은 진공 에너지가 \(+\tfrac\pi{12\ell}\)였다. 옆으로 읽어 (가)를 다시 얻어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\tfrac FL = -\tfrac{T^2}\pi\int_0^\infty\ln(1 + e^{-x})dx\)이고 적분은 \(\sum_j\tfrac{(-1)^{j+1}}{j^2} = \tfrac12\zeta(2) = \tfrac{\pi^2}{12}\)이므로 \(-\tfrac\pi{12}T^2\)이다. 보손의 \(-\tfrac\pi6T^2\)의 절반이다. \(D\)차원 공간에서는 비가 \(1 - 2^{-D}\)이고, \(D = 1\)에서 \(\tfrac12\), \(D = 3\)에서 \(\tfrac78\)이다.</p>
+        <p>(나) 온도의 방향으로 페르미온은 반주기다. 둘레 \(\ell = 1/T\)의 원 위에서 모드는 반주기 스칼라와 같고, 영점 에너지는 \(+\tfrac12\omega\)가 아니라 \(-\tfrac12\omega\)다. 그래서 \(E_0 = -\tfrac\pi{12\ell}\)이고 <a class="ref" href="#ex-thermal-casimir-duality"></a>처럼 \(F/L = T\,E_0(1/T) = -\tfrac\pi{12}T^2\)이다. 부호가 두 번 바뀌어 압력은 다시 양수다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-fermion-sum-from-bosons" data-level="2"><p>홀수는 모든 정수에서 짝수를 뺀 것이다. 이것만으로 페르미온의 합을 보손의 합에서 얻어 보자. 식 <a class="ref" href="#eq-matsubara-sum-boson"></a>의 왼쪽을 \(S_{\mathrm B}(T)\), 페르미온의 것을 \(S_{\mathrm F}(T)\)라 한다. (가) \(S_{\mathrm F}(T) = 2S_{\mathrm B}(T/2) - S_{\mathrm B}(T)\)를 보이고 식 <a class="ref" href="#eq-matsubara-sum-fermion"></a>을 얻어라. (나) 같은 논법을 자유 에너지에 써서 \(\tfrac78\)을 얻어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\pi T\)의 모든 정수배는 온도 \(T/2\)의 보손 진동수 \(2\pi n\cdot\tfrac T2\)이고, 짝수배는 온도 \(T\)의 것이다. 앞에 붙은 온도를 맞추면 \(T\sum_{\text{모두}} = 2S_{\mathrm B}(T/2)\)이므로 식이 나온다. 넣으면</p>
+        <div class="formula">\[ S_{\mathrm F} = \frac1{2\omega}\Big[2\coth\frac\omega T - \coth\frac\omega{2T}\Big] \]</div>
+        <p>이다. \(2\coth2x = \coth x + \tanh x\)이므로 괄호는 \(\tanh\tfrac\omega{2T} = 1 - 2n_{\mathrm F}\)다.</p>
+        <p>(나) 자유 에너지의 \(T\sum_n\ln(\omega_n^2 + \omega^2)\)에도 같은 관계가 있고, 페르미온은 전체 부호가 반대다. \(\mathcal F_{\mathrm F}(T) = -\big[2\mathcal F_{\mathrm B}(T/2) - \mathcal F_{\mathrm B}(T)\big]\)이고 \(\mathcal F_{\mathrm B} \propto T^4\)이므로 괄호는 \((\tfrac2{16} - 1)\mathcal F_{\mathrm B}\)다. 따라서 \(\mathcal F_{\mathrm F} = \tfrac78\mathcal F_{\mathrm B}\)다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-chemical-potential-complex-scalar" data-level="2"><p>복소 스칼라장에는 보존되는 전하 \(Q\)(입자 \(+1\), 반입자 \(-1\))가 있다. 기체의 평균 전하를 정하려면 \(H\)를 \(H - \mu_QQ\)로 바꾼 분배 함수를 쓴다. \(\mu_Q\)를 <b>화학 퍼텐셜</b> <span class="en">(chemical potential)</span>이라 하며, 재규격화의 눈금 \(\mu\)와 무관하다. (가) 온도의 몫 \(\mathcal F\)와 전하 밀도 \(\rho_Q = -\partial\mathcal F/\partial\mu_Q\)를 적어라. (나) \(\lvert\mu_Q\rvert\)에 한계가 있는가? (다) \(m = 0\), \(\mu_Q \to 0\)에서 \(\partial\rho_Q/\partial\mu_Q\)를 손으로 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 입자 하나의 에너지가 \(\omega - \mu_Q\), 반입자는 \(\omega + \mu_Q\)가 된 것과 같다.</p>
+        <div class="formula">\[ \begin{aligned} \mathcal F &= T\!\int\!\frac{d^3k}{(2\pi)^3}\sum_\pm\ln\big(1 - e^{-(\omega\mp\mu_Q)/T}\big) \\[10pt] \rho_Q &= \int\!\frac{d^3k}{(2\pi)^3}\big[n_{\mathrm B}(\omega - \mu_Q) \\ &\;\;- n_{\mathrm B}(\omega + \mu_Q)\big] \end{aligned} \]</div>
+        <p>(나) 등비급수가 수렴하려면 모든 \(\mathbf k\)에서 \(\omega > \lvert\mu_Q\rvert\), 곧 \(\lvert\mu_Q\rvert < m\)이어야 한다. 전하를 더 넣으면 \(\mu_Q \to m\)에 붙고 나머지 입자는 \(\mathbf k = 0\)인 상태에 쌓인다. 보스-아인슈타인 응축이다.</p>
+        <p>(다) \(\partial\rho_Q/\partial\mu_Q = -2\int\tfrac{d^3k}{(2\pi)^3}n_{\mathrm B}'(k) = -\tfrac1{\pi^2}\int_0^\infty k^2n_{\mathrm B}'dk\)이고, 부분 적분하면 \(\tfrac2{\pi^2}\int_0^\infty k\,n_{\mathrm B}dk = \tfrac2{\pi^2}\cdot\tfrac{\pi^2T^2}6 = \tfrac{T^2}3\)이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-zero-mode-cubic-term" data-level="2"><p>높은 온도 전개의 \(-\tfrac{M^3T}{12\pi}\)가 영 모드 하나의 몫임을 직접 보여라. (가) 모드마다의 자유 에너지 \(\tfrac12T\ln(\omega_n^2 + \omega^2)\)에서 \(n = 0\)인 것만 남겨 3차원 적분으로 적어라. (나) \(M^2\)으로 미분하고 식 <a class="ref" href="#eq-zero-mode-tadpole"></a>를 써서 적분하라. (다) 부호가 음인 까닭을 말로 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\tfrac T2\int\tfrac{d^3k}{(2\pi)^3}\ln(\mathbf k^2 + M^2)\)이다.</p>
+        <p>(나) \(M^2\)으로 미분하면 \(\tfrac T2\int\tfrac{d^3k}{(2\pi)^3}\tfrac1{\mathbf k^2 + M^2} = -\tfrac{MT}{8\pi}\)다. \(\int M\,dM^2 = \tfrac23M^3\)이므로</p>
+        <div class="formula">\[ -\frac T{8\pi}\cdot\frac23M^3 = -\frac{M^3T}{12\pi} \]</div>
+        <p>이다. \(M\)과 무관한 상수는 차원 정규화에서 0이다.</p>
+        <p>(다) 피적분 함수의 미분 \(\tfrac1{\mathbf k^2 + M^2}\)은 양수이지만 \(\int\tfrac1{\mathbf k^2}\)이라는 발산하는 상수를 뺀 나머지 \(-\int\tfrac{M^2}{\mathbf k^2(\mathbf k^2 + M^2)}\)은 음수다. 뺀 상수는 \(\tfrac{T^2}{12}\)을 만드는 다른 모드의 합과 함께 정리된다. 질량을 켜면 긴 파장의 요동이 눌려 \(\langle\varphi^2\rangle\)이 \(\tfrac{MT}{4\pi}\)만큼 주는 것이 물리적인 뜻이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-gap-equation" data-level="2"><p>[코드] \(m = 0\)인 이론의 식 <a class="ref" href="#eq-thermal-gap-equation"></a> \(M^2 = \tfrac\lambda2\Theta(M, T)\)를 \(\lambda = 0.1, 1, 5\)에서 되풀이 대입으로 풀어라. 첫 차수 \(\sqrt{\lambda/24}\)와 식 <a class="ref" href="#eq-ring-resummed-mass"></a>를 함께 찍어 어느 \(\lambda\)에서부터 둘을 믿기 어려운지 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>열 적분을 수치로 구하고, 오른쪽에 넣은 \(M\)으로 새 \(M\)을 만드는 일을 되풀이한다. \(M\)이 커지면 \(\Theta\)가 줄어들므로 한 번씩 위아래로 오가며 모인다.</p>
+        <pre><code class="language-python"># 유클리드, hbar = c = k_B = 1. 간격 방정식, 온도 단위 T = 1
+import numpy as np
+from scipy.integrate import quad
+
+def thermal(m):
+    w = lambda p: np.hypot(p, m)
+    f = lambda p: p**2 / w(p) / np.expm1(w(p))
+    return (quad(f, 0, 1)[0] + quad(f, 1, 60)[0]) / (2 * np.pi**2)
+
+print("  lam   M(leading)  M(next)   M(full)")
+for lam in (0.1, 1.0, 5.0):
+    M0 = np.sqrt(lam / 24)
+    M1 = M0 * np.sqrt(1 - 3 * M0 / np.pi)
+    M = M0
+    for _ in range(60):                 # M^2 = (lam/2) thermal(M)
+        M = np.sqrt(lam / 2 * thermal(M))
+    assert abs(M**2 - lam / 2 * thermal(M)) &lt; 1e-12
+    assert M &lt; M0                       # 기체가 스스로를 가볍게 한다
+    print(f"{lam:5.1f}   {M0:.5f}    {M1:.5f}   {M:.5f}")</code></pre>
+        <pre class="code-out"><code>  lam   M(leading)  M(next)   M(full)
+  0.1   0.06455    0.06253   0.06269
+  1.0   0.20412    0.18315   0.18742
+  5.0   0.45644    0.34282   0.38446</code></pre>
+        <p>\(\lambda = 0.1\)에서는 다음 차수가 0.3% 안으로 맞는다. \(\lambda = 1\)에서 2%, \(\lambda = 5\)에서 11%가 어긋난다. 첫 차수는 늘 크다. 기체가 준 질량이 기체를 드물게 만들어 질량을 도로 줄이는 효과를 세지 않았기 때문이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-pressure-interacting-gas" data-level="3"><p>질량 없는 \(\varphi^4\) 기체의 압력을 \(\lambda^{3/2}\)까지 구하라. (가) \(\lambda\)의 1차는 \(\tfrac\lambda{24}\langle\varphi^4\rangle_T\)다. 윅 정리와 \(\langle\varphi^2\rangle_T = \tfrac{T^2}{12}\)로 계산하라. (나) 3차원 이론의 영 모드가 질량 \(m_3\)으로 주는 몫을 더하라. (다) \(\lambda = 1\)에서 두 보정은 자유 기체의 몇 %인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\langle\varphi^4\rangle = 3\langle\varphi^2\rangle^2\)이므로 \(\tfrac\lambda8\cdot\tfrac{T^4}{144} = \tfrac{\lambda T^4}{1152}\)이 자유 에너지에 더해진다. 진공의 발산은 반대항이 지운다. (나) 영 모드는 \(m_3^2 = \tfrac{\lambda T^2}{24}\)인 3차원 자유장이므로 <a class="ref" href="#prob-zero-mode-cubic-term"></a>에서 \(-\tfrac{m_3^3T}{12\pi}\)다. 질량을 먼저 0으로 두면 (가)에서 영 모드의 몫은 차원 정규화로 0이므로 두 번 세지 않는다.</p>
+        <div class="formula">\[ P = T^4\Big[\frac{\pi^2}{90} - \frac\lambda{1152} + \frac1{12\pi}\Big(\frac\lambda{24}\Big)^{3/2}\Big] \]</div>
+        <p>(다) \(-0.79\%\)와 \(+0.21\%\)다. 보정의 부호가 번갈아 나온다. 둘째가 첫째의 \(\lambda\)배가 아니라 \(\sqrt\lambda\)배라서 \(\lambda\)가 커지면 수렴이 빠르게 나빠진다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-debye-mass-scalar-qed" data-level="3"><p>전하 \(q\)인 질량 없는 복소 스칼라의 뜨거운 기체에 정지한 점전하를 놓는다(스칼라 QED, \(q^2\)의 첫 차수). (가) 느리게 변하는 정전 퍼텐셜 \(\Phi\)는 기체에게 화학 퍼텐셜과 같다. <a class="ref" href="#prob-chemical-potential-complex-scalar"></a>의 (다)를 써서 기체에 유도되는 전하 밀도를 구하라. (나) 푸아송 방정식을 풀어 가림의 질량 \(m_{\mathrm D}\)를 구하라. (다) \(q^2 = 4\pi\alpha\), \(T = 10\) MeV이면 가림 길이는?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 전하 \(q\)인 입자의 에너지가 \(q\Phi\)만큼 오르므로 \(\mu_Q = -q\Phi\)와 같다. 전하 밀도는 \(q\rho_Q = q\cdot\tfrac{T^2}3\cdot(-q\Phi) = -\tfrac{q^2T^2}3\Phi\)다. (나) \(-\nabla^2\Phi = \rho_{\text{바깥}} - \tfrac{q^2T^2}3\Phi\)이므로</p>
+        <div class="formula">\[ \begin{gathered} (-\nabla^2 + m_{\mathrm D}^2)\,\Phi = \rho_{\text{바깥}} \\ m_{\mathrm D}^2 = \frac{q^2T^2}3 \end{gathered} \]</div>
+        <p>이고 점전하의 퍼텐셜은 \(\tfrac{e^{-m_{\mathrm D}r}}{4\pi r}\)에 비례한다. <b>데바이 질량</b> <span class="en">(Debye mass)</span>이라 하고, <a href="../../math-phys/chapters/ch15.html#eq-debye-length">수리물리학 15장의 데바이 길이</a>의 상대론 판이다. 광자가 질량을 얻은 것은 아니다. 정전기력만 가려지고, 정지한 자기장은 이 차수에서 가려지지 않는다. (다) \(q = 0.303\)이므로 \(m_{\mathrm D} = 0.175\,T = 1.75\) MeV이고 \(1/m_{\mathrm D} = 113\) fm다. 전자 기체도 같은 차수에서 같은 식이 된다. \(4\int\tfrac{d^3k}{(2\pi)^3}(-n_{\mathrm F}')\)이 역시 \(\tfrac{T^2}3\)이기 때문이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-gaussian-heat-capacity" data-level="2"><p>\(T_{\mathrm c}\)의 조금 위에서 3차원 이론의 질량은 \(m_3^2 = c_0T_{\mathrm c}(T - T_{\mathrm c})\) 꼴로 0에 다가간다. (가) 영 모드의 자유 에너지 \(-\tfrac{m_3^3T}{12\pi}\)에서 부피당 열용량 \(C = -T\,\partial^2\mathcal F/\partial T^2\)의 가장 센 부분을 구하라. (나) 상관 길이 \(1/m_3\)은 \(T - T_{\mathrm c}\)의 몇 제곱으로 커지는가? (다) 이 결과를 \(T_{\mathrm c}\)까지 믿을 수 있는가? (→ 『함수적 재규격화군』 4장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(m_3^3 = (c_0T_{\mathrm c})^{3/2}(T - T_{\mathrm c})^{3/2}\)를 두 번 미분하면 \(\tfrac34(c_0T_{\mathrm c})^{3/2}(T - T_{\mathrm c})^{-1/2}\)이다. 앞의 \(T\)를 미분한 항은 덜 세다.</p>
+        <div class="formula">\[ C \approx \frac{T_{\mathrm c}^2}{16\pi}\,(c_0T_{\mathrm c})^{3/2}\,(T - T_{\mathrm c})^{-1/2} \]</div>
+        <p>열용량이 \(T_{\mathrm c}\)에서 발산한다. (나) \(1/m_3 \propto (T - T_{\mathrm c})^{-1/2}\)이다. (다) 믿을 수 없다. 식 <a class="ref" href="#eq-infrared-expansion-parameter"></a>가 1에 이르면 영 모드끼리의 상호작용을 버릴 수 없다. 그 안쪽에서 두 지수 \(-\tfrac12\)은 모두 다른 수로 바뀐다. 그 수를 구하는 일이 재규격화군의 일이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-reduced-coupling-matching" data-level="3"><p>차원 축소에서 \(\lambda_3\)의 다음 차수를 구하라. \(\phi_0\)의 네 점 함수에 \(n \ne 0\)인 모드가 도는 거품 세 개(\(s\), \(t\), \(u\) 채널)를 바깥 운동량 0에서 더하고 \(\overline{\mathrm{MS}}\)로 극을 지우면 된다. 결과를 "\(\lambda_3/T\)는 어떤 눈금에서의 \(\lambda\)인가"라는 말로 읽어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>거품 하나의 대칭 인자는 \(\tfrac12\), 꼭짓점 둘에서 \(\lambda^2\)이고 유클리드에서 둘째 차수의 부호는 음이다. 세 채널을 더하면 \(\delta\lambda = -\tfrac{3\lambda^2}2B\)이고, \(B = T\sum_{n\ne0}\int\tfrac{d^3k}{(2\pi)^3}\tfrac1{(\mathbf k^2 + \omega_n^2)^2}\)은 6절의 유도 (3)에서 구한 것이다.</p>
+        <div class="formula">\[ B = \frac1{8\pi^2}\Big[\frac1\varepsilon + \gamma - \ln\frac{4\pi T}\mu\Big] \]</div>
+        <p>극 \(-\tfrac{3\lambda^2}{16\pi^2\varepsilon}\)은 진공의 반대항이 지운다. 남는 것은 다음과 같다.</p>
+        <div class="formula">\[ \frac{\lambda_3}T = \lambda(\mu) + \frac{3\lambda^2}{16\pi^2}\Big[\ln\frac{4\pi T}\mu - \gamma\Big] \]</div>
+        <p>\(\mu\)를 바꾸어도 왼쪽은 그대로여야 하므로 \(\mu\,d\lambda/d\mu = \tfrac{3\lambda^2}{16\pi^2}\)이고, <a href="ch11.html#eq-phi4-beta-function">11장의 \(\beta\) 함수</a>와 같다. \(\mu = 4\pi e^{-\gamma}T = 7.06\,T\)로 고르면 괄호가 0이다. 높은 온도의 3차원 이론은 에너지 \(7T\)쯤에서 잰 결합 상수를 받는다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-horizon-smoothness-temperature" data-level="3"><p>정지한 시공간의 계량이 \(ds^2 = -f(r)\,dt^2 + \tfrac{dr^2}{f(r)} + \cdots\)이고 \(r = r_{\mathrm h}\)에서 \(f = 0\), \(\lvert f'(r_{\mathrm h})\rvert = 2\kappa > 0\)이라 하자. (가) \(t = -i\tau\)로 돌리고 지평선 가까이에서 \(\rho\)를 지평선까지의 거리로 두어 계량이 \(\kappa^2\rho^2d\tau^2 + d\rho^2\)이 됨을 보여라. (나) 원뿔의 꼭지가 없으려면 \(\tau\)의 주기와 온도는 얼마인가? (다) 우주 상수가 지배하는 드 지터 시공간은 \(f = 1 - H^2r^2\)이다. \(H = 70\) km/s/Mpc이면 온도는? (→ 『블랙홀』 7장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(f \approx 2\kappa\lvert r - r_{\mathrm h}\rvert\)이므로 \(d\rho = dr/\sqrt f\)를 적분하면 \(\rho = \sqrt{2\lvert r - r_{\mathrm h}\rvert/\kappa}\)이고 \(f = \kappa^2\rho^2\)이다. (나) \(\theta = \kappa\tau\)로 두면 극좌표이므로 \(\tau\)의 주기는 \(2\pi/\kappa\)이고</p>
+        <div class="formula">\[ T = \frac\kappa{2\pi} = \frac{\lvert f'(r_{\mathrm h})\rvert}{4\pi} \]</div>
+        <p>이다. 이것은 \(t\)가 고유 시간인 관측자(\(f = 1\)인 곳)의 온도다. (다) \(r_{\mathrm h} = 1/H\), \(\kappa = H\)이므로 \(T = \tfrac{\hbar H}{2\pi k_{\mathrm B}}\)다. \(H = 2.27\times10^{-18}\) s⁻¹에서 \(2.8\times10^{-30}\) K다. 지평선만 있으면 온도가 있고, 지평선이 클수록 차갑다.</p>
+      </details>
     </div>
   </section>
 </main>
