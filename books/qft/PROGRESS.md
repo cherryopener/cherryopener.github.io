@@ -43,10 +43,6 @@ GUIDE 8절에는 그 자리에 "확인 필요"나 ☆로 표시했습니다. 해
 | | 확인할 것 | 장 |
 |---|---|---|
 | 가 | GUIDE 5-2절 상수 가운데 "확인 필요"인 것 전부(입자 질량, \(G_F\), \(\alpha_s(m_Z)\), \(f_\pi\)). \(\alpha^{-1}(m_Z) \approx 128\)의 실제 값, 뮤온 수명과 \(\pi^0\) 폭의 측정값 | 12, 13, 14, 18, 21 |
-| 나 | **보통 게이지의 양-밀스 재규격화 상수**: 글루온·유령 고리의 극(꿰는 예 D), \(Z_1, Z_2, \tilde Z_1, \tilde Z_2\)와 \(\xi\) 의존. 기억으로는 \(Z_3 \propto \tfrac{13}{6} - \tfrac\xi2\), \(\tilde Z_2 \propto \tfrac34 - \tfrac\xi4\)의 꼴이고 합이 \(\xi\)에 무관하게 \(\tfrac{11}{6}\)이 됨. **\(\beta\)의 \(\tfrac{11}{3}\)과 유령의 몫은 배경 게이지에서 두 방법으로 확인함** | 15 |
-| 다 | QED의 \(Z_1 = Z_2\), \(Z_m\), \(\gamma_m\)의 값과 \(\xi\) 의존 | 14 |
-| 라 | \(F_2(0) = +\alpha/2\pi\)의 부호 추적(크기는 수치 적분으로 확인) | 14 |
-| 마 | 2루프 \(\varphi^4\): \(Z_\varphi\), \(\gamma_\varphi\), \(\beta\)의 \(-\tfrac{17}{3}\), \(\eta = \varepsilon^2/54\) | 10, 11 |
 | 바 | 클라인-니시나 식, 질량 있는 \(e^+e^- \to \mu^+\mu^-\), 스칼라 쌍의 단면적, 3체 위상 공간의 부피 | 6, 12, 13 |
 | 사 | 오일러-하이젠베르크의 계수, 램 이동의 조각들 | 12, 14 |
 | 아 | 대각합 이상의 부호와 계수, 비가환 이상의 계수 | 21 |
@@ -65,21 +61,21 @@ GUIDE 8절에는 그 자리에 "확인 필요"나 ☆로 표시했습니다. 해
 |---|---|---|---|---|---|
 | 01 | 장의 고전역학 | 0 (기준) | opus/xhigh | fable/high | draft |
 | 02 | 로런츠 군의 표현과 장 | 1 | opus/xhigh | fable/xhigh (유도 중심) | draft |
-| 03 | 스칼라장의 정준 양자화 | 1 | opus/xhigh | fable/high | 검토 끝 |
+| 03 | 스칼라장의 정준 양자화 | 1 | opus/xhigh | fable/high | draft |
 | 05 | 장의 경로적분 | 1 | opus/xhigh | fable/high | draft |
-| 09 | 발산과 정규화 | 1 | opus/xhigh | fable/high | 검토 끝 |
-| 04 | 디랙장과 벡터장의 양자화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
-| 06 | 상호작용과 파인만 도형 | 2 | opus/xhigh | fable/high | 검토 끝 |
-| 07 | 유효 작용과 1PI | 2 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
-| 10 | 재규격화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
-| 08 | 페르미온 경로적분 | 3 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
-| 11 | 재규격화군 | 3 | opus/xhigh | fable/high | — |
+| 09 | 발산과 정규화 | 1 | opus/xhigh | fable/high | draft |
+| 04 | 디랙장과 벡터장의 양자화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 06 | 상호작용과 파인만 도형 | 2 | opus/xhigh | fable/high | draft |
+| 07 | 유효 작용과 1PI | 2 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 10 | 재규격화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
+| 08 | 페르미온 경로적분 | 3 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
+| 11 | 재규격화군 | 3 | opus/xhigh | fable/high | 집필 끝 |
 | 12 | 유효 장론과 윌슨의 관점 | 3 | opus/xhigh | fable/high | — |
-| 13 | 양자 전기역학 | 3 | opus/xhigh | fable/high | 집필 끝 |
-| 14 | QED의 1루프 | 4 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 15 | 비가환 게이지 이론 | 4 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 19 | 유클리드 장론 | 4 | opus/xhigh | fable/high | — |
-| 20 | 유한 온도 장론 맛보기 | 4 | opus/xhigh | fable/high | 집필 끝 |
+| 13 | 양자 전기역학 | 3 | opus/xhigh | fable/high | 검토 끝 |
+| 14 | QED의 1루프 | 4 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
+| 15 | 비가환 게이지 이론 | 4 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
+| 19 | 유클리드 장론 | 4 | opus/xhigh | fable/high | 집필 끝 |
+| 20 | 유한 온도 장론 맛보기 | 4 | opus/xhigh | fable/high | 검토 끝 |
 | 16 | BRST와 슬라브노프-테일러 항등식 | 5 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 17 | 배경장 방법 | 5 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 18 | 힉스 기구 | 5 | opus/xhigh | fable/high | — |
