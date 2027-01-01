@@ -36,7 +36,7 @@
 - **부호와 기호는 GUIDE 5절을 따른다.** 요점은 다음과 같다(전부는 5-1절).
   - 계량 \((-,+,+,+)\), \(\hbar = c = 1\). \(\mathcal L = -\tfrac12\partial^\mu\varphi\partial_\mu\varphi - \tfrac12m^2\varphi^2 - \tfrac{\lambda}{24}\varphi^4\). 적분 변수는 \(\varphi\), 고전 장(기댓값)은 \(\phi\)
   - 선 \(-i/(k^2 + m^2 - i\varepsilon)\), 꼭짓점 \(-i\lambda\), \(Z = e^{iW}\), \(\Gamma = W - J\phi\), \(\Gamma[\text{상수}] = -\int V_{\mathrm{eff}}\). 1PI의 합은 \(-i\Sigma\)
-  - \(\{\gamma^\mu, \gamma^\nu\} = -2\eta^{\mu\nu}\), \(\gamma_5 = i\gamma^0\gamma^1\gamma^2\gamma^3\), \(\varepsilon^{0123} = -1\), \((\not p + m)u = 0\)
+  - \(\{\gamma^\mu, \gamma^\nu\} = -2\eta^{\mu\nu}\), \(\gamma_5 = i\gamma^0\gamma^1\gamma^2\gamma^3\), \(\varepsilon^{0123} = -1\), \(({\mathrlap{/}p} + m)u = 0\)
   - \(D_\mu = \partial_\mu - iqA_\mu\)(전자 \(q = -e\)), \(D_\mu = \partial_\mu - igA^a_\mu T^a\), \(\operatorname{tr}(T^aT^b) = \tfrac12\delta^{ab}\)
   - \(d = 4 - \varepsilon\)(극은 \(2/\varepsilon\)), \(\overline{\mathrm{MS}}\), \(\beta = d\lambda/d\ln\mu\)
   - 유클리드: \(iS = -S_{\mathrm E}\), \(k^0 = ik^4_{\mathrm E}\). 유클리드의 양에는 E를 단다

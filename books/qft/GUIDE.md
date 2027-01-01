@@ -560,14 +560,14 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 클리퍼드 대수 | \(\{\gamma^\mu, \gamma^\nu\} = -2\eta^{\mu\nu}\). \((\gamma^0)^2 = +1\), \((\gamma^i)^2 = -1\) | `assert`: 4×4 행렬 16쌍 ★ | 대학원 수리 5장 `def-clifford-algebra`, DECISIONS 7-4. **위 지수 \(\gamma^\mu\)는 Peskin과 같은 행렬** |
 | 바일 표현 | \(\gamma^\mu = \begin{pmatrix}0 & \sigma^\mu\\ \bar\sigma^\mu & 0\end{pmatrix}\), \(\sigma^\mu = (1, \boldsymbol\sigma)\), \(\bar\sigma^\mu = (1, -\boldsymbol\sigma)\). 위 두 성분이 왼손 | \(\gamma^0\gamma^i = \mathrm{diag}(-\sigma_i, +\sigma_i)\) | 대학원 수리 5장 |
 | \(\gamma_5\) | \(\gamma_5 = i\gamma^0\gamma^1\gamma^2\gamma^3 = \mathrm{diag}(-1, -1, +1, +1)\). \(P_{L} = \tfrac12(1 - \gamma_5)\), \(P_R = \tfrac12(1 + \gamma_5)\) | \(\gamma_5^2 = 1\), \(\{\gamma_5, \gamma^\mu\} = 0\) ★ | 대학원 수리 5장 `eq-gamma-five` |
-| 슬래시와 켤레 | \(\not a = \gamma^\mu a_\mu\), \(\not a\not a = -a^2\). \(\bar\psi = \psi^\dagger\gamma^0\). \(S^{\mu\nu} = \tfrac i4[\gamma^\mu, \gamma^\nu]\) | \(\not p\not p = +m^2\)(질량 껍질 위) ★ | **\(\not p = -\not p_{\text{Peskin}}\)**(\(p_\mu\)의 부호가 다르므로) |
-| 디랙 작용 | \(\mathcal L = i\bar\Psi\gamma^\mu\partial_\mu\Psi - m\bar\Psi\Psi\). 방정식 \((-i\gamma^\mu\partial_\mu + m)\Psi = 0\) | 평면파 \(u\,e^{ipx}\)에 \((\not p + m)u = 0\) | 양자역학 17장 `eq-dirac-plane-wave-solutions`. Peskin의 \((i\not\partial - m)\psi = 0\)과 같은 방정식 |
-| 평면파 스피너 | \((\not p + m)u_s(\mathbf p) = 0\), \((-\not p + m)v_s(\mathbf p) = 0\). \(\bar u_su_{s'} = 2m\delta_{ss'}\), \(\bar v_sv_{s'} = -2m\delta_{ss'}\), \(u^\dagger u = 2E\) | \(\sum_su\bar u = -\not p + m\), \(\sum_sv\bar v = -\not p - m\) ★ | 양자역학 17장 |
+| 슬래시와 켤레 | \({\mathrlap{/}a} = \gamma^\mu a_\mu\), \({\mathrlap{/}a}{\mathrlap{/}a} = -a^2\). \(\bar\psi = \psi^\dagger\gamma^0\). \(S^{\mu\nu} = \tfrac i4[\gamma^\mu, \gamma^\nu]\) | \({\mathrlap{/}p}{\mathrlap{/}p} = +m^2\)(질량 껍질 위) ★ | **\({\mathrlap{/}p} = -{\mathrlap{/}p}_{\text{Peskin}}\)**(\(p_\mu\)의 부호가 다르므로) |
+| 디랙 작용 | \(\mathcal L = i\bar\Psi\gamma^\mu\partial_\mu\Psi - m\bar\Psi\Psi\). 방정식 \((-i\gamma^\mu\partial_\mu + m)\Psi = 0\) | 평면파 \(u\,e^{ipx}\)에 \(({\mathrlap{/}p} + m)u = 0\) | 양자역학 17장 `eq-dirac-plane-wave-solutions`. Peskin의 \((i{\mathrlap{/}\partial} - m)\psi = 0\)과 같은 방정식 |
+| 평면파 스피너 | \(({\mathrlap{/}p} + m)u_s(\mathbf p) = 0\), \((-{\mathrlap{/}p} + m)v_s(\mathbf p) = 0\). \(\bar u_su_{s'} = 2m\delta_{ss'}\), \(\bar v_sv_{s'} = -2m\delta_{ss'}\), \(u^\dagger u = 2E\) | \(\sum_su\bar u = -{\mathrlap{/}p} + m\), \(\sum_sv\bar v = -{\mathrlap{/}p} - m\) ★ | 양자역학 17장 |
 | 디랙 모드 전개 | \(\Psi = \sum_s\displaystyle\int\widetilde{dp}\,\big[b_s(\mathbf p)u_se^{ipx} + d_s^\dagger(\mathbf p)v_se^{-ipx}\big]\), \(\{b, b^\dagger\} = \{d, d^\dagger\} = (2\pi)^32\omega\,\delta^3\) | \(\{\Psi_\alpha(\mathbf x), \Psi^\dagger_\beta(\mathbf y)\} = \delta_{\alpha\beta}\delta^3\) | 4장 2절 |
-| 페르미온 선 | \(\langle0\vert T\Psi\bar\Psi\vert0\rangle \to \dfrac{-i(-\not p + m)}{p^2 + m^2 - i\varepsilon}\)(운동량 \(p\)는 화살표 방향). 닫힌 고리마다 \(-1\)과 대각합 | \((\not p + m)(-\not p + m) = p^2 + m^2\) | Peskin의 \(\dfrac{i(\not p + m)}{p^2 - m^2 + i\epsilon}\)과 같은 행렬 |
+| 페르미온 선 | \(\langle0\vert T\Psi\bar\Psi\vert0\rangle \to \dfrac{-i(-{\mathrlap{/}p} + m)}{p^2 + m^2 - i\varepsilon}\)(운동량 \(p\)는 화살표 방향). 닫힌 고리마다 \(-1\)과 대각합 | \(({\mathrlap{/}p} + m)(-{\mathrlap{/}p} + m) = p^2 + m^2\) | Peskin의 \(\dfrac{i({\mathrlap{/}p} + m)}{p^2 - m^2 + i\epsilon}\)과 같은 행렬 |
 | 바깥 선 | 들어오는 입자 \(u\), 나가는 입자 \(\bar u\), 들어오는 반입자 \(\bar v\), 나가는 반입자 \(v\). 광자 \(\varepsilon^\mu\)(들어옴), \(\varepsilon^{\mu*}\)(나감) | | |
-| 대각합 | \(\operatorname{tr}(\gamma^\mu\gamma^\nu) = -4\eta^{\mu\nu}\). \(\operatorname{tr}(\not a\not b) = -4\,ab\). \(\operatorname{tr}(\not a\not b\not c\not d) = 4[(ab)(cd) - (ac)(bd) + (ad)(bc)]\). 홀수 개는 0 | ★ | \(\gamma\)가 \(2n\)개면 \((-1)^n\times\)(Peskin의 꼴에 \(g \to \eta\)) |
-| 축약(\(d\)차원) | \(\gamma^\mu\gamma_\mu = -d\). \(\gamma^\mu\not a\gamma_\mu = (d - 2)\not a\). \(\gamma^\mu\not a\not b\gamma_\mu = 4\,ab - (d - 4)\not a\not b\). \(\gamma^\mu\not a\not b\not c\gamma_\mu = 2\not c\not b\not a + (d - 4)\not a\not b\not c\) | \(d = 2, 4, 6\)의 행렬로 확인 ★ | |
+| 대각합 | \(\operatorname{tr}(\gamma^\mu\gamma^\nu) = -4\eta^{\mu\nu}\). \(\operatorname{tr}({\mathrlap{/}a}{\mathrlap{/}b}) = -4\,ab\). \(\operatorname{tr}({\mathrlap{/}a}{\mathrlap{/}b}{\mathrlap{/}c}{\mathrlap{/}d}) = 4[(ab)(cd) - (ac)(bd) + (ad)(bc)]\). 홀수 개는 0 | ★ | \(\gamma\)가 \(2n\)개면 \((-1)^n\times\)(Peskin의 꼴에 \(g \to \eta\)) |
+| 축약(\(d\)차원) | \(\gamma^\mu\gamma_\mu = -d\). \(\gamma^\mu{\mathrlap{/}a}\gamma_\mu = (d - 2){\mathrlap{/}a}\). \(\gamma^\mu{\mathrlap{/}a}{\mathrlap{/}b}\gamma_\mu = 4\,ab - (d - 4){\mathrlap{/}a}{\mathrlap{/}b}\). \(\gamma^\mu{\mathrlap{/}a}{\mathrlap{/}b}{\mathrlap{/}c}\gamma_\mu = 2{\mathrlap{/}c}{\mathrlap{/}b}{\mathrlap{/}a} + (d - 4){\mathrlap{/}a}{\mathrlap{/}b}{\mathrlap{/}c}\) | \(d = 2, 4, 6\)의 행렬로 확인 ★ | |
 | 레비치비타 | \(\varepsilon_{0123} = +1\), \(\varepsilon^{0123} = -1\). \(\tilde F^{\mu\nu} = \tfrac12\varepsilon^{\mu\nu\rho\sigma}F_{\rho\sigma}\), \(F_{\mu\nu}\tilde F^{\mu\nu} = 4\,\mathbf E\cdot\mathbf B\) | | 대학원 수리 7장, 전자기학 12장 `thm-field-invariants`, 상대성이론 2장. **스레드니키와 Bilal은 \(\varepsilon^{0123} = +1\)** |
 | \(\gamma_5\) 대각합 | \(\operatorname{tr}(\gamma_5\gamma^\mu\gamma^\nu\gamma^\rho\gamma^\sigma) = +4i\,\varepsilon^{\mu\nu\rho\sigma}\) | 관례와 무관한 값: \(\operatorname{tr}(\gamma_5\gamma^0\gamma^1\gamma^2\gamma^3) = -4i\) ★ | 스레드니키는 \(-4i\varepsilon\)(그의 \(\varepsilon\)이 반대). Peskin의 꼴은 **확인 필요** |
 | 고든 분해 | \(\bar u'\gamma^\mu u = \bar u'\Big[\dfrac{(p + p')^\mu}{2m} - \dfrac{i}{m}S^{\mu\nu}k_\nu\Big]u\), \(k = p' - p\) | 숫자 스피너로 `assert` ☆ | 13장 6절 |
@@ -600,7 +600,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 차원 정규화 | **\(d = 4 - \varepsilon\)**. 결합 상수는 \(\lambda \to \lambda\tilde\mu^\varepsilon\), \(e \to e\tilde\mu^{\varepsilon/2}\) | \(I_2(D) = \displaystyle\int\frac{d^dk_{\mathrm E}}{(2\pi)^d}\frac{1}{(k^2 + D)^2} = \dfrac{1}{16\pi^2}\Big[\dfrac2\varepsilon - \ln\dfrac{D}{\mu^2}\Big] + O(\varepsilon)\) ★ | 스레드니키·Peskin과 같음. 학부 11장 콜아웃의 \(4 - 2\varepsilon\)과 다름 |
 | \(\overline{\mathrm{MS}}\) | \(\mu^2 = 4\pi e^{-\gamma}\tilde\mu^2\). 반대항은 \(\dfrac1\varepsilon\)의 극만 | \(I_1(D) = \dfrac{D}{16\pi^2}\Big[-\dfrac2\varepsilon + \ln\dfrac{D}{\mu^2} - 1\Big]\) ★ | \(\gamma = 0.5772\ldots\)는 오일러 상수. \(\gamma\)와 겹치는 글자는 5-8절 |
 | 재규격화 상수 | \(\mathcal L = -\tfrac12Z_\varphi(\partial\varphi)^2 - \tfrac12Z_mm^2\varphi^2 - \tfrac{1}{24}Z_\lambda\lambda\tilde\mu^\varepsilon\varphi^4\). 맨 양: \(\varphi_0 = Z_\varphi^{1/2}\varphi\), \(m_0^2 = Z_mZ_\varphi^{-1}m^2\), \(\lambda_0 = Z_\lambda Z_\varphi^{-2}\lambda\tilde\mu^\varepsilon\) | 1루프: \(Z_\varphi = 1\), \(Z_m = 1 + \dfrac{\lambda}{16\pi^2\varepsilon}\), \(Z_\lambda = 1 + \dfrac{3\lambda}{16\pi^2\varepsilon}\) ★ | 스레드니키의 이름. Peskin의 \(\delta_Z, \delta_m, \delta_\lambda\)는 \(Z - 1\)에 해당 |
-| QED의 상수 | \(\mathcal L = -\tfrac14Z_3F^2 + iZ_2\bar\Psi\not\partial\Psi - Z_mm\bar\Psi\Psi + Z_1q\tilde\mu^{\varepsilon/2}\bar\Psi\not A\Psi\). \(Z_1 = Z_2\) | \(Z_3 = 1 - \dfrac{e^2}{6\pi^2\varepsilon}\) ★. \(Z_1 = Z_2 = 1 - \dfrac{e^2}{8\pi^2\varepsilon}\), \(Z_m = 1 - \dfrac{e^2}{2\pi^2\varepsilon}\)(파인만 게이지. 확인 필요) | 14장 |
+| QED의 상수 | \(\mathcal L = -\tfrac14Z_3F^2 + iZ_2\bar\Psi{\mathrlap{/}\partial}\Psi - Z_mm\bar\Psi\Psi + Z_1q\tilde\mu^{\varepsilon/2}\bar\Psi{\mathrlap{/}A}\Psi\). \(Z_1 = Z_2\) | \(Z_3 = 1 - \dfrac{e^2}{6\pi^2\varepsilon}\) ★. \(Z_1 = Z_2 = 1 - \dfrac{e^2}{8\pi^2\varepsilon}\), \(Z_m = 1 - \dfrac{e^2}{2\pi^2\varepsilon}\)(파인만 게이지. 확인 필요) | 14장 |
 | \(\beta\) 함수와 이상 차원 | \(\beta(\lambda) = \dfrac{d\lambda}{d\ln\mu}\), \(\gamma_\varphi = \dfrac12\dfrac{d\ln Z_\varphi}{d\ln\mu}\), \(\gamma_m = \dfrac{d\ln m}{d\ln\mu}\). 맨 양을 고정하고 미분 | 아래 | fRG의 \(\eta = 2\gamma_\varphi\)(고정점에서), \(t = \ln(k/\Lambda)\)는 \(\ln\mu\)와 같은 방향 |
 | \(\varphi^4\) | \(\beta = \dfrac{3\lambda^2}{16\pi^2}\), \(\gamma_m = \dfrac{\lambda}{32\pi^2}\), \(\gamma_\varphi = \dfrac{\lambda^2}{12(16\pi^2)^2}\). \(O(N)\): \(\beta = \dfrac{(N + 8)\lambda^2}{48\pi^2}\) | \(\beta\)와 \(\gamma_m\)은 ★(극, 콜먼-와인버그의 \(\mu\) 무관성, 자르기 적분). \(\gamma_\varphi\)는 확인 필요 | 11장 |
 | QED | \(\beta(e) = \dfrac{e^3}{12\pi^2}\)(디랙 페르미온 하나, 전하 \(e\)). 스칼라 하나: \(\dfrac{e^3}{48\pi^2}\). \(\gamma_m = -\dfrac{3e^2}{8\pi^2}\)(확인 필요) | 페르미온 \(\beta\)는 ★(진공 편극의 직접 적분, 열핵). 스칼라는 ★(열핵과 란다우 준위) | 14장 |
@@ -628,23 +628,23 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 |---|---|---|
 | \(p\cdot q\), \(p^2 = m^2\), \(g^{\mu\nu}\) | \(-p\,q\), \(p^2 = -m^2\), \(-\eta^{\mu\nu}\) | 점곱과 계량마다 \(-1\) |
 | \(p_\mu\), \(A_\mu\), \(\partial^\mu\), \(\gamma_\mu\) | \(-p_\mu\), \(-A_\mu\), \(-\partial^\mu\), \(-\gamma_\mu\) | 자연스럽지 않은 자리의 지수마다 \(-1\) |
-| \(\not p_{\mathrm P} = \gamma^\mu p^{\mathrm P}_\mu\) | \(-\not p\) | 슬래시마다 \(-1\). \(\not\partial = \gamma^\mu\partial_\mu\)는 그대로 |
+| \({\mathrlap{/}p}_{\mathrm P} = \gamma^\mu p^{\mathrm P}_\mu\) | \(-{\mathrlap{/}p}\) | 슬래시마다 \(-1\). \({\mathrlap{/}\partial} = \gamma^\mu\partial_\mu\)는 그대로 |
 | \(e^{-ip\cdot x}\) | \(e^{ipx}\) | 같은 함수 |
 | \(\mathcal L = \tfrac12(\partial\phi)^2 - \tfrac12m^2\phi^2 - \tfrac{\lambda}{4!}\phi^4\) | \(-\tfrac12(\partial\varphi)^2 - \tfrac12m^2\varphi^2 - \tfrac{\lambda}{24}\varphi^4\) | 운동 항만 부호가 바뀜. \(\lambda\)는 같음 |
 | \(\dfrac{i}{p^2 - m^2 + i\epsilon}\) | \(\dfrac{-i}{p^2 + m^2 - i\varepsilon}\) | 같은 함수 |
-| \((i\not\partial - m)\psi = 0\), \((\not p - m)u = 0\), \((\not p + m)v = 0\) | \((-i\not\partial + m)\Psi = 0\), \((\not p + m)u = 0\), \((-\not p + m)v = 0\) | 같은 방정식, 같은 \(u\), \(v\) |
-| \(\sum u\bar u = \not p + m\), \(\sum v\bar v = \not p - m\) | \(-\not p + m\), \(-\not p - m\) | |
-| \(\dfrac{i(\not p + m)}{p^2 - m^2 + i\epsilon}\) | \(\dfrac{-i(-\not p + m)}{p^2 + m^2 - i\varepsilon}\) | 같은 행렬 |
-| \(\operatorname{tr}(\not a\not b) = 4a\cdot b\) | \(\operatorname{tr}(\not a\not b) = -4ab\) | 양변에서 \(-1\)의 수를 셈: 좌변 2개, 우변 1개 |
-| \(\operatorname{tr}(\not a\not b\not c\not d) = 4[(a\cdot b)(c\cdot d) - \dots]\) | 같은 꼴(부호 그대로) | 좌변 4개, 우변 2개 |
-| \(\gamma^\mu\not a\gamma_\mu = -2\not a\) | \(\gamma^\mu\not a\gamma_\mu = +2\not a\) | |
+| \((i{\mathrlap{/}\partial} - m)\psi = 0\), \(({\mathrlap{/}p} - m)u = 0\), \(({\mathrlap{/}p} + m)v = 0\) | \((-i{\mathrlap{/}\partial} + m)\Psi = 0\), \(({\mathrlap{/}p} + m)u = 0\), \((-{\mathrlap{/}p} + m)v = 0\) | 같은 방정식, 같은 \(u\), \(v\) |
+| \(\sum u\bar u = {\mathrlap{/}p} + m\), \(\sum v\bar v = {\mathrlap{/}p} - m\) | \(-{\mathrlap{/}p} + m\), \(-{\mathrlap{/}p} - m\) | |
+| \(\dfrac{i({\mathrlap{/}p} + m)}{p^2 - m^2 + i\epsilon}\) | \(\dfrac{-i(-{\mathrlap{/}p} + m)}{p^2 + m^2 - i\varepsilon}\) | 같은 행렬 |
+| \(\operatorname{tr}({\mathrlap{/}a}{\mathrlap{/}b}) = 4a\cdot b\) | \(\operatorname{tr}({\mathrlap{/}a}{\mathrlap{/}b}) = -4ab\) | 양변에서 \(-1\)의 수를 셈: 좌변 2개, 우변 1개 |
+| \(\operatorname{tr}({\mathrlap{/}a}{\mathrlap{/}b}{\mathrlap{/}c}{\mathrlap{/}d}) = 4[(a\cdot b)(c\cdot d) - \dots]\) | 같은 꼴(부호 그대로) | 좌변 4개, 우변 2개 |
+| \(\gamma^\mu{\mathrlap{/}a}\gamma_\mu = -2{\mathrlap{/}a}\) | \(\gamma^\mu{\mathrlap{/}a}\gamma_\mu = +2{\mathrlap{/}a}\) | |
 | \(\operatorname{tr}(\gamma^\mu\gamma^\nu\gamma^\rho\gamma^\sigma\gamma^5)\)의 식 | \(+4i\varepsilon^{\mu\nu\rho\sigma}\)(\(\varepsilon^{0123} = -1\)) | **Peskin의 \(\epsilon^{0123}\)의 부호를 확인하지 못함.** 옮기지 말고 \(\operatorname{tr}(\gamma_5\gamma^0\gamma^1\gamma^2\gamma^3) = -4i\)에서 다시 세움 |
 | \(D_\mu = \partial_\mu + ieA_\mu\)(전자 \(e = -\lvert e\rvert\)), 꼭짓점 \(-ie\gamma^\mu\) | \(D_\mu = \partial_\mu - iqA_\mu\)(\(q = e_{\mathrm P}\)), 꼭짓점 \(+iq\gamma^\mu\) | \(A_\mu\)가 아래 지수라 부호가 바뀜. 같은 연산자 |
 | 광자 선 \(\dfrac{-ig_{\mu\nu}}{k^2 + i\epsilon}\) | \(\dfrac{-i\eta_{\mu\nu}}{k^2 - i\varepsilon}\) | 분자와 분모가 함께 바뀌어 같은 값 |
 | \(D_\mu = \partial_\mu - igA^a_\mu t^a\), \(F^a_{\mu\nu} = \dots + gf^{abc}A^b_\mu A^c_\nu\) | 글자로는 같은 꼴 | 아래 지수 \(A_\mu\)의 부호가 반대라 **\(g_{\mathrm P} = -g\)**. \(g\)의 홀수 차 식(3-글루온 꼭짓점)을 옮길 때만 걸림. \(F^{\mathrm P}_{\mu\nu} = -F_{\mu\nu}\) |
 | 유령 \(\bar c^a(-\partial^\mu D_\mu^{ac})c^c\) | \(-\partial^\mu\bar c^aD_\mu^{ab}c^b\) | 부분 적분과 계량 한 번 |
 | \(Z[J] = e^{-iE[J]}\), \(\Gamma[\phi_{\mathrm{cl}}]\), \(V_{\mathrm{eff}}\) | \(W = -E\). \(\Gamma\), \(V_{\mathrm{eff}}\)는 같음 | |
-| \(-iM^2(p^2)\), \(-i\Sigma(\not p)\), \(i\Pi^{\mu\nu}\) | \(-i\Sigma(k^2)\), \(-i\Sigma(\not p)\), \(i\Pi^{\mu\nu}\) | 같은 뜻. \(\Sigma(\not p)\)의 인수만 \(\not p_{\mathrm P} = -\not p\) |
+| \(-iM^2(p^2)\), \(-i\Sigma({\mathrlap{/}p})\), \(i\Pi^{\mu\nu}\) | \(-i\Sigma(k^2)\), \(-i\Sigma({\mathrlap{/}p})\), \(i\Pi^{\mu\nu}\) | 같은 뜻. \(\Sigma({\mathrlap{/}p})\)의 인수만 \({\mathrlap{/}p}_{\mathrm P} = -{\mathrlap{/}p}\) |
 | \(\ell^0 = i\ell^0_{\mathrm E}\), \(\ell^2 = -\ell_{\mathrm E}^2\) | \(\ell^0 = i\ell^4_{\mathrm E}\), \(\ell^2 = +\ell_{\mathrm E}^2\) | |
 | \(d = 4 - \epsilon\), \(\tfrac2\epsilon - \gamma + \ln4\pi\) | 같음 | |
 | \(\phi = \int\frac{d^3p}{(2\pi)^3}\frac{1}{\sqrt{2E}}(a_{\mathbf p}e^{-ip\cdot x} + \dots)\) | \(a(\mathbf k) = \sqrt{2\omega}\,a_{\mathbf k}\) | 상태의 규격화는 같음 |
@@ -740,12 +740,12 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | \(T\), \(\beta = 1/T\), \(\omega_n\), \(n_B, n_F\) | 온도, 역온도, 마쓰바라 진동수, 보스·페르미 분포 | \(\beta\) 함수와 한 장에 나오면 역온도는 \(1/T\)로 풀어 씀 |
 | \(F\), \(\mathcal F = F/V\) | 자유 에너지와 그 밀도 | 장 세기 \(F_{\mu\nu}\)와 겹침(지수로 가림) |
 | \(j_5^\mu\), \(\mathcal A(x)\) | 축 전류, 이상 함수 | |
-| \(\not D\), \(a_n\), \(E\), \(\Omega_{\mu\nu}\) | 디랙 연산자, 열핵 계수, 자기준동형, 다발 곡률 | 대학원 수리 21장의 글자 |
+| \({\mathrlap{/}D}\), \(a_n\), \(E\), \(\Omega_{\mu\nu}\) | 디랙 연산자, 열핵 계수, 자기준동형, 다발 곡률 | 대학원 수리 21장의 글자 |
 
 ### 5-8. KaTeX에서 쓰는 법과 겹치는 글자
 
 - `\varepsilon`만 씁니다(`\epsilon`은 쓰지 않음). 레비치비타도 `\varepsilon`입니다. `\phi`는 고전 장, `\varphi`는 적분 변수입니다.
-- 슬래시는 `\not p`, `\not\partial`, `\not D`로 씁니다(KaTeX 0.16.9에서 렌더링되는지 2장이 확인하고, 모양이 나쁘면 `\slashed`가 없으므로 `p\!\!\!/`를 매크로 없이 쓰는 안을 11-1절에 적습니다).
+- 슬래시는 `{\mathrlap{/}p}`, `{\mathrlap{/}\partial}`, `{\mathrlap{/}D}`로 씁니다(2027-01-01 확정. `\not p`는 사선이 글자 왼쪽으로 벗어나 쓰지 않는다. 아래 괄호는 옛 메모다: KaTeX 0.16.9에서 렌더링되는지 2장이 확인하고, 모양이 나쁘면 `\slashed`가 없으므로 `p\!\!\!/`를 매크로 없이 쓰는 안을 11-1절에 적습니다).
 - 대각합은 `\operatorname{tr}`(유한한 행렬 지수)과 `\operatorname{Tr}`(함수 공간까지)로 가립니다.
 - 지수가 위아래로 섞이면 `{}`로 자리를 잡습니다: `\Lambda^\mu{}_\nu`, `F^a{}_{\mu\nu}` 대신 `F^a_{\mu\nu}`(색 지수와 로런츠 지수는 겹쳐 써도 됨).
 - 그리스 글자 명령 뒤에 글자가 바로 붙지 않게 합니다(`\lambda v` ○, `\lambdav` ×).
@@ -887,7 +887,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 58 | 양자역학 10장 5절 (콜아웃) | \(2s_{1/2}\)과 \(2p_{1/2}\)의 1057.8 MHz. 한 입자 섭동론의 끝 | 14장 8절, 12장 5절 |
 | 59 | 양자역학 10장 6절 (예고) | 진공 도형과 연결 도형. 높은 차수 섭동론의 발산 | 5장 6절, 6장 1절, 9장 1절, 14장 8절 |
 | 60 | 양자역학 12장 5절 (콜아웃) | 빛이 없어도 원자가 떨어진다: 양자화한 복사장의 자발 방출 | 4장 9절, 13장 3절 |
-| 61 | 양자역학 12장 8절 (예고) | 상호작용 그림에서 \(t_0 \to -\infty\). S 행렬 | 6장 1절, 13장 3절 |
+| 61 | 양자역학 12장 8절 (예고) | 상호작용 묘사에서 \(t_0 \to -\infty\). S 행렬 | 6장 1절, 13장 3절 |
 | 62 | 양자역학 13장 5절 (콜아웃) | 장론의 \(S = 1 + i\mathcal T\)와 \(\mathcal M\)의 약속 | 6장 5절, 6장 7절 |
 | 63 | 양자역학 13장 7절 (예고) | 단면적과 \(S\)에서 출발해 도형으로. 유카와 퍼텐셜. 낮은 에너지 전개 | 6장 4절, 6장 7절, 12장 4절 |
 | 64 | 양자역학 14장 7절 (예고) | 불안정한 입자는 진폭의 극. 눈금의 분리 | 6장 9절, 12장 5절 |
@@ -1129,7 +1129,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   - `calc-proca-degrees`(프로카 방정식에서 \(\partial_\mu A^\mu = 0\)이 나오고 정지틀에서 편극 셋) → `code-bilinear-transformations`(16개 쌍선형이 부스트와 회전에서 스칼라·벡터·텐서로 변하는지 숫자 스피너로, 패리티의 부호 표). 기대 값: \(\bar\Psi\Psi\)와 \(\bar\Psi\gamma_5\Psi\)는 불변, \(\bar\Psi\gamma^\mu\Psi\)는 \(\Lambda\)로.
 - **증명 수준**: C: 콜먼-맨둘라. B: 위그너 분류의 질량 없는 경우(연속 스핀 표현을 버리는 이유는 진술)
 - **받는 예고**(6-1절의 번호): 5, 9, 15, 16, 18, 20, 22, 48, 53, 54, 55, 74
-- **문제 방향**: \((1,0)\)이 자기쌍대 텐서임, \(\sigma^\mu\) 항등식, 디랙 라그랑지안의 실수성, 마요라나 표현, 질량 있는 스핀 1의 편극 합(4장으로), 부호 옮기기(\(\bar\psi(i\not\partial - m)\psi\)).
+- **문제 방향**: \((1,0)\)이 자기쌍대 텐서임, \(\sigma^\mu\) 항등식, 디랙 라그랑지안의 실수성, 마요라나 표현, 질량 있는 스핀 1의 편극 합(4장으로), 부호 옮기기(\(\bar\psi(i{\mathrlap{/}\partial} - m)\psi\)).
 - **경계**: 감마 행렬의 대수와 \(SL(2,\mathbb C)\)는 대학원 수리 5장이 증명했으므로 `box math`로 링크. 한 입자 디랙 방정식의 풀이는 양자역학 17장. 양자화는 4장. 대각합 기술은 8장. 2성분 표기는 이 장에서만 쓰고 넘치면 6절을 줄입니다.
 - **그림·실험**: \((A, B)\) 표의 격자, 헬리시티와 카이랄성, 작은 군의 궤도(질량 껍질과 빛원뿔).
 - **함정**: 스피너 지수의 올림·내림 부호(\(\varepsilon^{12} = +1\)인지)를 장 첫머리에 고정합니다. 대학원 수리 5장의 \(S^{\mu\nu} = \tfrac i4[\gamma^\mu, \gamma^\nu]\)와 어긋나지 않게 합니다.
@@ -1165,7 +1165,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   1. **왜 반교환자인가**: 교환자로 양자화하면 에너지가 아래로 유계가 아님을 계산으로 보입니다.
   2. **디랙장의 모드 전개**: \(u_s, v_s\)(양자역학 17장 링크), \(b, d\) 연산자, \(\{\Psi, \Psi^\dagger\} = \delta^3\).
   3. **해밀토니안, 전하, 스핀-통계 정리**: \(H\), \(Q\), 디랙 바다 없이 읽는 법. 스핀-통계는 "스칼라를 반교환자로, 스피너를 교환자로 양자화하면 인과율이나 양수성이 깨진다"까지(B).
-  4. **디랙 전파 함수**: 페르미온 시간 순서 곱의 부호, \(S_F = (i\not\partial + m)\Delta_F\)의 꼴과 운동량 공간 규칙.
+  4. **디랙 전파 함수**: 페르미온 시간 순서 곱의 부호, \(S_F = (i{\mathrlap{/}\partial} + m)\Delta_F\)의 꼴과 운동량 공간 규칙.
   5. **C, P, T와 CPT**: 연산자의 작용, 쌍선형 표(2장 링크), CPT 정리 진술(C).
   6. **자유 전자기장: 쿨롱 게이지**: 가로 모드 둘, 편극 합 \(\delta_{ij} - \hat k_i\hat k_j\), 순간 쿨롱 항(전자기학 1장 링크).
   7. **공변 양자화와 부정 계량**: 로런츠 게이지의 굽타-블로일러 조건, 공변 전파 함수. 보존 전류 사이에서는 쿨롱 게이지와 같은 답. 16장의 BRST 예고.
@@ -1174,14 +1174,14 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 - **선수 장**: **02**, **03**. 양자역학 12·15·16·17장, 대학원 수리 5장, 전자기학 1·7·12장은 링크
 - **`id`**: `thm-dirac-anticommutator-necessity` `eq-dirac-mode-expansion` `eq-dirac-anticommutators` `eq-dirac-hamiltonian-modes` `eq-dirac-charge-operator` `thm-spin-statistics-fields` `thm-dirac-propagator` `eq-dirac-propagator-momentum` `eq-fermion-time-ordering-sign` `thm-cpt` `eq-cpt-bilinear-table` `eq-coulomb-gauge-mode-expansion` `eq-transverse-polarization-sum` `eq-photon-propagator-coulomb` `def-gupta-bleuler-condition` `eq-photon-propagator-feynman-gauge` `thm-polarization-sum-replacement` `eq-proca-polarization-sum` `eq-proca-propagator` `eq-spontaneous-emission-qft` `eq-classical-current-photon-number`
 - **손 계산·코드**:
-  - `calc-spin-sum-explicit`(\(m = 3\), \(p^\mu = (5, 0, 0, 4)\)에서 \(u_\pm\)를 적고 \(\sum_su\bar u = -\not p + m\)을 행렬로) → `code-dirac-spinor-algebra`(임의의 \(\mathbf p\)에서 \(u, v\)를 만들어 직교성, 스핀 합, \(\sum_s[u u^\dagger + v(-\mathbf p)v(-\mathbf p)^\dagger] = 2E\cdot\mathbf 1\), 고든 항등식을 확인). 기대 값 ★.
+  - `calc-spin-sum-explicit`(\(m = 3\), \(p^\mu = (5, 0, 0, 4)\)에서 \(u_\pm\)를 적고 \(\sum_su\bar u = -{\mathrlap{/}p} + m\)을 행렬로) → `code-dirac-spinor-algebra`(임의의 \(\mathbf p\)에서 \(u, v\)를 만들어 직교성, 스핀 합, \(\sum_s[u u^\dagger + v(-\mathbf p)v(-\mathbf p)^\dagger] = 2E\cdot\mathbf 1\), 고든 항등식을 확인). 기대 값 ★.
   - `calc-polarization-sum`(\(\mathbf k \parallel \hat z\)에서 가로 편극 합과, 보존 전류 사이에서 \(\eta_{\mu\nu}\)로 바꿀 수 있음) → `code-polarization-sum-current`(무작위 보존 전류 둘로 \(J^{\mu*}[\sum\varepsilon_\mu\varepsilon^*_\nu]J'^\nu = J^{\mu*}\eta_{\mu\nu}J'^\nu\), 프로카의 편극 합). 기대 값: 차가 \(10^{-12}\) 이하.
 - **증명 수준**: B: 스핀-통계. C: CPT 정리
 - **받는 예고**(6-1절의 번호): 1, 5, 10, 11, 18, 19, 20, 55, 60, 65, 66, 67, 68
 - **문제 방향**: 마요라나장의 모드 전개, 헬리시티 스피너, \(\xi\) 게이지의 전파 함수(13장으로), 진공 요동 \(\langle\mathbf E^2\rangle\), 클라인 계단의 쌍 생성(양자역학 17장의 예고를 문제로 받음), 부호 옮기기.
 - **경계**: 광자의 경로적분과 게이지 고정은 13장. 유령은 15장. 대각합 기술은 8장. 넘치면 9절을 예제 하나로 줄입니다.
 - **그림·실험**: 디랙 스펙트럼과 입자·반입자, 가로 편극, 굽타-블로일러의 상태 공간(양·음·영 노름).
-- **함정**: \(v\) 스피너의 운동량 부호와 \(d^\dagger\) 앞의 \(e^{-ipx}\). 스핀 합의 \(-\not p\). 자발 방출률은 양자역학 12장의 값과 같아야 합니다(그 장 파일에서 숫자를 확인).
+- **함정**: \(v\) 스피너의 운동량 부호와 \(d^\dagger\) 앞의 \(e^{-ipx}\). 스핀 합의 \(-{\mathrlap{/}p}\). 자발 방출률은 양자역학 12장의 값과 같아야 합니다(그 장 파일에서 숫자를 확인).
 - **유도 중심**: 예
 
 
@@ -1216,7 +1216,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 #### 06 상호작용과 파인만 도형
 
 - **절**:
-  1. **상호작용 그림과 다이슨 급수**: 양자역학 12장·대학원 수리 13장의 다이슨 급수를 장으로. 겔만-로 공식. 5장의 경로적분 전개와 같은 도형. 하그 정리는 콜아웃(C).
+  1. **상호작용 묘사과 다이슨 급수**: 양자역학 12장·대학원 수리 13장의 다이슨 급수를 장으로. 겔만-로 공식. 5장의 경로적분 전개와 같은 도형. 하그 정리는 콜아웃(C).
   2. **운동량 공간의 파인만 규칙**: 위치 공간에서 푸리에 변환해 규칙 상자로. 운동량 보존, 고리 적분, 대칭 인자.
   3. **정확한 전파 함수와 스펙트럼 표현**: 셸렌-레만 표현 \(\int d\mu^2\rho(\mu^2)\tfrac{-i}{k^2 + \mu^2 - i\varepsilon}\), 극의 위치가 물리적 질량, 잔류가 장 세기 \(Z\)(B: 상태 합과 로런츠 불변성만 씀).
   4. **LSZ 환원 공식**: 들어오는·나가는 장, 스칼라에서 완전 유도. 바깥 선을 떼고 질량 껍질에 놓는 규칙과 \(\sqrt Z\).
@@ -1275,11 +1275,11 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   5. **페르미온 고리의 음의 부호**: 행렬식이 분자에 오는 데서(\(\det\) 대 \(\det^{-1/2}\)), 그리고 윅 정리의 부호에서. 스칼라 자체 에너지의 페르미온 고리.
   6. **대각합 기술과 스핀 합**: 이 책 관례의 공식 표(5-1절 (다))를 모두 증명. \(\sum_{\text{스핀}}\lvert\bar u\Gamma u\rvert^2\)을 대각합으로. \(d\)차원의 축약.
   7. **유카와 산란과 붕괴**: \(\varphi \to \bar\Psi\Psi\)의 폭, \(\Psi\Psi \to \Psi\Psi\)의 두 도형과 상대 부호, 비상대론 극한에서 끌어당김.
-  8. **페르미온 행렬식과 유효 작용**: \(\Gamma \supset -i\operatorname{Tr}\ln(i\not\partial - m - g\phi)\), 스칼라 퍼텐셜에 주는 기여 \(-4\times\)(보손 하나의 꼴)(대학원 수리 20장 `eq-yukawa-effective-potential`의 4차원 판). 힉스 퍼텐셜의 안정성 복선(18장).
+  8. **페르미온 행렬식과 유효 작용**: \(\Gamma \supset -i\operatorname{Tr}\ln(i{\mathrlap{/}\partial} - m - g\phi)\), 스칼라 퍼텐셜에 주는 기여 \(-4\times\)(보손 하나의 꼴)(대학원 수리 20장 `eq-yukawa-effective-potential`의 4차원 판). 힉스 퍼텐셜의 안정성 복선(18장).
 - **선수 장**: **04**, **05**. 06, 07, 09(링크만). 대학원 수리 5·20장, 양자역학 17장은 링크
 - **`id`**: `eq-fermion-oscillator-path-integral` `eq-fermion-antiperiodic-trace` `def-dirac-generating-functional` `eq-dirac-free-generating-functional` `eq-grassmann-source-derivative-sign` `def-yukawa-theory` `def-yukawa-feynman-rules` `thm-fermion-loop-sign` `eq-fermion-determinant` `eq-scalar-self-energy-fermion-loop` `thm-trace-identities` `eq-trace-two-gammas` `eq-trace-four-gammas` `eq-trace-gamma-five` `eq-gamma-contractions-d` `thm-spin-sum-trace` `eq-yukawa-decay-rate` `eq-yukawa-scattering-relative-sign` `eq-fermion-one-loop-effective-action` `eq-yukawa-potential-fermion-loop`
 - **손 계산·코드**:
-  - `calc-yukawa-decay-trace`(\(\sum\lvert\bar u(p_1)v(p_2)\rvert^2 = \operatorname{tr}[(-\not p_1 + m)(-\not p_2 - m)] = 2M^2\beta^2\), \(\Gamma = \tfrac{g^2M}{8\pi}\beta^3\)) → `code-trace-versus-spinors`(명시적 스피너로 스핀 합을 직접 더해 대각합 식과 비교. 가짜 스칼라 결합에서는 \(\beta^1\). 5-1절의 대각합·축약 공식 전부를 4×4 행렬로 `assert`). 기대 값: \(M = 5\), \(m = 1.5\)에서 대각합 32 ★.
+  - `calc-yukawa-decay-trace`(\(\sum\lvert\bar u(p_1)v(p_2)\rvert^2 = \operatorname{tr}[(-{\mathrlap{/}p}_1 + m)(-{\mathrlap{/}p}_2 - m)] = 2M^2\beta^2\), \(\Gamma = \tfrac{g^2M}{8\pi}\beta^3\)) → `code-trace-versus-spinors`(명시적 스피너로 스핀 합을 직접 더해 대각합 식과 비교. 가짜 스칼라 결합에서는 \(\beta^1\). 5-1절의 대각합·축약 공식 전부를 4×4 행렬로 `assert`). 기대 값: \(M = 5\), \(m = 1.5\)에서 대각합 32 ★.
   - `calc-grassmann-wick-sign`(그라스만 변수 두 쌍에서 \(\langle\psi_1\bar\psi_1\psi_2\bar\psi_2\rangle\)의 두 짝짓기와 상대 부호, 닫힌 고리의 \(-1\)) → `code-grassmann-determinant`(그라스만 대수를 비트 마스크 사전으로 직접 짜서 \(\int d\bar\psi\,d\psi\,e^{-\bar\psi A\psi} = \det A\)와 4점 함수의 부호를 3×3 행렬까지). 기대 값: \(\det A\)와의 차 0. 대학원 수리 20장 `code-grassmann-algebra`를 열어 보고 겹치지 않게 고리의 부호에 초점을 둡니다.
 - **증명 수준**: 모두 A(스핀 ½의 LSZ는 스칼라와 다른 점만)
 - **받는 예고**(6-1절의 번호): 20, 40, 41, 65, 66
@@ -1423,7 +1423,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   1. **세 개의 1루프 도형**: 겉보기 발산 차수, 재규격화된 라그랑지안과 \(Z_1, Z_2, Z_3, Z_m\), 게이지 대칭이 허락하는 반대항.
   2. **진공 편극**: 일곱 단계로 끝까지. 가로성(차원 정규화), \(\Pi(k^2)\), \(Z_3\).
   3. **흐르는 전하와 윌링 퍼텐셜**: 유효 결합 \(\alpha_{\mathrm{eff}}(k^2)\), \(\beta(e)\), 란다우 극, 가까운 거리에서 쿨롱 퍼텐셜의 보정과 \(2s\) 준위의 이동. 진공을 유전체로 읽기(전자기학 4장 링크).
-  4. **전자의 자체 에너지**: \(\Sigma(\not p)\), \(Z_2\), \(Z_m\). 질량 이동이 \(m\ln\Lambda\)인 까닭(카이랄 대칭). 전자기학 15장의 고전 값 \(\propto 1/r\)과의 비교.
+  4. **전자의 자체 에너지**: \(\Sigma({\mathrlap{/}p})\), \(Z_2\), \(Z_m\). 질량 이동이 \(m\ln\Lambda\)인 까닭(카이랄 대칭). 전자기학 15장의 고전 값 \(\propto 1/r\)과의 비교.
   5. **꼭짓점 보정과 형상 인자**: 로런츠 구조의 분해, \(F_1\)의 발산과 \(Z_1 = Z_2\)의 확인.
   6. **비정상 자기 모멘트**: \(F_2(0) = \alpha/2\pi\)를 파인만 매개변수로 끝까지. 측정값과의 비교.
   7. **적외선 발산과 무른 광자**: \(F_1\)의 적외선 로그(광자 질량으로 정규화), 제동 복사와의 상쇄를 앞선 로그에서(B). 검출기의 분해능이 들어옴. 전자기학 14장 링크.
@@ -1601,8 +1601,8 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   1. **고전 대칭이 양자에서 깨질 때**: 벡터와 축 대칭, 고전 보존 법칙 \(\partial_\mu j_5^\mu = 2im\bar\Psi\gamma_5\Psi\), 정규화가 두 대칭을 함께 지킬 수 없음.
   2. **란다우 준위로 보는 이상**: 나란한 \(\mathbf E\)와 \(\mathbf B\)에서 가장 낮은 준위의 스펙트럼 흐름으로 \(\tfrac{q^2}{2\pi^2}\mathbf E\cdot\mathbf B\). 1+1차원의 같은 그림.
   3. **삼각형 도형**: 선형 발산 적분의 이동이 표면 항을 남김. 벡터 전류를 지키면 축 전류가 깨짐. 차원 정규화의 \(\gamma_5\).
-  4. **후지카와 방법**: 유클리드에서 카이랄 변환의 야코비안, 디랙 연산자의 고유 함수로 정규화, \(\lim_{M\to\infty}\operatorname{tr}\gamma_5e^{\not D^2/M^2}\).
-  5. **열핵으로 계산**: \(-\not D^2 = -D^2 + E\)(대학원 수리 21장 `eq-dirac-gauge-endomorphism`)에서 \(\tfrac{1}{16\pi^2}\operatorname{tr}(\gamma_5a_2)\). 조절 함수에 무관. 민코프스키 식으로 되돌리며 \(\varepsilon\)의 부호를 확인.
+  4. **후지카와 방법**: 유클리드에서 카이랄 변환의 야코비안, 디랙 연산자의 고유 함수로 정규화, \(\lim_{M\to\infty}\operatorname{tr}\gamma_5e^{{\mathrlap{/}D}^2/M^2}\).
+  5. **열핵으로 계산**: \(-{\mathrlap{/}D}^2 = -D^2 + E\)(대학원 수리 21장 `eq-dirac-gauge-endomorphism`)에서 \(\tfrac{1}{16\pi^2}\operatorname{tr}(\gamma_5a_2)\). 조절 함수에 무관. 민코프스키 식으로 되돌리며 \(\varepsilon\)의 부호를 확인.
   6. **지표 정리와의 연결**: \(n_+ - n_-\)와 \(\int F\tilde F\). 아티야-싱어 정리는 진술(C), 대학원 수리 9장 `eq-instanton-number` 링크.
   7. **게이지 이상과 상쇄**: \(\operatorname{tr}(T^a\{T^b, T^c\})\), 게이지 이상이 있으면 ST 항등식이 깨져 이론이 성립하지 않음(B). 표준 모형 한 세대의 상쇄를 셈.
   8. **중성 파이온의 붕괴**: 이상이 진폭을 정함, \(\Gamma = \tfrac{\alpha^2m_\pi^3}{64\pi^3f_\pi^2}\), 색의 수 3. 아들러-바딘 정리와 't Hooft의 이상 맞춤은 진술(C).
@@ -1627,7 +1627,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 확인한 것 | 방법 1 | 방법 2 | 결과 |
 |---|---|---|---|
 | 감마 행렬의 대수와 대각합(5-1절 (다) 전부) | 바일 표현의 4×4 행렬로 직접 | \(d = 2, 4, 6\)의 클리퍼드 행렬로 \(d\) 의존을 맞춤 | 모두 일치. \(\operatorname{tr}(\gamma_5\gamma^0\gamma^1\gamma^2\gamma^3) = -4i\) |
-| 스피너 관계(\(\bar uu = 2m\), 스핀 합) | 명시적 스피너 | 사영 연산자 \(-\not p \pm m\) | 일치 |
+| 스피너 관계(\(\bar uu = 2m\), 스핀 합) | 명시적 스피너 | 사영 연산자 \(-{\mathrlap{/}p} \pm m\) | 일치 |
 | \(\varphi^4\)의 \(\beta = 3\lambda^2/16\pi^2\) | \(\overline{\mathrm{MS}}\)의 극(SymPy \(\varepsilon\) 전개) | 콜먼-와인버그 퍼텐셜의 \(\mu\) 무관성. 그리고 자르기 수치 적분의 로그 계수(0.0126649 대 \(1/8\pi^2 = 0.0126651\)) | 세 방법 일치 |
 | \(\gamma_m = \lambda/32\pi^2\), \(Z_m\), \(Z_\lambda\) | 극 | 퍼텐셜의 \(\mu\) 무관성 | 일치 |
 | 콜먼-와인버그: \(\overline{\mathrm{MS}}\)의 \(-\tfrac32\), 자르기의 \(-\tfrac12\), 질량 없는 꼴의 \(-\tfrac{25}{6}\) | \(I_1\)을 적분(SymPy) | 자르기 적분의 닫힌 꼴과 수치 적분(차 0, 큰 \(\Lambda\)에서 \(10^{-7}\)) | 일치 |
@@ -1639,7 +1639,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 물질의 몫(디랙 \(-\tfrac43T\), 복소 스칼라 \(-\tfrac13T\)) | 열핵 | 란다우 준위 합 | 일치 |
 | 카이랄 이상의 계수와 부호 | 열핵의 \(\tfrac12\operatorname{tr}(\gamma_5E^2) = 4B_1B_2\)와 영모드의 카이랄성 | 오른손 해밀토니안 \(+\boldsymbol\sigma\cdot\boldsymbol\pi\)의 가장 낮은 란다우 준위(에너지 \(+p_z\), 잔차 0) | \(\partial_\mu j_5^\mu = +\tfrac{q^2}{2\pi^2}\mathbf E\cdot\mathbf B\) |
 | 열적 질량 \(\lambda T^2/24\), 자유 에너지 \(-\pi^2T^4/90\) | 수치 적분 | 닫힌 값(제타 함수). 질량 있는 경우 높은 온도 전개 | 일치 |
-| 유클리드 전파 함수 \(\tfrac{m}{4\pi^2r}K_1(mr)\) | 진동 적분(`mpmath.quadosc`) | 베셀 함수 | \(0.0152465\) |
+| 유클리드 전파 함수 \(\tfrac{m}{4\pi^2r}K_1(mr)\) | 진동 적분(`mpmath.quadosc`. 4.7초라 본문 코드는 반주기 가우스 구적을 씀) | 베셀 함수 | \(0.0152465\) |
 | 0차원 \(\varphi^4\)의 \(-\tfrac\lambda8 + \tfrac{\lambda^2}{12}\) | 모멘트 전개 | 대칭 인자의 합(\(\tfrac18\); \(\tfrac1{16} + \tfrac1{48}\)) | 일치 |
 | 꼬임의 에너지 \(2m^3/\lambda\), 카시미르 \(-\pi/24L\), 높은 온도 전개, 반사 양수성의 고윳값, 유카와 붕괴의 대각합, 전기약 숫자 | 수치 | 닫힌 식 | 일치(`verify6_misc.py`) |
 
@@ -1678,7 +1678,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 - **페이지 점검**은 CLAUDE.md 7절을 따릅니다. 렌더링 점검은 메인 세션이 합니다.
   - 가로 넘침(375px)은 고리 적분의 식, 꼭짓점 규칙, 4×4 행렬을 특히 봅니다. **파인만 도형의 선이 다크 모드에서 보이는지** 봅니다
   - 손 계산·코드 상자에 번호가 붙고, 실행 버튼을 누르면 "기대 출력과 같습니다"가 나오는지. 컨테이너에서 `cdn.jsdelivr.net`이 막혀 KaTeX와 실행기가 내려받아지지 않으면 그 항목은 "점검 못 함"으로 적고 사용자에게 알립니다
-  - `\not p`, `\not\partial`의 모양(5-8절)
+  - `{\mathrlap{/}p}`, `{\mathrlap{/}\partial}`의 모양(5-8절)
 - **알려진 함정**: SymPy의 `integrate`는 기호 매개변수가 든 로그에서 실패하거나 끝나지 않을 수 있습니다(수치 구적으로). `gamma`는 SymPy에서 감마 함수의 이름이라 감마 행렬 변수와 겹칩니다(`sp.gamma`로만 부름). NumPy 2에서 `np.trapz`는 `np.trapezoid`입니다. 작업 폴더에 `numbers.py`, `random.py`, `json.py` 같은 표준 라이브러리와 같은 이름의 파일을 두면 NumPy가 불러와지지 않습니다(기획 때 실제로 겪음). 절단한 진동자 기저의 "가장 작은 고윳값"은 가짜 상태일 수 있습니다(21장. 정확한 고유 상태에 연산자를 작용해 잔차를 봄). `einsum`에서 같은 글자를 세 번 쓰면 조용히 다른 계산이 됩니다. 복소수의 `-0.0`이 출력에 찍힙니다(4-2절 규칙 5).
 
 ## 10. 진행 방식
@@ -1789,7 +1789,7 @@ CLAUDE.md 5-2절의 항목(읽을 곳, 선수 장의 파일과 `id`, 검산 환�
 13. 절 번호를 글자로 쓴 곳("1.5절에서")은 절을 나누면 손으로 고쳐야 합니다. 나눈 뒤 `grep '[0-9]\.[0-9]절'`로 다시 봅니다.
 14. 앞 책의 예제 제목을 훑어 같은 계산을 되풀이하지 않는지 봅니다(6-2절). 겹치면 인용하고 더한 것을 밝힙니다.
 15. **코드의 순서**는 손 계산 재현(`assert`) → 넓히기 → 검산 `assert`입니다. 출력은 `:.4f`나 `set_printoptions(precision=4, suppress=True)`로 고정합니다.
-16. **부호를 옮기는 표**는 "이 책 / 다른 관례 / 바꾸는 법" 세 칸이고, 셋째 칸에 바꿀 곳과 \(\eta\)의 수를 적습니다. 다른 관례의 양은 그 절에서만 물결을 씌우거나 아래 글자 P를 붙입니다(\(g_{\mathrm P}\), \(\not p_{\mathrm P}\)).
+16. **부호를 옮기는 표**는 "이 책 / 다른 관례 / 바꾸는 법" 세 칸이고, 셋째 칸에 바꿀 곳과 \(\eta\)의 수를 적습니다. 다른 관례의 양은 그 절에서만 물결을 씌우거나 아래 글자 P를 붙입니다(\(g_{\mathrm P}\), \({\mathrlap{/}p}_{\mathrm P}\)).
 17. **앞 책 링크**는 선수 지식 줄에서 줄임말을 한 번 풀고, 그 뒤로는 "대학원 수리 18장의 르장드르 변환"처럼 책, 장, 대상 전체를 링크 글로 씁니다.
 18. 절 크기는 손 계산과 코드가 함께 든 절에서 32KB까지 허용합니다.
 
@@ -1826,7 +1826,16 @@ def slash(p_up):                                  # gamma^mu p_mu
 
 **이 책의 1장에서 정한 것**
 
-(1장이 끝나고 사용자가 확인하면 10-3절의 여섯 가지를 여기에 적습니다.)
+(2027-01-01. 본보기는 `books/qft/chapters/ch01.html`입니다.)
+
+1. **옮기기 표**: "이 책 / \((+,-,-,-)\) 관례 / 바꾸는 법(\(\eta\)의 수)" 세 칸. 다른 관례로 지수를 옮긴 양에는 물결을 붙이고, 표 뒤에서 숫자 하나로 확인합니다.
+2. **숫자 예제의 순서**: 기호로 끝까지 계산 → 질량 차원 세기 → \(\hbar c\), \(\hbar\), \((\hbar c)^2\) 붙이기 → 단위째 대입하고 크기 비교.
+3. **코드의 꼴**: SymPy 함수 이름은 `d_dn`, `d_up`, `momenta`, `field_eq`, `canonical`이고 \(\varphi\)와 \(\varphi^\dagger\)는 `f`, `g`로 따로 둡니다. 격자에서 `phi[n]`은 \(x = na\)의 값, `np.roll(phi, -1)`은 \(\varphi_{n+1}\)이고, \(\delta/\delta\varphi \leftrightarrow a^{-d}\partial\)입니다.
+4. **퍼텐셜 그림**: 깨진 퍼텐셜은 `s-acc` 굵은 실선, 대칭 상은 `s-line` 긴 점선, 접하는 포물선은 `s-acc2` 짧은 점선. 채운 점은 진공, 빈 점은 불안정한 꼭대기입니다.
+5. **앞 책 인용**: 선수 지식 줄에서 줄임말을 풀고, 그 뒤로는 "전자기학 13장의 병진 뇌터 정리"처럼 책, 장, 대상 전체를 링크 글로 씁니다.
+6. **뒤 책 콜아웃**: 제목은 "다음에 쓰이는 곳: 『책 이름』", 첫 문장은 "그 책의 N장은 이 장의 …을 …로 쓴다"입니다.
+
+**도형의 모양**(5장. 6장 이후가 따릅니다): 꼭짓점은 강조색 원, 바깥 점은 흐린 원, 원천은 둘째 강조색 네모, 선 굵기는 2입니다. 이름은 8자, 고리 사슬, 네 가닥, 올챙이, 겹친 올챙이, 해넘이, 거품입니다.
 
 **검토에서 더한 것**
 
@@ -1834,7 +1843,12 @@ def slash(p_up):                                  # gamma^mu p_mu
 
 ### 11-1. 관례와 기호
 
-(5절에서 달라지거나 더한 것을 날짜, 장과 함께 적습니다.)
+- 1·2·5장: **\(U(1)\) 전류를 얻을 때의 변환은 \(\delta\varphi = -iq\varphi\), \(\delta\Psi = -iq\Psi\)**입니다. 그래야 \(J^0\)이 입자에서 \(q\)와 같은 부호이고 \(j^\mu = +\bar\Psi\gamma^\mu\Psi\)입니다. 게이지 변환은 \(e^{+iq\lambda}\)입니다(1장의 콜아웃).
+- 2장: 빠르기는 \(\zeta\)입니다(\(\eta\)가 아님). 1장의 \(\Sigma^{\rho\sigma}\)는 대학원 수리 5장 생성자의 \(i\)배입니다.
+- 3장: 위트만 함수 \(\Delta_+\), 지연 함수 \(\Delta_R = i\Theta(t)[\varphi(x), \varphi(0)]\), \(\tilde J(k) = \int d^4x\,e^{-ikx}J\).
+- 용어는 앞 책을 따라 "상호작용 묘사", "하이젠베르크 묘사"입니다("그림"이 아님).
+- 슬래시는 `{\mathrlap{/}p}`로 씁니다. `\not`은 쓰지 않습니다.
+- 대학원 수리 1장의 `thm-orbit-stabilizer`는 5장의 대칭 인자 증명에서 한 번 링크합니다(0절의 예외).
 
 ### 11-2. 장 사이의 몫
 
@@ -1846,4 +1860,4 @@ def slash(p_up):                                  # gamma^mu p_mu
 
 ### 11-4. 장마다 실제로 만든 `id`
 
-(장을 `draft`로 올릴 때 그 장의 `id`와 자동 번호를 적습니다. 뒤 장과 뒤 책은 이 목록으로 링크합니다.)
+이 책은 목록을 옮겨 적지 않습니다. 쓰인 장의 `id`는 그 장의 파일에서 바로 뽑습니다: `grep -o 'id="[a-z]*-[^"]*"' books/qft/chapters/chNN.html`. 번호를 글로 쓸 때는 그 장에서 같은 종류의 상자를 차례로 셉니다.
