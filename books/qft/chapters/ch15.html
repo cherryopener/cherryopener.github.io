@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>15 비가환 게이지 이론 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="위상을 행렬로 바꾼 게이지 대칭에서 양-밀스 이론을 세우고, 파데예프-포포프 방법으로 유령장을 얻어 파인만 규칙을 만들며, 색 인자와 글루온 자체 에너지를 계산해 점근적 자유에 이른다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,835 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="qft" data-field="phys" data-chapter="ch15">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">15</span></div>
+    <h1 data-fill="chapter-title">비가환 게이지 이론</h1>
+    <p class="lead">13장은 위상 하나를 점마다 고를 자유에서 QED를 얻었다. 이 장은 그 위상을 곱하는 순서가 문제 되는 행렬로 바꾸고, 그 한 가지 차이에서 힘을 나르는 입자가 스스로 전하를 띠게 된다. 게이지를 고정하면 유령이라는 장이 따라 들어오고, 고리를 계산하면 가까이 갈수록 힘이 약해진다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>비가환 게이지 변환에서 공변 미분과 장 세기를 얻고, 양-밀스 작용과 그 운동 방정식을 유도할 수 있다.</li>
+      <li>파데예프-포포프 방법으로 게이지를 고정하고, 남는 행렬식을 유령장의 라그랑지안으로 바꿀 수 있다.</li>
+      <li>라그랑지안에서 글루온과 유령의 꼭짓점을 읽고, 가로 조건으로 그 부호와 계수를 검산할 수 있다.</li>
+      <li>\(SU(N)\)의 색 인자를 손과 코드로 계산하고, \(q\bar q \to gg\)에서 유령이 비물리적 편극의 몫을 정확히 빼는 것을 보일 수 있다.</li>
+      <li>글루온 자체 에너지의 극을 구해 \(Z_3\)를 얻고, \(\beta\) 함수의 짜임과 \(\alpha_s\)의 흐름을 설명할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>이 책 8장의 <a href="ch08.html#thm-fermion-loop-sign">페르미온 고리의 부호</a>, 9장의 <a href="ch09.html#eq-one-loop-integrals-msbar">1루프 적분 표</a>, 10장의 <a href="ch10.html#def-bare-and-renormalized">맨 양과 재규격화한 양</a>, 13장의 <a href="ch13.html#thm-abelian-gauge-fixing">가환 게이지 이론의 게이지 고정</a>과 <a href="ch13.html#def-qed-feynman-rules">QED의 파인만 규칙</a>. 『수리물리학 (대학원)』(줄여서 '대학원 수리') 3장의 <a href="../../math-phys-grad/chapters/ch03.html#eq-structure-constants">구조 상수</a>, 9장의 <a href="../../math-phys-grad/chapters/ch09.html#def-field-strength">장 세기</a>, 20장의 <a href="../../math-phys-grad/chapters/ch20.html#thm-grassmann-gaussian">페르미온 가우스 적분</a>. 『전자기학 (대학원)』은 '전자기학'으로 줄인다.</p>
   </header>
 
+
+
+  <!-- ============================================================ 15.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>비가환 게이지 대칭</h2>
+    <p>전자-양전자 충돌에서 강입자가 나오는 비율은 쿼크가 색이라는 이름표를 세 개 가진다고 해야 맞는다(<a href="ch13.html#ex-hadron-ratio">13장의 쿼크의 전하와 색</a>). 세 색의 질량과 전하는 모두 같으므로, 무엇을 첫째 색이라 부를지는 약속일 뿐이다. 세 성분을 유니타리 행렬로 섞어도 물리는 같아야 한다. 13장의 논리를 여기에 다시 쓴다. 그 약속을 시공간의 점마다 따로 고를 수 있다면, 이웃한 점의 약속을 이어 주는 장이 있어야 한다. 이번에는 그 장이 행렬이고, 행렬끼리는 교환하지 않는다. 이 절은 그 수학을 대학원 수리 9장에서 가져와 결합 상수가 밖에 보이는 꼴로 바꾼다.</p>
+
+    <h3 id="s1-matrix">위상에서 행렬로</h3>
+    <p>\(\psi\)를 색 성분이 \(N\)개인 디랙장의 세로줄이라 하자(이 장부터 디랙장을 소문자 \(\psi\)로 적는다). \(\bar\psi(i{\mathrlap{/}\partial} - m)\psi\)는 상수 행렬 \(U \in SU(N)\)을 곱한 \(\psi \to U\psi\)에서 바뀌지 않는다. \(U\)가 점마다 다르면 \(\partial_\mu\)가 \(U\)에도 걸려 항이 남는다. 남는 항을 지우는 방법은 13장과 같다. 미분을 \(D_\mu\)로 바꾸고, \(D_\mu\psi\)가 \(\psi\)와 똑같이 바뀌도록 장 \(A_\mu\)의 변환을 정한다.</p>
+    <div class="box def" id="def-nonabelian-gauge-transformation"><div class="box-h">비가환 게이지 변환</div>
+      <p>\(T^a\)는 \([T^a, T^b] = if^{abc}T^c\), \(\operatorname{tr}(T^aT^b) = \tfrac12\delta^{ab}\)인 에르미트 생성자다. 실수 함수 \(\theta^a(x)\) \(N^2 - 1\)개로 정한 다음 변환을 <span class="term">비가환 게이지 변환</span> <span class="en">(non-abelian gauge transformation)</span>이라 한다.</p>
+      <div class="formula" id="eq-finite-gauge-transformation">\[ \begin{aligned} U(x) &= e^{ig\theta^a(x)T^a} \\ \psi &\to U\psi \\ A_\mu &\to UA_\mu U^{-1} + \frac ig\,U\partial_\mu U^{-1} \end{aligned} \]<div class="where">\(A_\mu = A^a_\mu T^a\)는 에르미트 행렬이고, \(g\)는 <b>결합 상수</b>다</div></div>
+      <p>여기에 맞는 공변 미분은 다음과 같다.</p>
+      <div class="formula" id="eq-nonabelian-covariant-derivative">\[ D_\mu = \partial_\mu - igA^a_\mu T^a \]</div>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>\(D_\mu\psi \to UD_\mu\psi\)임은 <a href="../../math-phys-grad/chapters/ch09.html#eq-covariance-of-derivative">대학원 수리 9장의 공변성 계산</a>과 같다. 그 장은 결합 상수를 퍼텐셜에 넣어 \(D_\mu = \partial_\mu - iA_\mu\)로 적었다. 기하에는 그 편이 낫고, 섭동론에는 \(g\)가 밖에 보이는 편이 낫다. 옮기는 법은 한 줄이다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>양</th><th>대학원 수리 9장</th><th>이 장</th></tr></thead>
+      <tbody>
+        <tr><td>퍼텐셜</td><td>\(A_\mu\)</td><td>\(gA_\mu\)</td></tr>
+        <tr><td>장 세기</td><td>\(F_{\mu\nu}\)</td><td>\(gF_{\mu\nu}\)</td></tr>
+        <tr><td>변환의 매개변수</td><td>\(\alpha\)</td><td>\(g\theta\)</td></tr>
+        <tr><td>작용</td><td>\(-\tfrac1{2g^2}\operatorname{tr}F^2\)</td><td>\(-\tfrac12\operatorname{tr}F^2\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>\(A^a_\mu\)는 색마다 하나가 아니라 <b>생성자마다 하나</b>다. \(SU(3)\)이면 여덟이고, 이 입자를 <span class="term">글루온</span> <span class="en">(gluon)</span>이라 한다. 이 장은 군이 무엇이든 게이지 입자를 글루온, \(\psi\)를 쿼크라 부른다.</p>
+
+    <h3 id="s1-strength">장 세기</h3>
+    <p>\(\partial_\mu A_\nu - \partial_\nu A_\mu\)는 이제 좋은 대상이 아니다. 대신 <a href="../../math-phys-grad/chapters/ch09.html#eq-covariant-derivative-commutator">공변 미분의 교환자</a>는 언제나 \(\psi\)처럼 바뀐다. \([D_\mu, D_\nu] = -igF_{\mu\nu}\)로 \(F_{\mu\nu} = F^a_{\mu\nu}T^a\)를 정의하면</p>
+    <div class="formula" id="eq-nonabelian-field-strength">\[ \begin{aligned} F_{\mu\nu} &= \partial_\mu A_\nu - \partial_\nu A_\mu - ig[A_\mu, A_\nu] \\ F^a_{\mu\nu} &= \partial_\mu A^a_\nu - \partial_\nu A^a_\mu + gf^{abc}A^b_\mu A^c_\nu \end{aligned} \]</div>
+    <p>이다. 둘째 줄의 \(+g\)는 \(-ig\cdot if^{bca} = +gf^{abc}\)에서 온다. 게이지 변환에서 \(F_{\mu\nu} \to UF_{\mu\nu}U^{-1}\)이므로, 전자기학과 달리 \(F\) 자체도 게이지 불변이 아니다. 불변인 것은 \(\operatorname{tr}(F_{\mu\nu}F^{\mu\nu})\)처럼 대각합을 한 것이다.</p>
+    <p>파동 함수의 위상을 점마다 바꾸면 퍼텐셜이 함께 바뀌어야 한다는 것은 <a href="../../qm-grad/chapters/ch09.html#thm-gauge-covariance-schrodinger">양자역학 9장의 게이지 공변성</a>이었다. 그 위상 \(e^{iq\chi}\)가 여기서는 행렬 \(U\)이다.</p>
+    <p>\(\theta\)가 작을 때의 변환을 성분으로 적는다. \(U\partial_\mu U^{-1} = -ig\partial_\mu\theta\)이고 \(ig[\theta, A_\mu] = -gf^{bca}\theta^bA^c_\mu T^a = +gf^{abc}A^b_\mu\theta^cT^a\)이므로</p>
+    <div class="formula" id="eq-infinitesimal-gauge-transformation">\[ \begin{aligned} \delta\psi &= ig\theta^aT^a\psi \\ \delta A^a_\mu &= \partial_\mu\theta^a + gf^{abc}A^b_\mu\theta^c = (D_\mu\theta)^a \\ \delta F^a_{\mu\nu} &= gf^{abc}F^b_{\mu\nu}\theta^c \end{aligned} \]</div>
+    <p>이다. 둘째 줄의 \(D_\mu\)는 색 지수가 하나 있는 장에 쓰는 공변 미분이다.</p>
+    <div class="formula" id="eq-adjoint-derivative-components">\[ D_\mu^{ac} = \partial_\mu\delta^{ac} + gf^{abc}A^b_\mu \]<div class="where"><a href="../../math-phys-grad/chapters/ch03.html#eq-adjoint-generators">수반 표현의 생성자</a> \((T_b)_{ac} = -if^{bac}\)를 \(\partial_\mu - igA^b_\mu T_b\)에 넣은 것</div></div>
+    <p>이 연산자가 이 장의 주인공이다. 글루온의 변환, 운동 방정식, 유령의 라그랑지안에 모두 이것이 나온다. \(\theta\)가 상수여도 \(\delta A^a_\mu \ne 0\)이라는 점에 주목하라. 글루온은 색을 바꾸는 변환에서 스스로 돌아간다. 곧 글루온은 전하를 띤다.</p>
+
+    <div class="box ex" id="ex-universal-coupling"><div class="box-h">두 번째 쿼크의 결합 상수</div>
+      <p>QED에서는 입자마다 전하를 다르게 줄 수 있었다. \(SU(N)\)에서 둘째 쿼크 \(\chi\)에 결합 상수 \(g' \ne g\)를 주어 \(D_\mu\chi = (\partial_\mu - ig'A^a_\mu T^a)\chi\)로 쓸 수 있는가?</p>
+      <p><b>풀이.</b> \(D_\mu\chi\)가 \(\chi\)처럼 바뀌려면 \(\delta\chi = ig'\theta^aT^a\chi\)와 함께</p>
+      <div class="formula">\[ \delta A^a_\mu = \partial_\mu\theta^a + g'f^{abc}A^b_\mu\theta^c \]</div>
+      <p>여야 한다. 그런데 \(\psi\)는 같은 \(A^a_\mu\)에 \(g\)가 든 변환을 요구한다. 둘이 함께 성립하려면 \((g' - g)f^{abc}A^b_\mu\theta^c = 0\)이고, \(f^{abc} \ne 0\)이므로 \(g' = g\)다. 바꿀 수 있는 것은 \(T^a\)를 다른 표현의 생성자로 고르는 것뿐이다.</p>
+      <p><b>확인.</b> \(U(1)\)에서는 \(f = 0\)이라 아무 제한이 없다. 전하 \(q\)와 \(q'\)이 달라도 된다.</p>
+      <p><b>어디에 쓰이나.</b> 모든 쿼크가 글루온과 같은 세기로 만나고, 글루온끼리도 같은 \(g\)로 만난다. 그래서 강한 힘의 세기는 수 하나 \(\alpha_s = g^2/4\pi\)로 적힌다. 고리 보정 뒤에도 이 보편성이 살아남는다는 것은 <a href="ch16.html#thm-coupling-universality">16장의 결합 상수의 보편성</a>이다.</p>
+    </div>
+    <div class="callout warn"><strong>다른 책의 \(g\)는 부호가 반대일 수 있다</strong><p>\((+,-,-,-)\) 계량에서도 \(D_\mu = \partial_\mu - igA^a_\mu T^a\)라고 적는 일이 많다. 글자는 같지만 \(A_\mu\)의 아래 지수에 계량이 한 번 들어 있어서 그 책의 \(g\)는 이 책의 \(-g\)다. \(g^2\)에만 기대는 식은 그대로 옮겨진다. \(g\)가 홀수 번 든 꼭짓점을 옮길 때만 조심하면 된다(<a class="ref" href="#prob-translate-three-gluon"></a>).</p></div>
   </section>
+
+
+  <!-- ============================================================ 15.2 -->
+  <section id="s2">
+    <h2>양-밀스 작용과 고전 방정식</h2>
+    <p>광자 둘은 서로를 그냥 지나간다. 맥스웰 방정식이 일차식이라 두 해의 합이 다시 해이기 때문이다. 글루온은 색을 띠므로 그럴 수 없다. 글루온이 만든 장은 다시 글루온의 원천이 되고, 방정식은 비선형이 된다. 이 절은 게이지 불변인 가장 간단한 작용을 적고, 변분해서 맥스웰 방정식의 비가환 꼴을 얻는다. 대학원 수리 9장이 콜아웃으로 미루어 둔 유도다. 여기서 정한 부호와 계수가 5절에서 글루온 꼭짓점이 된다.</p>
+
+    <h3 id="s2-action">작용</h3>
+    <p>\(F_{\mu\nu}\)가 \(UFU^{-1}\)로 바뀌므로 미분이 둘인 불변량은 \(\operatorname{tr}(F_{\mu\nu}F^{\mu\nu}) = \tfrac12F^a_{\mu\nu}F^{a\mu\nu}\)와 \(\operatorname{tr}(F_{\mu\nu}\tilde F^{\mu\nu})\)뿐이다. 뒤의 것은 <a href="../../math-phys-grad/chapters/ch09.html#prob-instanton-winding">전체 도함수</a>라 운동 방정식에도 섭동론에도 나타나지 않는다. 21장이 이것을 다시 만난다.</p>
+    <div class="box def" id="def-yang-mills-lagrangian"><div class="box-h">양-밀스 라그랑지안</div>
+      <p>색이 \(N\)개인 쿼크와 \(SU(N)\) 게이지장의 이론</p>
+      <div class="formula" id="eq-yang-mills-lagrangian">\[ \mathcal L = -\tfrac14F^a_{\mu\nu}F^{a\mu\nu} + \bar\psi(i{\mathrlap{/}D} - m)\psi \]</div>
+      <p>를 <span class="term">양-밀스 이론</span> <span class="en">(Yang-Mills theory)</span>이라 한다. 맛깔이 \(n_f\)개이면 쿼크 항을 \(n_f\)개 더한다. \(N = 3\)이고 쿼크가 여섯 맛깔이면 <span class="term">양자 색역학</span> <span class="en">(quantum chromodynamics, QCD)</span>이다.</p>
+    </div>
+    <p>양 <span class="en">(Yang)</span>과 밀스 <span class="en">(Mills)</span>의 작용이다. 미분 형식으로는 \(-\int\operatorname{tr}F\wedge\star F\)이고, <a href="../../math-phys-grad/chapters/ch07.html#prob-maxwell-action">대학원 수리 7장의 맥스웰 작용</a>에 대각합을 붙인 것이다. 글루온의 질량 항 \(A^a_\mu A^{a\mu}\)는 게이지 불변이 아니라 들어올 수 없다. \(g\)로 펼치면 자유 항에 상호작용 둘이 붙는다.</p>
+    <div class="formula" id="eq-yang-mills-expanded">\[ \begin{aligned} -\tfrac14F^aF^a = {}&-\tfrac14\big(\partial_\mu A^a_\nu - \partial_\nu A^a_\mu\big)^2 \\ &- gf^{abc}\,(\partial_\mu A^a_\nu)A^{b\mu}A^{c\nu} \\ &- \tfrac14g^2f^{abe}f^{cde}A^a_\mu A^b_\nu A^{c\mu}A^{d\nu} \end{aligned} \]</div>
+    <p>첫 줄만 보면 광자 \(N^2 - 1\)개다. 둘째 줄의 계수는 \(-\tfrac14\)에 교차항의 2와 \(\partial_\mu A_\nu - \partial_\nu A_\mu\)의 2를 곱한 것이다. 세 글루온과 네 글루온이 만나는 세기가 쿼크를 재는 \(g\) 하나로 모두 정해진다.</p>
+
+    <h3 id="s2-equation">운동 방정식</h3>
+    <p>\(A^a_\nu\)를 \(\delta A^a_\nu\)만큼 바꾼다. 식 <a class="ref" href="#eq-nonabelian-field-strength"></a>에서 두 항을 모으면 변분도 공변 미분으로 묶인다.</p>
+    <div class="formula">\[ \delta F^a_{\mu\nu} = (D_\mu\delta A_\nu)^a - (D_\nu\delta A_\mu)^a \]</div>
+    <p>그러므로 \(\delta(-\tfrac14F^2) = -F^{a\mu\nu}(D_\mu\delta A_\nu)^a\)다. \(D_\mu\)의 둘째 항은 \(f^{abc}\)가 반대칭이라 옮길 때 부호가 바뀐다. 따라서 \(\partial_\mu\)와 똑같이 부분 적분할 수 있다. 무한히 먼 곳에서 \(\delta A = 0\)이라 경계 항은 없다. 쿼크 항의 변분 \(g\bar\psi\gamma^\nu T^a\psi\,\delta A^a_\nu\)를 더해 0으로 놓으면 다음을 얻는다.</p>
+    <div class="formula" id="eq-yang-mills-field-equation">\[ \begin{aligned} (D_\mu F^{\mu\nu})^a &= -J^{a\nu} \\ J^{a\nu} &= g\,\bar\psi\gamma^\nu T^a\psi \end{aligned} \]</div>
+    <p>색을 하나로 줄이면 \(\partial_\mu F^{\nu\mu} = J^\nu\), 곧 <a href="../../em-grad/chapters/ch16.html#eq-conventions-for-qft">전자기학 16장의 맥스웰 방정식</a>이다. <a href="../../em-grad/chapters/ch12.html#def-field-strength-tensor">전자기학 12장의 장 세기</a>에 \(A_\mu\)끼리의 교환자를 더한 것이 식 <a class="ref" href="#eq-nonabelian-field-strength"></a>이고, 그 항이 여기서 사라진다. 부호가 \(-J\)인 것은 지수의 순서 때문이다. 나머지 반쪽은 <a href="../../math-phys-grad/chapters/ch09.html#eq-bianchi-gauge">비앙키 항등식</a> \(D_\lambda F_{\mu\nu} + D_\mu F_{\nu\lambda} + D_\nu F_{\lambda\mu} = 0\)이고, 작용과 상관없이 성립한다.</p>
+
+    <h3 id="s2-current">글루온도 색을 나른다</h3>
+    <p>식 <a class="ref" href="#eq-yang-mills-field-equation"></a>에 \(D_\nu\)를 작용하면 왼쪽은 \(D_\nu D_\mu F^{\mu\nu} = \tfrac12[D_\nu, D_\mu]F^{\mu\nu}\)이고, 이것은 \(f^{abc}F^b_{\mu\nu}F^{c\mu\nu} = 0\)에 비례한다. 그러므로 \((D_\nu J^\nu)^a = 0\)이다. 이것은 보존 법칙처럼 보이지만 아니다. \(D_\nu\)에 \(A\)가 들어 있어서 \(J^{a0}\)의 적분은 시간에 따라 변한다. 보존되는 것을 찾으려면 \(D_\mu\)를 풀어 \(A\)가 든 항을 오른쪽으로 옮긴다.</p>
+    <div class="formula" id="eq-total-color-current">\[ \begin{aligned} \partial_\mu F^{a\nu\mu} &= j^{a\nu} \\ j^{a\nu} &= J^{a\nu} + gf^{abc}A^b_\mu F^{c\mu\nu} \end{aligned} \]</div>
+    <p>왼쪽이 반대칭이므로 \(\partial_\nu j^{a\nu} = 0\)이다. 보존되는 색 전류에는 쿼크의 몫과 글루온의 몫이 함께 있다. 쿼크가 글루온을 내며 색을 바꾸면 그 차이를 글루온이 가지고 간다. <a href="ch13.html#ex-qed-allowed-terms">13장에서</a> 전하를 바꾸는 항이 금지되었던 것과 다른 점이다. 다만 \(j^{a\nu}\)는 게이지 변환에서 깨끗하게 바뀌지 않으므로, 글루온 구름의 색을 점마다 따로 말하는 것은 뜻이 없다.</p>
+    <div class="box ex" id="ex-color-wave-superposition"><div class="box-h">색이 다른 두 평면파</div>
+      <p>\(SU(2)\)에서 쿼크가 없다고 하자. (가) 한 색의 평면파 \(A^1_\mu = a\,\varepsilon_\mu\cos kx\)(\(k^2 = 0\), \(k\cdot\varepsilon = 0\))가 해임을 보여라. (나) 여기에 \(A^2_\mu = b\,\varepsilon'_\mu\cos k'x\)를 더하면 어떻게 되는가? (다) 비선형 항을 버려도 되는 조건은?</p>
+      <p><b>풀이.</b> (가) 색이 1뿐이면 \(f^{abc}A^bA^c = 0\)이고 \(D_\mu F^{\mu\nu}\)의 둘째 항도 \(f^{a11} = 0\)이다. 남는 것은 맥스웰 방정식이므로 광자의 해가 그대로 해다.</p>
+      <p>(나) 둘이 겹치는 곳에서 셋째 색의 장이 생긴다.</p>
+      <div class="formula">\[ \begin{aligned} F^3_{\mu\nu} = {}&gab\,(\varepsilon_\mu\varepsilon'_\nu - \varepsilon_\nu\varepsilon'_\mu) \\ &\times\cos kx\,\cos k'x \end{aligned} \]</div>
+      <p>\(A^3 = 0\)이었는데도 그렇다. 셋째 색의 방정식은</p>
+      <div class="formula">\[ \begin{aligned} (D_\mu F^{\mu\nu})^3 = {}&\partial_\mu F^{3\mu\nu} \\ &+ g\big(A^1_\mu F^{2\mu\nu} - A^2_\mu F^{1\mu\nu}\big) \end{aligned} \]</div>
+      <p>가 0이라는 것이다. 두 항은 모두 \(gab\) 차수이고, 엇갈려 가는 두 파에서는 일반적으로 지워지지 않는다. 그러면 \(A^3 = 0\)인 채로는 방정식을 만족할 수 없고, 파수 \(k \pm k'\)인 셋째 색의 장이 생긴다. 나란히 가는 두 파에서 이 차수가 지워지더라도, 편극이 달라 \(F^3 \ne 0\)이면 \(gA^2_\mu F^{3\mu\nu}\)가 색 1의 방정식을 \(g^2\) 차수에서 깨뜨린다. 어느 쪽이든 합은 해가 아니다.</p>
+      <p>(다) 미분 항은 \(ka\), 비선형 항은 \(ga^2\)이므로 \(ga \ll k\)이면 된다. \(ga \sim k\)이면 둘이 비슷해진다. 이때 에너지 밀도는 \(k^2a^2 \sim k^4/g^2\)이다.</p>
+      <p><b>확인.</b> \(z\)축으로 가며 편극이 \(\hat{\mathbf x}\)인 파와 \(x\)축으로 가며 편극이 \(\hat{\mathbf y}\)인 파를 넣으면, 셋째 색의 식에서 두 항이 똑같이 더해져 크기가 \(2gab\,\omega'\lvert\sin k'x\,\cos kx\rvert\)이고 \(\hat{\mathbf y}\) 방향이다. 또 에너지 밀도를 \(k\)로 나눈 글루온 밀도는 \(k^3/g^2\), 곧 파장의 세제곱 안에 \(1/g^2\)개쯤이다. \(g\)가 작으면 글루온이 아주 많아야 비선형이 된다.</p>
+      <p><b>어디에 쓰이나.</b> 상수장에서도 교환자가 장을 만든다는 것은 <a href="../../math-phys-grad/chapters/ch09.html#ex-constant-su2-field">대학원 수리 9장의 \(SU(2)\) 퍼텐셜</a>이 보였다. 17장은 그런 배경 위에서 요동을 센다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 15.3 -->
+  <section id="s3">
+    <h2>게이지 궤도와 파데예프-포포프 방법</h2>
+    <p>작용의 이차항은 색마다 광자와 똑같다. 그러므로 전파 함수가 없는 것도 같고, 경로적분이 같은 물리를 무한히 되풀이해 세는 것도 같다. 13장에서는 <a href="ch13.html#eq-gauge-fixing-unity">1을 끼우는 식</a> 하나로 이것을 고쳤고, 그때 나온 행렬식은 장과 무관한 상수라 버렸다. 이번에는 \(\delta A_\mu\)에 \(A_\mu\)가 들어 있어 행렬식이 장마다 다르다. 버리면 답이 틀린다. <a href="ch05.html#ex-field-dependent-measure">5장에서</a> 측도의 행렬식이 언젠가 장이 된다고 한 것이 이 대목이다. 먼저 평면에서 무엇이 틀리는지 보고, 같은 논리를 장에 옮긴다.</p>
+
+    <div class="box ex" id="ex-rotation-gauge-fixing"><div class="box-h">회전을 게이지 대칭으로 본 평면</div>
+      <p>평면의 가중치 \(e^{-r^2/2}\)은 회전해도 같다. 회전을 게이지 변환으로 여기고, 원점을 도는 원마다 대표를 하나 골라 \(\langle r^2\rangle\)을 구하라. 조건은 \(y = 0\)이다.</p>
+      <p><b>풀이.</b> \(\theta\)만큼 돌린 점의 \(y\)좌표는 \(y^\theta = y\cos\theta + x\sin\theta\)이다. 한 바퀴 도는 동안 \(y^\theta = 0\)이 두 번 일어나고, 그때마다 기울기의 크기가 \(r\)이다. 그러므로</p>
+      <div class="formula">\[ \begin{aligned} \int_0^{2\pi}d\theta\,\delta(y^\theta) &= \frac2r \\ \frac r2\int_0^{2\pi}d\theta\,\delta(y^\theta) &= 1 \end{aligned} \]</div>
+      <p>이다. 둘째 줄의 \(\Delta = r/2\)가 1을 끼울 때의 인수다. 끼우고 적분 변수를 되돌리면 \(\int d\theta\)가 떨어지고 직선 위의 적분이 남는다. 직선에서 \(\Delta = \lvert x\rvert/2\)이므로</p>
+      <div class="formula">\[ \langle r^2\rangle = \frac{\int dx\,\lvert x\rvert\,x^2e^{-x^2/2}}{\int dx\,\lvert x\rvert\,e^{-x^2/2}} = 2 \]</div>
+      <p><b>확인.</b> 평면에서 바로 계산해도 \(\langle x^2\rangle + \langle y^2\rangle = 2\)다. \(\Delta\)를 빼먹고 조건만 넣으면 \(\langle x^2\rangle = 1\)이 되어 절반이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\Delta\)는 직선이 궤도와 얼마나 비스듬히 만나는지를 잰 것이고, 극좌표의 \(r\,dr\)에 있는 \(r\)이다. 조건을 \((1 + x^2)y = 0\)으로 바꿔도 델타 함수의 \(1/(1 + x^2)\)을 \(\Delta\)의 \(1 + x^2\)이 지운다. 답이 조건에 기대지 않게 지키는 것이 \(\Delta\)다.</p>
+    </div>
+    <figure class="diagram"><div class="fig-row"><svg viewBox="0 0 300 224" role="img" aria-label="평면 위의 동심원 둘이 게이지 궤도이고 가로축이 게이지 조건이다. 원마다 가로축과 두 번 만난다"><defs><marker id="f1501-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="20.0" y1="112.0" x2="284.0" y2="112.0" class="s-line" marker-end="url(#f1501-a)"/><line x1="150.0" y1="214.0" x2="150.0" y2="12.0" class="s-line" marker-end="url(#f1501-a)"/><circle cx="150.0" cy="112.0" r="40" class="s-acc" style="stroke-dasharray:5 4;fill:none"/><circle cx="150.0" cy="112.0" r="80" class="s-acc" style="stroke-dasharray:5 4;fill:none"/><line x1="40.0" y1="112.0" x2="266.0" y2="112.0" class="s-acc2"/><circle cx="70.0" cy="112.0" r="4.5" class="f-acc2"/><circle cx="110.0" cy="112.0" r="4.5" class="f-acc2"/><circle cx="190.0" cy="112.0" r="4.5" class="f-acc2"/><circle cx="230.0" cy="112.0" r="4.5" class="f-acc2"/><text x="286.0" y="130.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">x</tspan></text><text x="162.0" y="18.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">y</tspan></text><text x="208.0" y="206.0" class="t" text-anchor="start">궤도</text><text x="262.0" y="104.0" class="t" text-anchor="end">조건</text></svg><svg viewBox="0 0 310 224" role="img" aria-label="돌린 점의 y 좌표 r 사인 세타의 그래프. 영도와 백팔십도에서 0이고, 0에서의 기울기가 r이다"><line x1="34.0" y1="112.0" x2="296.0" y2="112.0" class="s-line"/><line x1="34.0" y1="208.0" x2="34.0" y2="16.0" class="s-line"/><line x1="34.0" y1="112.0" x2="34.0" y2="117.0" class="s-line"/><line x1="165.0" y1="112.0" x2="165.0" y2="117.0" class="s-line"/><line x1="296.0" y1="112.0" x2="296.0" y2="117.0" class="s-line"/><text x="161.0" y="132.0" class="t-dim" text-anchor="end">180°</text><text x="296.0" y="103.0" class="t-dim" text-anchor="end">360°</text><path d="M34.0,112.0 L41.3,105.1 L48.6,98.3 L55.8,92.0 L63.1,86.3 L70.4,81.4 L77.7,77.4 L84.9,74.4 L92.2,72.6 L99.5,72.0 L106.8,72.6 L114.1,74.4 L121.3,77.4 L128.6,81.4 L135.9,86.3 L143.2,92.0 L150.4,98.3 L157.7,105.1 L165.0,112.0 L172.3,118.9 L179.6,125.7 L186.8,132.0 L194.1,137.7 L201.4,142.6 L208.7,146.6 L215.9,149.6 L223.2,151.4 L230.5,152.0 L237.8,151.4 L245.1,149.6 L252.3,146.6 L259.6,142.6 L266.9,137.7 L274.2,132.0 L281.4,125.7 L288.7,118.9 L296.0,112.0" class="s-acc" style="stroke-dasharray:6 4"/><path d="M34.0,112.0 L41.3,98.1 L48.6,84.6 L55.8,72.0 L63.1,60.6 L70.4,50.7 L77.7,42.7 L84.9,36.8 L92.2,33.2 L99.5,32.0 L106.8,33.2 L114.1,36.8 L121.3,42.7 L128.6,50.7 L135.9,60.6 L143.2,72.0 L150.4,84.6 L157.7,98.1 L165.0,112.0 L172.3,125.9 L179.6,139.4 L186.8,152.0 L194.1,163.4 L201.4,173.3 L208.7,181.3 L215.9,187.2 L223.2,190.8 L230.5,192.0 L237.8,190.8 L245.1,187.2 L252.3,181.3 L259.6,173.3 L266.9,163.4 L274.2,152.0 L281.4,139.4 L288.7,125.9 L296.0,112.0" class="s-acc"/><line x1="34.0" y1="112.0" x2="79.1" y2="68.7" class="s-acc2"/><line x1="34.0" y1="112.0" x2="79.1" y2="25.4" class="s-acc2"/><circle cx="34.0" cy="112.0" r="4.5" class="f-acc2"/><circle cx="165.0" cy="112.0" r="4.5" class="f-acc2"/><text x="115.5" y="34.0" class="t" text-anchor="start"><tspan font-style="italic">r</tspan> = 2</text><text x="103.1" y="90.0" class="t" text-anchor="middle"><tspan font-style="italic">r</tspan> = 1</text><text x="296.0" y="206.0" class="t-dim" text-anchor="end">돌린 각 <tspan font-style="italic">θ</tspan></text></svg></div><figcaption><b>그림 15-1.</b> 첫 그림: 점선 원이 게이지 궤도, 가로 선이 조건 \(y = 0\)이다. 반지름이 다른 궤도는 같은 선을 다른 속력으로 가로지른다. 둘째 그림: 궤도를 따라 돌 때의 \(y^\theta = r\sin\theta\). 조건을 지나는 기울기가 \(r\)이고, 이것이 \(\Delta\)다. 180도에서 한 번 더 지나는 것에도 주목하라.</figcaption></figure>
+
+    <h3 id="s3-fp">장에서</h3>
+    <div class="box thm" id="thm-faddeev-popov"><div class="box-h">파데예프-포포프 방법</div>
+      <p>\(F[A, \psi, \bar\psi]\)가 게이지 불변이고, 측도와 자르기도 게이지 불변이라 하자. 그러면 \(A = 0\) 둘레의 섭동론에서, 모든 \(\xi\)에 대해</p>
+      <div class="formula" id="eq-gauge-fixed-yang-mills-integral">\[ \begin{aligned} \langle F\rangle &= \frac{\int\mathcal DA\,\mathcal D\psi\,\mathcal D\bar\psi\;F\,\Delta[A]\,e^{i(S + S_{\mathrm{gf}})}}{\int\mathcal DA\,\mathcal D\psi\,\mathcal D\bar\psi\;\Delta[A]\,e^{i(S + S_{\mathrm{gf}})}} \\ S_{\mathrm{gf}} &= -\frac1{2\xi}\int d^4x\,\big(\partial^\mu A^a_\mu\big)^2 \end{aligned} \]</div>
+      <p>이고, \(\Delta[A]\)는 다음 행렬식이다.</p>
+      <div class="formula" id="eq-faddeev-popov-determinant">\[ \begin{aligned} \Delta[A] &= \det\big(\partial^\mu D_\mu\big) \\ (\partial^\mu D_\mu)^{ac} &= \partial^2\delta^{ac} + gf^{abc}\partial^\mu A^b_\mu \end{aligned} \]<div class="where">둘째 줄의 \(\partial^\mu\)는 \(A^b_\mu\)와 그 오른쪽의 함수에 모두 걸린다</div></div>
+      <p>오른쪽은 \(\xi\)에 기대지 않는다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>1을 끼운다.</i> \(A^U\)를 \(A\)를 \(U\)로 변환한 것이라 하고, 점마다 \(SU(N)\)의 불변 측도를 곱한 것을 \(\mathcal DU\)라 하자. \(\Delta\)를</p>
+    <div class="formula" id="eq-nonabelian-unity">\[ 1 = \Delta[A]\int\mathcal DU\;\delta\big[\partial^\mu A^{U}_\mu - w\big] \]</div>
+    <p>로 정의한다. \(\mathcal DU\)는 \(U \to UV\)에서 바뀌지 않으므로 \(\Delta[A^V] = \Delta[A]\)다. \(\Delta\)는 게이지 불변이다. 조건을 함수 하나로 줄인 꼴은 <a href="../../math-phys-grad/chapters/ch20.html#eq-brst-toy">대학원 수리 20장의 문제</a>에 있다.</p>
+    <p>(2) <i>적분 변수를 바꾼다.</i> 이 1을 경로적분에 끼우고 \(U\)를 고정한 채 모든 장을 \(U\)로 변환한 것으로 바꾼다. \(S\)와 \(F\)와 \(\Delta\)와 측도가 불변이므로 피적분 함수에서 \(U\)가 사라진다. \(A^a_\mu\)의 측도가 불변인 것은 변환이 색 공간의 회전과 평행 이동이기 때문이다. \(\int\mathcal DU\)는 인수로 떨어져 비에서 지워지고 \(\delta[\partial\cdot A - w]\,\Delta[A]\)가 남는다.</p>
+    <p>(3) <i>\(\Delta\)를 구한다.</i> 델타 함수 때문에 \(\partial\cdot A = w\)인 \(A\)에서만 알면 된다. 그러면 \(U = 1\)이 조건을 만족하고, 그 둘레에서는 식 <a class="ref" href="#eq-infinitesimal-gauge-transformation"></a>에서</p>
+    <div class="formula">\[ \partial^\mu A^{U}_\mu - w = \partial^\mu D_\mu\theta \]</div>
+    <p>이다. \(\int\mathcal D\theta\,\delta[M\theta] = 1/\lvert\det M\rvert\)이므로 \(\Delta = \lvert\det(\partial^\mu D_\mu)\rvert\)다. \(g = 0\)이면 이것은 \(\det\partial^2\)이라는 상수다. 섭동론은 \(g\)의 거듭제곱으로 펼치므로 행렬식의 부호가 바뀌지 않고, \(U = 1\)에서 먼 다른 해도 보지 못한다. 절댓값을 뗄 수 있다.</p>
+    <p>(4) <i>\(w\)로 평균한다.</i> 식 <a class="ref" href="#eq-faddeev-popov-determinant"></a>에는 \(w\)가 없고, (2)의 비는 \(w\)를 모른다. <a href="ch13.html#thm-abelian-gauge-fixing">13장의 증명</a>처럼 \(\exp\big[-\tfrac i{2\xi}\int d^4x\,w^aw^a\big]\)를 곱해 \(w\)로 적분하면 델타 함수가 \(S_{\mathrm{gf}}\)로 바뀐다. \(\xi\)는 가중치의 너비로만 들어왔다. ∎</p>
+    <p>파데예프 <span class="en">(Faddeev)</span>와 포포프 <span class="en">(Popov)</span>의 방법이다. 가환 이론에서는 \(f^{abc} = 0\)이라 \(\Delta\)가 상수였다. 비가환 이론에서는 글루온의 배치마다 궤도와 조건의 각이 다르고, 그 각이 가중치로 남는다.</p>
+    <div class="callout warn"><strong>조건을 두 번 만나는 궤도</strong><p>그림의 원은 직선을 두 번 만난다. 평면에서는 두 점의 몫이 같아 해가 없었지만, 절댓값 없이 \(x\)를 쓰면 두 몫이 지워져 \(0/0\)이 된다. 비가환 게이지장에도 같은 일이 있다. \(gA\)가 크면 한 궤도가 \(\partial\cdot A = 0\)을 여러 번 만나고, 그 사이에 \(\det(\partial^\mu D_\mu)\)가 0을 지난다. 그리보프 <span class="en">(Gribov)</span>가 찾은 일이다. 섭동론에는 영향이 없다. \(A = 0\) 둘레에서는 \(\partial^2\)이 지배하기 때문이다. 결합이 강한 낮은 에너지에서는 이 방법이 그대로 옳다고 말할 수 없다.</p></div>
+  </section>
+
+
+  <!-- ============================================================ 15.4 -->
+  <section id="s4">
+    <h2>유령장</h2>
+    <p>행렬식 \(\det(\partial^\mu D_\mu)\)는 모든 점의 \(A_\mu\)에 한꺼번에 기댄다. 이대로는 파인만 도형으로 펼칠 수 없다. 도형에는 국소적인 라그랑지안이 있어야 한다. 그런데 페르미온의 경로적분이 바로 <a href="ch08.html#eq-fermion-determinant">행렬식을 만드는 적분</a>이었다. 거꾸로 쓰면 행렬식을 반교환하는 장의 적분으로 적을 수 있다. 그렇게 새로 적은 장은 실험실에 나타나지 않는다. 비가환 게이지를 고른 값을 치르려고 장부에 적어 넣은 것이고, 그래서 이름이 유령이다.</p>
+
+    <h3 id="s4-field">행렬식을 장으로</h3>
+    <div class="box def" id="def-ghost-field"><div class="box-h">유령장</div>
+      <p>생성자마다 하나씩인 그라스만 스칼라장 \(c^a(x)\)를 <span class="term">유령</span> <span class="en">(ghost)</span>, \(\bar c^a(x)\)를 <span class="term">반유령</span> <span class="en">(antighost)</span>이라 한다. 둘은 서로 독립이고 라그랑지안은 다음과 같다.</p>
+      <div class="formula" id="eq-ghost-lagrangian">\[ \begin{aligned} \mathcal L_{\mathrm{gh}} &= -\partial^\mu\bar c^a\,(D_\mu c)^a \\ &= -\partial^\mu\bar c^a\big(\partial_\mu c^a + gf^{abc}A^b_\mu c^c\big) \end{aligned} \]</div>
+      <p>게이지를 고정한 양-밀스 이론의 라그랑지안은</p>
+      <div class="formula" id="eq-gauge-fixed-lagrangian">\[ \begin{aligned} \mathcal L = {}&-\tfrac14F^a_{\mu\nu}F^{a\mu\nu} + \bar\psi(i{\mathrlap{/}D} - m)\psi \\ &- \tfrac1{2\xi}(\partial^\mu A^a_\mu)^2 - \partial^\mu\bar c^a(D_\mu c)^a \end{aligned} \]</div>
+      <p>이다.</p>
+    </div>
+    <p>근거는 <a href="../../math-phys-grad/chapters/ch20.html#eq-grassmann-gaussian-determinant">그라스만 가우스 적분</a> \(\int d\bar c\,dc\,e^{-\bar cMc} = \det M\)이다. 부분 적분하면 \(\mathcal L_{\mathrm{gh}} = \bar c^a(\partial^\mu D_\mu c)^a\)이므로</p>
+    <div class="formula">\[ \int\mathcal D\bar c\,\mathcal Dc\;e^{i\int d^4x\,\mathcal L_{\mathrm{gh}}} \propto \det\big(\partial^\mu D_\mu\big) \]</div>
+    <p>이다. 비례 상수 \(\det(-i)\)는 \(A\)를 모르므로 비에서 지워진다. 자유 항 \(-\partial^\mu\bar c\,\partial_\mu c\)는 복소 스칼라와 같은 꼴이어서 전파 함수도 \(-i/(k^2 - i\varepsilon)\)이다. 반교환하므로 닫힌 유령 고리마다 \(-1\)이 붙는 것만 다르다. \(c \to e^\alpha c\), \(\bar c \to e^{-\alpha}\bar c\)에서 라그랑지안이 바뀌지 않으므로 유령의 수가 보존되고, 유령 선은 도형 안에서 끊기지 않는다.</p>
+    <p>스핀이 0인 장이 반교환하면 <a href="ch04.html#thm-spin-statistics-fields">4장의 스핀-통계 정리</a>의 가정과 부딪친다. 그래서 유령은 물리적인 입자의 장이 될 수 없다. 처음과 끝 상태에 유령을 두지 않고, 안쪽 선으로만 쓴다. <a href="ch01.html#ex-ghost-sign-coupling">1장에서</a> 운동항의 부호가 반대인 스칼라도 유령이라 불렀다. 그것은 에너지의 바닥이 없는 <b>병든 이론</b>의 입자이고, 이 절의 유령은 건강한 이론을 계산하는 <b>도구</b>다. 이름만 같다.</p>
+
+    <div class="box ex" id="ex-nonlinear-gauge-ghost"><div class="box-h">굽은 조건과 유령 고리</div>
+      <p><a href="ch13.html#ex-gauge-orbit-two-variables">13장의 두 변수 적분</a>에서 \(S = \tfrac12(x - y)^2\)의 게이지 조건을 \(x + \kappa x^3 = w\)로 바꾼다. 가중치는 \(e^{-w^2/2\xi}\)이다. 적분값이 \(\kappa\)에 기대지 않음을 \(\kappa\)의 1차까지 유령으로 확인하라.</p>
+      <p><b>풀이.</b> \(x \to x + \lambda\)에서 조건의 기울기가 \(\Delta = 1 + 3\kappa x^2\)이다. 조건에 \(x\)가 남아 있어서 상수가 아니다. 유령 한 쌍으로 적으면</p>
+      <div class="formula">\[ \begin{aligned} Z &= \int dx\,dy\,d\bar c\,dc\;e^{-S_\kappa} \\ S_\kappa &= \tfrac12(x - y)^2 + \tfrac1{2\xi}(x + \kappa x^3)^2 \\ &\quad + \bar cc + 3\kappa x^2\,\bar cc \end{aligned} \]</div>
+      <p>이다. \(\kappa = 0\)에서 \(\langle x^2\rangle = \xi\), \(\langle x^4\rangle = 3\xi^2\), \(\langle c\bar c\rangle = 1\)이다. \(\kappa\)의 1차에는 두 항이 있다. 게이지 고정 항의 \(-\tfrac\kappa\xi x^4\)가 \(-3\kappa\xi\)를 주고, 유령 꼭짓점 \(-3\kappa x^2\)이 고리로 닫히며 \((-1)(-3\kappa)\xi = +3\kappa\xi\)를 준다. 합은 0이다.</p>
+      <p><b>확인.</b> 정확히는 \(w = x + \kappa x^3\)로 변수를 바꾸면 \(\Delta\,dx = dw\)이므로 \(Z = 2\pi\sqrt\xi\)로 \(\kappa\)가 없다(\(\kappa \ge 0\)). 유령을 빼면 \(-3\kappa\xi\)가 남아 게이지를 고른 방법이 답에 보인다.</p>
+      <p><b>어디에 쓰이나.</b> 게이지장에서 \(x\)는 길이 방향의 글루온이고, \(3\kappa x^2\bar cc\)는 유령-글루온 꼭짓점이다. 유령 고리는 게이지 고정이 만든 가짜 기여를 뺀다. 8절에서 글루온의 자체 에너지로 같은 일을 본다.</p>
+    </div>
+
+    <h3 id="s4-longitudinal">\(\partial\cdot A\)는 더 이상 자유롭지 않다</h3>
+    <p>QED에서는 유령이 없어도 되었다. <a href="ch04.html#def-gupta-bleuler-condition">4장의 굽타-블로일러 조건</a>은 \(\partial\cdot A\)가 자유장이라는 것에 기대어, 그 양의 진동수 부분이 0인 상태만 골랐다. 비가환 이론에서 \(A_\nu\)를 변분하고 \(D_\nu\)를 작용한다. 2절에서 본 대로 \(D_\nu D_\mu F^{\mu\nu} = 0\)은 항등식이다. \(D_\nu J^\nu = 0\)은 이제 글루온의 방정식이 아니라 쿼크의 운동 방정식에서 나온다. 쿼크 항은 혼자서 게이지 불변이기 때문이다. 그러므로</p>
+    <div class="formula" id="eq-longitudinal-not-free">\[ \begin{aligned} &\big(D_\nu\partial^\nu(\partial\cdot A)\big)^b \\ &= \xi g\,D_\nu^{bd}\big[f^{adc}(\partial^\nu\bar c^a)c^c\big] \end{aligned} \]</div>
+    <p>가 남는다. \(g = 0\)이면 \(\partial^2(\partial\cdot A) = 0\)이다. \(g \ne 0\)이면 왼쪽의 \(D_\nu\)에 \(A_\nu\)가 있어 진동수를 양과 음으로 나눌 수 없고, 처음에 고른 상태가 산란 뒤에도 조건을 지킨다는 보장이 없다. 길이 방향과 시간 방향의 글루온은 실제로 쌍으로 만들어진다. 그 몫을 빼는 것이 유령이다. 어떻게 빼는지는 7절에서 진폭으로 보고, 조건을 대신하는 일반적인 규칙은 <a href="ch16.html#def-brst-charge">16장의 BRST 전하</a>가 준다.</p>
+
+    <div class="box ex" id="ex-gluon-gas-pressure"><div class="box-h">글루온 기체의 압력</div>
+      <p>\(g \to 0\)에서 온도 \(T\)인 \(SU(3)\) 글루온 기체의 압력을 파인만 게이지의 경로적분으로 구하라. \(T = 300\ \text{MeV}\)에서는 얼마인가?</p>
+      <p><b>풀이.</b> \(\xi = 1\)에서 색마다 \(A_\mu\)의 네 성분이 모두 \(\partial^2\)의 가우스 적분이므로 \((\det\partial^2)^{-4/2}\)이고, 유령이 \((\det\partial^2)^{+1}\)을 준다.</p>
+      <div class="formula">\[ (\det\partial^2)^{-2 + 1} = (\det\partial^2)^{-\frac12\times2} \]</div>
+      <p>실수 스칼라 둘과 같다. <a href="../../math-phys-grad/chapters/ch20.html#s4-slices">유령도 글루온과 같은 주기 조건</a>을 만족하므로 온도가 있어도 그대로 지워진다. 실수 스칼라 하나의 압력은 <a href="ch20.html#eq-high-temperature-expansion">20장의</a> \(\pi^2T^4/90\)이므로</p>
+      <div class="formula">\[ P = 8\times2\times\frac{\pi^2T^4}{90} = 1.755\,T^4 \]</div>
+      <p>이다. \(T = 300\ \text{MeV}\)이면 \(P = 0.01421\ \text{GeV}^4\)이고, \((\hbar c)^3 = 0.0076835\ \text{GeV}^3\,\text{fm}^3\)으로 나누면 \(1.85\ \text{GeV/fm}^3\)이다.</p>
+      <p><b>확인.</b> 편극이 둘인 입자 여덟 가지의 흑체 복사다. 유령을 빠뜨리면 네 가지 편극이 되어 압력이 두 배로 나온다.</p>
+      <p><b>어디에 쓰이나.</b> 유령의 자유도는 \(-2\)다. 네 성분에서 둘을 빼면 물리적인 편극 둘이 남는다. QED에서도 이 행렬식이 있지만 \(A\)와 떨어져 있어, 온도를 다룰 때만 보인다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 15.5 -->
+  <section id="s5">
+    <h2>비가환 파인만 규칙</h2>
+    <p>식 <a class="ref" href="#eq-gauge-fixed-lagrangian"></a>는 이제 보통의 라그랑지안이다. 이차항을 뒤집으면 선이 되고, 삼차와 사차의 항이 꼭짓점이 된다. QED에는 꼭짓점이 하나뿐이었지만 여기에는 넷이 있다. 어려운 것은 개념이 아니라 부호다. 교재마다 운동량의 방향과 \(g\)의 부호가 달라서, 같은 꼭짓점이 반대 부호로 적혀 있는 일이 흔하다. 그래서 이 절은 라그랑지안에서 한 항씩 읽고, 가로 조건으로 다시 확인한다.</p>
+
+    <h3 id="s5-read">라그랑지안에서 읽기</h3>
+    <p><b>3-글루온.</b> 식 <a class="ref" href="#eq-yang-mills-expanded"></a>의 둘째 줄을 쓴다. 운동량이 \(p\)로 들어오는 글루온은 \(e^{ip\cdot x}\)이므로 \(\partial \to ip\)다. 글루온 \((a\mu, p)\)이 미분된 \(A\)를 맡으면 나머지 둘을 놓는 방법이 둘이고, 그 둘은 \(f\)의 순서가 달라 부호가 반대다. \(i\cdot(-g)\cdot i = +g\)이므로</p>
+    <div class="formula">\[ gf^{abc}\big(p_\nu\eta_{\rho\mu} - p_\rho\eta_{\mu\nu}\big) \]</div>
+    <p>이다. 세 글루온을 차례로 돌려 더하면 식 <a class="ref" href="#eq-three-gluon-vertex"></a>이다.</p>
+    <p><b>유령-글루온.</b> 나가는 유령은 \(\bar c\)가 만들고 \(e^{-iq\cdot x}\)이므로 \(\partial^\mu\bar c \to -iq^\mu\)다. \(i\cdot(-g)\cdot(-i) = -g\)이다. 미분이 반유령에만 걸려 있으므로 <b>나가는</b> 유령의 운동량만 나온다.</p>
+    <p><b>4-글루온.</b> 식 <a class="ref" href="#eq-yang-mills-expanded"></a>의 셋째 줄에 바깥 글루온 넷을 놓는 방법은 \(4! = 24\)가지다. 색을 둘씩 묶는 방법이 셋이고 묶음마다 여덟이다. 여덟은 \(\eta\eta\)의 두 꼴에 넷씩 반대 부호로 나뉘므로 \(-\tfrac14\cdot4 = -1\)이 된다.</p>
+    <div class="box def" id="def-nonabelian-feynman-rules"><div class="box-h">양-밀스 이론의 파인만 규칙</div>
+      <p>바깥 쿼크와 바깥 글루온의 인자는 <a href="ch13.html#def-qed-feynman-rules">QED의 규칙</a>과 같고, 쿼크에는 색 벡터가, 글루온에는 색 \(a\)가 하나씩 더 붙는다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>그림</th><th>인자</th></tr></thead>
+        <tbody>
+          <tr><td><svg viewBox="0 0 130 42" width="130" height="42" style="min-width:116px" role="img" aria-label="안쪽 글루온 선"><path d="M22.0,26.0 A6.4 6.5 0 0 1 34.7,26.0 A2.3 3.6 0 0 1 30.1,26.0 A6.4 6.5 0 0 1 42.9,26.0 A2.3 3.6 0 0 1 38.3,26.0 A6.4 6.5 0 0 1 51.0,26.0 A2.3 3.6 0 0 1 46.4,26.0 A6.4 6.5 0 0 1 59.1,26.0 A2.3 3.6 0 0 1 54.6,26.0 A6.4 6.5 0 0 1 67.3,26.0 A2.3 3.6 0 0 1 62.7,26.0 A6.4 6.5 0 0 1 75.4,26.0 A2.3 3.6 0 0 1 70.9,26.0 A6.4 6.5 0 0 1 83.6,26.0 A2.3 3.6 0 0 1 79.0,26.0 A6.4 6.5 0 0 1 91.7,26.0 A2.3 3.6 0 0 1 87.1,26.0 A6.4 6.5 0 0 1 99.9,26.0 A2.3 3.6 0 0 1 95.3,26.0 A6.4 6.5 0 0 1 108.0,26.0" class="s-acc2"/><circle cx="22.0" cy="26.0" r="4" class="f-acc"/><circle cx="108.0" cy="26.0" r="4" class="f-acc"/><text x="65.0" y="12.0" class="t-math" text-anchor="middle" style="font-size:13px"><tspan font-style="italic">k</tspan></text><text x="10.0" y="22.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">aμ</tspan></text><text x="119.0" y="22.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">bν</tspan></text></svg></td><td>글루온 \(\dfrac{-i\delta^{ab}}{k^2 - i\varepsilon}\Big[\eta_{\mu\nu} - (1 - \xi)\dfrac{k_\mu k_\nu}{k^2}\Big]\)</td></tr>
+          <tr><td><svg viewBox="0 0 130 42" width="130" height="42" style="min-width:116px" role="img" aria-label="안쪽 유령 선"><line x1="22.0" y1="26.0" x2="108.0" y2="26.0" class="s-line" style="stroke-width:2;stroke-dasharray:2 4"/><path d="M74.8,26.0 L64.9,30.1 L64.9,21.9 z" class="f-dim"/><circle cx="22.0" cy="26.0" r="4" class="f-acc"/><circle cx="108.0" cy="26.0" r="4" class="f-acc"/><text x="65.0" y="12.0" class="t-math" text-anchor="middle" style="font-size:13px"><tspan font-style="italic">k</tspan></text><text x="12.0" y="22.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">c</tspan></text><text x="118.0" y="22.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">a</tspan></text></svg></td><td>유령 \(\dfrac{-i\delta^{ab}}{k^2 - i\varepsilon}\). 바깥 선에는 쓰지 않는다</td></tr>
+          <tr><td><svg viewBox="0 0 130 66" width="130" height="66" style="min-width:116px" role="img" aria-label="쿼크 글루온 꼭짓점"><line x1="18.0" y1="58.0" x2="65.0" y2="38.0" class="s-acc"/><path d="M48.9,44.8 L41.4,52.5 L38.2,44.9 z" class="f-acc"/><line x1="65.0" y1="38.0" x2="112.0" y2="58.0" class="s-acc"/><path d="M95.9,51.2 L85.2,51.1 L88.4,43.5 z" class="f-acc"/><path d="M65.0,38.0 A5.5 6.5 -90 0 1 65.0,27.0 A2.0 3.6 -90 0 1 65.0,31.0 A5.5 6.5 -90 0 1 65.0,20.0 A2.0 3.6 -90 0 1 65.0,24.0 A5.5 6.5 -90 0 1 65.0,13.0 A2.0 3.6 -90 0 1 65.0,17.0 A5.5 6.5 -90 0 1 65.0,6.0" class="s-acc2"/><circle cx="65.0" cy="38.0" r="4" class="f-acc"/><text x="84.0" y="12.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">aμ</tspan></text></svg></td><td>쿼크-글루온 \(ig\gamma^\mu T^a\)</td></tr>
+          <tr><td><svg viewBox="0 0 150 86" width="150" height="86" style="min-width:136px" role="img" aria-label="글루온 셋의 꼭짓점"><path d="M75.0,44.0 A5.3 6.5 -90 0 1 75.0,33.3 A1.9 3.6 -90 0 1 75.0,37.2 A5.3 6.5 -90 0 1 75.0,26.5 A1.9 3.6 -90 0 1 75.0,30.3 A5.3 6.5 -90 0 1 75.0,19.7 A1.9 3.6 -90 0 1 75.0,23.5 A5.3 6.5 -90 0 1 75.0,12.8 A1.9 3.6 -90 0 1 75.0,16.7 A5.3 6.5 -90 0 1 75.0,6.0" class="s-acc2"/><path d="M75.0,44.0 A5.7 6.5 141 0 1 66.2,51.1 A2.0 3.6 141 0 1 69.4,48.6 A5.7 6.5 141 0 1 60.6,55.7 A2.0 3.6 141 0 1 63.7,53.1 A5.7 6.5 141 0 1 54.9,60.3 A2.0 3.6 141 0 1 58.1,57.7 A5.7 6.5 141 0 1 49.3,64.9 A2.0 3.6 141 0 1 52.4,62.3 A5.7 6.5 141 0 1 43.6,69.4 A2.0 3.6 141 0 1 46.8,66.9 A5.7 6.5 141 0 1 38.0,74.0" class="s-acc2"/><path d="M75.0,44.0 A5.7 6.5 39 0 1 83.8,51.1 A2.0 3.6 39 0 1 80.6,48.6 A5.7 6.5 39 0 1 89.4,55.7 A2.0 3.6 39 0 1 86.3,53.1 A5.7 6.5 39 0 1 95.1,60.3 A2.0 3.6 39 0 1 91.9,57.7 A5.7 6.5 39 0 1 100.7,64.9 A2.0 3.6 39 0 1 97.6,62.3 A5.7 6.5 39 0 1 106.4,69.4 A2.0 3.6 39 0 1 103.2,66.9 A5.7 6.5 39 0 1 112.0,74.0" class="s-acc2"/><circle cx="75.0" cy="44.0" r="4" class="f-acc"/><text x="88.0" y="14.0" class="t-math" text-anchor="start" style="font-size:12px"><tspan font-style="italic">aμ, p</tspan></text><text x="6.0" y="58.0" class="t-math" text-anchor="start" style="font-size:12px"><tspan font-style="italic">bν, q</tspan></text><text x="146.0" y="58.0" class="t-math" text-anchor="end" style="font-size:12px"><tspan font-style="italic">cρ, r</tspan></text></svg></td><td>3-글루온: 식 <a class="ref" href="#eq-three-gluon-vertex"></a>. 운동량은 모두 들어온다</td></tr>
+          <tr><td><svg viewBox="0 0 130 74" width="130" height="74" style="min-width:116px" role="img" aria-label="유령 글루온 꼭짓점"><line x1="18.0" y1="64.0" x2="65.0" y2="42.0" class="s-line" style="stroke-width:2;stroke-dasharray:2 4"/><path d="M48.8,49.6 L41.6,57.5 L38.1,50.0 z" class="f-dim"/><line x1="65.0" y1="42.0" x2="112.0" y2="64.0" class="s-line" style="stroke-width:2;stroke-dasharray:2 4"/><path d="M95.8,56.4 L85.1,56.0 L88.6,48.5 z" class="f-dim"/><path d="M65.0,42.0 A6.2 6.5 -90 0 1 65.0,29.7 A2.2 3.6 -90 0 1 65.0,34.1 A6.2 6.5 -90 0 1 65.0,21.8 A2.2 3.6 -90 0 1 65.0,26.2 A6.2 6.5 -90 0 1 65.0,13.9 A2.2 3.6 -90 0 1 65.0,18.3 A6.2 6.5 -90 0 1 65.0,6.0" class="s-acc2"/><circle cx="65.0" cy="42.0" r="4" class="f-acc"/><text x="84.0" y="14.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">bμ</tspan></text><text x="20.0" y="52.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">c</tspan></text><text x="108.0" y="52.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">a, q</tspan></text></svg></td><td>유령-글루온: 식 <a class="ref" href="#eq-ghost-gluon-vertex"></a>. \(q\)는 나가는 유령의 운동량이다</td></tr>
+          <tr><td><svg viewBox="0 0 130 84" width="130" height="84" style="min-width:116px" role="img" aria-label="글루온 넷의 꼭짓점"><path d="M65.0,42.0 A6.0 6.5 -141 0 1 55.7,34.4 A2.2 3.6 -141 0 1 59.1,37.1 A6.0 6.5 -141 0 1 49.8,29.5 A2.2 3.6 -141 0 1 53.1,32.2 A6.0 6.5 -141 0 1 43.8,24.6 A2.2 3.6 -141 0 1 47.2,27.4 A6.0 6.5 -141 0 1 37.9,19.8 A2.2 3.6 -141 0 1 41.2,22.5 A6.0 6.5 -141 0 1 31.9,14.9 A2.2 3.6 -141 0 1 35.3,17.6 A6.0 6.5 -141 0 1 26.0,10.0" class="s-acc2"/><path d="M65.0,42.0 A6.0 6.5 -39 0 1 74.3,34.4 A2.2 3.6 -39 0 1 70.9,37.1 A6.0 6.5 -39 0 1 80.2,29.5 A2.2 3.6 -39 0 1 76.9,32.2 A6.0 6.5 -39 0 1 86.2,24.6 A2.2 3.6 -39 0 1 82.8,27.4 A6.0 6.5 -39 0 1 92.1,19.8 A2.2 3.6 -39 0 1 88.8,22.5 A6.0 6.5 -39 0 1 98.1,14.9 A2.2 3.6 -39 0 1 94.7,17.6 A6.0 6.5 -39 0 1 104.0,10.0" class="s-acc2"/><path d="M65.0,42.0 A6.0 6.5 141 0 1 55.7,49.6 A2.2 3.6 141 0 1 59.1,46.9 A6.0 6.5 141 0 1 49.8,54.5 A2.2 3.6 141 0 1 53.1,51.8 A6.0 6.5 141 0 1 43.8,59.4 A2.2 3.6 141 0 1 47.2,56.6 A6.0 6.5 141 0 1 37.9,64.2 A2.2 3.6 141 0 1 41.2,61.5 A6.0 6.5 141 0 1 31.9,69.1 A2.2 3.6 141 0 1 35.3,66.4 A6.0 6.5 141 0 1 26.0,74.0" class="s-acc2"/><path d="M65.0,42.0 A6.0 6.5 39 0 1 74.3,49.6 A2.2 3.6 39 0 1 70.9,46.9 A6.0 6.5 39 0 1 80.2,54.5 A2.2 3.6 39 0 1 76.9,51.8 A6.0 6.5 39 0 1 86.2,59.4 A2.2 3.6 39 0 1 82.8,56.6 A6.0 6.5 39 0 1 92.1,64.2 A2.2 3.6 39 0 1 88.8,61.5 A6.0 6.5 39 0 1 98.1,69.1 A2.2 3.6 39 0 1 94.7,66.4 A6.0 6.5 39 0 1 104.0,74.0" class="s-acc2"/><circle cx="65.0" cy="42.0" r="4" class="f-acc"/><text x="12.0" y="20.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">aμ</tspan></text><text x="12.0" y="70.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">bν</tspan></text><text x="119.0" y="70.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">cρ</tspan></text><text x="119.0" y="20.0" class="t-math" text-anchor="middle" style="font-size:12px"><tspan font-style="italic">dσ</tspan></text></svg></td><td>4-글루온: 식 <a class="ref" href="#eq-four-gluon-vertex"></a></td></tr>
+        </tbody>
+      </table></div>
+      <div class="formula" id="eq-three-gluon-vertex">\[ \begin{aligned} gf^{abc}\big[&(q - p)_\rho\,\eta_{\mu\nu} + (r - q)_\mu\,\eta_{\nu\rho} \\ &+ (p - r)_\nu\,\eta_{\rho\mu}\big] \end{aligned} \]</div>
+      <div class="formula" id="eq-ghost-gluon-vertex">\[ -gf^{abc}q^\mu \]<div class="where">\(a\)는 나가는 유령, \(b\)와 \(\mu\)는 글루온, \(c\)는 들어오는 유령</div></div>
+      <div class="formula" id="eq-four-gluon-vertex">\[ \begin{aligned} -ig^2\big[&f^{abe}f^{cde}(\eta_{\mu\rho}\eta_{\nu\sigma} - \eta_{\mu\sigma}\eta_{\nu\rho}) \\ {}+{}&f^{ace}f^{bde}(\eta_{\mu\nu}\eta_{\rho\sigma} - \eta_{\mu\sigma}\eta_{\nu\rho}) \\ {}+{}&f^{ade}f^{bce}(\eta_{\mu\nu}\eta_{\rho\sigma} - \eta_{\mu\rho}\eta_{\nu\sigma})\big] \end{aligned} \]</div>
+      <p>닫힌 쿼크 고리와 닫힌 유령 고리마다 \(-1\)을 곱한다. 글루온만의 고리에는 <a href="ch05.html#def-symmetry-factor">대칭 인자</a>가 붙고 \(-1\)은 없다.</p>
+    </div>
+
+    <h3 id="s5-check">부호를 믿을 수 있는가</h3>
+    <p>식 <a class="ref" href="#eq-three-gluon-vertex"></a>에 글루온 하나의 운동량을 곱하면 간단해진다.</p>
+    <div class="formula" id="eq-three-gluon-contraction">\[ \begin{aligned} &p^\mu V_{\mu\nu\rho}(p, q, r) \\ &= \big(q^2\eta_{\nu\rho} - q_\nu q_\rho\big) - \big(r^2\eta_{\nu\rho} - r_\nu r_\rho\big) \end{aligned} \]<div class="where">\(V_{\mu\nu\rho}\)는 식 <a class="ref" href="#eq-three-gluon-vertex"></a>의 대괄호이고 \(p + q + r = 0\)</div></div>
+    <p>\(p = -q - r\)을 넣고 정리하면 된다. \((r - q)\cdot p = q^2 - r^2\)이 \(\eta_{\nu\rho}\)의 계수이고, 나머지 두 항에서 \(q_\nu r_\rho\)와 \(q_\rho r_\nu\)가 지워진다. 오른쪽의 괄호는 <a href="ch13.html#s2">광자의 이차항</a>이다. 전파 함수의 역수의 차이라는 점에서 QED의 <a href="ch13.html#thm-ward-takahashi">와드-다카하시 항등식</a>과 닮았다. 다른 점은 \(-q_\nu q_\rho + r_\nu r_\rho\)가 물리적인 편극과 곱할 때만 사라진다는 것이다. 이 나머지가 7절에서 유령을 부른다.</p>
+    <div class="box ex" id="ex-ghost-vertex-antighost"><div class="box-h">유령 꼭짓점의 한쪽 운동량</div>
+      <p>들어오는 유령의 운동량을 \(p\), 글루온의 운동량을 \(k\)(들어옴), 나가는 유령의 운동량을 \(q = p + k\)라 하자. (가) 란다우 게이지 \(\xi = 0\)에서 \(q^\mu\)를 \(p^\mu\)로 바꾸어도 되는가? (나) 유령 꼭짓점의 부호를 모두 뒤집으면 답이 바뀌는가?</p>
+      <p><b>풀이.</b> (가) 글루온 선이 \(\eta_{\mu\nu} - k_\mu k_\nu/k^2\)이므로 \(k^\mu\)와 곱하면 0이다. \(q^\mu - p^\mu = k^\mu\)라 바꾸어도 된다. 다른 \(\xi\)에서는 안 된다.</p>
+      <p>(나) 바뀐다. 유령의 선은 고리로 닫히므로, 글루온 \(n\)개가 붙은 유령 고리는 \((-1)^n\)배가 된다. \(n\)이 짝수이면 그대로지만 \(n = 3\)이면 부호가 바뀐다. 이 부호는 3-글루온 꼭짓점의 부호와 맞물려 있다. 둘 다 \(g\)의 1차이고, \(g \to -g\)로 함께 뒤집는 것만 허락된다.</p>
+      <p><b>확인.</b> 7절의 가로 조건 식 <a class="ref" href="#eq-ghost-slavnov-amplitude"></a>에는 3-글루온 꼭짓점과 쿼크 꼭짓점의 곱이 들어 있다. 한쪽의 부호만 바꾸면 항이 지워지지 않는다. 난수로 고른 스피너에서 \(k_{1\mu}\mathcal M^{\mu\nu} + \mathcal G k_2^\nu\)를 직접 셈하면 위의 규칙에서는 \(10^{-16}\)이고, 3-글루온의 부호를 뒤집으면 1에 가까운 값이 남는다.</p>
+      <p><b>어디에 쓰이나.</b> (가)에서 란다우 게이지의 유령 꼭짓점에는 나가는 운동량과 들어오는 운동량이 모두 인수로 나온다. 그래서 그 꼭짓점의 고리는 발산하지 않는다(<a class="ref" href="#prob-landau-ghost-vertex"></a>). 4-글루온 꼭짓점의 부호는 <a class="ref" href="#prob-code-four-gluon"></a>이 글루온 넷의 산란으로 잰다.</p>
+    </div>
+    <div class="callout tip"><strong>다른 책의 규칙과 견줄 때</strong><p>세 가지를 먼저 본다. \(D_\mu\)에서 \(g\)의 부호, 3-글루온 꼭짓점에서 운동량이 들어오는지 나가는지, 유령 꼭짓점의 \(q\)가 어느 유령의 것인지다. 처음 것은 \(g\)의 홀수 차에, 둘째 것은 3-글루온의 부호에 걸린다. 계량의 부호는 선의 \(-i\)와 \(\eta\)에도 들어가므로 꼭짓점 하나만 떼어 견주면 안 된다.</p></div>
+  </section>
+
+
+  <!-- ============================================================ 15.6 -->
+  <section id="s6">
+    <h2>색 인자의 계산</h2>
+    <p>규칙표의 꼭짓점은 모두 색의 인자와 운동학의 인자의 곱이다. 4-글루온 꼭짓점도 그런 곱 셋의 합이다. 그러므로 도형의 값은 색끼리, 감마 행렬끼리 따로 계산해서 곱하면 된다. 색 쪽은 숫자 몇 개로 끝난다. 대학원 수리 3·4장이 리 대수로 구해 둔 카시미르 값이 여기서 산란 단면적의 배수와 힘의 세기가 된다. 이 절은 자주 나오는 줄임을 정리하고, \(SU(2)\)는 손으로, \(SU(3)\)는 코드로 확인한다.</p>
+
+    <h3 id="s6-identities">줄이는 법</h3>
+    <div class="box thm" id="thm-color-factor-identities"><div class="box-h">색 인자의 항등식</div>
+      <p>\(\operatorname{tr}(T^aT^b) = T_F\delta^{ab}\), \(T^aT^a = C_F\mathbf 1\), \(f^{acd}f^{bcd} = C_A\delta^{ab}\)라 하면 다음이 성립한다.</p>
+      <div class="formula" id="eq-color-reductions">\[ \begin{aligned} f^{abc}T^bT^c &= \tfrac i2C_AT^a \\ T^aT^bT^a &= \big(C_F - \tfrac12C_A\big)T^b \\ f^{ade}f^{bef}f^{cfd} &= \tfrac12C_Af^{abc} \end{aligned} \]</div>
+      <p>\(SU(N)\)에서 \(T^a\)가 기본 표현이면</p>
+      <div class="formula" id="eq-casimir-values-sun">\[ \begin{aligned} T_F &= \tfrac12 \\ C_F &= \frac{N^2 - 1}{2N} \\ C_A &= N \end{aligned} \]</div>
+      <p>이다.</p>
+    </div>
+    <p><b>증명.</b> 카시미르 값은 <a href="../../math-phys-grad/chapters/ch04.html#eq-sun-casimir-values">대학원 수리 4장</a>의 것이다. (1) 첫 줄: \(f^{abc}\)가 \(b, c\)에 반대칭이므로 \(f^{abc}T^bT^c = \tfrac12f^{abc}[T^b, T^c] = \tfrac i2f^{abc}f^{bcd}T^d\)이고, \(f^{abc}f^{dbc} = C_A\delta^{ad}\)다. (2) 둘째 줄: \(T^aT^b = T^bT^a + if^{abc}T^c\)를 넣으면 \(T^aT^bT^a = C_FT^b + if^{abc}T^cT^a\)이고, \(f^{abc} = f^{bca}\)이므로 첫 줄에서 둘째 항은 \(i\cdot\tfrac i2C_AT^b\)다. (3) 셋째 줄: 첫 줄은 어떤 표현에서도 성립한다. 수반 표현의 행렬 \((T_a)_{bc} = -if^{abc}\)를 넣고 성분을 읽으면 된다. ∎</p>
+    <p>둘째 줄은 글루온 하나가 꼭짓점 하나를 뛰어넘을 때의 값이다. QED에서는 전하가 수라서 뛰어넘어도 같았다. 여기서는 사이에 낀 꼭짓점이 색을 바꾸므로 \(-\tfrac12C_A\)가 생긴다. 셋째 줄은 글루온이나 유령의 삼각형 고리에 나온다.</p>
+
+    <div class="box calc" id="calc-color-factors-su2"><div class="box-h"><span>\(SU(2)\)의 색 인자</span></div>
+      <p>\(T^a = \sigma_a/2\), \(f^{abc} = \varepsilon_{abc}\)로 식 <a class="ref" href="#eq-color-reductions"></a>과 식 <a class="ref" href="#eq-casimir-values-sun"></a>의 값을 손으로 구한다.</p>
+      <p><b>계산.</b> (1) \(T^aT^a = \tfrac14(\sigma_1^2 + \sigma_2^2 + \sigma_3^2) = \tfrac34\mathbf 1\)이므로 \(C_F = \tfrac34\)이다.</p>
+      <p>(2) \(\varepsilon_{acd}\varepsilon_{bcd}\)에서 \(a = b = 1\)이면 \((c, d) = (2, 3), (3, 2)\)의 두 항이 1씩이고, \(a \ne b\)이면 0이다. \(C_A = 2\)다.</p>
+      <p>(3) \(\sigma_a\sigma_3\sigma_a\)는 \(a = 3\)에서 \(+\sigma_3\), \(a = 1, 2\)에서 반교환하여 \(-\sigma_3\)이므로 합이 \(-\sigma_3\)이다. 그러므로 \(T^aT^3T^a = -\tfrac18\sigma_3 = -\tfrac14T^3\)이다.</p>
+      <p>(4) \(\varepsilon_{1de}\varepsilon_{2ef}\varepsilon_{3fd}\)에서 0이 아닌 것은 \(d = 2\), \(e = 3\), \(f = 1\)뿐이고 \(\varepsilon_{123}\varepsilon_{231}\varepsilon_{312} = 1\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(C_F = \tfrac34\), \(C_A = 2\), \(T^aT^bT^a = -\tfrac14T^b\), 삼각형은 \(1\cdot f^{abc}\)다.</p>
+      <p><b>확인.</b> \(\tfrac{N^2 - 1}{2N} = \tfrac34\), \(C_F - \tfrac12C_A = \tfrac34 - 1 = -\tfrac14\), \(\tfrac12C_A = 1\)로 모두 맞는다. \(C_F\)와 \(C_A\)는 스핀 \(\tfrac12\)과 스핀 1의 \(j(j + 1)\)이다.</p>
+    </div>
+    <div class="box code" id="code-color-algebra-su3" data-run="python" data-packages="numpy" data-check="calc-color-factors-su2">
+      <div class="box-h"><span>\(SU(3)\)의 색 인자</span></div>
+      <p>구조 상수를 대각합으로 만들고, 야코비 항등식과 색 인자를 \(SU(2)\)의 손 계산과 견준다. 그다음 겔만 행렬로 넓혀 \(q\bar q \to gg\)의 색까지 구한다.</p>
+      <pre><code class="language-python">import numpy as np
+# 색 공간의 행렬만 다룬다. T[a]는 에르미트, tr(T_a T_b) = 1/2 delta_ab
+
+def structure(T):                       # f_abc = -2i tr([T_a, T_b] T_c)
+    t = np.einsum('aij,bjk,cki-&gt;abc', T, T, T)
+    return (-2j * (t - t.transpose(1, 0, 2))).real
+
+def factors(T):
+    f = structure(T)
+    j1 = np.einsum('abd,dce-&gt;abce', f, f)            # 야코비 항등식
+    j2 = np.einsum('bcd,dae-&gt;abce', f, f)
+    j3 = np.einsum('cad,dbe-&gt;abce', f, f)
+    assert np.allclose(j1 + j2 + j3, 0)
+    TT = np.einsum('aij,ajk-&gt;ik', T, T)
+    ff = np.einsum('acd,bcd-&gt;ab', f, f)
+    CF, CA = TT[0, 0].real, ff[0, 0]
+    assert np.allclose(TT, CF * np.eye(len(TT)))
+    assert np.allclose(ff, CA * np.eye(len(ff)))
+    TbT = np.einsum('aij,bjk,akl-&gt;bil', T, T, T)     # T^a T^b T^a
+    r = 2 * np.einsum('ij,ji', TbT[2], T[2]).real
+    assert np.allclose(TbT, r * T)
+    return f, CF, CA, r
+
+# 1) 손 계산 15.1: SU(2), T = sigma/2
+sig = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]],
+                [[1, 0], [0, -1]]])
+f, CF, CA, r = factors(sig / 2)
+assert f[0, 1, 2] == 1 and abs(CF - 3/4) &lt; 1e-12
+assert abs(CA - 2) &lt; 1e-12 and abs(r + 1/4) &lt; 1e-12
+print(f'SU(2): C_F = {CF:.4f}, C_A = {CA:.4f}, TTT = {r:.4f}')
+
+# 2) SU(3): 겔만 행렬의 절반
+lam = np.zeros((8, 3, 3), complex)
+for a, (i, j) in zip((0, 3, 5), ((0, 1), (0, 2), (1, 2))):
+    lam[a, i, j] = lam[a, j, i] = 1
+    lam[a + 1, i, j], lam[a + 1, j, i] = -1j, 1j
+lam[2] = np.diag([1, -1, 0])
+lam[7] = np.diag([1, 1, -2]) / np.sqrt(3)
+T = lam / 2
+f, CF, CA, r = factors(T)
+print(f'SU(3): C_F = {CF:.4f}, C_A = {CA:.4f}, TTT = {r:.4f}')
+
+# 3) 넓히기: 고리의 색과 q qbar -&gt; g g의 색
+fff = np.einsum('ade,bef,cfd-&gt;abc', f, f, f)
+print(f'삼각형 f f f = {fff[0, 1, 2] / f[0, 1, 2]:.4f} f')
+assert np.allclose(fff, CA / 2 * f)
+pairs = np.einsum('aij,bjk-&gt;abik', T, T)
+same = np.einsum('abik,abik-&gt;', pairs, pairs.conj()).real
+cross = np.einsum('abik,baik-&gt;', pairs, pairs.conj()).real
+print(f'제곱 {same:.4f}, 간섭 {cross:.4f}, '
+      f'교환자 {2 * same - 2 * cross:.4f}')
+# 검산: 3 C_F^2, 3 C_F (C_F - C_A/2), f f tr(T T) = C_A * 8 / 2
+assert abs(same - 3 * CF**2) &lt; 1e-12
+assert abs(cross - 3 * CF * (CF - CA / 2)) &lt; 1e-12
+assert abs(2 * same - 2 * cross - CA * 4) &lt; 1e-12</code></pre>
+      <pre class="code-out"><code>SU(2): C_F = 0.7500, C_A = 2.0000, TTT = -0.2500
+SU(3): C_F = 1.3333, C_A = 3.0000, TTT = -0.1667
+삼각형 f f f = 1.5000 f
+제곱 5.3333, 간섭 -0.6667, 교환자 12.0000</code></pre>
+      <p>\(SU(3)\)에서 \(C_F = \tfrac43\), \(C_A = 3\)이고, 글루온이 꼭짓점을 뛰어넘는 인자는 \(-\tfrac16\)으로 작고 음수다. 마지막 줄의 세 수는 7절의 산란에서 쓴다.</p>
+    </div>
+
+    <h3 id="s6-force">색이 정하는 힘의 방향</h3>
+    <div class="box ex" id="ex-color-singlet-octet"><div class="box-h">쿼크와 반쿼크는 언제 끌리는가</div>
+      <p>쿼크와 반쿼크 사이의 글루온 하나 교환은 <a href="ch13.html#eq-coulomb-potential-sign">13장의 쿨롱 힘</a>에 색 인자를 곱한 것이다. 쿼크쌍의 색 상태가 (가) 싱글렛 \(\delta_{ij}\), (나) 팔중항 \((T^b)_{ij}\)일 때 퍼텐셜을 구하라.</p>
+      <p><b>풀이.</b> 색 상태를 행렬 \(M_{ij}\)로 적는다. 첫째 지수가 쿼크, 둘째가 반쿼크다. 글루온을 교환하면 쿼크에 \(T^a\)가 왼쪽에서, 반쿼크에 \(-T^a\)가 오른쪽에서 곱해져 \(M \to -T^aMT^a\)다. 전하의 곱 \(q_1q_2\)가 \(-g^2T^a\cdots T^a\)로 바뀐 셈이다. 정리의 식에서</p>
+      <div class="formula">\[ \begin{aligned} -T^a\,\mathbf 1\,T^a &= -C_F = -\tfrac43 \\ -T^aT^bT^a &= \big(\tfrac12C_A - C_F\big)T^b = +\tfrac16T^b \end{aligned} \]</div>
+      <p>이므로 \(V_1 = -\tfrac43\tfrac{\alpha_s}r\), \(V_8 = +\tfrac16\tfrac{\alpha_s}r\)이다. 싱글렛은 끌리고 팔중항은 약하게 밀린다.</p>
+      <p><b>확인.</b> 색 아홉 가지에 대해 더하면 \(-\tfrac43 + 8\cdot\tfrac16 = 0\)이다. \(\operatorname{tr}T^a = 0\)이기 때문이다. \(C_F\)를 1로 바꾸면 전자와 양전자의 \(-\alpha/r\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 차르모늄처럼 무거운 쿼크쌍은 짧은 거리에서 수소 원자와 비슷하고, 보어 반지름은 \(\alpha\)를 \(\tfrac43\alpha_s\)로 바꾼 것이다. 먼 거리의 힘은 섭동론으로 구할 수 없다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 15.7 -->
+  <section id="s7">
+    <h2>유령과 유니타리성</h2>
+    <p>파인만 게이지의 글루온 선은 편극 넷을 모두 나른다. 그 가운데 둘은 물리적이지 않다. QED에서는 <a href="ch13.html#eq-ward-identity-amplitude">\(k_\mu\mathcal M^\mu = 0\)</a>이라 나머지 둘의 몫이 저절로 지워졌다. 비가환 이론에서도 그런가? 글루온 둘이 나가는 가장 간단한 반응 \(q\bar q \to gg\)로 직접 본다. 답은 "아니다"이고, 남는 양이 정확히 유령의 진폭이다. 유령이 계산의 편의가 아니라 확률의 합을 1로 지키는 데 꼭 필요하다는 것이 이 절의 결론이다.</p>
+
+    <h3 id="s7-ward">가로 조건을 셈한다</h3>
+    <p>쿼크의 운동량을 \(p_1\), 반쿼크를 \(p_2\), 나가는 글루온을 \((k_1, a, \mu)\)와 \((k_2, b, \nu)\)라 하고 \(K = k_1 + k_2\)라 하자. 편극을 떼어 낸 진폭 \(\mathcal M^{\mu\nu}\)는 도형 셋의 합이다.</p>
+    <figure class="diagram"><div class="fig-row"><svg viewBox="0 0 250 150" role="img" aria-label="쿼크가 글루온 1을 먼저 내고 반쿼크와 만나며 글루온 2를 내는 도형"><g transform="translate(41,0)"><line x1="14.0" y1="18.0" x2="84.0" y2="36.0" class="s-acc"/><path d="M57.8,29.3 L47.2,30.8 L49.3,22.8 z" class="f-acc"/><line x1="84.0" y1="36.0" x2="84.0" y2="96.0" class="s-acc"/><path d="M84.0,77.5 L79.9,67.6 L88.1,67.6 z" class="f-acc"/><line x1="84.0" y1="96.0" x2="14.0" y2="114.0" class="s-acc"/><path d="M40.2,107.3 L48.7,100.8 L50.8,108.8 z" class="f-acc"/><path d="M84.0,36.0 A5.9 6.5 -14 0 1 95.4,33.1 A2.1 3.6 -14 0 1 91.3,34.1 A5.9 6.5 -14 0 1 102.8,31.2 A2.1 3.6 -14 0 1 98.6,32.2 A5.9 6.5 -14 0 1 110.1,29.3 A2.1 3.6 -14 0 1 106.0,30.4 A5.9 6.5 -14 0 1 117.4,27.4 A2.1 3.6 -14 0 1 113.3,28.5 A5.9 6.5 -14 0 1 124.7,25.5 A2.1 3.6 -14 0 1 120.6,26.6 A5.9 6.5 -14 0 1 132.0,23.6 A2.1 3.6 -14 0 1 127.9,24.7 A5.9 6.5 -14 0 1 139.4,21.8 A2.1 3.6 -14 0 1 135.2,22.8 A5.9 6.5 -14 0 1 146.7,19.9 A2.1 3.6 -14 0 1 142.6,20.9 A5.9 6.5 -14 0 1 154.0,18.0" class="s-acc2"/><path d="M84.0,96.0 A5.9 6.5 14 0 1 95.4,98.9 A2.1 3.6 14 0 1 91.3,97.9 A5.9 6.5 14 0 1 102.8,100.8 A2.1 3.6 14 0 1 98.6,99.8 A5.9 6.5 14 0 1 110.1,102.7 A2.1 3.6 14 0 1 106.0,101.6 A5.9 6.5 14 0 1 117.4,104.6 A2.1 3.6 14 0 1 113.3,103.5 A5.9 6.5 14 0 1 124.7,106.5 A2.1 3.6 14 0 1 120.6,105.4 A5.9 6.5 14 0 1 132.0,108.4 A2.1 3.6 14 0 1 127.9,107.3 A5.9 6.5 14 0 1 139.4,110.2 A2.1 3.6 14 0 1 135.2,109.2 A5.9 6.5 14 0 1 146.7,112.1 A2.1 3.6 14 0 1 142.6,111.1 A5.9 6.5 14 0 1 154.0,114.0" class="s-acc2"/><circle cx="84.0" cy="36.0" r="4" class="f-acc"/><circle cx="84.0" cy="96.0" r="4" class="f-acc"/><text x="160.0" y="16.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>1</tspan></text><text x="160.0" y="120.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>2</tspan></text><text x="84.0" y="146.0" class="t-dim" text-anchor="middle">T</text></g></svg><svg viewBox="0 0 250 150" role="img" aria-label="글루온 둘의 순서를 바꾼 도형"><g transform="translate(41,0)"><line x1="14.0" y1="18.0" x2="76.0" y2="36.0" class="s-acc"/><path d="M53.4,29.4 L42.7,30.6 L45.0,22.7 z" class="f-acc"/><line x1="76.0" y1="36.0" x2="76.0" y2="96.0" class="s-acc"/><path d="M76.0,77.5 L71.9,67.6 L80.1,67.6 z" class="f-acc"/><line x1="76.0" y1="96.0" x2="14.0" y2="114.0" class="s-acc"/><path d="M36.6,107.4 L45.0,100.7 L47.3,108.6 z" class="f-acc"/><path d="M76.0,36.0 A6.4 6.5 45 0 1 85.0,45.0 A2.3 3.6 45 0 1 81.8,41.8 A6.4 6.5 45 0 1 90.7,50.7 A2.3 3.6 45 0 1 87.5,47.5 A6.4 6.5 45 0 1 96.5,56.5 A2.3 3.6 45 0 1 93.3,53.3 A6.4 6.5 45 0 1 102.2,62.2 A2.3 3.6 45 0 1 99.0,59.0 A6.4 6.5 45 0 1 108.0,68.0 A2.3 3.6 45 0 1 104.8,64.8 A6.4 6.5 45 0 1 113.7,73.7 A2.3 3.6 45 0 1 110.5,70.5 A6.4 6.5 45 0 1 119.5,79.5 A2.3 3.6 45 0 1 116.3,76.3 A6.4 6.5 45 0 1 125.2,85.2 A2.3 3.6 45 0 1 122.0,82.0 A6.4 6.5 45 0 1 131.0,91.0 A2.3 3.6 45 0 1 127.8,87.8 A6.4 6.5 45 0 1 136.7,96.7 A2.3 3.6 45 0 1 133.5,93.5 A6.4 6.5 45 0 1 142.5,102.5 A2.3 3.6 45 0 1 139.3,99.3 A6.4 6.5 45 0 1 148.2,108.2 A2.3 3.6 45 0 1 145.0,105.0 A6.4 6.5 45 0 1 154.0,114.0" class="s-acc2"/><path d="M76.0,96.0 A6.4 6.5 -45 0 1 85.0,87.0 A2.3 3.6 -45 0 1 81.8,90.2 A6.4 6.5 -45 0 1 90.7,81.3 A2.3 3.6 -45 0 1 87.5,84.5 A6.4 6.5 -45 0 1 96.5,75.5 A2.3 3.6 -45 0 1 93.3,78.7 A6.4 6.5 -45 0 1 102.2,69.8 A2.3 3.6 -45 0 1 99.0,73.0 A6.4 6.5 -45 0 1 108.0,64.0 A2.3 3.6 -45 0 1 104.8,67.2 A6.4 6.5 -45 0 1 113.7,58.3 A2.3 3.6 -45 0 1 110.5,61.5 A6.4 6.5 -45 0 1 119.5,52.5 A2.3 3.6 -45 0 1 116.3,55.7 A6.4 6.5 -45 0 1 125.2,46.8 A2.3 3.6 -45 0 1 122.0,50.0 A6.4 6.5 -45 0 1 131.0,41.0 A2.3 3.6 -45 0 1 127.8,44.2 A6.4 6.5 -45 0 1 136.7,35.3 A2.3 3.6 -45 0 1 133.5,38.5 A6.4 6.5 -45 0 1 142.5,29.5 A2.3 3.6 -45 0 1 139.3,32.7 A6.4 6.5 -45 0 1 148.2,23.8 A2.3 3.6 -45 0 1 145.0,27.0 A6.4 6.5 -45 0 1 154.0,18.0" class="s-acc2"/><circle cx="76.0" cy="36.0" r="4" class="f-acc"/><circle cx="76.0" cy="96.0" r="4" class="f-acc"/><text x="160.0" y="16.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>1</tspan></text><text x="160.0" y="120.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>2</tspan></text><text x="84.0" y="146.0" class="t-dim" text-anchor="middle">U</text></g></svg></div><div class="fig-row"><svg viewBox="0 0 250 150" role="img" aria-label="쿼크쌍이 글루온 하나가 되고 그것이 글루온 둘로 갈라지는 도형"><g transform="translate(41,0)"><line x1="10.0" y1="20.0" x2="48.0" y2="66.0" class="s-acc"/><path d="M34.4,49.5 L24.9,44.5 L31.3,39.3 z" class="f-acc"/><line x1="48.0" y1="66.0" x2="10.0" y2="112.0" class="s-acc"/><path d="M23.6,95.5 L26.7,85.3 L33.1,90.5 z" class="f-acc"/><path d="M48.0,66.0 A5.7 6.5 0 0 1 59.3,66.0 A2.0 3.6 0 0 1 55.2,66.0 A5.7 6.5 0 0 1 66.6,66.0 A2.0 3.6 0 0 1 62.5,66.0 A5.7 6.5 0 0 1 73.8,66.0 A2.0 3.6 0 0 1 69.7,66.0 A5.7 6.5 0 0 1 81.0,66.0 A2.0 3.6 0 0 1 77.0,66.0 A5.7 6.5 0 0 1 88.3,66.0 A2.0 3.6 0 0 1 84.2,66.0 A5.7 6.5 0 0 1 95.5,66.0 A2.0 3.6 0 0 1 91.4,66.0 A5.7 6.5 0 0 1 102.8,66.0 A2.0 3.6 0 0 1 98.7,66.0 A5.7 6.5 0 0 1 110.0,66.0" class="s-acc2"/><path d="M110.0,66.0 A5.9 6.5 -47 0 1 118.0,57.2 A2.1 3.6 -47 0 1 115.1,60.4 A5.9 6.5 -47 0 1 123.2,51.6 A2.1 3.6 -47 0 1 120.3,54.8 A5.9 6.5 -47 0 1 128.3,46.0 A2.1 3.6 -47 0 1 125.4,49.2 A5.9 6.5 -47 0 1 133.4,40.4 A2.1 3.6 -47 0 1 130.6,43.6 A5.9 6.5 -47 0 1 138.6,34.8 A2.1 3.6 -47 0 1 135.7,38.0 A5.9 6.5 -47 0 1 143.7,29.2 A2.1 3.6 -47 0 1 140.8,32.4 A5.9 6.5 -47 0 1 148.9,23.6 A2.1 3.6 -47 0 1 146.0,26.8 A5.9 6.5 -47 0 1 154.0,18.0" class="s-acc2"/><path d="M110.0,66.0 A5.9 6.5 47 0 1 118.0,74.8 A2.1 3.6 47 0 1 115.1,71.6 A5.9 6.5 47 0 1 123.2,80.4 A2.1 3.6 47 0 1 120.3,77.2 A5.9 6.5 47 0 1 128.3,86.0 A2.1 3.6 47 0 1 125.4,82.8 A5.9 6.5 47 0 1 133.4,91.6 A2.1 3.6 47 0 1 130.6,88.4 A5.9 6.5 47 0 1 138.6,97.2 A2.1 3.6 47 0 1 135.7,94.0 A5.9 6.5 47 0 1 143.7,102.8 A2.1 3.6 47 0 1 140.8,99.6 A5.9 6.5 47 0 1 148.9,108.4 A2.1 3.6 47 0 1 146.0,105.2 A5.9 6.5 47 0 1 154.0,114.0" class="s-acc2"/><circle cx="48.0" cy="66.0" r="4" class="f-acc"/><circle cx="110.0" cy="66.0" r="4" class="f-acc"/><text x="160.0" y="16.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>1</tspan></text><text x="160.0" y="120.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>2</tspan></text><text x="84.0" y="146.0" class="t-dim" text-anchor="middle">S</text></g></svg><svg viewBox="0 0 250 150" role="img" aria-label="쿼크쌍이 글루온 하나가 되고 그것이 유령과 반유령으로 갈라지는 도형"><g transform="translate(41,0)"><line x1="10.0" y1="20.0" x2="48.0" y2="66.0" class="s-acc"/><path d="M34.4,49.5 L24.9,44.5 L31.3,39.3 z" class="f-acc"/><line x1="48.0" y1="66.0" x2="10.0" y2="112.0" class="s-acc"/><path d="M23.6,95.5 L26.7,85.3 L33.1,90.5 z" class="f-acc"/><path d="M48.0,66.0 A5.7 6.5 0 0 1 59.3,66.0 A2.0 3.6 0 0 1 55.2,66.0 A5.7 6.5 0 0 1 66.6,66.0 A2.0 3.6 0 0 1 62.5,66.0 A5.7 6.5 0 0 1 73.8,66.0 A2.0 3.6 0 0 1 69.7,66.0 A5.7 6.5 0 0 1 81.0,66.0 A2.0 3.6 0 0 1 77.0,66.0 A5.7 6.5 0 0 1 88.3,66.0 A2.0 3.6 0 0 1 84.2,66.0 A5.7 6.5 0 0 1 95.5,66.0 A2.0 3.6 0 0 1 91.4,66.0 A5.7 6.5 0 0 1 102.8,66.0 A2.0 3.6 0 0 1 98.7,66.0 A5.7 6.5 0 0 1 110.0,66.0" class="s-acc2"/><line x1="110.0" y1="66.0" x2="154.0" y2="18.0" class="s-line" style="stroke-width:2;stroke-dasharray:2 4"/><path d="M137.9,35.5 L134.3,45.6 L128.2,40.1 z" class="f-dim"/><line x1="154.0" y1="114.0" x2="110.0" y2="66.0" class="s-line" style="stroke-width:2;stroke-dasharray:2 4"/><path d="M126.1,83.5 L135.8,88.1 L129.7,93.6 z" class="f-dim"/><circle cx="48.0" cy="66.0" r="4" class="f-acc"/><circle cx="110.0" cy="66.0" r="4" class="f-acc"/><text x="160.0" y="16.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>1</tspan></text><text x="160.0" y="120.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan>2</tspan></text><text x="84.0" y="146.0" class="t-dim" text-anchor="middle">유령</text></g></svg></div><figcaption><b>그림 15-2.</b> \(q\bar q \to gg\)의 트리 도형 셋(T, U, S)과 유령이 나가는 도형. 고리선이 글루온, 화살표 있는 점선이 유령이다. 넷째 도형은 실제로 일어나는 반응이 아니고, 비물리적 글루온의 몫을 세는 데 쓴다.</figcaption></figure>
+    <p>T에 \(k_{1\mu}\)를 곱한다. \(({\mathrlap{/}p}_1 + m)u = 0\)이므로 \({\mathrlap{/}k}_1u = -({\mathrlap{/}p}_1 - {\mathrlap{/}k}_1 + m)u\)이고, 이것이 쿼크 선의 분모를 지운다. U도 같다. 두 도형의 색은 순서가 반대라 합이 교환자가 된다.</p>
+    <div class="formula" id="eq-quark-line-contraction">\[ \begin{aligned} k_{1\mu}\,i\mathcal M_{T+U}^{\mu\nu} &= ig^2\,\bar v\gamma^\nu[T^a, T^b]u \\ &= -g^2f^{abc}\,\bar v\gamma^\nu T^cu \end{aligned} \]</div>
+    <p>QED에서는 교환자가 0이라 여기서 끝났다. 이번에는 S가 나머지를 지워야 한다. 식 <a class="ref" href="#eq-three-gluon-contraction"></a>에 \(p = -k_1\), \(q = -k_2\), \(r = K\)를 넣는다. \(k_2^2 = 0\)이고 \(K_\rho\,\bar v\gamma^\rho u = 0\)이므로</p>
+    <div class="formula" id="eq-s-channel-contraction">\[ \begin{aligned} k_{1\mu}\,i\mathcal M_S^{\mu\nu} = g^2f^{abc}\Big[&\bar v\gamma^\nu T^cu \\ &- \frac{k_2^\nu}{K^2}\,\bar v{\mathrlap{/}k}_1T^cu\Big] \end{aligned} \]</div>
+    <p>이다. 둘째 항에서는 \(\bar v{\mathrlap{/}k}_2u = -\bar v{\mathrlap{/}k}_1u\)를 썼다. 첫 항은 식 <a class="ref" href="#eq-quark-line-contraction"></a>를 지운다. 3-글루온 꼭짓점의 부호와 계수가 \(g\) 하나로 정해져 있어야만 이 일이 일어난다. 둘째 항은 지워지지 않는다. 이것을 그림의 넷째 도형과 견준다. 규칙대로 적으면</p>
+    <div class="formula" id="eq-ghost-pair-amplitude">\[ i\mathcal G = \frac{g^2f^{abc}}{K^2}\,\bar v{\mathrlap{/}k}_1T^cu \]</div>
+    <p>이고, 남은 항은 정확히 \(-i\mathcal G\,k_2^\nu\)다.</p>
+
+    <h3 id="s7-unitarity">유령이 빼는 것</h3>
+    <div class="box thm" id="thm-ghost-unitarity"><div class="box-h"><span>\(q\bar q \to gg\)에서 유령의 몫</span></div>
+      <p>트리 진폭에서 다음이 성립한다. (가)</p>
+      <div class="formula" id="eq-ghost-slavnov-amplitude">\[ \begin{aligned} k_{1\mu}\mathcal M^{\mu\nu} &= -\mathcal G\,k_2^\nu \\ k_{2\nu}\mathcal M^{\mu\nu} &= -\mathcal G\,k_1^\mu \end{aligned} \]</div>
+      <p>(나) 두 글루온의 물리적인 편극에 대한 합은</p>
+      <div class="formula" id="eq-ghost-unitarity">\[ \sum_{\text{물리}}\lvert\mathcal M\rvert^2 = \mathcal M^{\mu\nu}\mathcal M^*_{\mu\nu} - 2\lvert\mathcal G\rvert^2 \]</div>
+      <p>이다.</p>
+    </div>
+    <p><b>증명.</b> (1) (가)의 첫 줄은 위에서 보였다. 둘째 줄은 두 글루온의 이름을 바꾼 것이다. 이때 \(f^{abc}{\mathrlap{/}k}_1 \to f^{bac}{\mathrlap{/}k}_2\)이고 \(\bar v{\mathrlap{/}k}_2u = -\bar v{\mathrlap{/}k}_1u\)이므로 \(\mathcal G\)는 그대로다.</p>
+    <p>(2) 물리적인 편극의 합은 <a href="ch04.html#eq-photon-polarization-sum-covariant">4장의 편극 합</a>이고, 질량 중심계에서는 그 식의 \(\bar k\)가 바로 상대 글루온의 운동량이다. \(k_1\cdot k_2 = -2\omega^2\)을 쓰면</p>
+    <div class="formula" id="eq-transverse-projector-pair">\[ P^{\mu\nu} = \eta^{\mu\nu} - \frac{k_1^\mu k_2^\nu + k_2^\mu k_1^\nu}{k_1\cdot k_2} \]</div>
+    <p>이다. 두 글루온에 같은 \(P\)를 쓸 수 있다.</p>
+    <p>(3) 글루온 2의 합을 먼저 \(P\)로 두고 글루온 1의 \(P\)를 푼다. 보정 항에는 \(k_{1\mu}\mathcal M^{\mu\nu} = -\mathcal Gk_2^\nu\)가 들어 있는데 \(k_2\)와 \(P\)의 곱이 0이다. 그러므로 글루온 1의 합은 \(\eta\)로 바꾸어도 된다.</p>
+    <p>(4) 남은 글루온 2의 \(P\)를 푼다. 보정 항은</p>
+    <div class="formula">\[ \begin{aligned} &-\frac{(\mathcal M^{\mu\nu}k_{1\nu})(k_{2\rho}\mathcal M_\mu{}^\rho)^*}{k_1\cdot k_2} + \text{켤레} \\ &= \frac{k_{1\mu}\mathcal M^{\mu\nu}k_{1\nu}\,\mathcal G^*}{k_1\cdot k_2} + \text{켤레} \\ &= -\lvert\mathcal G\rvert^2 - \lvert\mathcal G\rvert^2 \end{aligned} \]</div>
+    <p>이다. 첫 등호와 둘째 등호에서 (가)를 한 번씩 썼다. ∎</p>
+    <p>(3)이 말하는 것이 있다. 비물리적 편극일 수 있는 글루온이 <b>하나뿐</b>이면 \(\eta\)로 바꾸어도 된다. 문제는 둘이 함께 비물리적일 때 생긴다. 유령이 언제나 쌍으로, 곧 고리로만 나오는 것과 맞는다.</p>
+    <p>이제 <a href="ch06.html#thm-cutting-rules">6장의 자르기 규칙</a>으로 읽는다. \(q\bar q \to q\bar q\)의 1루프 도형을 글루온 둘에서 자르면, 파인만 게이지의 선은 \(\eta\)이므로 \(\tfrac12\mathcal M^{\mu\nu}\mathcal M^*_{\mu\nu}\)가 나온다. \(\tfrac12\)은 같은 입자 둘의 인자다. 유령 고리를 자르면 닫힌 고리의 \(-1\)과 함께 \(-\lvert\mathcal G\rvert^2\)이 나온다. 유령과 반유령은 서로 다르므로 \(\tfrac12\)이 없다. 둘을 더하면</p>
+    <div class="formula" id="eq-cut-sum-physical">\[ \tfrac12\mathcal M^{\mu\nu}\mathcal M^*_{\mu\nu} - \lvert\mathcal G\rvert^2 = \tfrac12\sum_{\text{물리}}\lvert\mathcal M\rvert^2 \]</div>
+    <p>이다. <a href="ch06.html#thm-optical-theorem-qft">광학 정리</a>가 요구하는 값, 곧 실제로 나가는 글루온 쌍의 확률과 같다. 유령을 빼먹으면 왼쪽이 더 크고, 진폭의 허수부가 실제로 일어나는 일보다 많은 확률을 세게 된다. 유령의 통계가 반대라서 생긴 \(-1\)이 바로 그 초과분을 뺀다. 스핀-통계 정리를 어긴 장이 유니타리성을 깨뜨리지 않고 오히려 지킨다. 모든 차수의 증명은 <a href="ch16.html#thm-physical-states-cohomology">16장의 물리적 상태의 정리</a>가 맡는다.</p>
+
+    <div class="box ex" id="ex-ghost-share-ninety"><div class="box-h"><span>90도에서 유령의 몫</span></div>
+      <p>쿼크의 질량을 무시하고, 질량 중심계의 90도에서 유령의 몫 \(2\lvert\mathcal G\rvert^2\)이 물리적인 값의 몇 퍼센트인지 구하라. 스핀과 색은 처음에 평균하고 나중에 더한다. \(s = -K^2\), \(t = 2p_1\cdot k_1\), \(u = 2p_2\cdot k_1\)이다.</p>
+      <p><b>풀이.</b> 색은 \(f^{abc}f^{abd}\operatorname{tr}(T^cT^d) = 3\cdot\tfrac12\cdot8 = 12\)다. 스핀 합은</p>
+      <div class="formula">\[ \begin{aligned} \sum\lvert\bar v{\mathrlap{/}k}_1u\rvert^2 &= \operatorname{tr}({\mathrlap{/}p}_2{\mathrlap{/}k}_1{\mathrlap{/}p}_1{\mathrlap{/}k}_1) \\ &= 8(p_1\cdot k_1)(p_2\cdot k_1) = 2tu \end{aligned} \]</div>
+      <p>이다. 모두 모으면 \(\sum\lvert\mathcal G\rvert^2 = 24g^4tu/s^2\)이고, 스핀 4와 색 9로 나누면 \(\tfrac23g^4tu/s^2\)이다. 90도에서 \(t = u = -\tfrac s2\)이므로 \(2\lvert\mathcal G\rvert^2 \to \tfrac43\cdot\tfrac14 = \tfrac13\,g^4\)이다. 물리적인 값은 T, U, S의 제곱을 모두 계산한</p>
+      <div class="formula" id="eq-qqbar-gg-square">\[ \begin{aligned} &\tfrac1{36}\sum_{\text{물리}}\lvert\mathcal M\rvert^2 \\ &= g^4\Big[\frac{32}{27}\,\frac{t^2 + u^2}{tu} - \frac83\,\frac{t^2 + u^2}{s^2}\Big] \end{aligned} \]</div>
+      <p>에서 \(\tfrac{64}{27} - \tfrac43 = \tfrac{28}{27}\,g^4\)이다. 비는 \(\tfrac13\cdot\tfrac{27}{28} = 32\%\)다.</p>
+      <p><b>확인.</b> 첫 항의 색은 \(\operatorname{tr}(T^aT^bT^bT^a) = \tfrac{16}3\), 둘째 항의 색은 교환자의 12다. \(\tfrac8{36}\cdot\tfrac{16}3 = \tfrac{32}{27}\), \(\tfrac8{36}\cdot12 = \tfrac83\)이다. \(f \to 0\)이면 둘째 항과 \(\mathcal G\)가 함께 사라지고 QED처럼 \(\eta\)만으로 맞는다. 식 <a class="ref" href="#eq-qqbar-gg-square"></a>는 <a class="ref" href="#prob-code-ghost-unitarity"></a>이 스피너 없이 대각합으로 다시 구한다.</p>
+      <p><b>어디에 쓰이나.</b> 충돌기에서 제트 쌍을 셀 때 쓰는 식이다. 앞뒤 방향에서는 첫 항이 \(1/tu\)로 커져 유령의 몫이 작아지고, 30도에서는 1%보다 작다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 15.8 -->
+  <section id="s8">
+    <h2>글루온의 자체 에너지</h2>
+    <p>14장에서 광자의 선에 끼어드는 것은 페르미온 고리뿐이고, 그 고리는 전하를 가린다. 글루온의 선에는 글루온 자신과 유령의 고리도 들어간다. 부호가 어느 쪽일지가 이 이론의 운명을 정한다. 이 절은 네 도형의 극을 구한다. 유령 고리는 손으로 끝까지 계산하고, 글루온 고리는 분자를 정리한 뒤 적분 표로 읽는다. 두 고리는 따로 보면 게이지 불변성을 깨뜨리고, 더해야만 \(k^2\eta_{\mu\nu} - k_\mu k_\nu\)가 된다. 이것이 유령이 필요한 까닭을 보는 또 하나의 방법이고, 계산이 맞았는지 알려 주는 시험이기도 하다.</p>
+    <figure class="diagram"><div class="fig-row"><svg viewBox="0 0 250 116" role="img" aria-label="글루온이 글루온 둘로 갈라졌다가 합쳐지는 고리"><g transform="translate(30,0)"><path d="M6.0,54.0 A5.7 6.5 0 0 1 17.3,54.0 A2.0 3.6 0 0 1 13.2,54.0 A5.7 6.5 0 0 1 24.6,54.0 A2.0 3.6 0 0 1 20.5,54.0 A5.7 6.5 0 0 1 31.8,54.0 A2.0 3.6 0 0 1 27.7,54.0 A5.7 6.5 0 0 1 39.0,54.0 A2.0 3.6 0 0 1 35.0,54.0 A5.7 6.5 0 0 1 46.3,54.0 A2.0 3.6 0 0 1 42.2,54.0 A5.7 6.5 0 0 1 53.5,54.0 A2.0 3.6 0 0 1 49.4,54.0 A5.7 6.5 0 0 1 60.8,54.0 A2.0 3.6 0 0 1 56.7,54.0 A5.7 6.5 0 0 1 68.0,54.0" class="s-acc2"/><path d="M122.0,54.0 A5.7 6.5 0 0 1 133.3,54.0 A2.0 3.6 0 0 1 129.2,54.0 A5.7 6.5 0 0 1 140.6,54.0 A2.0 3.6 0 0 1 136.5,54.0 A5.7 6.5 0 0 1 147.8,54.0 A2.0 3.6 0 0 1 143.7,54.0 A5.7 6.5 0 0 1 155.0,54.0 A2.0 3.6 0 0 1 151.0,54.0 A5.7 6.5 0 0 1 162.3,54.0 A2.0 3.6 0 0 1 158.2,54.0 A5.7 6.5 0 0 1 169.5,54.0 A2.0 3.6 0 0 1 165.4,54.0 A5.7 6.5 0 0 1 176.8,54.0 A2.0 3.6 0 0 1 172.7,54.0 A5.7 6.5 0 0 1 184.0,54.0" class="s-acc2"/><circle cx="68.0" cy="54.0" r="4" class="f-acc"/><circle cx="122.0" cy="54.0" r="4" class="f-acc"/><path d="M68.0,54.0 A6.3 6.5 297 0 1 70.9,41.9 A2.3 3.6 287 0 1 69.2,46.1 A6.3 6.5 314 0 1 75.5,35.4 A2.3 3.6 304 0 1 72.6,38.9 A6.3 6.5 331 0 1 81.8,30.5 A2.3 3.6 321 0 1 78.1,33.0 A6.3 6.5 348 0 1 89.3,27.6 A2.3 3.6 338 0 1 85.0,28.9 A6.3 6.5 365 0 1 97.3,27.1 A2.3 3.6 355 0 1 92.7,27.1 A6.3 6.5 382 0 1 105.0,28.9 A2.3 3.6 372 0 1 100.7,27.6 A6.3 6.5 399 0 1 111.9,33.0 A2.3 3.6 389 0 1 108.2,30.5 A6.3 6.5 416 0 1 117.4,38.9 A2.3 3.6 406 0 1 114.5,35.4 A6.3 6.5 433 0 1 120.8,46.1 A2.3 3.6 423 0 1 119.1,41.9 A6.3 6.5 450 0 1 122.0,54.0" class="s-acc2"/><path d="M122.0,54.0 A6.3 6.5 117 0 1 119.1,66.1 A2.3 3.6 107 0 1 120.8,61.9 A6.3 6.5 134 0 1 114.5,72.6 A2.3 3.6 124 0 1 117.4,69.1 A6.3 6.5 151 0 1 108.2,77.5 A2.3 3.6 141 0 1 111.9,75.0 A6.3 6.5 168 0 1 100.7,80.4 A2.3 3.6 158 0 1 105.0,79.1 A6.3 6.5 185 0 1 92.7,80.9 A2.3 3.6 175 0 1 97.3,80.9 A6.3 6.5 202 0 1 85.0,79.1 A2.3 3.6 192 0 1 89.3,80.4 A6.3 6.5 219 0 1 78.1,75.0 A2.3 3.6 209 0 1 81.8,77.5 A6.3 6.5 236 0 1 72.6,69.1 A2.3 3.6 226 0 1 75.5,72.6 A6.3 6.5 253 0 1 69.2,61.9 A2.3 3.6 243 0 1 70.9,66.1 A6.3 6.5 270 0 1 68.0,54.0" class="s-acc2"/><text x="95.0" y="112.0" class="t-dim" text-anchor="middle">글루온 고리 ½</text></g></svg><svg viewBox="0 0 250 116" role="img" aria-label="글루온 선 위의 한 점에 글루온 고리가 붙은 도형"><g transform="translate(30,0)"><path d="M6.0,76.0 A6.0 6.5 0 0 1 18.0,76.0 A2.2 3.6 0 0 1 13.7,76.0 A6.0 6.5 0 0 1 25.7,76.0 A2.2 3.6 0 0 1 21.4,76.0 A6.0 6.5 0 0 1 33.4,76.0 A2.2 3.6 0 0 1 29.1,76.0 A6.0 6.5 0 0 1 41.1,76.0 A2.2 3.6 0 0 1 36.8,76.0 A6.0 6.5 0 0 1 48.8,76.0 A2.2 3.6 0 0 1 44.5,76.0 A6.0 6.5 0 0 1 56.5,76.0 A2.2 3.6 0 0 1 52.2,76.0 A6.0 6.5 0 0 1 64.2,76.0 A2.2 3.6 0 0 1 59.9,76.0 A6.0 6.5 0 0 1 71.9,76.0 A2.2 3.6 0 0 1 67.6,76.0 A6.0 6.5 0 0 1 79.6,76.0 A2.2 3.6 0 0 1 75.3,76.0 A6.0 6.5 0 0 1 87.3,76.0 A2.2 3.6 0 0 1 83.0,76.0 A6.0 6.5 0 0 1 95.0,76.0" class="s-acc2"/><path d="M95.0,76.0 A6.0 6.5 0 0 1 107.0,76.0 A2.2 3.6 0 0 1 102.7,76.0 A6.0 6.5 0 0 1 114.7,76.0 A2.2 3.6 0 0 1 110.4,76.0 A6.0 6.5 0 0 1 122.4,76.0 A2.2 3.6 0 0 1 118.1,76.0 A6.0 6.5 0 0 1 130.1,76.0 A2.2 3.6 0 0 1 125.8,76.0 A6.0 6.5 0 0 1 137.8,76.0 A2.2 3.6 0 0 1 133.5,76.0 A6.0 6.5 0 0 1 145.5,76.0 A2.2 3.6 0 0 1 141.2,76.0 A6.0 6.5 0 0 1 153.2,76.0 A2.2 3.6 0 0 1 148.9,76.0 A6.0 6.5 0 0 1 160.9,76.0 A2.2 3.6 0 0 1 156.6,76.0 A6.0 6.5 0 0 1 168.6,76.0 A2.2 3.6 0 0 1 164.3,76.0 A6.0 6.5 0 0 1 176.3,76.0 A2.2 3.6 0 0 1 172.0,76.0 A6.0 6.5 0 0 1 184.0,76.0" class="s-acc2"/><path d="M95.0,74.0 A6.1 6.5 212 0 1 83.4,70.7 A2.2 3.6 200 0 1 87.4,72.6 A6.1 6.5 232 0 1 77.6,65.5 A2.2 3.6 221 0 1 80.7,68.7 A6.1 6.5 252 0 1 74.0,58.6 A2.2 3.6 241 0 1 75.8,62.7 A6.1 6.5 273 0 1 73.0,50.9 A2.2 3.6 261 0 1 73.3,55.3 A6.1 6.5 293 0 1 74.8,43.4 A2.2 3.6 282 0 1 73.5,47.6 A6.1 6.5 313 0 1 79.0,36.9 A2.2 3.6 302 0 1 76.3,40.4 A6.1 6.5 334 0 1 85.3,32.3 A2.2 3.6 322 0 1 81.5,34.6 A6.1 6.5 354 0 1 92.7,30.1 A2.2 3.6 343 0 1 88.4,31.0 A6.1 6.5 374 0 1 100.5,30.7 A2.2 3.6 363 0 1 96.1,30.0 A6.1 6.5 395 0 1 107.5,33.9 A2.2 3.6 383 0 1 103.7,31.8 A6.1 6.5 415 0 1 113.0,39.4 A2.2 3.6 404 0 1 110.2,36.1 A6.1 6.5 435 0 1 116.3,46.4 A2.2 3.6 424 0 1 114.8,42.3 A6.1 6.5 456 0 1 116.9,54.2 A2.2 3.6 444 0 1 116.9,49.8 A6.1 6.5 476 0 1 114.8,61.7 A2.2 3.6 465 0 1 116.3,57.5 A6.1 6.5 496 0 1 110.2,67.9 A2.2 3.6 485 0 1 113.0,64.6 A6.1 6.5 517 0 1 103.7,72.2 A2.2 3.6 505 0 1 107.5,70.1 A6.1 6.5 537 0 1 96.2,74.0" class="s-acc2"/><circle cx="95.0" cy="76.0" r="4" class="f-acc"/><text x="95.0" y="112.0" class="t-dim" text-anchor="middle">4점 꼭짓점 ½</text></g></svg></div><div class="fig-row"><svg viewBox="0 0 250 116" role="img" aria-label="글루온이 유령과 반유령으로 갈라졌다가 합쳐지는 고리"><g transform="translate(30,0)"><path d="M6.0,54.0 A5.7 6.5 0 0 1 17.3,54.0 A2.0 3.6 0 0 1 13.2,54.0 A5.7 6.5 0 0 1 24.6,54.0 A2.0 3.6 0 0 1 20.5,54.0 A5.7 6.5 0 0 1 31.8,54.0 A2.0 3.6 0 0 1 27.7,54.0 A5.7 6.5 0 0 1 39.0,54.0 A2.0 3.6 0 0 1 35.0,54.0 A5.7 6.5 0 0 1 46.3,54.0 A2.0 3.6 0 0 1 42.2,54.0 A5.7 6.5 0 0 1 53.5,54.0 A2.0 3.6 0 0 1 49.4,54.0 A5.7 6.5 0 0 1 60.8,54.0 A2.0 3.6 0 0 1 56.7,54.0 A5.7 6.5 0 0 1 68.0,54.0" class="s-acc2"/><path d="M122.0,54.0 A5.7 6.5 0 0 1 133.3,54.0 A2.0 3.6 0 0 1 129.2,54.0 A5.7 6.5 0 0 1 140.6,54.0 A2.0 3.6 0 0 1 136.5,54.0 A5.7 6.5 0 0 1 147.8,54.0 A2.0 3.6 0 0 1 143.7,54.0 A5.7 6.5 0 0 1 155.0,54.0 A2.0 3.6 0 0 1 151.0,54.0 A5.7 6.5 0 0 1 162.3,54.0 A2.0 3.6 0 0 1 158.2,54.0 A5.7 6.5 0 0 1 169.5,54.0 A2.0 3.6 0 0 1 165.4,54.0 A5.7 6.5 0 0 1 176.8,54.0 A2.0 3.6 0 0 1 172.7,54.0 A5.7 6.5 0 0 1 184.0,54.0" class="s-acc2"/><circle cx="68.0" cy="54.0" r="4" class="f-acc"/><circle cx="122.0" cy="54.0" r="4" class="f-acc"/><circle cx="95.0" cy="54.0" r="27" class="s-line" style="stroke-width:2;stroke-dasharray:2 4;fill:none"/><path d="M100.5,27.0 L90.6,31.1 L90.6,22.9 z" class="f-dim"/><path d="M89.5,81.0 L99.4,76.9 L99.4,85.1 z" class="f-dim"/><text x="95.0" y="112.0" class="t-dim" text-anchor="middle">유령 고리 −1</text></g></svg><svg viewBox="0 0 250 116" role="img" aria-label="글루온이 쿼크와 반쿼크로 갈라졌다가 합쳐지는 고리"><g transform="translate(30,0)"><path d="M6.0,54.0 A5.7 6.5 0 0 1 17.3,54.0 A2.0 3.6 0 0 1 13.2,54.0 A5.7 6.5 0 0 1 24.6,54.0 A2.0 3.6 0 0 1 20.5,54.0 A5.7 6.5 0 0 1 31.8,54.0 A2.0 3.6 0 0 1 27.7,54.0 A5.7 6.5 0 0 1 39.0,54.0 A2.0 3.6 0 0 1 35.0,54.0 A5.7 6.5 0 0 1 46.3,54.0 A2.0 3.6 0 0 1 42.2,54.0 A5.7 6.5 0 0 1 53.5,54.0 A2.0 3.6 0 0 1 49.4,54.0 A5.7 6.5 0 0 1 60.8,54.0 A2.0 3.6 0 0 1 56.7,54.0 A5.7 6.5 0 0 1 68.0,54.0" class="s-acc2"/><path d="M122.0,54.0 A5.7 6.5 0 0 1 133.3,54.0 A2.0 3.6 0 0 1 129.2,54.0 A5.7 6.5 0 0 1 140.6,54.0 A2.0 3.6 0 0 1 136.5,54.0 A5.7 6.5 0 0 1 147.8,54.0 A2.0 3.6 0 0 1 143.7,54.0 A5.7 6.5 0 0 1 155.0,54.0 A2.0 3.6 0 0 1 151.0,54.0 A5.7 6.5 0 0 1 162.3,54.0 A2.0 3.6 0 0 1 158.2,54.0 A5.7 6.5 0 0 1 169.5,54.0 A2.0 3.6 0 0 1 165.4,54.0 A5.7 6.5 0 0 1 176.8,54.0 A2.0 3.6 0 0 1 172.7,54.0 A5.7 6.5 0 0 1 184.0,54.0" class="s-acc2"/><circle cx="68.0" cy="54.0" r="4" class="f-acc"/><circle cx="122.0" cy="54.0" r="4" class="f-acc"/><circle cx="95.0" cy="54.0" r="27" class="s-acc" style="fill:none"/><path d="M100.5,27.0 L90.6,31.1 L90.6,22.9 z" class="f-acc"/><path d="M89.5,81.0 L99.4,76.9 L99.4,85.1 z" class="f-acc"/><text x="95.0" y="112.0" class="t-dim" text-anchor="middle">쿼크 고리 −1</text></g></svg></div><figcaption><b>그림 15-3.</b> 글루온 자체 에너지의 1루프 도형 넷. 숫자는 대칭 인자나 닫힌 고리의 부호다. 4-글루온 꼭짓점의 고리는 눈금 없는 적분이라 차원 정규화에서 0이다.</figcaption></figure>
+    <p>이 절은 \(\xi = 1\)로 계산하고, 끊기지 않는 도형의 합을 \(i\delta^{ab}\Pi_{\mu\nu}(k)\)라 쓴다. 윅 회전한 적분은 9장의 표를 쓴다. \(I_b(D)\)는 <a href="ch09.html#eq-one-loop-integrals-msbar">분모가 \((\ell^2 + D)^b\)인 적분</a>이고, 극은 다음 둘이다.</p>
+    <div class="formula" id="eq-integral-poles-used">\[ \begin{aligned} I_2 &\to \frac1{16\pi^2}\,\frac2\varepsilon \\ \int\frac{\ell_\mu\ell_\nu}{(\ell^2 + D)^2} &= \tfrac12\eta_{\mu\nu}I_1 \to -\frac D{32\pi^2}\,\frac2\varepsilon\,\eta_{\mu\nu} \end{aligned} \]</div>
+    <p>둘째 줄은 <a href="ch09.html#eq-loop-integral-recursions">적분의 점화식</a> \(DI_2 = (1 - \tfrac d2)I_1\)에서 나온다.</p>
+
+    <div class="box calc" id="calc-ghost-loop-pole"><div class="box-h">유령 고리의 극</div>
+      <p>식 <a class="ref" href="#eq-ghost-gluon-vertex"></a>만으로 그림의 셋째 도형을 계산한다.</p>
+      <p><b>계산.</b> (1) <i>꼭짓점.</i> 왼쪽에서 글루온 \((a\mu, k)\)가 들어와 유령 \(\ell\)(색 \(c\))이 \(\ell + k\)(색 \(d\))가 되면 \(-gf^{dac}(\ell + k)_\mu\)이고, 오른쪽에서 글루온 \((b\nu)\)가 나가며 \(\ell\)로 돌아오면 \(-gf^{cbd}\ell_\nu\)다.</p>
+      <p>(2) <i>색.</i> \(f^{dac}f^{cbd} = f^{acd}f^{bdc} = -C_A\delta^{ab}\)다.</p>
+      <p>(3) <i>인자.</i> 고리의 \(-1\)과 선 둘의 \((-i)^2 = -1\)이 곱해져 \(+1\)이므로</p>
+      <div class="formula">\[ i\Pi_{\mu\nu} = -g^2C_A\int\frac{d^d\ell}{(2\pi)^d}\,\frac{(\ell + k)_\mu\ell_\nu}{\ell^2(\ell + k)^2} \]</div>
+      <p>이다. 윅 회전이 \(i\)를 하나 주어 왼쪽의 \(i\)와 지워진다.</p>
+      <p>(4) <i>파인만 매개변수.</i> \(\ell \to \ell - xk\)로 옮기면 분모는 \((\ell^2 + D)^2\), \(D = x(1 - x)k^2\)이고, 분자는 홀수 차를 버리면 \(\ell_\mu\ell_\nu - x(1 - x)k_\mu k_\nu\)다.</p>
+      <p>(5) <i>\(\ell_\mu\ell_\nu\)의 극.</i> 식 <a class="ref" href="#eq-integral-poles-used"></a>에서 \(-\tfrac12x(1 - x)k^2\eta_{\mu\nu}\)이고, \(\int_0^1x(1 - x)dx = \tfrac16\)이므로 \(-\tfrac1{12}k^2\eta_{\mu\nu}\)다.</p>
+      <p>(6) <i>\(k_\mu k_\nu\)의 극.</i> \(-\tfrac16k_\mu k_\nu\)다.</p>
+      <p>(7) <i>합.</i> 앞의 \(-g^2C_A\)를 곱한다.</p>
+      <p class="calc-result"><b>결과.</b> \(\Pi^{\text{유령}}_{\mu\nu} \to \tfrac{g^2C_A}{16\pi^2}\tfrac2\varepsilon\big(\tfrac1{12}k^2\eta_{\mu\nu} + \tfrac16k_\mu k_\nu\big)\).</p>
+      <p><b>확인.</b> \(k^\nu\)를 곱하면 \(\tfrac14k^2k_\mu \ne 0\)이다. 유령 고리 혼자서는 가로가 아니다. 글루온 고리에 \(-\tfrac14k^2k_\mu\)가 있어야 한다.</p>
+    </div>
+
+    <h3 id="s8-gluon">글루온 고리와 합</h3>
+    <p>첫째 도형에는 식 <a class="ref" href="#eq-three-gluon-vertex"></a>이 둘, 대칭 인자 \(\tfrac12\)이 하나 있다. 색은 \(f^{acd}f^{bcd} = C_A\delta^{ab}\)다. 같은 이동 \(\ell \to \ell - xk\)를 하고 \(X = x(1 - x)\)로 쓰면, \(x \to 1 - x\)에 대해 대칭으로 만든 분자는</p>
+    <div class="formula" id="eq-gluon-loop-numerator">\[ \begin{aligned} N_{\mu\nu} = {}&\big[2\ell^2 + (5 - 2X)k^2\big]\eta_{\mu\nu} + (4d - 6)\,\ell_\mu\ell_\nu \\ &+ \big[d(1 - 4X) - 6(1 - X)\big]k_\mu k_\nu \end{aligned} \]<div class="where">\(\Pi^{\text{글루온}}_{\mu\nu} = \tfrac12g^2C_A\displaystyle\int_0^1dx\int\frac{N_{\mu\nu}}{(\ell^2 + D)^2}\)</div></div>
+    <p>이다. 극에서는 \(\ell^2 \to -2Xk^2\), \(\ell_\mu\ell_\nu \to -\tfrac12Xk^2\eta_{\mu\nu}\), \(d \to 4\)로 읽는다. \(\eta_{\mu\nu}\)의 계수는 \(5 - 2X - 4X - 5X = 5 - 11X\), \(k_\mu k_\nu\)의 계수는 \(-2 - 10X\)다. \(X\)의 평균 \(\tfrac16\)과 \(\tfrac12\)을 넣으면 \(\tfrac{19}{12}\)와 \(-\tfrac{11}6\)이다. 넷째 도형은 <a href="ch14.html#eq-vacuum-polarization-function">14장의 진공 편극</a>에 \(\operatorname{tr}(T^aT^b) = T_F\delta^{ab}\)와 맛깔 수를 곱한 것이다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>도형</th><th>\(k^2\eta_{\mu\nu}\)</th><th>\(k_\mu k_\nu\)</th></tr></thead>
+      <tbody>
+        <tr><td>글루온 고리</td><td>\(+\tfrac{19}{12}C_A\)</td><td>\(-\tfrac{11}6C_A\)</td></tr>
+        <tr><td>유령 고리</td><td>\(+\tfrac1{12}C_A\)</td><td>\(+\tfrac16C_A\)</td></tr>
+        <tr><td>4-글루온 고리</td><td>\(0\)</td><td>\(0\)</td></tr>
+        <tr><td>쿼크 고리</td><td>\(-\tfrac43T_Fn_f\)</td><td>\(+\tfrac43T_Fn_f\)</td></tr>
+        <tr><td><b>합</b></td><td>\(\tfrac53C_A - \tfrac43T_Fn_f\)</td><td>\(-\big(\tfrac53C_A - \tfrac43T_Fn_f\big)\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>공통 인수는 \(\tfrac{g^2}{16\pi^2}\tfrac2\varepsilon\)다. 합은 가로다.</p>
+    <div class="formula" id="eq-gluon-self-energy-pole">\[ \begin{aligned} \Pi_{\mu\nu} \to {}&\frac{g^2}{16\pi^2}\,\frac2\varepsilon\,\big(\tfrac53C_A - \tfrac43T_Fn_f\big) \\ &\times\big(k^2\eta_{\mu\nu} - k_\mu k_\nu\big) \end{aligned} \]</div>
+    <p>가로라는 것은 글루온의 질량 항 \(A^a_\mu A^{a\mu}\)에 발산이 없다는 뜻이다. 맨 라그랑지안에 넣을 수 없는 반대항이 필요해지지 않는다. 극만 그런 것이 아니라 차원 정규화에서는 전체가 가로다(<a class="ref" href="#prob-gluon-loop-all-dimensions"></a>). \(-\tfrac14(Z_3 - 1)F^2\)의 이차항은 \(\Pi\)에 \(-(Z_3 - 1)(k^2\eta_{\mu\nu} - k_\mu k_\nu)\)를 더하므로, 극을 지우는 값은</p>
+    <div class="formula" id="eq-yang-mills-z3-feynman-gauge">\[ Z_3 = 1 + \frac{g^2}{8\pi^2\varepsilon}\Big(\tfrac53C_A - \tfrac43T_Fn_f\Big) \]<div class="where">\(\xi = 1\), 최소 뺄셈</div></div>
+    <p>이다. \(C_A \to 0\), \(T_Fn_f \to 1\)이면 <a href="ch14.html#eq-qed-z3">QED의 \(Z_3\)</a>다. 글루온의 몫은 부호가 반대다. 그러나 이것만으로 힘이 세지는지 약해지는지 말할 수는 없다. \(\xi\)를 바꾸면 \(\tfrac53\)이 \(\tfrac{13}6 - \tfrac\xi2\)가 되고, \(\xi = \tfrac{13}3\)에서는 사라진다. QED의 \(Z_3\)는 \(\xi\)를 모르고 그대로 전하를 바꾸었지만, 여기서는 꼭짓점까지 모아야 물리가 된다.</p>
+    <div class="box code" id="code-gluon-self-energy-transversality" data-run="python" data-packages="numpy" data-check="calc-ghost-loop-pole">
+      <div class="box-h">두 고리의 합은 가로다</div>
+      <p>식 <a class="ref" href="#eq-gluon-loop-numerator"></a>을 쓰지 않고 꼭짓점에서 바로 계산한다. \(d = 4\)에서 피적분 함수를 큰 \(\ell\)로 펼쳤을 때 \(1/\ell^4\)의 계수를 방향으로 평균한다. 이것이 로그 발산의 계수이고, <a href="ch09.html#thm-regulator-independence-logs">극의 계수와 같다</a>. \(k\)의 2차만 골라내는 데는 복소수 \(k\)의 원 위의 평균을 쓴다.</p>
+      <pre><code class="language-python">import numpy as np
+# 유클리드 운동량, delta_mn. 공통 인수 g^2 C_A/(16 pi^2) * (2/eps)를
+# 떼고 적는다. k = (0, 0, 0, 1)이라 Pi[3,3] = 0이 가로라는 뜻이다.
+I = np.eye(4)
+
+def V3(p, q, r):                        # 셋 모두 들어오는 운동량
+    return (np.einsum('r,mn-&gt;mnr', q - p, I)
+            + np.einsum('m,nr-&gt;mnr', r - q, I)
+            + np.einsum('n,rm-&gt;mnr', p - r, I))
+
+def line(l, xi):                        # 글루온 선에서 -i를 뗀 것
+    return (I - (1 - xi) * np.outer(l, l) / (l @ l)) / (l @ l)
+
+def gluon_loop(l, k, xi):               # (1/2)(-i)^2 V V, 색은 C_A
+    v, w = V3(k, -l, l - k), V3(-k, l, k - l)
+    return -0.5 * np.einsum('mab,ac,bd,ncd-&gt;mn', v, line(l, xi),
+                            line(l - k, xi), w)
+
+def ghost_loop(l, k, xi):               # (-1)(-i)^2, 색은 -C_A
+    return -np.outer(l, l - k) / ((l @ l) * ((l - k) @ (l - k)))
+
+def pole(loop, xi=1.0, n=10, M=16, r=0.2):
+    """큰 l에서 1/l^4의 계수를 4차원의 각도로 평균한다."""
+    z = r * np.exp(2j * np.pi * np.arange(M) / M)
+    out = 0
+    for j in range(1, n + 1):           # 무게 sin^2의 가우스 구적
+        t = np.pi * j / (n + 1)
+        l = np.cos(t) * I[3] + np.sin(t) * I[0]
+        F = sum(loop(l, s * I[3], xi) / s**2 for s in z) / M
+        out = out + 2 / (n + 1) * np.sin(t)**2 * F.real
+    return (np.trace(out) - out[3, 3]) / 3, out[3, 3]
+
+# 1) 손 계산 15.2: 유령 고리 (1/12) k^2 delta + (1/6) k k
+T, L = pole(ghost_loop)
+print(f'유령 고리   가로 {T:8.5f}  세로 {L:8.5f}')
+assert abs(T - 1/12) &lt; 1e-9 and abs(L - (1/12 + 1/6)) &lt; 1e-9
+# 2) 글루온 고리 (19/12) k^2 delta - (11/6) k k
+T, L = pole(gluon_loop)
+print(f'글루온 고리 가로 {T:8.5f}  세로 {L:8.5f}')
+assert abs(T - 19/12) &lt; 1e-9 and abs(L - (19/12 - 11/6)) &lt; 1e-9
+
+# 3) 넓히기: 일반 게이지. 합은 언제나 가로다
+both = lambda l, k, xi: gluon_loop(l, k, xi) + ghost_loop(l, k, xi)
+for xi in (0.0, 1.0, 3.0):
+    T, L = pole(both, xi)
+    print(f'xi = {xi:.1f}:    합 {T:8.5f}  세로 {abs(L):.5f}')
+    # 검산: 13/6 - xi/2
+    assert abs(T - (13/6 - xi/2)) &lt; 1e-9 and abs(L) &lt; 1e-9</code></pre>
+      <pre class="code-out"><code>유령 고리   가로  0.08333  세로  0.25000
+글루온 고리 가로  1.58333  세로 -0.25000
+xi = 0.0:    합  2.16667  세로 0.00000
+xi = 1.0:    합  1.66667  세로 0.00000
+xi = 3.0:    합  0.66667  세로 0.00000</code></pre>
+      <p>"가로"는 \(k\)에 수직인 성분, "세로"는 \(k\)에 나란한 성분이다. 세로는 유령이 \(+\tfrac14\), 글루온이 \(-\tfrac14\)이고 합은 모든 \(\xi\)에서 0이다. 유령 고리를 빼거나 \(-1\)을 잊으면 0이 되지 않는다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 15.9 -->
+  <section id="s9">
+    <h2>점근적 자유</h2>
+    <p>양성자를 세게 때릴수록 그 안의 쿼크는 자유로운 입자처럼 움직인다. 1960년대 말의 깊은 비탄성 산란이 보여 준 일이다. 힘이 약해서가 아니다. 쿼크는 한 번도 따로 나온 적이 없다. 가까이에서는 약하고 멀리에서는 강한 힘이 필요했는데, QED는 그 반대로 흐른다. 4차원의 재규격화할 수 있는 이론 가운데 이 성질을 가진 것은 비가환 게이지 이론뿐이다. 이 절은 앞 절의 \(Z_3\)에 유령의 두 상수를 더해 \(\beta\) 함수를 얻고, 그 해를 측정값과 견준다.</p>
+
+    <h3 id="s9-constants">상수는 여럿, 결합은 하나</h3>
+    <p>맨 장을 \(A_0 = \sqrt{Z_3}A\), \(c_0 = \sqrt{\tilde Z_2}\,c\), \(\psi_0 = \sqrt{Z_2}\psi\)로 놓고, 쿼크, 유령, 3-글루온 꼭짓점에 곱해지는 상수를 \(Z_1, \tilde Z_1, Z_{3g}\)라 하자. 맨 라그랑지안에도 \(g_0\)는 하나뿐이므로</p>
+    <div class="formula" id="eq-bare-coupling-three-ways">\[ \begin{aligned} g_0 &= \tilde\mu^{\varepsilon/2}g\,Z_g \\ Z_g &= \frac{\tilde Z_1}{\tilde Z_2\sqrt{Z_3}} = \frac{Z_1}{Z_2\sqrt{Z_3}} = \frac{Z_{3g}}{Z_3^{3/2}} \end{aligned} \]</div>
+    <p>이다. 세 꼭짓점에서 같은 답이 나온다는 것이 1절에서 본 보편성의 양자 판이고, <a href="ch16.html#eq-z-factor-relations-yang-mills">16장이 증명한다</a>. 가장 짧은 길은 유령이다. 유령의 자체 에너지를 본다. 들어오는 유령 \(p\)가 글루온 \(\ell\)을 내고 다시 흡수하면, 나가는 운동량 둘이 \(p - \ell\)과 \(p\)이므로, 윅 회전한 뒤의 값은</p>
+    <div class="formula">\[ \begin{aligned} &ig^2C_A\int\frac{d^d\ell}{(2\pi)^d}\,\frac{p\cdot(p - \ell)}{\ell^2(p - \ell)^2} \\ &\to \frac i2\,\frac{g^2C_A}{16\pi^2}\,\frac2\varepsilon\,p^2 \end{aligned} \]</div>
+    <p>이다. 적분에서 \(\ell\)의 평균이 \(\tfrac12p\)이기 때문이다. 반대항 \(-i(\tilde Z_2 - 1)p^2\)이 이것을 지우므로 \(\tilde Z_2 = 1 + \tfrac{g^2C_A}{16\pi^2\varepsilon}\)이다. 같은 방법으로 \(\tilde Z_1 = 1 - \tfrac{g^2C_A}{16\pi^2\varepsilon}\)이다(<a class="ref" href="#prob-ghost-vertex-loop"></a>). 일반 \(\xi\)의 값을 모으면 다음과 같다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>상수</th><th>\(\big(Z - 1\big)\Big/\dfrac{g^2}{8\pi^2\varepsilon}\)</th><th>\(\xi = 1\)</th></tr></thead>
+      <tbody>
+        <tr><td>\(Z_3\)</td><td>\(\big(\tfrac{13}6 - \tfrac\xi2\big)C_A - \tfrac43T_Fn_f\)</td><td>\(\tfrac53C_A - \tfrac43T_Fn_f\)</td></tr>
+        <tr><td>\(\tilde Z_2\)</td><td>\(\tfrac{3 - \xi}4C_A\)</td><td>\(\tfrac12C_A\)</td></tr>
+        <tr><td>\(\tilde Z_1\)</td><td>\(-\tfrac\xi2C_A\)</td><td>\(-\tfrac12C_A\)</td></tr>
+        <tr><td>\(Z_2\)</td><td>\(-\xi C_F\)</td><td>\(-C_F\)</td></tr>
+        <tr><td>\(Z_1\)</td><td>\(-\xi C_F - \tfrac{3 + \xi}4C_A\)</td><td>\(-C_F - C_A\)</td></tr>
+        <tr><td>\(Z_g\)</td><td>\(-\tfrac{11}6C_A + \tfrac23T_Fn_f\)</td><td>\(-\tfrac{11}6C_A + \tfrac23T_Fn_f\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>이 장에서 손으로 유도한 것은 \(\xi = 1\)의 \(Z_3, \tilde Z_2, \tilde Z_1\)이다. 나머지는 <a class="ref" href="#code-gluon-self-energy-transversality"></a>와 같은 방법으로 \(\xi = 0,\ 1,\ 2.5\)에서 극을 수치로 구해 확인한 값이고, \(Z_2\)와 \(Z_1\)의 \(C_F\) 항은 <a href="ch14.html#eq-qed-z2-zm">QED의 값</a>에 색 인자를 곱한 것이다. 쿼크 고리의 몫은 14장에서 왔다. 마지막 줄을 보라. 다섯 상수가 모두 \(\xi\)에 기대는데 \(Z_g\)에서는 지워진다. QED에서는 \(Z_1 = Z_2\)라 \(Z_g = Z_3^{-1/2}\)이었다. 여기서는 \(Z_1 \ne Z_2\)이고, \(Z_3\)만으로 결합의 흐름을 말할 수 없다.</p>
+
+    <h3 id="s9-beta">\(\beta\) 함수</h3>
+    <div class="box thm" id="thm-yang-mills-beta-function"><div class="box-h"><span>양-밀스 이론의 \(\beta\) 함수</span></div>
+      <p>기본 표현의 디랙 페르미온이 \(n_f\) 맛깔 있는 \(SU(N)\) 게이지 이론에서, 1루프의 \(\beta\) 함수는 게이지 매개변수 \(\xi\)와 상관없이</p>
+      <div class="formula" id="eq-yang-mills-beta-function">\[ \begin{aligned} \beta(g) &= \mu\frac{dg}{d\mu} = -\frac{b_0}{16\pi^2}\,g^3 \\ b_0 &= \tfrac{11}3C_A - \tfrac43T_Fn_f \end{aligned} \]</div>
+      <p>이다. \(SU(3)\)에서 \(b_0 = 11 - \tfrac23n_f\)다.</p>
+    </div>
+    <p><b>증명(파인만 게이지).</b> (1) 표의 \(\xi = 1\) 칸을 식 <a class="ref" href="#eq-bare-coupling-three-ways"></a>의 첫 꼴에 넣으면 \(-\tfrac12C_A - \tfrac12C_A - \tfrac12\big(\tfrac53C_A - \tfrac43T_Fn_f\big) = -\tfrac12b_0\)이다. 그러므로 \(Z_g = 1 - \tfrac{b_0g^2}{16\pi^2\varepsilon}\)다.</p>
+    <p>(2) \(g_0\)는 \(\mu\)를 모른다. <a href="ch10.html#eq-bare-renormalized-relations">10장의 방법</a>대로 \(\mu\tfrac d{d\mu}\ln g_0 = 0\)을 풀면</p>
+    <div class="formula">\[ \begin{aligned} 0 &= \frac\varepsilon2 + \frac{\beta}{g}\Big(1 - \frac{2b_0g^2}{16\pi^2\varepsilon}\Big) \\ \beta &= -\frac\varepsilon2g - \frac{b_0g^3}{16\pi^2} \end{aligned} \]</div>
+    <p>이고(\(g^5\)은 버렸다), \(\varepsilon \to 0\)에서 정리의 식이다. ∎</p>
+    <p>도형마다 게이지에 기대는 값이 나왔다가 합에서만 깨끗해지므로, 이 길로는 \(\tfrac{11}3\)이 어디서 오는지 보이지 않는다. <a href="ch17.html#thm-yang-mills-heat-kernel-divergence">17장의 배경장 방법</a>에서는 꼭짓점 없이 진공 편극 하나로 끝나고, <a href="ch17.html#eq-beta-share-vector-ghost">벡터의 몫 \(\tfrac{10}3\)과 유령의 몫 \(\tfrac13\)</a>으로 깨끗하게 갈라진다. 그리고 부호의 까닭이 드러난다. 전하를 띤 입자는 반자성으로 전하를 가리지만, 스핀 1인 글루온의 자기 모멘트는 상자성으로 그보다 크게 반대 일을 한다.</p>
+
+    <h3 id="s9-running">\(\alpha_s\)의 흐름</h3>
+    <p>\(\alpha_s = g^2/4\pi\)로 바꾸면 \(\mu\tfrac{d\alpha_s}{d\mu} = -\tfrac{b_0}{2\pi}\alpha_s^2\)이고, \(1/\alpha_s\)가 \(\ln\mu\)의 일차식이 된다.</p>
+    <div class="formula" id="eq-running-alpha-s">\[ \begin{aligned} \alpha_s(\mu) &= \frac{\alpha_s(M)}{1 + \dfrac{b_0\,\alpha_s(M)}{2\pi}\ln\dfrac\mu M} \\ &= \frac{2\pi}{b_0\ln(\mu/\Lambda)} \end{aligned} \]<div class="where">\(\Lambda = M\exp\!\Big[-\dfrac{2\pi}{b_0\alpha_s(M)}\Big]\)</div></div>
+    <p>\(b_0 > 0\)이면 \(\mu \to \infty\)에서 \(\alpha_s \to 0\)이다. <a href="ch11.html#def-asymptotic-freedom-safety">11장의 분류</a>에서 점근적 자유다. \(SU(3)\)에서는 맛깔이 16개까지 그렇다. \(g\)라는 차원 없는 수 대신 길이의 눈금 \(\Lambda\)가 이론을 정한다. 질량 없는 쿼크의 라그랑지안에는 눈금이 없는데 양자 이론에는 생긴다. \(\mu\)가 \(\Lambda\)에 가까워지면 식의 분모가 0이 되지만, 그것은 결합이 1에 가까워져 1루프 어림이 끝났다는 신호이지 이론의 병이 아니다.</p>
+    <div class="box code" id="code-running-alpha-s" data-run="python" data-check="eq-yang-mills-beta-function">
+      <div class="box-h"><span>\(\alpha_s\)를 내려 보낸다</span></div>
+      <p>\(\alpha_s(m_Z) = 0.118\)에서 출발해 룽게-쿠타로 흐름을 풀고 식 <a class="ref" href="#eq-running-alpha-s"></a>과 견준다. 그다음 \(b\) 쿼크와 \(c\) 쿼크의 문턱에서 맛깔 수를 하나씩 줄인다. \(\tau\) 붕괴에서 얻는 값은 맛깔 셋의 결합이므로, \(c\) 쿼크의 문턱 1.3 GeV를 지난 뒤 \(m_\tau\)로 되올린다.</p>
+      <pre><code class="language-python">import math
+# GeV 단위, 1루프. beta(g) = -b0 g^3/(16 pi^2), b0 = 11 - 2 nf/3
+# alpha = g^2/(4 pi)로 쓰면 d alpha / d ln mu = -b0 alpha^2/(2 pi)
+
+def b0(nf, CA=3.0, TF=0.5):
+    return 11/3 * CA - 4/3 * TF * nf
+
+def beta_alpha(al, nf):
+    return -b0(nf) * al**2 / (2 * math.pi)
+
+def flow(al, mu, mu_end, nf, n=400):    # 룽게-쿠타 4차
+    h = math.log(mu_end / mu) / n
+    for _ in range(n):
+        a = beta_alpha(al, nf)
+        b = beta_alpha(al + h * a / 2, nf)
+        c = beta_alpha(al + h * b / 2, nf)
+        d = beta_alpha(al + h * c, nf)
+        al += h * (a + 2 * b + 2 * c + d) / 6
+    return al
+
+# 1) 계수: 5맛깔에서 23/3, 부호는 높은 에너지로 갈수록 작아지는 쪽
+MZ, AZ = 91.1876, 0.118
+assert abs(b0(5) - 23/3) &lt; 1e-12
+assert flow(AZ, MZ, 1000, 5) &lt; AZ &lt; flow(AZ, MZ, 10, 5)
+
+# 2) 닫힌 식과 견주기
+a10 = flow(AZ, MZ, 10, 5)
+exact = AZ / (1 + b0(5) * AZ / (2 * math.pi) * math.log(10 / MZ))
+assert abs(a10 - exact) &lt; 1e-10 and abs(a10 - 0.1731) &lt; 5e-5
+Lam5 = MZ * math.exp(-2 * math.pi / (b0(5) * AZ))
+assert abs(Lam5 - 0.088) &lt; 5e-4
+print(f'alpha_s(10 GeV) = {a10:.4f}, Lambda5 = {1000 * Lam5:.1f} MeV')
+print(f'alpha_s(1 TeV)  = {flow(AZ, MZ, 1000, 5):.4f}')
+
+# 3) 넓히기: 문턱 4.2 GeV와 1.3 GeV에서 맛깔 수를 바꾼다
+ab = flow(AZ, MZ, 4.2, 5)
+ac = flow(ab, 4.2, 1.3, 4)
+at = flow(ac, 1.3, 1.777, 3)
+print(f'4.2 GeV: {ab:.4f}, 1.3 GeV: {ac:.4f}, 1.777 GeV: {at:.4f}')
+Lam3 = 1.3 * math.exp(-2 * math.pi / (b0(3) * ac))
+print(f'Lambda3 = {1000 * Lam3:.0f} MeV')
+
+# 4) 맛깔이 몇 개까지 점근적으로 자유로운가
+print('b0 &gt; 0인 가장 큰 nf:', max(n for n in range(40) if b0(n) &gt; 0))</code></pre>
+      <pre class="code-out"><code>alpha_s(10 GeV) = 0.1731, Lambda5 = 87.8 MeV
+alpha_s(1 TeV)  = 0.0877
+4.2 GeV: 0.2119, 1.3 GeV: 0.3161, 1.777 GeV: 0.2769
+Lambda3 = 143 MeV
+b0 &gt; 0인 가장 큰 nf: 16</code></pre>
+      <p>문턱에서는 \(\alpha_s\)를 잇고 \(b_0\)만 바꾸었다(<a href="ch12.html#thm-tree-level-matching">12장의 맞추기</a>의 가장 낮은 차수다). 그래서 \(\Lambda\)의 값은 맛깔 수마다 다르다.</p>
+    </div>
+    <figure class="diagram"><svg viewBox="0 0 416 252" role="img" style="max-width:560px;margin:0 auto" aria-label="강한 결합 상수가 에너지 눈금에 따라 줄어드는 곡선. 1 GeV에서 약 0.36, 1000 GeV에서 0.088이다. 측정점 둘이 찍혀 있다"><line x1="46.0" y1="210.0" x2="400.0" y2="210.0" class="s-line"/><line x1="46.0" y1="210.0" x2="46.0" y2="20.0" class="s-line"/><line x1="42.0" y1="210.0" x2="46.0" y2="210.0" class="s-line"/><text x="38.0" y="214.0" class="t-dim" text-anchor="end">0</text><line x1="42.0" y1="164.8" x2="46.0" y2="164.8" class="s-line"/><text x="38.0" y="168.8" class="t-dim" text-anchor="end">0.1</text><line x1="42.0" y1="119.5" x2="46.0" y2="119.5" class="s-line"/><text x="38.0" y="123.5" class="t-dim" text-anchor="end">0.2</text><line x1="42.0" y1="74.3" x2="46.0" y2="74.3" class="s-line"/><text x="38.0" y="78.3" class="t-dim" text-anchor="end">0.3</text><line x1="42.0" y1="29.0" x2="46.0" y2="29.0" class="s-line"/><text x="38.0" y="33.0" class="t-dim" text-anchor="end">0.4</text><line x1="46.0" y1="210.0" x2="46.0" y2="215.0" class="s-line"/><text x="46.0" y="229.0" class="t-dim" text-anchor="middle">1</text><line x1="164.0" y1="210.0" x2="164.0" y2="215.0" class="s-line"/><text x="164.0" y="229.0" class="t-dim" text-anchor="middle">10</text><line x1="282.0" y1="210.0" x2="282.0" y2="215.0" class="s-line"/><text x="282.0" y="229.0" class="t-dim" text-anchor="middle">100</text><line x1="400.0" y1="210.0" x2="400.0" y2="215.0" class="s-line"/><text x="400.0" y="229.0" class="t-dim" text-anchor="middle">1000</text><path d="M46.0,47.7 L53.9,59.6 L61.7,69.6 L69.6,78.0 L77.5,85.4 L85.3,92.0 L93.2,97.9 L101.1,103.3 L108.9,108.2 L116.8,112.7 L124.7,116.6 L132.5,120.0 L140.4,123.3 L148.3,126.3 L156.1,129.1 L164.0,131.7 L171.9,134.2 L179.7,136.5 L187.6,138.6 L195.5,140.7 L203.3,142.6 L211.2,144.5 L219.1,146.2 L226.9,147.8 L234.8,149.4 L242.7,150.9 L250.5,152.3 L258.4,153.6 L266.3,154.9 L274.1,156.1 L282.0,157.3 L289.9,158.4 L297.7,159.5 L305.6,160.6 L313.5,161.5 L321.3,162.5 L329.2,163.4 L337.1,164.3 L344.9,165.1 L352.8,166.0 L360.7,166.8 L368.5,167.5 L376.4,168.2 L384.3,169.0 L392.1,169.6 L400.0,170.3" class="s-acc"/><line x1="46.0" y1="156.6" x2="400.0" y2="156.6" class="s-line" style="stroke-dasharray:3 4"/><line x1="75.5" y1="67.5" x2="75.5" y2="55.7" class="s-acc2"/><circle cx="75.5" cy="61.6" r="4.5" class="f-acc2"/><line x1="277.3" y1="156.9" x2="277.3" y2="156.1" class="s-acc2"/><circle cx="277.3" cy="156.5" r="4.5" class="f-acc2"/><text x="85.5" y="65.6" class="t" text-anchor="start">τ 붕괴</text><text x="277.3" y="144.5" class="t" text-anchor="middle">Z의 질량</text><text x="400.0" y="246.0" class="t-dim" text-anchor="end"><tspan font-style="italic">μ</tspan> (GeV)</text><text x="56.0" y="20.0" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">α</tspan><tspan dy="4" font-size="10">s</tspan></text></svg><figcaption><b>그림 15-4.</b> 1루프의 \(\alpha_s(\mu)\). 가로축은 로그 눈금이다. 점은 측정에서 얻은 값으로 \(\alpha_s(m_Z) = 0.1183 \pm 0.0009\)(ATLAS 2023, \(Z\)의 가로 운동량, arXiv:2309.12986)와 \(\alpha_s(m_\tau) = 0.328 \pm 0.013\)(ALEPH의 \(\tau\) 붕괴 자료 분석 2016, 맛깔 셋의 결합, arXiv:1605.06830)이다. 곡선은 \(m_Z\)의 0.118에 맞추었다. 점선은 흐르지 않는 결합이다.</figcaption></figure>
+    <p>\(m_\tau = 1.777\ \text{GeV}\)에서 1루프의 예측은 0.277이고 측정은 0.328이다. \(m_Z\)에서 두 배 반으로 커지는 경향은 1루프로 설명되고, 남은 차이는 고차 보정의 몫이다. 2루프의 계수까지 넣고 같은 흐름을 풀면 0.309가 된다. \(10\ \text{GeV}\)에서는 두 계산이 0.173과 0.178로 가깝다. 결합이 작을수록 어림이 좋아지는 이론에서 기대할 만한 모습이다.</p>
+    <div class="box ex" id="ex-lambda-sensitivity"><div class="box-h"><span>\(\Lambda\)는 얼마나 정확히 아는가</span></div>
+      <p>세계 평균 \(\alpha_s(m_Z) = 0.1179 \pm 0.0009\)(arXiv:2203.08271이 인용한 값)에서 \(n_f = 5\)의 1루프 \(\Lambda\)와 그 오차를 구하라. 이 오차는 \(\alpha_s(1\ \text{TeV})\)의 오차와 어떻게 다른가?</p>
+      <p><b>풀이.</b> \(\ln(m_Z/\Lambda) = \tfrac{2\pi}{b_0\alpha_s} = \tfrac{6\pi}{23\times0.1179} = 6.951\)이므로 \(\Lambda = 91.19\ \text{GeV}\times e^{-6.951} = 87\ \text{MeV}\)다. 미분하면</p>
+      <div class="formula">\[ \begin{aligned} \frac{\delta\Lambda}\Lambda &= \frac{2\pi}{b_0\alpha_s}\,\frac{\delta\alpha_s}{\alpha_s} \\ &= 6.95\times0.76\% = 5.3\% \end{aligned} \]</div>
+      <p>이다. 한편 \(\delta(1/\alpha_s)\)는 흐르지 않으므로 \(\tfrac{\delta\alpha_s}{\alpha_s}\)는 \(\alpha_s\)에 비례해 \(1\ \text{TeV}\)에서 \(0.76\%\times\tfrac{0.0877}{0.1179} = 0.57\%\)로 줄어든다.</p>
+      <p><b>확인.</b> 거꾸로 내려가면 상대 오차가 커지고 \(\mu \to \Lambda\)에서 발산한다. 낮은 에너지에서 잰 값은 오차가 커도 \(m_Z\)로 올리면 작아진다. \(\tau\) 붕괴의 4% 오차가 \(m_Z\)에서는 1.4%쯤이다.</p>
+      <p><b>어디에 쓰이나.</b> 강한 힘의 눈금 \(\Lambda\)가 작은 까닭은 지수 때문이다. 플랑크 눈금에서 \(\alpha_s\)가 \(\tfrac1{50}\)쯤인 보통의 수여도, 양성자의 질량은 플랑크 질량의 \(10^{19}\)분의 1쯤이 된다.</p>
+    </div>
+    <p>\(\alpha_s\)가 작아지는 높은 에너지에서는 이 장의 규칙으로 산란을 계산한다. 낮은 에너지에서 쿼크와 글루온이 강입자 속에 갇히는 것은 이 장의 방법이 닿지 않는 곳에 있고, 점근적 자유는 그것과 모순되지 않지만 증명하지도 않는다.</p>
+  </section>
+
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li><b>비가환 게이지 대칭</b>: \(D_\mu = \partial_\mu - igA^a_\mu T^a\), \(F^a_{\mu\nu} = \partial_\mu A^a_\nu - \partial_\nu A^a_\mu + gf^{abc}A^b_\mu A^c_\nu\), \(\delta A^a_\mu = (D_\mu\theta)^a\). \(f^{abc} \ne 0\)이면 모든 쿼크와 글루온이 같은 \(g\)를 쓴다.</li>
+      <li><b>양-밀스 이론</b>: \(\mathcal L = -\tfrac14F^aF^a + \bar\psi(i{\mathrlap{/}D} - m)\psi\)에서 \(D_\mu F^{\mu\nu} = -J^\nu\). 글루온은 색을 띠어 스스로 원천이 되고, 보존되는 전류에는 글루온의 몫이 들어 있다.</li>
+      <li><b>파데예프-포포프 방법</b>: 게이지를 고정하면 \(\det(\partial^\mu D_\mu)\)가 가중치로 남는다. 이것을 반교환하는 스칼라장으로 적은 것이 유령이고 \(\mathcal L_{\mathrm{gh}} = -\partial^\mu\bar c^a(D_\mu c)^a\)다.</li>
+      <li><b>규칙</b>: 3-글루온 \(gf^{abc}[(q - p)_\rho\eta_{\mu\nu} + \cdots]\)(모두 들어옴), 유령 \(-gf^{abc}q^\mu\)(\(q\)는 나가는 유령), 쿼크 \(ig\gamma^\mu T^a\), 유령 고리마다 \(-1\). 부호는 가로 조건으로 확인한다.</li>
+      <li><b>색 인자</b>: \(C_F = \tfrac{N^2 - 1}{2N}\), \(C_A = N\), \(T_F = \tfrac12\). \(T^aT^bT^a = (C_F - \tfrac12C_A)T^b\), \(f^{abc}T^bT^c = \tfrac i2C_AT^a\).</li>
+      <li><b>유니타리성</b>: \(k_{1\mu}\mathcal M^{\mu\nu} = -\mathcal Gk_2^\nu\)이고 물리적 편극의 합은 \(\mathcal M^{\mu\nu}\mathcal M^*_{\mu\nu} - 2\lvert\mathcal G\rvert^2\)이다. 유령 고리의 \(-1\)이 비물리적 글루온 쌍의 확률을 정확히 뺀다.</li>
+      <li><b>글루온 자체 에너지</b>: 글루온 고리 \((\tfrac{19}{12}, -\tfrac{11}6)\)과 유령 고리 \((\tfrac1{12}, \tfrac16)\)을 더해야 가로 \(\tfrac53(k^2\eta - kk)\)가 된다. \(Z_3\)는 \(\xi\)에 기대므로 혼자서는 물리가 아니다.</li>
+      <li><b>점근적 자유</b>: \(\beta = -\tfrac{g^3}{16\pi^2}\big(\tfrac{11}3C_A - \tfrac43T_Fn_f\big)\)는 \(\xi\)를 모른다. \(SU(3)\)에서 \(n_f \le 16\)이면 \(\alpha_s\)가 높은 에너지에서 0으로 간다. \(\alpha_s(10\ \text{GeV}) = 0.173\), \(\alpha_s(1\ \text{TeV}) = 0.088\)이다.</li>
     </ol>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>그 책의 22장은 이 장의 <a class="ref" href="#thm-faddeev-popov"></a>과 식 <a class="ref" href="#eq-ghost-lagrangian"></a>에서 출발해 글루온과 유령에 모두 조절 함수를 붙인다. 조절 함수는 게이지 대칭을 깨뜨리므로 8절의 가로 조건에 고칠 항이 생긴다. 1루프의 \(\tfrac{11}3\)은 그 방법에서도 같은 값으로 나와야 하고, 이것이 첫 시험이다.</p></div>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>그 책의 4장은 중력장의 게이지 고정에 <a class="ref" href="#thm-faddeev-popov"></a>을 쓴다. 좌표 변환이 게이지 변환이므로 \(\theta^a\) 대신 벡터가 들어가고, 유령도 벡터장이 된다. 좌표 변환도 서로 교환하지 않으므로 행렬식은 중력장에 기대고, 유령을 뺄 수 없다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 비가환 게이지 이론에서 게이지 불변인 것은?</p><div class="opts">
+        <button class="opt">\(F^a_{\mu\nu}\)</button>
+        <button class="opt">\(A^a_\mu A^{a\mu}\)</button>
+        <button class="opt" data-correct>\(F^a_{\mu\nu}F^{a\mu\nu}\)</button>
+        <button class="opt">\(\bar\psi\gamma^\mu T^a\psi\)</button>
+      </div><div class="quiz-exp">\(F_{\mu\nu} \to UF_{\mu\nu}U^{-1}\)이므로 대각합을 한 것만 불변이다. 색 전류 \(\bar\psi\gamma^\mu T^a\psi\)도 \(F\)처럼 색 공간에서 돌아간다.</div></div>
+      <div class="quiz-q"><p>2. QED에서 유령을 쓰지 않아도 되는 까닭은?</p><div class="opts">
+        <button class="opt">광자에 질량이 없어서</button>
+        <button class="opt" data-correct>행렬식이 장에 기대지 않는 상수라서</button>
+        <button class="opt">게이지를 고정할 필요가 없어서</button>
+        <button class="opt">전자가 페르미온이라서</button>
+      </div><div class="quiz-exp">\(f^{abc} = 0\)이면 \(\partial^\mu D_\mu = \partial^2\)이고, 상수는 기댓값의 비에서 지워진다. 게이지 고정은 QED에도 필요하다.</div></div>
+      <div class="quiz-q"><p>3. 3-글루온 꼭짓점의 부호만 뒤집고 나머지 규칙을 그대로 두면?</p><div class="opts">
+        <button class="opt">결합 상수의 부호 약속이 바뀔 뿐 답은 같다</button>
+        <button class="opt" data-correct>\(q\bar q \to gg\)에서 T와 U가 남긴 항을 S가 지우지 못한다</button>
+        <button class="opt">\(gg \to gg\)의 트리 진폭만 바뀐다</button>
+        <button class="opt">글루온 자체 에너지의 부호가 바뀐다</button>
+      </div><div class="quiz-exp">\(g \to -g\)는 모든 홀수 차 꼭짓점의 부호를 함께 바꾸는 것이다. 하나만 바꾸면 게이지 대칭이 깨진다. 자체 에너지에는 이 꼭짓점이 두 번 들어가 부호가 그대로다.</div></div>
+      <div class="quiz-q"><p>4. \(SU(3)\)에서 \(T^aT^bT^bT^a\)의 대각합은?</p><div class="opts">
+        <button class="opt">\(\tfrac43\)</button>
+        <button class="opt">\(4\)</button>
+        <button class="opt" data-correct>\(\tfrac{16}3\)</button>
+        <button class="opt">\(-\tfrac23\)</button>
+      </div><div class="quiz-exp">\(T^bT^b = C_F\), \(T^aT^a = C_F\)이므로 \(3C_F^2 = 3\cdot\tfrac{16}9 = \tfrac{16}3\)이다. \(-\tfrac23\)은 순서가 엇갈린 \(T^aT^bT^aT^b\)의 값이다.</div></div>
+      <div class="quiz-q"><p>5. 나가는 글루온 둘의 편극 합을 모두 \(\eta_{\mu\nu}\)로 바꾸면 \(q\bar q \to gg\)의 단면적은?</p><div class="opts">
+        <button class="opt" data-correct>실제보다 크게 나온다</button>
+        <button class="opt">실제보다 작게 나온다</button>
+        <button class="opt">그대로다</button>
+        <button class="opt">게이지 매개변수에 기댄다</button>
+      </div><div class="quiz-exp">\(\mathcal M^{\mu\nu}\mathcal M^*_{\mu\nu}\)는 물리적인 합보다 \(2\lvert\mathcal G\rvert^2\)만큼 크다. 글루온이 하나만 나가는 반응에서는 그대로 바꾸어도 된다.</div></div>
+      <div class="quiz-q"><p>6. \(\xi = \tfrac{13}3\)에서는 글루온 고리와 유령 고리의 합에 극이 없다. 쿼크가 없을 때 이 게이지에서 \(\beta\) 함수는?</p><div class="opts">
+        <button class="opt">0이다</button>
+        <button class="opt">부호가 바뀐다</button>
+        <button class="opt" data-correct>\(\xi = 1\)과 같다</button>
+        <button class="opt">정의되지 않는다</button>
+      </div><div class="quiz-exp">\(Z_3\)의 몫이 \(\tilde Z_1\)과 \(\tilde Z_2\)로 옮겨 갈 뿐이다. \(-\tfrac\xi2 - \tfrac{3 - \xi}4 = -\tfrac{13}6 + \tfrac13 = -\tfrac{11}6\)으로 \(Z_g\)는 같다.</div></div>
     </div>
   </section>
 
+
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-translate-three-gluon" data-level="1"><p>\((+,-,-,-)\) 계량을 쓰는 글에 다음 규칙이 있다. \(D_\mu = \partial_\mu - ig_*A^a_\mu T^a\), 쿼크-글루온 \(ig_*\gamma^\mu T^a\), 3-글루온(모두 들어옴) \(g_*f^{abc}[g^{\mu\nu}(p - q)^\rho + \cdots]\), 유령 \(-g_*f^{abc}q^\mu\). 이 책의 3-글루온은 \(gf^{abc}[\eta_{\mu\nu}(q - p)_\rho + \cdots]\)로 괄호의 부호가 반대다. 두 규칙은 같은가? \(g_*\)와 \(g\)의 관계, 계량, 편극의 지수를 세어 답하라.</p>
+      <details class="sol"><summary>풀이</summary><p>같다. 위 첨자의 벡터 \(A^\mu\), \(p^\mu\), \(\varepsilon^\mu\)는 두 관례에서 같고, 아래 첨자는 부호가 반대다. \(\partial_\mu\)는 같으므로 \(g_*A_\mu^{(*)} = gA_\mu\)에서 \(g_* = -g\)다.</p>
+        <p>꼭짓점은 편극 \(\varepsilon_\mu\)와 곱한 값으로 견준다. 쿼크에서는 \(g_*\)의 \(-1\)과 \(\varepsilon_\mu\)의 \(-1\)이 곱해져 \(+ig\gamma^\mu T^a\varepsilon_\mu\)다. 3-글루온에서는 \(g_*\), \(g^{\mu\nu}\), 아래 첨자의 편극 셋이 모두 부호를 바꾸므로 \((-1)^5 = -1\)이고, 이것이 \(p - q\)를 \(q - p\)로 바꾼다. 유령에서는 \(g_*\)와 편극 하나로 \((-1)^2 = +1\)이라 그대로다. 꼭짓점 하나의 꼴만 보고 어느 쪽이 틀렸다고 말할 수 없다.</p></details>
+    </div>
+    <div class="prob" id="prob-adjoint-commutator" data-level="1"><p>(가) 식 <a class="ref" href="#eq-adjoint-derivative-components"></a>에서 \([D_\mu, D_\nu]^{ac} = gf^{abc}F^b_{\mu\nu}\)임을 보여라. 어디에 야코비 항등식을 쓰는가? (나) \(D_\nu D_\mu F^{\mu\nu} = 0\)을 보여라.</p>
+      <details class="sol"><summary>풀이</summary><p>(가) \((\mathsf F_b)^{ac} = f^{abc}\)라는 행렬을 쓰면 \(D_\mu = \partial_\mu + gA^b_\mu\mathsf F_b\)이고</p>
+        <div class="formula">\[ \begin{aligned} [D_\mu, D_\nu] = {}&g(\partial_\mu A^b_\nu - \partial_\nu A^b_\mu)\mathsf F_b \\ &+ g^2A^b_\mu A^e_\nu[\mathsf F_b, \mathsf F_e] \end{aligned} \]</div>
+        <p>이다. 야코비 항등식은 \([\mathsf F_b, \mathsf F_e] = f^{bed}\mathsf F_d\)와 같은 말이다. \(f^{bed} = f^{dbe}\)이므로 둘을 모으면 \(g\mathsf F_d(\partial_\mu A^d_\nu - \partial_\nu A^d_\mu + gf^{dbe}A^b_\mu A^e_\nu) = gF^d_{\mu\nu}\mathsf F_d\)다.</p>
+        <p>(나) \(F^{\mu\nu}\)이 반대칭이므로 왼쪽은 \(\tfrac12[D_\nu, D_\mu]F^{\mu\nu}\)이고, (가)에서 \(\tfrac12gf^{abc}F^b_{\nu\mu}F^{c\mu\nu}\)다. \(F^b_{\nu\mu}F^{c\mu\nu}\)는 \(b, c\)에 대칭, \(f^{abc}\)는 반대칭이라 0이다.</p></details>
+    </div>
+    <div class="prob" id="prob-universality-three-gluon" data-level="1"><p>9절의 표에서 (가) \(Z_1/Z_2 = \tilde Z_1/\tilde Z_2\)를 모든 \(\xi\)에서 확인하라. (나) 3-글루온 꼭짓점의 상수 \(Z_{3g}\)를 계산하지 않고 예측하라. (다) 어느 \(\xi\)에서 \(Z_1 = Z_2\)가 되는가? 그때 이론은 QED와 같은가? (라) \(Z_2\)에 \(C_F\)가 나오는 까닭을 쿼크 자체 에너지의 도형에서 말하라.</p>
+      <details class="sol"><summary>풀이</summary><p>공통 인수 \(\tfrac{g^2}{8\pi^2\varepsilon}\)를 떼고 적는다. (가) 왼쪽은 \(-\xi C_F - \tfrac{3 + \xi}4C_A + \xi C_F = -\tfrac{3 + \xi}4C_A\), 오른쪽은 \(-\tfrac\xi2C_A - \tfrac{3 - \xi}4C_A = -\tfrac{3 + \xi}4C_A\)다. 쿼크의 표현이 무엇이든 \(C_F\)가 지워진다.</p>
+        <p>(나) \(Z_{3g} = Z_3\tilde Z_1/\tilde Z_2\)이므로</p>
+        <div class="formula">\[ \begin{aligned} &\big(\tfrac{13}6 - \tfrac\xi2 - \tfrac{3 + \xi}4\big)C_A - \tfrac43T_Fn_f \\ &= \big(\tfrac{17}{12} - \tfrac{3\xi}4\big)C_A - \tfrac43T_Fn_f \end{aligned} \]</div>
+        <p>이다. 글루온과 유령의 삼각형 도형을 직접 계산해도 \(C_A\)의 계수가 이 값이다(\(\xi = 0, 1, 3\)에서 수치로 확인했다).</p>
+        <p>(다) \(\xi = -3\)이다. 이때 \(Z_g = Z_3^{-1/2}\)이 되어 꼭짓점을 볼 필요가 없다는 점은 QED를 닮았다. \(Z_3 = 1 + \tfrac{11}3C_A - \cdots\)로 \(\beta\) 함수를 혼자 정한다. 그러나 다른 항등식은 여전히 비가환의 것이고, 가중치 \(e^{-iw^2/2\xi}\)의 부호가 바뀐 형식적인 게이지다.</p>
+        <p>(라) 쿼크가 글루온 \(a\)를 내고 같은 \(a\)를 다시 흡수하므로 색은 \(T^aT^a = C_F\mathbf 1\)이다. 나머지는 QED의 전자 자체 에너지와 같아서 \(e^2\)을 \(g^2C_F\)로 바꾸면 된다.</p></details>
+    </div>
+    <div class="prob" id="prob-quark-free-window" data-level="1"><p>(가) \(SU(N)\)에서 점근적 자유가 남는 맛깔 수의 한계를 구하고 \(N = 2, 3\)의 값을 적어라. (나) 쿼크가 없는 \(SU(3)\)에서 어느 눈금의 \(\alpha_s\)가 0.3이면, 0.1이 되는 눈금은 몇 배인가? (다) \(n_f = 3\), \(\Lambda = 143\ \text{MeV}\)에서 1루프의 \(\alpha_s\)가 1이 되는 \(\mu\)는?</p>
+      <details class="sol"><summary>풀이</summary><p>(가) \(b_0 = \tfrac{11}3N - \tfrac23n_f > 0\)에서 \(n_f < \tfrac{11}2N\)이다. \(SU(2)\)에서 10, \(SU(3)\)에서 16까지다.</p>
+        <p>(나) \(b_0 = 11\)이므로 \(\ln\tfrac{\mu_2}{\mu_1} = \tfrac{2\pi}{11}\big(\tfrac1{0.1} - \tfrac1{0.3}\big) = 3.81\), 곧 45배다.</p>
+        <p>(다) \(b_0 = 9\)이므로 \(\mu = \Lambda e^{2\pi/9} = 2.01\,\Lambda = 287\ \text{MeV}\)다. 이 근처에서 1루프 식은 이미 믿을 수 없다. 강입자의 크기가 \(\hbar c/\Lambda \approx 1\ \text{fm}\) 안팎인 것과 눈금이 맞는다는 정도만 말할 수 있다.</p></details>
+    </div>
+    <div class="prob" id="prob-axial-gauge-ghost" data-level="2"><p>상수 벡터 \(n^\mu\)로 \(n\cdot A^a = 0\)이라는 축 게이지를 고른다(\(w\)로 평균하지 않는다). (가) \(\Delta[A]\)가 상수임을 보여라. (나) 전파 함수의 분자가</p>
+      <div class="formula">\[ N_{\mu\nu} = \eta_{\mu\nu} - \frac{n_\mu k_\nu + k_\mu n_\nu}{n\cdot k} + \frac{n^2k_\mu k_\nu}{(n\cdot k)^2} \]</div>
+      <p>이다. \(n^\mu N_{\mu\nu} = 0\)을 확인하고, \(k^2 = 0\)에서 편극이 몇 개인지 대각합으로 세어라. (다) 유령이 없는데 왜 늘 이 게이지를 쓰지 않는가?</p>
+      <details class="sol"><summary>풀이</summary><p>(가) 조건의 변분은 \(n^\mu(D_\mu\theta)^a = n\cdot\partial\,\theta^a + gf^{abc}(n\cdot A^b)\theta^c\)다. 델타 함수가 \(n\cdot A = 0\)으로 만들므로 \(\Delta = \det(n\cdot\partial)\)이고 \(A\)가 없다. 유령은 글루온과 떨어진다.</p>
+        <p>(나) \(n^\mu N_{\mu\nu} = n_\nu - \tfrac{n^2k_\nu}{n\cdot k} - n_\nu + \tfrac{n^2k_\nu}{n\cdot k} = 0\)이다. \(\eta^{\mu\nu}N_{\mu\nu} = 4 - 2 + \tfrac{n^2k^2}{(n\cdot k)^2}\)이므로 \(k^2 = 0\)에서 2다. \(k^\mu N_{\mu\nu} = 0\)도 이때 성립한다. 물리적인 편극 둘만 나르므로 유령이 뺄 것이 없다.</p>
+        <p>(다) 값은 다른 곳에서 치른다. \(1/(n\cdot k)\)은 \(k^2 \ne 0\)에서도 발산하여 적분의 뜻을 따로 정해야 하고, \(n^\mu\)가 로런츠 대칭을 깨뜨려 반대항의 꼴이 늘어난다. 유령은 로런츠 대칭을 눈에 보이게 지키는 값이라고 볼 수 있다.</p></details>
+    </div>
+    <div class="prob" id="prob-gluon-loop-all-dimensions" data-level="2"><p>식 <a class="ref" href="#eq-gluon-loop-numerator"></a>과 유령 고리를 \(d\)를 그대로 둔 채 적분하여, 글루온과 유령의 합이</p>
+      <div class="formula" id="eq-gluon-self-energy-exact">\[ \begin{aligned} \Pi_{\mu\nu} = {}&g^2C_A\,\frac{3d - 2}{2(d - 1)}\,B_0(k^2) \\ &\times(k^2\eta_{\mu\nu} - k_\mu k_\nu) \end{aligned} \]</div>
+      <p>임을 보여라. \(B_0 = \int_0^1dx\,I_2(Xk^2)\)이다. \(d \to 4\)에서 유한한 부분도 구하라.</p>
+      <details class="sol"><summary>풀이</summary><p>\(\int\tfrac{\ell_\mu\ell_\nu}{(\ell^2 + D)^2} = -\tfrac{D}{d - 2}I_2\eta_{\mu\nu}\), \(\int\tfrac{\ell^2}{(\ell^2 + D)^2} = -\tfrac{d\,D}{d - 2}I_2\)다. \(\tfrac12N\)과 유령의 \(-\ell_\mu\ell_\nu + Xk_\mu k_\nu\)를 더하면 \(I_2\)의 계수는</p>
+        <div class="formula">\[ \begin{aligned} k^2\eta_{\mu\nu}&: \ \tfrac52 - \frac{4d - 6}{d - 2}X \\ k_\mu k_\nu&: \ \tfrac{d - 6}2 - 2(d - 2)X \end{aligned} \]</div>
+        <p>이다. \(I_2 \propto X^{d/2 - 2}\)로 잰 \(X\)의 평균은 \(s = \tfrac d2 - 2\)일 때 \(\int_0^1X^sdx = \tfrac{\Gamma(s + 1)^2}{\Gamma(2s + 2)}\)의 비로</p>
+        <div class="formula">\[ \langle X\rangle = \frac{s + 1}{2(2s + 3)} = \frac{d - 2}{4(d - 1)} \]</div>
+        <p>이다. 넣으면 첫 줄은 \(\tfrac52 - \tfrac{2d - 3}{2(d - 1)} = \tfrac{3d - 2}{2(d - 1)}\), 둘째 줄은 \(\tfrac{(d - 6)(d - 1) - (d - 2)^2}{2(d - 1)} = -\tfrac{3d - 2}{2(d - 1)}\)다. 모든 \(d\)에서 가로다.</p>
+        <p>\(d = 4 - \varepsilon\)에서 계수는 \(\tfrac53 + \tfrac\varepsilon{18}\)이고 \(16\pi^2B_0 = \tfrac2\varepsilon - \ln\tfrac{k^2}{\mu^2} + 2\)이므로, 곱하면 \(\tfrac53\big(\tfrac2\varepsilon - \ln\tfrac{k^2}{\mu^2}\big) + \tfrac{10}3 + \tfrac19\)이다. 유한한 상수는 \(\tfrac{31}9\)다(\(\overline{\mathrm{MS}}\)의 \(\mu\), \(\xi = 1\)).</p></details>
+    </div>
+    <div class="prob" id="prob-landau-ghost-vertex" data-level="2"><p>란다우 게이지 \(\xi = 0\)에서 (가) 유령-글루온 꼭짓점의 모든 고리 도형에 들어오는 유령의 운동량 \(p\)와 나가는 유령의 운동량 \(q\)가 인수로 나옴을 보여라. (나) 겉보기 발산 차수를 세어 \(\tilde Z_1 = 1\)임을 말하라. (다) 9절의 표로 \(\beta\)를 다시 구하라. (→ 『함수적 재규격화군』 22장)</p>
+      <details class="sol"><summary>풀이</summary><p>(가) 나가는 쪽은 규칙에서 바로 \(q^\mu\)가 나온다. 들어오는 쪽의 첫 꼭짓점에서는 안쪽 글루온 \(\ell\)을 만나 \((p + \ell)^\mu\)가 되지만, 란다우 게이지의 글루온 선은 \(\ell_\mu\)와 곱하면 0이므로 \(p^\mu\)만 남는다.</p>
+        <p>(나) 바깥 선이 셋이면 차원을 세어 \(4 - 3 = 1\)이다. 인수 \(q\)와 \(p\)가 밖으로 나가면 둘이 줄어 \(-1\)이 된다. 안쪽의 부분 발산을 빼고 나면 수렴하므로 이 꼭짓점에는 반대항이 필요 없다. 모든 차수에서 그렇다.</p>
+        <p>(다) \(Z_g = \tilde Z_2^{-1}Z_3^{-1/2}\)이고 계수는 \(-\tfrac34C_A - \tfrac12\cdot\tfrac{13}6C_A + \tfrac23T_Fn_f = -\tfrac{11}6C_A + \tfrac23T_Fn_f\)다. 꼭짓점을 계산하지 않고 전파 함수 둘만으로 결합의 흐름을 얻는다. 『함수적 재규격화군』 22장에서 전파 함수의 흐름만 푸는 어림이 이 성질에 기댄다.</p></details>
+    </div>
+    <div class="prob" id="prob-code-ghost-unitarity" data-level="2"><p>[코드] 질량 없는 \(q\bar q \to gg\)의 세 도형을 행렬로 만들고, 스핀과 색을 더한 \(\tfrac1{36}\sum\lvert\mathcal M\rvert^2/g^4\)을 90도, 60도, 30도에서 구하라. 편극 합을 \(\eta\)로 한 것과 식 <a class="ref" href="#eq-transverse-projector-pair"></a>의 \(P\)로 한 것을 견주고, 차이가 \(\tfrac43tu/s^2\)인지 확인하라.</p>
+      <details class="sol"><summary>풀이</summary><p>\(f^{abc}T^c = -i[T^a, T^b]\)로 S를 T와 U의 색에 나누어 담으면 색은 \(\tfrac{16}3\)과 \(-\tfrac23\) 둘만 필요하다.</p>
+        <pre><code class="language-python">import numpy as np
+# 계량 (-,+,+,+). q(p1) qbar(p2) -&gt; g(k1, a) g(k2, b), 쿼크 질량 0
+s0, Z2 = np.eye(2), np.zeros((2, 2))
+sig = [np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]),
+       np.diag([1, -1])]
+gam = np.array([np.block([[Z2, s0], [s0, Z2]])]
+               + [np.block([[Z2, s], [-s, Z2]]) for s in sig])
+eta = np.diag([-1.0, 1, 1, 1])
+for m in range(4):
+    for n in range(4):
+        anti = gam[m] @ gam[n] + gam[n] @ gam[m]
+        assert np.allclose(anti, -2 * eta[m, n] * np.eye(4))
+slash = lambda p: np.einsum('mxy,m-&gt;xy', gam, eta @ p)
+dot = lambda a, b: a @ eta @ b
+
+def pieces(p1, p2, k1, k2, three):  # i M = (색) x (행렬 [mu, nu])
+    S = lambda p: 1j * slash(p) / dot(p, p)
+    K = k1 + k2
+    t = -np.einsum('nxy,yz,mzw-&gt;mnxw', gam, S(p1 - k1), gam)
+    u = -np.einsum('mxy,yz,nzw-&gt;mnxw', gam, S(p1 - k2), gam)
+    V = (np.einsum('n,sm-&gt;smn', -k1 - K, eta)
+         + np.einsum('s,mn-&gt;smn', k1 - k2, eta)
+         + np.einsum('m,ns-&gt;smn', K + k2, eta))
+    low = np.einsum('sr,rxy-&gt;sxy', eta, gam)
+    s = np.einsum('sxy,smn-&gt;mnxy', low, V) / dot(K, K) * three
+    return t, u, s                  # 색: T^bT^a, T^aT^b, f^abc T^c
+
+def summed(A, B, p1, p2, P):        # 스핀 합 tr[p2 A p1 Bbar] P P
+    bar = np.einsum('xy,mnzy,zw-&gt;mnxw', gam[0], B.conj(), gam[0])
+    tr = np.einsum('xy,mnyz,zw,rswx-&gt;mnrs',
+                   slash(p2), A, slash(p1), bar)
+    return np.einsum('mnrs,mr,ns', tr, P, P).real
+
+def average(th, P='eta', three=1):
+    p1, p2 = np.array([1.0, 0, 0, 1]), np.array([1.0, 0, 0, -1])
+    n = np.array([np.sin(th), 0, np.cos(th)])
+    k1, k2 = np.r_[1, n], np.r_[1, -n]
+    t, u, s = pieces(p1, p2, k1, k2, three)
+    a, b = t + 1j * s, u - 1j * s       # f^abc T^c = -i[T^a, T^b]
+    d, f = eta @ k1, eta @ k2
+    Q = eta - (np.outer(d, f) + np.outer(f, d)) / dot(k1, k2)
+    Q = eta if P == 'eta' else Q
+    args = (p1, p2, Q)
+    tot = 16/3 * (summed(a, a, *args) + summed(b, b, *args))
+    return (tot - 2 * 2/3 * summed(a, b, *args)) / 36
+
+for deg in (90, 60, 30):
+    th = np.radians(deg)
+    full, phys = average(th), average(th, 'phys')
+    t, u = (1 - np.cos(th)) / 2, (1 + np.cos(th)) / 2   # -t/s, -u/s
+    print(f'{deg} deg: eta {full:.4f}, 물리적 편극 {phys:.4f}, '
+          f'차 {full - phys:.4f}')
+    assert abs(full - phys - 4/3 * t * u) &lt; 1e-12
+    good = (32/(27 * t * u) - 8/3) * (t**2 + u**2)
+    assert abs(phys - good) &lt; 1e-12</code></pre>
+      <pre class="code-out"><code>90 deg: eta 1.3704, 물리적 편극 1.0370, 차 0.3333
+60 deg: eta 2.5340, 물리적 편극 2.2840, 차 0.2500
+30 deg: eta 14.3426, 물리적 편극 14.2593, 차 0.0833</code></pre>
+        <p>\(P\)로 구한 값은 식 <a class="ref" href="#eq-qqbar-gg-square"></a>와 맞고, 차이는 <a class="ref" href="#ex-ghost-share-ninety"></a>에서 구한 \(2\lvert\mathcal G\rvert^2\)이다. 앞쪽으로 갈수록 전체는 커지고 유령의 몫은 작아진다.</p></details>
+    </div>
+    <div class="prob" id="prob-ghost-vertex-loop" data-level="3"><p>파인만 게이지에서 \(\tilde Z_1\)을 구한다. 들어오는 유령(색 \(c\))의 운동량을 0으로, 글루온 \((b\mu)\)과 나가는 유령(색 \(a\))의 운동량을 \(q\)로 놓는다. 극은 이렇게 골라도 같다. 도형은 둘이다. (가) 바깥 글루온이 유령 선에 붙는 것. (나) 바깥 글루온이 안쪽 글루온에 붙는 것. 각각 트리 꼭짓점의 \(+\tfrac18C_A\)배와 \(+\tfrac38C_A\)배(공통 인수 \(\tfrac{g^2}{16\pi^2}\tfrac2\varepsilon\))임을 보이고 \(\tilde Z_1\)과 \(\beta\)를 구하라.</p>
+      <details class="sol"><summary>풀이</summary><p>두 도형 모두 선이 셋이라 \((-i)^3 = i\)이고 윅 회전의 \(i\)를 곱해 \(-1\)이다. 극은 큰 \(\ell\)에서 \(\ell_\alpha\ell_\beta \to \tfrac14\ell^2\eta_{\alpha\beta}\), \(\int\tfrac1{\ell^4} \to \tfrac1{16\pi^2}\tfrac2\varepsilon\)로 읽는다.</p>
+        <p>(가) 들어온 유령이 글루온 \(\ell\)을 흡수해 \(\ell\)이 되고, 바깥 글루온을 만나 \(\ell + q\)가 되고, \(\ell\)을 내놓고 \(q\)로 나간다. 꼭짓점의 곱은 \(-g^3f^{edc}f^{hbe}f^{adh}(\ell\cdot q)(\ell + q)^\mu\)이고, 색은 \(f^{adh}f^{hbe}f^{edc} = -\tfrac12C_Af^{abc}\)다. 모으면</p>
+        <div class="formula">\[ \begin{aligned} &(-1)(-g^3)\big(-\tfrac12C_Af^{abc}\big)\tfrac14q^\mu \\ &= \tfrac18g^2C_A\,\big(-gf^{abc}q^\mu\big) \end{aligned} \]</div>
+        <p>이다.</p>
+        <p>(나) 유령이 글루온 \((d, \alpha)\)에서 \(\ell\)을, \((h, \beta)\)에서 \(q - \ell\)을 받는다. 3-글루온 꼭짓점은 \(gf^{bdh}\)와 대괄호이고, 유령 꼭짓점의 \(\ell^\alpha q^\beta\)를 곱한 대괄호의 \(\ell^2\) 차수는</p>
+        <div class="formula">\[ \begin{aligned} &-(\ell\cdot q)\ell_\mu + 2(\ell\cdot q)\ell_\mu - \ell^2q_\mu \\ &\to -\tfrac34\ell^2q_\mu \end{aligned} \]</div>
+        <p>이다. 색은 \(f^{edc}f^{ahe}f^{bdh} = -\tfrac12C_Af^{abc}\)이므로 \((-1)g^3\big(-\tfrac12C_Af^{abc}\big)\big(-\tfrac34\big)q^\mu = \tfrac38g^2C_A(-gf^{abc}q^\mu)\)다.</p>
+        <p>합은 \(+\tfrac12C_A\)이고 반대항이 이것을 지우므로 \(\tilde Z_1 = 1 - \tfrac{g^2C_A}{16\pi^2\varepsilon}\)이다. \(\tilde Z_2\)와 식 <a class="ref" href="#eq-yang-mills-z3-feynman-gauge"></a>을 식 <a class="ref" href="#eq-bare-coupling-three-ways"></a>에 넣으면 \(Z_g - 1 = -\tfrac{g^2}{8\pi^2\varepsilon}\big(\tfrac{11}6C_A - \tfrac23T_Fn_f\big)\)이고 식 <a class="ref" href="#eq-yang-mills-beta-function"></a>가 나온다.</p></details>
+    </div>
+    <div class="prob" id="prob-code-four-gluon" data-level="3"><p>[코드] \(SU(2)\)의 \(gg \to gg\) 트리 진폭을 만들고 4-글루온 꼭짓점에 수 \(c_4\)를 곱해 둔다. 글루온 셋에는 가로 편극을, 하나에는 그 운동량을 넣는다. (가) 진폭이 0이 되는 \(c_4\)를 찾아라. (나) 이때 유령의 항이 왜 나타나지 않는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <pre><code class="language-python">import itertools
+import numpy as np
+# 계량 (-,+,+,+), g = 1, SU(2): f_abc = eps_abc. 운동량은 모두 들어온다
+eta = np.diag([-1.0, 1, 1, 1])
+f = np.zeros((3, 3, 3))
+for p in itertools.permutations(range(3)):
+    f[p] = np.linalg.det(np.eye(3)[list(p)])
+
+def V3(p, q, r):                        # 위 지수 세 개 [mu, nu, rho]
+    return (np.einsum('r,mn-&gt;mnr', q - p, eta)
+            + np.einsum('m,nr-&gt;mnr', r - q, eta)
+            + np.einsum('n,rm-&gt;mnr', p - r, eta))
+
+ff = np.einsum('abe,cde-&gt;abcd', f, f)
+gg = np.einsum('mr,ns-&gt;mnrs', eta, eta)
+V4 = 0                                  # 세 쌍을 차례로 더한다
+for c in ('abcdmnrs', 'acbdmrns', 'adbcmsnr'):
+    x = np.einsum('abcd,mnrs-&gt;abcdmnrs', ff, gg)
+    x = x - np.einsum('abcdmnsr-&gt;abcdmnrs', x)
+    V4 = V4 - 1j * np.einsum(c + '-&gt;abcdmnrs', x)
+
+def amplitude(k, e, c4):                # e는 아래 지수의 편극 넷
+    out = c4 * np.einsum('abcdmnrs,m,n,r,s-&gt;abcd', V4, *e)
+    for i, j, m, n in ((0, 1, 2, 3), (0, 2, 1, 3), (0, 3, 1, 2)):
+        P = k[i] + k[j]
+        v = np.einsum('mnr,m,n-&gt;r', V3(k[i], k[j], -P), e[i], e[j])
+        w = np.einsum('mnr,m,n-&gt;r', V3(k[m], k[n], P), e[m], e[n])
+        col = np.transpose(ff, np.argsort((i, j, m, n)))
+        out = out - 1j * (v @ eta @ w) / (P @ eta @ P) * col
+    return out
+
+t = 0.9
+n1, n2 = np.array([0, 0, 1.0]), np.array([np.sin(t), 0, np.cos(t)])
+k = [np.r_[1, n1], np.r_[1, -n1], -np.r_[1, n2], -np.r_[1, -n2]]
+pol = []
+for q in k:                             # 가로 편극 하나씩
+    v = np.cross(q[1:], [0.3, 1.0, 0.2])
+    pol.append(np.r_[0, v / np.linalg.norm(v)])
+long = [eta @ k[0]] + pol[1:]           # 첫 편극을 k로 바꾼다
+print(f'진폭의 크기 {abs(amplitude(k, pol, 1)).max():.4f}')
+for c4 in (0, 0.5, 1, 1.5):
+    print(f'c4 = {c4:.1f}: {abs(amplitude(k, long, c4)).max():.6f}')
+assert abs(amplitude(k, long, 1)).max() &lt; 1e-12</code></pre>
+      <pre class="code-out"><code>진폭의 크기 10.4177
+c4 = 0.0: 0.945359
+c4 = 0.5: 0.472680
+c4 = 1.0: 0.000000
+c4 = 1.5: 0.472680</code></pre>
+        <p>(가) \(c_4 = 1\)에서만 0이다. 남는 값이 \(\lvert1 - c_4\rvert\)에 비례하므로, 3-글루온 꼭짓점과 가로 조건이 4-글루온 꼭짓점의 크기와 부호를 함께 정한다. 스칼라 QED에서 <a href="ch13.html#prob-code-seagull">갈매기 꼭짓점</a>이 정해진 것과 같은 일이다.</p>
+        <p>(나) 나머지 글루온 셋이 모두 물리적이기 때문이다. <a class="ref" href="#thm-ghost-unitarity"></a>의 (가)에서 남은 항은 상대 글루온의 \(k^\nu\)에 비례했고, 그 편극과 곱하면 0이다. 두 글루온에 운동량을 넣으면 0이 아닌 값이 남고, 그것을 유령이 맡는다.</p></details>
     </div>
   </section>
 </main>
