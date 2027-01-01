@@ -1343,6 +1343,8 @@ def scalar(g, Ric, simp=sp.simplify):
 - 2027-01-01, 3·4장: 국소 관성계의 좌표는 3장이 \(X^a\), 4장이 \(y^\alpha\)입니다(그대로 둡니다). \(\gamma_{\text{PPN}}\)은 3장에서만 씁니다.
 - 2027-01-01, 5장: 단면 곡률 \(\mathcal K_{ab} = R^{ab}{}_{ab}\)(합하지 않음. 15장의 \(K_{ij}\)와 다름), 등각 인자 \(\Omega(x)\). 손 계산 5.1과 코드 5.1은 6절에 있습니다.
 - 2027-01-01, 6장: 구속 조건은 위 지수 \(G^{t\nu}\)로 진술합니다. 비기는 반지름 \(r_\Lambda\), 가우스 곡률 \(K_{\mathrm G}\), 구속의 어긋남 \(\mathcal C\), 자유도 \(N\). `calc-vacuum-energy-numbers`의 짝 코드는 `code-vacuum-energy-scales`입니다.
+- 2027-01-01, 5장(검토 반영): \(\Upsilon_\mu = \partial_\mu\ln\Omega\), 측지선 족의 이름표 \(\zeta\)(9장의 \(\zeta = e^\Phi\)와 다름).
+- 2027-01-01, 6장(검토 반영): 멈춘 먼지의 부피가 느는 비율 \(\vartheta\)(\(= 3H\)), 구속의 어긋남 \(\mathcal C = E_{tt}\), \(\mathcal C_i = E_{ti}\).
 - 식 둘을 `,\;\;`로 한 줄에 잇는 것도 `\quad`와 같이 쓰지 않습니다(4장 검토).
 - 2027-01-01, 6장: 수학 상자 6.1 안의 `eq-ricci-divergence`는 예외입니다. 한 조건을 이루는 두 부등식은 한 줄에 적어도 됩니다. 단위 질량당 에너지는 \(\tilde E\)입니다.
 - 2027-01-01, 7장: 작용의 변분 계수 \(E_{\mu\nu}\), 가우스-보네 텐서 \(H_{\mu\nu}\), 곡률 제곱 항의 계수 \(c_1, c_2, c_3\), 등각 변분 \(\omega\). 등각 인자를 곱하기 전의 양은 아래 글자 0(\(g_0\), \(R_0\))으로 적습니다(윗줄은 14장의 배경). 가우스-보네의 수치 확인은 코드 7.2에 있습니다.
@@ -1411,3 +1413,26 @@ def scalar(g, Ric, simp=sp.simplify):
 - 코드: `code-christoffel-from-metric` 4.1, `code-geodesic-integration` 4.2
 - 정의: `def-local-inertial-coordinates` 4.1, `def-minimal-coupling` 4.2
 - 문제: `prob-mercator-map-scale` 4.1, `prob-milne-christoffel` 4.2, `prob-rotating-frame-christoffel` 4.3, `prob-rindler-fall-conserved` 4.4, `prob-static-point-charge` 4.5, `prob-weak-field-light-speed` 4.6, `prob-schwarzschild-radial-equation` 4.7, `prob-code-second-order-metric` 4.8, `prob-code-two-free-falls` 4.9, `prob-conformal-coupling` 4.10
+
+**5장**
+
+- 식: `eq-commutator-local-inertial` 5.1, `eq-riemann-local-inertial` 5.2, `eq-weak-field-tidal-riemann` 5.3, `eq-riemann-component-count` 5.4, `eq-normal-coordinate-metric` 5.5, `eq-normal-volume-element` 5.6, `eq-deviation-vectors` 5.7, `eq-geodesic-deviation` 5.8, `eq-relativistic-tidal-tensor` 5.9, `eq-ricci-and-scalar` 5.10, `eq-dust-volume-ricci` 5.11, `eq-ricci-weyl-decomposition` 5.12, `eq-tidal-tensor-split` 5.13, `eq-weak-field-ricci` 5.14, `eq-small-sphere-area` 5.15, `eq-second-bianchi` 5.16, `eq-contracted-bianchi-ricci` 5.17, `eq-einstein-tensor` 5.18, `eq-einstein-tensor-divergence` 5.19, `eq-einstein-tensor-00` 5.20, `eq-sectional-curvature` 5.21, `eq-sectional-contractions` 5.22, `eq-flrw-sectional` 5.23, `eq-flrw-einstein-tensor` 5.24, `eq-conformal-flat-curvature` 5.25, `eq-maximally-symmetric-lorentzian` 5.26, `eq-de-sitter-hyperboloid` 5.27, `eq-de-sitter-projection-metric` 5.28, `eq-de-sitter-riemann` 5.29, `eq-de-sitter-global` 5.30, `eq-de-sitter-tidal` 5.31, `eq-de-sitter-boost-norm` 5.32, `eq-gauss-bonnet-density` 5.33, `eq-weyl-squared-4d` 5.34, `eq-weyl-squared-general` 5.35, `eq-quadratic-basis-change` 5.36, `eq-maximally-symmetric-quadratic-invariants` 5.37, `eq-quadratic-from-sectional` 5.38, `eq-schwarzschild-kretschmann` 5.39, `eq-gauss-bonnet-chern` 5.40, `eq-warped-sphere-euler` 5.41, `eq-product-spheres-invariants` 5.42
+- 수학 상자: `math-riemann-tensor-summary` 5.1, `math-riemann-symmetries-summary` 5.2, `math-maximally-symmetric-summary` 5.3
+- 예제: `ex-two-dim-static-curvature` 5.1, `ex-fill-riemann-components` 5.2, `ex-read-curvature-from-galaxies` 5.3, `ex-tool-beside-station` 5.4, `ex-weak-field-ricci-weyl` 5.5, `ex-einstein-space-constant` 5.6, `ex-expanding-universe-six-curvatures` 5.7, `ex-de-sitter-killing-vectors` 5.8, `ex-product-of-spheres` 5.9
+- 정리: `thm-riemann-component-count` 5.1, `thm-geodesic-deviation` 5.2, `thm-dust-volume-ricci` 5.3, `thm-einstein-tensor-divergence` 5.4, `thm-gauss-bonnet-chern` 5.5
+- 정의: `def-einstein-tensor` 5.1, `def-de-sitter-hyperboloid` 5.2, `def-curvature-quadratic-invariants` 5.3
+- 손 계산: `calc-sphere-geodesic-deviation` 5.1, `calc-s4-quadratic-invariants` 5.2
+- 코드: `code-riemann-from-metric` 5.1, `code-curvature-invariants` 5.2
+- 문제: `prob-torus-curvature` 5.1, `prob-circumference-measures-radius` 5.2, `prob-vanishing-curvature-universe` 5.3, `prob-tide-at-horizon` 5.4, `prob-equal-spheres-einstein` 5.5, `prob-moving-observer-tides` 5.6, `prob-anti-de-sitter-refocus` 5.7, `prob-riemann-sign-translation` 5.8, `prob-code-plane-wave-invariants` 5.9, `prob-weyl-squared-conformal` 5.10
+
+**6장**
+
+- 식: `eq-energy-density-observer` 6.1, `eq-field-equation-ansatz` 6.2, `eq-ricci-divergence` 6.3, `eq-einstein-combination` 6.4, `eq-einstein-equation` 6.5, `eq-einstein-trace` 6.6, `eq-einstein-equation-trace-reversed` 6.7, `eq-static-weak-metric` 6.8, `eq-newtonian-limit-poisson` 6.9, `eq-rtt-laplacian` 6.10, `eq-static-weak-ricci` 6.11, `eq-static-weak-einstein` 6.12, `eq-poisson-with-pressure` 6.13, `eq-ball-volume-einstein` 6.14, `eq-lovelock-tensor` 6.15, `eq-quadratic-divergence` 6.16, `eq-vacuum-energy-density` 6.17, `eq-effective-cosmological-constant` 6.18, `eq-newtonian-with-lambda` 6.19, `eq-turnaround-radius` 6.20, `eq-lambda-vacuum-curvature` 6.21, `eq-static-lambda-solution` 6.22, `eq-de-sitter-static-patch` 6.23, `eq-static-patch-embedding` 6.24, `eq-static-radial-motion` 6.25, `eq-de-sitter-radial-fall` 6.26, `eq-einstein-constraints` 6.27, `eq-bianchi-split` 6.28, `eq-constraint-propagation` 6.29, `eq-expanding-universe-field-equations` 6.30, `eq-gravity-degrees-of-freedom` 6.31, `eq-perfect-fluid-energy-conditions` 6.32, `eq-einstein-equation-d-dimensions` 6.33, `eq-weak-field-d-dimensions` 6.34, `eq-point-mass-d-dimensions` 6.35, `eq-deficit-angle` 6.36, `eq-newton-constant-dimension` 6.37, `eq-planck-scales` 6.38, `eq-einstein-equation-si` 6.39
+- 수학 상자: `math-einstein-tensor-recap` 6.1
+- 예제: `ex-ricci-proportional-stress` 6.1, `ex-box-of-light-active-mass` 6.2, `ex-earth-radius-excess` 6.3, `ex-ricci-product-candidate` 6.4, `ex-turnaround-radius` 6.5, `ex-de-sitter-free-fall` 6.6, `ex-expanding-universe-constraint` 6.7, `ex-scalar-field-energy-conditions` 6.8, `ex-point-mass-three-dimensions` 6.9, `ex-curvature-of-water` 6.10
+- 공준: `post-einstein-equation`
+- 정리: `thm-newtonian-limit-coupling` 6.1, `thm-lovelock-uniqueness` 6.2, `thm-einstein-constraint-equations` 6.3, `thm-perfect-fluid-energy-conditions` 6.4
+- 손 계산: `calc-newtonian-limit-coupling` 6.1, `calc-vacuum-energy-numbers` 6.2
+- 코드: `code-einstein-tensor-check` 6.1, `code-vacuum-energy-scales` 6.2
+- 정의: `def-cosmological-constant` 6.1, `def-energy-conditions` 6.2
+- 문제: `prob-trace-three-materials` 6.1, `prob-de-sitter-observer-redshift` 6.2, `prob-only-g-tt-slab` 6.3, `prob-domain-wall-and-string` 6.4, `prob-einstein-static-universe` 6.5, `prob-electromagnetic-energy-conditions` 6.6, `prob-code-bianchi-coefficient` 6.7, `prob-code-constraint-violation` 6.8, `prob-dimensionless-g-lambda` 6.9, `prob-zero-point-cutoff` 6.10
