@@ -729,7 +729,7 @@ def leapfrog(dV, q, p, h, n, m=1.0):  # 꼴은 11-0절을 따른다
 
 - 60°에서 \(K(\tfrac12) = 1.685750\), \(E(\tfrac12) = 1.467462\). 작은 진폭 어림 \(\omega \simeq 1 - \theta_0^2/16 = 0.931461\).
 - 분리선: \(p = \pm2\cos(q/2)\), 두르는 넓이 16, \(J_{\mathrm{sx}} = 8/\pi = 2.546479\). 분리선 바로 위의 회전은 \(J \to 4/\pi\)(회전의 작용은 \(\tfrac1{2\pi}\int_0^{2\pi}p\,\mathrm dq\)로 정의하므로 분리선에서 절반으로 뜀).
-- 작은 작용의 급수(9·10장): \(H(J) = -1 + J - \dfrac{J^2}{16} - \dfrac{J^3}{256} - \dfrac{5J^4}{8192} - \dots\), \(\omega(J) = 1 - \dfrac J8 - \dfrac{3J^2}{256} - \dots\). \(J = 0.1\): \(H + 1 = 0.09937103\)(정확한 값과 여덟 자리 일치). \(J = 0.5\): 급수 0.48384410, 정확 0.48384857.
+- 작은 작용의 급수(9·10장): \(H(J) = -1 + J - \dfrac{J^2}{16} - \dfrac{J^3}{256} - \dfrac{5J^4}{8192} - \dots\), \(\omega(J) = 1 - \dfrac J8 - \dfrac{3J^2}{256} - \dots\). \(J = 0.1\): \(H + 1 = 0.09937103\)(정확한 값과 여덟 자리 일치). \(J = 0.5\): 급수 0.48384857, 정확 0.48384410.
 - 줄의 장력(1장): \(\mathcal T = mg(3\cos\theta - 2\cos\theta_0)\). 60°에서 놓으면 바닥에서 \(2mg\), 놓는 순간 \(\tfrac12mg\).
 - 심플렉틱 오일러의 한 걸음 \(p' = p - h\sin q\), \(q' = q + hp'\)는 \(P = hp\), \(\theta = q + \pi\)로 놓으면 **표준 사상**(\(K = h^2\))입니다(6장 8절 → 11장 3절).
 - 진자 사슬의 연속 극한이 사인-고든 방정식이고, 정지한 꺾임의 모양이 분리선입니다(12장 8절).
@@ -866,7 +866,7 @@ def leapfrog(dV, q, p, h, n, m=1.0):  # 꼴은 11-0절을 따른다
   - `calc-double-pendulum-modes`: 같은 \(m\), \(l\)의 이중 진자. \(\mathsf M = ml^2\begin{pmatrix}2&1\\1&1\end{pmatrix}\), \(\mathsf K = mgl\begin{pmatrix}2&0\\0&1\end{pmatrix}\). **기대 값**: \(\omega^2 = (2 \mp \sqrt2)g/l\), \(\omega = 0.765367,\ 1.847759\ \sqrt{g/l}\), 모드 모양 \(\theta_2/\theta_1 = \pm\sqrt2\). 확인: \(\mathsf M\)-직교.
   - `calc-parametric-resonance-growth`: \(\ddot x + \omega_0^2[1 + h\cos((2\omega_0 + \varepsilon_{\mathrm d})t)]x = 0\)을 느리게 변하는 진폭으로. **기대 값**: 성장률 \(s = \tfrac12\sqrt{(h\omega_0/2)^2 - \varepsilon_{\mathrm d}^2}\). \(\omega_0 = 1\), \(h = 0.1\), 정확한 공명에서 \(s = 0.025\), 불안정 띠 \(\lvert\varepsilon_{\mathrm d}\rvert < 0.05\).
 - **코드** `code-small-oscillations`(`numpy sympy`): (1) 라그랑지안의 2차 미분으로 \(\mathsf M\), \(\mathsf K\)를 **조립**하고 \(\mathsf M^{-1}\mathsf K\)의 고유값에서 0.765367, 1.847759. (2) 한 주기(\(\pi\))를 RK4로 적분해 플로케 행렬: \(\det = 1\), \(\operatorname{tr} = -2.0062\), 성장률 0.0250. 띠의 끝(\(\varepsilon_{\mathrm d} = 0.04, 0.06\))에서 \(\lvert\operatorname{tr}\rvert\)가 2보다 큰지 작은지. (3) 넓히기: 양 끝을 고정한 \(N = 8\) 사슬의 진동수가 \(2\omega_0\sin(n\pi/18)\)(0.3473 … 1.9696)인지, 더핑 \(\ddot x + x + 0.1x^3 = 0\)(진폭 1)의 주기 6.060657 → \(\omega = 1.03672\)(1차 1.0375, 2차 \(1 + \tfrac38\epsilon - \tfrac{21}{256}\epsilon^2 = 1.03668\)).
-- **다른 값**: \(N = 3\) 사슬 \(\omega_n = 2\omega_0\sin(n\pi/8) = 0.765367,\ 1.414214,\ 1.847759\)(이중 진자와 **우연히 같은 수**이므로 한 절에 나란히 두지 않음). 카피차 진자(\(g = l = 1\), 받침점 진폭 0.1, 진동수 20): 조건 \(a^2\Omega_{\mathrm d}^2 > 2gl\), 거꾸로 선 평형 둘레의 느린 주기 예측 6.283, 수치 6.27. 라우스 조건 \(\mu_{\mathrm m}(1 - \mu_{\mathrm m}) < \tfrac1{27}\) → \(\mu_{\mathrm m} < 0.038521\)(질량비 24.96 이상).
+- **다른 값**: \(N = 3\) 사슬 \(\omega_n = 2\omega_0\sin(n\pi/8) = 0.765367,\ 1.414214,\ 1.847759\)(이중 진자와 **우연히 같은 수**이므로 한 절에 나란히 두지 않음). 카피차 진자(\(g = l = 1\), 받침점 진폭 0.1, 진동수 20): 조건 \(a^2\Omega_{\mathrm d}^2 > 2gl\), 거꾸로 선 평형 둘레의 느린 주기 예측 6.283, 수치 6.248(작은 진폭), 6.27(진폭 0.1 rad). 라우스 조건 \(\mu_{\mathrm m}(1 - \mu_{\mathrm m}) < \tfrac1{27}\) → \(\mu_{\mathrm m} < 0.038521\)(질량비 24.96 이상).
 - **그림**: 퍼텐셜의 2차 어림, 이중 진자의 두 모드, 사슬의 분산 곡선과 첫 브릴루앙 영역, 회전계 유효 퍼텐셜의 등고선과 다섯 평형점, 매개 공명의 불안정 혀, 진폭-진동수 곡선
 - **증명 수준**: 선형화 A, 고유값 문제는 링크, 영 모드 정리 A(연속 대칭 하나에 영 모드 하나), 사슬의 분산 A, 자이로 항이 있을 때의 안정성 A(2 자유도. 퍼텐셜의 극대가 안정해질 수 있음), 매개 공명 A(첫 띠), 플로케 정리 B, 린드스테트 1차 A·2차는 결과와 코드
 - **연습문제 방향**: 세 원자 분자의 굽힘 없는 모형과 영 모드, 두 진자와 용수철, 감쇠가 있는 모드, 단위 세포에 질량이 둘인 사슬(광학 가지), 푸코 진자를 자이로 항으로, 그네의 매개 공명, `[코드]` 플로케 행렬로 안정 지도, (→ 10장) 영년항, (→ 12장) 연속 극한
@@ -949,7 +949,7 @@ def leapfrog(dV, q, p, h, n, m=1.0):  # 꼴은 11-0절을 따른다
 - **미리 정한 `id`**: `ex-secular-term-naive` · `thm-first-order-averaging` `eq-first-order-averaging` · `eq-homological-equation` `eq-perturbation-generating-function` · `thm-second-order-perturbation` `eq-second-order-perturbation` `calc-quartic-oscillator-perturbation` `calc-pendulum-perturbation-series` · `ex-kepler-precession-averaging` · `def-small-denominator` `eq-resonance-condition` · `thm-resonance-pendulum` `eq-resonance-pendulum-hamiltonian` `eq-resonance-half-width` · `def-diophantine-condition` `thm-kam` · `thm-chirikov-overlap` `eq-chirikov-overlap` · `code-canonical-perturbation`
 - **손 계산**
   - `calc-quartic-oscillator-perturbation`: \(H = \tfrac12p^2 + \tfrac12q^2 + \tfrac14\epsilon q^4\). \(H_1 = J^2\sin^4w\), \(K_1 = \tfrac38J^2\), \(K_2 = -\tfrac{17}{64}J^3\), \(\omega(J) = 1 + \tfrac34\epsilon J - \tfrac{51}{64}\epsilon^2J^2\). **기대 값**(\(\epsilon = 0.1\)): \(J = 0.5\)에서 1차 0.509375, 2차 0.50904297, 정확 0.50906401. \(J = 1\)에서 1.0375, 1.03484375, 1.03515566. 확인: \(J \simeq a^2/2\)로 5장의 \(\tfrac38\epsilon a^2\).
-  - `calc-pendulum-perturbation-series`: 꿰는 예 A. \(-q^4/24\)의 1차가 \(-J^2/16\), \(J^3\)의 계수는 \(q^6/720\)의 1차 \(+\tfrac1{288}\)과 \(q^4\) 항의 2차 \(-\tfrac{17}{2304}\)의 합 \(-\tfrac1{256}\). 9장의 정확한 값과 대조(\(J = 0.5\): 0.48384410 대 0.48384857).
+  - `calc-pendulum-perturbation-series`: 꿰는 예 A. \(-q^4/24\)의 1차가 \(-J^2/16\), \(J^3\)의 계수는 \(q^6/720\)의 1차 \(+\tfrac1{288}\)과 \(q^4\) 항의 2차 \(-\tfrac{17}{2304}\)의 합 \(-\tfrac1{256}\). 9장의 정확한 값과 대조(\(J = 0.5\): 급수 0.48384857 대 정확 0.48384410).
 - **코드** `code-canonical-perturbation`(`sympy numpy scipy`): (1) 푸리에 평균을 SymPy 적분으로 **직접** 해서 \(K_1\), \(S_1\), \(K_2\)를 만드는 함수 → \(\tfrac38J^2\), \(-\tfrac{17}{64}J^3\). (2) 구적과 근 찾기로 정확한 \(E(J)\)를 구해 위 값과 대조. (3) 넓히기: 진자의 급수, 케플러의 \(\beta/r^2\) 섭동에서 \(\langle\delta V\rangle = \beta/ab\)의 \(\ell\) 미분으로 근일점 이동 \(-0.083776\)(3장의 정확한 값 \(-0.082137\)과의 차이가 2차의 크기인지).
 - **그림**: 영년항이 자라는 어림해와 정확한 해, 평균의 뜻(빠른 각을 지움), 공명 근처의 진자 꼴 섬과 폭, 작은 분모의 분포, 깨진 원환면과 살아남은 원환면, 겹치는 두 공명
 - **증명 수준**: 1·2차 공식 A(차수별 식 `eq-homological-equation`을 세우고 평균으로 풂), 공명의 진자 어림 A(공명 각으로 옮기는 정준 변환, 반폭 \(2\sqrt{\epsilon V/\lvert H_0''\rvert}\)), KAM B(조건: 비축퇴 \(\det\partial^2H_0/\partial J^2 \ne 0\), 디오판토스 진동수, 작은 \(\epsilon\), 충분히 매끈한 섭동. 출처는 1-5절의 Pöschel), 네호로셰프 C, 겹침 기준 A(어림이라는 것을 밝힘. 표준 사상에서 \(K \simeq 2.47\), 실제 문턱은 그보다 낮음)
@@ -1216,6 +1216,12 @@ CLAUDE.md 5절의 병렬 집필 절차를 따릅니다. 이 책에 맞춘 내용
 - 긴 RK4 실행은 코드에서 한 번만 합니다(3초 규칙).
 
 **검토에서 더한 것**
+
+- "~만", "~뿐" 같은 진술은 앞 장의 정리와 견줍니다(7장이 베르트랑 정리와 어긋났습니다). 특정한 처음 값에서만 맞는 일치는 일반 검산처럼 적지 않습니다(4장).
+- 측정값과 상수에는 판까지 적습니다(CODATA 2022). arXiv 인용에는 판 번호를 적습니다.
+- 표와 결과 문단의 값은 코드가 `assert`합니다. 60줄 상한을 넘길 것 같으면 결과 문단의 값을 줄입니다.
+- 장 안에서 크기를 견주는 말("h²만큼만 바뀐다")은 무엇이 그렇게 바뀌는지까지 적습니다(5장).
+- 더한 코드 상자: 10장 `code-resonance-overlap`. 용어: 차기(kick), 흐르기(drift), 고친 해밀토니안(modified Hamiltonian). 기호: \(\Psi_h\), \(S_{\mathrm G}\).
 
 (검토에서 나온 공통 규칙을 장 번호와 함께 적습니다.)
 
