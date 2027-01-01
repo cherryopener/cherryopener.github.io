@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>08 페르미온 경로적분 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="반교환하는 수의 적분으로 디랙장의 생성 범함수를 세우고, 유카와 이론의 파인만 규칙과 페르미온 고리의 음의 부호를 유도한 뒤 대각합으로 붕괴율, 산란 진폭, 유효 퍼텐셜의 페르미온 몫을 계산한다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,764 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="qft" data-field="phys" data-chapter="ch08">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">08</span></div>
+    <h1 data-fill="chapter-title">페르미온 경로적분</h1>
+    <p class="lead">5장의 경로적분은 보통의 수를 적분했다. 반교환하는 디랙장을 적분하려면 수부터 바꾸어야 한다. 이 장은 그라스만 <span class="en">(Grassmann)</span> 수의 적분으로 디랙장의 생성 범함수를 세우고, 스칼라와 페르미온이 만나는 유카와 이론의 규칙과 닫힌 고리의 음의 부호를 유도한다. 그 규칙과 대각합으로 붕괴율, 산란 진폭, 유효 퍼텐셜을 끝까지 계산한다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>페르미온 진동자의 경로적분을 세우고, 대각합에서 반주기 조건이, 바닥상태에서 \(i\varepsilon\)의 부호가 나오는 까닭을 설명할 수 있다.</li>
+      <li>그라스만 원천으로 디랙장의 생성 범함수를 계산하고, 미분할 때의 부호를 틀리지 않고 상관 함수를 꺼낼 수 있다.</li>
+      <li>유카와 이론의 도형을 화살표를 거슬러 식으로 옮기고, 닫힌 고리의 \(-1\)과 도형 사이의 상대 부호를 두 가지 방법으로 유도할 수 있다.</li>
+      <li>클리퍼드 대수만으로 대각합과 축약 공식을 증명하고, 스핀 합을 대각합으로 바꾸어 붕괴율과 산란 단면적을 계산할 수 있다.</li>
+      <li>페르미온을 적분해 행렬식을 얻고, 그것이 스칼라의 유효 퍼텐셜을 끌어내리는 크기를 계산할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>이 책 4장의 <a href="ch04.html#thm-dirac-propagator">디랙장의 전파 함수</a>와 5장의 <a href="ch05.html#def-generating-functional-minkowski">생성 범함수</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') 20장의 <a href="../../math-phys-grad/chapters/ch20.html#def-berezin-integral">베레진 적분</a> <span class="en">(Berezin)</span>과 5장의 <a href="../../math-phys-grad/chapters/ch05.html#def-clifford-algebra">클리퍼드 대수</a>, 『양자역학 (대학원)』(줄여서 '양자역학') 15장의 <a href="../../qm-grad/chapters/ch15.html#thm-identical-scattering">같은 입자의 산란</a>. 6·7·9장의 결과는 쓰는 자리에서 링크한다. \(M\)은 스칼라의 질량, \(m\)은 페르미온의 질량이다.</p>
   </header>
 
+
+  <!-- ============================================================ 8.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>그라스만 수와 베레진 적분</h2>
+    <p>격자 위에서 경로적분은 점마다 수를 하나씩 놓고 모든 값을 더하는 일이었다. 디랙장에서는 이 일을 곧바로 할 수 없다. 4장의 연산자 \(\Psi\)는 같은 시각에서 반교환하므로 제곱이 0이고, 보통의 수 가운데 제곱이 0인 것은 0뿐이다. 서로 반교환하는 수를 쓰면 이 성질을 적분 변수에 그대로 넣을 수 있다. 그런 수의 적분과 행렬식은 대학원 수리 20장이 이미 증명했다. 이 절은 그 가운데 쓸 것만 적고, 지수에 \(i\)가 있는 꼴로 옮긴다.</p>
+
+    <div class="box math" id="math-berezin-recap"><div class="box-h">그라스만 수의 적분</div>
+      <p><a href="../../math-phys-grad/chapters/ch20.html#def-grassmann-algebra">그라스만 대수</a>의 생성원은 \(\theta_i\theta_j = -\theta_j\theta_i\)를 만족하고, 특히 \(\theta_i^2 = 0\)이다. 생성원 짝수 개의 곱은 모든 것과 교환한다. 적분은 <a href="../../math-phys-grad/chapters/ch20.html#eq-berezin-rules">베레진의 규칙</a>으로 정한다.</p>
+      <div class="formula">\[ \begin{gathered} \int d\theta\;1 = 0 \\ \int d\theta\;\theta = 1 \end{gathered} \]</div>
+      <p>여러 변수는 안쪽부터 적분하므로 \(\int d\bar\psi\,d\psi\;\psi\bar\psi = 1\)이다. 이 책에서 \(\psi\)와 \(\bar\psi\)는 켤레가 아니라 서로 독립인 생성원이고, \(\bar\psi = \psi^\dagger\gamma^0\)은 연산자로 돌아갈 때만 뜻이 있다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <div class="box math" id="math-fermion-gaussian-recap"><div class="box-h">페르미온의 가우스 적분과 윅 정리</div>
+      <p>\(A\)가 가역인 \(n \times n\) 복소 행렬이고 \(\eta\), \(\bar\eta\)가 반교환하는 원천이면, <a href="../../math-phys-grad/chapters/ch20.html#thm-grassmann-gaussian">대학원 수리 20장의 페르미온 가우스 적분</a>은 다음과 같다.</p>
+      <div class="formula">\[ \begin{aligned} &\int\prod_id\bar\psi_id\psi_i\;e^{-\bar\psi A\psi + \bar\eta\psi + \bar\psi\eta} \\ &\quad = \det A\;e^{\bar\eta A^{-1}\eta} \end{aligned} \]</div>
+      <p>두 점의 평균은 \(\langle\psi_i\bar\psi_j\rangle = (A^{-1})_{ij}\)이고, 여러 점의 평균은 모든 짝짓기의 합에 자리바꿈의 부호를 붙인 <a href="../../math-phys-grad/chapters/ch20.html#thm-fermion-wick">행렬식</a>이다.</p>
+    </div>
+    <p>보통 수의 적분과 나란히 놓으면 차이가 한눈에 보인다. 마지막 칸은 \(\det A\)의 지수다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>변수</th><th>적분</th><th>지수</th></tr></thead>
+      <tbody>
+        <tr><td>실수 \(\varphi_i\), \(A\)는 대칭</td><td>\(\int\prod\tfrac{d\varphi_i}{\sqrt{2\pi}}\,e^{-\frac12\varphi A\varphi}\)</td><td>\(-\tfrac12\)</td></tr>
+        <tr><td>복소수 \(\varphi_i\)</td><td>\(\int\prod\tfrac{d^2\varphi_i}\pi\,e^{-\varphi^*A\varphi}\)</td><td>\(-1\)</td></tr>
+        <tr><td>그라스만 \(\bar\psi_i, \psi_i\)</td><td>\(\int\prod d\bar\psi_id\psi_i\,e^{-\bar\psi A\psi}\)</td><td>\(+1\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>복소수 적분이 \(1/\det A\)를 주는 자리에 그라스만 적분은 \(\det A\)를 준다. 이 장에서 나오는 음의 부호는 거의 모두 이 지수의 부호에서 온다.</p>
+
+    <div class="box ex" id="ex-imaginary-grassmann-gaussian"><div class="box-h"><span>지수에 \(i\)가 있는 그라스만 적분</span></div>
+      <p>민코프스키 부호의 무게는 \(e^{iS}\)이고 디랙장의 작용은 \(\bar\psi M\psi\) 꼴이다. \(M\)이 가역인 \(n \times n\) 행렬일 때 \(\int\prod d\bar\psi\,d\psi\,e^{i(\bar\psi M\psi + \bar\eta\psi + \bar\psi\eta)}\)를 구하라. \(M = -K\)로 쓰면 어떻게 되는가?</p>
+      <p><b>풀이.</b> 앞 상자에서 \(A = -iM\)으로 놓고 원천을 \(i\eta\), \(i\bar\eta\)로 바꾼다. \(A^{-1} = iM^{-1}\)이므로 지수는 \((i\bar\eta)(iM^{-1})(i\eta) = -i\,\bar\eta M^{-1}\eta\)이다. 그러므로</p>
+      <div class="formula" id="eq-imaginary-grassmann-gaussian">\[ \begin{aligned} &\int\prod_id\bar\psi_id\psi_i\;e^{i(-\bar\psi K\psi + \bar\eta\psi + \bar\psi\eta)} \\ &\quad = \det(iK)\;e^{i\bar\eta K^{-1}\eta} \end{aligned} \]</div>
+      <p>이다. 수렴을 걱정할 일은 없다. 지수의 전개가 유한한 항에서 끝나는 다항식이므로 \(K\)가 어떤 행렬이어도 적분이 있다. 가우스 적분에서 \(\operatorname{Im}A\)의 부호를 물었던 <a href="ch05.html#math-complex-gaussian-recap">5장의 조건</a>도 필요 없다.</p>
+      <p><b>확인.</b> \(n = 1\)이면 지수의 전개에서 \(\bar\psi\), \(\psi\)가 하나씩 든 항만 남는다. \(-iK\bar\psi\psi\)에서 \(iK\)가, \(\tfrac12\cdot2\,(i\bar\eta\psi)(i\bar\psi\eta) = -\bar\eta\psi\bar\psi\eta\)에서 \(-\bar\eta\eta\)가 나와 합이 \(iK(1 + i\bar\eta K^{-1}\eta)\)이다.</p>
+      <p><b>어디에 쓰이나.</b> \(K\)를 미분 연산자 \(-i{\mathrlap{/}\partial} + m - i\varepsilon\)으로 바꾼 것이 8.3절이다. 그때에도 \(-i\varepsilon\)은 있어야 한다. 적분을 수렴시키려는 것이 아니라 \(K\)의 역을 하나로 정하려는 것이다.</p>
+    </div>
+    <div class="callout warn"><strong>그라스만 수는 잴 수 있는 값이 아니다</strong><p>스칼라장의 경로적분에서는 \(\varphi(x)\)의 값을 상상할 수 있고, 장이 크면 고전장이 된다. \(\psi(x)\)에는 그런 값이 없다. 디랙장이 셀 수 있는 결과로 나타나는 것은 \(\bar\psi\psi\)나 \(\bar\psi\gamma^\mu\psi\)처럼 짝수 개를 곱한 뒤이고, 경로적분이 주는 상관 함수는 언제나 보통의 복소수다. 그라스만 수는 반교환자의 부호를 장부에 적는 방법이다.</p></div>
   </section>
+
+
+  <!-- ============================================================ 8.2 -->
+  <section id="s2">
+    <h2>페르미온 진동자의 경로적분</h2>
+    <p>4장은 자유 디랙장을 운동량마다 놓인 페르미온 진동자의 모임으로 풀었다. 그러니 경로적분도 진동자 하나에서 먼저 세우면 된다. 준위가 하나뿐이라 답을 손으로 다 알고 있고, 그래서 그라스만 적분이 맞는 답을 주는지 바로 확인할 수 있다. 이 절에서 얻을 것은 셋이다. 작용의 꼴, 대각합을 취할 때의 경계 조건, 전파 함수의 극이 실수축의 어느 쪽에 놓이는가이다. 둘째는 20장의 유한 온도에서, 셋째는 다음 절의 디랙장에서 그대로 쓰인다.</p>
+
+    <h3 id="s2-kernel">시간을 잘라 작용을 얻는다</h3>
+    <p>\(H = \omega\,a^\dagger a\)이고 \(\lbrace a, a^\dagger\rbrace = 1\)이라고 하자. 상태는 \(|0\rangle\)과 \(|1\rangle = a^\dagger|0\rangle\) 둘뿐이고 에너지는 0과 \(\omega\)다. \(\omega\)의 부호는 아직 정하지 않는다. 대학원 수리 20장의 <a href="../../math-phys-grad/chapters/ch20.html#thm-fermion-coherent-states">페르미온 결맞음 상태</a> \(|\psi\rangle = |0\rangle - \psi|1\rangle\)은 \(a|\psi\rangle = \psi|\psi\rangle\)이고, 안곱과 완비성은 다음과 같다.</p>
+    <div class="formula">\[ \begin{gathered} \langle\psi|\psi'\rangle = e^{\bar\psi\psi'} \\ \int d\bar\psi\,d\psi\;e^{-\bar\psi\psi}\,|\psi\rangle\langle\psi| = 1 \end{gathered} \]</div>
+    <p>시간 \(T\)를 간격 \(a_t = T/N\)으로 자르고 조각 사이마다 완비성을 끼운다. 조각 하나의 행렬 원소는 어림 없이 구해진다. \(e^{-iHa_t}|\psi\rangle = |0\rangle - e^{-i\omega a_t}\psi|1\rangle\)은 값이 \(e^{-i\omega a_t}\psi\)인 결맞음 상태이기 때문이다.</p>
+    <div class="formula" id="eq-fermion-time-slice">\[ \langle\psi_j|e^{-iHa_t}|\psi_{j-1}\rangle = \exp\bigl(\bar\psi_j\,e^{-i\omega a_t}\,\psi_{j-1}\bigr) \]</div>
+    <p>\(N\)개의 조각을 곱하고 완비성의 \(e^{-\bar\psi_j\psi_j}\)를 모으면 지수는 다음과 같다. \(\psi_0 = \psi_i\), \(\bar\psi_N = \bar\psi_f\)이다.</p>
+    <div class="formula">\[ \begin{aligned} &-\sum_{j=1}^{N-1}\bar\psi_j\psi_j + \sum_{j=1}^{N}\bar\psi_je^{-i\omega a_t}\psi_{j-1} \\ &= \bar\psi_f\psi_N - \sum_{j=1}^{N}\bar\psi_j(\psi_j - \psi_{j-1}) \\ &\quad - i\omega a_t\sum_{j=1}^{N}\bar\psi_j\psi_{j-1} + O(a_t) \end{aligned} \]</div>
+    <p>\(\psi_N\)은 합을 차분 꼴로 쓰려고 넣은 글자다. 더한 \(\bar\psi_f\psi_N\)은 \(j = N\)인 항의 \(-\bar\psi_N\psi_N\)과 지워진다. \(a_t \to 0\)에서 \(-\bar\psi\dot\psi - i\omega\bar\psi\psi = i\,\bar\psi(i\partial_t - \omega)\psi\)이므로 작용이 보인다.</p>
+    <div class="formula" id="eq-fermion-oscillator-path-integral">\[ \begin{aligned} &\langle\psi_f|e^{-iHT}|\psi_i\rangle \\ &= \int\mathcal D\bar\psi\,\mathcal D\psi\;e^{\bar\psi_f\psi(T) + i\int_0^Tdt\,\bar\psi(i\partial_t - \omega)\psi} \\ &= \exp\bigl(\bar\psi_f\,e^{-i\omega T}\,\psi_i\bigr) \end{aligned} \]<div class="where">경계에서 정한 것은 \(\psi(0) = \psi_i\)와 \(\bar\psi(T) = \bar\psi_f\)이다. 마지막 줄은 조각이 하나뿐일 때(\(a_t = T\))의 값이고, 몇 개로 잘라도 같다.</div></div>
+    <p>작용이 시간에 대해 1차이므로 \(\psi\)와 \(\bar\psi\)는 서로 켤레인 좌표와 운동량의 구실을 한다. 그래서 처음에는 \(\psi\)만, 끝에는 \(\bar\psi\)만 정할 수 있다. 디랙 방정식이 1차라는 사실이 여기에 들어 있다.</p>
+
+    <h3 id="s2-trace">대각합은 반주기 경로를 더한다</h3>
+    <p>\(\operatorname{Tr}e^{-iHT}\)는 바로 셈할 수 있다. 상태가 둘이므로 \(1 + e^{-i\omega T}\)다. 경로적분에서 이 값이 나오려면 처음과 끝을 이어야 하는데, 잇는 부호가 문제다. 대학원 수리 20장이 증명한 <a href="../../math-phys-grad/chapters/ch20.html#eq-fermion-coherent-trace">대각합 공식</a>은 왼쪽 상태의 부호가 뒤집혀 있다.</p>
+    <div class="formula">\[ \begin{aligned} \operatorname{Tr}O &= \int d\bar\psi\,d\psi\;e^{-\bar\psi\psi}\,\langle-\psi|O|\psi\rangle \\ \operatorname{Tr}e^{-iHT} &= \int d\bar\psi\,d\psi\;e^{-\bar\psi(1 + e^{-i\omega T})\psi} \end{aligned} \]</div>
+    <p>부호는 \(\langle n|\psi\rangle\)과 \(\langle\psi|n\rangle\)의 자리를 바꿀 때 생긴다. \(n = 1\)이면 둘 다 그라스만 수라서 반교환하고, \(n = 0\)이면 그렇지 않다. 경로로 읽으면 \(\bar\psi_f = -\bar\psi(0)\)이므로 시간을 한 바퀴 돌 때 장의 부호가 바뀐다.</p>
+    <div class="formula" id="eq-fermion-antiperiodic-trace">\[ \begin{aligned} \operatorname{Tr}e^{-iHT} &= \int\limits_{\psi(T) = -\psi(0)}\!\!\!\mathcal D\bar\psi\,\mathcal D\psi\;e^{i\int_0^Tdt\,\bar\psi(i\partial_t - \omega)\psi} \\ &= 1 + e^{-i\omega T} \end{aligned} \]</div>
+    <p>부호를 붙이지 않고 주기 경로를 더하면 \(1 - e^{-i\omega T}\)가 나온다. 이것은 입자 수 \(F = a^\dagger a\)의 홀짝을 세는 \(\operatorname{Tr}(-1)^Fe^{-iHT}\)이다. 틀린 값이 아니라 다른 물음의 답이다. 시간 간격 \(T\)에 온도의 역수와 \(-i\)의 곱을 넣으면 20장의 <a href="ch20.html#thm-matsubara-sum">유한 온도 합</a>이 되고, 반주기 조건 때문에 진동수는 온도의 \(\pi\)배에 홀수를 곱한 값만 남는다.</p>
+
+    <h3 id="s2-vacuum">바닥상태가 극의 자리를 정한다</h3>
+    <p>전파 함수에는 바닥상태가 필요하다. 5장의 <a href="ch05.html#def-field-path-integral">장의 경로적분</a>에서처럼 \(H\)를 \((1 - i\varepsilon)H\)로 바꾸고 \(T\)를 크게 하면 에너지가 가장 낮은 상태만 남는다. 진동자의 작용에서는 \(\omega\)가 \(\omega(1 - i\varepsilon)\)이 된다. 여기서 \(\omega\)의 부호가 뜻을 가진다.</p>
+
+    <div class="box ex" id="ex-empty-and-filled-level"><div class="box-h">빈 준위와 찬 준위의 전파 함수</div>
+      <p>\(G(t) = \langle\mathrm T\,a(t)\,a^\dagger(0)\rangle\)을 바닥상태에서 구하라. \(\omega \gt 0\)일 때와 \(\omega \lt 0\)일 때가 어떻게 다른가?</p>
+      <p><b>풀이.</b> 이 작용에 식 <a class="ref" href="#eq-imaginary-grassmann-gaussian"></a>을 쓰면 \(K = -(i\partial_t - \omega)\)이고 \(\langle\psi\bar\psi\rangle = (iK)^{-1} = i(i\partial_t - \omega)^{-1}\)이다. \(e^{-i\nu t}\)에 작용하면 \(i\partial_t\)는 \(\nu\)이므로</p>
+      <div class="formula" id="eq-fermion-level-propagator">\[ G(t) = \int\frac{d\nu}{2\pi}\,\frac{i\,e^{-i\nu t}}{\nu - \omega + i\varepsilon\,\operatorname{sgn}\omega} \]</div>
+      <p>이다. \(\omega \gt 0\)이면 극이 실수축 아래에 있다. \(t \gt 0\)에서 아래로 닫으면 \(-2\pi i \cdot \tfrac{i}{2\pi}e^{-i\omega t} = e^{-i\omega t}\)이고, \(t \lt 0\)에서 위로 닫으면 0이다. \(\omega \lt 0\)이면 극이 위에 있어 거꾸로 된다.</p>
+      <div class="formula">\[ G(t) = \begin{cases} \;\;\Theta(t)\,e^{-i\omega t} & (\omega \gt 0) \\ -\Theta(-t)\,e^{-i\omega t} & (\omega \lt 0) \end{cases} \]</div>
+      <p><b>확인.</b> 연산자로 셈한다. \(a(t) = e^{-i\omega t}a\)이다. \(\omega \gt 0\)이면 바닥상태가 \(|0\rangle\)이고 \(aa^\dagger|0\rangle = |0\rangle\)에서 첫 줄이 나온다. \(\omega \lt 0\)이면 에너지가 낮은 쪽은 준위가 찬 \(|1\rangle\)이다. \(t \gt 0\)에서는 \(a^\dagger|1\rangle = 0\)이라 0이고, \(t \lt 0\)에서는 <a href="ch04.html#def-fermion-time-ordering">시간 순서의 부호</a>가 붙어 \(-\langle1|a^\dagger a(t)|1\rangle = -e^{-i\omega t}\)다. 두 경우 모두 \(t = 0\)에서 1만큼 뛰고, 이것이 \(\lbrace a, a^\dagger\rbrace = 1\)이다.</p>
+      <p><b>어디에 쓰이나.</b> 디랙 해밀토니안은 운동량마다 고유값이 \(+\omega_{\mathbf p}\)인 준위 둘과 \(-\omega_{\mathbf p}\)인 준위 둘을 가진다. 앞의 것은 비고 뒤의 것은 차 있다. 두 극의 곱이 \((\nu - \omega_{\mathbf p} + i\varepsilon)(\nu + \omega_{\mathbf p} - i\varepsilon) = \nu^2 - \omega_{\mathbf p}^2 + i\varepsilon\)이므로 둘을 합치면 파인만의 \(i\varepsilon\) 하나가 된다. 다음 절에서 \(m\)을 \(m - i\varepsilon\)으로 바꾸기만 하면 되는 까닭이 이것이다.</p>
+    </div>
+<figure class="diagram">
+      <svg viewBox="0 0 560 250" role="img" style="max-width:640px;margin:0 auto" aria-label="왼쪽은 에너지 준위. 0보다 위의 준위는 비어 있고 아래의 준위는 차 있다. 오른쪽은 ν의 복소 평면. 빈 준위의 극은 양의 실수축 바로 아래에, 찬 준위의 극은 음의 실수축 바로 위에 있고, 적분 길은 실수축이다"><defs><marker id="f0801-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0801-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="40.0" y1="215.0" x2="40.0" y2="28.0" class="s-line" style="stroke-width:1" marker-end="url(#f0801-a)"/><text x="40.0" y="20.0" class="t-dim" text-anchor="middle">에너지</text><line x1="34.0" y1="122.0" x2="190.0" y2="122.0" class="s-grid" style="stroke-dasharray:4 4"/><text x="28.0" y="126.0" class="t-dim" text-anchor="end">0</text><line x1="70.0" y1="70.0" x2="170.0" y2="70.0" class="s-line" style="stroke-width:2.4"/><circle cx="120.0" cy="70.0" r="7.0" class="s-line" style="stroke-width:1.5;stroke-dasharray:3 2.5"/><text x="180.0" y="74.0" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">ω</tspan> &gt; 0</text><text x="120.0" y="52.0" class="t" text-anchor="middle">빈 준위</text><line x1="70.0" y1="174.0" x2="170.0" y2="174.0" class="s-line" style="stroke-width:2.4"/><circle cx="120.0" cy="174.0" r="7.0" class="f-acc"/><text x="180.0" y="178.0" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">ω</tspan> &lt; 0</text><text x="120.0" y="200.0" class="t" text-anchor="middle">찬 준위</text><line x1="258.0" y1="122.0" x2="540.0" y2="122.0" class="s-acc" style="stroke-width:2.2" marker-end="url(#f0801-b)"/><line x1="400.0" y1="215.0" x2="400.0" y2="32.0" class="s-line" style="stroke-width:1" marker-end="url(#f0801-a)"/><text x="536.0" y="110.0" class="t-math" text-anchor="end" style="font-size:14px">Re <tspan font-style="italic">ν</tspan></text><text x="408.0" y="38.0" class="t-math" text-anchor="start" style="font-size:14px">Im <tspan font-style="italic">ν</tspan></text><line x1="475.0" y1="139.0" x2="485.0" y2="149.0" class="s-acc2" style="stroke-width:2.4"/><line x1="475.0" y1="149.0" x2="485.0" y2="139.0" class="s-acc2" style="stroke-width:2.4"/><text x="480.0" y="168.0" class="t-math acc2" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">ω</tspan> − i0</text><text x="480.0" y="186.0" class="t-dim" text-anchor="middle"><tspan font-style="italic">t</tspan> &gt; 0에서만</text><line x1="315.0" y1="95.0" x2="325.0" y2="105.0" class="s-acc2" style="stroke-width:2.4"/><line x1="315.0" y1="105.0" x2="325.0" y2="95.0" class="s-acc2" style="stroke-width:2.4"/><text x="320.0" y="86.0" class="t-math acc2" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">ω</tspan> + i0</text><text x="320.0" y="68.0" class="t-dim" text-anchor="middle"><tspan font-style="italic">t</tspan> &lt; 0에서만</text><text x="300.0" y="140.0" class="t-acc" text-anchor="middle">적분 길</text></svg>
+      <figcaption><b>그림 8-1.</b> 바닥상태에서 양의 준위는 비고 음의 준위는 찬다. 빈 준위의 극은 실수축 아래(\(t \gt 0\)에서 아래로 닫아 잡힌다), 찬 준위의 극은 위에 있다. 디랙장은 운동량마다 두 가지를 모두 가지며, 실수축 아래의 극이 입자, 위의 극이 반입자의 몫이다.</figcaption>
+    </figure>
+    <p>찬 준위에서 \(a\)는 준위를 비운다. 빈자리는 에너지 \(-\omega \gt 0\)을 가지고 움직이며, 이것이 반입자다. 4장이 음의 진동수 해에 \(d^\dagger\)를 붙인 일을 경로적분에서는 바닥상태를 고르는 \(i\varepsilon\)이 대신한다. 조건은 같다. 에너지가 아래로 막혀 있으려면 음의 준위가 모두 차야 하고, 준위가 차려면 그 변수가 반교환해야 한다.</p>
+  </section>
+
+
+  <!-- ============================================================ 8.3 -->
+  <section id="s3">
+    <h2>디랙장의 생성 범함수</h2>
+    <p>상호작용하는 이론의 도형은 생성 범함수의 미분으로 나온다. 5장이 스칼라장에서 그렇게 했다. 디랙장에서는 원천도 그라스만 수여야 한다. \(\Psi\)는 반교환하는 양이므로 보통의 수를 곱한 \(\bar\eta\Psi\)는 작용에 더할 수 있는 짝수 차의 양이 아니기 때문이다. 원천이 반교환하면 미분도 반교환하고, 미분의 순서를 바꿀 때마다 부호가 바뀐다. 이 절은 자유장의 생성 범함수를 구하고 미분 규칙의 부호를 정한다. 여기서 정한 부호가 뒤의 모든 도형을 지배한다.</p>
+
+    <h3 id="s3-definition">원천과 미분의 부호</h3>
+    <div class="box def" id="def-dirac-generating-functional"><div class="box-h">디랙장의 생성 범함수</div>
+      <p>\(\eta_a(x)\)와 \(\bar\eta_a(x)\)는 서로, 또 \(\Psi\), \(\bar\Psi\)와 반교환하는 그라스만 원천이다. 디랙장의 <span class="term">생성 범함수</span> <span class="en">(generating functional)</span>는 다음과 같다.</p>
+      <div class="formula" id="eq-dirac-generating-functional">\[ \begin{aligned} Z[\bar\eta, \eta] &= \frac1{\mathcal N}\int\mathcal D\bar\Psi\,\mathcal D\Psi\;e^{iS[\bar\Psi, \Psi]} \\ &\qquad\times e^{i\int d^4x\,(\bar\eta\Psi + \bar\Psi\eta)} \\ S &= -\int d^4x\;\bar\Psi(-i{\mathrlap{/}\partial} + m - i\varepsilon)\Psi \end{aligned} \]</div>
+      <p>\(\mathcal N\)은 \(Z[0, 0] = 1\)이 되게 하는 상수다. 측도는 시공간 격자의 점마다, 스피너 성분 \(a\)마다 \(d\bar\Psi_a\,d\Psi_a\)를 곱한 것이다.</p>
+    </div>
+    <p>\(S\)는 <a href="ch02.html#eq-dirac-lagrangian">2장의 디랙 작용</a> \(\int(i\bar\Psi{\mathrlap{/}\partial}\Psi - m\bar\Psi\Psi)\)를 묶어 쓴 것이고, \(m \to m - i\varepsilon\)은 앞 절의 예제에서 본 대로 빈 준위와 찬 준위의 극을 한꺼번에 제자리에 놓는다.</p>
+    <p>그라스만 미분은 왼쪽에서 작용한다. \(\partial/\partial\theta\)는 \(\theta\)를 맨 앞으로 옮긴 뒤 지운다. \(\bar\eta\Psi\)에서는 \(\bar\eta\)가 이미 앞에 있지만, \(\bar\Psi\eta = -\eta\bar\Psi\)에서는 자리를 바꾸어야 한다. 그래서 두 미분의 부호가 다르다.</p>
+    <div class="formula" id="eq-grassmann-source-derivative-sign">\[ \begin{aligned} \frac1i\frac{\delta}{\delta\bar\eta(x)} &\;\to\; \Psi(x) \\ -\frac1i\frac{\delta}{\delta\eta(y)} = i\frac{\delta}{\delta\eta(y)} &\;\to\; \bar\Psi(y) \end{aligned} \]<div class="where">화살표는 미분이 \(e^{i(\bar\eta\Psi + \bar\Psi\eta)}\)에서 끌어내리는 것. 미분을 여러 번 할 때는 <b>미분을 적은 순서가 곧 장의 순서</b>다</div></div>
+    <p>마지막 말을 확인하자. \(i\,\delta/\delta\eta(y)\)를 먼저 하면 \(\bar\Psi(y)e^{\cdots}\)가 된다. 여기에 \(\tfrac1i\delta/\delta\bar\eta(x)\)를 하면 미분이 \(\bar\Psi(y)\)를 지나며 부호가 바뀌어 \(-\bar\Psi(y)\Psi(x)\)가 되고, 이것은 \(\Psi(x)\bar\Psi(y)\)다. 적분이 시간 순서 곱의 기댓값을 준다는 것은 5장과 같다. 시간 조각이 늦은 것이 왼쪽에 놓이고, 순서를 바꿀 때의 부호는 <a href="ch04.html#eq-fermion-time-ordering-sign">4장에서 정한 부호</a>와 같다.</p>
+    <div class="formula">\[ \begin{aligned} &\langle\mathrm T\,\Psi(x)\bar\Psi(y)\rangle \\ &= \frac1i\frac{\delta}{\delta\bar\eta(x)}\;i\frac{\delta}{\delta\eta(y)}\;Z[\bar\eta, \eta]\Big|_{\eta = \bar\eta = 0} \end{aligned} \]</div>
+
+    <h3 id="s3-free">자유장은 완전 제곱이다</h3>
+    <p>\(K = -i{\mathrlap{/}\partial} + m - i\varepsilon\)으로 쓰면 \(S = -\bar\Psi K\Psi\)다. 4장의 <a href="ch04.html#eq-dirac-propagator-position">디랙 전파 함수</a>는 \(KS_F = \delta^4\)를 만족하므로 \(S_F = K^{-1}\)이다. 장을 옮겨 원천의 1차항을 없앤다.</p>
+    <div class="formula">\[ \begin{gathered} \Psi = \Psi' + S_F\eta \\ \bar\Psi = \bar\Psi' + \bar\eta S_F \\ -\bar\Psi K\Psi + \bar\eta\Psi + \bar\Psi\eta \\ = -\bar\Psi'K\Psi' + \bar\eta S_F\eta \end{gathered} \]</div>
+    <p>베레진 적분은 이동에 대해 불변이고(대학원 수리 20장의 <a href="../../math-phys-grad/chapters/ch20.html#thm-berezin-properties">베레진 적분의 성질</a>), 남은 \(\Psi'\)의 적분은 원천과 무관한 상수 \(\mathcal N\)이다.</p>
+    <div class="formula" id="eq-dirac-free-generating-functional">\[ \begin{aligned} Z_0[\bar\eta, \eta] &= \exp\Bigl[\,i\int d^4x\,d^4y \\ &\qquad\times\bar\eta(x)\,S_F(x - y)\,\eta(y)\Bigr] \\ \langle\mathrm T\,\Psi(x)\bar\Psi(y)\rangle &= -iS_F(x - y) \\ S_F(p) &= \frac{-{\mathrlap{/}p} + m}{p^2 + m^2 - i\varepsilon} \end{aligned} \]</div>
+    <p>둘째 줄은 미분 규칙을 그대로 쓴 것이다. 먼저 \(i\,\delta/\delta\eta(y)\)가 \(\eta\)를 \(\bar\eta S_F\) 앞으로 옮기며 \(-1\)을 내어 \(i \cdot i \cdot (-1)\,\bar\eta S_F = \bar\eta S_F\)가 되고, 다음에 \(\tfrac1i\,\delta/\delta\bar\eta(x)\)가 \(-iS_F\)를 준다. 연산자로 구한 4장의 값과 같다. 거기서는 방정식의 해라는 것에서 시작했고, 여기서는 라그랑지안의 2차식을 뒤집기만 했다. 실수 스칼라장의 <a href="ch05.html#thm-free-generating-functional">자유 생성 범함수</a>에 있던 \(\tfrac12\)이 없는 것은 \(\bar\Psi\)와 \(\Psi\)가 서로 다른 변수이기 때문이다.</p>
+    <p>네 점 함수는 지수의 2차항에서 나온다. \(G_{ij} = -iS_F(x_i - y_j)\)로 쓰면</p>
+    <div class="formula" id="eq-dirac-four-point-free">\[ \begin{aligned} &\langle\mathrm T\,\Psi(x_1)\Psi(x_2)\bar\Psi(y_2)\bar\Psi(y_1)\rangle \\ &= G_{11}G_{22} - G_{12}G_{21} \end{aligned} \]</div>
+    <p>이다. 첫 항은 이웃한 \(\Psi(x_2)\bar\Psi(y_2)\)를 잇고 그 바깥의 둘을 이은 것이라 부호가 없고, 둘째 항은 \(y_1\)과 \(y_2\)를 맞바꾼 것이다. 일반적으로 \(n\)쌍의 상관 함수는 행렬 \(G_{ij}\)의 행렬식이다.</p>
+
+    <div class="box ex" id="ex-grassmann-source-one-particle"><div class="box-h">그라스만 원천이 만드는 입자의 수</div>
+      <p>실수 원천 \(J\)가 만드는 스칼라 입자의 수는 3장의 <a href="ch03.html#thm-source-vacuum-amplitude">원천과 진공 진폭</a>에서 보았듯이 푸아송 분포를 따른다. 원천이 \(\eta(x) = \chi f(x)\), \(\bar\eta(x) = \bar\chi\bar f(x)\)이고 \(\chi\), \(\bar\chi\)가 생성원 하나씩일 때 \(Z_0\)는 무엇인가?</p>
+      <p><b>풀이.</b> \(\bar\eta S_F\eta = \bar\chi\chi\,c\)이고 \(c = \int d^4x\,d^4y\;\bar f(x)S_F(x - y)f(y)\)는 보통의 수다. \((\bar\chi\chi)^2 = 0\)이므로 지수의 전개가 첫 항에서 끝난다.</p>
+      <div class="formula">\[ Z_0 = 1 + i\,c\,\bar\chi\chi \]</div>
+      <p>입자가 둘 이상 오가는 항이 없다. 스칼라라면 \(e^{\frac i2J\Delta_FJ}\)의 모든 차수가 남아 입자 수가 0, 1, 2, …로 퍼진다.</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-dirac-four-point-free"></a>에 같은 파동 함수를 두 번 넣으면 \(G_{11} = G_{12} = G_{21} = G_{22}\)이므로 0이다. 같은 상태에 전자 둘을 넣는 진폭이 없다는 <a href="../../qm-grad/chapters/ch15.html#thm-pauli-exclusion">양자역학 15장의 파울리 배타 원리</a>다.</p>
+      <p><b>어디에 쓰이나.</b> 레이저처럼 센 고전 전자기파는 있어도 디랙장의 센 고전 파동은 없는 까닭이 이것이다. 전자를 여럿 만들려면 원천에 서로 다른 생성원이 그만큼 있어야 한다.</p>
+    </div>
+
+    <div class="box ex" id="ex-chiral-condensate-free"><div class="box-h"><span>출발한 점으로 돌아오는 선: \(\langle\bar\Psi\Psi\rangle\)</span></div>
+      <p>자유장에서 \(\langle\bar\Psi(x)\Psi(x)\rangle\)을 구하고, 4장이 얻은 진공 에너지 \(\rho = -4\int\frac{d^3p}{(2\pi)^3}\frac{\omega_{\mathbf p}}2\)와 견주라.</p>
+      <p><b>풀이.</b> \(\bar\Psi_a\Psi_a = -\Psi_a\bar\Psi_a\)로 순서를 바꾸어야 식 <a class="ref" href="#eq-dirac-free-generating-functional"></a>을 쓸 수 있다. 여기서 \(-1\)이 나오고, 스피너 첨자를 더하면 대각합이 된다. \(\operatorname{tr}\gamma^\mu = 0\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \langle\bar\Psi\Psi\rangle &= -\operatorname{tr}\bigl[-iS_F(0)\bigr] \\ &= 4im\int\frac{d^4p}{(2\pi)^4}\,\frac1{p^2 + m^2 - i\varepsilon} \\ &= -4m\int\frac{d^3p}{(2\pi)^3}\,\frac1{2\omega_{\mathbf p}} \end{aligned} \]</div>
+      <p>이다. \(p^0\) 적분은 \(\int\frac{dp^0}{2\pi}\frac1{-(p^0)^2 + \omega^2 - i\varepsilon} = \frac i{2\omega}\)를 썼다.</p>
+      <p><b>확인.</b> 해밀토니안에서 \(m\)은 \(+m\bar\Psi\Psi\)로만 나타난다. 바닥상태 에너지를 매개변수로 미분하면 그 연산자의 기댓값이므로 \(\partial\rho/\partial m = \langle\bar\Psi\Psi\rangle\)여야 한다. \(\partial\omega/\partial m = m/\omega\)이므로 \(\partial\rho/\partial m = -4\int\frac{d^3p}{(2\pi)^3}\frac m{2\omega}\)로 같다.</p>
+      <p><b>어디에 쓰이나.</b> 진공 에너지의 음의 부호와, 닫힌 선에서 순서를 바꾼 \(-1\)이 같은 것임을 보여 준다. 8.5절은 이것을 모든 고리로 넓히고, 8.8절은 \(m\)이 스칼라장에 따라 바뀔 때를 본다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 8.4 -->
+  <section id="s4">
+    <h2>유카와 이론의 파인만 규칙</h2>
+    <p>페르미온끼리 힘을 주고받게 하는 가장 간단한 방법은 스칼라 입자를 사이에 두는 것이다. 유카와가 1935년에 핵력을 설명하려고 이 꼴을 내놓았고, 지금은 힉스 입자와 쿼크, 경입자의 결합이 같은 꼴이다. 4차원에서 결합 상수에 차원이 없어 어떤 스칼라와 페르미온을 놓아도 이 항이 허락된다. 이 절은 생성 범함수에서 규칙을 읽어 내고, 바깥 선에 붙는 스피너를 LSZ 공식으로 정한다. 스칼라 이론에 없던 일은 둘이다. 선에 방향과 스피너 첨자가 있고, 도형마다 부호를 셈해야 한다.</p>
+
+    <h3 id="s4-rules">라그랑지안에서 규칙으로</h3>
+    <div class="box def" id="def-yukawa-theory"><div class="box-h">유카와 이론</div>
+      <p>질량 \(M\)인 실수 스칼라장 \(\varphi\)와 질량 \(m\)인 디랙장 \(\Psi\)가 상수 \(g\)로 결합한 이론을 <span class="term">유카와 이론</span> <span class="en">(Yukawa theory)</span>이라 한다.</p>
+      <div class="formula" id="eq-yukawa-lagrangian">\[ \begin{aligned} \mathcal L = {}&-\tfrac12\partial_\mu\varphi\,\partial^\mu\varphi - \tfrac12M^2\varphi^2 \\ &+ i\bar\Psi{\mathrlap{/}\partial}\Psi - m\bar\Psi\Psi - g\varphi\bar\Psi\Psi \end{aligned} \]</div>
+      <p>패리티에서 부호가 바뀌는 가짜 스칼라 <span class="en">(pseudoscalar)</span>가 결합하면 마지막 항이 \(-g\varphi\,\bar\Psi i\gamma_5\Psi\)가 된다. \(i\)는 <a href="ch02.html#thm-dirac-bilinears">\(\bar\Psi i\gamma_5\Psi\)가 에르미트</a>이기 때문에 붙는다.</p>
+    </div>
+    <p>이 책에서 유카와 이론은 계산을 연습하는 모형이다. 고리까지 셈하면 \(\varphi\), \(\varphi^3\), \(\varphi^4\) 항도 있어야 이론이 닫힌다. 까닭은 <a class="ref" href="#prob-yukawa-divergence-degree"></a>에 있다. 그 전까지는 이 항들을 적지 않는다. 배경 \(\phi\)가 상수이면 \(m\)이 \(m + g\phi\)로 바뀐다는 사실을 기억해 두자. \(g\phi\)는 질량이다.</p>
+    <p>생성 범함수는 <a href="ch05.html#eq-interacting-generating-functional">5장의 방법</a>대로 상호작용 항을 미분으로 꺼내 쓴다. 순서는 \(\varphi\,\bar\Psi\,\Psi\) 그대로다.</p>
+    <div class="formula" id="eq-yukawa-generating-functional">\[ \begin{aligned} Z &\propto \exp\Bigl[-ig\!\int\!d^4x\;\frac1i\frac\delta{\delta J}\;i\frac\delta{\delta\eta_a}\;\frac1i\frac\delta{\delta\bar\eta_a}\Bigr] \\ &\qquad\times Z_0[J]\;Z_0[\bar\eta, \eta] \end{aligned} \]</div>
+    <p>꼭짓점 하나가 \(-ig\)와 함께 스칼라 선 하나, 들어오는 페르미온 선 하나, 나가는 페르미온 선 하나를 잇는다. 스피너 첨자 \(a\)는 두 페르미온 선을 단위행렬로 잇는다. 페르미온 선은 갈라지거나 끊어지지 않고 바깥에서 바깥으로 지나가거나 닫힌다.</p>
+
+    <div class="box def" id="def-yukawa-feynman-rules"><div class="box-h"><span>유카와 이론의 파인만 규칙: \(i\mathcal M\)</span></div>
+      <p>바깥 선을 떼어 낸 연결 도형마다 다음을 모두 곱하고, 도형을 모두 더한다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>그림</th><th>인자</th></tr></thead>
+        <tbody>
+          <tr><td><svg viewBox="0 0 110 40" width="110" height="40" role="img" aria-label="스칼라 선"><defs><marker id="f08r1-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="18.0" y1="26.0" x2="92.0" y2="26.0" class="s-line" style="stroke-width:2"/><circle cx="18.0" cy="26.0" r="4.2" class="f-acc"/><circle cx="92.0" cy="26.0" r="4.2" class="f-acc"/><line x1="44.0" y1="14.0" x2="66.0" y2="14.0" class="s-line" marker-end="url(#f08r1-a)"/><text x="36.0" y="17.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">k</tspan></text></svg></td><td>스칼라 선: \(\dfrac{-i}{k^2 + M^2 - i\varepsilon}\)</td></tr>
+          <tr><td><svg viewBox="0 0 110 40" width="110" height="40" role="img" aria-label="페르미온 선. 화살표가 왼쪽에서 오른쪽을 향한다"><defs><marker id="f08r2-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f08r2-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="18.0" y1="26.0" x2="92.0" y2="26.0" class="s-acc" style="stroke-width:2"/><path d="M18.0,26.0 L60.9,26.0" class="s-acc" style="stroke-width:2" marker-end="url(#f08r2-b)"/><circle cx="18.0" cy="26.0" r="4.2" class="f-acc"/><circle cx="92.0" cy="26.0" r="4.2" class="f-acc"/><line x1="44.0" y1="12.0" x2="66.0" y2="12.0" class="s-line" marker-end="url(#f08r2-a)"/><text x="36.0" y="15.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">p</tspan></text></svg></td><td>페르미온 선: \(\dfrac{-i(-{\mathrlap{/}p} + m)}{p^2 + m^2 - i\varepsilon}\), \(p\)는 화살표 방향</td></tr>
+          <tr><td><svg viewBox="0 0 110 54" width="110" height="54" role="img" aria-label="페르미온 선 둘과 스칼라 선 하나가 만나는 꼭짓점"><defs><marker id="f08r3-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="16.0" y1="44.0" x2="55.0" y2="44.0" class="s-acc" style="stroke-width:2"/><path d="M16.0,44.0 L38.6,44.0" class="s-acc" style="stroke-width:2" marker-end="url(#f08r3-b)"/><line x1="55.0" y1="44.0" x2="94.0" y2="44.0" class="s-acc" style="stroke-width:2"/><path d="M55.0,44.0 L77.6,44.0" class="s-acc" style="stroke-width:2" marker-end="url(#f08r3-b)"/><line x1="55.0" y1="44.0" x2="55.0" y2="8.0" class="s-line" style="stroke-width:2"/><circle cx="55.0" cy="44.0" r="4.2" class="f-acc"/></svg></td><td>꼭짓점: \(-ig\), 가짜 스칼라이면 \(g\gamma_5\)</td></tr>
+          <tr><td><svg viewBox="0 0 110 48" width="110" height="48" role="img" aria-label="바깥 입자. 화살표가 시간 방향"><defs><marker id="f08r4-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="8.0" y1="22.0" x2="44.0" y2="22.0" class="s-acc" style="stroke-width:2"/><path d="M8.0,22.0 L28.9,22.0" class="s-acc" style="stroke-width:2" marker-end="url(#f08r4-b)"/><circle cx="44.0" cy="22.0" r="4.2" class="f-acc"/><circle cx="66.0" cy="22.0" r="4.2" class="f-acc"/><line x1="66.0" y1="22.0" x2="102.0" y2="22.0" class="s-acc" style="stroke-width:2"/><path d="M66.0,22.0 L86.9,22.0" class="s-acc" style="stroke-width:2" marker-end="url(#f08r4-b)"/><text x="26.0" y="42.0" class="t-dim" text-anchor="middle" style="font-size:10.5px">들어옴</text><text x="84.0" y="42.0" class="t-dim" text-anchor="middle" style="font-size:10.5px">나감</text></svg></td><td>바깥 입자: 들어올 때 \(u_s(\mathbf p)\), 나갈 때 \(\bar u_s(\mathbf p)\)</td></tr>
+          <tr><td><svg viewBox="0 0 110 48" width="110" height="48" role="img" aria-label="바깥 반입자. 화살표가 시간의 반대 방향"><defs><marker id="f08r5-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="44.0" y1="22.0" x2="8.0" y2="22.0" class="s-acc" style="stroke-width:2"/><path d="M44.0,22.0 L23.1,22.0" class="s-acc" style="stroke-width:2" marker-end="url(#f08r5-b)"/><circle cx="44.0" cy="22.0" r="4.2" class="f-acc"/><circle cx="66.0" cy="22.0" r="4.2" class="f-acc"/><line x1="102.0" y1="22.0" x2="66.0" y2="22.0" class="s-acc" style="stroke-width:2"/><path d="M102.0,22.0 L81.1,22.0" class="s-acc" style="stroke-width:2" marker-end="url(#f08r5-b)"/><text x="26.0" y="42.0" class="t-dim" text-anchor="middle" style="font-size:10.5px">들어옴</text><text x="84.0" y="42.0" class="t-dim" text-anchor="middle" style="font-size:10.5px">나감</text></svg></td><td>바깥 반입자: 들어올 때 \(\bar v_s(\mathbf p)\), 나갈 때 \(v_s(\mathbf p)\)</td></tr>
+          <tr><td><svg viewBox="0 0 110 50" width="110" height="50" role="img" aria-label="닫힌 페르미온 고리"><defs><marker id="f08r6-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><path d="M85.0,25.0 L84.8,23.1 L84.3,21.3 L83.5,19.4 L82.4,17.7 L81.0,16.0 L79.3,14.4 L77.3,13.0 L72.6,10.4 L67.2,8.6 L61.2,7.4 L55.0,7.0 L51.9,7.1 L45.7,7.9 L40.0,9.4 L34.9,11.6 L32.7,13.0 L30.7,14.4 L29.0,16.0 L27.6,17.7 L26.5,19.4 L25.7,21.3 L25.2,23.1 L25.0,25.0 L25.2,26.9 L25.7,28.7 L26.5,30.6 L27.6,32.3 L29.0,34.0 L30.7,35.6 L32.7,37.0 L34.9,38.4 L40.0,40.6 L45.7,42.1 L51.9,42.9 L55.0,43.0 L58.1,42.9 L64.3,42.1 L70.0,40.6 L75.1,38.4 L77.3,37.0 L79.3,35.6 L81.0,34.0 L82.4,32.3 L83.5,30.6 L84.3,28.7 L84.8,26.9 L85.0,25.0" class="s-acc" style="stroke-width:2"/><path d="M45.7,7.9 L48.8,7.4" class="s-acc" style="stroke-width:2" marker-end="url(#f08r6-b)"/><path d="M61.2,42.6 L64.3,42.1" class="s-acc" style="stroke-width:2"/><circle cx="25.0" cy="25.0" r="4.2" class="f-acc"/><circle cx="85.0" cy="25.0" r="4.2" class="f-acc"/></svg></td><td>닫힌 페르미온 고리: \(-1\)과 대각합 \(\operatorname{tr}\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>꼭짓점마다 운동량이 보존되고, 정해지지 않은 운동량마다 \(\int\frac{d^4\ell}{(2\pi)^4}\)을 한다. 스피너와 행렬은 <b>화살표를 거슬러</b> 왼쪽에서 오른쪽으로 적는다. 바깥 페르미온의 짝짓기만 다른 두 도형 사이에는 그 자리바꿈의 부호가 붙는다. 선에 화살표가 있어 대칭 인자는 대개 1이고, 진공 도형에서만 따로 센다.</p>
+    </div>
+    <p>반입자의 화살표는 시간을 거슬러 그린다. 그때 선의 \(p\)는 화살표 방향의 운동량이므로 반입자의 실제 운동량과 부호가 반대다. 고리의 \(-1\)과 상대 부호는 다음 절에서 증명한다.</p>
+
+    <h3 id="s4-lsz">바깥 선의 스피너</h3>
+    <p>바깥 인자는 <a href="ch06.html#thm-lsz-reduction">6장의 LSZ 공식</a>에서 나온다. 다른 점만 적는다. 4장의 모드 전개를 <a href="ch04.html#eq-dirac-mode-inversion">뒤집으면</a> \(b_s(\mathbf p) = \int d^3x\,e^{-ipx}\,\bar u_s\gamma^0\Psi\)다. \(\bar u_s\)가 \(\bar u_s({\mathrlap{/}p} + m) = 0\)을 만족하므로 다음 항등식이 선다.</p>
+    <div class="formula">\[ \begin{aligned} &\partial_\mu\bigl(e^{-ipx}\,\bar u_s\gamma^\mu\Psi\bigr) \\ &= i\,e^{-ipx}\,\bar u_s(-i{\mathrlap{/}\partial} + m)\Psi \end{aligned} \]</div>
+    <p>전 시공간에서 적분하면 왼쪽은 \(b_s(\infty) - b_s(-\infty)\)다. 나머지 셋도 같은 방법으로 얻는다. \(\overleftarrow{\mathrlap{/}\partial}\)는 왼쪽에 있는 \(\bar\Psi\)를 미분한다는 뜻이다.</p>
+    <div class="formula" id="eq-lsz-dirac">\[ \begin{aligned} b^{\text{나감}} &\to i\!\int\!d^4x\,e^{-ipx}\,\bar u\,(-i{\mathrlap{/}\partial} + m)\Psi \\ b^{\dagger\,\text{들어옴}} &\to i\!\int\!d^4x\,\bar\Psi(i\overleftarrow{\mathrlap{/}\partial} + m)u\,e^{ipx} \\ d^{\,\text{나감}} &\to -i\!\int\!d^4x\,\bar\Psi(i\overleftarrow{\mathrlap{/}\partial} + m)v\,e^{-ipx} \\ d^{\dagger\,\text{들어옴}} &\to -i\!\int\!d^4x\,e^{ipx}\,\bar v\,(-i{\mathrlap{/}\partial} + m)\Psi \end{aligned} \]</div>
+    <p>미분 연산자는 바깥 선 \(-iS_F\)에 작용해 \(-i\delta^4\)로 만든다. 앞의 \(i\)와 곱하면 1이므로 입자에는 \(u\)나 \(\bar u\)만 남는다. 반입자에는 선마다 \(-1\)이 남지만, 한 과정의 모든 도형에 똑같이 붙으므로 확률에 나타나지 않는다. 그래서 규칙에서 뺀다. 고리를 셈할 때 바깥 선마다 장의 세기 \(\sqrt{Z_\Psi}\)가 더 붙는 것도 6장과 같다.</p>
+<figure class="diagram">
+      <svg viewBox="0 40 600 208" role="img" style="max-width:640px;margin:0 auto" aria-label="왼쪽 도형에서는 페르미온 p가 스칼라 k를 먼저 흡수해 p 더하기 k가 되고 k 프라임을 내보낸다. 오른쪽 도형에서는 k 프라임을 먼저 내보내 p 빼기 k 프라임이 된 뒤 k를 흡수한다. 아래의 번호는 나간 페르미온에서 들어온 페르미온 쪽으로 읽는 순서다"><defs><marker id="f0802-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0802-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="18.0" y1="150.0" x2="103.0" y2="150.0" class="s-acc" style="stroke-width:2"/><path d="M18.0,150.0 L67.3,150.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0802-b)"/><line x1="103.0" y1="150.0" x2="203.0" y2="150.0" class="s-acc" style="stroke-width:2"/><path d="M103.0,150.0 L161.0,150.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0802-b)"/><line x1="203.0" y1="150.0" x2="288.0" y2="150.0" class="s-acc" style="stroke-width:2"/><path d="M203.0,150.0 L252.3,150.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0802-b)"/><line x1="30.0" y1="62.0" x2="103.0" y2="150.0" class="s-line" style="stroke-width:2"/><line x1="203.0" y1="150.0" x2="276.0" y2="62.0" class="s-line" style="stroke-width:2"/><line x1="45.8" y1="63.8" x2="75.0" y2="99.0" class="s-line" style="stroke-width:1.2" marker-end="url(#f0802-a)"/><line x1="231.0" y1="99.0" x2="260.2" y2="63.8" class="s-line" style="stroke-width:1.2" marker-end="url(#f0802-a)"/><text x="70.0" y="72.0" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">k</tspan></text><text x="232.0" y="72.0" class="t-math" text-anchor="end" style="font-size:14px"><tspan font-style="italic">k</tspan><tspan style="font-family:var(--font)">′</tspan></text><circle cx="103.0" cy="150.0" r="4.2" class="f-acc"/><circle cx="203.0" cy="150.0" r="4.2" class="f-acc"/><text x="56.0" y="172.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">p</tspan></text><text x="153.0" y="172.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">p</tspan> + <tspan font-style="italic">k</tspan></text><text x="250.0" y="172.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">p</tspan><tspan style="font-family:var(--font)">′</tspan></text><circle cx="250.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="250.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">1</text><circle cx="203.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="203.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">2</text><circle cx="153.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="153.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">3</text><circle cx="103.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="103.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">4</text><circle cx="56.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="56.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">5</text><line x1="312.0" y1="150.0" x2="397.0" y2="150.0" class="s-acc" style="stroke-width:2"/><path d="M312.0,150.0 L361.3,150.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0802-b)"/><line x1="397.0" y1="150.0" x2="497.0" y2="150.0" class="s-acc" style="stroke-width:2"/><path d="M397.0,150.0 L455.0,150.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0802-b)"/><line x1="497.0" y1="150.0" x2="582.0" y2="150.0" class="s-acc" style="stroke-width:2"/><path d="M497.0,150.0 L546.3,150.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0802-b)"/><line x1="324.0" y1="62.0" x2="497.0" y2="150.0" class="s-line" style="stroke-width:2"/><line x1="397.0" y1="150.0" x2="436.6" y2="129.8" class="s-line" style="stroke-width:2"/><line x1="457.4" y1="119.3" x2="570.0" y2="62.0" class="s-line" style="stroke-width:2"/><line x1="337.6" y1="56.6" x2="380.9" y2="78.6" class="s-line" style="stroke-width:1.2" marker-end="url(#f0802-a)"/><line x1="513.1" y1="78.6" x2="556.4" y2="56.6" class="s-line" style="stroke-width:1.2" marker-end="url(#f0802-a)"/><text x="358.0" y="62.0" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">k</tspan></text><text x="534.0" y="62.0" class="t-math" text-anchor="end" style="font-size:14px"><tspan font-style="italic">k</tspan><tspan style="font-family:var(--font)">′</tspan></text><circle cx="397.0" cy="150.0" r="4.2" class="f-acc"/><circle cx="497.0" cy="150.0" r="4.2" class="f-acc"/><text x="350.0" y="172.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">p</tspan></text><text x="447.0" y="172.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">p</tspan> − <tspan font-style="italic">k</tspan><tspan style="font-family:var(--font)">′</tspan></text><text x="544.0" y="172.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">p</tspan><tspan style="font-family:var(--font)">′</tspan></text><circle cx="544.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="544.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">1</text><circle cx="497.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="497.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">2</text><circle cx="447.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="447.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">3</text><circle cx="397.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="397.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">4</text><circle cx="350.0" cy="194.0" r="9.0" class="s-acc2" style="stroke-width:1.3"/><text x="350.0" y="198.5" class="t" text-anchor="middle" style="font-size:12px">5</text><text x="153.0" y="238.0" class="t" text-anchor="middle">(가) 분모 <tspan font-style="italic">m</tspan><tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan> − <tspan font-style="italic">s</tspan></text><text x="447.0" y="238.0" class="t" text-anchor="middle">(나) 분모 <tspan font-style="italic">m</tspan><tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan> − <tspan font-style="italic">u</tspan></text></svg>
+      <figcaption><b>그림 8-2.</b> 스칼라와 페르미온의 산란. 시간은 왼쪽에서 오른쪽으로 흐른다. 동그라미 번호는 식에 적는 순서이고 화살표를 거스른다. 1은 \(\bar u_{\mathbf p'}\), 2와 4는 꼭짓점, 3은 안쪽 선, 5는 \(u_{\mathbf p}\)다. 번호 1이 식의 맨 왼쪽이다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-yukawa-compton"><div class="box-h"><span>스칼라와 페르미온의 산란 \(\varphi\,\psi \to \varphi\,\psi\)</span></div>
+      <p>운동량 \(k\)인 스칼라가 운동량 \(p\)인 페르미온에 부딪혀 \(k'\), \(p'\)으로 나간다. 나무 도형의 진폭을 구하고, 둘이 모두 멈춘 문턱에서의 값을 구하라.</p>
+      <p><b>풀이.</b> 도형은 그림 8-2의 둘이다. (가)에서 안쪽 선의 운동량은 \(p + k\)다. \(i\)를 세면 꼭짓점 \((-ig)^2\)과 선 \(-i\)에서 \((-ig)^2(-i) = ig^2\)이므로 \(\mathcal M\)의 계수는 \(g^2\)이다. \(s = -(p + k)^2\)이므로 분모는 \(m^2 - s\)이고, 분자는 \(({\mathrlap{/}p} + m)u = 0\)으로 \(-{\mathrlap{/}p}u = mu\)를 써서 줄인다. (나)에서는 안쪽 운동량이 \(p - k'\)이고 \(u = -(p - k')^2\)이다. 만델스탐 변수 \(u\)와 헷갈리지 않게 스피너를 \(u_{\mathbf p}\)로 적는다.</p>
+      <div class="formula" id="eq-yukawa-compton">\[ \begin{aligned} \mathcal M = g^2\,\bar u_{\mathbf p'}\Bigl[&\frac{2m - {\mathrlap{/}k}}{m^2 - s} \\ &+ \frac{2m + {\mathrlap{/}k'}}{m^2 - u}\Bigr]u_{\mathbf p} \end{aligned} \]</div>
+      <p>페르미온 선이 하나뿐이라 바깥 페르미온을 바꿀 짝이 없다. 그래서 두 도형의 상대 부호는 \(+\)다.</p>
+      <p><b>확인.</b> 문턱에서는 \({\mathrlap{/}k} = -M\gamma^0\)이고 \(\bar u_{\mathbf p}u_{\mathbf p} = \bar u_{\mathbf p}\gamma^0u_{\mathbf p} = 2m\)이다. \(m^2 - s = -M(2m + M)\), \(m^2 - u = M(2m - M)\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \mathcal M &= 2mg^2\Bigl[\frac{2m + M}{-M(2m + M)} \\ &\qquad + \frac{2m - M}{M(2m - M)}\Bigr] = 0 \end{aligned} \]</div>
+      <p>이다. 두 도형이 지워진다. 멈춰 있는 무거운 페르미온은 \(\varphi\)에 1차로 결합한 고전 원천처럼 행동하고, 고전 원천은 장을 평행 이동할 뿐 지나가는 입자를 흩뜨리지 않는다. 부호가 \(-\)였다면 지워지지 않았다.</p>
+      <p><b>어디에 쓰이나.</b> 스칼라를 광자로 바꾸면 13장의 콤프턴 산란이다. 두 도형의 구조와 분모는 같고, 꼭짓점만 \(\gamma^\mu\)로 바뀐다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 8.5 -->
+  <section id="s5">
+    <h2>페르미온 고리의 음의 부호</h2>
+    <p>고리마다 붙는 \(-1\)은 사소한 부호처럼 보이지만 물리를 크게 바꾼다. 이 부호 때문에 페르미온의 진공 에너지는 음수이고, 페르미온의 고리는 스칼라의 고리와 반대쪽으로 민다. 힉스 입자의 질량과 퍼텐셜을 논할 때 톱 쿼크가 늘 따로 나오는 까닭도 이것이다. 이 절은 부호를 두 방법으로 증명한다. 하나는 장을 옮기며 세는 것이고, 하나는 행렬식의 지수를 읽는 것이다. 그다음 성분이 둘뿐인 적분에서 숫자로 확인하고, 스칼라의 자체 에너지를 끝까지 계산한다.</p>
+
+    <h3 id="s5-theorem">두 가지 증명</h3>
+    <div class="box thm" id="thm-fermion-loop-sign"><div class="box-h">페르미온 고리와 짝짓기의 부호</div>
+      <p>작용이 \(\bar\Psi\)와 \(\Psi\)에 대해 한 쌍씩 든 항으로만 되어 있으면 다음이 성립한다.</p>
+      <p>1. 닫힌 페르미온 고리마다 \(-1\)이 붙고, 고리를 따라 곱한 행렬의 대각합을 취한다.</p>
+      <p>2. 바깥 페르미온의 끝을 잇는 방법만 다른 두 도형의 상대 부호는 그 자리바꿈의 부호다.</p>
+    </div>
+    <p><b>증명 (윅 정리).</b> 고리에 꼭짓점이 \(n\)개 있다고 하자. 꼭짓점의 \(\bar\Psi\Psi\)는 짝수 차라서 서로 자유롭게 자리를 바꿀 수 있으므로, 고리를 따라 번호를 매겨 늘어놓는다. 이웃한 \(\Psi_j\bar\Psi_{j+1}\)은 부호 없이 선 \(G_{j,j+1}\)이 되는데, 마지막 선 \(G_{n1} = \langle\Psi_n\bar\Psi_1\rangle\)을 만들려면 맨 앞의 \(\bar\Psi_1\)을 맨 뒤로 옮겨야 한다. 지나가는 장이 \(2n - 1\)개이므로 부호는 언제나 \(-1\)이다.</p>
+    <div class="formula">\[ \begin{aligned} &\bar\Psi_1\Psi_1\,\bar\Psi_2\Psi_2\cdots\bar\Psi_n\Psi_n \\ &= (-1)^{2n-1}\,\Psi_1\bar\Psi_2\,\Psi_2\bar\Psi_3\cdots\Psi_n\bar\Psi_1 \\ &\to -\operatorname{tr}\bigl[G_{12}G_{23}\cdots G_{n1}\bigr] \end{aligned} \]</div>
+    <p>바깥 선을 가진 열린 선에서는 이 옮김이 없다. \(\Psi(x)\bar\Psi_1\,\Psi_1\bar\Psi_2\cdots\Psi_n\bar\Psi(y)\)는 처음부터 이웃끼리 짝이다. 남는 부호는 식 <a class="ref" href="#eq-dirac-four-point-free"></a>에서처럼 바깥 \(\bar\Psi(y_j)\)들의 순서를 바꾸는 부호뿐이다. ∎</p>
+    <p><b>증명 (행렬식).</b> \(\varphi\)를 정해진 배경으로 두고 페르미온만 적분한다. 작용은 \(-\bar\Psi(K + g\varphi)\Psi\)이므로 식 <a class="ref" href="#eq-imaginary-grassmann-gaussian"></a>에서 행렬식이 나온다. \(\varphi = 0\)의 값으로 나누고 로그를 전개한다.</p>
+    <div class="formula" id="eq-fermion-determinant">\[ \begin{aligned} &\frac{\int\mathcal D\bar\Psi\,\mathcal D\Psi\,e^{-i\bar\Psi(K + g\varphi)\Psi}}{\int\mathcal D\bar\Psi\,\mathcal D\Psi\,e^{-i\bar\Psi K\Psi}} = \frac{\det(K + g\varphi)}{\det K} \\ &= \exp\operatorname{Tr}\ln(1 + S_F\,g\varphi) \\ &= \exp\Bigl\{-\sum_{n=1}^\infty\frac1n\operatorname{Tr}\bigl[(-iS_F)(-ig\varphi)\bigr]^n\Bigr\} \end{aligned} \]<div class="where">\(\operatorname{Tr}\)는 위치와 스피너 첨자를 모두 더한다. \((-i)(-i) = -1\)이므로 \(\ln(1 + x) = -\sum(-x)^n/n\)의 \(-x\)가 선과 꼭짓점의 곱이다</div></div>
+    <p>지수 안의 항 하나가 고리 하나다. 선 \(-iS_F\)와 꼭짓점 \(-ig\)가 \(n\)개씩 돌아가며 놓이고, 맨 앞의 \(-1\)이 고리의 부호다. \(1/n\)은 고리를 돌려도 같은 것이 되는 대칭이다. 지수를 펼치면 고리가 \(L\)개인 항에 \((-1)^L\)이 붙는다. ∎</p>
+    <p>둘째 증명은 비교도 해 준다. 복소 스칼라라면 행렬식이 분모에 있어 \(+\sum\tfrac1n\)이 되고, 실수 스칼라라면 제곱근이 하나 더 있어 <a href="ch07.html#eq-trace-log-ring-expansion">7장의 고리 전개</a>처럼 \(\tfrac1{2n}\)이 된다. 화살표가 있는 고리는 뒤집어도 같은 도형이 아니므로 \(\tfrac12\)이 없다.</p>
+
+    <h3 id="s5-toy">두 점 모형에서 숫자로</h3>
+    <p>점이 둘뿐인 시공간과 성분이 하나뿐인 페르미온을 생각하자. 이제 적분은 네 겹이고 위의 모든 식을 분수로 확인할 수 있다.</p>
+    <div class="box calc" id="calc-grassmann-wick-sign"><div class="box-h">두 점 모형의 네 점 함수와 고리</div>
+      <p>무게가 \(e^{-\bar\psi A\psi}\)이고 \(A = \begin{pmatrix}3 & 1\\ 1 & 1\end{pmatrix}\)이다. \(\langle\psi_1\bar\psi_1\psi_2\bar\psi_2\rangle\)를 두 방법으로 구하고, \(A \to A + g\)로 바꿀 때 \(g^2\)의 계수를 고리의 수로 나누라.</p>
+      <p><b>계산.</b> (1) <i>행렬식과 선.</i> \(\det A = 2\)이고 \(G = A^{-1} = \tfrac12\begin{pmatrix}1 & -1\\ -1 & 3\end{pmatrix}\)이다.</p>
+      <p>(2) <i>바로 적분.</i> \(\psi_1\bar\psi_1\psi_2\bar\psi_2\)는 이미 네 생성원을 모두 담고 있어 지수에서는 1만 남는다. 분자가 1이므로 평균은 \(1/\det A = \tfrac12\)이다.</p>
+      <p>(3) <i>윅 정리.</i> 이웃끼리 이으면 \(G_{11}G_{22} = \tfrac34\), 엇갈려 이으면 \(-G_{12}G_{21} = -\tfrac14\)이다. 합은 \(\tfrac12\)이다. 부호가 \(+\)였다면 1이 되어 맞지 않는다.</p>
+      <p>(4) <i>고리.</i> \(\det(A + g) = (3 + g)(1 + g) - 1 = 2 + 4g + g^2\)이므로 비는 \(1 + 2g + \tfrac12g^2\)이다. 식 <a class="ref" href="#eq-fermion-determinant"></a>의 꼴로 쓰면 \(\operatorname{tr}G = 2\), \(\operatorname{tr}G^2 = \tfrac14(1 + 1 + 1 + 9) = 3\)에서</p>
+      <div class="formula">\[ \begin{aligned} \text{고리 둘:}\;& \tfrac12(\operatorname{tr}G)^2 = 2 \\ \text{고리 하나:}\;& -\tfrac12\operatorname{tr}G^2 = -\tfrac32 \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> \(\det A = 2\), 네 점 함수 \(\tfrac34 - \tfrac14 = \tfrac12\), \(g\)의 계수 \(2\), \(g^2\)의 계수 \(2 - \tfrac32 = \tfrac12\)</p>
+      <p><b>확인.</b> 복소수 변수였다면 \(\det A/\det(A + g) = 1 - 2g + \tfrac72g^2\)이다. 고리 둘은 같은 \(2\)이고 고리 하나가 \(+\tfrac32\)로 바뀐다. 두 경우의 차이는 고리마다 붙는 \(-1\) 하나다.</p>
+    </div>
+    <div class="box code" id="code-grassmann-determinant" data-run="python" data-packages="sympy" data-check="calc-grassmann-wick-sign"><div class="box-h">그라스만 대수로 고리의 부호 세기</div>
+      <p>생성원의 곱을 부호까지 그대로 구현해 베레진 적분을 한다. 대학원 수리 20장의 <a href="../../math-phys-grad/chapters/ch20.html#code-grassmann-algebra">코드</a>는 행렬식을 확인했고, 여기서는 고리의 수를 센다. 점 \(k\)개의 \(\langle\prod\bar\psi_i\psi_i\rangle\)는 자리바꿈의 합으로 쓸 수 있고, 자리바꿈의 순환 하나가 고리 하나다.</p>
+      <pre><code class="language-python">from itertools import permutations
+import sympy as sp
+# 무게 e^{-psibar A psi}. 생성원 번호: psi_i -&gt; 2i, psibar_i -&gt; 2i+1
+
+def mul(x, y):                       # 원소 = {생성원 묶음: 계수}
+    out = {}
+    for s, a in x.items():
+        for t, b in y.items():
+            if set(s) &amp; set(t):      # 같은 생성원의 제곱은 0
+                continue
+            w = s + t
+            k = tuple(sorted(w))     # 오름차순으로 옮기는 부호를 센다
+            inv = [w[i] &gt; w[j] for j in range(len(w)) for i in range(j)]
+            out[k] = out.get(k, 0) + (-1)**inv.count(True) * a * b
+    return out
+
+psi = lambda i: {(2*i,): sp.Integer(1)}
+bar = lambda i: {(2*i + 1,): sp.Integer(1)}
+
+def integral(A, ops=()):             # ops를 끼운 베레진 적분
+    x = {(): sp.Integer(1)}
+    for o in ops:
+        x = mul(x, o)
+    for i in range(A.rows):
+        for j in range(A.rows):      # 인수 1 - A_ij psibar_i psi_j
+            (k, v), = mul(bar(i), psi(j)).items()
+            x = mul(x, {(): sp.Integer(1), k: -A[i, j] * v})
+    return x.get(tuple(range(2 * A.rows)), sp.Integer(0))
+
+def mean(A, *ops):
+    return integral(A, ops) / integral(A)
+
+def cycles(p):                       # 자리바꿈의 순환 수 = 고리 수
+    left, c = set(range(len(p))), 0
+    while left:
+        i, c = min(left), c + 1
+        while i in left:
+            left.remove(i)
+            i = p[i]
+    return c
+
+# 1) 손 계산 8.1
+A, g = sp.Matrix([[3, 1], [1, 1]]), sp.symbols('g')
+G = sp.Matrix([[mean(A, psi(i), bar(j)) for j in range(2)]
+               for i in range(2)])
+four = mean(A, psi(0), bar(0), psi(1), bar(1))
+ratio = sp.expand((A + g * sp.eye(2)).det() / A.det())
+one, two = -(G * G).trace() / 2, G.trace()**2 / 2
+print("det A =", integral(A), " G =", G.tolist(), " 네 점:", four)
+print("g 한 번:", G.trace(), " g^2의 고리 하나, 둘:", one, two)
+
+# 2) 넓히기: 4x4 행렬, 점 k개의 &lt;prod bar_i psi_i&gt;를 고리의 합과 비교
+B = sp.Matrix([[3, 1, 0, 1], [1, 2, 1, 0], [0, 1, 3, 1], [2, 0, 1, 2]])
+S = B.inv()
+print("det B =", integral(B))
+for k in (1, 2, 3, 4):
+    left = mean(B, *[o for i in range(k) for o in (bar(i), psi(i))])
+    terms = [(-1)**cycles(p) * sp.prod([S[i, p[i]] for i in range(k)])
+             for p in permutations(range(k))]
+    print(f"k={k}: 적분 {left}  짝짓기 {len(terms)}개의 합 {sum(terms)}")
+    assert left == sum(terms)
+# 검산: 손 계산의 값과 행렬식
+assert integral(A) == 2 and four == sp.Rational(1, 2)
+assert G == sp.Matrix([[1, -1], [-1, 3]]) / 2 and G.trace() == 2
+assert (one, two) == (-sp.Rational(3, 2), 2) and integral(B) == B.det()
+assert ratio == 1 + 2*g + g**2/2 and ratio.coeff(g, 2) == one + two</code></pre>
+      <pre class="code-out"><code>det A = 2  G = [[1/2, -1/2], [-1/2, 3/2]]  네 점: 1/2
+g 한 번: 2  g^2의 고리 하나, 둘: -3/2 2
+det B = 6
+k=1: 적분 -4/3  짝짓기 1개의 합 -4/3
+k=2: 적분 5/6  짝짓기 2개의 합 5/6
+k=3: 적분 -1/3  짝짓기 6개의 합 -1/3
+k=4: 적분 1/6  짝짓기 24개의 합 1/6</code></pre>
+      <p class="code-note">셋째 줄부터는 \(4 \times 4\) 행렬이다. 넷째 줄부터 왼쪽은 적분, 오른쪽은 \(\sum_\sigma(-1)^{\text{고리 수}}\prod G_{i\sigma(i)}\)이다. <code>cycles</code>의 부호를 지우면 \(k = 1\)부터 어긋난다.</p>
+    </div>
+
+    <div class="box ex" id="ex-zero-dim-yukawa-flavours"><div class="box-h"><span>맛깔이 \(N\)개일 때 고리를 세는 법</span></div>
+      <p>점 하나짜리 유카와 모형 \(Z = \int\frac{d\varphi}{\sqrt{2\pi}}\,e^{-\varphi^2/2}\prod_{f=1}^N\int d\bar\psi_fd\psi_f\,e^{-(1 + g\varphi)\bar\psi_f\psi_f}\)에서 \(g^2\) 항을 구하고 도형과 짝지으라.</p>
+      <p><b>풀이.</b> 페르미온을 적분하면 \(Z = \langle(1 + g\varphi)^N\rangle\)이고 \(\langle\varphi^2\rangle = 1\)이므로 \(g^2\)의 계수는 \(\tfrac12N(N - 1)\)이다. 지수로 쓰면 \((1 + g\varphi)^N = \exp(Ng\varphi - \tfrac N2g^2\varphi^2 + \cdots)\)이므로 둘로 나뉜다.</p>
+      <div class="formula">\[ \tfrac12N(N - 1) = \underbrace{\tfrac12(-N)^2}_{\text{고리 둘}} + \underbrace{\tfrac12(-N)}_{\text{고리 하나}} \]</div>
+      <p>고리마다 \(-1\)이 붙고 맛깔의 합이 \(N\)을 준다. 그래서 고리 하나는 언제나 \(-N\)이다.</p>
+      <p><b>확인.</b> \(N = 1\)이면 합이 0이다. 상태가 하나뿐이면 \((\bar\psi\psi)^2 = 0\)이라 \(g^2\) 항이 처음부터 없다. 도형 하나하나는 0이 아니지만 더하면 배타 원리가 되살아난다. 배타 원리를 어기는 짝짓기를 그림에서 빼면 안 되는 까닭이 이것이다.</p>
+      <p><b>어디에 쓰이나.</b> \(N\)이 크면 고리가 많은 도형이 이긴다. \(1/N\)으로 전개하는 계산은 모두 이 셈에서 출발하고, 16장의 쿼크 고리도 맛깔의 수에 비례한다.</p>
+    </div>
+<figure class="diagram">
+      <svg viewBox="0 0 600 220" role="img" style="max-width:640px;margin:0 auto" aria-label="왼쪽: 페르미온 고리 둘이 스칼라 선 하나로 이어진 진공 도형, 부호 플러스. 가운데: 고리 하나를 스칼라 선이 가로지르는 진공 도형, 부호 마이너스. 오른쪽: 스칼라의 자체 에너지, 고리의 위쪽 선 운동량은 ℓ, 아래쪽 선은 ℓ 더하기 k"><defs><marker id="f0803-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0803-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><path d="M80.0,92.0 L79.9,89.2 L79.5,86.4 L78.9,83.7 L78.1,81.1 L77.0,78.5 L75.7,76.0 L74.2,73.6 L72.5,71.4 L70.6,69.4 L68.6,67.5 L66.4,65.8 L64.0,64.3 L61.5,63.0 L58.9,61.9 L56.3,61.1 L53.6,60.5 L50.8,60.1 L48.0,60.0 L45.2,60.1 L42.4,60.5 L39.7,61.1 L37.1,61.9 L34.5,63.0 L32.0,64.3 L29.6,65.8 L27.4,67.5 L25.4,69.4 L23.5,71.4 L21.8,73.6 L20.3,76.0 L19.0,78.5 L17.9,81.1 L17.1,83.7 L16.5,86.4 L16.1,89.2 L16.0,92.0 L16.1,94.8 L16.5,97.6 L17.1,100.3 L17.9,102.9 L19.0,105.5 L20.3,108.0 L21.8,110.4 L23.5,112.6 L25.4,114.6 L27.4,116.5 L29.6,118.2 L32.0,119.7 L34.5,121.0 L37.1,122.1 L39.7,122.9 L42.4,123.5 L45.2,123.9 L48.0,124.0 L50.8,123.9 L53.6,123.5 L56.3,122.9 L58.9,122.1 L61.5,121.0 L64.0,119.7 L66.4,118.2 L68.6,116.5 L70.6,114.6 L72.5,112.6 L74.2,110.4 L75.7,108.0 L77.0,105.5 L78.1,102.9 L78.9,100.3 L79.5,97.6 L79.9,94.8 L80.0,92.0" class="s-acc" style="stroke-width:2"/><path d="M55.9,61.0 L50.7,60.1 L48.0,60.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0803-b)"/><path d="M194.0,92.0 L193.9,89.2 L193.5,86.4 L192.9,83.7 L192.1,81.1 L191.0,78.5 L189.7,76.0 L188.2,73.6 L186.5,71.4 L184.6,69.4 L182.6,67.5 L180.4,65.8 L178.0,64.3 L175.5,63.0 L172.9,61.9 L170.3,61.1 L167.6,60.5 L164.8,60.1 L162.0,60.0 L159.2,60.1 L156.4,60.5 L153.7,61.1 L151.1,61.9 L148.5,63.0 L146.0,64.3 L143.6,65.8 L141.4,67.5 L139.4,69.4 L137.5,71.4 L135.8,73.6 L134.3,76.0 L133.0,78.5 L131.9,81.1 L131.1,83.7 L130.5,86.4 L130.1,89.2 L130.0,92.0 L130.1,94.8 L130.5,97.6 L131.1,100.3 L131.9,102.9 L133.0,105.5 L134.3,108.0 L135.8,110.4 L137.5,112.6 L139.4,114.6 L141.4,116.5 L143.6,118.2 L146.0,119.7 L148.5,121.0 L151.1,122.1 L153.7,122.9 L156.4,123.5 L159.2,123.9 L162.0,124.0 L164.8,123.9 L167.6,123.5 L170.3,122.9 L172.9,122.1 L175.5,121.0 L178.0,119.7 L180.4,118.2 L182.6,116.5 L184.6,114.6 L186.5,112.6 L188.2,110.4 L189.7,108.0 L191.0,105.5 L192.1,102.9 L192.9,100.3 L193.5,97.6 L193.9,94.8 L194.0,92.0" class="s-acc" style="stroke-width:2"/><path d="M169.9,61.0 L164.7,60.1 L162.0,60.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0803-b)"/><line x1="80.0" y1="92.0" x2="130.0" y2="92.0" class="s-line" style="stroke-width:2"/><circle cx="80.0" cy="92.0" r="4.2" class="f-acc"/><circle cx="130.0" cy="92.0" r="4.2" class="f-acc"/><path d="M334.0,92.0 L333.8,88.3 L333.4,84.7 L332.6,81.1 L331.5,77.6 L330.1,74.3 L328.4,71.0 L326.4,67.9 L324.2,65.0 L321.7,62.3 L319.0,59.8 L316.1,57.6 L313.0,55.6 L309.7,53.9 L306.4,52.5 L302.9,51.4 L299.3,50.6 L295.7,50.2 L292.0,50.0 L288.3,50.2 L284.7,50.6 L281.1,51.4 L277.6,52.5 L274.3,53.9 L271.0,55.6 L267.9,57.6 L265.0,59.8 L262.3,62.3 L259.8,65.0 L257.6,67.9 L255.6,71.0 L253.9,74.3 L252.5,77.6 L251.4,81.1 L250.6,84.7 L250.2,88.3 L250.0,92.0 L250.2,95.7 L250.6,99.3 L251.4,102.9 L252.5,106.4 L253.9,109.7 L255.6,113.0 L257.6,116.1 L259.8,119.0 L262.3,121.7 L265.0,124.2 L267.9,126.4 L271.0,128.4 L274.3,130.1 L277.6,131.5 L281.1,132.6 L284.7,133.4 L288.3,133.8 L292.0,134.0 L295.7,133.8 L299.3,133.4 L302.9,132.6 L306.4,131.5 L309.7,130.1 L313.0,128.4 L316.1,126.4 L319.0,124.2 L321.7,121.7 L324.2,119.0 L326.4,116.1 L328.4,113.0 L330.1,109.7 L331.5,106.4 L332.6,102.9 L333.4,99.3 L333.8,95.7 L334.0,92.0" class="s-acc" style="stroke-width:2"/><path d="M302.4,51.3 L299.0,50.6 L295.5,50.1 L292.0,50.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0803-b)"/><path d="M281.6,132.7 L285.0,133.4 L288.5,133.9 L292.0,134.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0803-b)"/><line x1="250.0" y1="92.0" x2="334.0" y2="92.0" class="s-line" style="stroke-width:2"/><circle cx="250.0" cy="92.0" r="4.2" class="f-acc"/><circle cx="334.0" cy="92.0" r="4.2" class="f-acc"/><line x1="386.0" y1="92.0" x2="436.0" y2="92.0" class="s-line" style="stroke-width:2"/><line x1="532.0" y1="92.0" x2="582.0" y2="92.0" class="s-line" style="stroke-width:2"/><path d="M532.0,92.0 L531.8,89.0 L531.3,86.1 L530.4,83.2 L529.1,80.4 L527.5,77.6 L525.6,75.0 L523.3,72.5 L520.8,70.1 L517.9,68.0 L514.9,66.0 L511.5,64.1 L508.0,62.6 L504.3,61.2 L500.4,60.1 L496.4,59.2 L492.3,58.5 L488.2,58.1 L484.0,58.0 L479.8,58.1 L475.7,58.5 L471.6,59.2 L467.6,60.1 L463.7,61.2 L460.0,62.6 L456.5,64.1 L453.1,66.0 L450.1,68.0 L447.2,70.1 L444.7,72.5 L442.4,75.0 L440.5,77.6 L438.9,80.4 L437.6,83.2 L436.7,86.1 L436.2,89.0 L436.0,92.0 L436.2,95.0 L436.7,97.9 L437.6,100.8 L438.9,103.6 L440.5,106.4 L442.4,109.0 L444.7,111.5 L447.2,113.9 L450.1,116.0 L453.1,118.0 L456.5,119.9 L460.0,121.4 L463.7,122.8 L467.6,123.9 L471.6,124.8 L475.7,125.5 L479.8,125.9 L484.0,126.0 L488.2,125.9 L492.3,125.5 L496.4,124.8 L500.4,123.9 L504.3,122.8 L508.0,121.4 L511.5,119.9 L514.9,118.0 L517.9,116.0 L520.8,113.9 L523.3,111.5 L525.6,109.0 L527.5,106.4 L529.1,103.6 L530.4,100.8 L531.3,97.9 L531.8,95.0 L532.0,92.0" class="s-acc" style="stroke-width:2"/><path d="M493.5,58.7 L489.6,58.2 L481.6,58.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0803-b)"/><path d="M474.5,125.3 L482.4,126.0 L486.4,126.0" class="s-acc" style="stroke-width:2" marker-end="url(#f0803-b)"/><circle cx="436.0" cy="92.0" r="4.2" class="f-acc"/><circle cx="532.0" cy="92.0" r="4.2" class="f-acc"/><line x1="394.0" y1="105.0" x2="420.0" y2="105.0" class="s-line" style="stroke-width:1.2" marker-end="url(#f0803-a)"/><text x="407.0" y="123.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">k</tspan></text><line x1="548.0" y1="105.0" x2="574.0" y2="105.0" class="s-line" style="stroke-width:1.2" marker-end="url(#f0803-a)"/><text x="561.0" y="123.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">k</tspan></text><text x="484.0" y="46.0" class="t-math acc" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">ℓ</tspan></text><text x="484.0" y="146.0" class="t-math acc" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">ℓ</tspan> + <tspan font-style="italic">k</tspan></text><text x="105.0" y="172.0" class="t" text-anchor="middle">(가) 고리 둘</text><text x="105.0" y="192.0" class="t-math" text-anchor="middle" style="font-size:14px">(−1)<tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan> = +1</text><text x="292.0" y="172.0" class="t" text-anchor="middle">(나) 고리 하나</text><text x="292.0" y="192.0" class="t-math" text-anchor="middle" style="font-size:14px">−1</text><text x="484.0" y="172.0" class="t" text-anchor="middle">(다) 자체 에너지</text><text x="484.0" y="192.0" class="t-math" text-anchor="middle" style="font-size:14px">−1</text></svg>
+      <figcaption><b>그림 8-3.</b> 고리의 수가 부호를 정한다. (가)와 (나)는 꼭짓점 둘짜리 진공 도형 전부이고, 점 모형에서 크기가 \(\tfrac12N^2\)과 \(\tfrac12N\)이다. 둘의 합이 배타 원리를 지킨다. (다)는 스칼라의 자체 에너지다. 위쪽 선은 화살표가 왼쪽을 향하므로 화살표 방향의 운동량이 \(\ell\)이면 아래쪽은 \(\ell + k\)다.</figcaption>
+    </figure>
+
+    <h3 id="s5-self-energy">스칼라의 자체 에너지</h3>
+    <p>규칙을 처음부터 끝까지 써 보자. 9장의 <a href="ch09.html#def-dimensional-regularization">차원 정규화</a>와 적분 공식을 미리 빌린다. \(\operatorname{tr}1 = 4\)는 \(d\)차원에서도 그대로 둔다.</p>
+    <p><b>1. 도형과 운동량.</b> 운동량 \(k\)인 스칼라가 들어와 페르미온 쌍이 되었다가 다시 합친다. 고리의 선은 \(\ell\)과 \(\ell + k\)다. <b>2. 규칙.</b> \(i\)와 부호는 고리 \(-1\), 꼭짓점 \((-ig)^2\), 선 \((-i)^2\)에서 \((-1)(-g^2)(-1) = -g^2\)이고, 대칭 인자는 1이다. <a href="ch07.html#eq-self-energy-definition">7장의 정의</a>대로 이 도형의 값이 \(-i\Sigma\)다.</p>
+    <div class="formula">\[ \begin{aligned} -i\Sigma(k^2) = -g^2\!\int\!\frac{d^d\ell}{(2\pi)^d}\,\frac{\operatorname{tr}[(-{\mathrlap{/}\ell} + m)(-{\mathrlap{/}\ell} - {\mathrlap{/}k} + m)]}{D_1D_2} \end{aligned} \]</div>
+    <p>\(D_1 = \ell^2 + m^2\), \(D_2 = (\ell + k)^2 + m^2\)이다. 대각합은 \(\operatorname{tr}({\mathrlap{/}a}{\mathrlap{/}b}) = -4a\cdot b\)와 \(\operatorname{tr}1 = 4\)에서 \(4[m^2 - \ell\cdot(\ell + k)]\)다(다음 절에서 증명한다). <b>3. 파인만 매개변수.</b> \(x\)를 \(D_2\)에 준다. <b>4. 이동과 회전.</b> \(\ell = q - xk\)로 옮기면 분모는 \((q^2 + D)^2\)이고 \(D = m^2 + x(1 - x)k^2\)이다. 분자에서 \(q\)의 1차항은 사라지고 \(m^2 - q^2 + x(1 - x)k^2 = D - q^2\)이 남는다. \(q^0 = iq_{\mathrm E}^4\)로 돌리면 \(d^dq = i\,d^dq_{\mathrm E}\)이므로</p>
+    <div class="formula">\[ \Sigma(k^2) = 4g^2\!\int_0^1\!dx\int\!\frac{d^dq_{\mathrm E}}{(2\pi)^d}\,\frac{D - q_{\mathrm E}^2}{(q_{\mathrm E}^2 + D)^2} \]</div>
+    <p>이다. <b>5. \(d\)차원 적분.</b> \(I_b = \int\frac{d^dq_{\mathrm E}}{(2\pi)^d}(q_{\mathrm E}^2 + D)^{-b}\)이라 쓰면 안쪽 적분은 \(2DI_2 - I_1\)이고, 9장의 <a href="ch09.html#eq-loop-integral-recursions">점화식</a> \(DI_2 = (1 - \tfrac d2)I_1\)에서 \(-(d - 1)I_1\)이 된다. <b>6. \(\varepsilon\) 전개.</b> \(d = 4 - \varepsilon\)에서 <a href="ch09.html#eq-one-loop-integrals-msbar">\(I_1\)의 전개</a>는 \(-\frac D{16\pi^2}\bigl(\frac2\varepsilon + 1 - \ln\frac D{\mu^2}\bigr)\)이고, 여기에 \(-4(3 - \varepsilon)\)을 곱한다. <b>7. 극과 유한 부분.</b></p>
+    <div class="formula" id="eq-scalar-self-energy-fermion-loop">\[ \begin{aligned} \Sigma(k^2) &= -4(d - 1)\,g^2\!\int_0^1\!dx\;I_1(D) \\ &= \frac{g^2}{4\pi^2}\int_0^1\!dx\;D\Bigl[\frac6\varepsilon - 3\ln\frac D{\mu^2} + 1\Bigr] \\ D &= m^2 + x(1 - x)k^2 - i0 \end{aligned} \]<div class="where">\(\varepsilon = 4 - d\)이고, \(-i0\)은 전파 함수의 작은 허수 부분이다. 극은 \(\frac{g^2}{4\pi^2\varepsilon}(k^2 + 6m^2)\)</div></div>
+    <p>극에 \(k^2\)이 있다. \(\varphi^4\) 이론의 <a href="ch09.html#calc-tadpole-integral">올챙이</a>는 \(k\)와 무관해 질량만 고치면 됐지만, 페르미온 고리는 스칼라 장의 세기까지 고쳐야 한다. 잘라서 계산하면 부호의 차이가 더 잘 보인다. \(k = 0\)에서 운동량이 큰 부분은 \(-4g^2\int\frac{d^4q_{\mathrm E}}{(2\pi)^4}\frac1{q_{\mathrm E}^2}\)이므로</p>
+    <div class="formula" id="eq-quadratic-divergence-comparison">\[ \begin{aligned} \text{페르미온 고리:}\;& \Sigma(0) \approx -\frac{g^2\Lambda^2}{4\pi^2} \\ \text{스칼라 고리:}\;& \Sigma(0) \approx +\frac{\lambda\Lambda^2}{32\pi^2} \end{aligned} \]</div>
+    <p>이다. 둘째 줄은 \(\tfrac\lambda{4!}\varphi^4\)의 올챙이다. 페르미온은 스칼라의 질량 제곱을 끌어내리고 스칼라는 끌어올린다. 자른 적분의 \(\Lambda^2\)은 <a href="ch09.html#thm-regulator-independence-logs">자르는 방법에 기대는 값</a>이라 그대로 잴 수 있는 양이 아니다. 그래도 둘을 같은 방법으로 자르면 부호는 늘 반대다. 8.8절에서 두 고리가 같은 함수의 \(-4\)배와 1배임을 보게 된다.</p>
+  </section>
+
+
+  <!-- ============================================================ 8.6 -->
+  <section id="s6">
+    <h2>대각합 기술과 스핀 합</h2>
+    <p>진폭에는 스피너와 감마 행렬이 늘어서 있다. 운동량마다 스피너를 만들어 행렬을 곱하면 숫자는 나오지만, 답이 \(s\)와 \(t\)의 어떤 함수인지는 보이지 않는다. 실험은 대개 스핀을 재지 않으므로 필요한 것은 \(\sum_{\text{스핀}}|\mathcal M|^2\)이다. 이 합은 스피너를 하나도 쓰지 않고 감마 행렬의 대각합으로 바뀌고, 대각합은 클리퍼드 대수만으로 계산된다. 이 절의 공식은 13장의 모든 단면적과 14장의 고리, 17장의 베타 함수에서 쓴다.</p>
+
+    <h3 id="s6-identities">대각합과 축약</h3>
+    <div class="box thm" id="thm-trace-identities"><div class="box-h">감마 행렬의 대각합과 축약</div>
+      <p>\(\lbrace\gamma^\mu, \gamma^\nu\rbrace = -2\eta^{\mu\nu}\)와 \(\operatorname{tr}1 = 4\)에서 다음이 나온다.</p>
+      <p>1. 감마 행렬 홀수 개의 대각합은 0이다.</p>
+      <p>2. 둘의 대각합</p>
+      <div class="formula" id="eq-trace-two-gammas">\[ \begin{aligned} \operatorname{tr}(\gamma^\mu\gamma^\nu) &= -4\eta^{\mu\nu} \\ \operatorname{tr}({\mathrlap{/}a}{\mathrlap{/}b}) &= -4\,a\cdot b \end{aligned} \]</div>
+      <p>3. 넷의 대각합</p>
+      <div class="formula" id="eq-trace-four-gammas">\[ \begin{aligned} \operatorname{tr}(\gamma^\mu\gamma^\nu\gamma^\rho\gamma^\sigma) = 4(&\eta^{\mu\nu}\eta^{\rho\sigma} - \eta^{\mu\rho}\eta^{\nu\sigma} \\ &+ \eta^{\mu\sigma}\eta^{\nu\rho}) \end{aligned} \]</div>
+      <p>4. \(\gamma_5\)가 든 대각합. \(\varepsilon^{0123} = -1\)이다.</p>
+      <div class="formula" id="eq-trace-gamma-five">\[ \begin{gathered} \operatorname{tr}\gamma_5 = \operatorname{tr}(\gamma_5\gamma^\mu\gamma^\nu) = 0 \\ \operatorname{tr}(\gamma_5\gamma^\mu\gamma^\nu\gamma^\rho\gamma^\sigma) = 4i\,\varepsilon^{\mu\nu\rho\sigma} \end{gathered} \]</div>
+      <p>5. \(d\)차원의 축약. \(\eta^\mu{}_\mu = d\)이다.</p>
+      <div class="formula" id="eq-gamma-contractions-d">\[ \begin{aligned} \gamma^\mu\gamma_\mu &= -d \\ \gamma^\mu{\mathrlap{/}a}\gamma_\mu &= (d - 2){\mathrlap{/}a} \\ \gamma^\mu{\mathrlap{/}a}{\mathrlap{/}b}\gamma_\mu &= 4\,a\cdot b + (4 - d){\mathrlap{/}a}{\mathrlap{/}b} \\ \gamma^\mu{\mathrlap{/}a}{\mathrlap{/}b}{\mathrlap{/}c}\gamma_\mu &= 2{\mathrlap{/}c}{\mathrlap{/}b}{\mathrlap{/}a} \\ &\quad - (4 - d){\mathrlap{/}a}{\mathrlap{/}b}{\mathrlap{/}c} \end{aligned} \]</div>
+    </div>
+    <p><b>증명.</b> (1) \(\gamma_5^2 = 1\)을 끼우고 하나를 끝까지 옮긴다. \(\gamma_5\)는 모든 \(\gamma^\mu\)와 반교환하므로 홀수 개를 지나면 부호가 바뀌고, 대각합의 순환성으로 처음 꼴로 돌아온다. 자기 자신의 \(-1\)배이므로 0이다.</p>
+    <p>(2) \(\operatorname{tr}(\gamma^\mu\gamma^\nu) = \tfrac12\operatorname{tr}\lbrace\gamma^\mu, \gamma^\nu\rbrace = -\eta^{\mu\nu}\operatorname{tr}1\)이다.</p>
+    <p>(3) 맨 앞의 \(\gamma^\mu\)를 오른쪽 끝으로 옮긴다. 하나를 지날 때마다 반교환자가 생긴다.</p>
+    <div class="formula">\[ \begin{aligned} &\operatorname{tr}(\gamma^\mu\gamma^\nu\gamma^\rho\gamma^\sigma) \\ &= -2\eta^{\mu\nu}\operatorname{tr}(\gamma^\rho\gamma^\sigma) + 2\eta^{\mu\rho}\operatorname{tr}(\gamma^\nu\gamma^\sigma) \\ &\quad - 2\eta^{\mu\sigma}\operatorname{tr}(\gamma^\nu\gamma^\rho) - \operatorname{tr}(\gamma^\nu\gamma^\rho\gamma^\sigma\gamma^\mu) \end{aligned} \]</div>
+    <p>마지막 항은 왼쪽과 같은 대각합이다. 넘겨서 2로 나누고 (2)를 넣으면 된다. 여섯 이상도 같은 방법으로 둘씩 짝지은 것의 합이 된다.</p>
+    <p>(4) \(\operatorname{tr}(\gamma_5\gamma^\mu\gamma^\nu)\)에서 \(\mu\), \(\nu\)와 다른 \(\rho\)를 골라 \(\gamma^\rho(\gamma^\rho)^{-1}\)을 끼우면 (1)처럼 부호가 세 번 바뀌어 0이다. 넷일 때는 첨자 둘이 같으면 둘의 경우로 줄어 0이고, 모두 다르면 서로 반교환하므로 완전 반대칭이다. 그러니 \(\varepsilon^{\mu\nu\rho\sigma}\)에 비례한다. \(\gamma_5 = i\gamma^0\gamma^1\gamma^2\gamma^3\)에서 \(\operatorname{tr}(\gamma_5\gamma^0\gamma^1\gamma^2\gamma^3) = -i\operatorname{tr}\gamma_5^2 = -4i\)이고 \(\varepsilon^{0123} = -1\)이므로 비례 상수는 \(4i\)다.</p>
+    <p>(5) 첫 줄은 \(\tfrac12\eta_{\mu\nu}\lbrace\gamma^\mu, \gamma^\nu\rbrace\)이다. 나머지는 \(\gamma^\mu{\mathrlap{/}a} = -2a^\mu - {\mathrlap{/}a}\gamma^\mu\)로 하나씩 줄인다. 예를 들어 \(\gamma^\mu{\mathrlap{/}a}\gamma_\mu = -2{\mathrlap{/}a} - {\mathrlap{/}a}(-d)\)이고, \(\gamma^\mu{\mathrlap{/}a}{\mathrlap{/}b}\gamma_\mu = -2{\mathrlap{/}b}{\mathrlap{/}a} - (d - 2){\mathrlap{/}a}{\mathrlap{/}b}\)에 \({\mathrlap{/}b}{\mathrlap{/}a} = -2a\cdot b - {\mathrlap{/}a}{\mathrlap{/}b}\)를 넣으면 셋째 줄이다. 넷째 줄도 같다. ∎</p>
+    <div class="callout warn"><strong>다른 책의 대각합과 견주기</strong><p>\((+,-,-,-)\) 관례와는 감마 행렬이 같고 \(\eta\)와 안곱의 부호가 반대이므로, 감마 행렬 \(2n\)개의 대각합을 \(\eta\)로 적은 식에 \((-1)^n\)이 붙는다. 둘의 대각합은 부호가 바뀌고 넷의 대각합은 그대로다. \(\gamma_5\)가 들었으면 그 책의 \(\varepsilon^{0123}\)도 확인한다.</p></div>
+    <p>\(d\)차원에서는 \(\operatorname{tr}1 = 4\)를 약속으로 정한다. 다르게 정해도 결과는 상수 배의 <a href="ch09.html#def-msbar-scale">눈금 바꾸기</a>로 흡수된다. \(\gamma_5\)는 첨자 넷짜리 \(\varepsilon\)에 묶여 있어 \(d\)차원으로 넓힐 때 문제가 생긴다. 21장의 변칙이 거기서 나온다.</p>
+
+    <h3 id="s6-spin-sum">스핀 합은 대각합이다</h3>
+    <div class="box thm" id="thm-spin-sum-trace"><div class="box-h">스핀 합을 대각합으로</div>
+      <p>진폭이 \(\mathcal M = \bar u_{s'}(\mathbf p')\,\Gamma\,u_s(\mathbf p)\)이고 \(\Gamma\)가 \(4 \times 4\) 행렬이면</p>
+      <div class="formula" id="eq-spin-sum-trace">\[ \begin{aligned} \sum_{s,s'}|\mathcal M|^2 = \operatorname{tr}\bigl[&\Gamma(-{\mathrlap{/}p} + m) \\ &\times\bar\Gamma(-{\mathrlap{/}p'} + m)\bigr] \end{aligned} \]</div>
+      <p>이다. \(\bar\Gamma = \gamma^0\Gamma^\dagger\gamma^0\)이고, 바깥 선이 반입자이면 그 선의 \(-{\mathrlap{/}p} + m\)을 \(-{\mathrlap{/}p} - m\)으로 바꾼다.</p>
+    </div>
+    <p><b>증명.</b> \((\bar u'\Gamma u)^* = u^\dagger\Gamma^\dagger\gamma^{0\dagger}u' = \bar u\,\gamma^0\Gamma^\dagger\gamma^0u' = \bar u\bar\Gamma u'\)이다. \(\gamma^0\)이 에르미트이고 제곱이 1이라는 것을 썼다. 스칼라 \(\bar u'\Gamma u\,\bar u\bar\Gamma u'\)를 \(4 \times 4\) 행렬의 대각합 \(\operatorname{tr}[\Gamma\,u\bar u\,\bar\Gamma\,u'\bar u']\)으로 쓰고, 4장의 <a href="ch04.html#eq-dirac-spin-sums">스핀 합</a> \(\sum_su\bar u = -{\mathrlap{/}p} + m\), \(\sum_sv\bar v = -{\mathrlap{/}p} - m\)을 넣는다. ∎</p>
+    <p>자주 쓰는 \(\bar\Gamma\)는 다음과 같다. \(\gamma^{\mu\dagger} = \gamma^0\gamma^\mu\gamma^0\)와 \(\gamma_5^\dagger = \gamma_5\)에서 나온다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>\(\Gamma\)</th><th>\(1\)</th><th>\(i\gamma_5\)</th><th>\(\gamma_5\)</th><th>\(\gamma^\mu\)</th><th>\(\gamma^\mu\gamma_5\)</th></tr></thead>
+      <tbody><tr><td>\(\bar\Gamma\)</td><td>\(1\)</td><td>\(i\gamma_5\)</td><td>\(-\gamma_5\)</td><td>\(\gamma^\mu\)</td><td>\(\gamma^\mu\gamma_5\)</td></tr></tbody>
+    </table></div>
+    <p>처음 스핀을 평균할 때는 들어오는 페르미온마다 \(\tfrac12\)을 곱한다. 나가는 쪽은 더하기만 한다. 편극된 산란이 필요하면 스핀 합 대신 그 스핀의 \(u\bar u\)를 그대로 넣는다.</p>
+
+    <div class="box ex" id="ex-current-tensor-trace"><div class="box-h">스칼라 전류와 벡터 전류의 대각합</div>
+      <p>운동량이 \(p \to p'\)으로 바뀌는 페르미온 선에 \(1\)이 끼어 있을 때와 \(\gamma^\mu\)가 끼어 있을 때의 스핀 합을 구하라. \(t = -(p - p')^2\)이다.</p>
+      <p><b>풀이.</b> 스칼라는 \(\operatorname{tr}[(-{\mathrlap{/}p} + m)(-{\mathrlap{/}p'} + m)] = -4p\cdot p' + 4m^2\)이다. \(t = 2m^2 + 2p\cdot p'\)이므로</p>
+      <div class="formula" id="eq-scalar-current-trace">\[ \sum_{s,s'}|\bar u'u|^2 = 2(4m^2 - t) \]</div>
+      <p>이다. 벡터는 감마 행렬 넷짜리 항과 둘짜리 항이 있다.</p>
+      <div class="formula" id="eq-vector-current-trace">\[ \begin{aligned} L^{\mu\nu} &= \sum_{s,s'}(\bar u'\gamma^\mu u)(\bar u'\gamma^\nu u)^* \\ &= \operatorname{tr}\bigl[\gamma^\mu(-{\mathrlap{/}p} + m)\gamma^\nu(-{\mathrlap{/}p'} + m)\bigr] \\ &= 4\bigl[p^\mu p'^\nu + p'^\mu p^\nu \\ &\qquad - \eta^{\mu\nu}(p\cdot p' + m^2)\bigr] \end{aligned} \]</div>
+      <p><b>확인.</b> 디랙 방정식에서 \(\bar u'({\mathrlap{/}p'} - {\mathrlap{/}p})u = 0\)이므로 \(q = p' - p\)를 곱하면 0이어야 한다. \(q\cdot p = p\cdot p' + m^2\), \(q\cdot p' = -(p\cdot p' + m^2)\)이라서 \(q_\mu L^{\mu\nu} = 4(p\cdot p' + m^2)(p'^\nu - p^\nu - q^\nu) = 0\)이다. 첫 식은 \(p = p'\)에서 \(8m^2\)이고, 정지한 스피너로 \((2m)^2\)이 두 번 나오는 것과 같다.</p>
+      <p><b>어디에 쓰이나.</b> \(L^{\mu\nu}\)는 13장에서 전자의 선 하나가 단면적에 주는 몫이다. 두 선의 \(L^{\mu\nu}\)를 축약하면 전자와 뮤온의 산란이 끝난다.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ 8.7 -->
+  <section id="s7">
+    <h2>유카와 산란과 붕괴</h2>
+    <p>규칙과 대각합을 갖추었으니 잴 수 있는 수를 계산할 차례다. 먼저 스칼라가 페르미온 쌍으로 무너지는 붕괴율을 구한다. 힉스 입자가 타우 경입자 쌍이나 바닥 쿼크 쌍으로 무너지는 과정이 이것이고, 붕괴율은 결합 상수를 직접 잰다. 다음은 같은 페르미온 둘의 산란이다. 여기서 도형 사이의 음의 부호가 처음으로 각분포에 나타나고, 느린 극한에서 양자역학의 같은 입자 산란으로 이어진다. 3장이 두 고전 원천으로 얻은 유카와 퍼텐셜도 다시 나온다.</p>
+
+    <h3 id="s7-decay">스칼라의 붕괴</h3>
+    <p>\(M > 2m\)이면 \(\varphi \to \psi\bar\psi\)가 일어난다. 도형은 꼭짓점 하나다. \(i\mathcal M = -ig\,\bar u(\mathbf p_1)v(\mathbf p_2)\)이므로 스핀을 더하면 다음과 같다.</p>
+    <div class="formula">\[ \begin{aligned} \sum|\mathcal M|^2 &= g^2\operatorname{tr}\bigl[(-{\mathrlap{/}p_2} - m)(-{\mathrlap{/}p_1} + m)\bigr] \\ &= -4g^2(p_1\cdot p_2 + m^2) \\ &= 2g^2(M^2 - 4m^2) \end{aligned} \]</div>
+    <p>셋째 줄은 \(-M^2 = (p_1 + p_2)^2 = -2m^2 + 2p_1\cdot p_2\)를 썼다. 가짜 스칼라이면 \(\Gamma = \bar\Gamma = i\gamma_5\)이고, \(\gamma_5\)가 \({\mathrlap{/}p_2}\)를 지나며 부호를 바꾸어 \(m^2\) 항이 지워진다. 남는 것은 \(2g^2M^2\)이다. 6장의 <a href="ch06.html#eq-decay-rate-formula">붕괴율 공식</a>과 <a href="ch06.html#eq-two-body-phase-space">두 입자 위상 공간</a> \(\frac1{8\pi}\beta\)를 곱한다. 입자와 반입자는 구별되므로 \(\tfrac12\)은 없다.</p>
+    <div class="formula" id="eq-yukawa-decay-rate">\[ \begin{aligned} \Gamma_{\text{스칼라}} &= \frac{g^2M}{8\pi}\,\beta^3 \\ \Gamma_{\text{가짜 스칼라}} &= \frac{g^2M}{8\pi}\,\beta \\ \beta &= \sqrt{1 - 4m^2/M^2} \end{aligned} \]<div class="where">\(\beta\)는 나온 페르미온의 속력</div></div>
+    <p>지수가 다른 것은 패리티 때문이다. 페르미온과 반페르미온의 고유 패리티는 반대이므로, 궤도 각운동량 \(L\)인 쌍의 패리티는 \((-1)^{L+1}\)이다. 스칼라는 \(L = 1\)이어야 하고 가짜 스칼라는 \(L = 0\)이면 된다. 문턱 근처에서 진폭은 \(\beta^L\)에 비례하고 위상 공간이 \(\beta\)를 하나 더 주므로 \(\beta^{2L+1}\)이 된다.</p>
+
+    <div class="box calc" id="calc-yukawa-decay-trace"><div class="box-h"><span>스핀 합과 붕괴율: \(M = 5\), \(m = \tfrac32\)</span></div>
+      <p>스칼라와 가짜 스칼라가 페르미온 쌍으로 무너진다. 스핀 합 \(\sum|\bar u\Gamma v|^2\)과 \(\Gamma/g^2\)을 구하라.</p>
+      <p><b>계산.</b> (1) <i>운동학.</i> 에너지는 \(\tfrac52\)씩이고 \(|\mathbf p| = \sqrt{\tfrac{25}4 - \tfrac94} = 2\)다. \(\beta = 2/\tfrac52 = \tfrac45\)이고 \(p_1\cdot p_2 = \tfrac12(2m^2 - M^2) = -\tfrac{41}4\)이다.</p>
+      <p>(2) <i>스칼라의 대각합.</i> \(-4(p_1\cdot p_2 + m^2) = -4(-\tfrac{41}4 + \tfrac94) = 32\)</p>
+      <p>(3) <i>가짜 스칼라의 대각합.</i> \(m^2\)의 부호가 바뀌어 \(-4(-\tfrac{41}4 - \tfrac94) = 50 = 2M^2\)</p>
+      <p>(4) <i>위상 공간.</i> \(\frac{|\mathbf p|}{8\pi M^2} = \frac2{200\pi} = \frac1{100\pi}\)를 곱한다.</p>
+      <p class="calc-result"><b>결과.</b> 스핀 합은 \(32\)와 \(50\), \(\Gamma/g^2 = \frac8{25\pi} = 0.101859\)와 \(\frac1{2\pi} = 0.159155\)</p>
+      <p><b>확인.</b> \(\frac M{8\pi}\beta^3 = \frac5{8\pi}\cdot\frac{64}{125} = \frac8{25\pi}\)이고 \(\frac M{8\pi}\beta = \frac1{2\pi}\)이다. 비는 \(\beta^2 = \tfrac{16}{25} = \tfrac{32}{50}\)이다.</p>
+    </div>
+    <div class="box code" id="code-trace-versus-spinors" data-run="python" data-packages="numpy" data-check="calc-yukawa-decay-trace"><div class="box-h">스피너를 직접 더해 대각합과 맞추기</div>
+      <p>4장처럼 스피너를 만들어 스핀 네 조합의 \(|\bar u\Gamma v|^2\)을 더하고, <a class="ref" href="#thm-spin-sum-trace"></a>의 대각합과 견준다. 끝의 검산은 대각합 공식을 첨자 \(4^4 = 256\)가지에서 모두 확인한다.</p>
+      <pre><code class="language-python">import numpy as np
+from itertools import permutations, product
+# 계량 (-,+,+,+), {gam^mu, gam^nu} = -2 eta^{mu nu}, 바일 표현
+s0, Z2 = np.eye(2), np.zeros((2, 2))
+sig = [np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]),
+       np.diag([1, -1])]
+gam = [np.block([[Z2, s0], [s0, Z2]])]            # gam[mu] = gamma^mu
+gam += [np.block([[Z2, s], [-s, Z2]]) for s in sig]
+eta, one, R4 = np.diag([-1, 1, 1, 1]), np.eye(4), range(4)
+gam5 = 1j * gam[0] @ gam[1] @ gam[2] @ gam[3]
+for m, n in product(R4, R4):                      # 클리퍼드 대수
+    anti = gam[m] @ gam[n] + gam[n] @ gam[m]
+    assert np.allclose(anti, -2 * eta[m, n] * one)
+assert np.allclose(gam5, np.diag([-1, -1, 1, 1]))
+slash = lambda p_up: sum(gam[m] * (eta @ p_up)[m] for m in R4)
+bar = lambda w: w.conj() @ gam[0]
+
+def spinors(p3, m):           # u = (sqrt(w-s.p) xi, sqrt(w+s.p) xi)
+    w = np.sqrt(m*m + p3 @ p3)
+    sp3 = sum(p3[i] * sig[i] for i in range(3))
+    L, R = [((w + m)*s0 + c*sp3) / np.sqrt(2*(w + m)) for c in (-1, 1)]
+    u = [np.concatenate([L @ x, R @ x]) for x in s0]
+    C = 1j * gam[0] @ gam[2]                      # 전하 켤레 행렬
+    return np.array([w, *p3]), u, [C @ bar(x) for x in u]
+
+def decay(M, m, V):           # 스핀 합 sum |ubar V v|^2, 대각합, 폭/g^2
+    k = np.sqrt(M*M/4 - m*m) * np.array([1, 2, 2]) / 3
+    (p1, u, _), (p2, _, v) = spinors(k, m), spinors(-k, m)
+    S = sum(abs(bar(a) @ V @ b)**2 for a in u for b in v)
+    Vb = gam[0] @ V.conj().T @ gam[0]
+    tr = np.trace(V @ (-slash(p2) - m*one) @ Vb @ (-slash(p1) + m*one))
+    return S, tr.real, np.linalg.norm(k) / (8*np.pi*M*M) * S
+
+# 1) 손 계산 8.2: M = 5, m = 1.5
+kinds = (("스칼라", one, 3), ("가짜 스칼라", 1j * gam5, 1))
+for name, V, _ in kinds:
+    S, tr, width = decay(5.0, 1.5, V)
+    print(f"{name}: 스핀 합 {S:.4f}  대각합 {tr:.4f}  폭/g^2 {width:.6f}")
+# 2) 넓히기: 질량을 문턱까지 올리며 (M/8pi) beta^3, (M/8pi) beta와 비교
+for m in (0.5, 1.5, 2.4, 2.49):
+    b = np.sqrt(1 - 4*m*m/25)
+    r = [decay(5.0, m, V)[2] * 8*np.pi/5 for _, V, _ in kinds]
+    print(f"m={m}: beta={b:.4f}  8pi*폭/(M g^2) {r[0]:.6f} {r[1]:.6f}")
+    assert np.allclose(r, [b**n for _, _, n in kinds])
+# 검산: 대각합 공식을 모든 첨자에서, 축약 공식을 임의의 벡터로
+T = lambda *g: np.trace(np.linalg.multi_dot([one, *g]))
+eps = np.zeros((4,) * 4)
+for p in permutations(R4):
+    eps[p] = -np.linalg.det(one[list(p)])         # eps^{0123} = -1
+for a, b, c, d in product(R4, repeat=4):
+    g, e = [gam[i] for i in (a, b, c, d)], eta
+    t4 = e[a, b]*e[c, d] - e[a, c]*e[b, d] + e[a, d]*e[b, c]
+    assert np.isclose(T(*g), 4*t4) and np.isclose(T(*g[:3]), 0)
+    assert np.allclose([T(*g[:2]) + 4*e[a, b], T(gam5, *g[:2])], 0)
+    assert np.isclose(T(gam5, *g), 4j * eps[a, b, c, d])
+a, b, c = np.array([[1, 2, 0, 3], [2, 1, 1, 1], [0, 1, 2, 1]])
+A, B, C, ab = slash(a), slash(b), slash(c), a @ eta @ b
+con = lambda X: sum(eta[i, i] * gam[i] @ X @ gam[i] for i in R4)
+assert np.allclose(con(one), -4*one) and np.allclose(con(A), 2*A)
+assert ab == 3 and np.allclose(con(A @ B), 4*ab*one)
+assert np.allclose(con(A @ B @ C), 2 * C @ B @ A)
+for (_, V, _), val, wid in zip(kinds, (32, 50), (0.101859, 0.159155)):
+    assert np.allclose(decay(5.0, 1.5, V), (val, val, wid), atol=1e-6)</code></pre>
+      <pre class="code-out"><code>스칼라: 스핀 합 32.0000  대각합 32.0000  폭/g^2 0.101859
+가짜 스칼라: 스핀 합 50.0000  대각합 50.0000  폭/g^2 0.159155
+m=0.5: beta=0.9798  8pi*폭/(M g^2) 0.940604 0.979796
+m=1.5: beta=0.8000  8pi*폭/(M g^2) 0.512000 0.800000
+m=2.4: beta=0.2800  8pi*폭/(M g^2) 0.021952 0.280000
+m=2.49: beta=0.0894  8pi*폭/(M g^2) 0.000713 0.089353</code></pre>
+      <p class="code-note">셋째 줄부터 오른쪽 두 수는 \(\beta^3\)과 \(\beta\)다. 문턱에 가까운 \(m = 2.49\)에서 스칼라의 폭은 가짜 스칼라의 \(\tfrac1{125}\)이다. 운동량은 \((1, 2, 2)/3\) 방향으로 놓았지만 어느 방향이어도 같다.</p>
+    </div>
+    <p>붕괴율은 고리에도 들어 있다. \(k^2 = -M^2\)에서 식 <a class="ref" href="#eq-scalar-self-energy-fermion-loop"></a>의 \(D = m^2 - x(1 - x)M^2\)은 \(|x - \tfrac12| \lt \tfrac\beta2\)에서 음수이고, 거기서 \(\ln(D - i0)\)의 허수 부분이 \(-\pi\)다.</p>
+    <div class="formula">\[ \begin{aligned} \operatorname{Im}\Sigma(-M^2) &= \frac{3g^2}{4\pi}\int_{D \lt 0}dx\;D \\ &= \frac{3g^2}{4\pi}\Bigl(-\frac{M^2\beta^3}6\Bigr) = -M\,\Gamma_{\text{스칼라}} \end{aligned} \]</div>
+    <p>6장의 <a href="ch06.html#eq-width-from-self-energy">폭과 자체 에너지의 관계</a>와 맞는다. 폭은 양수여야 하므로 이것은 부호의 검사이기도 하다. 고리에 \(-1\)이 없었다면 음의 폭이 나왔을 것이다.</p>
+
+    <div class="box ex" id="ex-higgs-tau-decay"><div class="box-h">힉스 입자가 타우 쌍으로</div>
+      <p>표준 모형에서 힉스 입자와 타우의 결합은 \(g = m_\tau/v\)이고 \(v = 246.22\) GeV다. \(m_\tau = 1.77709\) GeV(Belle II, <a href="https://arxiv.org/abs/2305.19116v1">arXiv:2305.19116v1</a>), \(M = 125.11\) GeV(ATLAS, <a href="https://arxiv.org/abs/2308.04775v2">arXiv:2308.04775v2</a>)일 때 \(\Gamma(H \to \tau^+\tau^-)\)는 얼마인가? 이 수만으로 힉스 입자가 스칼라인지 가짜 스칼라인지 가를 수 있는가?</p>
+      <p><b>풀이.</b> \(g = 0.0072175\), \(\beta = \sqrt{1 - 4m_\tau^2/M^2} = 0.99960\)이다.</p>
+      <div class="formula">\[ \begin{aligned} \Gamma &= \frac{(0.0072175)^2 \times 125.11\,\text{GeV}}{8\pi} \times 0.9988 \\ &= 0.259\,\text{MeV} \end{aligned} \]</div>
+      <p>같은 결합 상수의 가짜 스칼라와는 \(\beta^{-2} = 1.0008\)배, 곧 0.08%밖에 다르지 않다. 폭으로는 가를 수 없다.</p>
+      <p><b>확인.</b> CMS는 7, 8, 13 TeV 자료를 합쳐 이 붕괴를 5.9 표준편차로 관측했고, 13 TeV에서 얻은 세기는 표준 모형 값의 \(1.09^{+0.27}_{-0.26}\)배였다(<a href="https://arxiv.org/abs/1708.00373v2">arXiv:1708.00373v2</a>). 타우의 결합이 \(m_\tau/v\)라는 예측이 이 정밀도에서 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> 스칼라와 가짜 스칼라는 두 타우의 스핀이 얽힌 방식이 다르다. 타우가 다시 무너질 때 나온 입자들이 이루는 평면 사이의 각을 재면 차이가 드러난다. CMS는 이 방법으로 두 결합의 섞임각을 \(-1 \pm 19\)도로 재고 순수한 가짜 스칼라는 3.0 표준편차로 자료와 맞지 않는다고 보고했다(<a href="https://arxiv.org/abs/2110.04836v2">arXiv:2110.04836v2</a>). 스핀을 더하면 사라지는 정보가 편극에 남아 있는 예다.</p>
+    </div>
+
+    <h3 id="s7-scattering">같은 페르미온의 산란</h3>
+    <p>\(\psi(p_1)\psi(p_2) \to \psi(p_1')\psi(p_2')\)의 나무 도형은 둘이다. 그림 8-4의 (가)는 \(1 \to 1'\), \(2 \to 2'\)로 이어지고 (나)는 \(1 \to 2'\), \(2 \to 1'\)로 이어진다. 바깥 \(\bar\Psi\) 둘의 짝이 바뀌었으므로 <a class="ref" href="#thm-fermion-loop-sign"></a>에 따라 상대 부호가 \(-1\)이다. \((-ig)^2(-i) = ig^2\)이고 \(t = -(p_1 - p_1')^2\), \(u = -(p_1 - p_2')^2\)이다.</p>
+    <div class="formula" id="eq-yukawa-scattering-relative-sign">\[ \begin{aligned} \mathcal M = g^2\Bigl[&\frac{(\bar u_{1'}u_1)(\bar u_{2'}u_2)}{M^2 - t} \\ &- \frac{(\bar u_{2'}u_1)(\bar u_{1'}u_2)}{M^2 - u}\Bigr] \end{aligned} \]<div class="where">\(u_1\)은 스피너 \(u_{s_1}(\mathbf p_1)\)이고 분모의 \(u\)는 만델스탐 변수다</div></div>
+<figure class="diagram">
+      <svg viewBox="0 0 560 220" role="img" style="max-width:600px;margin:0 auto" aria-label="왼쪽: 페르미온 1은 1 프라임으로, 2는 2 프라임으로 가며 스칼라를 주고받는다. 오른쪽: 1은 2 프라임으로, 2는 1 프라임으로 간다. 나가는 선이 서로 엇갈린다"><defs><marker id="f0804-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="30.0" y1="34.0" x2="140.0" y2="62.0" class="s-acc" style="stroke-width:2"/><path d="M30.0,34.0 L93.8,50.2" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><line x1="30.0" y1="170.0" x2="140.0" y2="142.0" class="s-acc" style="stroke-width:2"/><path d="M30.0,170.0 L93.8,153.8" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><line x1="140.0" y1="62.0" x2="140.0" y2="142.0" class="s-line" style="stroke-width:2"/><line x1="140.0" y1="62.0" x2="250.0" y2="34.0" class="s-acc" style="stroke-width:2"/><path d="M140.0,62.0 L203.8,45.8" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><line x1="140.0" y1="142.0" x2="250.0" y2="170.0" class="s-acc" style="stroke-width:2"/><path d="M140.0,142.0 L203.8,158.2" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><circle cx="140.0" cy="62.0" r="4.2" class="f-acc"/><circle cx="140.0" cy="142.0" r="4.2" class="f-acc"/><text x="20.0" y="38.0" class="t-math" text-anchor="end" style="font-size:14px">1</text><text x="20.0" y="175.0" class="t-math" text-anchor="end" style="font-size:14px">2</text><text x="258.0" y="38.0" class="t-math" text-anchor="start" style="font-size:14px">1<tspan style="font-family:var(--font)">′</tspan></text><text x="258.0" y="175.0" class="t-math" text-anchor="start" style="font-size:14px">2<tspan style="font-family:var(--font)">′</tspan></text><line x1="305.0" y1="34.0" x2="415.0" y2="62.0" class="s-acc" style="stroke-width:2"/><path d="M305.0,34.0 L368.8,50.2" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><line x1="305.0" y1="170.0" x2="415.0" y2="142.0" class="s-acc" style="stroke-width:2"/><path d="M305.0,170.0 L368.8,153.8" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><line x1="415.0" y1="62.0" x2="415.0" y2="142.0" class="s-line" style="stroke-width:2"/><line x1="415.0" y1="62.0" x2="525.0" y2="170.0" class="s-acc" style="stroke-width:2"/><path d="M415.0,62.0 L503.0,148.4" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><line x1="415.0" y1="142.0" x2="448.0" y2="109.6" class="s-acc" style="stroke-width:2"/><line x1="463.4" y1="94.4" x2="525.0" y2="34.0" class="s-acc" style="stroke-width:2"/><path d="M494.2,64.2 L503.0,55.6" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-b)"/><circle cx="415.0" cy="62.0" r="4.2" class="f-acc"/><circle cx="415.0" cy="142.0" r="4.2" class="f-acc"/><text x="295.0" y="38.0" class="t-math" text-anchor="end" style="font-size:14px">1</text><text x="295.0" y="175.0" class="t-math" text-anchor="end" style="font-size:14px">2</text><text x="533.0" y="38.0" class="t-math" text-anchor="start" style="font-size:14px">1<tspan style="font-family:var(--font)">′</tspan></text><text x="533.0" y="175.0" class="t-math" text-anchor="start" style="font-size:14px">2<tspan style="font-family:var(--font)">′</tspan></text><text x="140.0" y="208.0" class="t" text-anchor="middle">(가) 부호 +, 분모 <tspan font-style="italic">M</tspan><tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan> − <tspan font-style="italic">t</tspan></text><text x="415.0" y="208.0" class="t" text-anchor="middle">(나) 부호 −, 분모 <tspan font-style="italic">M</tspan><tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan> − <tspan font-style="italic">u</tspan></text></svg>
+      <figcaption><b>그림 8-4.</b> 같은 페르미온의 산란. 나가는 두 끝의 짝이 바뀐 만큼 (나)에 \(-1\)이 붙는다. 세로선은 스칼라다.</figcaption>
+    </figure>
+    <p>전체 부호는 바깥 상태를 늘어놓는 순서의 약속이지만 상대 부호는 약속이 아니다. \(1'\)과 \(2'\)을 맞바꾸면 \(\mathcal M\)의 부호가 바뀌고, 이것이 나가는 상태의 반대칭이다.</p>
+    <p><b>느린 극한.</b> \(|\mathbf p| \ll m\)이면 \(\bar u_{s'}u_s \to 2m\,\delta_{s's}\)이다. 첫 항은 \(4m^2g^2/(\mathbf q^2 + M^2)\)이고, 6장의 <a href="ch06.html#eq-born-amplitude-relation">보른 근사와의 관계</a> \(\mathcal M = -4m^2\tilde V\)에서 퍼텐셜을 읽는다.</p>
+    <div class="formula" id="eq-yukawa-fermion-potential">\[ \begin{aligned} \tilde V(\mathbf q) &= -\frac{g^2}{\mathbf q^2 + M^2} \\ V(r) &= -\frac{g^2}{4\pi}\,\frac{e^{-Mr}}r \end{aligned} \]</div>
+    <p>3장이 <a href="ch03.html#eq-yukawa-static-energy">멈춘 두 원천</a>에서 얻은 값이다. 스칼라를 주고받는 힘은 끌어당긴다. 입자와 반입자 사이에서도 그렇다. \(\bar v v = -2m\)의 부호와, \(\bar\Psi\Psi\)에서 \(d\,d^\dagger\)를 정규 순서로 옮길 때의 부호가 서로 지우기 때문이다. 스칼라는 전하가 아니라 질량에 결합하고, 반입자의 질량도 양수다. 광자를 주고받으면 사정이 달라진다(13장의 <a href="ch13.html#eq-coulomb-potential-sign">쿨롱 퍼텐셜의 부호</a>).</p>
+
+    <div class="box ex" id="ex-polarized-identical-scattering"><div class="box-h">편극된 페르미온의 90도 산란</div>
+      <p>느린 극한에서 두 페르미온의 스핀이 같은 방향일 때, 반대일 때, 편극되지 않았을 때의 각분포를 견주라. \(A = 1/(M^2 - t)\), \(B = 1/(M^2 - u)\)로 쓴다.</p>
+      <p><b>풀이.</b> \(\bar u_{s'}u_s \to 2m\,\delta_{s's}\)이므로 스핀이 같으면 두 항이 모두 살아 \(|\mathcal M|^2 = (4m^2g^2)^2(A - B)^2\)이다. 스핀이 반대이면 나가는 스핀을 보아 어느 입자인지 알 수 있어 간섭이 없고 \((4m^2g^2)^2(A^2 + B^2)\)이다. 편극되지 않은 빔은 둘의 평균이다.</p>
+      <div class="formula">\[ \begin{aligned} &\tfrac12(A - B)^2 + \tfrac12(A^2 + B^2) \\ &= A^2 + B^2 - AB \\ &= \tfrac14(A + B)^2 + \tfrac34(A - B)^2 \end{aligned} \]</div>
+      <p>질량 중심계의 90도에서는 \(t = u\)이므로 \(A = B\)이고, 스핀이 같은 페르미온은 그쪽으로 나가지 않는다.</p>
+      <p><b>확인.</b> 마지막 줄은 <a href="../../qm-grad/chapters/ch15.html#eq-identical-scattering-cross-section">양자역학 15장의 같은 입자 산란 공식</a>이다. 거기서는 파동 함수를 손으로 반대칭으로 만들었고, 여기서는 그라스만 미분의 순서가 대신했다. 느리지 않을 때의 간섭 항은 대각합 하나짜리로 계산하고, <a class="ref" href="#prob-unpolarized-yukawa-scattering"></a>에서 구한다.</p>
+      <p><b>어디에 쓰이나.</b> 전자와 전자의 묄러 <span class="en">(Møller)</span> 산란(13장)에서 같은 간섭이 나타난다. 두 전자의 스핀을 아는 표적과 빔을 쓰면 이 차이로 빔의 편극을 잰다.</p>
+    </div>
+<figure class="diagram">
+      <svg viewBox="0 0 560 290" role="img" style="max-width:600px;margin:0 auto" aria-label="가로축은 산란각 0도에서 180도, 세로축은 세기. 스핀이 같은 경우는 90도에서 0이고, 스핀이 반대인 경우와 편극되지 않은 경우는 90도에서 가장 작지만 0이 아니다. 세 곡선 모두 90도에 대해 대칭이다"><line x1="58.0" y1="236.0" x2="450.0" y2="236.0" class="s-grid"/><text x="50.0" y="240.0" class="t-dim" text-anchor="end">0</text><line x1="58.0" y1="192.2" x2="450.0" y2="192.2" class="s-grid"/><text x="50.0" y="196.2" class="t-dim" text-anchor="end">0.25</text><line x1="58.0" y1="148.5" x2="450.0" y2="148.5" class="s-grid"/><text x="50.0" y="152.5" class="t-dim" text-anchor="end">0.5</text><line x1="58.0" y1="104.8" x2="450.0" y2="104.8" class="s-grid"/><text x="50.0" y="108.8" class="t-dim" text-anchor="end">0.75</text><line x1="58.0" y1="61.0" x2="450.0" y2="61.0" class="s-grid"/><text x="50.0" y="65.0" class="t-dim" text-anchor="end">1</text><line x1="58.0" y1="236.0" x2="58.0" y2="241.0" class="s-line"/><text x="58.0" y="256.0" class="t-dim" text-anchor="middle">0°</text><line x1="123.3" y1="236.0" x2="123.3" y2="241.0" class="s-line"/><text x="123.3" y="256.0" class="t-dim" text-anchor="middle">30°</text><line x1="188.7" y1="236.0" x2="188.7" y2="241.0" class="s-line"/><text x="188.7" y="256.0" class="t-dim" text-anchor="middle">60°</text><line x1="254.0" y1="236.0" x2="254.0" y2="241.0" class="s-line"/><text x="254.0" y="256.0" class="t-dim" text-anchor="middle">90°</text><line x1="319.3" y1="236.0" x2="319.3" y2="241.0" class="s-line"/><text x="319.3" y="256.0" class="t-dim" text-anchor="middle">120°</text><line x1="384.7" y1="236.0" x2="384.7" y2="241.0" class="s-line"/><text x="384.7" y="256.0" class="t-dim" text-anchor="middle">150°</text><line x1="450.0" y1="236.0" x2="450.0" y2="241.0" class="s-line"/><text x="450.0" y="256.0" class="t-dim" text-anchor="middle">180°</text><line x1="58.0" y1="236.0" x2="450.0" y2="236.0" class="s-line"/><path d="M58.0,54.0 L60.2,54.1 L64.5,54.9 L66.7,55.7 L71.1,57.7 L73.2,59.1 L77.6,62.2 L84.1,68.2 L90.7,75.4 L97.2,83.5 L103.7,92.2 L125.5,122.3 L134.2,133.5 L140.8,141.3 L149.5,150.9 L156.0,157.4 L162.5,163.3 L171.2,170.3 L180.0,176.3 L184.3,178.9 L190.8,182.4 L199.6,186.5 L203.9,188.2 L210.4,190.5 L221.3,193.5 L232.2,195.5 L243.1,196.7 L254.0,197.1 L264.9,196.7 L275.8,195.5 L286.7,193.5 L297.6,190.5 L304.1,188.2 L308.4,186.5 L317.2,182.4 L323.7,178.9 L328.0,176.3 L336.8,170.3 L345.5,163.3 L352.0,157.4 L358.5,150.9 L367.2,141.3 L373.8,133.5 L382.5,122.3 L404.3,92.2 L410.8,83.5 L417.3,75.4 L423.9,68.2 L430.4,62.2 L434.8,59.1 L436.9,57.7 L441.3,55.7 L443.5,54.9 L447.8,54.1 L450.0,54.0" class="s-acc2" style="stroke-width:2;stroke-dasharray:7 4"/><path d="M58.0,89.0 L60.2,89.1 L64.5,89.9 L66.7,90.5 L71.1,92.4 L73.2,93.7 L77.6,96.6 L84.1,102.1 L90.7,108.6 L97.2,116.0 L125.5,151.1 L132.0,158.8 L138.6,165.9 L147.3,174.7 L153.8,180.6 L162.5,187.6 L171.2,193.7 L180.0,198.8 L184.3,201.1 L190.8,204.2 L199.6,207.6 L210.4,211.0 L221.3,213.5 L232.2,215.2 L243.1,216.2 L254.0,216.6 L264.9,216.2 L275.8,215.2 L286.7,213.5 L297.6,211.0 L308.4,207.6 L317.2,204.2 L323.7,201.1 L328.0,198.8 L336.8,193.7 L345.5,187.6 L354.2,180.6 L360.7,174.7 L369.4,165.9 L376.0,158.8 L382.5,151.1 L410.8,116.0 L417.3,108.6 L423.9,102.1 L430.4,96.6 L434.8,93.7 L436.9,92.4 L441.3,90.5 L443.5,89.9 L447.8,89.1 L450.0,89.0" class="s-line" style="stroke-width:2;stroke-dasharray:2 3"/><path d="M58.0,124.0 L60.2,124.1 L64.5,124.8 L66.7,125.4 L71.1,127.1 L73.2,128.2 L77.6,130.9 L84.1,135.9 L88.5,139.8 L95.0,146.3 L101.6,153.3 L123.3,177.7 L132.0,186.7 L138.6,193.1 L147.3,200.7 L153.8,205.8 L160.4,210.5 L169.1,215.8 L177.8,220.4 L182.1,222.4 L188.7,225.1 L197.4,228.1 L208.3,231.0 L219.2,233.2 L230.0,234.7 L240.9,235.6 L254.0,236.0 L267.1,235.6 L278.0,234.7 L288.8,233.2 L299.7,231.0 L310.6,228.1 L319.3,225.1 L325.9,222.4 L330.2,220.4 L338.9,215.8 L347.6,210.5 L354.2,205.8 L360.7,200.7 L369.4,193.1 L376.0,186.7 L384.7,177.7 L406.4,153.3 L413.0,146.3 L419.5,139.8 L423.9,135.9 L430.4,130.9 L434.8,128.2 L436.9,127.1 L441.3,125.4 L443.5,124.8 L447.8,124.1 L450.0,124.0" class="s-acc" style="stroke-width:2.6"/><circle cx="254.0" cy="236.0" r="4.2" class="f-acc"/><text x="458.0" y="58.0" class="t" text-anchor="start">스핀이 반대</text><text x="458.0" y="93.0" class="t" text-anchor="start">평균</text><text x="458.0" y="128.0" class="t-acc" text-anchor="start">스핀이 같음</text><text x="254.0" y="276.0" class="t" text-anchor="middle">산란각</text><text x="66.0" y="18.0" class="t-dim" text-anchor="start">세기</text></svg>
+      <figcaption><b>그림 8-5.</b> 느린 극한에서 \(|\mathbf p| = M\)일 때의 각분포. 세로축은 \(|\mathcal M|^2M^4/(4m^2g^2)^2\)다. 굵은 선은 \((A - B)^2\)이고 90도에서 0이다. 파선은 \(A^2 + B^2\), 점선은 편극되지 않은 평균 \(A^2 + B^2 - AB\)다.</figcaption>
+    </figure>
+  </section>
+
+
+  <!-- ============================================================ 8.8 -->
+  <section id="s8">
+    <h2>페르미온 행렬식과 유효 작용</h2>
+    <p>유카와 작용은 \(\Psi\)의 2차식이므로, 스칼라장을 배경으로 놓으면 페르미온을 어림 없이 적분할 수 있다. 남는 것은 행렬식 하나이고, 그 로그가 스칼라장의 유효 작용에 더해진다. 7장은 스칼라 자신의 요동에서 이 일을 했다. 이 절은 페르미온의 몫을 더하고, 그것이 유효 퍼텐셜을 끌어내린다는 것을 계산한다. 힉스 퍼텐셜이 큰 장에서 안정한가를 묻는 18장과, 물질장의 수가 재규격화군 흐름을 어떻게 바꾸는가를 묻는 뒤 책이 모두 이 식에서 시작한다.</p>
+
+    <h3 id="s8-action">페르미온의 고리 하나</h3>
+    <p>배경 \(\phi\)에서 페르미온의 적분은 식 <a class="ref" href="#eq-fermion-determinant"></a>의 행렬식이다. 유효 작용에는 \(e^{i\Gamma_f} = \det(K + g\phi)\)로 들어가므로 \(\Gamma_f = -i\operatorname{Tr}\ln(K + g\phi)\)이다. 이것을 7장의 <a href="ch07.html#eq-one-loop-effective-action-minkowski">한 고리 유효 작용</a>에 더한다.</p>
+    <div class="formula" id="eq-fermion-one-loop-effective-action">\[ \begin{aligned} \Gamma[\phi] = S[\phi] &+ \frac i2\operatorname{Tr}\ln S^{(2)}[\phi] \\ &- i\operatorname{Tr}\ln\bigl(i{\mathrlap{/}\partial} - m - g\phi\bigr) + \cdots \end{aligned} \]<div class="where">\(\phi\)와 무관한 상수는 뺐다. 첫 \(\operatorname{Tr}\)는 위치를, 둘째 \(\operatorname{Tr}\)는 위치와 스피너 첨자를 더한다. 배경에 페르미온이 없을 때의 식이다</div></div>
+    <p>계수 \(+\tfrac i2\)와 \(-i\)의 비 \(-2\)에 이 장의 내용이 모두 들어 있다. 부호는 그라스만 적분의 행렬식이 분모가 아니라 분자에 오기 때문이고, 2배는 디랙장이 복소 장이기 때문이다. 스스로 반입자인 <a href="ch02.html#def-charge-conjugation-matrix">마요라나 페르미온</a>이나 성분이 절반인 바일 페르미온이면 \(-\tfrac i2\)로 줄어든다.</p>
+
+    <h3 id="s8-potential">퍼텐셜은 반대쪽으로 휜다</h3>
+    <p>\(\phi\)가 상수이면 페르미온의 질량이 \(m(\phi) = m + g\phi\)로 바뀔 뿐이다. 운동량마다 \(4 \times 4\) 행렬식을 구한다. \(({\mathrlap{/}p})^2 = -p^2\)이므로 \({\mathrlap{/}p}\)의 고유값은 \(\pm\sqrt{-p^2}\)가 둘씩이다.</p>
+    <div class="formula">\[ \begin{aligned} \det({\mathrlap{/}p} + m(\phi)) &= \bigl(m(\phi)^2 + p^2\bigr)^2 \\ \ln\det &= 2\ln\bigl(p^2 + m(\phi)^2\bigr) \end{aligned} \]</div>
+    <p>\(\Gamma = -\int d^4x\,V_{\mathrm{eff}}\)이므로 \(V_f = i\int\frac{d^4p}{(2\pi)^4}\,2\ln(p^2 + m(\phi)^2)\)이고, 윅 회전에서 \(i\)가 하나 더 나와 앞이 \(-2\)가 된다.</p>
+    <div class="formula" id="eq-yukawa-potential-fermion-loop">\[ \begin{aligned} V_f(\phi) &= -2\int\!\frac{d^4p_{\mathrm E}}{(2\pi)^4}\,\ln\bigl[p_{\mathrm E}^2 + m(\phi)^2\bigr] \\ &= -4 \times \frac12\int\!\frac{d^4p_{\mathrm E}}{(2\pi)^4}\,\ln\bigl[p_{\mathrm E}^2 + m(\phi)^2\bigr] \\ &\to -\frac{4\,m(\phi)^4}{64\pi^2}\Bigl[\ln\frac{m(\phi)^2}{\mu^2} - \frac32\Bigr] \end{aligned} \]<div class="where">마지막 줄은 \(\overline{\mathrm{MS}}\)로 극을 뺀 값. 스칼라의 대응하는 값은 10장의 <a href="ch10.html#eq-msbar-effective-potential">유효 퍼텐셜</a>이다</div></div>
+    <p>둘째 줄은 <a href="ch07.html#eq-one-loop-potential-integral">질량이 같은 실수 스칼라의 몫</a>의 꼭 \(-4\)배다. 대학원 수리 20장의 <a href="../../math-phys-grad/chapters/ch20.html#eq-yukawa-effective-potential">유카와 유효 퍼텐셜</a>은 \(d\)차원에서 이 배수를 감마 행렬의 크기에 맛깔의 수를 곱해 셌고, 4차원의 디랙장 하나이면 이 값이다. 7장 문제가 <a href="ch07.html#prob-yukawa-negative-contribution">약속한 값</a>이 이것이다. \(4\)는 상태의 수, 곧 스핀 둘에 입자와 반입자 둘이다. 유클리드 운동량의 넷째 성분에 대해 먼저 적분하면 \(-4\int\frac{d^3p}{(2\pi)^3}\tfrac12\omega_{\mathbf p}\)이므로, 4장에서 얻은 <a href="ch04.html#eq-dirac-hamiltonian-modes">음의 영점 에너지</a>가 배경에 따라 바뀌는 것과 같은 말이다.</p>
+    <p>두 번 미분하면 앞의 계산과 맞추어 볼 수 있다. \(m(\phi)^2\)의 \(\phi\)에 대한 이계 도함수는 \(2g^2\), 일계 도함수의 제곱은 \(4g^2m^2\)이므로 \(\phi = 0\)에서</p>
+    <div class="formula">\[ \begin{aligned} V_f''(0) &= -2\bigl[2g^2I_1 - 4g^2m^2I_2\bigr] \\ &= 4g^2\bigl[2m^2I_2 - I_1\bigr] = \Sigma(0) \end{aligned} \]</div>
+    <p>이다. 마지막 등호는 식 <a class="ref" href="#eq-scalar-self-energy-fermion-loop"></a>를 얻기 직전의 적분이다. 도형으로 구한 부호와 행렬식으로 구한 부호가 같다.</p>
+<figure class="diagram">
+      <svg viewBox="0 0 560 300" role="img" style="max-width:600px;margin:0 auto" aria-label="가로축은 φ 나누기 μ의 상용로그 0에서 4, 세로축은 퍼텐셜을 φ의 네제곱으로 나눈 값의 24배. 유카와 결합 0이면 천천히 올라가고, 0.387이면 수평이고, 0.6이면 내려가고, 0.8이면 2와 3 사이에서 0을 지나 음수가 된다"><line x1="58.0" y1="250.0" x2="440.0" y2="250.0" class="s-grid"/><text x="50.0" y="254.0" class="t-dim" text-anchor="end">−0.4</text><line x1="58.0" y1="212.0" x2="440.0" y2="212.0" class="s-grid"/><text x="50.0" y="216.0" class="t-dim" text-anchor="end">−0.2</text><line x1="58.0" y1="174.0" x2="440.0" y2="174.0" class="s-grid"/><text x="50.0" y="178.0" class="t-dim" text-anchor="end">0</text><line x1="58.0" y1="136.0" x2="440.0" y2="136.0" class="s-grid"/><text x="50.0" y="140.0" class="t-dim" text-anchor="end">0.2</text><line x1="58.0" y1="98.0" x2="440.0" y2="98.0" class="s-grid"/><text x="50.0" y="102.0" class="t-dim" text-anchor="end">0.4</text><line x1="58.0" y1="60.0" x2="440.0" y2="60.0" class="s-grid"/><text x="50.0" y="64.0" class="t-dim" text-anchor="end">0.6</text><line x1="58.0" y1="22.0" x2="440.0" y2="22.0" class="s-grid"/><text x="50.0" y="26.0" class="t-dim" text-anchor="end">0.8</text><line x1="58.0" y1="250.0" x2="58.0" y2="255.0" class="s-line"/><text x="58.0" y="270.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:9px">0</tspan></text><line x1="153.5" y1="250.0" x2="153.5" y2="255.0" class="s-line"/><text x="153.5" y="270.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:9px">1</tspan></text><line x1="249.0" y1="250.0" x2="249.0" y2="255.0" class="s-line"/><text x="249.0" y="270.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:9px">2</tspan></text><line x1="344.5" y1="250.0" x2="344.5" y2="255.0" class="s-line"/><text x="344.5" y="270.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:9px">3</tspan></text><line x1="440.0" y1="250.0" x2="440.0" y2="255.0" class="s-line"/><text x="440.0" y="270.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:9px">4</tspan></text><line x1="58.0" y1="174.0" x2="440.0" y2="174.0" class="s-line" style="stroke-width:1.4"/><line x1="58.0" y1="250.0" x2="440.0" y2="250.0" class="s-line"/><line x1="58.0" y1="61.8" x2="440.0" y2="49.8" class="s-line" style="stroke-width:2;stroke-dasharray:2 3"/><text x="448.0" y="46.8" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">y</tspan> = 0</text><line x1="58.0" y1="59.5" x2="440.0" y2="59.5" class="s-line" style="stroke-width:2"/><text x="448.0" y="71.5" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">y</tspan> = 0.387</text><line x1="58.0" y1="52.3" x2="440.0" y2="109.3" class="s-acc2" style="stroke-width:2;stroke-dasharray:7 4"/><text x="448.0" y="113.3" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">y</tspan> = 0.6</text><line x1="58.0" y1="38.7" x2="440.0" y2="244.6" class="s-acc" style="stroke-width:2.6"/><text x="448.0" y="248.6" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">y</tspan> = 0.8</text><circle cx="308.9" cy="174.0" r="4.2" class="f-acc"/><text x="249.0" y="290.0" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">ϕ</tspan>/<tspan font-style="italic">μ</tspan></text><text x="68.0" y="16.0" class="t-math" text-anchor="start" style="font-size:13px">24<tspan font-style="italic">V</tspan>/<tspan font-style="italic">ϕ</tspan><tspan dy="-5" style="font-size:10px">4</tspan><tspan dy="5">​</tspan></text></svg>
+      <figcaption><b>그림 8-6.</b> \(V = \tfrac{0.6}{24}\phi^4\)에 질량 제곱이 \(0.3\phi^2\)인 실수 스칼라 하나와 질량이 \(y\phi\)인 디랙장 하나의 고리를 더한 \(24V/\phi^4\). 기울기는 \(\tfrac{\lambda^2}4 - 4y^4\)에 비례하고, \(y = 0.387\)에서 두 몫이 지워진다. \(y = 0.8\)이면 \(\phi \approx 420\mu\)에서 퍼텐셜이 음이 된다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-top-quark-pulls-potential"><div class="box-h">톱 쿼크가 힉스 퍼텐셜에 주는 몫</div>
+      <p>힉스 퍼텐셜을 큰 장에서 \(V = \tfrac\lambda{24}\phi^4\)으로 어림하고, 고리 하나에서 \(\phi^4\ln\phi^2\)의 계수를 구하라. \(m_t = 172.52\) GeV(<a href="https://arxiv.org/abs/2402.08713v2">arXiv:2402.08713v2</a>), 힉스 질량 \(125.11\) GeV, \(v = 246.22\) GeV이고, \(W\)와 \(Z\)의 몫은 뺀다.</p>
+      <p><b>풀이.</b> 배경 \(\phi\)에서 톱 쿼크의 질량은 \(y_t\phi/\sqrt2\)이고 \(y_t = \sqrt2\,m_t/v = 0.991\)이다. 색이 셋이므로 상태의 수는 \(4 \times 3 = 12\)다. 스칼라 쪽은 힉스 방향의 질량 제곱이 \(\tfrac\lambda2\phi^2\), 골드스톤 방향 셋이 \(\tfrac\lambda6\phi^2\)이고, \(\lambda = 3m_H^2/v^2 = 0.775\)다. 상태마다 \(\pm\frac{M^4}{64\pi^2}\ln\phi^2\)을 더한다.</p>
+      <div class="formula">\[ \begin{aligned} &\frac{\phi^4\ln\phi^2}{64\pi^2}\Bigl[\frac{\lambda^2}4 + 3\cdot\frac{\lambda^2}{36} - 12\cdot\frac{y_t^4}4\Bigr] \\ &= \frac{\phi^4\ln\phi^2}{64\pi^2}\Bigl[\frac{\lambda^2}3 - 3y_t^4\Bigr] \\ &= \frac{\phi^4\ln\phi^2}{64\pi^2}\,(0.20 - 2.89) \end{aligned} \]</div>
+      <p>톱 쿼크가 열 배 넘게 이긴다. \(W\)와 \(Z\)는 \(+0.12\)를 더할 뿐이라 결론이 그대로다. 장이 커지면 \(\phi^4\)의 계수가 줄고, \(\ln(\phi^2/\mu^2) = \frac{\lambda/24}{2.69/(64\pi^2)} \approx 7.6\)에서 0이 된다. 눈금 \(\mu\)의 44배쯤이다.</p>
+      <p><b>확인.</b> 이 수를 그대로 믿으면 안 된다. 로그가 7을 넘으면 고리 둘, 셋의 로그도 함께 크고, \(y_t\) 자신도 눈금에 따라 줄어든다. 로그 안의 \(\tfrac{y_t^2}2\)와 \(-\tfrac32\)까지 넣고 \(\mu = v\)로 놓으면 44배가 130배로 바뀌는데, 어림이 그만큼 거칠다는 뜻이다. 믿을 수 있는 것은 부호다.</p>
+      <p><b>어디에 쓰이나.</b> 로그를 모두 더하는 방법이 11장의 재규격화군이고, 18장의 <a href="ch18.html#eq-top-yukawa-quartic-running">\(\lambda\)의 흐름</a>에서 \(-y_t^4\) 항으로 다시 나타난다. 표준 모형의 진공이 안정한가는 이 항과 나머지의 겨루기로 정해진다.</p>
+    </div>
+    <p>페르미온의 몫은 \(\phi\)가 클수록 세게 끌어내린다. \(\tfrac\lambda{24}\phi^4\)이 없으면 퍼텐셜이 아래로 막혀 있지 않으므로, 유카와 이론은 \(\varphi^4\) 항 없이 홀로 설 수 없다. 반대로 스칼라의 몫과 페르미온의 몫이 정확히 지워지도록 결합 상수를 묶을 수도 있다. 그런 관계를 모든 차수에서 지키는 대칭이 초대칭인데, 이 책에서는 다루지 않는다.</p>
+    <div class="callout tip"><strong>부호를 외우지 않고 얻는 법</strong><p>헷갈리면 영점 에너지로 돌아간다. 보손의 모드는 \(+\tfrac12\omega\), 페르미온의 모드는 \(-\tfrac12\omega\)다. 질량이 배경에 따라 커지면 보손은 에너지를 올리고 페르미온은 내린다. 디랙장은 모드가 넷이므로 \(-4\)배다.</p></div>
+  </section>
+
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>그라스만 변수의 가우스 적분은 행렬식을 분자에 준다. 지수에 \(i\)가 있으면 \(\int e^{i(-\bar\psi K\psi + \bar\eta\psi + \bar\psi\eta)} = \det(iK)\,e^{i\bar\eta K^{-1}\eta}\)이다(식 <a class="ref" href="#eq-imaginary-grassmann-gaussian"></a>).</li>
+      <li>페르미온의 대각합은 시간 방향으로 반주기인 경로를 더한다(식 <a class="ref" href="#eq-fermion-antiperiodic-trace"></a>). 바닥상태에서 빈 준위의 극은 실수축 아래, 찬 준위의 극은 위에 있고, 둘을 합친 것이 \(m \to m - i\varepsilon\)이다.</li>
+      <li>자유 디랙장의 생성 범함수는 \(Z_0 = \exp(i\bar\eta S_F\eta)\)이고, \(\Psi\)는 \(\tfrac1i\delta/\delta\bar\eta\), \(\bar\Psi\)는 \(i\,\delta/\delta\eta\)로 꺼낸다(식 <a class="ref" href="#eq-grassmann-source-derivative-sign"></a>).</li>
+      <li>유카와 이론의 꼭짓점은 \(-ig\), 페르미온 선은 \(-i(-{\mathrlap{/}p} + m)/(p^2 + m^2 - i\varepsilon)\)이고 화살표를 거슬러 적는다(<a class="ref" href="#def-yukawa-feynman-rules"></a>).</li>
+      <li>닫힌 페르미온 고리마다 \(-1\)과 대각합이 붙고, 바깥 페르미온의 짝짓기만 다른 도형은 자리바꿈의 부호만큼 다르다(<a class="ref" href="#thm-fermion-loop-sign"></a>).</li>
+      <li>\(\operatorname{tr}(\gamma^\mu\gamma^\nu) = -4\eta^{\mu\nu}\)이고 스핀 합은 \(\operatorname{tr}[\Gamma(-{\mathrlap{/}p} + m)\bar\Gamma(-{\mathrlap{/}p'} + m)]\)이다(<a class="ref" href="#thm-trace-identities"></a>, <a class="ref" href="#thm-spin-sum-trace"></a>).</li>
+      <li>스칼라가 페르미온 쌍으로 무너지는 폭은 \(\frac{g^2M}{8\pi}\beta^3\), 가짜 스칼라이면 \(\frac{g^2M}{8\pi}\beta\)다(식 <a class="ref" href="#eq-yukawa-decay-rate"></a>). 스칼라를 주고받는 힘은 입자 사이에서도, 입자와 반입자 사이에서도 끌어당긴다.</li>
+      <li>페르미온을 적분하면 유효 작용에 \(-i\operatorname{Tr}\ln\)이 더해진다. 유효 퍼텐셜에서 디랙장의 몫은 질량이 같은 실수 스칼라의 \(-4\)배다(식 <a class="ref" href="#eq-yukawa-potential-fermion-loop"></a>).</li>
     </ol>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>그 책의 21장은 페르미온과 유카와 계를 다룬다. 흐름 방정식의 초대각합에서 페르미온에 붙는 \(-1\)이 <a class="ref" href="#thm-fermion-loop-sign"></a>이고, 첫 모형인 그로스-네뷰-유카와 <span class="en">(Gross–Neveu–Yukawa)</span> 이론은 <a class="ref" href="#def-yukawa-theory"></a>에서 페르미온의 맛깔 수를 늘린 것이다. 22장의 파데예프-포포프 유령도 그라스만 장이라 같은 부호를 가진다. 유효 작용에 더하는 \(-i\operatorname{Tr}\ln\)은 식 <a class="ref" href="#eq-fermion-one-loop-effective-action"></a>이다.</p></div>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>그 책의 14장은 중력에 스칼라, 디랙장, 벡터장을 더했을 때 고정점이 남는지를 묻는다. 장의 수마다 붙는 계수의 부호를 정하는 것이 식 <a class="ref" href="#eq-fermion-one-loop-effective-action"></a>의 \(+\tfrac i2\)와 \(-i\)다.</p></div>
   </section>
 
+
   <section class="quiz-sec" id="quiz">
-    <h2>확인 퀴즈</h2>
-    <p class="quiz-score"></p>
+    <h2>확인 퀴즈</h2><p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. \(H = \omega a^\dagger a\)에서 \(\omega \lt 0\)이면 바닥상태의 전파 함수는 어느 쪽인가?</p><div class="opts">
+        <button class="opt">극이 실수축 아래에 있고 \(t \gt 0\)에서만 0이 아니다</button>
+        <button class="opt" data-correct>극이 실수축 위에 있고 \(t \lt 0\)에서만 0이 아니다</button>
+        <button class="opt">극이 실수축 위에 있고 \(t \gt 0\)에서만 0이 아니다</button>
+        <button class="opt">극이 없고 언제나 0이다</button>
+      </div><div class="quiz-exp"><a class="ref" href="#ex-empty-and-filled-level"></a>이다. 준위가 이미 차 있어 더 넣을 수 없고, 비운 뒤에 채우는 순서만 남는다. 디랙장에서는 이 준위가 반입자가 된다.</div></div>
+      <div class="quiz-q"><p>2. 생성 범함수에서 \(\bar\Psi(y)\)를 꺼내는 미분은?</p><div class="opts">
+        <button class="opt">\(\tfrac1i\,\delta/\delta\eta(y)\)</button>
+        <button class="opt" data-correct>\(i\,\delta/\delta\eta(y)\)</button>
+        <button class="opt">\(\tfrac1i\,\delta/\delta\bar\eta(y)\)</button>
+        <button class="opt">\(-i\,\delta/\delta\bar\eta(y)\)</button>
+      </div><div class="quiz-exp">\(\bar\Psi\eta = -\eta\bar\Psi\)라서 왼쪽 미분은 \(-i\bar\Psi\)를 준다. \(i\)를 곱해야 \(\bar\Psi\)다. 셋째와 넷째는 같은 미분이고 \(\Psi(y)\)를 꺼낸다.</div></div>
+      <div class="quiz-q"><p>3. 질량과 결합 상수가 같은 디랙 페르미온이 세 맛깔 있다. 닫힌 페르미온 고리가 둘이고 나머지가 같은 도형은 맛깔이 하나이고 고리의 부호를 무시한 값의 몇 배인가?</p><div class="opts">
+        <button class="opt">\(-3\)</button>
+        <button class="opt">\(-9\)</button>
+        <button class="opt" data-correct>\(9\)</button>
+        <button class="opt">\(6\)</button>
+      </div><div class="quiz-exp">고리마다 \(-1\)과 맛깔의 합 3이 붙어 \((-3)^2 = 9\)다. 음의 부호가 나타나는 것은 고리의 수가 홀수일 때다.</div></div>
+      <div class="quiz-q"><p>4. \(p^2 = -m^2\)일 때 \(\operatorname{tr}[(-{\mathrlap{/}p} + m)(-{\mathrlap{/}p} + m)]\)은?</p><div class="opts">
+        <button class="opt">0</button>
+        <button class="opt">\(4m^2\)</button>
+        <button class="opt" data-correct>\(8m^2\)</button>
+        <button class="opt">\(-8m^2\)</button>
+      </div><div class="quiz-exp">\(-4p^2 + 4m^2 = 8m^2\)이다. \(-{\mathrlap{/}p} + m\)의 제곱은 \(2m(-{\mathrlap{/}p} + m)\)이고 \(\operatorname{tr}(-{\mathrlap{/}p} + m) = 4m\)이라는 것으로도 확인된다.</div></div>
+      <div class="quiz-q"><p>5. 질량이 \(M\)이고 페르미온 쌍의 문턱을 막 넘은 입자의 폭이 \(\beta\)에 비례해 커졌다. 짝지은 결합은?</p><div class="opts">
+        <button class="opt">\(\varphi\bar\Psi\Psi\)</button>
+        <button class="opt" data-correct>\(\varphi\bar\Psi i\gamma_5\Psi\)</button>
+        <button class="opt">둘 다 가능하다</button>
+        <button class="opt">둘 다 아니다</button>
+      </div><div class="quiz-exp">가짜 스칼라는 궤도 각운동량 0인 쌍으로 무너져 위상 공간의 \(\beta\) 하나만 남는다. 스칼라는 \(\beta^3\)이다.</div></div>
+      <div class="quiz-q"><p>6. 배경에서 질량이 \(y\phi\)인 디랙장이 하나 있다. 질량이 \(y\phi\)인 실수 스칼라를 몇 개 넣어야 \(\phi^4\ln\phi^2\) 항이 지워지는가?</p><div class="opts">
+        <button class="opt">1개</button>
+        <button class="opt">2개</button>
+        <button class="opt" data-correct>4개</button>
+        <button class="opt">지울 수 없다</button>
+      </div><div class="quiz-exp">디랙장은 실수 스칼라의 \(-4\)배다. 상태의 수를 세면 된다. 디랙장에는 스핀 둘과 입자, 반입자가 있다.</div></div>
     </div>
   </section>
 
+
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-trace-signature-translation" data-level="1"><p>\((+,-,-,-)\) 관례를 쓰는 책에 \(\operatorname{tr}[({\mathrlap{/}p'} + m)\gamma^\mu({\mathrlap{/}p} + m)\gamma^\nu] = 4[p'^\mu p^\nu + p'^\nu p^\mu - g^{\mu\nu}(p\cdot p' - m^2)]\)이 있다. 감마 행렬은 이 책과 같다. 이 책의 관례로 옮기고, 식 <a class="ref" href="#eq-vector-current-trace"></a>과 같은지 확인하라. \(q_\mu L^{\mu\nu} = 0\)은 옮긴 뒤에도 성립하는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>바뀌는 것은 \(g^{\mu\nu} \to -\eta^{\mu\nu}\), \(p\cdot p' \to -p\cdot p'\), 그리고 \({\mathrlap{/}p} = \gamma^\mu p_\mu \to -{\mathrlap{/}p}\)다. 위 첨자의 \(p^\mu\)와 \(\gamma^\mu\)는 그대로다. 왼쪽은 \(\operatorname{tr}[(-{\mathrlap{/}p'} + m)\gamma^\mu(-{\mathrlap{/}p} + m)\gamma^\nu]\)이 되고, 오른쪽은</p>
+        <div class="formula">\[ \begin{aligned} 4\bigl[&p'^\mu p^\nu + p'^\nu p^\mu \\ &- \eta^{\mu\nu}(p\cdot p' + m^2)\bigr] \end{aligned} \]</div>
+        <p>이다. 마지막 항은 \(-g^{\mu\nu}(p\cdot p' - m^2) \to \eta^{\mu\nu}(-p\cdot p' - m^2)\)로 바뀐 것이다. 대각합의 순환성을 쓰면 본문의 식과 같다. 보존은 \(q_\mu\)의 부호가 전체에 붙을 뿐이므로 어느 관례에서나 성립한다. 견주는 가장 빠른 방법은 특별한 값이다. \(p = p' = (m, \mathbf 0)\), \(\mu = \nu = 0\)이면 두 식 모두 \(4[2m^2 - 0] = 8m^2\)이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-loop-sign-counting" data-level="1"><p>유카와 이론에서 다음의 부호를 정하라. (가) 스칼라 셋이 바깥 선인 페르미온 삼각형. 서로 다른 도형은 몇 개이고 값은 어떤 관계인가? (나) 페르미온의 자체 에너지에서 안쪽 스칼라 선에 페르미온 고리가 끼어든 도형과, 끼어들지 않은 도형. (다) \(\psi\bar\psi \to \psi\bar\psi\)에서 스칼라를 주고받는 도형과 한 번 소멸했다가 다시 만드는 도형의 상대 부호. (→ 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 고리가 하나이므로 \(-1\)이다. 바깥 선 셋을 고리에 거는 순서는 화살표 방향까지 세어 \(2! = 2\)가지다. 전하 켤레에서 \(C\gamma^{\mu\mathsf T}C^{-1} = -\gamma^\mu\)이므로 행렬을 전치하면 화살표와 운동량이 함께 뒤집히고, 꼭짓점 \(1\)은 그대로다. 그래서 두 도형의 값이 같다. 꼭짓점이 \(\gamma^\mu\) 셋이면 \((-1)^3\)이 붙어 서로 지워지고, 이것이 13장에서 광자 셋의 도형이 사라지는 까닭이다.</p>
+        <p>(나) 바깥에서 바깥으로 가는 선은 부호를 주지 않는다. 앞의 도형은 고리가 하나라 \(-1\)이 있고 뒤의 도형은 없다.</p>
+        <p>(다) \((\bar u_{1'}u_1)(\bar v_2v_{2'})\)와 \((\bar v_2u_1)(\bar u_{1'}v_{2'})\)는 \(\bar\Psi\)쪽의 두 끝 \(1'\)과 \(2\)의 짝을 맞바꾼 것이므로 상대 부호가 \(-1\)이다. 식 <a class="ref" href="#eq-yukawa-scattering-relative-sign"></a>에서 \(2'\)과 \(2\)를 건너편으로 옮긴 것과 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-triple-gamma-reduction" data-level="2"><p>서로 다른 감마 행렬의 곱은 \(1\), \(\gamma^\mu\), \([\gamma^\mu, \gamma^\nu]\), \(\gamma^\mu\gamma_5\), \(\gamma_5\)로 펼쳐진다. 대각합만 써서 \(\gamma^\mu\gamma^\nu\gamma^\rho\)를 이 기저로 펼쳐라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>감마가 홀수 개이므로 \(\gamma^\mu\gamma^\nu\gamma^\rho = a_\sigma\gamma^\sigma + b_\sigma\gamma^\sigma\gamma_5\) 꼴이다. 오른쪽에 \(\gamma^\tau\)를 곱해 대각합을 취하면 \(\operatorname{tr}(\gamma^\sigma\gamma_5\gamma^\tau) = 0\)이므로 \(-4a^\tau\)가 식 <a class="ref" href="#eq-trace-four-gammas"></a>과 같다.</p>
+        <div class="formula">\[ \begin{aligned} a_\sigma\gamma^\sigma = {}&-\eta^{\mu\nu}\gamma^\rho - \eta^{\nu\rho}\gamma^\mu \\ &+ \eta^{\mu\rho}\gamma^\nu \end{aligned} \]</div>
+        <p>다음에 오른쪽에 \(\gamma_5\gamma^\tau\)를 곱한다. 왼쪽은 \(\operatorname{tr}(\gamma^\mu\gamma^\nu\gamma^\rho\gamma_5\gamma^\tau)\)이고, \(\gamma_5\)를 맨 앞으로 옮기며 세 번 부호가 바뀌어 \(-4i\varepsilon^{\mu\nu\rho\tau}\)다. 오른쪽은 \(b_\sigma\operatorname{tr}(\gamma^\sigma\gamma^\tau) = -4b^\tau\)이므로 \(b^\tau = i\varepsilon^{\mu\nu\rho\tau}\)다.</p>
+        <div class="formula">\[ \begin{aligned} \gamma^\mu\gamma^\nu\gamma^\rho = {}&-\eta^{\mu\nu}\gamma^\rho - \eta^{\nu\rho}\gamma^\mu \\ &+ \eta^{\mu\rho}\gamma^\nu \\ &+ i\varepsilon^{\mu\nu\rho\sigma}\gamma_\sigma\gamma_5 \end{aligned} \]</div>
+        <p>확인: \(\mu\nu\rho = 012\)이면 \(\eta\)가 든 항은 모두 0이고 \(i\varepsilon^{0123}\gamma_3\gamma_5 = -i\gamma^3\gamma_5\)만 남는다. \(\gamma^3\gamma_5 = -\gamma_5\gamma^3 = -i\gamma^0\gamma^1\gamma^2(\gamma^3)^2 = i\gamma^0\gamma^1\gamma^2\)이므로 \(\gamma^0\gamma^1\gamma^2\)이 된다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-antiperiodic-frequencies" data-level="2"><p>대학원 수리 20장의 <a href="../../math-phys-grad/chapters/ch20.html#ex-fermion-oscillator-partition">페르미온 진동자 예제</a>는 허수 시간에서 진동수의 곱을 구했다. 여기서는 실시간에서 구하고 둘을 잇는다. \(H = \omega(a^\dagger a - \tfrac12)\)이다. (가) 반주기 함수의 진동수 \(\nu_n = (2n + 1)\pi/T\)로 \(\det(i\partial_t - \omega)\)를 곱해 \(\operatorname{Tr}e^{-iHT}\)를 얻어라. 상수는 \(\omega = 0\)에서 맞춘다. (나) 주기 함수이면 어떻게 달라지는가? (다) 시간 간격 \(T\)에 온도의 역수와 \(-i\)의 곱을 넣고 그 예제의 답과 견주라. (→ 20장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(n\)과 \(-n-1\)의 인수를 짝지으면 \((\nu_n - \omega)(-\nu_n - \omega) = -(\nu_n^2 - \omega^2)\)이다. \(\omega = 0\)의 값으로 나누면</p>
+        <div class="formula">\[ \begin{aligned} &\prod_{n\ge0}\Bigl[1 - \frac{\omega^2T^2}{(2n + 1)^2\pi^2}\Bigr] \\ &= \cos\frac{\omega T}2 \end{aligned} \]</div>
+        <p>이다. \(\omega = 0\)이면 두 상태의 에너지가 모두 0이라 대각합이 2이므로 \(\operatorname{Tr}e^{-iHT} = 2\cos\tfrac{\omega T}2 = e^{i\omega T/2} + e^{-i\omega T/2}\)이고, 바로 셈한 값과 같다.</p>
+        <p>(나) 진동수가 \(2\pi n/T\)이면 \(\nu = 0\)이 있어 행렬식이 \(\omega = 0\)에서 0이다. 나머지의 곱까지 모으면 \(\sin\tfrac{\omega T}2\)에 비례하고, \(\operatorname{Tr}(-1)^Fe^{-iHT} = e^{i\omega T/2} - e^{-i\omega T/2}\)와 맞는다.</p>
+        <p>(다) \(2\cosh\bigl(\tfrac12\,\omega/\text{온도}\bigr)\)이고 앞 책의 답과 같다. 바닥 에너지 \(-\tfrac\omega2\)를 빼면 \(1 + e^{-\omega/\text{온도}}\)다. 두 상태의 에너지 0과 \(\omega\)마다 \(e^{-\text{에너지}/\text{온도}}\)를 더한 것이고, 둘째 항이 차지하는 몫이 준위가 차 있을 확률이다. 20장의 <a href="ch20.html#thm-matsubara-sum">유한 온도 합</a>은 이 곱을 운동량마다 하나씩 쓴다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-yukawa-divergence-degree" data-level="2"><p>9장의 <a href="ch09.html#eq-superficial-degree-general">겉보기 발산 차수</a>는 유카와 이론에서 \(4 - E_\varphi - \tfrac32E_\Psi\)다. (가) 꼭짓점과 선의 수를 세어 이것을 직접 확인하라. (나) 차수가 0 이상인 1PI 도형의 바깥 선을 모두 적고, 라그랑지안에 없던 항을 찾아라. (다) 가짜 스칼라의 이론에서는 어떤 항이 빠지는가? (→ 10장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 꼭짓점이 \(V\)개, 안쪽 선이 \(I_\varphi\), \(I_\Psi\)개이면 고리의 수는 \(L = I_\varphi + I_\Psi - V + 1\)이고 차수는 \(4L - 2I_\varphi - I_\Psi\)다. 끝을 세면 \(2I_\varphi + E_\varphi = V\), \(2I_\Psi + E_\Psi = 2V\)다. 넣으면</p>
+        <div class="formula">\[ \begin{aligned} &4 + 2I_\varphi + 3I_\Psi - 4V \\ &= 4 + (V - E_\varphi) \\ &\quad + \bigl(3V - \tfrac32E_\Psi\bigr) - 4V \\ &= 4 - E_\varphi - \tfrac32E_\Psi \end{aligned} \]</div>
+        <p>이다. \(V\)가 지워진 것은 \(g\)에 차원이 없기 때문이다.</p>
+        <p>(나) \((E_\varphi, E_\Psi) = (0, 2), (1, 2), (1, 0), (2, 0), (3, 0), (4, 0)\)이고 차수는 \(1, 0, 3, 2, 1, 0\)이다. 처음 둘과 \((2, 0)\)은 이미 있는 항을 고친다. \(\varphi\), \(\varphi^3\), \(\varphi^4\) 항은 처음에 없었지만 페르미온 고리가 만들어 낸다. 식 <a class="ref" href="#eq-yukawa-potential-fermion-loop"></a>을 \(g\phi\)의 거듭제곱으로 펼치면 극의 계수가 \((m + g\phi)^4\)이라 네 항이 모두 보인다.</p>
+        <p>(다) 가짜 스칼라에서는 \(\varphi \to -\varphi\)와 패리티를 함께 하는 대칭이 있다. \(\varphi\)와 \(\varphi^3\)은 패리티를 어기므로 나오지 않는다. \(\varphi^4\)은 여전히 필요하다. 10장의 <a href="ch10.html#thm-renormalizability-power-counting">재규격화 가능성</a>은 이 셈을 일반으로 넓힌다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-pseudoscalar-exchange-potential" data-level="2"><p>핵자 둘이 가짜 스칼라(파이온)를 주고받는다. (가) 느린 극한에서 \(\bar u'\gamma_5u = -\xi'^\dagger\,\boldsymbol\sigma\cdot\mathbf q\,\xi\), \(\mathbf q = \mathbf p' - \mathbf p\)임을 보여라. (나) 퍼텐셜 \(\tilde V(\mathbf q)\)를 구하라. (다) 스칼라 교환과 견주어 세기와 스핀 의존성을 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(u = (\sqrt{\omega - \boldsymbol\sigma\cdot\mathbf p}\,\xi, \sqrt{\omega + \boldsymbol\sigma\cdot\mathbf p}\,\xi)\)를 \(\sqrt m(1 \mp \tfrac{\boldsymbol\sigma\cdot\mathbf p}{2m})\xi\)로 펼친다. \(\gamma_5 = \operatorname{diag}(-1, 1)\)이고 \(\bar u' = u'^\dagger\gamma^0\)이 위아래를 바꾸므로</p>
+        <div class="formula">\[ \begin{aligned} \bar u'\gamma_5u &= m\,\xi'^\dagger\Bigl[-\bigl(1 + \tfrac{\boldsymbol\sigma\cdot\mathbf p'}{2m}\bigr)\bigl(1 - \tfrac{\boldsymbol\sigma\cdot\mathbf p}{2m}\bigr) \\ &\quad + \bigl(1 - \tfrac{\boldsymbol\sigma\cdot\mathbf p'}{2m}\bigr)\bigl(1 + \tfrac{\boldsymbol\sigma\cdot\mathbf p}{2m}\bigr)\Bigr]\xi \\ &= -\xi'^\dagger\,\boldsymbol\sigma\cdot\mathbf q\,\xi \end{aligned} \]</div>
+        <p>이다.</p>
+        <p>(나) 첫 입자는 \(\mathbf q\)를 얻고 둘째 입자는 잃는다. 꼭짓점 둘이 \(g^2\), 선이 \(-i\)이므로 \(i\mathcal M = -ig^2(-\boldsymbol\sigma_1\cdot\mathbf q)(+\boldsymbol\sigma_2\cdot\mathbf q)/(\mathbf q^2 + M^2)\)이다. \(\mathcal M = -4m^2\tilde V\)에서</p>
+        <div class="formula">\[ \tilde V(\mathbf q) = -\frac{g^2}{4m^2}\,\frac{(\boldsymbol\sigma_1\cdot\mathbf q)(\boldsymbol\sigma_2\cdot\mathbf q)}{\mathbf q^2 + M^2} \]</div>
+        <p>이다.</p>
+        <p>(다) 스칼라 교환보다 \(\mathbf q^2/4m^2\)만큼 약하고 스핀에 기댄다. 스핀의 합이 0인 큰 물체 둘 사이에서는 평균하면 사라진다. 대신 두 스핀과 그 사이의 방향이 얽힌 텐서 힘이 들어 있다. 파이온은 \(M\)이 가장 작아 가장 먼 곳까지 미치므로 핵력의 바깥쪽이 이 꼴이고, 중수소 원자핵이 완전한 공 모양이 아닌 것과 관계가 있다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-pseudoscalar-self-energy" data-level="2"><p>가짜 스칼라의 자체 에너지를 본문의 일곱 단계대로 구하고, \(k^2 = -M^2\)에서 허수 부분이 \(-M\Gamma\)인지 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>꼭짓점이 \(g\gamma_5\)이므로 세기는 \((-1)g^2(-i)^2 = +g^2\)이다. 대각합은 \(\gamma_5\)를 지나며 \({\mathrlap{/}\ell}\)의 부호가 바뀌어</p>
+        <div class="formula">\[ \begin{aligned} &\operatorname{tr}[\gamma_5(-{\mathrlap{/}\ell} + m)\gamma_5(-{\mathrlap{/}\ell} - {\mathrlap{/}k} + m)] \\ &= 4[\ell\cdot(\ell + k) + m^2] \end{aligned} \]</div>
+        <p>이다. \(X = x(1 - x)k^2\), \(D = m^2 + X\)로 쓰면 옮긴 뒤의 분자는 \(q^2 - X + m^2 = (q^2 + D) - 2X\)다. 그러므로</p>
+        <div class="formula">\[ \begin{aligned} \Sigma &= -4g^2\!\int_0^1\!dx\,\bigl[I_1 - 2XI_2\bigr] \\ &= \frac{g^2}{4\pi^2}\int_0^1\!dx\,\Bigl[(D + 2X) \\ &\quad \times\Bigl(\frac2\varepsilon - \ln\frac D{\mu^2}\Bigr) + D\Bigr] \end{aligned} \]</div>
+        <p>이다. 극은 \(\tfrac{g^2}{4\pi^2\varepsilon}(2m^2 + k^2)\)이고, \(k^2\)의 계수는 스칼라와 같다.</p>
+        <p>\(k^2 = -M^2\)에서 \(D \lt 0\)이면 \(-\ln(D - i0)\)의 허수 부분은 \(+\pi\)이고 \(D + 2X = 3D - 2m^2\)이다. \(\int_{D \lt 0}D\,dx = -\tfrac{M^2\beta^3}6\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \operatorname{Im}\Sigma &= \frac{g^2}{4\pi}\Bigl[-\frac{M^2\beta^3}2 - 2m^2\beta\Bigr] \\ &= -\frac{g^2M^2\beta}{8\pi}\Bigl[\beta^2 + \frac{4m^2}{M^2}\Bigr] \\ &= -\frac{g^2M^2\beta}{8\pi} \end{aligned} \]</div>
+        <p>이다. \(M\)으로 나누면 식 <a class="ref" href="#eq-yukawa-decay-rate"></a>의 가짜 스칼라의 폭이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-unpolarized-yukawa-scattering" data-level="3"><p>[코드] \(\psi\psi \to \psi\psi\)의 스핀을 평균하자. (가) 식 <a class="ref" href="#eq-yukawa-scattering-relative-sign"></a>의 간섭 항이 대각합 하나 \(\operatorname{tr}[(-{\mathrlap{/}p_1'} + m)(-{\mathrlap{/}p_1} + m)(-{\mathrlap{/}p_2'} + m)(-{\mathrlap{/}p_2} + m)]\)임을 보이고 만델스탐 변수로 적어라. (나) 스핀 합 16개를 스피너로 직접 더해 확인하라. (다) 질량을 무시할 수 있는 높은 에너지의 각분포는?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 첫 항에 둘째 항의 켤레를 곱하면 \(\bar u_{1'}u_1\,\bar u_1u_{2'}\,\bar u_{2'}u_2\,\bar u_2u_{1'}\)로 고리 하나가 된다. 스핀을 더하면 문제의 대각합이다. 운동량의 안곱은 \(2p_1\cdot p_1' = t - 2m^2\), \(2p_1\cdot p_2' = u - 2m^2\), \(2p_1\cdot p_2 = 2m^2 - s\)이고, 식 <a class="ref" href="#eq-trace-two-gammas"></a>과 식 <a class="ref" href="#eq-trace-four-gammas"></a>, \(s + t + u = 4m^2\)를 쓰면 대각합은 \(8m^2s - 2tu\)다. 그러므로</p>
+        <div class="formula">\[ \begin{aligned} \frac1{4g^4}\sum|\mathcal M|^2 = {}&\frac{(4m^2 - t)^2}{(M^2 - t)^2} \\ &+ \frac{(4m^2 - u)^2}{(M^2 - u)^2} \\ &- \frac{4m^2s - tu}{(M^2 - t)(M^2 - u)} \end{aligned} \]</div>
+        <p>이다.</p>
+        <p>(나)</p>
+        <pre><code class="language-python">import numpy as np
+from itertools import product
+# 계량 (-,+,+,+), {gam^mu, gam^nu} = -2 eta^{mu nu}, 바일 표현
+s0 = np.eye(2)
+sig = [np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]),
+       np.diag([1, -1])]
+
+def spinors(p3, m):           # u = (sqrt(w-s.p) xi, sqrt(w+s.p) xi)
+    w = np.sqrt(m*m + p3 @ p3)
+    sp3 = sum(p3[i] * sig[i] for i in range(3))
+    L, R = [((w + m)*s0 + c*sp3) / np.sqrt(2*(w + m)) for c in (-1, 1)]
+    return [np.concatenate([L @ x, R @ x]) for x in s0]
+
+def ubar_u(a, b):                    # gamma^0은 위아래 두 성분을 바꾼다
+    return np.concatenate([a[2:], a[:2]]).conj() @ b
+
+def averaged(k, th, m, M, sign=-1):  # (1/4) sum |M|^2 / g^4
+    a = k * np.array([0, 0, 1.0])
+    b = k * np.array([np.sin(th), 0, np.cos(th)])
+    s = 4*(m*m + k*k)
+    t, u = [-2*k*k*(1 - c*np.cos(th)) for c in (1, -1)]
+    tot = 0.0
+    A, B = 1/(M*M - t), 1/(M*M - u)
+    lines = [spinors(p, m) for p in (a, -a, b, -b)]
+    for u1, u2, w1, w2 in product(*lines):
+        direct = ubar_u(w1, u1) * ubar_u(w2, u2) * A
+        swapped = ubar_u(w2, u1) * ubar_u(w1, u2) * B
+        tot += abs(direct + sign * swapped)**2
+    return tot/4, ((4*m*m - t)*A)**2 + ((4*m*m - u)*B)**2 \
+        + sign * (4*m*m*s - t*u)*A*B
+
+for k, m, M in ((0.01, 1, 0.01), (1.0, 1, 0.5), (50.0, 1, 0.5)):
+    row = []
+    for deg in (30, 60, 90):
+        x, y = averaged(k, np.radians(deg), m, M)
+        assert np.isclose(x, y)
+        row.append(f"{x:10.4g}")
+    print(f"|p| = {k:5.2f}:", *row)
+plus, minus = [averaged(1.0, 0.7, 1, 0.5, c)[0] for c in (1, -1)]
+print(f"상대 부호 +이면 {plus:.3f}, -이면 {minus:.3f}")</code></pre>
+        <pre class="code-out"><code>|p| =  0.01:      8e+08      3e+08  1.778e+08
+|p| =  1.00:      56.64       13.5      8.691
+|p| = 50.00:      3.005      3.002      3.001
+상대 부호 +이면 53.628, -이면 31.340</code></pre>
+        <p>각은 30, 60, 90도다. 첫 줄은 \(s \approx 4m^2\)이라 <a class="ref" href="#ex-polarized-identical-scattering"></a>의 \(16m^4(A^2 + B^2 - AB)\)다.</p>
+        <p>(다) \(m\), \(M \to 0\)이면 \(1 + 1 + 1 = 3\)으로 각에 기대지 않는다. \(t\)와 \(u\)의 극을 분자가 지웠다. 스칼라 결합은 나선도를 뒤집는데, 앞으로 똑바로 나가는 입자는 각운동량 보존 때문에 나선도를 뒤집을 수 없다. 그래서 선마다 \(\sqrt{-t}\)가 붙고, 두 선을 곱하면 \(t\)에 비례한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-chiral-fierz" data-level="3"><p>무거운 스칼라가 없어진 자리에는 네 페르미온 항이 남는다. (가) \(\sigma^\mu_{ad}\,\bar\sigma_{\mu\,cb} = -2\,\delta_{ab}\delta_{cd}\)를 보여라. \(\sigma^\mu = (1, \boldsymbol\sigma)\), \(\bar\sigma^\mu = (1, -\boldsymbol\sigma)\)다. (나) 그라스만 장에서 \((\bar\Psi P_L\Psi)(\bar\Psi P_R\Psi)\)를 벡터 전류의 곱으로 바꾸어라. \(P_{L,R} = \tfrac12(1 \mp \gamma_5)\)다. (다) 이 항의 계수에서 스칼라와 벡터 가운데 어느 쪽을 주고받았는지 알 수 있는가? (→ 『함수적 재규격화군』 21장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 왼쪽은 \(-\delta_{ad}\delta_{cb} - \boldsymbol\sigma_{ad}\cdot\boldsymbol\sigma_{cb}\)다. 파울리 행렬의 완비성 \(\boldsymbol\sigma_{ad}\cdot\boldsymbol\sigma_{cb} = 2\delta_{ab}\delta_{cd} - \delta_{ad}\delta_{cb}\)를 넣으면 된다.</p>
+        <p>(나) 디랙 행렬로 쓰면 \((P_L)_{ab}(P_R)_{cd} = -\tfrac12(P_L\gamma^\mu)_{ad}(P_R\gamma_\mu)_{cb}\)다. \(P_L\gamma^\mu\)에서 0이 아닌 블록이 \(\sigma^\mu\), \(P_R\gamma_\mu\)에서는 \(\bar\sigma_\mu\)이기 때문이다. 장을 끼우면 \(\bar\Psi_a\Psi_b\bar\Psi_c\Psi_d\)에서 \(\Psi_b\)와 \(\Psi_d\)의 자리를 바꾸어야 하고, 이때 \(-1\)이 하나 더 나온다.</p>
+        <div class="formula">\[ \begin{aligned} &(\bar\Psi P_L\Psi)(\bar\Psi P_R\Psi) \\ &= +\tfrac12(\bar\Psi P_L\gamma^\mu\Psi)(\bar\Psi P_R\gamma_\mu\Psi) \end{aligned} \]</div>
+        <p>(다) 알 수 없다. 같은 항을 두 꼴로 쓸 수 있으므로, 맛깔과 색이 하나뿐이면 스칼라 교환과 벡터 교환의 구별은 표현의 선택이다. 기저를 정하고 한쪽만 남겨야 겹쳐 세지 않는다. 네 페르미온 항의 흐름을 다루는 『함수적 재규격화군』 21장이 이 문제를 만난다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-chiral-yukawa-mass" data-level="3"><p>질량 없는 페르미온이 스칼라 \(\sigma\)와 가짜 스칼라 \(\pi\)에 \(-g\bar\Psi(\sigma + i\gamma_5\pi)\Psi\)로 결합한다. (가) 상수 배경에서 \(\det[{\mathrlap{/}p} + g(\sigma + i\gamma_5\pi)] = [p^2 + g^2(\sigma^2 + \pi^2)]^2\)를 보여라. (나) 페르미온의 유효 퍼텐셜 몫은? 어떤 대칭을 지키는가? (다) 나무 퍼텐셜이 \(\tfrac12M^2(\sigma^2 + \pi^2)\)이고 적분을 \(\Lambda\)에서 자르면, \(g\)가 얼마보다 클 때 원점이 불안정해지는가? (→ 『함수적 재규격화군』 21장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(U = e^{i\alpha\gamma_5/2}\)는 \(\operatorname{tr}\gamma_5 = 0\)이므로 \(\det U = 1\)이다. \(\gamma_5\)와 \({\mathrlap{/}p}\)가 반교환하므로 \(U{\mathrlap{/}p}U = {\mathrlap{/}p}\)이고, \(U(\sigma + i\gamma_5\pi)U = e^{i\alpha\gamma_5}(\sigma + i\gamma_5\pi)\)는 \((\sigma, \pi)\)를 각 \(\alpha\)만큼 돌린 것이다. \(\pi = 0\)이 되게 돌리면 질량이 \(g\rho\), \(\rho = \sqrt{\sigma^2 + \pi^2}\)인 본문의 행렬식이 된다.</p>
+        <p>(나) \(V_f = -2\int\tfrac{d^4p_{\mathrm E}}{(2\pi)^4}\ln(p_{\mathrm E}^2 + g^2\rho^2)\)이고 \(\rho\)에만 기댄다. \(\Psi\)의 카이랄 회전과 \((\sigma, \pi)\)의 회전을 함께 하는 대칭을 지킨다. \(\rho\)가 진공에서 0이 아니면 페르미온이 질량을 얻고, 회전 방향인 \(\pi\)는 질량이 없다.</p>
+        <p>(다) \(\rho^2\)의 계수를 본다. 식 <a class="ref" href="#eq-quadratic-divergence-comparison"></a>에서 페르미온은 \(\Sigma(0) = -\tfrac{g^2\Lambda^2}{4\pi^2}\)를 주므로</p>
+        <div class="formula">\[ \begin{aligned} M^2 - \frac{g^2\Lambda^2}{4\pi^2} &\lt 0 \\ \frac{g^2}{M^2} &\gt \frac{4\pi^2}{\Lambda^2} \end{aligned} \]</div>
+        <p>이면 원점이 불안정하다. \(M\)이 커서 스칼라가 움직이지 않는 극한에서는 \(g^2/M^2\)이 네 페르미온 결합의 세기다. 그것이 문턱을 넘어야 질량이 저절로 생긴다. 이것이 난부-요나라시니오 <span class="en">(Nambu–Jona-Lasinio)</span> 모형이고, 『함수적 재규격화군』 21장은 문턱값을 결합 상수의 고정점으로 다시 읽는다.</p>
+      </details>
     </div>
   </section>
 </main>

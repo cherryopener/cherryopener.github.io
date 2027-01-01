@@ -572,7 +572,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | \(\gamma_5\) 대각합 | \(\operatorname{tr}(\gamma_5\gamma^\mu\gamma^\nu\gamma^\rho\gamma^\sigma) = +4i\,\varepsilon^{\mu\nu\rho\sigma}\) | 관례와 무관한 값: \(\operatorname{tr}(\gamma_5\gamma^0\gamma^1\gamma^2\gamma^3) = -4i\) ★ | 스레드니키는 \(-4i\varepsilon\)(그의 \(\varepsilon\)이 반대). Peskin의 꼴은 **확인 필요** |
 | 고든 분해 | \(\bar u'\gamma^\mu u = \bar u'\Big[\dfrac{(p + p')^\mu}{2m} - \dfrac{i}{m}S^{\mu\nu}k_\nu\Big]u\), \(k = p' - p\) | 숫자 스피너로 `assert` ☆ | 13장 6절 |
 | 꼭짓점 함수 | \(\bar u'\Gamma^\mu u = \bar u'\Big[F_1(k^2)\gamma^\mu - \dfrac{i}{m}F_2(k^2)S^{\mu\nu}k_\nu\Big]u\). \(g = 2[F_1(0) + F_2(0)]\) | \(F_2(0) = \dfrac{\alpha}{2\pi} = 0.0011614\) ☆(크기는 행렬 계산으로, 부호는 측정과) | 14장 5·6절 |
-| 유카와 | \(\mathcal L_{\mathrm{Y}} = -g\varphi\bar\Psi\Psi\) → 꼭짓점 \(-ig\). 가짜 스칼라는 \(-ig\varphi\bar\Psi i\gamma_5\Psi\) → \(g\gamma_5\) | \(\varphi \to \bar\Psi\Psi\): \(\Gamma = \dfrac{g^2M}{8\pi}\beta^3\), \(\sum\lvert\bar uv\rvert^2 = 2M^2\beta^2\) ★ | 8장 4절 |
+| 유카와 | \(\mathcal L_{\mathrm{Y}} = -g\varphi\bar\Psi\Psi\) → 꼭짓점 \(-ig\). 가짜 스칼라는 \(\mathcal L = -g\varphi\bar\Psi i\gamma_5\Psi\) → \(g\gamma_5\) | \(\varphi \to \bar\Psi\Psi\): \(\Gamma = \dfrac{g^2M}{8\pi}\beta^3\), \(\sum\lvert\bar uv\rvert^2 = 2M^2\beta^2\) ★ | 8장 4절 |
 
 **(라) 게이지 이론**
 
@@ -1074,7 +1074,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 양 | 값 | 쓰는 장 |
 |---|---|---|
 | 색 인자 | \(SU(2)\): \(C_F = \tfrac34\), \(C_A = 2\). \(SU(3)\): \(C_F = \tfrac43\), \(C_A = 3\). \(T_F = \tfrac12\). \(f^{acd}f^{bcd} = N\delta^{ab}\), \(T^aT^bT^a = (C_F - \tfrac12C_A)T^b\) ★ | 15 |
-| 요동 연산자(배경 게이지 \(\xi = 1\), 유클리드) | 벡터 \((\Delta_{\mathrm{vec}})^{ab}_{\mu\nu} = -(\bar D^2)^{ab}\delta_{\mu\nu} + 2gf^{acb}\bar F^c_{\mu\nu}\)(부호는 집필자가 유도), 유령 \(-\bar D^2\) | 17 |
+| 요동 연산자(배경 게이지 \(\xi = 1\), 유클리드) | 벡터 \((\Delta_{\mathrm{vec}})^{ab}_{\mu\nu} = -(\bar D^2)^{ab}\delta_{\mu\nu} + 2gf^{abc}\bar F^c_{\mu\nu}\)(\(= -2\Omega_{\mu\nu}\), 17장이 두 방법으로 확인 ★), 유령 \(-\bar D^2\) | 17 |
 | 열핵 | \(\operatorname{tr}E^2 = 4C_A\bar F^2\), 벡터 \(\operatorname{tr}a_2 = \tfrac53C_A\bar F^2\)(\(= 2C_A - \tfrac4{12}C_A\)), 유령 \(\operatorname{tr}a_2 = -\tfrac1{12}C_A\bar F^2\), \(\tfrac12a_2^{\mathrm{vec}} - a_2^{\mathrm{gh}} = \tfrac{11}{12}C_A\bar F^2\). \(\bar F^2 = g^2\bar F^a_{\mu\nu}\bar F^a_{\mu\nu}\) ★(\(SU(2)\), \(SU(3)\)의 수반 행렬로) | 17 |
 | \(\beta\) 함수 | \(\beta = -\tfrac{g^3}{16\pi^2}[\tfrac{11}3C_A - \tfrac43T_Fn_f]\). 몫: 벡터 \(\tfrac{10}{3}\), 유령 \(\tfrac13\) ★. 스핀으로 나누면 \(\tfrac{11}{3} = 4 - \tfrac13\)(상자성 − 반자성) ★ | 15, 17 |
 | 보통 게이지(파인만)의 극 | 글루온 고리 \(\tfrac{19}{12}k^2\eta_{\mu\nu} - \tfrac{11}{6}k_\mu k_\nu\), 유령 고리 \(\tfrac1{12}k^2\eta_{\mu\nu} + \tfrac16k_\mu k_\nu\)(공통 인수 \(\tfrac{g^2C_A\delta^{ab}}{16\pi^2}\tfrac2\varepsilon\), 전체 부호는 \(\Pi^{\mu\nu}\)의 정의를 따름). 합 \(\tfrac53(k^2\eta_{\mu\nu} - k_\mu k_\nu)\). **확인 필요**(기억한 값. 합이 가로라는 것만 일관) | 15 |
@@ -1877,10 +1877,16 @@ def slash(p_up):                                  # gamma^mu p_mu
 - **15장(2027-01-02)**: 3·4-글루온과 유령 꼭짓점의 부호는 라그랑지안의 대칭화와 가로 조건으로 확인했습니다(★). 보통 게이지의 극도 확인했습니다: \(\xi = 1\)에서 글루온 고리 19/12와 −11/6, 유령 고리 1/12와 1/6, 합 5/3. 상수의 이름은 \(Z_1/Z_2 = \tilde Z_1/\tilde Z_2 = Z_{3g}/Z_3\)이고 \(\tilde Z_2\)가 유령장의 상수입니다. 운동 방정식은 \(D_\mu F^{\mu\nu} = -J^\nu\)입니다. 5·8절의 "확인 필요"는 풀렸습니다.
 - **14장(2027-01-02)**: \(Z_1 = Z_2 = 1 - \xi e^2/8\pi^2\varepsilon\), \(Z_m = 1 - (3+\xi)e^2/8\pi^2\varepsilon\), \(\gamma_m = -3e^2/8\pi^2\)(\(\xi\)와 무관), \(F_2(0) = +\alpha/2\pi\), 오일러-하이젠베르크의 자기장 쪽 계수 \(2\alpha^2/45m^4\)(★). 계수 7은 유도하지 않고 증명 없이 씁니다.
 - **11장(2027-01-02)**: \(\gamma_m = \hat\lambda/2 - 5\hat\lambda^2/12\), \(1/\nu = 2 - \varepsilon/3 - 19\varepsilon^2/162\). 고정점의 질량은 방법마다 다릅니다: MS-bar 0, 운동량 껍질 \(m^2/k^2 = -\varepsilon/6\), LPA(리트빔) \(-\varepsilon/12\). 12장의 흐름 \(dm^2/d\ln\Lambda = -\lambda\Lambda^4/(16\pi^2(\Lambda^2+m^2))\)이 가운데 값과 맞아야 합니다.
-- **19장**: 시각의 반사는 \(\vartheta\), 반사한 범함수는 \(\Theta F\), 이징 결합은 \(\mathcal J\)와 \(K\), 격자 \(\varphi^4\)는 \(\kappa, g, \chi\). 용어는 질량 간극, 유효 질량, 상관 길이, 임계점, 조절자, 부호 문제입니다.
+- **19장**: 시각의 반사는 \(\vartheta\), 반사한 범함수는 \(\Theta F\), 이징 결합은 \(\mathcal J\)와 \(K\), 격자 \(\varphi^4\)는 \(\kappa, g, \chi\). 용어는 질량 간극, 유효 질량, 상관 길이, 임계점, 부호 문제입니다. \(R_k\)는 앞 책을 따라 **조절 함수**, 그 항은 조절 항입니다("조절자"는 쓰지 않음).
 - **20장**: 유클리드 시간의 격자 간격은 \(a_\tau\)입니다(실시간은 \(a_t\)).
 - **검토에서 되풀이된 것**: (가) 감마 행렬 코드의 클리퍼드 `assert`를 빼지 않습니다. (나) 한 장에서 한 글자를 두 뜻으로 쓰지 않습니다(특히 \(q\) 전하/운동량, \(\beta\) 속력/온도의 역수, \(s\)). (다) code-note의 "몇째 줄"은 출력과 맞춰 셉니다. (라) 뒤로 이어지는 연습문제에는 "(→ …)"를 답니다. (마) "빠르기"는 신속도 \(\zeta\)에만 쓰고 보통은 속력입니다. (바) 다른 장이 하지 않는 일을 그 장의 몫으로 예고하지 않습니다(GUIDE 8절로 확인). (사) 링크 글은 "N장"만으로 끝내지 않고 무엇인지 적습니다. (아) 처음 쓰는 용어와 쓰지 않던 통계역학의 말(열용량, 상관 길이, 화학 퍼텐셜 등)은 한 줄로 풉니다.
 - **출처 확인**: 스핀-통계는 arXiv:2304.11394와 1603.01036, CPT는 1204.4674입니다. hep-th/0409035는 스핀 0만 증명하고 0812.1594에는 두 증명이 없습니다.
+- **16장**: \(\delta_B\bar\psi = -igc^a\bar\psi T^a\). \(\delta_Bc\)의 계수 −½은 \(\delta_B^2A = 0\)이 정합니다(\(\delta_B^2c = 0\)은 계수와 무관). \(\zeta\)는 그라스만 상수, \(\Psi_{\mathrm{gf}}\)는 게이지 고정 페르미온, \(\hat K = K - \partial\bar c\).
+- **17장**: \(\Omega^{ab}_{\mu\nu} = gf^{acb}\bar F^c_{\mu\nu}\), 벡터 연산자의 스핀 항은 \(+2gf^{abc}\bar F^c_{\mu\nu} = -2\Omega_{\mu\nu}\)(★). \(\beta = +\tfrac12g\,d\ln Z_{\bar A}/d\ln\mu\), \(Z_{\bar A} = 1 + b_0g^2/8\pi^2\varepsilon\), 장의 몫은 \(b_0 = 4w\operatorname{tr}a_2/\bar F^2\). 함수적 재규격화군 문헌의 \(Z_k\)는 이와 반대로 움직입니다.
+- **18장**: 벡터 질량 행렬은 복소 장이면 \(g^2\Phi_0^\dagger\{T_a,T_b\}\Phi_0\), 실수 장이면 그 절반입니다(★). \(\beta_\lambda\)는 유효 퍼텐셜로 유도해 arXiv:1307.3536의 식과 맞췄습니다(★). 용어는 하이퍼전하.
+- **12장**: 운동량 껍질의 흐름과 \(\lambda_{\mathrm{eff}} = -3g^2/M^2\), 오일러-하이젠베르크의 4와 7을 확인했습니다(★).
+- **11장의 유카와(행렬로 확인 ★)**: \(\beta_g = 5g^3/16\pi^2\), \(\beta_\lambda = (3\lambda^2 + 8g^2\lambda - 48g^4)/16\pi^2\).
+- **더한 규칙**: 강입자(하드론 아님). 뒤 장을 이미 읽은 것처럼 쓰지 않습니다. 통계역학의 기초(볼츠만 인자, 분배 함수, 자유 에너지)는 양자역학 18장을 링크합니다. 눈금 인자와 시각 차에 \(s\)를 쓰지 않습니다. 앞 책의 흐름 식은 \(\partial_k\)인지 \(k\,\partial_k\)인지 밝힙니다.
 
 ### 11-2. 장 사이의 몫
 
