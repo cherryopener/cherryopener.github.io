@@ -66,7 +66,7 @@
 
 ## 1. 책의 성격
 
-- **무엇을 하는 책인가.** 일반상대론을 대학원 교과 수준에서 세우고, 끝에서 **배경 위의 2차 변분(헤세)**, **요크 분해**, **3+1 분해**까지 갑니다. 이 셋은 『중력의 점근적 안전성』이 첫 계산부터 쓰는 도구입니다. 그 책은 이 책의 7·8·14·15장을 다시 세우지 않고 링크합니다.
+- **무엇을 하는 책인가.** 일반상대론을 대학원 교과 수준에서 세우고, 끝에서 **배경 위의 2차 변분(헤세)**, **요크 분해**, **3+1 분해**까지 갑니다. 이 셋은 『점근적 안전성과 양자 중력』이 첫 계산부터 쓰는 도구입니다. 그 책은 이 책의 7·8·14·15장을 다시 세우지 않고 링크합니다.
 - **독자.** 물리학과를 나와 석사에서 양자장론을 배웠고 함수적 재규격화군 계산을 하게 되었지만, 상대론과 굽은 공간의 장론을 많이 잊은 사람입니다. 지수 계산이 손에 붙지 않았고, 교재마다 다른 부호 때문에 식을 옮길 때마다 막힙니다. 이 책은 그 두 가지를 없애는 것이 첫 목표입니다.
 - **이 책이 하지 않는 것.** 인과 구조의 일반론과 특이점 정리, 펜로즈 도형, 커 해의 유도, 블랙홀 열역학의 유도, 우주론적 섭동, 수치 상대론, 포스트뉴턴 전개는 하지 않습니다(1-6절).
 - **중력은 곧 계량**이라는 관점을 3장에서 세운 뒤로는, 모든 물리 진술을 "무엇을 어떤 시계와 자로 재는가"로 적습니다. 좌표 값 자체는 재는 양이 아닙니다.
@@ -218,7 +218,7 @@
 - **동기 문단은 절마다 하나이고 5~6문장입니다. "어디에서 이것이 필요해지는가"로 시작합니다.** 순서는 관측 사실이나 앞 절에서 막힌 곳 → 기대와 어긋나는 점 → 이 절이 답할 질문입니다. 식은 되도록 넣지 않습니다. 셋 중 하나로 시작합니다.
   - 관측이나 장치: "GPS 위성의 시계는 지상의 시계보다 하루에 약 38 μs 빨리 간다."
   - 앞 도구의 한계: "편미분한 벡터 성분은 좌표를 바꾸면 텐서처럼 변하지 않는다."
-  - 뒤 책의 계산: "『중력의 점근적 안전성』의 첫 계산은 구면 위에서 작용을 요동의 2차까지 전개하는 것이다."
+  - 뒤 책의 계산: "『점근적 안전성과 양자 중력』의 첫 계산은 구면 위에서 작용을 요동의 2차까지 전개하는 것이다."
 - **유도는 중간 단계를 건너뛰지 않습니다.** "쉽게 보일 수 있다"로 넘기지 않습니다. **부호와 인수**(\(8\pi G\), \(16\pi G\), \(\tfrac12\), \(\sqrt{-g}\), 지수를 올리고 내릴 때의 부호)가 어디서 오는지 적습니다. 부분 적분을 하면 버린 경계 항을 적습니다.
 - 장의 중심 유도는 본문에 펼쳐 쓰고, 곁가지 증명만 `details.proof`로 접습니다.
   - 펼친다: 장의 목표 정리와, 유도 단계가 뒤에서 다시 쓰이는 것. 상자 밖에 `<p><b>증명.</b> …</p>` 또는 `<p><b>유도.</b> …</p>`로 쓰고 단계에 (1)(2)(3)을 붙이며, 증명은 `∎`로 맺습니다. 가정을 쓰는 단계에 "이제 배경이 아인슈타인 공간이라는 가정을 쓴다"처럼 표시합니다.
@@ -228,7 +228,7 @@
 - **연습문제의 구성**: 8~12문제 가운데
   - 손으로 끝까지 계산하는 문제 3개 이상(계량 하나에서 \(\Gamma\)나 곡률 성분을 구하는 문제를 장마다 하나)
   - `[코드]`로 시작하는 문제 1~2개. 본문의 코드 상자를 고치거나 넓히는 문제입니다. 풀이에는 고친 코드와 출력을 `pre`로 넣습니다.
-  - 뒤 책이나 뒤 장으로 이어지는 문제 1개 이상. 문제 끝에 "(→ 『중력의 점근적 안전성』 8장)"처럼 적습니다.
+  - 뒤 책이나 뒤 장으로 이어지는 문제 1개 이상. 문제 끝에 "(→ 『점근적 안전성과 양자 중력』 8장)"처럼 적습니다.
   - **부호를 옮기는 문제 1개**(1·2·5·7·8·12·14·15장): 다른 관례로 쓴 식을 이 책의 관례로 옮기는 문제입니다.
   - 풀이도 답만 쓰지 않고 중요한 중간 단계를 씁니다.
 - **링크**
@@ -899,7 +899,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - **대표 계산**: 측지선 라그랑지안 \(\tfrac12g_{\mu\nu}\dot x^\mu\dot x^\nu\)의 오일러-라그랑주 식에서 \(\Gamma\)를 읽기 · 약한 장에서 \(\Gamma^i_{tt} = \partial_i\Phi\)이고 \(d^2x^i/dt^2 = -\partial_i\Phi\) · \(\nabla_\mu V^\mu = \tfrac{1}{\sqrt{-g}}\partial_\mu(\sqrt{-g}V^\mu)\)
 - **손 계산·코드**: `calc-flrw-christoffel`(꿰는 예 B의 \(\Gamma^t_{ij} = a\dot a\delta_{ij}\), \(\Gamma^i_{tj} = (\dot a/a)\delta^i{}_j\)를 라그랑지안에서) → `code-christoffel-from-metric`(SymPy로 계량에서 \(\Gamma\)를 만드는 함수. 극좌표 \(\Gamma^r_{\phi\phi} = -r\), \(\Gamma^\phi_{r\phi} = 1/r\)와 FLRW를 `assert`. 넓히기: 슈바르츠실트 \(\Gamma^r_{tt} = GM(r - 2GM)/r^3\). **이 함수의 꼴이 뒤 장 코드의 본보기**) · `calc-weak-field-geodesic`(\(ds^2 = -(1 + 2\Phi)dt^2 + (1 - 2\Phi)d\mathbf x^2\)에서 \(\Gamma^i_{tt} = \partial_i\Phi\)) → `code-geodesic-integration`(약한 장의 측지선을 `solve_ivp`로 적분해 뉴턴 궤도와 비교. 기획 때 계산하지 않음. 집필자가 값을 정하고 보고)
 - **증명 수준**: 링크 — 레비치비타 접속의 유일성, 정규 좌표(대학원 수리 8장 `thm-levi-civita` `thm-normal-coordinates`)
-- **예제·문제의 방향**: 구면 위 대원(학부 21장 `ex-sphere-geodesic` 링크), 린들러 좌표의 측지선이 직선이라는 것, 정적 계량에서 \(E = -p_\mu\xi^\mu\)와 적색편이 \(\omega \propto 1/\sqrt{-g_{tt}}\), 등각 결합 \(\xi R\varphi^2\)가 공준 1에서 정해지지 않는다는 것. (→ 9장) 슈바르츠실트의 보존량. (→ 『중력의 점근적 안전성』 1장) 굽은 공간의 스칼라 장
+- **예제·문제의 방향**: 구면 위 대원(학부 21장 `ex-sphere-geodesic` 링크), 린들러 좌표의 측지선이 직선이라는 것, 정적 계량에서 \(E = -p_\mu\xi^\mu\)와 적색편이 \(\omega \propto 1/\sqrt{-g_{tt}}\), 등각 결합 \(\xi R\varphi^2\)가 공준 1에서 정해지지 않는다는 것. (→ 9장) 슈바르츠실트의 보존량. (→ 『점근적 안전성과 양자 중력』 1장) 굽은 공간의 스칼라 장
 - **경계**: 접속의 정의, 변환 법칙, 평행 이동의 수학은 대학원 수리 8장 링크(`box math`로 다시 적음). 이 장은 로런츠 부호의 예와 물리. 곡률은 5장
 - **증명·유도 중심**: 아니오
 
@@ -911,7 +911,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - **대표 계산**: 측지선 편차 \(\dfrac{D^2S^\mu}{d\tau^2} = R^\mu{}_{\nu\rho\sigma}U^\nu U^\rho S^\sigma\) · 성분의 수 \(d^2(d^2 - 1)/12\)(2, 3, 4, 5차원에서 리만 1, 6, 20, 50, 리치 3, 6, 10, 15, 바일 0, 0, 10, 35) · 쌍곡면 \(-X_0^2 + X_1^2 + \cdots + X_4^2 = r_0^2\)의 유도 계량이 더시터르
 - **손 계산·코드**: `calc-sphere-geodesic-deviation`(단위 구에서 나란히 출발한 대원의 간격 \(\cos s\). 지구에서 1 km 떨어져 1000 km를 가면 0.98771 km. 슈바르츠실트의 조석 성분 \(+2GM/r^3\), \(-GM/r^3\)(꿰는 예 C)) → `code-riemann-from-metric`(4장의 함수에 리만, 리치, \(R\)을 더함. \(S^2\)의 \(R = 2/r_0^2\)로 부호를 `assert`. 넓히기: 슈바르츠실트 \(R_{\mu\nu} = 0\)과 \(48G^2M^2/r^6\)) · `calc-s4-quadratic-invariants`(꿰는 예 A의 2차 불변량. 일반 \(d\)의 최대 대칭 공간: \(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} = \dfrac{2R^2}{d(d-1)}\), \(R_{\mu\nu}R^{\mu\nu} = \dfrac{R^2}{d}\), \(E_4 = \dfrac{(d-2)(d-3)}{d(d-1)}R^2\)) → `code-curvature-invariants`(\(S^2\times S^2\)(반지름 \(a\), \(b\)): \(R = 2/a^2 + 2/b^2\), \(E_4 = 8/(a^2b^2)\), \(C^2 = \dfrac{4(a^2 + b^2)^2}{3a^4b^4}\), \(\displaystyle\int\sqrt g\,E_4 = 128\pi^2 = 32\pi^2\cdot4\)가 \(a\), \(b\)에 무관. 4차원 기호 계산은 느리므로 4-2절 규칙 8을 지킴)
 - **증명 수준**: 링크 — 리만 텐서의 대칭, 비앙키 항등식, 최대 대칭 공간의 분류(대학원 수리 8장 `thm-riemann-symmetries` `thm-bianchi-identities` `thm-maximally-symmetric`). B — 가우스-보네-천 정리(4차원에서 \(\int\sqrt g\,E_4 = 32\pi^2\chi\). 두 예에서 값을 확인)
-- **예제·문제의 방향**: 2차원과 3차원에서 리만이 리치로 정해짐(대학원 수리 8장 `prob-low-dimension-curvature` 링크), 등각으로 평평한 계량의 곡률(`prob-conformal-curvature` 링크), 반더시터르와 쌍곡 공간, 더시터르의 킬링 벡터 10개. 부호 옮기기: 리만 텐서의 부호가 반대인 글의 열핵 계수를 이 책의 부호로. (→ 『중력의 점근적 안전성』 11장) \(R^2\), \(C^2\), \(E_4\)로 쓴 작용
+- **예제·문제의 방향**: 2차원과 3차원에서 리만이 리치로 정해짐(대학원 수리 8장 `prob-low-dimension-curvature` 링크), 등각으로 평평한 계량의 곡률(`prob-conformal-curvature` 링크), 반더시터르와 쌍곡 공간, 더시터르의 킬링 벡터 10개. 부호 옮기기: 리만 텐서의 부호가 반대인 글의 열핵 계수를 이 책의 부호로. (→ 『점근적 안전성과 양자 중력』 11장) \(R^2\), \(C^2\), \(E_4\)로 쓴 작용
 - **경계**: 리만 텐서의 정의와 대칭의 증명, \(S^2\)·\(S^n\)의 곡률 계산은 대학원 수리 8장. 카르탕 방법은 8장. 더시터르의 좌표들과 물리는 6장 5절과 11장 7절
 - **증명·유도 중심**: 아니오
 
@@ -925,7 +925,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - **대표 계산**: \(T_{\mu\nu} \propto R_{\mu\nu}\)가 안 되는 까닭(발산)에서 \(G_{\mu\nu}\)로 · 약한 정적 장에서 \(R_{00} = \nabla^2\Phi\)를 얻어 비례 상수를 \(8\pi G\)로 · \(G_{0\mu}\)에 시간의 2차 미분이 없음
 - **손 계산·코드**: `calc-newtonian-limit-coupling`(5-1절의 점검 값: \(R_{00} = \nabla^2\Phi\), \(G_{00} = 2\nabla^2\Phi\). 대각합을 뒤집은 꼴 \(R_{\mu\nu} = 8\pi G(T_{\mu\nu} - \tfrac12Tg_{\mu\nu}) + \Lambda g_{\mu\nu}\). \(d\)차원: \(R_{\mu\nu} = 8\pi G\big(T_{\mu\nu} - \tfrac{1}{d-2}Tg_{\mu\nu}\big) + \tfrac{2\Lambda}{d-2}g_{\mu\nu}\), 계량 \(-(1 + 2\Phi)dt^2 + (1 - \tfrac{2\Phi}{d-3})d\mathbf x^2\)에서 \(R_{00} = \nabla^2\Phi\), \(G_{00} = \tfrac{d-2}{d-3}\nabla^2\Phi\)이므로 \(\nabla^2\Phi = 8\pi G\tfrac{d-3}{d-2}\rho\). \(d = 3\)이면 우변이 0) → `code-einstein-tensor-check`(5장의 함수에 \(G_{\mu\nu}\)를 더해 약한 장의 1차 항을 확인. 넓히기: 더시터르 정적 조각에서 \(G_{\mu\nu} + \Lambda g_{\mu\nu} = 0\)과 \(R = 4\Lambda\), 진공에서 \(R = \tfrac{2d}{d-2}\Lambda\)를 \(d = 3, 4, 5\)의 구면 꼴 계량으로) · `calc-vacuum-energy-numbers`(1-5절의 플랑크 값 \(H_0 = 67.4\) km/s/Mpc, \(\Omega_m = 0.315\), 평평함을 넣어: \(\Lambda = 3\Omega_\Lambda H_0^2/c^2 = 1.0909\times10^{-52}\) m⁻², \(\rho_\Lambda = 5.845\times10^{-27}\) kg/m³, \(\rho_\Lambda^{1/4} = 2.24\) meV, \(\Lambda\ell_{\mathrm P}^2 = 2.85\times10^{-122}\), \(\sqrt{3/\Lambda} = 1.6583\times10^{26}\) m = 17.53 기가광년. 플랑크 눈금은 5-2절)
 - **증명 수준**: B — 러브록 정리(4차원에서 계량과 그 2차 미분까지로 만든, 발산이 0인 대칭 텐서는 \(G_{\mu\nu}\)와 \(g_{\mu\nu}\)의 조합뿐). 출처는 집필자가 확인. C — 초기값 문제의 잘 놓임, 에너지 조건의 위반 예
-- **예제·문제의 방향**: 먼지 구름의 \(\nabla_\mu T^{\mu\nu} = 0\)이 측지선 운동을 줌, \(2 + 1\)차원에서 진공이면 평평함(자유도 0), 자유도 \(d(d-3)/2\)(3, 4, 5, 11차원에서 0, 2, 5, 44)를 세는 논증의 개요(12장에서 다시), 진공 에너지가 \(\Lambda\)에 더해짐. (→ 『중력의 점근적 안전성』 9장) \(G\)와 \(\Lambda\)를 무차원으로 만드는 법(전자기학 16장 `eq-coupling-dimension-d` 링크)
+- **예제·문제의 방향**: 먼지 구름의 \(\nabla_\mu T^{\mu\nu} = 0\)이 측지선 운동을 줌, \(2 + 1\)차원에서 진공이면 평평함(자유도 0), 자유도 \(d(d-3)/2\)(3, 4, 5, 11차원에서 0, 2, 5, 44)를 세는 논증의 개요(12장에서 다시), 진공 에너지가 \(\Lambda\)에 더해짐. (→ 『점근적 안전성과 양자 중력』 9장) \(G\)와 \(\Lambda\)를 무차원으로 만드는 법(전자기학 16장 `eq-coupling-dimension-d` 링크)
 - **경계**: 작용에서 얻는 유도는 7장. 해는 9~11장. 구속 조건의 해밀턴 꼴은 15장. 이 책은 \(G = 1\)로 두지 않는다는 것을 8절에서 밝힘
 - **증명·유도 중심**: 아니오
 
@@ -938,7 +938,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - **손 계산·코드**: `calc-minisuperspace-action`(꿰는 예 B: \(\sqrt{-g}R\)의 분해, \(N\)으로 변분해 구속, \(a\)로 변분해 가속 방정식. 경계 항 \(\tfrac{1}{8\pi G}\oint(n\cdot n)\sqrt\gamma K\)가 전미분 항을 지움: \(\sqrt\gamma K = 3a^2\dot a/N\)) → `code-minisuperspace-variation`(SymPy로 \(N(t)\), \(a(t)\)의 계량에서 \(\sqrt{-g}R\)을 만들어 분해와 오일러-라그랑주 식을 확인. 넓히기: \(f = R^2\)에서 \(\delta S/\delta N = 2a^3E_{tt}\)) · `calc-euclidean-s4-action`(꿰는 예 A: \(S_{\mathrm E}(r_0)\), 정류점, \(-3\pi/(G\Lambda)\). 가우스-보네 항 \(\int\sqrt g\,E_4\)는 \(S^4\)에서 \(64\pi^2\), \(S^2\times S^2\)에서 \(128\pi^2\)로 반지름에 무관) → `code-gauss-bonnet-radius-independence`(두 공간에서 \(\int\sqrt g\,E_4\)를 기호 적분해 반지름으로 미분하면 0. 같은 코드로 \(\int\sqrt g\,R^2\)은 반지름에 기댐(\(S^4\): \(384\pi^2\), 반지름에 무관한 것은 4차원에서 눈금 불변이기 때문이라는 것을 함께 밝히고, \(S^2\times S^2\)에서 \(a/b\)에 기대는 것으로 구별: \(\int\sqrt g\,R^2 = 64\pi^2(a/b + b/a)^2\)))
 - **기대 값의 주의**: `code-gauss-bonnet-radius-independence`의 \(384\pi^2\)와 \(64\pi^2(a/b + b/a)^2\)는 꿰는 예의 값에서 손으로 얻은 것입니다(\(\tfrac83\pi^2r_0^4\cdot144/r_0^4\), \(16\pi^2a^2b^2(2/a^2 + 2/b^2)^2\)). 집필자가 코드로 확인합니다. 가우스-보네 텐서 \(H_{\mu\nu} = 2(RR_{\mu\nu} - 2R_{\mu\alpha}R^\alpha{}_\nu - 2R_{\mu\alpha\nu\beta}R^{\alpha\beta} + R_{\mu\alpha\beta\gamma}R_\nu{}^{\alpha\beta\gamma}) - \tfrac12g_{\mu\nu}E_4\)는 기획 때 일반 계량의 한 점에서 수치로 4차원에서 0(\(4\times10^{-16}\)), 5차원에서 0이 아님(0.155)을 확인했습니다. 이 수치 확인을 코드 상자에 넣으려면 60줄을 넘기 쉬우므로 본문에는 진술과 위의 반지름 논증만 둡니다
 - **증명 수준**: B — 가우스-보네 항이 4차원에서 장 방정식에 기여하지 않음(위 수치 확인과 위상 불변량 논증), 경계 항의 일반 유도(미니슈퍼스페이스에서는 A). C — 유클리드 경로 적분과 등각 인자 문제(14장 7절에서 부호를 실제로 봄)
-- **예제·문제의 방향**: 스칼라 장과 맥스웰 장의 \(T_{\mu\nu}\)를 계량 변분으로(전자기학 13장 `eq-maxwell-stress-energy`와 같은 텐서가 나옴), 미분동형 불변성에서 \(\nabla_\mu T^{\mu\nu} = 0\), \(f(R) = R - 2\Lambda\)로 되돌아가는지, 곡률이 상수인 해의 조건 \(Rf' = \tfrac d2f\)(4차원에서 \(Rf' = 2f\)), 그래서 4차원의 \(f = R^2\)에서는 \(R\)이 어떤 상수이든 아인슈타인 공간이 모두 진공 해. 부호 옮기기: 유클리드 작용의 전체 부호가 다른 글의 식을 옮기기. `[코드]` \(R_{\mu\nu}R^{\mu\nu}\) 작용의 미니슈퍼스페이스 변분. (→ 『중력의 점근적 안전성』 7·11장) 근사(truncation)로 쓰는 작용들
+- **예제·문제의 방향**: 스칼라 장과 맥스웰 장의 \(T_{\mu\nu}\)를 계량 변분으로(전자기학 13장 `eq-maxwell-stress-energy`와 같은 텐서가 나옴), 미분동형 불변성에서 \(\nabla_\mu T^{\mu\nu} = 0\), \(f(R) = R - 2\Lambda\)로 되돌아가는지, 곡률이 상수인 해의 조건 \(Rf' = \tfrac d2f\)(4차원에서 \(Rf' = 2f\)), 그래서 4차원의 \(f = R^2\)에서는 \(R\)이 어떤 상수이든 아인슈타인 공간이 모두 진공 해. 부호 옮기기: 유클리드 작용의 전체 부호가 다른 글의 식을 옮기기. `[코드]` \(R_{\mu\nu}R^{\mu\nu}\) 작용의 미니슈퍼스페이스 변분. (→ 『점근적 안전성과 양자 중력』 7·11장) 근사(truncation)로 쓰는 작용들
 - **경계**: 2차 변분은 14장. 1차 형식(팔라티니) 작용은 8장 5절. 경계 항을 쓴 엔트로피 계산은 10장 5절(B)과 `black-holes` 7장. 이 장의 이름 "팔라티니 항등식"은 \(\delta R_{\mu\nu}\)의 식이고, 접속을 독립 변수로 두는 변분과 구별해 적습니다
 - **증명·유도 중심**: **예**
 
@@ -950,7 +950,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - **대표 계산**: \(\mathrm de^a + \omega^a{}_b\wedge e^b = 0\)을 풀어 \(\omega\)를 읽기 · \(\omega\)로 변분하면 비틀림이 0 · \([\nabla_\mu, \nabla_\nu]\psi = -\tfrac14R_{ab\mu\nu}\gamma^a\gamma^b\psi\)에서 \((\gamma^\mu\nabla_\mu)^2 = -\nabla^2 + \tfrac14R\)
 - **손 계산·코드**: `calc-flrw-cartan`(꿰는 예 B: \(\omega^i{}_0 = \dot a\,\mathrm dx^i\), \(R^i{}_0 = \mathrm d\omega^i{}_0 = \ddot a\,\mathrm dt\wedge\mathrm dx^i = (\ddot a/a)\,e^0\wedge e^i\), \(R^i{}_j = \omega^i{}_0\wedge\omega^0{}_j = \dot a^2\,\mathrm dx^i\wedge\mathrm dx^j\). 여기서 \(R_{tt} = -3\ddot a/a\), \(G_{tt} = 3\dot a^2/a^2\). 이 두 2-형식은 기획 때 손으로 얻었고 리치 성분이 꿰는 예 B와 맞는 것까지 확인) → `code-cartan-curvature-forms`(사다리꼴에서 \(\omega\)를 풀고 \(R^a{}_b\)를 만들어 좌표 성분으로 바꾼 뒤 5장의 함수와 비교. 넓히기: 슈바르츠실트. 대학원 수리 8장 `eq-static-spin-connection`과 대조) · `calc-dirac-heat-trace-s4`(꿰는 예 A: 고윳값과 겹침수에서 \(\operatorname{Tr}e^{s(\gamma_{\mathrm E}\cdot\nabla)^2}\)의 앞 두 항 \(\tfrac{2}{3s^2} - \tfrac{2}{3s}\)를 오일러-매클로린으로. 열핵 계수로는 \(\tfrac{\mathrm{Vol}}{16\pi^2s^2}\cdot4\,[1 + s(\tfrac R6 - \tfrac R4)]\)) → `code-dirac-heat-trace-s4`(`mpmath.nsum`으로 \(s = 0.02, 0.01, 0.005\)에서 1633.4559, 6600.1224, 26533.4556. 두 항을 뺀 나머지 0.12255, 0.12239, 0.12230) · 코드 셋째(선택) `code-spinor-connection-sign`(감마 행렬로 \(\{\gamma^a, \gamma^b\} = -2\eta^{ab}\), \([-\tfrac14\omega_{cd}\gamma^c\gamma^d, \gamma^a] + \omega^a{}_b\gamma^b = 0\), \(\gamma^\mu\gamma^\nu\gamma^a\gamma^bR_{ab\mu\nu} = -2R\). `data-check`는 `eq-lorentzian-spinor-derivative`)
 - **증명 수준**: 링크 — 구조 방정식, 스피너 공변 미분의 유일성, 리히네로비츠 공식의 유클리드 꼴(대학원 수리 8장). B — \(S^4\) 위 디랙 스펙트럼(고윳값과 겹침수. 출처 Camporesi-Higuchi를 집필자가 열어 확인. 이 책은 열 대각합으로 검산). C — 비틀림이 있는 아인슈타인-카르탕 이론
-- **예제·문제의 방향**: 2차원 구면의 디랙 연산자(대학원 수리 8장 `ex-dirac-sphere` 링크), 린들러 공간의 사다리꼴과 국소 부스트, 1차 형식 작용의 미분 형식 꼴 \(\propto\displaystyle\int\varepsilon_{abcd}\,e^a\wedge e^b\wedge R^{cd}\)(계수와 부호는 기획 때 확인하지 않음. 집필자가 FLRW에서 \(\int\sqrt{-g}R\)과 맞추어 정함), 등각 변환 아래 질량 없는 디랙 작용의 불변. 부호 옮기기: \(\{\gamma, \gamma\} = +2\eta\)(\(+,-,-,-\))로 쓴 스피너 접속을 이 책의 꼴로. (→ 『중력의 점근적 안전성』 14장) 페르미온의 헤세 \(-\nabla^2 + R/4\)
+- **예제·문제의 방향**: 2차원 구면의 디랙 연산자(대학원 수리 8장 `ex-dirac-sphere` 링크), 린들러 공간의 사다리꼴과 국소 부스트, 1차 형식 작용의 미분 형식 꼴 \(\propto\displaystyle\int\varepsilon_{abcd}\,e^a\wedge e^b\wedge R^{cd}\)(계수와 부호는 기획 때 확인하지 않음. 집필자가 FLRW에서 \(\int\sqrt{-g}R\)과 맞추어 정함), 등각 변환 아래 질량 없는 디랙 작용의 불변. 부호 옮기기: \(\{\gamma, \gamma\} = +2\eta\)(\(+,-,-,-\))로 쓴 스피너 접속을 이 책의 꼴로. (→ 『점근적 안전성과 양자 중력』 14장) 페르미온의 헤세 \(-\nabla^2 + R/4\)
 - **경계**: 사다리꼴과 스핀 접속의 정의, 구조 방정식의 증명, 유클리드 스피너는 대학원 수리 8장. 이 장이 더하는 것은 로런츠 부호(\(\eta_{ab}\), 국소 로런츠 군), 작용, 디랙 장의 결합, \(S^4\). 게이지 장과 결합한 스피너는 다루지 않음(\(D_\mu = \partial_\mu - iA_\mu\)는 대학원 수리의 약속이라고 한 줄)
 - **증명·유도 중심**: **예**
 
@@ -989,7 +989,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - **손 계산·코드**: `calc-lcdm-age`(평평하고 복사를 무시: \(H_0t_0 = \tfrac{2}{3\sqrt{\Omega_\Lambda}}\operatorname{arsinh}\sqrt{\Omega_\Lambda/\Omega_m}\). \(H_0 = 67.4\), \(\Omega_m = 0.315\): \(1/H_0 = 14.507\) Gyr, \(H_0t_0 = 0.95099\), \(t_0 = 13.796\) Gyr. 가속이 시작된 적색편이 \((2\Omega_\Lambda/\Omega_m)^{1/3} - 1 = 0.6323\), 물질과 \(\Lambda\)가 같아진 때 0.2956, 감속 변수 \(q_0 = \tfrac12\Omega_m - \Omega_\Lambda = -0.5275\), \(c/H_0 = 4448.0\) Mpc, 임계 밀도 \(8.5329\times10^{-27}\) kg/m³) → `code-friedmann-integration`(프리드만 방정식을 적분해 \(a(t)\)와 나이를 다시 얻고, 입자 지평선 \(3.2402\,c/H_0 = 47.01\) 기가광년과 사건 지평선 \(1.1497\,c/H_0 = 16.68\) 기가광년을 구적으로. 넓히기: \(\Omega_m\)을 바꾸어 나이의 변화) · `calc-de-sitter-euclidean`(꿰는 예 A: \(r_0 = \sqrt{3/\Lambda}\), 정적 조각의 유클리드 주기 \(2\pi r_0\), 평평한 자름 \(a = e^{t/r_0}\)에서 \(H = 1/r_0\). 관측된 \(\Lambda\)를 넣으면 \(r_0 = 1.6583\times10^{26}\) m, 지평선의 온도 \(\hbar c/(2\pi k_{\mathrm B}r_0) = 2.198\times10^{-30}\) K)
 - **기대 값의 주의**: 위 숫자는 플랑크 2018 논문 **초록의 반올림한 값**을 넣은 것입니다. 논문의 표에 있는 더 긴 자릿수(기억으로는 \(H_0 = 67.36\), \(\Omega_m = 0.3153\). 확인 필요)를 넣으면 나이가 13.801 Gyr로 셋째 자리에서 달라집니다. 본문은 넣은 값을 밝히고, 복사를 무시했다는 것도 밝힙니다. 논문이 적은 나이와 직접 견주려면 집필자가 원문에서 값을 확인합니다
 - **증명 수준**: B — 우주 원리에서 FLRW 계량으로(최대 대칭인 공간 단면. 대학원 수리 8장의 분류를 씀). C — 급팽창의 느린 굴림과 요동, CMB, 암흑 물질의 증거, 허블 상수의 불일치
-- **예제·문제의 방향**: 물질만 있는 평평한 우주 \(a \propto t^{2/3}\), 복사 \(a \propto t^{1/2}\), 닫힌 먼지 우주의 사이클로이드, 밀너 우주가 민코프스키의 일부임, 더시터르의 세 자름(\(k = +1, 0, -1\))이 같은 공간, 적색편이를 킬링 벡터 없이 측지선으로. `[코드]` 광도 거리와 \(z\). (→ 『중력의 점근적 안전성』 20장) \(G\)와 \(\Lambda\)가 눈금에 따라 달라지는 우주론
+- **예제·문제의 방향**: 물질만 있는 평평한 우주 \(a \propto t^{2/3}\), 복사 \(a \propto t^{1/2}\), 닫힌 먼지 우주의 사이클로이드, 밀너 우주가 민코프스키의 일부임, 더시터르의 세 자름(\(k = +1, 0, -1\))이 같은 공간, 적색편이를 킬링 벡터 없이 측지선으로. `[코드]` 광도 거리와 \(z\). (→ 『점근적 안전성과 양자 중력』 20장) \(G\)와 \(\Lambda\)가 눈금에 따라 달라지는 우주론
 - **경계**: 섭동과 구조 형성은 하지 않음. 더시터르의 기하는 5장 7절, 해로서의 뜻은 6장 5절을 링크하고, 이 장은 좌표들과 유클리드 회전. 관측값은 1-5절에서 확인한 것만 숫자로
 - **증명·유도 중심**: 아니오
 
@@ -1027,7 +1027,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 
 #### 14 배경 위의 섭동 전개
 
-**『중력의 점근적 안전성』 8장(아인슈타인-힐베르트 근사의 헤세)이 그대로 링크하는 장입니다.** 유클리드 부호로 씁니다. 모든 식은 5-7절에 있고, 그 식들은 기획 때 두 가지 독립된 방법으로 확인했습니다(9절). 집필자는 5-7절의 식을 **목표**로 삼아 유도하고, 다른 계수를 얻으면 본문을 맞추지 말고 보고합니다.
+**『점근적 안전성과 양자 중력』 8장(아인슈타인-힐베르트 근사의 헤세)이 그대로 링크하는 장입니다.** 유클리드 부호로 씁니다. 모든 식은 5-7절에 있고, 그 식들은 기획 때 두 가지 독립된 방법으로 확인했습니다(9절). 집필자는 5-7절의 식을 **목표**로 삼아 유도하고, 다른 계수를 얻으면 본문을 맞추지 말고 보고합니다.
 
 - **절**: 배경과 요동 · 크리스토펠 기호와 곡률의 전개 · 작용의 2차 변분 · 아인슈타인 배경과 구면 · 게이지 대칭, 게이지 고정, 유령 · 요크 분해 · 분해된 헤세: 블록, 영모드, 등각 인자 · \(f(R)\)의 2차 변분
   1. \(g = \bar g + h\)(\(h\)는 작지 않아도 되지만 전개는 \(h\)의 차수로), \(g^{\mu\nu} = \bar g^{\mu\nu} - h^{\mu\nu} + h^{\mu\lambda}h_\lambda{}^\nu - \cdots\), \(\sqrt g = \sqrt{\bar g}\big[1 + \tfrac12h + \tfrac18h^2 - \tfrac14h_{\mu\nu}h^{\mu\nu} + \cdots\big]\). 12장(평평한 배경, 로런츠 부호)과의 대응
@@ -1048,7 +1048,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
   - Cadabra2 상자 `code-cadabra-metric-expansion`(`data-run="local"`. 4-2절의 조건. `data-check`는 `eq-inverse-metric-expansion eq-sqrt-g-expansion`)
 - **\(f(R)\) 블록의 숫자**(단위 \(S^4\), \(\bar R = 12\), \(\ell = 2\)이면 \(\Delta = 10\). \(\tfrac12[\sigma\Gamma_{\sigma\sigma}\sigma + 2h\Gamma_{h\sigma}\sigma + h\Gamma_{hh}h]\)를 \((\sigma, h) = (1, 0), (0, 1), (1, 1)\)에서. 기획 때 직접 전개와 식 양쪽에서 얻음): \(f = 1\): \(-\tfrac{45}4\), \(\tfrac1{16}\), \(-\tfrac{179}{16}\). \(f = R\): \(-\tfrac{45}4\), \(\tfrac{15}{16}\), \(\tfrac{15}{16}\). \(f = R^2\): 3375, \(\tfrac{135}4\), \(\tfrac{16335}4\). \(f = R^3\): 106920, 918, 127278
 - **증명 수준**: B — 요크 분해의 존재와 유일성(닫힌 다양체, 타원형 연산자의 풀림 조건. 이 책은 구면에서 조화 함수 전개로 보임), 유령 연산자의 유도(파데예프-포포프 방법의 진술을 빌리고 연산자만 계산. 5-7절의 "확인 필요"를 집필자가 확인). C — 배경장 방법과 배경 게이지 불변성, 등각 인자 문제의 처리
-- **예제·문제의 방향**: 평평한 배경의 스칼라-벡터-텐서 분해(12장 6절)와 요크 분해의 대응, \(S^2\)에서는 TT 텐서가 없음, 킬링 벡터와 등각 킬링 벡터가 분해에서 빠지는 까닭(대학원 수리 6장 `prob-conformal-killing-york` 링크), 더돈더르 밖의 게이지(\(\rho_{\mathrm{gf}}\) 일반)에서 \(h\sigma\) 블록, 2차원에서 아인슈타인-힐베르트 작용의 2차 변분이 0이 되는 것. 부호 옮기기: 리만 텐서의 부호가 반대인 글의 리히네로비츠 연산자. `[코드]` \(d\)를 바꾸어 블록의 계수. (→ 『중력의 점근적 안전성』 8·9·11장)
+- **예제·문제의 방향**: 평평한 배경의 스칼라-벡터-텐서 분해(12장 6절)와 요크 분해의 대응, \(S^2\)에서는 TT 텐서가 없음, 킬링 벡터와 등각 킬링 벡터가 분해에서 빠지는 까닭(대학원 수리 6장 `prob-conformal-killing-york` 링크), 더돈더르 밖의 게이지(\(\rho_{\mathrm{gf}}\) 일반)에서 \(h\sigma\) 블록, 2차원에서 아인슈타인-힐베르트 작용의 2차 변분이 0이 되는 것. 부호 옮기기: 리만 텐서의 부호가 반대인 글의 리히네로비츠 연산자. `[코드]` \(d\)를 바꾸어 블록의 계수. (→ 『점근적 안전성과 양자 중력』 8·9·11장)
 - **경계**: 대각합, 자름 함수, 열핵, β 함수는 하지 않음(`callout deep` 하나로 가리킴). 배경장 방법의 논의도 그 책. \(f(R)\)은 구면 위 결과까지. 윗줄은 배경의 양에만 씁니다
 - **증명·유도 중심**: **예**
 
@@ -1062,7 +1062,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 - **대표 계산**: \(\sqrt{-g} = N\sqrt\gamma\), \(g^{00} = -1/N^2\) · \(K_{ij} = \tfrac{1}{2N}(\dot\gamma_{ij} - D_iN_j - D_jN_i)\) · \({}^{(4)}R\)의 분해(5-1절)에서 라그랑지안(5-5절) · \(N\)과 \(N^i\)에는 운동량이 없어 구속이 됨 · 자유도 \(\tfrac12(12 - 4 - 4) = 2\)
 - **손 계산·코드**: `calc-minisuperspace-hamiltonian`(꿰는 예 B의 \(p_a\), \(H\), 구속) → `code-adm-decomposition-check`(NumPy로 한 점에서 일반적인 \(N\), \(N^i\), \(\gamma_{ij}\)(좌표의 삼각 함수)의 4차원 계량을 만들어 \({}^{(4)}R = {}^{(3)}R + K_{ij}K^{ij} - K^2 + 2\nabla_\mu(\cdots)\)를 확인. 기획 때 양변의 차 \(3\times10^{-16}\), \(K_{ij}\)의 두 식의 차 \(10^{-17}\). 60줄에 넣기 어려우면 FLRW와 \(N(t)\), \(N^i = 0\)인 비앙키 I 계량으로 줄여 SymPy로) · `calc-adm-energy-schwarzschild`(등방 좌표에서 \(E_{\mathrm{ADM}} = \tfrac{1}{16\pi G}\oint(\partial_j\gamma_{ij} - \partial_i\gamma_{jj})n^idS = M\)) → `code-constraint-algebra-check`(무작위 대칭 행렬로 \(K_{ij}K^{ij} - K^2 = \big(\tfrac{16\pi G}{\sqrt\gamma}\big)^2(\pi_{ij}\pi^{ij} - \tfrac12\pi^2)\)를 확인하고 미니슈퍼스페이스의 해밀토니안을 SymPy로 다시 얻음)
 - **증명 수준**: B — 구속의 대수가 닫힘(디랙 대수. 진술과 뜻), 경계가 있을 때 해밀토니안의 경계 항에서 ADM 에너지가 나옴, 에너지의 양수성 정리. C — 휠러-더윗 방정식, 엽층에 무관함
-- **예제·문제의 방향**: 전자기학의 가우스 법칙과 \(A_0\)가 하는 일의 대응(전자기학 1장 콜아웃), 평평한 공간의 쌍곡면 자름 \(K \ne 0\), 슈바르츠실트의 정적 자름 \(K_{ij} = 0\), 유클리드 부호의 3+1 분해(\(N^2\)의 부호가 바뀜. (→ 『중력의 점근적 안전성』 18장)), 구르굴롱의 부호로 쓴 식을 옮기기(부호 옮기기 문제). `[코드]` 더시터르의 세 자름에서 구속 확인
+- **예제·문제의 방향**: 전자기학의 가우스 법칙과 \(A_0\)가 하는 일의 대응(전자기학 1장 콜아웃), 평평한 공간의 쌍곡면 자름 \(K \ne 0\), 슈바르츠실트의 정적 자름 \(K_{ij} = 0\), 유클리드 부호의 3+1 분해(\(N^2\)의 부호가 바뀜. (→ 『점근적 안전성과 양자 중력』 18장)), 구르굴롱의 부호로 쓴 식을 옮기기(부호 옮기기 문제). `[코드]` 더시터르의 세 자름에서 구속 확인
 - **경계**: 구속계의 일반론(디랙 괄호)은 `cm-grad` 13장. 수치 상대론의 등각 분해는 하지 않음. 양자화하지 않음. **\(K_{ij}\)의 부호가 글마다 다르다는 것을 2절의 `callout warn`으로 밝힘**(5-1절)
 - **증명·유도 중심**: **예**
 
@@ -1257,18 +1257,97 @@ CLAUDE.md 5-2절의 항목에 더해 다음을 프롬프트에 넣습니다(`AGE
 - **분수 행렬**은 공통 인수를 밖으로 뺍니다.
 - **절 크기**: 손 계산과 코드가 함께 든 절은 32KB까지 허용합니다(1장 6절이 31KB).
 
+**4장에서 정한 것: 계량에서 곡률을 만드는 코드**
+
+- 크리스토펠 기호의 함수는 `christoffel(g, x, simp=sp.simplify)`이고 **뒤 장의 코드는 이 함수를 글자 그대로 다시 적습니다.** `g`는 아래 지수 계량(SymPy Matrix), `x`는 좌표의 목록입니다. 돌려주는 `Gam[a, b, c]`는 \(\Gamma^a{}_{bc}\)이고 `b`가 미분 방향입니다. `simp`는 역계량의 성분과 b ≤ c인 성분마다 한 번만 부릅니다. 느린 계량에는 `sp.cancel`이나 `sp.factor`를 넘깁니다.
+- 리만 텐서는 `Riem[a, b, c, d]` = \(R^a{}_{bcd}\)로 두고 c < d만 계산해 `sp.cancel`, 리치와 \(R\)에서만 `simplify`를 씁니다(\(R\)까지 슈바르츠실트 0.34초, 팽창 우주 0.94초, \(S^4\) 1.07초).
+- 수치판은 `christoffel_at(metric, x, h=1e-20)`(복소 스텝)이고 지수 순서가 같습니다.
+
+```python
+def christoffel(g, x, simp=sp.simplify):
+    """Gam[a, b, c] = Gam^a_{bc}. g: 아래 지수 계량(Matrix),
+    x: 좌표의 목록, simp: 독립 성분마다 한 번 쓰는 정리 함수"""
+    n, gi = len(x), g.inv().applyfunc(simp)
+    dg = [g.diff(q) for q in x]          # dg[c][a, b] = d_c g_ab
+    Gam = sp.MutableDenseNDimArray.zeros(n, n, n)
+    for a in range(n):
+        for b in range(n):
+            for c in range(b, n):        # 아래 두 지수에 대칭
+                s = sum(gi[a, e] * (dg[b][e, c] + dg[c][e, b]
+                                    - dg[e][b, c]) for e in range(n))
+                Gam[a, b, c] = Gam[a, c, b] = simp(s / 2)
+    return sp.Array(Gam)
+```
+
+**5장에서 정한 것: 곡률 함수** (`christoffel` 뒤에 글자 그대로 잇습니다. `import itertools`, `import sympy as sp`)
+
+- 리만은 `cancel`만 하고 축약한 뒤 `simplify`합니다. 삼각함수가 든 성분을 견줄 때는 `sp.simplify(차) == 0`으로 봅니다(`==`로 견주지 않습니다).
+- 느리면 \(z = \cos\theta\) 좌표로 계량을 분수식으로 만들고 `christoffel(g, x, sp.cancel)`을 넘깁니다.
+- 셋을 묶어 쓸 때는 6장 코드 6.1의 `einstein(g, x, simp)`(Ric, R, G를 돌려줌)를 따릅니다.
+
+```python
+def riemann(Gam, x, simp=sp.cancel):
+    """Riem[a, b, c, d] = R^a_{bcd}. c < d만 계산하고 뒤집는다"""
+    n = len(x)
+    Riem = sp.MutableDenseNDimArray.zeros(n, n, n, n)
+    for a, b, d in itertools.product(range(n), repeat=3):
+        for c in range(d):
+            s = Gam[a, d, b].diff(x[c]) - Gam[a, c, b].diff(x[d])
+            s += sum(Gam[a, c, e] * Gam[e, d, b]
+                     - Gam[a, d, e] * Gam[e, c, b] for e in range(n))
+            Riem[a, b, c, d] = simp(s)
+            Riem[a, b, d, c] = -Riem[a, b, c, d]
+    return sp.Array(Riem)
+
+def ricci(Riem, simp=sp.simplify):
+    """Ric[b, d] = R^a_{bad} (Matrix)"""
+    n = Riem.shape[0]
+    return sp.Matrix(n, n, lambda b, d: simp(
+        sum(Riem[a, b, a, d] for a in range(n))))
+
+def scalar(g, Ric, simp=sp.simplify):
+    """R = g^{bd} Ric[b, d]"""
+    return simp((g.inv() * Ric).trace())
+```
+
 **검토에서 더한 것**
 
 - 정의가 그림의 약속이면 성분만 받고도 그 그림을 그릴 수 있는지 확인합니다(1장).
 - 규칙 상자가 금한 꼴을 같은 장이 쓰면 그 자리에서 까닭을 적습니다(1장).
 - "이 장에서 \(\omega\)는 언제나 …"처럼 뜻을 못 박은 글자는 연습문제 풀이까지 `grep`으로 확인합니다(1장).
 - "\(\eta\)의 수를 센다" 같은 셈 규칙에는 제곱근, 분모, 지수 안일 때의 말을 함께 적습니다(1장).
+- 신호가 닿는 때를 구하는 식에는 사건의 위치와 빛의 방향을 조건으로 적습니다(2장).
+- 보존량 정리의 조건은 "시각마다 공간의 유계인 영역 밖에서 0"처럼 공간의 조건으로 적고, 충분조건이라는 말과 필요한 감쇠를 덧붙입니다(2장).
+- "평평한 시공간"(곡률이 0)과 "민코프스키 시공간"(평평하고 말아 붙이지 않음)을 가려 씁니다(2장).
+- 상태 방정식 같은 모형에 기대는 천체의 값에는 꼬리표를 답니다(2장).
+- 앞 책의 문제와 같은 숫자를 퀴즈에 되풀이하지 않습니다(2장).
+- 공준의 "말하는 것"에는 상자 문장에서 따라 나오는 것만 적습니다(3장).
+- "상자를 줄이면 사라진다"(조석)와 "평평한 시공간에서 사라진다"(곡률 결합)를 가려 씁니다(3장).
+- 대입식은 **적힌 숫자로** 끝자리까지 다시 계산합니다(3장).
+- "초록"이라 적을 때는 그 값이 정말 초록에 있는지 확인합니다(3장).
+- "몇 차 항이 필요하다"는 말에는 좌표의 이름을 붙입니다(4장).
+- 앞 장이 번호를 정해 넘긴 대상(더시터르의 \(X_A\), 킬링 벡터)은 같은 번호로 잇습니다(6장).
+- 참조 뒤 조사는 식을 더하거나 뺀 뒤 렌더링된 번호로 다시 확인합니다(6장).
+- 차원을 받는 함수는 `len(x)`로 크기를 정합니다. "증명이 있다"는 출처는 그 자리를 열어 확인합니다(5장).
 
 ### 11-1. 관례와 기호
 
 - 2027-01-01, 1장: **프라임은 지수가 아니라 글자에 붙입니다**(\(\mathbf e'_0\), \(p'_\mu\), \(x'^\mu\)). 전자기학 11장과 같습니다.
 - 2027-01-01, 1장: 관성계의 3-벡터는 같은 높이의 공간 지수로 합을 쓸 수 있습니다(\(E_iE_i\), \(\varepsilon_{ijk}B_k\)). 굽은 공간의 식에서는 쓰지 않습니다.
 - 2027-01-01, 1장: 손 계산 1.1과 코드 1.1은 계량을 쓰므로 3절이 아니라 5절 끝에 있습니다. 정리는 넷입니다.
+- 2027-01-01, 2장: 무한소 로런츠 매개변수는 \(\alpha_{\mu\nu}\)입니다. 완전 반대칭 텐서는 \(\varepsilon_{0123} = +1\)이고(전자기학 12장과 같음) \(B_\mu = \tfrac12\varepsilon_{\nu\mu\rho\sigma}U^\nu F^{\rho\sigma}\)입니다.
+- 2027-01-01, 2장: 수학 상자 2.1 안의 `eq-interval-natural`은 번호 식을 상자에 둔 예외입니다. `calc-rindler-horizon`의 짝 코드는 `code-rindler-signals`입니다.
+- 2027-01-01, 2장: 8절의 "\(\beta = \tfrac35\)로 움직이는 틀"은 유체가 \(+x\)로 흐르는 관성계입니다(\(T^{0x} > 0\)).
+- 2027-01-01, 3장: 조석 텐서 \(\mathcal E_{ij} = \partial_i\partial_j\Phi\)(\(R_{0i0j} = +\mathcal E_{ij}\)), 공간 퍼텐셜 \(\Psi\)(\(g_{ij} = (1 - 2\Psi)\delta_{ij}\)). 외트뵈시 비 \(\eta(A, B)\)는 3장에서만 씁니다. `calc-tidal-acceleration-earth`의 짝 코드는 `code-tidal-dust-ball`입니다.
+- 2027-01-01, 4장: 등각 시간은 \(u\), 원통 반지름은 \(\varrho\)입니다. 등각 결합 상수 \(\xi\)는 콜아웃과 문제 4.10에서만 씁니다. 1차 계량 \(-(1+2\Phi)\), \(1-2\Phi\)의 근일점 이동은 \(8\pi GM/p\)이고 **공간 성분이 \((1-2\Phi)\delta_{ij}\)인 등방 좌표에서** 바른 값 \(6\pi GM/p\)을 얻으려면 \(g_{tt}\)에 \(2\Phi^2\) 항이 필요합니다. 슈바르츠실트 좌표의 1차 계량은 그 항 없이도 \(6\pi\)를 줍니다(9장. \(r_{\text{슈}} \approx r + GM\)).
+- 2027-01-01, 3·4장: 국소 관성계의 좌표는 3장이 \(X^a\), 4장이 \(y^\alpha\)입니다(그대로 둡니다). \(\gamma_{\text{PPN}}\)은 3장에서만 씁니다.
+- 2027-01-01, 5장: 단면 곡률 \(\mathcal K_{ab} = R^{ab}{}_{ab}\)(합하지 않음. 15장의 \(K_{ij}\)와 다름), 등각 인자 \(\Omega(x)\). 손 계산 5.1과 코드 5.1은 6절에 있습니다.
+- 2027-01-01, 6장: 구속 조건은 위 지수 \(G^{t\nu}\)로 진술합니다. 비기는 반지름 \(r_\Lambda\), 가우스 곡률 \(K_{\mathrm G}\), 구속의 어긋남 \(\mathcal C\), 자유도 \(N\). `calc-vacuum-energy-numbers`의 짝 코드는 `code-vacuum-energy-scales`입니다.
+- 식 둘을 `,\;\;`로 한 줄에 잇는 것도 `\quad`와 같이 쓰지 않습니다(4장 검토).
+- 2027-01-01, 6장: 수학 상자 6.1 안의 `eq-ricci-divergence`는 예외입니다. 한 조건을 이루는 두 부등식은 한 줄에 적어도 됩니다. 단위 질량당 에너지는 \(\tilde E\)입니다.
+- 2027-01-01, 7장: 작용의 변분 계수 \(E_{\mu\nu}\), 가우스-보네 텐서 \(H_{\mu\nu}\), 곡률 제곱 항의 계수 \(c_1, c_2, c_3\), 등각 변분 \(\omega\). 등각 인자를 곱하기 전의 양은 아래 글자 0(\(g_0\), \(R_0\))으로 적습니다(윗줄은 14장의 배경). 가우스-보네의 수치 확인은 코드 7.2에 있습니다.
+- 2027-01-01, 9장: 근일점 공식의 \(p\)는 전환점 \(r = p/(1 \pm e)\)로 정합니다. 그러면 코드의 값은 \(p = 1000GM\)에서 0.018935, \(100GM\)에서 0.197448입니다. 8절의 0.018993, 0.204121은 \(\tilde L^2 = GMp\)로 정한 \(p\)의 값입니다(첫 계수 \(6\pi\)는 같음). 등방 좌표의 반지름 \(r_{\text{iso}}\), 질량 함수 \(m(r)\), PPN의 \(\beta\).
+- 실 A의 등각 킬링 벡터 5개는 5장이 아니라 14장이 맡습니다. 6-3절의 5장 줄에는 『점근적 안전성과 양자 중력』 9·13장도 더해 읽습니다.
 
 ### 11-2. 장 사이의 몫
 
@@ -1277,6 +1356,12 @@ CLAUDE.md 5-2절의 항목에 더해 다음을 프롬프트에 넣습니다(`AGE
 ### 11-3. 더한 용어
 
 - 1장: 묶음 (stack), 짝지은 묶음, 뚫는 수, 합 규약 (summation convention), 자유 지수 (free index), 더미 지수 (dummy index), 역계량 (inverse metric), 빛의 선, 동시선, 정규직교 (orthonormal. "직교 정규"로 쓰지 않음), 파동 4-벡터
+- 2장: 시간꼴, 빛꼴, 공간꼴, 빛원뿔, 사영, 먼지, 완전 유체, 상태 방정식, 지평선
+- 3장: 관성 질량, 중력 질량, 시험 물체, 외트뵈시 비, 가속도계, 국소 관성계, 조석 텐서, 정적, 아인슈타인 등가 원리
+- 4장: 국소 관성 좌표, 아핀 매개변수, 최소 결합, 등각 시간, 페르미 정규 좌표
+- 5장: 편차 벡터, 켤레점, 단면 곡률, 등각 인자, 아인슈타인 공간, 가우스-보네 밀도, 오일러 수
+- 6장: 진공 에너지 밀도, 정적 조각, 구속 조건, 빛꼴·약한·지배·강한 에너지 조건, 결손각, 플랑크 단위
+- 9장: 유효 퍼텐셜, 가장 안쪽 안정 원 궤도(ISCO), 샤피로 지연, 플램 포물면, TOV 방정식, 부흐달 한계
 
 ### 11-4. 장마다 실제로 만든 `id`
 
@@ -1292,3 +1377,37 @@ CLAUDE.md 5-2절의 항목에 더해 다음을 프롬프트에 넣습니다(`AGE
 - 손 계산: `calc-oblique-basis-components` 1.1, `calc-boosted-axes-minkowski` 1.2
 - 코드: `code-oblique-basis-einsum` 1.1, `code-minkowski-lowering` 1.2
 - 문제: `prob-mixed-axis-units` 1.1, `prob-oblique-basis-by-hand` 1.2, `prob-metric-from-three-lengths` 1.3, `prob-relative-gamma-invariant` 1.4, `prob-crystal-planes-stack` 1.5, `prob-code-three-traces` 1.6, `prob-dirac-signature-translation` 1.7, `prob-plane-wave-source` 1.8, `prob-boost-rotation-symmetry` 1.9, `prob-metric-from-light-speeds` 1.10
+
+**2장**
+
+- 수학 상자: `math-special-relativity-summary` 2.1
+- 식: `eq-interval-natural` 2.1, `eq-time-difference-observer` 2.2, `eq-proper-time-functional` 2.3, `eq-straight-line-stationary` 2.4, `eq-reversed-inequality` 2.5, `eq-proper-time-bound` 2.6, `eq-small-velocity-proper-time` 2.7, `eq-projection-tensor` 2.8, `eq-observer-decomposition` 2.9, `eq-observer-electric-field` 2.10, `eq-observer-electric-components` 2.11, `eq-lorentz-tensor-transformation` 2.12, `eq-symmetric-antisymmetric-split` 2.13, `eq-epsilon-invariance` 2.14, `eq-observer-magnetic-field` 2.15, `eq-field-tensor-observer-split` 2.16, `eq-rocket-worldline` 2.17, `eq-rindler-coordinates` 2.18, `eq-rindler-differentials` 2.19, `eq-rindler-metric` 2.20, `eq-rindler-signal-reception` 2.21, `eq-rindler-horizon` 2.22, `eq-particle-sum-stress-energy` 2.23, `eq-dust-stress-energy` 2.24, `eq-perfect-fluid-stress-energy` 2.25, `eq-fluid-trace` 2.26, `eq-flat-stress-energy-conservation` 2.27, `eq-fluid-energy-equation` 2.28, `eq-relativistic-euler` 2.29, `eq-fluid-divergence` 2.30, `eq-density-volume-power` 2.31, `eq-newtonian-fluid-limit` 2.32, `eq-accelerated-hydrostatic` 2.33, `eq-flat-killing-equation` 2.34, `eq-minkowski-killing-vectors` 2.35, `eq-killing-charge` 2.36, `eq-poincare-charges` 2.37, `eq-rindler-energy` 2.38
+- 예제: `ex-cosmic-proton-crossing` 2.1, `ex-mars-command-order` 2.2, `ex-three-trips` 2.3, `ex-moving-observer-particle` 2.4, `ex-solar-wind-electric-field` 2.5, `ex-moving-dust-box` 2.6, `ex-ball-dropped-in-rocket` 2.7, `ex-mixed-plane-waves` 2.8, `ex-room-air-pressure` 2.9, `ex-accelerated-fluid-column` 2.10, `ex-rocket-frame-energy` 2.11
+- 정의: `def-causal-classification` 2.1, `def-observer-projection` 2.2, `def-lorentz-tensor` 2.3, `def-rindler-coordinates` 2.4, `def-dust-stress-energy` 2.5, `def-perfect-fluid` 2.6, `def-equation-of-state` 2.7
+- 정리: `thm-causal-order-invariant` 2.1, `thm-proper-time-maximal` 2.2, `thm-relativistic-fluid-equations` 2.3, `thm-poincare-conserved-charges` 2.4
+- 손 계산: `calc-rindler-horizon` 2.1, `calc-perfect-fluid-boost` 2.2
+- 코드: `code-rindler-signals` 2.1, `code-perfect-fluid-boost` 2.2
+- 문제: `prob-null-coordinates` 2.1, `prob-vacuum-energy-tensor` 2.2, `prob-read-fluid-from-components` 2.3, `prob-light-direction-observer` 2.4, `prob-two-rockets-rope` 2.5, `prob-code-proper-times` 2.6, `prob-sound-speed-fluid` 2.7, `prob-perfect-fluid-signature` 2.8, `prob-electromagnetic-field-as-fluid` 2.9, `prob-particle-number-adiabatic` 2.10, `prob-scalar-field-as-fluid` 2.11
+
+**3장**
+
+- 식: `eq-two-masses-free-fall` 3.1, `eq-eotvos-parameter` 3.2, `eq-torsion-balance-torque` 3.3, `eq-falling-box-mechanics` 3.4, `eq-local-inertial-interval` 3.5, `eq-tower-doppler-redshift` 3.6, `eq-gravitational-redshift-weak` 3.7, `eq-clock-rate-potential` 3.8, `eq-redshift-line-integral` 3.9, `eq-clock-rate-moving` 3.10, `eq-orbit-clock-offset` 3.11, `eq-rindler-potential` 3.12, `eq-static-frequency` 3.13, `eq-weak-field-g00` 3.14, `eq-static-observer-frequency` 3.15, `eq-weak-field-metric-unknown-spatial` 3.16, `eq-local-light-bending` 3.17, `eq-light-bending-equivalence` 3.18, `eq-light-bending-half-sun` 3.19, `eq-coordinate-light-speed` 3.20, `eq-light-bending-two-potentials` 3.21, `eq-tidal-relative-acceleration` 3.22, `eq-newtonian-tidal-tensor` 3.23, `eq-point-mass-tidal-tensor` 3.24, `eq-tidal-tensor-trace` 3.25, `eq-dust-ball-volume` 3.26, `eq-metric-from-local-frames` 3.27, `eq-falling-frame-g00` 3.28
+- 수학 상자: `math-newton-potential-recap` 3.1
+- 정의: `def-weak-equivalence-principle` 3.1, `def-local-inertial-frame-physical` 3.2, `def-newtonian-tidal-tensor` 3.3
+- 예제: `ex-binding-energy-falls` 3.1, `ex-drop-tower-residual` 3.2, `ex-pound-rebka-compensation` 3.3, `ex-station-clock-height` 3.4, `ex-earth-core-age` 3.5, `ex-light-across-room` 3.6, `ex-free-fall-lab-size` 3.7, `ex-falling-frame-metric` 3.8, `ex-tossed-clock` 3.9
+- 공준: `post-equivalence-principle`
+- 정리: `thm-gravitational-redshift` 3.1, `thm-tidal-trace-volume` 3.2
+- 손 계산: `calc-gps-clock-rates` 3.1, `calc-tidal-acceleration-earth` 3.2
+- 코드: `code-gps-clock-rates` 3.1, `code-tidal-dust-ball` 3.2
+- 문제: `prob-clock-height-resolution` 3.1, `prob-slab-line-tidal-tensor` 3.2, `prob-rocket-or-planet` 3.3, `prob-solar-surface-redshift` 3.4, `prob-photon-energy-cycle` 3.5, `prob-galileo-eccentric-clock` 3.6, `prob-newton-from-g00` 3.7, `prob-tunnel-tidal-tensor` 3.8, `prob-saturn-ice-grains` 3.9, `prob-box-of-light-weight` 3.10, `prob-torsion-balance-signal` 3.11
+
+**4장**
+
+- 식: `eq-curved-proper-time` 4.1, `eq-static-observer-ruler` 4.2, `eq-proper-volume-element` 4.3, `eq-rotating-metric` 4.4, `eq-clock-ring-gap` 4.5, `eq-geodesic-lagrangian` 4.6, `eq-geodesic-lowered` 4.7, `eq-geodesic-curved` 4.8, `eq-rindler-christoffel` 4.9, `eq-free-fall-action` 4.10, `eq-proper-time-weak-slow` 4.11, `eq-proper-time-second-variation` 4.12, `eq-newtonian-limit-geodesic` 4.13, `eq-christoffel-itt` 4.14, `eq-weak-field-christoffel` 4.15, `eq-local-inertial-conditions` 4.16, `eq-local-inertial-error` 4.17, `eq-expanding-local-coordinates` 4.18, `eq-covariant-derivative-curved` 4.19, `eq-derivative-along-worldline` 4.20, `eq-static-observer-acceleration` 4.21, `eq-minimal-coupling-rule` 4.22, `eq-contracted-christoffel` 4.23, `eq-divergence-sqrt-g` 4.24, `eq-divergence-two-index` 4.25, `eq-curved-charge` 4.26, `eq-curved-stress-energy-conservation` 4.27, `eq-static-fluid-equilibrium` 4.28, `eq-expanding-fluid-energy` 4.29, `eq-killing-conserved-quantity` 4.30, `eq-static-observer-energy` 4.31, `eq-static-observer-redshift` 4.32, `eq-fall-speed-static` 4.33, `eq-momentum-redshift` 4.34, `eq-curved-scalar-action` 4.35, `eq-curved-klein-gordon` 4.36, `eq-scalar-expanding-universe` 4.37, `eq-curved-maxwell-equations` 4.38, `eq-maxwell-conformal` 4.39, `eq-geometric-optics-null` 4.40
+- 예제: `ex-expanding-universe-reading` 4.1, `ex-equator-clock-ring` 4.2, `ex-rindler-christoffel` 4.3, `ex-thrown-ball-proper-time` 4.4, `ex-expanding-local-inertial` 4.5, `ex-static-observer-acceleration` 4.6, `ex-expanding-fluid-energy` 4.7, `ex-fall-from-rest-far-away` 4.8, `ex-expanding-photon-momentum` 4.9, `ex-scalar-expanding-universe` 4.10, `ex-maxwell-expanding-universe` 4.11
+- 수학 상자: `math-levi-civita-summary` 4.1, `math-normal-coordinates-summary` 4.2, `math-covariant-derivative-summary` 4.3
+- 정리: `thm-christoffel-from-geodesic-lagrangian` 4.1, `thm-newtonian-limit-geodesic` 4.2, `thm-killing-conserved-quantity` 4.3
+- 손 계산: `calc-flrw-christoffel` 4.1, `calc-weak-field-geodesic` 4.2
+- 코드: `code-christoffel-from-metric` 4.1, `code-geodesic-integration` 4.2
+- 정의: `def-local-inertial-coordinates` 4.1, `def-minimal-coupling` 4.2
+- 문제: `prob-mercator-map-scale` 4.1, `prob-milne-christoffel` 4.2, `prob-rotating-frame-christoffel` 4.3, `prob-rindler-fall-conserved` 4.4, `prob-static-point-charge` 4.5, `prob-weak-field-light-speed` 4.6, `prob-schwarzschild-radial-equation` 4.7, `prob-code-second-order-metric` 4.8, `prob-code-two-free-falls` 4.9, `prob-conformal-coupling` 4.10
