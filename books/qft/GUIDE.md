@@ -306,7 +306,7 @@ DECISIONS.md 7-5절의 약속입니다. 모든 장이 세 단계를 갖습니다
 | 스핀-통계 정리 | 4장에 이름 | 4장 3절(B 수준 증명) |
 | 진공 에너지와 카시미르 효과 | 없음 | 3장 4절 |
 | 원천이 있는 자유장(유카와 퍼텐셜, 방출 확률) | 없음 | 3장 8절. 5장의 \(Z_0[J]\)와 같은 답 |
-| 자발 방출과 결맞는 상태 | 없음 | 4장 9절(양자역학 12장의 예고를 받음) |
+| 자발 방출과 결맞음 상태 | 없음 | 4장 9절(양자역학 12장의 예고를 받음) |
 | 슈윙거-다이슨 방정식 | 없음 | 5장 7절 |
 | 셸렌-레만 표현, 광학 정리, 불안정 입자 | 없음 | 6장 3·8·9절 |
 | 유카와 퍼텐셜과 비상대론 극한 | 없음 | 6장 7절 |
@@ -970,7 +970,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 17 배경 독립성 | 배경 변환과 양자 변환의 구별 | 17장 **`def-background-gauge-transformation`** |
 | 18 로런츠 부호와 실시간 흐름 | 윅 회전, 스펙트럼 표현 | 19장 **`def-wick-rotation`**, 6장 **`eq-spectral-representation`** |
 
-**『블랙홀과 양자 중력』(`black-holes`)**
+**『블랙홀』(`black-holes`)**
 
 | 그 책의 장 | 가져가는 것 | 이 책의 장과 `id` |
 |---|---|---|
@@ -1153,7 +1153,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   - `calc-wightman-massless`(질량 0, 공간꼴 분리에서 \(\tfrac{1}{4\pi^2r^2}\)) → `code-wightman-commutator`(질량이 있을 때 모드 적분을 수치로 계산해 \(\tfrac{m}{4\pi^2r}K_1(mr)\)와 비교, 교환자가 0인지). 기대 값: \(mr = 1\)에서 \(0.015246\,m^2\) ★. 진동 적분은 `mpmath.quadosc`.
 - **증명 수준**: 모두 A(하그 정리는 6장)
 - **받는 예고**(6-1절의 번호): 6, 7, 26, 27, 29, 46, 49, 50, 51, 65, 66
-- **문제 방향**: 상자 규격화와 연속 규격화의 관계, \([\varphi(x), \varphi(y)]\)의 로런츠 불변성, 1+1차원 전파 함수, 결맞는 상태, 부호 옮기기(Peskin의 \(D_F\)).
+- **문제 방향**: 상자 규격화와 연속 규격화의 관계, \([\varphi(x), \varphi(y)]\)의 로런츠 불변성, 1+1차원 전파 함수, 결맞음 상태, 부호 옮기기(Peskin의 \(D_F\)).
 - **경계**: 스피너와 광자는 4장. 상호작용은 6장. 경로적분으로 같은 전파 함수를 얻는 것은 5장. 굽은 배경과 운루 효과는 20장 8절. 넘치면 평행판을 문제로.
 - **그림·실험**: \(k^0\) 평면의 극과 세 가지 윤곽, 빛원뿔과 교환자의 받침, 카시미르 모드, 유카와 퍼텐셜.
 - **함정**: \(\langle0\vert T\varphi\varphi\vert0\rangle = -i\Delta_F\)의 \(-i\). 8절의 유카와 에너지가 음수(끌어당김)인지.
@@ -1170,7 +1170,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   6. **자유 전자기장: 쿨롱 게이지**: 가로 모드 둘, 편극 합 \(\delta_{ij} - \hat k_i\hat k_j\), 순간 쿨롱 항(전자기학 1장 링크).
   7. **공변 양자화와 부정 계량**: 로렌츠 게이지의 굽타-블로일러 조건, 공변 전파 함수. 보존 전류 사이에서는 쿨롱 게이지와 같은 답. 16장의 BRST 예고.
   8. **질량 있는 벡터장**: 프로카장의 편극 합 \(\eta_{\mu\nu} + k_\mu k_\nu/m^2\)와 전파 함수, 세로 모드의 높은 에너지 행동(18장 예고).
-  9. **자발 방출과 결맞는 상태**: 양자화한 복사장으로 \(2p \to 1s\) 방출률(양자역학 12장의 결과와 같은 값), 고전 전류가 내는 광자의 푸아송 분포.
+  9. **자발 방출과 결맞음 상태**: 양자화한 복사장으로 \(2p \to 1s\) 방출률(양자역학 12장의 결과와 같은 값), 고전 전류가 내는 광자의 푸아송 분포.
 - **선수 장**: **02**, **03**. 양자역학 12·15·16·17장, 대학원 수리 5장, 전자기학 1·7·12장은 링크
 - **`id`**: `thm-dirac-anticommutator-necessity` `eq-dirac-mode-expansion` `eq-dirac-anticommutators` `eq-dirac-hamiltonian-modes` `eq-dirac-charge-operator` `thm-spin-statistics-fields` `thm-dirac-propagator` `eq-dirac-propagator-momentum` `eq-fermion-time-ordering-sign` `thm-cpt` `eq-cpt-bilinear-table` `eq-coulomb-gauge-mode-expansion` `eq-transverse-polarization-sum` `eq-photon-propagator-coulomb` `def-gupta-bleuler-condition` `eq-photon-propagator-feynman-gauge` `thm-polarization-sum-replacement` `eq-proca-polarization-sum` `eq-proca-propagator` `eq-spontaneous-emission-qft` `eq-classical-current-photon-number`
 - **손 계산·코드**:
@@ -1269,7 +1269,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 
 - **절**:
   1. **그라스만 수와 베레진 적분**: 대학원 수리 20장의 정의와 정리(`def-berezin-integral`, `thm-grassmann-gaussian`, `thm-fermion-wick`)를 `box math`로 다시 적고 링크. 새 증명 없음.
-  2. **페르미온 진동자의 경로적분**: 두 상태 계의 결맞는 상태(`thm-fermion-coherent-states` 링크)에서 \(\int d\bar\psi\,d\psi\,e^{iS}\). 대각합에서 반주기 조건이 나옴(20장 예고).
+  2. **페르미온 진동자의 경로적분**: 두 상태 계의 결맞음 상태(`thm-fermion-coherent-states` 링크)에서 \(\int d\bar\psi\,d\psi\,e^{iS}\). 대각합에서 반주기 조건이 나옴(20장 예고).
   3. **디랙장의 생성 범함수**: \(Z_0[\bar\eta, \eta] = \exp[i\int\bar\eta S_F\eta]\), 그라스만 원천으로 미분할 때의 부호, 4장의 전파 함수와 같은 답.
   4. **유카와 이론의 파인만 규칙**: 규칙 상자(꼭짓점, 선, 바깥 스피너, 화살표를 거슬러 쓰는 순서, 상대 부호).
   5. **페르미온 고리의 음의 부호**: 행렬식이 분자에 오는 데서(\(\det\) 대 \(\det^{-1/2}\)), 그리고 윅 정리의 부호에서. 스칼라 자체 에너지의 페르미온 고리.
@@ -1529,7 +1529,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   5. **페르미온 질량과 유카와 결합**: 카이랄 게이지 이론에서 질량 항이 금지됨, 유카와 결합으로 \(m_f = y_fv/\sqrt2\). 페르미 이론과의 맞추기(12장 링크). 섞임 행렬은 이름만.
   6. **힉스 입자**: \(m_h^2 = \tfrac13\lambda v^2\), 결합이 질량에 비례, \(h \to f\bar f\)의 폭(8장의 식을 씀).
   7. **세로 벡터 보손과 골드스톤 동등 정리**: 세로 편극 \(\varepsilon_L^\mu \approx k^\mu/m\), 높은 에너지에서 골드스톤 진폭과 같음(B), 힉스가 없으면 유니타리성이 깨지는 눈금.
-  8. **힉스 질량과 진공 안정성**: \(\lambda\)의 흐름에 꼭대기 쿼크가 주는 음의 기여(8장 8절의 부호), 안정성의 경계, 점근적 안전성이 힉스 질량을 예측하려는 맥락(`callout deep data-later="asymptotic-safety"`). 1루프 \(\beta_\lambda\)의 전체 식은 문헌 값으로 진술(확인 필요).
+  8. **힉스 질량과 진공 안정성**: \(\lambda\)의 흐름에 톱 쿼크가 주는 음의 기여(8장 8절의 부호), 안정성의 경계, 점근적 안전성이 힉스 질량을 예측하려는 맥락(`callout deep data-later="asymptotic-safety"`). 1루프 \(\beta_\lambda\)의 전체 식은 문헌 값으로 진술(확인 필요).
 - **선수 장**: **07**, **15**. 08, 11, 12, 13, 16(링크만). 대학원 수리 3·4장은 링크
 - **`id`**: `def-abelian-higgs-model` `eq-abelian-higgs-lagrangian` `eq-abelian-higgs-masses` `thm-higgs-mechanism-counting` `def-r-xi-gauge` `eq-r-xi-gauge-fixing` `eq-r-xi-propagators` `thm-vector-mass-matrix` `eq-vector-mass-matrix` `eq-w-mass` `def-electroweak-theory` `eq-electroweak-covariant-derivative` `eq-weinberg-angle` `eq-z-mass` `eq-electric-charge-formula` `eq-fermion-mass-yukawa` `eq-higgs-mass` `eq-higgs-fermion-width` `thm-goldstone-equivalence` `eq-longitudinal-polarization` `eq-higgs-quartic-sm-relation` `eq-top-yukawa-quartic-running`
 - **손 계산·코드**:
@@ -1589,7 +1589,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   - `calc-free-energy-boson`(\(T\int\tfrac{d^3p}{(2\pi)^3}\ln(1 - e^{-p/T}) = -\tfrac{\pi^2T^4}{90}\)) → `code-thermal-potential`(\(J_B(y^2)\)의 수치 적분과 높은 온도 전개, \(O(N)\) 퍼텐셜의 최솟값이 \(T_c\)에서 0으로, 페르미온의 \(\tfrac78\)). 기대 값: 꿰는 예 A·B ★☆.
 - **증명 수준**: B: KMS, 차원 축소. 고리 사슬의 재합은 진술
 - **받는 예고**(6-1절의 번호): 6, 41, 70
-- **문제 방향**: 페르미온 진동수 합, 화학 퍼텐셜이 있는 복소 스칼라, 슈테판-볼츠만 상수(전자기학 8장과 대조), 3차 항 \(-\tfrac{M^3T}{12\pi}\)의 출처(영 모드), 데바이 질량(스칼라 QED. 진술과 차수), "(→ 『블랙홀과 양자 중력』)".
+- **문제 방향**: 페르미온 진동수 합, 화학 퍼텐셜이 있는 복소 스칼라, 슈테판-볼츠만 상수(전자기학 8장과 대조), 3차 항 \(-\tfrac{M^3T}{12\pi}\)의 출처(영 모드), 데바이 질량(스칼라 QED. 진술과 차수), "(→ 『블랙홀』)".
 - **경계**: 실시간 형식, 수송, 게이지 이론의 열역학은 하지 않습니다. 호킹 복사는 black-holes. 임계 현상은 frg.
 - **그림·실험**: 유클리드 시간의 원통, 윤곽 적분, \(V(\phi, T)\)의 온도별 곡선, 린들러 쐐기의 유클리드 회전.
 - **함정**: 역온도 \(\beta\)를 쓰지 않습니다(5-8절). 높은 온도 전개는 \(M \ll T\)에서만. 깨진 상의 골드스톤 고리는 \(M_G^2 < 0\) 구간에서 허수부가 생깁니다(앞선 항만 쓴다고 밝힘).
@@ -1847,7 +1847,12 @@ def slash(p_up):                                  # gamma^mu p_mu
 - 본문이 앞 책의 결과를 다시 적는 자리에는 그 자리에 링크를 답니다(1장).
 - "다음에 쓰이는 곳"에는 그 책의 장 번호를 적습니다(2장).
 - \(\varepsilon\)은 차원 정규화와 \(i\varepsilon\)에만 씁니다. 시간 격자 간격은 \(a_t\)입니다(5장).
-- `mathrlap` 밖의 그림 곡선은 점을 60개 안으로 찍어 파일 크기를 줄입니다.
+- 발산 차수의 주장에는 "1PI 도형"이라는 조건을 적습니다(9장). 윅 회전에는 극의 위치와 돌리는 방향을 한 문장으로 적습니다(6장).
+- 정의 상자의 새 용어에는 `class="term"`을 답니다. 사람 이름은 처음 한 번 원어를 병기합니다(4장).
+- 앞 책 링크는 대상 식을 열어 보고 겁니다(4장). `aligned` 한 줄에 식 둘을 두지 않습니다.
+- 링크 글은 "N장"만 쓰지 않고 "N장의 무엇"으로 씁니다. 연습문제에는 뒤 장이나 뒤 책으로 잇는 "(→ …)"가 하나는 있어야 합니다(3장).
+- 본문 가운데의 콜아웃에는 `data-later`를 달지 않습니다. "다음에 쓰이는 곳" 자리에만 답니다.
+- 그림의 곡선은 점을 60개 안으로 찍어 파일 크기를 줄입니다.
 
 ### 11-1. 관례와 기호
 
@@ -1860,6 +1865,12 @@ def slash(p_up):                                  # gamma^mu p_mu
 - 6장: \(Z^{-1} = 1 + \Sigma'(-m^2)\), 프라임은 \(k^2\)의 미분입니다.
 - 7장: 운동량 공간의 사전은 `eq-vertex-function-dictionary`(\(\Gamma^{(n)} = -\Gamma_{\mathrm E}^{(n)}\))입니다.
 - 9장: \(\mathcal B(k^2) = \int_0^1dx\ln\frac{m^2 + x(1-x)k^2}{m^2}\), 발산 차수는 \(D_{\mathrm{div}}\). **9.4절부터 \(I_b^{(a)}\)에는 \(\tilde\mu^\varepsilon\)이 이미 들어 있으니 두 번 곱하지 않습니다.** 적분의 전개표는 `eq-one-loop-integrals-msbar`, \(O(\varepsilon)\) 항은 `eq-one-loop-integrals-order-epsilon`입니다.
+- **2루프 확인(10장, 2027-01-01)**: \(Z_\varphi = 1 - \lambda^2/(12(16\pi^2)^2\varepsilon)\), \(\gamma_\varphi = \lambda^2/(12(16\pi^2)^2)\), \(\beta\)의 둘째 계수 \(-17/3\)(\(\hat\lambda = \lambda/16\pi^2\)), \(d\ln m^2/d\ln\mu = \hat\lambda - \tfrac56\hat\lambda^2\). 5·8절의 "확인 필요"는 풀렸습니다.
+- 13장: 클라인-니시나와 질량 있는 \(e^+e^- \to \mu^+\mu^-\)는 행렬 계산과 맞습니다(★). 정확한 전자 전파 함수는 \(-i\mathcal S\), \(\mathcal S^{-1} = {\mathrlap{/}p} + m + \Sigma\), 꼭짓점은 \(q\Gamma^\mu\), \(k = p' - p\), \(g = 2(1 + a)\).
+- 8장: 스핀 ½ LSZ는 `eq-lsz-dirac`, 벡터 전류의 대각합은 `eq-vector-current-trace`.
+- 20장: 역온도 글자를 쓰지 않고 \(1/T\)로만 적습니다. 엔트로피 \(\mathcal S\), 부피 \(\mathcal V\).
+- **더 통일한 용어**: 반대항(상쇄항 아님), 고리(루프 아님. "1루프", "2루프"는 씀), 유수(잔류 아님), 채널(통로 아님), 배경장, 파동 묶음, 미시 인과율, 톱 쿼크, 시만직, 결맞음 상태. 교재 이름은 Peskin으로 적되 본문에서 그 책의 기호를 단정하지 않고 "\((+,-,-,-)\) 관례"라 부릅니다.
+- **예제와 수학 상자**: 손 계산 상자가 있는 절은 예제 상자가 없어도 됩니다. `box math`는 필요할 때만 씁니다(개수 규칙 없음).
 - 용어는 앞 책을 따라 "상호작용 묘사", "하이젠베르크 묘사"입니다("그림"이 아님).
 - 슬래시는 `{\mathrlap{/}p}`로 씁니다. `\not`은 쓰지 않습니다.
 - 대학원 수리 1장의 `thm-orbit-stabilizer`는 5장의 대칭 인자 증명에서 한 번 링크합니다(0절의 예외).

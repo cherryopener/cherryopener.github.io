@@ -18,6 +18,8 @@
 - 가이드가 끝나면 1장만 쓰지 말고 **여러 장을 병렬로 바로** 씁니다. 1장의 확인을 기다리지 않습니다.
 - 검토와 화면 점검을 마친 장은 **묻지 않고 바로 main에 올립니다.** 네 책의 작업이 모두 main에 올리므로, 푸시 직전에 최신 main을 받아 공용 파일(`data/books.js`, `docs/PLAN.md`)의 충돌을 봅니다.
 
+- **주간 사용량이 80%가 되면 집필을 멈추고**, 그때까지 완성된 장까지만 커밋합니다(2027-01-01 사용자. 그때 33%).
+
 ### 다음에 할 일
 
 1. 2절의 표에서 선수 장의 검토 반영이 끝난 장부터 집필을 띄웁니다. 묶음 전체가 끝나기를 기다리지 않습니다(집필 4개, 검토 2개까지).
@@ -61,23 +63,23 @@ GUIDE 8절에는 그 자리에 "확인 필요"나 ☆로 표시했습니다. 해
 
 | 장 | 제목 | 묶음 | 집필 | 검토 | 상태 |
 |---|---|---|---|---|---|
-| 01 | 장의 고전역학 | 0 (기준) | opus/xhigh | fable/high | — |
-| 02 | 로런츠 군의 표현과 장 | 1 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 03 | 스칼라장의 정준 양자화 | 1 | opus/xhigh | fable/high | — |
-| 05 | 장의 경로적분 | 1 | opus/xhigh | fable/high | — |
-| 09 | 발산과 정규화 | 1 | opus/xhigh | fable/high | — |
-| 04 | 디랙장과 벡터장의 양자화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 06 | 상호작용과 파인만 도형 | 2 | opus/xhigh | fable/high | — |
-| 07 | 유효 작용과 1PI | 2 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 10 | 재규격화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 08 | 페르미온 경로적분 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
+| 01 | 장의 고전역학 | 0 (기준) | opus/xhigh | fable/high | draft |
+| 02 | 로런츠 군의 표현과 장 | 1 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 03 | 스칼라장의 정준 양자화 | 1 | opus/xhigh | fable/high | 검토 끝 |
+| 05 | 장의 경로적분 | 1 | opus/xhigh | fable/high | draft |
+| 09 | 발산과 정규화 | 1 | opus/xhigh | fable/high | 검토 끝 |
+| 04 | 디랙장과 벡터장의 양자화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
+| 06 | 상호작용과 파인만 도형 | 2 | opus/xhigh | fable/high | 검토 끝 |
+| 07 | 유효 작용과 1PI | 2 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
+| 10 | 재규격화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
+| 08 | 페르미온 경로적분 | 3 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
 | 11 | 재규격화군 | 3 | opus/xhigh | fable/high | — |
 | 12 | 유효 장론과 윌슨의 관점 | 3 | opus/xhigh | fable/high | — |
-| 13 | 양자 전기역학 | 3 | opus/xhigh | fable/high | — |
+| 13 | 양자 전기역학 | 3 | opus/xhigh | fable/high | 집필 끝 |
 | 14 | QED의 1루프 | 4 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 15 | 비가환 게이지 이론 | 4 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 19 | 유클리드 장론 | 4 | opus/xhigh | fable/high | — |
-| 20 | 유한 온도 장론 맛보기 | 4 | opus/xhigh | fable/high | — |
+| 20 | 유한 온도 장론 맛보기 | 4 | opus/xhigh | fable/high | 집필 끝 |
 | 16 | BRST와 슬라브노프-테일러 항등식 | 5 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 17 | 배경장 방법 | 5 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 18 | 힉스 기구 | 5 | opus/xhigh | fable/high | — |
