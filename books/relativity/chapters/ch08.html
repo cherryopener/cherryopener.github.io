@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>08 사다리꼴 형식과 스피너 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="스피너에 사다리꼴이 필요한 까닭에서 출발해 스핀 접속과 곡률 2-형식, 1차 형식의 중력 작용, 굽은 시공간의 디랙 작용과 그 제곱의 R/4, S⁴ 위 디랙 연산자의 스펙트럼과 열 대각합을 손 계산과 코드로 유도합니다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,83 +25,815 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="relativity" data-field="phys" data-chapter="ch08">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">08</span></div>
+    <h1 data-fill="chapter-title">사다리꼴 형식과 스피너</h1>
+    <p class="lead">전자를 굽은 시공간에 놓으려면 무엇이 더 필요한가? 벡터와 텐서는 좌표를 바꾸는 규칙만으로 옮길 수 있었지만, 스피너에는 그런 규칙이 없다. 이 장은 사건마다 시계 하나와 자 셋을 놓고, 이웃한 사건의 시계와 자가 서로 얼마나 기울고 돌아가 있는지를 재는 1-형식을 만들어 이 일을 푼다. 덤으로 곡률을 훨씬 짧게 계산하게 되고, 7장의 작용을 1차 미분까지로 다시 쓸 수 있다. 마지막 두 절은 디랙 연산자의 제곱과 \(S^4\) 위의 스펙트럼을 구해 양자 중력으로 넘긴다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>좌표 변환의 규칙으로는 스피너를 옮길 수 없음을 증명하고, 사다리꼴이 그 자리를 어떻게 메우는지 설명할 수 있다.</li>
+      <li>사다리꼴에서 스핀 접속과 곡률 2-형식을 손으로 구하고, 그 성분을 관측자의 가속도와 이웃 관측자의 상대 속도로 읽을 수 있다.</li>
+      <li>사다리꼴과 접속을 따로 움직이는 1차 형식의 작용에서 비틀림이 0이라는 식과 아인슈타인 방정식을 유도할 수 있다.</li>
+      <li>\(\{\gamma^a, \gamma^b\} = -2\eta^{ab}\)의 약속에서 디랙 작용과 스피너의 공변 미분을 세우고, 팽창하는 우주에서 풀 수 있다.</li>
+      <li>\((\gamma^\mu\nabla_\mu)^2 = -\nabla^2 + \tfrac14R\)을 유도하고, \(S^4\) 위 디랙 연산자의 고윳값과 겹침수를 증명해 열 대각합으로 검산할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>3장의 <a href="ch03.html#eq-metric-from-local-frames">국소 관성 좌표로 쓴 계량</a>, 4장의 <a href="ch04.html#def-minimal-coupling">최소 결합</a>, 5장의 <a href="ch05.html#eq-flrw-einstein-tensor">팽창하는 우주의 곡률</a>, 7장의 <a href="ch07.html#def-einstein-hilbert-action">아인슈타인-힐베르트 작용</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') 5장의 <a href="../../math-phys-grad/chapters/ch05.html#def-clifford-algebra">클리퍼드 대수</a>와 <a href="../../math-phys-grad/chapters/ch05.html#def-dirac-spinor">디랙 스피너</a>, 7장의 <a href="../../math-phys-grad/chapters/ch07.html#thm-stokes-forms">미분 형식과 스토크스 정리</a>, 8장의 <a href="../../math-phys-grad/chapters/ch08.html#def-vielbein">사다리꼴</a>과 <a href="../../math-phys-grad/chapters/ch08.html#thm-cartan-structure">구조 방정식</a>, 21장의 <a href="../../math-phys-grad/chapters/ch21.html#thm-heat-kernel-expansion">열핵 전개</a>. 쓰는 만큼 그 자리에서 다시 적는다. \(c = 1\)이고, 이 장에서는 \(\hbar = 1\)로도 둔다. \(G\)는 그대로 적는다.</p>
   </header>
 
+  <!-- ============================================================ 8.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>스피너에는 왜 사다리꼴이 필요한가</h2>
+    <p>스핀이 \(\tfrac12\)인 입자도 떨어진다. 1975년 콜렐라, 오버하우저, 워너는 중성자의 빔을 둘로 갈라 높이가 다른 두 길로 보낸 뒤 다시 합쳐서, 중력이 파동의 위상을 바꾸는 것을 간섭무늬로 보았다(<a href="https://doi.org/10.1103/PhysRevLett.34.1472">Phys. Rev. Lett. 34, 1472</a>). 그러니 중력장 속의 스핀 \(\tfrac12\)을 적는 방정식이 있어야 한다. 그런데 4장의 번역 규칙을 디랙 방정식에 대 보면 첫 줄에서 멈춘다. 계산이 길어서가 아니라 번역할 낱말이 없어서다. 무엇이 없는지를 먼저 분명히 하면, 이 장의 나머지는 그 빈자리를 채우는 일이 된다.</p>
+
+    <h3 id="s1-stuck">최소 결합이 멈추는 곳</h3>
+    <p>관성 좌표에서 디랙 방정식은 \((-i\gamma^\mu\partial_\mu + m)\psi = 0\)이다(<a href="../../math-phys-grad/chapters/ch05.html#eq-dirac-equation">대학원 수리 5장의 디랙 방정식</a>). 감마 행렬의 약속은 \(\{\gamma^a, \gamma^b\} = -2\eta^{ab}\)이고, 네 성분의 \(\psi\)는 로런츠 변환 \(x' = \Lambda x\)에서 \(\psi' = D(\Lambda)\psi\)로 바뀐다. <a href="ch04.html#def-minimal-coupling">4장의 최소 결합</a>은 \(\eta_{\mu\nu}\)를 \(g_{\mu\nu}\)로, \(\partial_\mu\)를 \(\nabla_\mu\)로 바꾸라고 한다. 두 가지가 걸린다.</p>
+    <ul>
+      <li>\(\gamma^\mu\)는 수가 정해진 행렬인데 \(\{\gamma^\mu, \gamma^\nu\} = -2g^{\mu\nu}(x)\)가 되려면 자리마다 달라져야 한다. 그런 행렬은 많고, 그 가운데 무엇을 고를지 규칙이 없다.</li>
+      <li>\(\nabla_\mu\psi\)를 쓰려면 이웃한 점의 \(\psi\)를 옮겨 와 견주어야 한다. 벡터의 접속은 성분이 좌표 변환에서 야코비 행렬 \(\partial x'^\mu/\partial x^\nu\)로 바뀐다는 사실에서 나왔다. \(\psi\)의 성분은 일반적인 야코비 행렬에서 무엇이 되는가?</li>
+    </ul>
+    <p>로런츠 변환의 행렬이라면 답이 있다. 굽은 좌표의 야코비 행렬은 아무 역행렬 있는 행렬이나 될 수 있다. \(D(\Lambda)\)를 그런 행렬까지 늘리면 되지 않을까? 늘릴 수 없다는 것이 이 절의 정리다. 먼저 \(D\)의 성질 하나를 적는다. \(xy\)면에서 각 \(\theta\)만큼 돌리는 회전에서</p>
+    <div class="formula" id="eq-spinor-half-angle">\[ D(\theta) = \cos\frac\theta2 + \gamma^1\gamma^2\sin\frac\theta2 \]<div class="where">\((\gamma^1\gamma^2)^2 = -(\gamma^1)^2(\gamma^2)^2 = -1\)이므로 \(D = \exp(\tfrac12\theta\gamma^1\gamma^2)\)이다.</div></div>
+    <p>이다. 지수의 \(\tfrac12\)은 <a href="../../math-phys-grad/chapters/ch05.html#eq-gamma-covariance">대학원 수리 5장의 \(D^{-1}\gamma^aD = \Lambda^a{}_b\gamma^b\)</a>에서 정해졌고, 부호와 계수는 8.6절에서 다시 확인한다. \(\theta = 2\pi\)에서 \(D = -1\)이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 400 206" role="img" style="max-width:520px;margin:0 auto" aria-label="가로는 돌린 각도, 세로는 처음 방향과 겹치는 정도. 화살표의 코사인 곡선은 2파이에서 1로 돌아오고, 스피너의 코사인 반각 곡선은 2파이에서 마이너스 1이고 4파이에서 1로 돌아온다"><line x1="30" y1="104" x2="386" y2="104" class="s-line" style="stroke-width:1.4"/><line x1="34" y1="188" x2="34" y2="20" class="s-line" style="stroke-width:1.4"/><line x1="117.5" y1="104" x2="117.5" y2="108" class="s-line" style="stroke-width:1.4"/><line x1="201" y1="104" x2="201" y2="108" class="s-line" style="stroke-width:1.4"/><line x1="284.5" y1="104" x2="284.5" y2="108" class="s-line" style="stroke-width:1.4"/><line x1="368" y1="104" x2="368" y2="108" class="s-line" style="stroke-width:1.4"/><line x1="30" y1="36" x2="34" y2="36" class="s-line" style="stroke-width:1.4"/><text x="26" y="40" class="t-dim" text-anchor="end">1</text><line x1="30" y1="172" x2="34" y2="172" class="s-line" style="stroke-width:1.4"/><text x="26" y="176" class="t-dim" text-anchor="end">−1</text><line x1="201" y1="36" x2="201" y2="172" class="s-line" style="stroke-width:1" stroke-dasharray="3 4"/><path d="M34,36 L38.2,36.8 L42.4,39.3 L46.5,43.4 L50.7,49 L54.9,55.9 L59,64 L63.2,73.1 L67.4,83 L71.6,93.4 L75.8,104 L79.9,114.6 L84.1,125 L88.3,134.9 L92.4,144 L96.6,152.1 L100.8,159 L105,164.6 L109.2,168.7 L113.3,171.2 L117.5,172 L121.7,171.2 L125.9,168.7 L130,164.6 L134.2,159 L138.4,152.1 L142.6,144 L146.7,134.9 L150.9,125 L155.1,114.6 L159.2,104 L163.4,93.4 L167.6,83 L171.8,73.1 L175.9,64 L180.1,55.9 L184.3,49 L188.5,43.4 L192.7,39.3 L196.8,36.8 L201,36 L205.2,36.8 L209.3,39.3 L213.5,43.4 L217.7,49 L221.9,55.9 L226,64 L230.2,73.1 L234.4,83 L238.6,93.4 L242.8,104 L246.9,114.6 L251.1,125 L255.3,134.9 L259.5,144 L263.6,152.1 L267.8,159 L272,164.6 L276.1,168.7 L280.3,171.2 L284.5,172 L288.7,171.2 L292.9,168.7 L297,164.6 L301.2,159 L305.4,152.1 L309.6,144 L313.7,134.9 L317.9,125 L322.1,114.6 L326.2,104 L330.4,93.4 L334.6,83 L338.8,73.1 L342.9,64 L347.1,55.9 L351.3,49 L355.5,43.4 L359.6,39.3 L363.8,36.8 L368,36" class="s-acc2" style="stroke-width:2.4" stroke-dasharray="7 4"/><path d="M34,36 L38.2,36.2 L42.4,36.8 L46.5,37.9 L50.7,39.3 L54.9,41.2 L59,43.4 L63.2,46 L67.4,49 L71.6,52.3 L75.8,55.9 L79.9,59.8 L84.1,64 L88.3,68.5 L92.4,73.1 L96.6,78 L100.8,83 L105,88.1 L109.2,93.4 L113.3,98.7 L117.5,104 L121.7,109.3 L125.9,114.6 L130,119.9 L134.2,125 L138.4,130 L142.6,134.9 L146.7,139.5 L150.9,144 L155.1,148.2 L159.2,152.1 L163.4,155.7 L167.6,159 L171.8,162 L175.9,164.6 L180.1,166.8 L184.3,168.7 L188.5,170.1 L192.7,171.2 L196.8,171.8 L201,172 L205.2,171.8 L209.3,171.2 L213.5,170.1 L217.7,168.7 L221.9,166.8 L226,164.6 L230.2,162 L234.4,159 L238.6,155.7 L242.8,152.1 L246.9,148.2 L251.1,144 L255.3,139.5 L259.5,134.9 L263.6,130 L267.8,125 L272,119.9 L276.1,114.6 L280.3,109.3 L284.5,104 L288.7,98.7 L292.9,93.4 L297,88.1 L301.2,83 L305.4,78 L309.6,73.1 L313.7,68.5 L317.9,64 L322.1,59.8 L326.2,55.9 L330.4,52.3 L334.6,49 L338.8,46 L342.9,43.4 L347.1,41.2 L351.3,39.3 L355.5,37.9 L359.6,36.8 L363.8,36.2 L368,36" class="s-acc" style="stroke-width:2.6"/><circle cx="201" cy="36" r="5" class="f-acc2"/><circle cx="201" cy="172" r="5" class="f-acc"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="117.5" y="123" class="t-dim" text-anchor="middle">π</text><text x="201" y="123" class="t-dim" text-anchor="middle">2π</text><text x="284.5" y="123" class="t-dim" text-anchor="middle">3π</text><text x="368" y="123" class="t-dim" text-anchor="middle">4π</text><text x="213" y="30" class="t" text-anchor="start">화살표: 제자리</text><text x="213" y="189" class="t" text-anchor="start">스피너: 부호가 반대</text><text x="386" y="96" class="t-dim" text-anchor="end">회전각</text></g></svg>
+      <figcaption><b>그림 8-1.</b> 처음 방향에 수직인 축으로 돌릴 때, 돌린 것이 처음 것과 겹치는 정도. 점선은 화살표의 \(\cos\theta\), 실선은 스핀 \(\tfrac12\) 상태의 \(\cos(\theta/2)\)다. 한 바퀴에서 화살표는 돌아오고 스피너는 부호가 바뀐다.</figcaption>
+    </figure>
+    <p>스핀을 한 바퀴 돌린 중성자의 부호가 실제로 바뀐다는 것도 간섭계로 확인되었다(<a href="https://doi.org/10.1103/PhysRevLett.35.1053">Phys. Rev. Lett. 35, 1053</a>). 그 실험은 <a href="../../qm-grad/chapters/ch05.html#eq-spinor-interference">양자역학 5장의 스피너 간섭</a>이 자세히 다룬다.</p>
+
+    <h3 id="s1-no-go">좌표의 규칙으로는 안 된다</h3>
+    <div class="box thm" id="thm-no-spinor-from-coordinates"><div class="box-h">좌표 변환에서 오는 규칙은 한 바퀴에서 제자리로 온다</div>
+      <p>역행렬이 있는 실수 \(4\times4\) 행렬 \(M\)에, 유한한 크기의 행렬 \(\rho(M)\)을 대응시키는 규칙이 있어 단위 행렬의 근처에서 \(\rho(M_1M_2) = \rho(M_1)\rho(M_2)\)이고 \(M\)의 원소로 미분할 수 있다고 하자. \(xy\)면의 회전을 \(\theta = 0\)에서 \(2\pi\)까지 조금씩 쌓아 간 \(\rho\)는 반드시 \(1\)이다. 그러므로 로런츠 변환에서 \(D(\Lambda)\)와 같아지는 \(\rho\)는 없다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p><b>증명.</b> \(xy\)면에서만 일하는 행렬 셋을 잡는다.</p>
+    <div class="formula" id="eq-stretch-and-rotation-generators">\[ \begin{aligned} J &= \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \\ L_+ &= \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \\ L_\times &= \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \end{aligned} \]</div>
+    <p>\(e^{\theta J}\)는 회전이고, \(e^{\varepsilon L_+}\)는 \(x\)를 늘이고 \(y\)를 줄이는 변환, \(e^{\varepsilon L_\times}\)는 대각선 방향으로 늘이는 변환이다. 로런츠 변환에는 \(J\)만 있고 \(L_+\)와 \(L_\times\)는 없다. 대각합이 0인 이 셋에서 만든 \(\tfrac12L_\times, \tfrac i2J, \tfrac12L_+\)는 파울리 행렬의 절반 \(\tfrac12\sigma_1, \tfrac12\sigma_2, \tfrac12\sigma_3\)과 같은 행렬이다. 그러므로 복소수 계수를 허락하면 각운동량의 대수 \([J_a, J_b] = i\varepsilon_{abc}J_c\)를 이룬다. \(\rho\)를 단위 행렬에서 미분한 \(\dot\rho\)는 교환자를 지키므로 \(\tfrac12\dot\rho(L_\times)\), \(\tfrac i2\dot\rho(J)\), \(\tfrac12\dot\rho(L_+)\)도 같은 대수를 만족한다. 유한한 크기의 행렬에서 각운동량 성분의 고윳값은 정수이거나 정수의 절반이고 대각화된다(<a href="../../math-phys-grad/chapters/ch03.html#thm-su2-irreps">대학원 수리 3장의 \(\mathfrak{su}(2)\)의 기약 표현</a>). 그러므로 \(\tfrac i2\dot\rho(J)\)의 고윳값은 \(\tfrac k2\)(\(k\)는 정수)이고, \(\dot\rho(J)\)의 고윳값은 \(-ik\)다. 조금씩 쌓은 회전은 \(e^{\theta\dot\rho(J)}\)이므로 \(\theta = 2\pi\)에서 고윳값이 모두 \(e^{-2\pi ik} = 1\)이고, 대각화되므로 이 행렬은 \(1\)이다. \(D(2\pi) = -1\)과 어긋난다. ∎</p>
+    <p>막는 것은 늘이기다. 회전만 있으면 \(J\)의 고윳값으로 \(\pm\tfrac i2\)가 허락된다. 늘이기 \(L_+, L_\times\)와 한 식구가 되는 순간 \(\tfrac12J\)가 각운동량의 자리에 앉고, \(J\)의 고윳값은 정수로 묶인다. 벡터(\(\pm i\)), 2차 텐서(\(0, \pm2i\)) 같은 것만 남는다. 성분이 무한히 많은 규칙은 이 정리가 막지 않지만, 디랙 방정식의 \(\psi\)는 네 성분이다.</p>
+
+    <h3 id="s1-way-out">길은 등가 원리에 있다</h3>
+    <p>막힌 까닭이 늘이기라면, 늘이지 않는 행렬만 만나게 하면 된다. 3장이 그 재료를 이미 주었다. 사건 \(P\)마다 국소 관성 좌표 \(X^a\)가 있고, 계량은 \(g_{\mu\nu} = \eta_{ab}\,\partial_\mu X^a\,\partial_\nu X^b\)다(<a href="ch03.html#eq-metric-from-local-frames">3장의 국소 관성 좌표로 쓴 계량</a>). 국소 관성 좌표끼리는 로런츠 변환으로만 이어진다. 그러니 \(\psi\)의 네 성분은 바깥의 좌표가 아니라 <b>그 사건에 놓인 관성계</b>에 대해 적는다. 바깥의 좌표를 바꾸면 \(\psi\)는 스칼라처럼 그대로이고, 사건에 놓은 관성계를 바꾸면 \(D(\Lambda)\)로 바뀐다. 야코비 행렬 \(\partial X^a/\partial x^\mu\)를 사건마다 하나씩 모은 것이 다음 절의 사다리꼴이다.</p>
+    <p>평평한 평면에서도 이 생각이 어떻게 일하는지 볼 수 있다.</p>
+    <div class="box ex" id="ex-polar-frame-constant-spinor"><div class="box-h">극좌표의 틀에서 적은 일정한 스피너</div>
+      <p>민코프스키 시공간의 \(xy\)면에서 어디서나 같은 스피너 \(\psi_0\)가 있다. 곧은 자 \((\mathrm dx, \mathrm dy)\) 대신 극좌표의 자 \(e'^1 = \mathrm dr\), \(e'^2 = r\,\mathrm d\phi\)에 대해 적은 성분을 구하라. 야코비 행렬을 그대로 쓰지 않은 까닭은?</p>
+      <p><b>풀이.</b> 좌표의 미분은 \((\mathrm dr, \mathrm d\phi)\)인데, 그 자체는 \((\mathrm dx, \mathrm dy)\)와 회전만으로 이어지지 않는다. 야코비 행렬에는 \(r\)배의 늘이기가 섞여 있다. \(r\)을 곱해 단위 길이의 자로 만들면</p>
+      <div class="formula">\[ \begin{aligned} e'^1 &= \cos\phi\,\mathrm dx + \sin\phi\,\mathrm dy \\ e'^2 &= -\sin\phi\,\mathrm dx + \cos\phi\,\mathrm dy \end{aligned} \]</div>
+      <p>로 회전만 남는다. \((\mathrm dx, \mathrm dy)\)의 성분을 \(-\phi\)만큼 돌리는 행렬이므로, 식 <a class="ref" href="#eq-spinor-half-angle"></a>에 \(\theta = -\phi\)를 넣어</p>
+      <div class="formula" id="eq-polar-frame-spinor">\[ \psi' = \Big(\cos\frac\phi2 - \gamma^1\gamma^2\sin\frac\phi2\Big)\psi_0 \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> \(\phi\)가 \(2\pi\)만큼 돌면 \(\psi' = -\psi_0\)다. 물리적인 스피너는 어디서나 같은데 성분의 부호가 바뀐다. 자가 한 바퀴 돌았기 때문이다. \(\psi'\)은 상수가 아니므로 \(\partial_\phi\psi' = 0\)은 '일정하다'는 뜻이 아니다. \(\partial_\phi\psi' = -\tfrac12\gamma^1\gamma^2\psi'\)이고, 이 항을 메우는 것이 8.3절과 8.6절의 스핀 접속이다.</p>
+      <p><b>어디에 쓰이나.</b> 구대칭인 별이나 블랙홀 둘레에서 디랙 방정식을 풀 때는 극좌표의 자를 쓴다. 그래서 각운동량이 정수의 절반인 각도 함수가 나온다.</p>
+    </div>
+    <div class="callout tip"><strong>누가 무엇을 보는가</strong><p>바깥의 좌표는 사건의 이름표이고, 틀은 그 사건에서 재는 사람의 시계와 자다. 벡터는 이름표로도 적고 자로 잰 값으로도 적을 수 있어서 둘을 가를 필요가 없었다. 스피너는 자로 잰 값으로만 적힌다. 이 장이 새 물리를 더한 것이 아니라, 그동안 구별하지 않아도 되던 둘을 구별하게 된 것이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 8.2 -->
+  <section id="s2">
+    <h2>사다리꼴과 국소 로런츠 변환</h2>
+    <p>우주 정거장의 실험 장치에는 저마다 시계와 자가 붙어 있고, 결과는 그 장치의 축을 따라 적힌다. 지표의 실험실도, 지평선으로 떨어지는 탐사선도 그렇다. 사건마다 이런 장치를 하나씩 놓아 두면 계량을 따로 기억할 필요가 없다. 장치의 시계와 자가 1초와 1미터를 정해 주기 때문이다. 대신 장치를 놓는 방법은 하나가 아니다. 같은 사건에 더 빠른 장치를 놓아도, 축을 돌려 놓아도 좋고, 물리는 그 선택과 무관해야 한다. 이 자유가 스피너를 놓을 자리를 만든다.</p>
+
+    <h3 id="s2-tetrad">시계 하나와 자 셋</h3>
+    <div class="box def" id="def-lorentzian-tetrad"><div class="box-h">로런츠 부호의 사다리꼴</div>
+      <p>사건마다 매끄럽게 고른 네 벡터 \(E_0, E_1, E_2, E_3\)가 정규직교, 곧 \(g(E_a, E_b) = \eta_{ab}\)이면 <span class="term">사다리꼴</span> <span class="en">(vielbein)</span>이라 한다. 4차원이면 테트라드라고도 한다. 그 쌍대인 1-형식을 \(e^a = e^a{}_\mu\,\mathrm dx^\mu\), 벡터의 성분을 \(E_a = E_a{}^\mu\,\partial_\mu\)로 적는다.</p>
+      <div class="formula" id="eq-lorentzian-tetrad-metric">\[ \begin{aligned} g_{\mu\nu} &= \eta_{ab}\,e^a{}_\mu e^b{}_\nu \\ ds^2 &= -(e^0)^2 + (e^1)^2 \\ &\quad\; + (e^2)^2 + (e^3)^2 \end{aligned} \]</div>
+    </div>
+    <p>3장이 <a href="ch03.html#ex-falling-frame-metric">떨어지는 상자의 눈금</a> \(dT, dZ\)를 지표의 좌표로 적은 것이 사다리꼴의 첫 예였다. 글자는 <a href="../../math-phys-grad/chapters/ch08.html#def-vielbein">대학원 수리 8장의 사다리꼴</a>과 같고, \(\delta_{ab}\)가 \(\eta_{ab}\)로 바뀌었다. \(a, b, \ldots\)는 틀의 지수이고 \(\eta_{ab}\)로 올리고 내린다. \(\mu, \nu, \ldots\)는 좌표의 지수이고 \(g_{\mu\nu}\)로 올리고 내린다. 두 행렬은 서로 역이다.</p>
+    <div class="formula" id="eq-tetrad-inverse-relations">\[ \begin{aligned} e^a{}_\mu\,E_b{}^\mu &= \delta^a{}_b \\ E_a{}^\mu\,e^a{}_\nu &= \delta^\mu{}_\nu \\ E_a{}^\mu &= \eta_{ab}\,g^{\mu\nu}\,e^b{}_\nu \end{aligned} \]</div>
+    <p>\(E_0\)는 길이의 제곱이 \(-1\)이고 미래를 향하게 잡으므로 어떤 관측자의 4-속도다. \(E_i\)는 그 관측자의 자다. 그래서 \(V^a = e^a{}_\mu V^\mu\)는 그 관측자가 잰 값이다. 2장과 4장에서 \(-u_\mu p^\mu\)로 적던 에너지는 \(p^0 = e^0{}_\mu p^\mu\)다. 또 \(\det g = \det(e^{\mathsf T}\eta e) = -(\det e)^2\)이므로 부피 요소의 제곱근이 사라진다.</p>
+    <div class="formula" id="eq-tetrad-determinant">\[ \sqrt{-g} = e \equiv \det e^a{}_\mu \]<div class="where">\(e^0\wedge e^1\wedge e^2\wedge e^3 = e\,\mathrm dx^0\wedge\cdots\wedge\mathrm dx^3 = \mathrm{vol}\). 좌표와 틀의 방향을 \(e > 0\)이게 잡는다.</div></div>
+    <p>첫째 걸림돌은 이것으로 풀린다. 상수 행렬 \(\gamma^a\)를 틀로 옮겨 \(\gamma^\mu(x) = E_a{}^\mu(x)\,\gamma^a\)라 하면</p>
+    <div class="formula" id="eq-curved-gamma-matrices">\[ \{\gamma^\mu, \gamma^\nu\} = -2\,E_a{}^\mu E_b{}^\nu\,\eta^{ab} = -2g^{\mu\nu} \]</div>
+    <p>이다.</p>
+
+    <h3 id="s2-local-lorentz">틀을 바꿀 자유</h3>
+    <div class="box def" id="def-local-lorentz-transformation"><div class="box-h">국소 로런츠 변환</div>
+      <p>사건마다 로런츠 행렬 \(\Lambda(x)\)를 매끄럽게 골라 틀을 바꾸는 것을 <span class="term">국소 로런츠 변환</span> <span class="en">(local Lorentz transformation)</span>이라 한다.</p>
+      <div class="formula" id="eq-tetrad-local-lorentz">\[ \begin{aligned} e'^a &= \Lambda^a{}_b(x)\,e^b \\ \eta_{ab} &= \eta_{cd}\,\Lambda^c{}_a\Lambda^d{}_b \\ \psi' &= D(\Lambda(x))\,\psi \end{aligned} \]</div>
+    </div>
+    <p>둘째 줄 덕분에 \(\eta_{ab}e'^ae'^b = \eta_{ab}e^ae^b\)이고 계량은 그대로다. 거꾸로 같은 계량을 주는 두 사다리꼴은 언제나 이렇게 이어진다. \(\Lambda = e'E\)로 두면 \(\eta\)를 지키기 때문이다. \(e^a{}_\mu\)의 성분은 열여섯이고 부스트 셋과 회전 셋이 계량에 보이지 않으므로 \(16 - 6 = 10\), 계량의 성분 수가 남는다. 이제 대칭이 둘이다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>좌표 변환</th><th>국소 로런츠 변환</th></tr></thead>
+      <tbody>
+        <tr><td>무엇을 바꾸나</td><td>사건의 이름표</td><td>사건에 놓은 시계와 자</td></tr>
+        <tr><td>\(g_{\mu\nu}\), \(V^\mu\)</td><td>텐서로 바뀜</td><td>그대로</td></tr>
+        <tr><td>\(e^a{}_\mu\)</td><td>\(\mu\)에 대해 텐서</td><td>\(a\)에 대해 \(\Lambda^a{}_b\)</td></tr>
+        <tr><td>\(V^a\)</td><td>그대로(스칼라 넷)</td><td>\(\Lambda^a{}_bV^b\)</td></tr>
+        <tr><td>\(\psi\)</td><td>그대로(스칼라)</td><td>\(D(\Lambda)\psi\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>관성계 전체를 한꺼번에 돌리던 2장의 로런츠 변환이 사건마다 따로 하는 일이 되었다. 위상을 자리마다 바꿀 자유에서 전자기 퍼텐셜이 필요해진 것과 같은 이유로, 이 자유는 접속을 부른다. <a href="../../qm-grad/chapters/ch17.html#eq-dirac-lorentz-transformation">양자역학 17장의 \(D(\Lambda)\)</a>가 여기서 그대로 쓰이고, 그 장의 <a href="../../qm-grad/chapters/ch17.html#eq-dirac-minimal-coupling">최소 결합</a>에서 위상이 하던 일을 로런츠 변환이 한다. 다음 두 예는 같은 시공간에 놓은 서로 다른 틀이다.</p>
+    <div class="box ex" id="ex-rindler-frames"><div class="box-h">로켓의 틀과 관성 틀</div>
+      <p>2장의 <a href="ch02.html#eq-rindler-metric">린들러 계량</a>에서 로켓에 탄 사람의 시계와 자는 \(e^0 = (1 + g_{\mathrm n}\tilde x)\,\mathrm d\tilde t\), \(e^1 = \mathrm d\tilde x\)이다. 관성 좌표 \((t, x)\)의 틀 \(e'^0 = \mathrm dt\), \(e'^1 = \mathrm dx\)와 잇는 \(\Lambda\)를 구하라.</p>
+      <p><b>풀이.</b> \(\chi = g_{\mathrm n}\tilde t\)로 줄여 쓴다. <a href="ch02.html#eq-rindler-coordinates">2장의 좌표식</a>을 미분하면</p>
+      <div class="formula" id="eq-rindler-frame-boost">\[ \begin{aligned} \mathrm dt &= \cosh\chi\,e^0 + \sinh\chi\,e^1 \\ \mathrm dx &= \sinh\chi\,e^0 + \cosh\chi\,e^1 \end{aligned} \]</div>
+      <p>이다. \(\Lambda(x)\)는 신속도 \(\chi = g_{\mathrm n}\tilde t\)인 부스트이고, 출발한 뒤 흐른 좌표 시간에 비례해 커진다.</p>
+      <p><b>확인.</b> \(-\mathrm dt^2 + \mathrm dx^2 = -(e^0)^2 + (e^1)^2\)이다. \(\tilde x\)에 멈춘 승무원의 속력은 \(\tanh\chi\)이고 2장의 \(t/x = \tanh g_{\mathrm n}\tilde t\)와 같다. 속력은 \(\tilde x\)와 무관하다. 같은 \(\tilde t\)에 배의 위와 아래가 같은 관성계에 있다.</p>
+      <p><b>어디에 쓰이나.</b> 자리마다 다른 부스트가 접속을 만드는 가장 단순한 예다. 8.3절에서 이 틀의 스핀 접속이 승무원의 몸무게가 된다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 400 384" role="img" style="max-width:470px;margin:0 auto" aria-label="관성 좌표의 시공간 그림. 쌍곡선을 따라 가속하는 로켓 위의 세 사건마다 로켓의 틀 두 벡터와 관성 좌표의 두 벡터를 그렸다. 가운데 사건에서는 둘이 겹치고, 위와 아래로 갈수록 로켓의 틀이 빛의 선 쪽으로 기운다"><defs><marker id="f0802-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0802-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="50" y1="214" x2="370.9" y2="214" class="s-line" style="stroke-width:1.4" marker-end="url(#f0802-d)"/><line x1="70" y1="373.3" x2="70" y2="34.6" class="s-line" style="stroke-width:1.4" marker-end="url(#f0802-d)"/><line x1="70" y1="214" x2="237.6" y2="46.4" class="s-line" style="stroke-width:1" stroke-dasharray="4 4"/><line x1="70" y1="214" x2="221" y2="365" class="s-line" style="stroke-width:1" stroke-dasharray="4 4"/><path d="M259.2,362 L253.1,354 L247.2,346.2 L241.7,338.7 L236.5,331.4 L231.6,324.4 L227,317.5 L222.7,310.9 L218.6,304.4 L214.9,298.1 L211.4,291.9 L208.2,285.9 L205.2,280 L202.5,274.3 L200,268.7 L197.8,263.1 L195.8,257.7 L194.1,252.3 L192.5,247 L191.2,241.7 L190.1,236.6 L189.3,231.4 L188.6,226.3 L188.2,221.2 L188,216.1 L188,211 L188.3,206 L188.7,200.9 L189.4,195.8 L190.3,190.6 L191.4,185.4 L192.8,180.2 L194.3,174.8 L196.1,169.5 L198.2,164 L200.4,158.4 L202.9,152.8 L205.7,147 L208.7,141.1 L212,135.1 L215.5,128.9 L219.3,122.6 L223.4,116 L227.7,109.4 L232.4,102.5 L237.3,95.4 L242.6,88.1 L248.1,80.5 L254,72.8 L260.3,64.7 L266.9,56.4" class="s-acc2" style="stroke-width:2"/><line x1="222.8" y1="311" x2="222.8" y2="249.7" class="s-line" style="stroke-width:1.6" stroke-dasharray="3 3" marker-end="url(#f0802-d)"/><line x1="222.8" y1="311" x2="284.1" y2="311" class="s-line" style="stroke-width:1.6" stroke-dasharray="3 3" marker-end="url(#f0802-d)"/><line x1="222.8" y1="311" x2="172.3" y2="231.6" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0802-a)"/><line x1="222.8" y1="311" x2="302.2" y2="361.5" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0802-a)"/><circle cx="222.8" cy="311" r="4" class="f-acc"/><line x1="188" y1="214" x2="188" y2="152.6" class="s-line" style="stroke-width:1.6" stroke-dasharray="3 3" marker-end="url(#f0802-d)"/><line x1="188" y1="214" x2="249.4" y2="214" class="s-line" style="stroke-width:1.6" stroke-dasharray="3 3" marker-end="url(#f0802-d)"/><line x1="188" y1="214" x2="188" y2="152.6" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0802-a)"/><line x1="188" y1="214" x2="249.4" y2="214" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0802-a)"/><circle cx="188" cy="214" r="4" class="f-acc"/><line x1="222.8" y1="117" x2="222.8" y2="55.6" class="s-line" style="stroke-width:1.6" stroke-dasharray="3 3" marker-end="url(#f0802-d)"/><line x1="222.8" y1="117" x2="284.1" y2="117" class="s-line" style="stroke-width:1.6" stroke-dasharray="3 3" marker-end="url(#f0802-d)"/><line x1="222.8" y1="117" x2="273.2" y2="37.5" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0802-a)"/><line x1="222.8" y1="117" x2="302.2" y2="66.5" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0802-a)"/><circle cx="222.8" cy="117" r="4" class="f-acc"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="281.2" y="39.5" class="t-math acc" text-anchor="start"><tspan font-style="italic">E</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="310.2" y="71.5" class="t-math acc" text-anchor="start"><tspan font-style="italic">E</tspan><tspan dy="4" font-size="11">1</tspan><tspan dy="-4">&#8203;</tspan></text><text x="216.8" y="51.6" class="t-math" text-anchor="end">∂<tspan dy="4" font-size="11"><tspan font-style="italic">t</tspan></tspan><tspan dy="-4">&#8203;</tspan></text><text x="292.1" y="129" class="t-math" text-anchor="start">∂<tspan dy="4" font-size="11"><tspan font-style="italic">x</tspan></tspan><tspan dy="-4">&#8203;</tspan></text><text x="178" y="198.2" class="t" text-anchor="end">로켓</text><text x="62" y="44.6" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan></text><text x="370.9" y="232" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text><text x="146" y="124" class="t-dim" text-anchor="end">빛</text></g></svg>
+      <figcaption><b>그림 8-2.</b> 관성 좌표로 그린 로켓의 세계선과 세 사건의 틀. 점선은 어디서나 같은 방향인 관성 틀 \((\partial_t, \partial_x)\), 실선은 로켓의 틀 \((E_0, E_1)\)이다. 둘은 사건마다 다른 부스트로 이어진다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-falling-frame-black-hole"><div class="box-h">서 있는 틀과 떨어지는 틀</div>
+      <p>구대칭인 별 바깥의 계량은 \(f = 1 - 2GM/r\)로 \(ds^2 = -f\,dt^2 + dr^2/f + r^2d\Omega^2\)이다(<a href="ch09.html#eq-schwarzschild-metric">9장</a>에서 유도한다). \(r\)에 서 있는 관측자의 틀에서, 아주 먼 곳에서 정지해 있다가 떨어진 관측자의 틀로 옮겨라. 새 틀은 어디까지 쓸 수 있는가?</p>
+      <p><b>풀이.</b> 서 있는 틀은 \(e^0 = \sqrt f\,\mathrm dt\), \(e^1 = \mathrm dr/\sqrt f\)다. 떨어지는 관측자가 지나가는 속력은 <a href="ch04.html#eq-fall-speed-static">4장의 낙하 속도</a> \(v = \sqrt{2GM/r}\)이고 안쪽을 향한다. \(1 - v^2 = f\)이므로 로런츠 인자는 \(1/\sqrt f\)이고</p>
+      <div class="formula" id="eq-falling-tetrad">\[ \begin{aligned} e'^0 &= \frac{e^0 + v\,e^1}{\sqrt f} = \mathrm dt + \frac vf\,\mathrm dr \equiv \mathrm dT \\ e'^1 &= \frac{e^1 + v\,e^0}{\sqrt f} = \mathrm dr + v\,\mathrm dT \end{aligned} \]</div>
+      <p>이다. 둘째 줄에는 \(1/f = 1 + v^2/f\)를 썼다. \(v/f\)는 \(r\)만의 함수라 \(\mathrm dT\)는 실제로 함수 \(T\)의 미분이다. 계량은 다음과 같다.</p>
+      <div class="formula" id="eq-falling-frame-metric">\[ ds^2 = -dT^2 + (dr + v\,dT)^2 + r^2d\Omega^2 \]</div>
+      <p><b>확인.</b> 떨어지는 관측자는 \(dr = -v\,dT\)로 움직이므로 \(d\tau = dT\)다. \(T\)는 떨어지는 사람들의 손목시계다. \(r = 2GM\)에서 서 있는 틀은 \(f = 0\)이라 무너지지만, 떨어지는 틀은 \(v = 1\)일 뿐 멀쩡하다. 둘을 잇는 부스트가 무한히 커졌다.</p>
+      <p><b>어디에 쓰이나.</b> \(r = 2GM\)에서 나빠진 것이 시공간이 아니라 '서 있으려는' 틀이라는 말이 된다. <a href="ch10.html#def-event-horizon-schwarzschild">10장</a>이 다른 좌표로 같은 결론에 닿는다.</p>
+    </div>
+    <p>여섯 자유도를 없애고 싶으면 틀을 고르는 규칙을 더하면 된다. 배경이 \(\eta_{\mu\nu}\)이고 \(g = \eta + h\)일 때 흔히 쓰는 것이 \(e_{a\mu}\)를 대칭으로 잡는 규칙이고, 그때 \(e^a{}_\mu = \delta^a{}_\mu + \tfrac12h^a{}_\mu - \tfrac18h^{a\lambda}h_{\lambda\mu} + \cdots\)다(<a class="ref" href="#prob-symmetric-tetrad-expansion"></a>).</p>
+  </section>
+
+  <!-- ============================================================ 8.3 -->
+  <section id="s3">
+    <h2>스핀 접속과 카르탕 구조 방정식</h2>
+    <p>공사장의 수준기는 그 자리에서만 수평을 가리킨다. 100 km 떨어진 두 수준기는 저마다 옳지만 서로 약 0.9도 기울어 있고, 그 어긋남에서 지구의 반지름이 나온다. 사건마다 놓은 시계와 자도 그렇다. 저마다 정확해도 이웃한 것끼리는 기울거나 돌아가 있을 수 있다. 그 까닭은 둘이다. 일부러 다르게 놓았거나, 시공간이 굽어 똑같이 놓을 수 없거나다. 이 절은 어긋남 자체를 적는 1-형식을 정하고, 다음 절은 거기서 둘째 까닭만 골라낸다.</p>
+
+    <h3 id="s3-structure">로런츠 부호의 구조 방정식</h3>
+    <div class="box math" id="math-cartan-structure-summary"><div class="box-h">스핀 접속과 구조 방정식</div>
+      <p>틀 벡터의 공변 미분을 틀로 편 계수 \(\nabla_XE_b = \omega^a{}_b(X)\,E_a\)가 <a href="../../math-phys-grad/chapters/ch08.html#def-spin-connection">대학원 수리 8장의 스핀 접속</a>이다. 그래서 \(\nabla_\mu V^a = \partial_\mu V^a + \omega_\mu{}^a{}_bV^b\)다. 4장의 접속처럼 비틀림이 없고 계량과 맞으면 다음이 성립하고, 첫 줄과 아래의 반대칭이 \(\omega\)를 하나로 정한다(<a href="../../math-phys-grad/chapters/ch08.html#thm-cartan-structure">대학원 수리 8장의 구조 방정식</a>. 증명에서 \(\delta_{ab}\)를 \(\eta_{ab}\)로 바꾸면 된다).</p>
+      <div class="formula" id="eq-lorentzian-structure-equations">\[ \begin{aligned} 0 &= \mathrm de^a + \omega^a{}_b\wedge e^b \\ R^a{}_b &= \mathrm d\omega^a{}_b + \omega^a{}_c\wedge\omega^c{}_b \end{aligned} \]</div>
+      <p>첫 줄의 오른쪽을 비틀림 \(T^a\)라 한다. \(R^a{}_b = \tfrac12R^a{}_{b\mu\nu}\,\mathrm dx^\mu\wedge\mathrm dx^\nu\)는 곡률 2-형식이고, 두 식을 <b>카르탕 구조 방정식</b>이라 한다.</p>
+    </div>
+    <p>로런츠 부호가 바꾸는 것은 대칭 하나다. \(g(E_a, E_b) = \eta_{ab}\)를 미분하면 아래 지수의 반대칭이 나오고, 시간 지수를 올릴 때마다 부호가 하나 더 붙는다.</p>
+    <div class="formula" id="eq-spin-connection-antisymmetry">\[ \begin{aligned} \omega_{ab} &= -\omega_{ba} \\ \omega^0{}_i &= +\omega^i{}_0 \\ \omega^i{}_j &= -\omega^j{}_i \end{aligned} \]<div class="where">둘째 줄: \(\omega^0{}_i = -\omega_{0i} = \omega_{i0} = \omega^i{}_0\)</div></div>
+    <p>부스트의 생성원이 대칭 행렬이고 회전의 생성원이 반대칭 행렬인 것과 같은 말이다. \(\omega_\mu\)는 사건마다 로런츠 대수의 원소이고, 국소 로런츠 변환에서 <a href="../../math-phys-grad/chapters/ch08.html#eq-spin-connection-transformation">대학원 수리 8장의 변환 법칙</a>을 따른다.</p>
+    <div class="formula" id="eq-lorentz-connection-gauge-law">\[ \begin{aligned} \omega' &= \Lambda\,\omega\,\Lambda^{-1} + \Lambda\,\mathrm d\Lambda^{-1} \\ R' &= \Lambda\,R\,\Lambda^{-1} \end{aligned} \]</div>
+    <p>둘째 줄에는 \(\mathrm d\Lambda\)가 없다. 일부러 다르게 놓은 어긋남은 \(\omega\)에만 들어가고 곡률에는 남지 않는다.</p>
+
+    <h3 id="s3-meaning">성분이 말하는 것</h3>
+    <p>\(\omega^i{}_0\)는 \(\nabla_XE_0 = \omega^i{}_0(X)\,E_i\)에 나온다. \(E_0\)는 관측자들의 4-속도이므로, \(X\) 쪽으로 한 걸음 갈 때 4-속도가 얼마나 기우는가를 적는다. 걷는 방향에 따라 뜻이 갈린다.</p>
+    <ul>
+      <li><b>\(X = E_0\), 자기 세계선을 따라.</b> \(\omega^i{}_0(E_0)\)는 그 관측자의 고유 가속도의 성분이다. 가속도계가 가리키는 값이다.</li>
+      <li><b>\(X = E_j\), 옆 사람에게.</b> \(\omega^i{}_0(E_j)\)는 \(j\)쪽으로 단위 거리만큼 떨어진 이웃의 상대 속도다. 팽창하는 우주에서는 허블의 법칙이 여기 적힌다.</li>
+      <li><b>\(\omega^i{}_j(E_0)\).</b> 관측자의 자가 자이로스코프에 대해 도는 각속도다. 0이면 자를 나란히 옮긴 것이다.</li>
+    </ul>
+    <figure class="diagram">
+      <svg viewBox="0 0 400 284" role="img" style="max-width:470px;margin:0 auto" aria-label="두 은하의 세계선. 왼쪽 은하의 4-속도를 오른쪽 은하로 나란히 옮긴 점선 화살표와 오른쪽 은하 자신의 4-속도가 다르고, 그 차이가 상대 속도다"><defs><marker id="f0803-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0803-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="58" y1="254" x2="58" y2="54.8" class="s-line" style="stroke-width:1.4" marker-end="url(#f0803-d)"/><path d="M110,246 L110,57.2" class="s-line" style="stroke-width:2"/><path d="M153.3,246 L157.8,241.3 L162.1,236.6 L166.2,231.8 L170.2,227.1 L174.1,222.4 L177.8,217.7 L181.5,213 L185,208.2 L188.5,203.5 L191.9,198.8 L195.2,194.1 L198.5,189.4 L201.7,184.6 L204.8,179.9 L207.9,175.2 L211,170.5 L214,165.8 L216.9,161 L219.8,156.3 L222.7,151.6 L225.6,146.9 L228.4,142.2 L231.2,137.4 L233.9,132.7 L236.6,128 L239.3,123.3 L242,118.6 L244.6,113.8 L247.2,109.1 L249.8,104.4 L252.4,99.7 L254.9,95 L257.4,90.2 L259.9,85.5 L262.4,80.8 L264.8,76.1 L267.3,71.4 L269.7,66.6 L272.1,61.9 L274.4,57.2" class="s-line" style="stroke-width:2"/><line x1="110" y1="163.4" x2="215.5" y2="163.4" class="s-acc2" style="stroke-width:2" stroke-dasharray="6 4"/><line x1="110" y1="163.4" x2="110" y2="98.5" class="s-acc" style="stroke-width:2.8" marker-end="url(#f0803-a)"/><line x1="215.5" y1="163.4" x2="215.5" y2="98.5" class="s-line" style="stroke-width:1.8" stroke-dasharray="3 3" marker-end="url(#f0803-d)"/><line x1="215.5" y1="163.4" x2="256.2" y2="98.5" class="s-acc" style="stroke-width:2.8" marker-end="url(#f0803-a)"/><line x1="220.5" y1="98.5" x2="249.2" y2="98.5" class="s-acc2" style="stroke-width:2"/><circle cx="110" cy="163.4" r="4.5" class="f-acc"/><circle cx="215.5" cy="163.4" r="4.5" class="f-acc"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="101" y="106.5" class="t-math acc" text-anchor="end"><tspan font-style="italic">E</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="266.2" y="112.5" class="t-math acc" text-anchor="start"><tspan font-style="italic">E</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="235.8" y="89.5" class="t-math acc2" text-anchor="middle"><tspan font-style="italic">ȧ</tspan> d<tspan font-style="italic">x</tspan></text><text x="162.7" y="183.4" class="t" text-anchor="middle">거리 <tspan class="t-math"><tspan font-style="italic">a</tspan> d<tspan font-style="italic">x</tspan></tspan></text><text x="110" y="264" class="t-dim" text-anchor="middle">은하 1</text><text x="153.3" y="264" class="t-dim" text-anchor="middle">은하 2</text><text x="50" y="64.8" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan></text></g></svg>
+      <figcaption><b>그림 8-3.</b> 스핀 접속이 재는 것. 은하 1의 4-속도 \(E_0\)를 곁의 은하 2까지 나란히 옮기면 점선이 된다. 은하 2의 \(E_0\)는 그것과 \(\dot a\,\mathrm dx\)만큼 다르고, 이것이 \(\omega^1{}_0\)이다.</figcaption>
+    </figure>
+
+    <h3 id="s3-solve">손으로 푸는 법</h3>
+    <p>일반 공식은 <a href="../../math-phys-grad/chapters/ch08.html#eq-spin-connection-solution">대학원 수리 8장</a>에 있다. 손으로는 대개 \(\mathrm de^a\)를 구해 \(-\omega^a{}_b\wedge e^b\)의 꼴로 읽어 낸다. 해가 하나뿐이므로 짐작한 것이 두 조건을 만족하면 그것이 답이다. 계량이 대각이면 짐작할 것도 없다.</p>
+    <div class="box thm" id="thm-diagonal-tetrad-connection"><div class="box-h">대각 계량의 스핀 접속</div>
+      <p>\(e^a = h_a\,\mathrm dx^a\)(더하지 않음, \(h_a\)는 모든 좌표의 함수)이면</p>
+      <div class="formula" id="eq-diagonal-tetrad-connection">\[ \begin{aligned} \omega^a{}_b &= \frac{\partial_bh_a}{h_b}\,\mathrm dx^a \\ &\quad\; - \eta_{aa}\eta_{bb}\,\frac{\partial_ah_b}{h_a}\,\mathrm dx^b \end{aligned} \]<div class="where">\(a \ne b\), 반복된 지수를 더하지 않는다</div></div>
+      <p>이다.</p>
+    </div>
+    <p><b>증명.</b> 지수를 내리면 \(\omega_{ab} = \eta_{aa}(\partial_bh_a/h_b)\,\mathrm dx^a - \eta_{bb}(\partial_ah_b/h_a)\,\mathrm dx^b\)로 반대칭이다. \(e^b = h_b\,\mathrm dx^b\)와 쐐기곱하면 둘째 항은 \(\mathrm dx^b\wedge\mathrm dx^b = 0\)으로 사라지고, \(\omega^a{}_b\wedge e^b = \sum_b\partial_bh_a\,\mathrm dx^a\wedge\mathrm dx^b = -\mathrm de^a\)다. 두 조건을 만족하는 \(\omega\)는 하나뿐이다. ∎</p>
+    <div class="box ex" id="ex-rindler-spin-connection"><div class="box-h">로켓의 스핀 접속과 몸무게</div>
+      <p><a class="ref" href="#ex-rindler-frames"></a>의 로켓의 틀에서 \(\omega^a{}_b\)와 \(R^a{}_b\)를 구하고, 관성 틀로 옮기면 어떻게 되는지 보여라.</p>
+      <p><b>풀이.</b> \(h_0 = 1 + g_{\mathrm n}\tilde x\), \(h_1 = 1\)이므로 식 <a class="ref" href="#eq-diagonal-tetrad-connection"></a>에서 0이 아닌 것은</p>
+      <div class="formula" id="eq-rindler-spin-connection">\[ \omega^0{}_1 = \omega^1{}_0 = g_{\mathrm n}\,\mathrm d\tilde t = \frac{g_{\mathrm n}}{1 + g_{\mathrm n}\tilde x}\,e^0 \]</div>
+      <p>뿐이다. \(\mathrm d\omega^0{}_1 = 0\)이고 \(\omega\wedge\omega\)에도 남는 항이 없으므로 \(R^a{}_b = 0\)이다. 관성 틀은 신속도 \(\chi = g_{\mathrm n}\tilde t\)의 부스트 \(\Lambda\)로 얻는다(식 <a class="ref" href="#eq-rindler-frame-boost"></a>). 같은 방향의 부스트끼리는 순서를 바꿀 수 있으므로 \(\Lambda\omega\Lambda^{-1} = \omega\)이고, \(\Lambda\,\mathrm d\Lambda^{-1}\)의 \(01\) 성분은 \(-\mathrm d\chi = -g_{\mathrm n}\,\mathrm d\tilde t\)다. 그래서 \(\omega' = 0\)이다.</p>
+      <p><b>확인.</b> \(\omega^1{}_0(E_0) = g_{\mathrm n}/(1 + g_{\mathrm n}\tilde x)\)는 <a href="ch04.html#eq-static-observer-acceleration">4장의 서 있는 관측자의 가속도</a>와 같다. 위층일수록 가볍다. \(\omega^1{}_0(E_1) = 0\)이므로 승무원들 사이의 거리는 변하지 않는다.</p>
+      <p><b>어디에 쓰이나.</b> 무게는 \(\omega\)에 있고 곡률에 없다. 떨어지는 틀을 고르면 \(\omega\)에서도 사라진다. 등가 원리를 스핀 접속으로 적은 것이다. 거꾸로 \(R^a{}_b = 0\)이면 단순 연결인 영역에서는 \(\omega = 0\)인 틀을 언제나 찾을 수 있다(<a href="../../math-phys-grad/chapters/ch08.html#thm-flat-connection">대학원 수리 8장의 평탄한 접속</a>).</p>
+    </div>
+    <div class="callout warn"><strong>지수를 올리고 내릴 때 시간 성분</strong><p>\(\omega^0{}_i\)와 \(\omega^i{}_0\)의 부호가 같다는 것은 로런츠 부호에서만 그렇다. 유클리드 부호의 예제를 본떠 \(\omega^0{}_i = -\omega^i{}_0\)로 쓰면 팽창하는 우주의 \(R^i{}_j\)가 음수가 된다. 헷갈리면 지수를 모두 내려 \(\omega_{ab} = -\omega_{ba}\)에서 다시 시작한다. 스피너의 공변 미분에 들어가는 것도 아래 지수의 \(\omega_{\mu ab}\)다.</p></div>
+  </section>
+
+  <!-- ============================================================ 8.4 -->
+  <section id="s4">
+    <h2>곡률 2-형식으로 곡률 계산하기</h2>
+    <p>블랙홀이나 팽창하는 우주, 중력파의 장 방정식을 세우는 일은 거의 언제나 계량에서 리치 텐서를 구하는 데서 시작한다. 4장과 5장의 길로는 크리스토펠 기호 40개를 늘어놓고 그 미분과 곱을 더한다. 대칭이 좋은 계량에서는 대부분이 서로 지워질 항이다. 직교하는 자를 쓰면 지워질 항이 처음부터 나타나지 않는다. 곡률이 행렬 하나의 외미분과 곱이 되고, 답이 곧바로 관측자가 재는 성분으로 나온다. 손으로 한 쪽, 코드로 몇 줄이면 된다.</p>
+
+    <h3 id="s4-recipe">네 단계</h3>
+    <p>(1) \(ds^2\)을 제곱의 합으로 묶어 \(e^a\)를 읽는다. (2) \(\mathrm de^a\)에서 \(\omega^a{}_b\)를 읽는다. (3) \(R^a{}_b = \mathrm d\omega^a{}_b + \omega^a{}_c\wedge\omega^c{}_b\)를 계산해 \(e^c\wedge e^d\)로 적는다. (4) 성분을 읽는다. 마지막 단계의 사전은 다음과 같다.</p>
+    <div class="formula" id="eq-curvature-two-form-components">\[ \begin{aligned} R^a{}_b &= \tfrac12R^a{}_{bcd}\,e^c\wedge e^d \\ R_{bd} &= R^a{}_{bad} \\ R &= \eta^{bd}R_{bd} \\ R^\rho{}_{\sigma\mu\nu} &= E_a{}^\rho\,e^b{}_\sigma\,R^a{}_{b\mu\nu} \end{aligned} \]</div>
+    <p>첫 줄에서 \(e^0\wedge e^1\)의 계수가 \(R^a{}_{b01}\)이다. 넷째 줄은 5장의 성분으로 돌아가는 길이다. \(a\)와 \(b\)만 바꾸면 되는 것은 \(R^a{}_b\)의 형식 지수가 이미 좌표 지수이기 때문이다.</p>
+    <div class="box calc" id="calc-flrw-cartan"><div class="box-h">팽창하는 우주: 스핀 접속과 곡률 2-형식</div>
+      <p>공간이 평평한 우주 \(ds^2 = -dt^2 + a(t)^2(dx^2 + dy^2 + dz^2)\)의 \(\omega^a{}_b\), \(R^a{}_b\), 리치 텐서, \(R\), \(G_{00}\)을 구한다.</p>
+      <p><b>계산.</b> (1) <i>사다리꼴.</i> \(e^0 = \mathrm dt\), \(e^i = a\,\mathrm dx^i\)다. (2) <i>스핀 접속.</i> \(\mathrm de^0 = 0\)이고 \(\mathrm de^i = \dot a\,\mathrm dt\wedge\mathrm dx^i = -\dot a\,\mathrm dx^i\wedge e^0\)이므로 \(\omega^i{}_0 = \dot a\,\mathrm dx^i\)로 읽는다.</p>
+      <div class="formula" id="eq-flrw-spin-connection">\[ \begin{aligned} \omega^i{}_0 &= \omega^0{}_i = \dot a\,\mathrm dx^i = \frac{\dot a}a\,e^i \\ \omega^i{}_j &= 0 \end{aligned} \]</div>
+      <p>첫 구조 방정식에서 \(e^0\)의 식도 맞는다. \(\omega^0{}_i\wedge e^i = \dot a\,a\sum_i\mathrm dx^i\wedge\mathrm dx^i = 0\)이다. (3) <i>곡률.</i> \(\omega^i{}_j = 0\)이라 \(R^i{}_0\)에는 외미분만, \(R^i{}_j\)에는 곱만 남는다.</p>
+      <div class="formula" id="eq-flrw-curvature-forms">\[ \begin{aligned} R^i{}_0 &= \mathrm d\omega^i{}_0 = \ddot a\,\mathrm dt\wedge\mathrm dx^i \\ &= \frac{\ddot a}a\,e^0\wedge e^i \\ R^i{}_j &= \omega^i{}_0\wedge\omega^0{}_j = \dot a^2\,\mathrm dx^i\wedge\mathrm dx^j \\ &= \frac{\dot a^2}{a^2}\,e^i\wedge e^j \end{aligned} \]</div>
+      <p>(4) <i>축약.</i> \(R^i{}_{00i} = \ddot a/a\)이므로 \(R_{00} = \sum_iR^i{}_{0i0} = -3\ddot a/a\)다. \(R_{11} = R^0{}_{101} + R^2{}_{121} + R^3{}_{131}\)에서 \(R^0{}_1 = R^1{}_0\)의 \(e^0\wedge e^1\) 계수가 \(\ddot a/a\), 나머지 둘이 \(\dot a^2/a^2\)씩이다.</p>
+      <p class="calc-result"><b>결과.</b> \(R_{00} = -3\ddot a/a\), \(R_{11} = R_{22} = R_{33} = \ddot a/a + 2\dot a^2/a^2\), \(R = 6(\ddot a/a + \dot a^2/a^2)\), \(G_{00} = R_{00} + \tfrac12R = 3\dot a^2/a^2\). 0이 아닌 스핀 접속의 성분은 여섯 개(\(\omega^i{}_0\)과 \(\omega^0{}_i\))이고 모두 \(\dot a\)다.</p>
+      <p><b>확인.</b> \(E_0 = \partial_t\)이므로 \(R_{00} = R_{tt}\)이고, \(R\)과 \(G_{tt}\)가 <a href="ch05.html#eq-flrw-einstein-tensor">5장의 값</a>(\(k = 0\))과 같다. \(\omega^i{}_0(E_j) = (\dot a/a)\,\delta_{ij}\)는 허블의 법칙이다. 거리 \(\ell\)인 이웃은 \((\dot a/a)\,\ell\)로 멀어진다. \(\omega^i{}_0(E_0) = 0\)이라 은하는 자유 낙하한다.</p>
+    </div>
+    <p>4장은 이 계량의 <a href="ch04.html#calc-flrw-christoffel">크리스토펠 기호</a>를, 5장은 거기서 리만 텐서를 구했다. 여기서는 미분이 \(\dot a\)와 \(\ddot a\)에 한 번씩만 나왔다. 부호도 읽힌다. \(R^i{}_j\)의 양수는 \(\omega^0{}_j = +\omega^j{}_0\)에서 왔다.</p>
+
+    <h3 id="s4-bianchi">비앙키 항등식은 외미분을 두 번 한 것</h3>
+    <p>첫 구조 방정식을 한 번 더 외미분하고 \(\mathrm d^2 = 0\)을 쓰면 \(0 = \mathrm d\omega^a{}_b\wedge e^b - \omega^a{}_b\wedge\mathrm de^b = R^a{}_b\wedge e^b\)다. 둘째 구조 방정식을 외미분하면 둘째 비앙키 항등식이 나온다(<a href="../../math-phys-grad/chapters/ch08.html#eq-bianchi-forms">대학원 수리 8장의 비앙키 항등식</a>).</p>
+    <div class="formula" id="eq-lorentzian-bianchi-forms">\[ \begin{aligned} 0 &= R^a{}_b\wedge e^b \\ 0 &= \mathrm dR^a{}_b + \omega^a{}_c\wedge R^c{}_b - R^a{}_c\wedge\omega^c{}_b \end{aligned} \]</div>
+    <p>5장에서 세 지수를 돌려 더하던 <a href="ch05.html#eq-second-bianchi">비앙키 항등식</a>이 한 줄이 되었다. 손 계산의 검산으로도 좋다. 식 <a class="ref" href="#eq-flrw-curvature-forms"></a>에서 \(R^i{}_0\wedge e^0 + R^i{}_j\wedge e^j\)의 두 항은 모두 같은 1-형식이 두 번 나와 0이다. 쌍대 틀의 외미분을 연습한 <a href="../../math-phys-grad/chapters/ch07.html#ex-polar-coframe-derivative">대학원 수리 7장의 극좌표 쌍대 틀</a>과 <a href="../../math-phys-grad/chapters/ch07.html#prob-spherical-coframe">구면 좌표의 문제</a>가 (2)단계의 견본이다.</p>
+
+    <div class="box code" id="code-cartan-curvature-forms" data-run="python" data-packages="sympy" data-check="calc-flrw-cartan eq-curvature-two-form-components eq-falling-tetrad">
+      <div class="box-h">사다리꼴에서 곡률 2-형식</div>
+      <p><code>cartan</code>은 사다리꼴 \(e^a{}_\mu\)에서 <a href="../../math-phys-grad/chapters/ch08.html#eq-spin-connection-solution">일반 공식</a>으로 \(\omega\)를 풀고, 비틀림이 0인지 확인한 뒤 \(R^a{}_b\)를 만든다. 같은 계량을 <a href="ch05.html#code-riemann-from-metric">5장의 크리스토펠 기호 함수</a>에 넣어 얻은 리만 텐서와 식 <a class="ref" href="#eq-curvature-two-form-components"></a>의 넷째 줄로 견준다. 먼저 손 계산의 값을 모두 확인하고, 이어서 <a class="ref" href="#ex-falling-frame-black-hole"></a>의 두 틀로 넓힌다. 떨어지는 틀의 계량은 대각이 아니라 손으로는 길다.</p>
+      <pre><code class="language-python">from itertools import combinations
+import sympy as sp
+
+def christoffel(g, x, simp=sp.simplify):
+    """Gam[a, b, c] = Gam^a_{bc}. g: 아래 지수 계량(Matrix),
+    x: 좌표의 목록, simp: 독립 성분마다 한 번 쓰는 정리 함수"""
+    n, gi = len(x), g.inv().applyfunc(simp)
+    dg = [g.diff(q) for q in x]          # dg[c][a, b] = d_c g_ab
+    Gam = sp.MutableDenseNDimArray.zeros(n, n, n)
+    for a in range(n):
+        for b in range(n):
+            for c in range(b, n):        # 아래 두 지수에 대칭
+                s = sum(gi[a, e] * (dg[b][e, c] + dg[c][e, b]
+                                    - dg[e][b, c]) for e in range(n))
+                Gam[a, b, c] = Gam[a, c, b] = simp(s / 2)
+    return sp.Array(Gam)
+
+R4, eta, O = range(4), sp.diag(-1, 1, 1, 1), sp.zeros(4, 4)
+simp = lambda s: sp.simplify(sp.expand_trig(s))
+
+def curv(w, x):      # 행렬의 1-형식 w_m -&gt; (dw + w w)_mn, m &lt; n
+    return {(m, n): (w[n].diff(x[m]) - w[m].diff(x[n]) + w[m]*w[n]
+                     - w[n]*w[m]) for m, n in combinations(R4, 2)}
+
+def cartan(e, x):    # e[a, m] = e^a_m -&gt; w, w(E_0), R^a_b(E_c, E_d)
+    E = e.inv().applyfunc(simp)                     # E[m, a] = E_a^m
+    area = lambda m, n, c, d: E[m, c]*E[n, d] - E[n, c]*E[m, d]
+    de = {(m, n): e[:, n].diff(x[m]) - e[:, m].diff(x[n])
+          for m, n in combinations(R4, 2)}
+    D = lambda a, b, c: eta[a, a] * sum(
+        area(m, n, b, c) * v[a] for (m, n), v in de.items())
+    wE = [sp.Matrix(4, 4, lambda a, b: eta[a, a] * simp(
+        D(a, b, c) + D(b, c, a) - D(c, a, b)) / 2) for c in R4]
+    w = [sum((e[c, m]*wE[c] for c in R4), O) for m in R4]
+    G = christoffel((e.T*eta*e).applyfunc(simp), x, simp)
+    F5 = curv([sp.Matrix(4, 4, lambda r, s: G[r, m, s]) for m in R4], x)
+    F = {k: v.applyfunc(simp) for k, v in curv(w, x).items()}
+    for m, n in F:   # 비틀림은 0이고, 5장의 R^r_smn = E_a^r R^a_bmn e^b_s
+        T = de[m, n] + w[m]*e[:, n] - w[n]*e[:, m]
+        assert T.applyfunc(simp).is_zero_matrix
+        assert (F5[m, n] - E*F[m, n]*e).applyfunc(simp) == O
+    return w, wE[0], lambda a, b, c, d: simp(sum(
+        area(m, n, c, d) * v[a, b] for (m, n), v in F.items()))
+
+# 1) 손 계산 8.1: e^0 = dt, e^i = a dx^i
+t, r, th, ph = x = sp.symbols("t r theta phi", positive=True)
+a, m = sp.Function("a")(t), sp.Symbol("m", positive=True)
+a1, a2 = a.diff(t), a.diff(t, 2)
+w, w0, Rf = cartan(sp.diag(1, a, a, a), x)
+for i in (1, 2, 3):                      # w^i_0 = w^0_i = a' dx^i뿐
+    assert dict(w[i].todok()) == {(i, 0): a1, (0, i): a1}
+assert w[0] == w0 == O and Rf(1, 0, 0, 1) == a2/a
+assert Rf(1, 2, 1, 2) == a1**2/a**2
+Ric = [sum(Rf(c, b, c, b) for c in R4) for b in R4]
+assert Ric == [-3*a2/a] + [a2/a + 2*a1**2/a**2]*3
+R = sp.expand(sum(Ric) - 2*Ric[0]); print("R =", R)
+assert R == 6*a2/a + 6*a1**2/a**2
+assert sp.expand(Ric[0] + R/2) == 3*a1**2/a**2           # G_00
+
+# 2) 넓히기: 같은 블랙홀에 서 있는 틀과 떨어지는 틀. m = GM
+f, v = 1 - 2*m/r, sp.sqrt(2*m/r)
+for name, A in (("stand", sp.diag(sp.sqrt(f), 1/sp.sqrt(f))),
+                ("fall ", sp.Matrix([[1, 0], [v, 1]]))):
+    w, w0, Rf = cartan(sp.diag(A, r, r*sp.sin(th)), x)
+    print(name, "w^1_0(E_0) =", w0[1, 0])
+    print("      R^i_0i0 =", *(Rf(i, 0, i, 0) for i in (1, 2, 3)))</code></pre>
+      <pre class="code-out"><code>R = 6*Derivative(a(t), (t, 2))/a(t) + 6*Derivative(a(t), t)**2/a(t)**2
+stand w^1_0(E_0) = m/(r**(3/2)*sqrt(-2*m + r))
+      R^i_0i0 = -2*m/r**3 m/r**3 m/r**3
+fall  w^1_0(E_0) = 0
+      R^i_0i0 = -2*m/r**3 m/r**3 m/r**3</code></pre>
+      <p class="code-note"><code>curv</code> 하나가 두 일을 한다. 행렬 \((\omega_\mu)^a{}_b\)를 넣으면 \(R^a{}_b\)가, 행렬 \(\Gamma^\rho_{\mu\sigma}\)를 넣으면 \(R^\rho{}_\sigma\)가 나온다. \(\Gamma\)와 \(\omega\)는 같은 접속을 좌표 기저와 틀로 적은 것이고, 둘을 잇는 행렬이 사다리꼴이다. 서 있는 틀의 \(\omega^1{}_0(E_0) = GM/(r^2\sqrt{1 - 2GM/r})\)는 발바닥이 느끼는 무게이고 떨어지는 틀에서는 0이다. 두 틀이 재는 조석 성분 \(R^i{}_{0i0}\)은 같다. \(r\)방향의 부스트는 면 \(E_0\wedge E_1\)을 바꾸지 않고, 옆의 두 방향에서는 \(R^2{}_{121} = -R^2{}_{020}\)이라 부스트의 인자가 지워지기 때문이다. 지평선에서도 크기가 \(1/(4G^2M^2)\)과 \(1/(8G^2M^2)\)으로 유한하다.</p>
+    </div>
+    <p>무게는 틀에 달렸고 조석은 그렇지 않다. 3장에서 말로 가른 것이 여기서는 \(\omega\)와 \(R\)로 갈린다. 정지한 구대칭 계량의 일반식은 <a href="../../math-phys-grad/chapters/ch08.html#ex-static-spherical-curvature">대학원 수리 8장의 정적 구대칭 계량</a>에 있고, 9장이 그것으로 슈바르츠실트 해를 얻는다.</p>
+  </section>
+
+  <!-- ============================================================ 8.5 -->
+  <section id="s5">
+    <h2>1차 형식의 작용</h2>
+    <p>7장의 작용에는 계량의 2차 미분이 들어 있었다. 그래서 경계 항을 따로 붙여야 했고, 디랙 장처럼 접속을 직접 쓰는 물질을 더하면 어느 것을 변분해야 할지도 헷갈린다. 역학에서는 \(\ddot q\)이 든 작용보다 \(p\)와 \(q\)를 따로 둔 작용이 다루기 쉽다. 중력에서 그 일을 하는 것이 사다리꼴과 스핀 접속을 서로 모르는 두 변수로 두는 작용이다. 미분은 한 번만 나오고, 두 변수의 관계는 넣어 주지 않아도 변분이 찾아낸다. 물질이 스핀을 가질 때 무엇이 달라지는지도 이 꼴에서 보인다.</p>
+
+    <h3 id="s5-action">두 변수의 작용</h3>
+    <p>\(\int\sqrt{-g}\,R\,d^4x\)를 미분 형식으로 적고 싶다. \(R^{ab}\)는 2-형식이므로 1-형식 둘을 더 곱해야 4-형식이 되고, 네 지수를 남김없이 묶는 것은 \(\varepsilon_{abcd}\)다. 틀에서는 \(\varepsilon_{0123} = +1\)이고, 지수를 모두 올리면 <a href="../../math-phys-grad/chapters/ch07.html#eq-epsilon-upper">부호가 바뀌어</a> \(\varepsilon^{0123} = -1\)이다. 그래서 다음이 성립한다.</p>
+    <div class="formula" id="eq-four-tetrads-wedge">\[ \begin{aligned} e^a\wedge e^b\wedge e^c\wedge e^d &= -\varepsilon^{abcd}\,\mathrm{vol} \\ \varepsilon_{abcd}\,\varepsilon^{abmn} &= -2(\delta^m{}_c\delta^n{}_d \\ &\qquad\; - \delta^n{}_c\delta^m{}_d) \end{aligned} \]</div>
+    <p>\(R^{cd} = \tfrac12R^{cd}{}_{mn}\,e^m\wedge e^n\)을 넣으면 \(\varepsilon_{abcd}\,e^a\wedge e^b\wedge R^{cd} = 2R^{cd}{}_{cd}\,\mathrm{vol} = 2R\,\mathrm{vol}\)이고, \(\varepsilon_{abcd}\,e^a\wedge e^b\wedge e^c\wedge e^d = 24\,\mathrm{vol}\)이다. 두 수가 작용의 계수를 정한다.</p>
+    <div class="box def" id="def-first-order-gravity-action"><div class="box-h">1차 형식의 중력 작용</div>
+      <p>사다리꼴 \(e^a\)와, \(\omega_{ab} = -\omega_{ba}\)인 1-형식 \(\omega^a{}_b\)를 <b>서로 독립인 변수</b>로 두고</p>
+      <div class="formula" id="eq-tetrad-einstein-hilbert">\[ \begin{aligned} S[e, \omega] = \frac1{32\pi G}\int&\varepsilon_{abcd}\,e^a\wedge e^b\wedge \\ &\Big(R^{cd} - \frac\Lambda6\,e^c\wedge e^d\Big) \end{aligned} \]<div class="where">\(R^{cd} = \eta^{db}\big(\mathrm d\omega^c{}_b + \omega^c{}_f\wedge\omega^f{}_b\big)\)는 \(\omega\)만으로 만든 곡률. \(\varepsilon_{0123} = +1\)</div></div>
+      <p>로 정한 것을 <span class="term">1차 형식</span> <span class="en">(first-order formalism)</span>의 작용이라 한다. \(\omega\)를 \(e\)로 푼 \(\omega(e)\)를 넣은 \(S[e, \omega(e)]\)는 <span class="term">2차 형식</span>의 작용이다.</p>
+    </div>
+    <p>성분으로 쓰면 \(\tfrac1{16\pi G}\int d^4x\,e\,(E_a{}^\mu E_b{}^\nu R^{ab}{}_{\mu\nu} - 2\Lambda)\)다. \(\omega = \omega(e)\)이면 <a href="ch07.html#eq-einstein-hilbert-action">7장의 아인슈타인-힐베르트 작용</a>과 같다. 부호와 계수를 팽창하는 우주에서 확인하자. 식 <a class="ref" href="#eq-flrw-curvature-forms"></a>에서 지수 0을 올리면 \(R^{0i} = (\ddot a/a)\,e^0\wedge e^i\), \(R^{ij} = (\dot a^2/a^2)\,e^i\wedge e^j\)다. \(\varepsilon_{abcd}\,e^a\wedge e^b\wedge R^{cd}\)에서 \((c, d)\)가 \((0, i)\)이거나 \((i, 0)\)인 몫은 세 방향을 합쳐 \(12\,(\ddot a/a)\,\mathrm{vol}\), \((i, j)\)인 몫도 \(12\,(\dot a^2/a^2)\,\mathrm{vol}\)이다. 합은 \(2R\,\mathrm{vol}\)이다.</p>
+    <p>7장이 말한 팔라티니 변분은 \(g_{\mu\nu}\)와 \(\Gamma^\lambda_{\mu\nu}\)를 따로 움직이는 것이고, 이것은 그 짝이다. 차이는 미리 넣은 조건에 있다. 여기서는 \(\omega_{ab}\)의 반대칭, 곧 접속이 계량과 맞는다는 것을 넣었고 비틀림은 묻지 않았다.</p>
+
+    <h3 id="s5-variation">두 변분</h3>
+    <div class="box thm" id="thm-first-order-torsion-free"><div class="box-h">1차 형식의 방정식</div>
+      <p>\(\det e \ne 0\)이고 \(\delta e\)와 \(\delta\omega\)가 경계에서 0이라 하자. \(S[e, \omega]\)가 \(\omega\)에 대해 멈추는 것은 비틀림 \(T^a = \mathrm de^a + \omega^a{}_b\wedge e^b\)가 0인 것과 같다. 그때 \(\omega = \omega(e)\)이고, \(e\)에 대해 멈추는 것은 \(G_{\mu\nu} + \Lambda g_{\mu\nu} = 0\)과 같다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>\(\omega\)의 변분.</i> \(\omega\)를 \(\delta\omega\)만큼 바꾸면 \(\delta R^{cd} = \mathrm d\,\delta\omega^{cd} + \omega^c{}_f\wedge\delta\omega^{fd} + \omega^d{}_f\wedge\delta\omega^{cf}\), 곧 \(\delta\omega^{cd}\)의 공변 외미분이다. 지수를 모두 묶은 \(\varepsilon_{abcd}\,e^a\wedge e^b\wedge\delta\omega^{cd}\)를 그냥 외미분한 것은 공변 외미분한 것과 같고(\(\varepsilon_{abcd}\)는 로런츠 변환에서 불변이다), \(e^a\)의 공변 외미분은 \(T^a\)다. 두 \(e\)에서 나온 항은 지수를 바꾸면 같아지므로</p>
+    <div class="formula" id="eq-first-order-omega-variation">\[ \begin{aligned} &\mathrm d\big(\varepsilon_{abcd}\,e^a\wedge e^b\wedge\delta\omega^{cd}\big) \\ &\; = 2\,\varepsilon_{abcd}\,T^a\wedge e^b\wedge\delta\omega^{cd} \\ &\;\quad + \varepsilon_{abcd}\,e^a\wedge e^b\wedge\delta R^{cd} \end{aligned} \]</div>
+    <p>이다. 왼쪽의 적분은 경계로 가서 0이고, 따라서 \(16\pi G\,\delta S = -\int\varepsilon_{abcd}\,T^a\wedge e^b\wedge\delta\omega^{cd}\)다.</p>
+    <p>(2) <i>비틀림이 0이다.</i> \(T^a = \tfrac12T^a{}_{mn}\,e^m\wedge e^n\), \(\delta\omega^{cd} = \delta\omega_k{}^{cd}\,e^k\)를 넣고 식 <a class="ref" href="#eq-four-tetrads-wedge"></a>처럼 \(\varepsilon\) 둘을 묶으면, \(\delta\omega\)가 마음대로이므로 다음이 모든 \(k, c, d\)에서 성립해야 한다.</p>
+    <div class="formula" id="eq-torsion-field-equation">\[ T^k{}_{cd} + \delta^k{}_d\,t_c - \delta^k{}_c\,t_d = 0 \]<div class="where">\(t_c = T^a{}_{ac}\)</div></div>
+    <p>\(k = c\)로 놓고 더하면 \(t_d + t_d - 4t_d = -2t_d = 0\)이다. 그러면 남은 것이 \(T^k{}_{cd} = 0\)이다. 거꾸로 \(T = 0\)이면 변분이 0이다. 반대칭이고 비틀림이 없는 접속은 \(\omega(e)\) 하나뿐이다(<a class="ref" href="#math-cartan-structure-summary"></a>).</p>
+    <p>(3) <i>\(e\)의 변분.</i> \(e\)는 미분 없이 들어 있다. \(\varepsilon_{abcd}\)의 반대칭 덕분에 어느 \(e\)를 변분해도 같으므로</p>
+    <div class="formula" id="eq-first-order-tetrad-variation">\[ \begin{aligned} 16\pi G\,\delta S &= \int\varepsilon_{abcd}\,\delta e^a\wedge e^b\wedge \\ &\qquad\Big(R^{cd} - \frac\Lambda3\,e^c\wedge e^d\Big) \\ &= -2\int d^4x\,e\,(G_a{}^\mu + \Lambda E_a{}^\mu)\,\delta e^a{}_\mu \end{aligned} \]</div>
+    <p>이다. 둘째 줄은 \(\delta e^a = \delta e^a{}_m\,e^m\)으로 펴고 \(\varepsilon\) 둘을 묶은 것이다. 곡률의 몫은 \(\tfrac12R^{cd}{}_{kl}\)에 \((m, k, l)\)과 \((a, c, d)\)의 반대칭 델타를 곱한 \(R\,\delta^m{}_a - 2R^m{}_a = -2G^m{}_a\)이고, 우주 상수의 몫은 \(-\tfrac\Lambda3\cdot6\,\delta^m{}_a\)다. \(\delta e\)도 마음대로이므로 괄호가 0이다. ∎</p>
+    <p>물질이 있으면 그 작용을 \(e\)로 변분한 것을 \(\delta S_{\mathrm m} = \int d^4x\,e\,T_a{}^\mu\,\delta e^a{}_\mu\)로 적는다. 그러면 \(G_{\mu\nu} + \Lambda g_{\mu\nu} = 8\pi GT_{\mu\nu}\)이고, 물질이 \(\omega\)에 기대지 않으면 이 \(T_{\mu\nu}\)는 <a href="ch07.html#eq-metric-stress-energy">7장의 정의</a>와 같다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 410 222" role="img" style="max-width:540px;margin:0 auto" aria-label="1차 형식의 작용에서 오메가를 변분하면 비틀림이 0이라는 식이 나오고, 그 해를 작용에 다시 넣으면 2차 형식의 작용이 되고, e의 방정식에 넣으면 아인슈타인 방정식이 된다. 두 길의 끝이 같다"><defs><marker id="f0804-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0804-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><rect x="10" y="16" width="146" height="56" rx="8" class="f-acc-soft"/><text x="83" y="39" class="t" text-anchor="middle">1차 형식</text><text x="83" y="59" class="t-math" text-anchor="middle"><tspan font-style="italic">S</tspan>[<tspan font-style="italic">e</tspan>, <tspan font-style="italic">ω</tspan>]</text><rect x="254" y="16" width="146" height="56" rx="8" class="f-acc-soft"/><text x="327" y="39" class="t" text-anchor="middle">2차 형식</text><text x="327" y="59" class="t-math" text-anchor="middle"><tspan font-style="italic">S</tspan>[<tspan font-style="italic">e</tspan>, <tspan font-style="italic">ω</tspan>(<tspan font-style="italic">e</tspan>)]</text><rect x="10" y="150" width="146" height="56" rx="8" class="f-surface"/><text x="83" y="173" class="t" text-anchor="middle">비틀림 0</text><text x="83" y="193" class="t-math" text-anchor="middle"><tspan font-style="italic">ω</tspan> = <tspan font-style="italic">ω</tspan>(<tspan font-style="italic">e</tspan>)</text><rect x="254" y="150" width="146" height="56" rx="8" class="f-surface"/><text x="327" y="173" class="t" text-anchor="middle">아인슈타인 방정식</text><text x="327" y="193" class="t-math" text-anchor="middle"><tspan font-style="italic">G</tspan><tspan dy="4" font-size="11">μν</tspan><tspan dy="-4">&#8203;</tspan> + Λ<tspan font-style="italic">g</tspan><tspan dy="4" font-size="11">μν</tspan><tspan dy="-4">&#8203;</tspan> = 0</text><line x1="83" y1="72" x2="83" y2="148" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-a)"/><line x1="327" y1="72" x2="327" y2="148" class="s-acc" style="stroke-width:2" marker-end="url(#f0804-a)"/><line x1="158" y1="160" x2="252" y2="58" class="s-line" style="stroke-width:1.8" marker-end="url(#f0804-d)"/><line x1="158" y1="192" x2="252" y2="192" class="s-line" style="stroke-width:1.8" marker-end="url(#f0804-d)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="73" y="114" class="t-math acc" text-anchor="end"><tspan font-style="italic">δω</tspan></text><text x="337" y="114" class="t-math acc" text-anchor="start"><tspan font-style="italic">δe</tspan></text><text x="196" y="104" class="t" text-anchor="end">다시 넣기</text><text x="205" y="184" class="t" text-anchor="middle"><tspan class="t-math"><tspan font-style="italic">δe</tspan></tspan>의 식에</text></g></svg>
+      <figcaption><b>그림 8-4.</b> 1차 형식과 2차 형식. \(\omega\)의 방정식에는 \(\omega\)의 미분이 없어 대수로 풀린다. 그 해를 작용에 먼저 넣으나 방정식에 나중에 넣으나 같은 장 방정식에 닿는다.</figcaption>
+    </figure>
+    <p>\(S[e, \omega(e)]\)를 \(e\)로 변분할 때는 \(\omega(e)\)도 따라 변한다. 그런데 연쇄 법칙의 그 항에는 \(\delta S/\delta\omega\)가 곱해져 있고, 그것은 \(\omega = \omega(e)\)에서 0이다. 그래서 \(\omega\)의 변분은 계산하지 않아도 된다. 7장이 \(\delta R_{\mu\nu}\)를 <a href="ch07.html#thm-palatini-identity">팔라티니 항등식</a>으로 경계에 보낸 것과 같은 일을 여기서는 한 문장이 한다. 디랙 장의 에너지-운동량 텐서를 구할 때 이 논법을 다시 쓴다.</p>
+
+    <h3 id="s5-minisuperspace">우주의 크기 하나로 보는 1차 형식</h3>
+    <div class="box ex" id="ex-first-order-expanding-universe"><div class="box-h">팽창하는 우주의 1차 형식</div>
+      <p>\(e^0 = N\,\mathrm dt\), \(e^i = a\,\mathrm dx^i\), \(\omega^i{}_0 = \omega^0{}_i = w\,\mathrm dx^i\)에서 \(N, a, w\)를 \(t\)의 독립인 함수로 두고 세 방정식을 구하라. \(w\)를 없애면 7장의 축소 작용이 되는가?</p>
+      <p><b>풀이.</b> \(R^i{}_0 = \dot w\,\mathrm dt\wedge\mathrm dx^i\), \(R^i{}_j = w^2\,\mathrm dx^i\wedge\mathrm dx^j\)이므로 \(R\)의 자리에 \(6\big(\dot w/(aN) + w^2/a^2\big)\)이 온다. \(e = Na^3\)을 곱하면 라그랑지안은</p>
+      <div class="formula" id="eq-first-order-minisuperspace">\[ 16\pi G\,L = 6a^2\dot w + 6Naw^2 - 2\Lambda Na^3 \]</div>
+      <p>이다. 세 변분을 차례로 적는다.</p>
+      <div class="formula">\[ \begin{aligned} \delta w:&\ \ -12a\dot a + 12Naw = 0 \\ \delta N:&\ \ 6aw^2 - 2\Lambda a^3 = 0 \\ \delta a:&\ \ 12a\dot w + 6Nw^2 - 6\Lambda Na^2 = 0 \end{aligned} \]</div>
+      <p>첫 줄이 \(w = \dot a/N\), 곧 비틀림 0이다. \(6a^2\dot w\)를 부분 적분해 \(-12a\dot aw\)로 바꾸고 \(w = \dot a/N\)을 넣으면 \(-6a\dot a^2/N - 2\Lambda Na^3\)이 되어 <a href="ch07.html#eq-minisuperspace-action">7장의 축소 작용</a>과 같다.</p>
+      <p><b>확인.</b> \(N = 1\), \(a = e^{t/r_0}\)이면 \(w = a/r_0\)이고 둘째 줄에서 \(\Lambda = 3/r_0^2\)이다. 셋째 줄은 \(a^2(12 + 6 - 18)/r_0^2 = 0\)이다. 더시터르 공간이다.</p>
+      <p><b>어디에 쓰이나.</b> \(-12a\dot aw + 6Naw^2 - \cdots\)는 \(p\dot q - H\)의 꼴이고, \(a\)의 켤레 운동량이 \(-12aw/(16\pi G)\)다. 경계 항도 여기서 읽힌다. \(6a^2\dot w\)를 그대로 두면 경계에서 \(w\)를 고정해야 하고, \(a\)를 고정하려면 \(-6a^2w = -6a^2\dot a/N\)을 경계에 더해야 한다. 7장의 기번스-호킹-요크 항이다. 15장의 <a href="ch15.html#eq-minisuperspace-hamiltonian">해밀턴 형식</a>이 여기서 가깝다.</p>
+    </div>
+    <div class="callout warn"><strong>넣은 것과 나온 것</strong><p>비틀림이 0이라는 것은 이 작용의 가정이 아니라 결과다. 그래서 작용을 바꾸면 결과도 바뀔 수 있다. \(\omega\)가 들어 있는 물질을 더하거나 \(R^2\) 같은 항을 더하면 \(\omega\)의 방정식에 새 항이 생긴다. 1차 형식과 2차 형식이 같은 이론이라는 말은 식에 적은 작용에서, \(\det e \ne 0\)일 때만 증명된 것이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 8.6 -->
+  <section id="s6">
+    <h2>굽은 시공간의 디랙 작용</h2>
+    <p>빅뱅 뒤 몇 분 동안 가벼운 원자핵이 만들어질 때, 그 일에 참여한 전자와 중성미자와 핵자는 모두 스핀 \(\tfrac12\)인 입자였다. 이들이 팽창하는 우주에서 얼마나 묽어지고 에너지를 얼마나 잃는지가 만들어진 헬륨의 양을 정한다. 중력의 쪽에서도 물음이 있다. 이 입자들은 중력을 얼마나 만드는가? 둘 다에 답하려면 스피너의 작용이 있어야 한다. 앞 절까지 시계와 자, 그리고 그 어긋남을 적는 접속을 마련했으니, 남은 것은 접속이 스피너에 어떤 부호와 계수로 들어가는지 정하는 일이다.</p>
+
+    <h3 id="s6-lift">접속 항의 부호와 계수</h3>
+    <p>\(\lambda_{ab} = -\lambda_{ba}\)에 행렬 \(\hat\lambda = -\tfrac14\lambda_{ab}\gamma^a\gamma^b\)를 대응시킨다. 부호와 \(\tfrac14\)을 정하는 것은 감마 행렬과의 교환자 하나다. \([\gamma^c\gamma^d, \gamma^a] = \gamma^c\{\gamma^d, \gamma^a\} - \{\gamma^c, \gamma^a\}\gamma^d\)에 \(\{\gamma^a, \gamma^b\} = -2\eta^{ab}\)를 넣는다.</p>
+    <div class="formula" id="eq-lifted-generator-commutator">\[ \begin{aligned} [\hat\lambda, \gamma^a] &= \tfrac12\big(\lambda_{cd}\eta^{da}\gamma^c - \lambda_{cd}\eta^{ca}\gamma^d\big) \\ &= -\lambda^a{}_b\,\gamma^b \end{aligned} \]</div>
+    <p>그러므로 \(D = e^{\hat\lambda}\)와 \(\Lambda = e^\lambda\)는 \(D^{-1}\gamma^aD = \Lambda^a{}_b\gamma^b\)를 만족한다. \(s\)로 미분하면 \(\tfrac{d}{ds}(e^{-s\hat\lambda}\gamma^ae^{s\hat\lambda}) = \lambda^a{}_b\,e^{-s\hat\lambda}\gamma^be^{s\hat\lambda}\)이기 때문이다. 부호가 \(+\tfrac14\)이면 \(\Lambda^{-1}\)이 나온다.</p>
+    <div class="box thm" id="thm-spinor-derivative-covariance"><div class="box-h">스피너의 공변 미분</div>
+      <p>틀 \(e^a\)의 스핀 접속이 \(\omega_\mu\)일 때</p>
+      <div class="formula" id="eq-lorentzian-spinor-derivative">\[ \nabla_\mu\psi = \partial_\mu\psi - \tfrac14\,\omega_{\mu ab}\,\gamma^a\gamma^b\,\psi \]</div>
+      <p>는 국소 로런츠 변환 \(e' = \Lambda e\), \(\psi' = D(\Lambda)\psi\)에서 \(\nabla'_\mu\psi' = D(\Lambda)\nabla_\mu\psi\)로 바뀐다. 감마 행렬은 \(\nabla_\mu\gamma^a = 0\)이다.</p>
+      <details class="proof"><summary>증명</summary>
+        <p>\(\nabla'_\mu\psi' = D\nabla_\mu\psi\)가 되려면 \(\hat\omega' = D\hat\omega D^{-1} + D\,\partial_\mu D^{-1}\)이어야 한다. 식 <a class="ref" href="#eq-lorentz-connection-gauge-law"></a>의 첫 줄에 모자를 씌운 것이 이것인지 본다.</p>
+        <p>첫 항: \(D\gamma^aD^{-1} = (\Lambda^{-1})^a{}_b\gamma^b\)이므로 \(D\hat\omega D^{-1}\)에서는 \(\omega_{ab}\)의 두 지수에 \(\Lambda^{-1}\)이 하나씩 붙는다. 이것이 \(\Lambda\omega\Lambda^{-1}\)의 지수를 내린 것이다.</p>
+        <p>둘째 항: \(X = D\,\partial_\mu D^{-1}\)라 하자. \(D\gamma^aD^{-1} = (\Lambda^{-1})^a{}_b\gamma^b\)를 미분하고 정리하면 \([X, \gamma^a] = -(\Lambda\,\partial_\mu\Lambda^{-1})^a{}_b\gamma^b\)다. 식 <a class="ref" href="#eq-lifted-generator-commutator"></a>에서 \(\Lambda\,\partial_\mu\Lambda^{-1}\)에 모자를 씌운 것도 같은 교환자를 갖는다. 둘의 차이는 모든 \(\gamma^a\)와 교환하므로 수의 배수이고, \(\det D = 1\)이라 둘 다 대각합이 0이므로 그 수는 0이다.</p>
+        <p>감마 행렬의 공변 미분은 벡터 지수의 몫 \(\omega_\mu{}^a{}_b\gamma^b\)와 행렬의 몫 \([\hat\omega_\mu, \gamma^a]\)의 합이고, 식 <a class="ref" href="#eq-lifted-generator-commutator"></a>에서 0이다.</p>
+      </details>
+    </div>
+    <p>계량에 기대는 것은 \(\omega\)뿐이고 \(\Gamma\)는 나오지 않는다. \(\nabla_\mu\gamma^a = 0\)과 \(\nabla_\mu E_a{}^\nu = 0\)에서 \(\gamma^\nu(x)\)도 공변 미분이 0이다. 식은 <a href="../../math-phys-grad/chapters/ch08.html#eq-spinor-derivative-lorentzian">대학원 수리 8장의 로런츠 부호의 식</a>과 같다. 전하가 있으면 이 서재의 약속대로 \(-iA_\mu\psi\)가 더해지지만 이 장은 다루지 않는다. <a class="ref" href="#ex-polar-frame-constant-spinor"></a>로 시험해 보자. 극좌표의 틀에서는 \(\omega^2{}_1 = \mathrm d\phi\)이므로 \(-\tfrac14\omega_{ab}\gamma^a\gamma^b = +\tfrac12\gamma^1\gamma^2\,\mathrm d\phi\)이고, \(\partial_\phi\psi' = -\tfrac12\gamma^1\gamma^2\psi'\)과 꼭 지워진다. 어디서나 같은 스피너는 공변 미분이 0이다.</p>
+
+    <h3 id="s6-action">작용과 방정식</h3>
+    <div class="box def" id="def-curved-dirac-action"><div class="box-h">굽은 시공간의 디랙 작용</div>
+      <p>\(\bar\psi = \psi^\dagger\gamma^0\)(\(\gamma^0\)은 틀의 상수 행렬), \(\gamma^\mu = E_a{}^\mu\gamma^a\)로</p>
+      <div class="formula" id="eq-curved-dirac-action">\[ S_{\mathrm D} = \int d^4x\,e\;\bar\psi\,(i\gamma^\mu\nabla_\mu - m)\,\psi \]</div>
+      <p>를 디랙 장의 작용으로 삼는다. \(\bar\psi\)로 변분한 방정식은 다음과 같다.</p>
+      <div class="formula" id="eq-curved-dirac-equation">\[ (-i\gamma^\mu\nabla_\mu + m)\,\psi = 0 \]</div>
+    </div>
+    <p>국소 로런츠 변환에서 \(\bar\psi' = \bar\psi D^{-1}\)이므로 \(\bar\psi\psi\)와 \(\bar\psi\gamma^\mu\nabla_\mu\psi\)는 스칼라다. 국소 관성계의 원점에서 \(E = 1\), \(\omega = 0\)이면 평평한 시공간의 식이 되므로 등가 원리를 만족한다. 부호는 이렇게 확인한다. 평평한 시공간에서 정지한 \(\psi = u\,e^{-imt}\)를 넣으면 \((-m\gamma^0 + m)u = 0\), 곧 \(\gamma^0u = u\)인 해가 둘 있고, 아래에서 보듯이 그 에너지 밀도는 \(+m\,\psi^\dagger\psi\)다.</p>
+    <p>\(\gamma^{a\dagger} = \gamma^0\gamma^a\gamma^0\)이므로 \((\bar\psi\gamma^\mu\nabla_\mu\psi)^* = (\nabla_\mu\bar\psi)\gamma^\mu\psi\)다. 그래서 작용의 허수부는 발산 \(\tfrac12\nabla_\mu(\bar\psi\gamma^\mu\psi)\)로 모여 경계로 가고, 나머지는 실수 꼴로 쓸 수 있다.</p>
+    <div class="formula" id="eq-symmetric-dirac-lagrangian">\[ \begin{aligned} \mathcal L_{\mathrm D} &= \tfrac i2\big[\bar\psi\gamma^\mu\nabla_\mu\psi - (\nabla_\mu\bar\psi)\gamma^\mu\psi\big] \\ &\quad\; - m\bar\psi\psi \end{aligned} \]</div>
+    <p>여기서 \(\omega\)가 든 항을 모으면 \(-\tfrac i8\,\omega_{cab}\,\bar\psi\{\gamma^c, \gamma^a\gamma^b\}\psi\)다(\(\omega_{cab} = E_c{}^\mu\omega_{\mu ab}\)). \(c\)가 \(a\)나 \(b\)와 같으면 반교환자가 0이므로, 디랙 장은 \(\omega\)의 <b>완전히 반대칭인 부분</b>만 느낀다. 또 \(\psi\)와 \(\bar\psi\)가 방정식을 만족하면</p>
+    <div class="formula" id="eq-dirac-current-conservation">\[ \nabla_\mu(\bar\psi\gamma^\mu\psi) = 0 \]</div>
+    <p>이다. \(E_0\)인 관측자가 재는 밀도는 \(\bar\psi\gamma^0\psi = \psi^\dagger\psi\)이고, 이것을 부피에 걸쳐 더한 수가 보존된다.</p>
+    <div class="box ex" id="ex-dirac-expanding-universe"><div class="box-h">팽창하는 우주의 전자</div>
+      <p>식 <a class="ref" href="#eq-flrw-spin-connection"></a>의 틀에서 \(\gamma^\mu\nabla_\mu\psi\)를 구하고, 정지한 전자의 해를 구하라. 수와 에너지는 \(a\)에 어떻게 기대는가?</p>
+      <p><b>풀이.</b> \(\omega_{i0} = \dot a\,\mathrm dx^i = -\omega_{0i}\)이므로 \(x^i\)방향의 접속 항은 \(-\tfrac14\dot a(\gamma^i\gamma^0 - \gamma^0\gamma^i) = -\tfrac12\dot a\,\gamma^i\gamma^0\)이다(\(i\)는 더하지 않음). 여기에 \(E_i{}^i\gamma^i = \gamma^i/a\)를 곱하면 \((\gamma^i)^2 = -1\)이라 방향마다 \(+\tfrac12(\dot a/a)\gamma^0\)이고, 셋을 더한다.</p>
+      <div class="formula" id="eq-dirac-operator-flrw">\[ \gamma^\mu\nabla_\mu\psi = \gamma^0\Big(\partial_t + \frac{3\dot a}{2a}\Big)\psi + \frac1a\,\gamma^i\partial_i\psi \]</div>
+      <p>\(\psi\)가 \(t\)에만 기대고 \(\gamma^0u = u\)이면 해는 \(\psi = a^{-3/2}\,e^{-imt}\,u\)다.</p>
+      <p><b>확인.</b> \(\psi^\dagger\psi \propto a^{-3}\)이다. 부피 \(a^3\)에 든 전자의 수가 일정하다. 접속 항의 \(\tfrac32\)이 바로 이 일을 한다. 부호를 거꾸로 쓰면 전자가 팽창하는 만큼 불어난다. <a href="ch04.html#ex-scalar-expanding-universe">4장의 스칼라 장</a>도 진폭이 \(a^{-3/2}\)로 줄었다. \(e^{i\mathbf k\cdot\mathbf x}\)인 파동에서는 \(\mathbf k\)가 상수이고 은하가 재는 운동량은 \(\mathbf k/a\)다.</p>
+      <p><b>어디에 쓰이나.</b> 11장의 <a href="ch11.html#eq-flrw-metric">우주론</a>이 물질의 밀도를 \(a^{-3}\)으로 쓰는 것을 입자의 방정식에서 얻었다. 식의 꼴은 \(\psi = a^{-3/2}\chi\)로 바꾸면 접속이 사라진다는 말이기도 하다(<a class="ref" href="#prob-dirac-conformal-invariance"></a>).</p>
+    </div>
+
+    <h3 id="s6-stress">디랙 장이 만드는 중력</h3>
+    <p>식 <a class="ref" href="#eq-symmetric-dirac-lagrangian"></a>을 \(\delta S_{\mathrm D} = \int d^4x\,e\,T_a{}^\mu\,\delta e^a{}_\mu\)로 변분한다. 국소 로런츠 변환은 작용을 바꾸지 않으므로 \(\delta e_{\nu\mu} = e_{a\nu}\delta e^a{}_\mu\)를 대칭으로, 곧 \(\tfrac12\delta g_{\nu\mu}\)로 잡아도 잃는 것이 없다. \(e\)가 들어 있는 곳은 셋이다.</p>
+    <ul>
+      <li>부피 \(e\): \(\mathcal L_{\mathrm D}\)에 비례하고, 디랙 방정식을 만족하면 \(\mathcal L_{\mathrm D} = 0\)이다.</li>
+      <li>\(\omega\): 완전히 반대칭인 부분만 들어 있다. 국소 관성계의 원점에서 그 변화는 \(\partial_{\mu}\delta e_{\nu\lambda}\)를 세 지수에 대해 완전히 반대칭으로 만든 것인데, \(\delta e_{\nu\lambda}\)가 대칭이므로 0이다.</li>
+      <li>\(\gamma^\mu = E_a{}^\mu\gamma^a\): \(\delta E_a{}^\mu = -E_a{}^\nu\,\delta e^b{}_\nu\,E_b{}^\mu\)다. 남는 것은 이것뿐이다.</li>
+    </ul>
+    <div class="formula" id="eq-dirac-stress-energy">\[ \begin{aligned} T_{\mu\nu} = -\tfrac i4\big[&\bar\psi\gamma_\mu\nabla_\nu\psi + \bar\psi\gamma_\nu\nabla_\mu\psi \\ &- (\nabla_\nu\bar\psi)\gamma_\mu\psi - (\nabla_\mu\bar\psi)\gamma_\nu\psi\big] \end{aligned} \]<div class="where">디랙 방정식을 만족하는 \(\psi\)에서</div></div>
+    <p>정지한 \(\psi = u\,e^{-imt}\)를 넣자. \(\gamma_0 = -\gamma^0\)이므로 \(\bar\psi\gamma_0\partial_t\psi = +im\,\psi^\dagger\psi\)이고 켤레 항이 같은 만큼 보태어 \(T_{00} = -\tfrac i4\cdot4im\,\psi^\dagger\psi = m\,\psi^\dagger\psi\)다. 양수다. 디랙 방정식을 쓰면 대각합은 \(T^\mu{}_\mu = -m\bar\psi\psi\)이고, 질량이 없으면 0이다. 팽창하는 우주에서 얻은 해를 넣으면 압력이 없는 먼지의 꼴이 된다.</p>
+    <div class="formula" id="eq-dirac-expanding-energy">\[ \begin{aligned} T_{00} &= m\,u^\dagger u\;a^{-3} \\ T_{0i} &= T_{ij} = 0 \end{aligned} \]<div class="where">\(\psi = a^{-3/2}e^{-imt}u\), \(\gamma^0u = u\)</div></div>
+    <div class="callout deep"><strong>비틀림을 허락하면</strong><p>디랙 장에는 \(\omega\)가 들어 있으므로 1차 형식에서는 \(\omega\)의 방정식에 오른쪽이 생긴다. 비틀림이 0이 아니라 스핀의 밀도에 비례하게 되고, 이런 이론을 아인슈타인-카르탕 이론이라 한다. 비틀림의 방정식에는 미분이 없어서 비틀림은 물질 바깥으로 퍼지지 않는다. 대수로 풀어 없애면 보통의 중력에, 축벡터 전류 \(\bar\psi\gamma^\mu\gamma_5\psi\)끼리 한 점에서 부딪는 상호작용이 더해진 이론이 된다(<a href="https://arxiv.org/abs/hep-th/0507253">arXiv:hep-th/0507253</a>). 그 세기는 \(G\)에 비례해 몹시 작다. 이 책은 비틀림이 없는 2차 형식을 쓴다.</p></div>
+  </section>
+
+  <!-- ============================================================ 8.7 -->
+  <section id="s7">
+    <h2>디랙 연산자의 제곱</h2>
+    <p>양자장론의 1루프 계산은 2차 미분 연산자의 고윳값을 센다. 라플라시안을 닮은 연산자라면 열핵의 방법이 준비되어 있지만, 디랙 연산자는 1차라 그대로는 쓸 수 없다. 그래서 제곱한다. 제곱하면 곡률이 튀어나오는데, 하필 스칼라 곡률이 정해진 계수로만 나온다. 전자가 시공간의 굽음을 어떻게 느끼는지가 이 식에 들어 있다. 긴 파장에서는 질량처럼 보이고, 짧은 파장에서는 전자를 측지선에 올려놓는다. 유클리드 부호의 증명은 앞 책에 있지만, 부호를 틀리기 쉬운 곳이라 로런츠 부호로 처음부터 한 번 따라간다.</p>
+
+    <h3 id="s7-formula">로런츠 부호의 리히네로비츠 공식</h3>
+    <p>스피너를 작은 네모를 따라 옮기면 로런츠 변환이 하나 남고, 그 크기는 곡률이다. 접속 항이 \(\omega\)에 모자를 씌운 것이므로 곡률에도 모자를 씌우면 된다.</p>
+    <div class="formula" id="eq-lorentzian-spinor-curvature">\[ [\nabla_\mu, \nabla_\nu]\,\psi = -\tfrac14\,R_{ab\mu\nu}\,\gamma^a\gamma^b\,\psi \]</div>
+    <p>모자를 씌우는 일이 교환자를 지키기 때문이다. 식 <a class="ref" href="#eq-lifted-generator-commutator"></a>에서 \([\hat\lambda, \hat\lambda']\)과, 행렬 \([\lambda, \lambda']\)에 모자를 씌운 것은 \(\gamma^a\)와 같은 교환자를 갖고 둘 다 대각합이 0이다. 그래서 \(\partial_\mu\hat\omega_\nu - \partial_\nu\hat\omega_\mu + [\hat\omega_\mu, \hat\omega_\nu]\)는 \(R^a{}_{b\mu\nu}\)에 모자를 씌운 것이다.</p>
+    <div class="box thm" id="thm-lichnerowicz-lorentzian"><div class="box-h">로런츠 부호의 리히네로비츠 공식</div>
+      <p>비틀림이 없는 스핀 접속에서, \(\nabla^2 = g^{\mu\nu}\nabla_\mu\nabla_\nu\)라 하면</p>
+      <div class="formula" id="eq-lichnerowicz-lorentzian">\[ (\gamma^\mu\nabla_\mu)^2\psi = -\nabla^2\psi + \tfrac14R\,\psi \]</div>
+      <p>이다. 그러므로 디랙 방정식의 해는 \((-\nabla^2 + \tfrac14R + m^2)\psi = 0\)을 만족한다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>갈라 쓰기.</i> 감마 행렬은 공변 미분을 통과한다. \(\gamma^\mu\gamma^\nu\)를 반교환자와 교환자의 절반씩으로 가르면</p>
+    <div class="formula">\[ \begin{aligned} \gamma^\mu\gamma^\nu\nabla_\mu\nabla_\nu &= -g^{\mu\nu}\nabla_\mu\nabla_\nu + \tfrac12\gamma^\mu\gamma^\nu[\nabla_\mu, \nabla_\nu] \\ &= -\nabla^2 - \tfrac18R_{abcd}\,\gamma^c\gamma^d\gamma^a\gamma^b \end{aligned} \]</div>
+    <p>이다. 둘째 줄에 식 <a class="ref" href="#eq-lorentzian-spinor-curvature"></a>을 넣고 틀의 지수로 적었다. 비틀림이 없어 \([\nabla_\mu, \nabla_\nu]\)에 1차 미분이 남지 않는다.</p>
+    <p>(2) <i>감마 행렬 셋.</i> 반교환자로 순서를 바꾸면, 세 지수에 완전히 반대칭인 \(\gamma^{[d}\gamma^a\gamma^{b]}\)와 하나짜리로 나뉜다.</p>
+    <div class="formula" id="eq-three-gamma-reduction">\[ \begin{aligned} \gamma^d\gamma^a\gamma^b &= \gamma^{[d}\gamma^a\gamma^{b]} - \eta^{da}\gamma^b \\ &\quad\; + \eta^{db}\gamma^a - \eta^{ab}\gamma^d \end{aligned} \]</div>
+    <p>\(R_{abcd} = R_{cdab}\)를 곱해 더한다. 완전히 반대칭인 몫은 첫째 비앙키 항등식 \(R_{c[dab]} = 0\)으로 사라지고, \(\eta^{ab}\)의 몫은 \(R_{cdab}\)가 \(a, b\)에 반대칭이라 사라진다. 남은 둘은 서로 같아 \(-2R_{cdab}\eta^{da}\gamma^b = +2R_{cb}\gamma^b\)다. 앞에 \(\gamma^c\)를 곱하면</p>
+    <div class="formula" id="eq-lorentzian-gamma-riemann">\[ R_{abcd}\,\gamma^c\gamma^d\gamma^a\gamma^b = 2R_{cb}\,\gamma^c\gamma^b = -2R \]</div>
+    <p>이다. \(R_{cb}\)가 대칭이라 \(\gamma^c\gamma^b\)는 \(-\eta^{cb}\)로 바뀐다. (1)에 넣으면 \(-\tfrac18(-2R) = +\tfrac14R\)이다.</p>
+    <p>(3) <i>방정식.</i> \((-i\gamma^\mu\nabla_\mu + m)\psi = 0\)에 \((i\gamma^\mu\nabla_\mu + m)\)을 작용하면 \((\gamma^\mu\nabla_\mu)^2\psi + m^2\psi = 0\)이다. ∎</p>
+    <p><a href="../../math-phys-grad/chapters/ch08.html#thm-lichnerowicz">대학원 수리 8장의 유클리드 공식</a>은 \((\gamma_{\mathrm E}^\mu\nabla_\mu)^2 = \nabla^2 - \tfrac14R\)이다. 로런츠 부호의 \(\gamma\gamma\)가 유클리드 부호의 \(-\gamma_{\mathrm E}\gamma_{\mathrm E}\)에 해당하므로 전체 부호가 반대다. 두 부호에서 모두 \(R\)의 부호는 \(-\nabla^2\)의 부호와 같다.</p>
+    <div class="box calc" id="calc-flrw-dirac-square"><div class="box-h">팽창하는 우주: 디랙 연산자의 제곱과 \(R/4\)</div>
+      <p>공간으로 고른 스피너 \(\psi(t)\)에서 \((\gamma^\mu\nabla_\mu)^2\psi\)와 \(-\nabla^2\psi\)를 따로 구해 차이가 \(\tfrac14R\)인지 본다. \(H = \dot a/a\)로 적는다.</p>
+      <p><b>계산.</b> (1) <i>제곱.</i> 식 <a class="ref" href="#eq-dirac-operator-flrw"></a>에서 \(\gamma^\mu\nabla_\mu\psi = \gamma^0(\partial_t + \tfrac32H)\psi\)이고 \((\gamma^0)^2 = 1\)이다.</p>
+      <div class="formula" id="eq-flrw-dirac-squared">\[ \begin{aligned} (\gamma^\mu\nabla_\mu)^2\psi &= \big(\partial_t + \tfrac32H\big)^2\psi \\ &= \ddot\psi + 3H\dot\psi \\ &\quad\; + \big(\tfrac32\dot H + \tfrac94H^2\big)\psi \end{aligned} \]</div>
+      <p>(2) <i>라플라시안.</i> \(\nabla^2\psi = \tfrac1e\nabla_\mu(e\,g^{\mu\nu}\nabla_\nu\psi)\)에서 시간의 몫은 \(-a^{-3}(a^3\dot\psi)^{\cdot}\)이다. 공간의 몫에는 미분이 없어도 접속 항 \(X_i = -\tfrac12\dot a\,\gamma^i\gamma^0\)이 두 번 들어간다. \((\gamma^i\gamma^0)^2 = -(\gamma^i)^2(\gamma^0)^2 = +1\)이므로 \(X_i^2 = \tfrac14\dot a^2\)이고, \(a^{-2}\)을 곱해 세 방향을 더하면 \(+\tfrac34H^2\)이다.</p>
+      <div class="formula">\[ -\nabla^2\psi = \ddot\psi + 3H\dot\psi - \tfrac34H^2\psi \]</div>
+      <p>(3) <i>차이.</i> \(\tfrac32\dot H + \tfrac94H^2 + \tfrac34H^2 = \tfrac32\dot H + 3H^2\)이다. \(\ddot a/a = \dot H + H^2\)이므로 \(R = 6(\dot H + 2H^2)\)이고 그 \(\tfrac14\)이 꼭 이것이다.</p>
+      <p class="calc-result"><b>결과.</b> 접속 항은 \(X_i = -\tfrac12\dot a\,\gamma^i\gamma^0\), \(X_i^2 = \tfrac14\dot a^2\)이다. \((\gamma^\mu\nabla_\mu)^2\psi\)의 \(\psi\)의 계수는 \(\tfrac32\dot H + \tfrac94H^2\), \(-\nabla^2\psi\)의 그것은 \(-\tfrac34H^2\)이고, 차이는 \(\tfrac32\dot H + 3H^2 = \tfrac14R\)이다.</p>
+      <p><b>확인.</b> \(a = e^{t/r_0}\)이면 차이가 \(3/r_0^2\)이고 \(R = 12/r_0^2\)이다. \(a \propto t^{1/2}\)이면 \(H = 1/(2t)\), \(\dot H = -2H^2\)이라 차이가 0이고, 복사가 채운 우주의 \(R = 0\)과 맞는다.</p>
+    </div>
+    <div class="box code" id="code-spinor-connection-sign" data-run="python" data-packages="numpy scipy sympy" data-check="calc-flrw-dirac-square eq-lorentzian-spinor-derivative eq-lorentzian-gamma-riemann">
+      <div class="box-h">행렬로 확인하는 부호</div>
+      <p>바일 표현의 감마 행렬을 그대로 적어 넣는다. 먼저 팽창하는 우주에서 손 계산의 값을 모두 확인하고, \(\psi\)가 \(x\)에도 기댈 때까지 공식을 시험한다. 넓히기에서는 무작위로 고른 로런츠 변환에서 접속 항의 부호가 \(-\tfrac14\)일 때와 \(+\tfrac14\)일 때를 견주고, 리만 텐서의 대칭을 갖춘 무작위 배열에서 식 <a class="ref" href="#eq-lorentzian-gamma-riemann"></a>의 \(-2\)를 얻는다.</p>
+      <pre><code class="language-python">import numpy as np
+import sympy as sp
+from scipy.linalg import expm
+
+# 바일 표현의 감마 행렬. {gam^a, gam^b} = -2 eta^ab
+I2, O2, eta = sp.eye(2), sp.zeros(2, 2), sp.diag(-1, 1, 1, 1)
+sig = [sp.Matrix(s) for s in (
+    [[0, 1], [1, 0]], [[0, -sp.I], [sp.I, 0]], [[1, 0], [0, -1]])]
+gam = [sp.Matrix([[O2, I2], [I2, O2]])] + [
+    sp.Matrix([[O2, s], [-s, O2]]) for s in sig]
+assert all(gam[a]*gam[b] + gam[b]*gam[a] == -2*eta[a, b]*sp.eye(4)
+           for a in range(4) for b in range(4))
+
+def lift(w, g=gam):      # w_ab(아래 지수) -&gt; -1/4 w_ab gam^a gam^b
+    return -sum((g[a] @ g[b] * w[a, b] for a in range(4)
+                 for b in range(4)), 0 * g[0]) / 4
+
+# 1) 손 계산 8.2: e^0 = dt, e^i = a dx^i, w_i0 = a' dx^i = -w_0i
+y = t, x, *_ = sp.symbols("t x y z")
+a = sp.Function("a")(t)
+H = a.diff(t) / a
+X = [sp.zeros(4, 4)]
+for i in (1, 2, 3):
+    w = sp.zeros(4, 4)
+    w[i, 0], w[0, i] = a.diff(t), -a.diff(t)
+    X.append(lift(w))
+    assert X[i] == -a.diff(t) * gam[i]*gam[0] / 2
+    assert X[i]**2 == a.diff(t)**2 * sp.eye(4) / 4
+nab = lambda m, psi: psi.diff(y[m]) + X[m]*psi
+def slash(psi):          # gam^a E_a^m nabla_m
+    return gam[0]*nab(0, psi) + sum(
+        (gam[i]*nab(i, psi)/a for i in (1, 2, 3)), sp.zeros(4, 1))
+def box(psi):            # (1/sqrt-g) nabla_m (sqrt-g g^mn nabla_n psi)
+    return -nab(0, a**3*nab(0, psi))/a**3 + sum(
+        (nab(i, nab(i, psi))/a**2 for i in (1, 2, 3)), sp.zeros(4, 1))
+R = 6*(a.diff(t, 2)/a + H**2)
+psi = sp.Matrix([sp.Function(f"u{k}")(t) for k in range(4)])
+sq = psi.diff(t, 2) + 3*H*psi.diff(t)
+zero = lambda M: M.applyfunc(sp.cancel).is_zero_matrix
+assert zero(slash(psi) - gam[0]*(psi.diff(t) + 3*H*psi/2))
+assert zero(slash(slash(psi)) - sq - (3*H.diff(t)/2 + 9*H**2/4)*psi)
+assert zero(-box(psi) - sq + 3*H**2*psi/4)
+assert zero((3*H.diff(t)/2 + 3*H**2 - R/4) * psi)
+psi = psi.applyfunc(lambda u: sp.Function(u.func.__name__)(t, x))
+assert zero(slash(slash(psi)) + box(psi) - R*psi/4)      # u(t, x)
+print("FLRW: slash^2 + box - R/4 = 0")
+
+# 2) 넓히기: 무작위 로런츠 변환과 무작위 곡률 (평균 0, 분산 1의 난수)
+g, n = [np.array(m, complex) for m in gam], np.diag([-1., 1, 1, 1])
+rng = np.random.default_rng(8)
+l = rng.normal(size=(4, 4)); l = l - l.T
+L = expm(n @ l)          # Lambda^a_b = exp(eta^ac l_cb)
+for sign in (1, -1):
+    S = expm(sign * lift(l, g))
+    gap = np.linalg.inv(S) @ g @ S - np.einsum("ab,bij-&gt;aij", L, g)
+    print(f"sign {-sign:+d}/4:", abs(gap).max() &lt; 1e-11)
+Rie = 0                  # 리만 텐서의 대칭을 모두 갖는 배열 R_abcd
+for h in rng.normal(size=(6, 4, 4)):
+    o = np.einsum("ac,bd-&gt;abcd", h + h.T, h + h.T)
+    Rie = Rie + o - o.transpose(0, 1, 3, 2)
+scal = np.einsum("aa,bb,abab", n, n, Rie)
+S = np.einsum("cij,djk,akl,blm,abcd-&gt;im", g, g, g, g, Rie)
+assert abs(S + 2*scal*np.eye(4)).max() &lt; 1e-11
+print(f"R = {scal:.4f}, sum / R = {S[0, 0].real/scal:.6f}")</code></pre>
+      <pre class="code-out"><code>FLRW: slash^2 + box - R/4 = 0
+sign -1/4: True
+sign +1/4: False
+R = -45.5356, sum / R = -2.000000</code></pre>
+      <p class="code-note">\(+\tfrac14\)로 쓰면 \(D^{-1}\gamma^aD\)가 \(\Lambda\)가 아니라 \(\Lambda^{-1}\)의 행이 되어 벡터와 스피너가 반대로 돈다. 그런 미분은 국소 로런츠 변환에서 공변이 아니고, 팽창하는 우주에서 전자의 수도 보존되지 않는다. 무작위 배열 <code>Rie</code>는 대칭 행렬 \(h\)에서 \(h_{ac}h_{bd} - h_{ad}h_{bc}\)를 만들어 여섯 개를 더한 것이다. 이런 배열은 첫째 비앙키 항등식까지 만족한다.</p>
+    </div>
+
+    <h3 id="s7-electron">전자가 느끼는 것</h3>
+    <div class="box ex" id="ex-curvature-versus-electron-mass"><div class="box-h">물속의 전자와 \(R/4\)</div>
+      <p>물(1000 kg/m³) 속에서 \(\tfrac14R\)과 전자의 \((mc/\hbar)^2\)을 견주어라. 질량을 얼마나 바꾼 것과 같은가?</p>
+      <p><b>풀이.</b> 압력을 무시하면 \(R = 8\pi G\rho/c^2 = 1.866\times10^{-23}\) m⁻²이고 \(\tfrac14R = 4.67\times10^{-24}\) m⁻²이다(<a href="ch06.html#ex-curvature-of-water">6장의 물이 만드는 곡률</a>의 절반). 전자는 \(mc/\hbar = 1/(3.862\times10^{-13}\ \text m)\)이므로 \((mc/\hbar)^2 = 6.71\times10^{24}\) m⁻²이다. 비는 \(7.0\times10^{-49}\)이고, 질량으로는 그 절반의 비율로 커진 것과 같다.</p>
+      <p><b>확인.</b> \(R\)과 \((mc/\hbar)^2\)이 견줄 만하려면 곡률 반지름이 전자의 콤프턴 파장만큼 짧아야 한다.</p>
+      <p><b>어디에 쓰이나.</b> 이 항은 실험실에서는 없는 것과 같지만 계수를 마음대로 고를 수 없다는 것이 중요하다. 스칼라 장의 \(\xi R\varphi^2\)에서 \(\xi\)는 등가 원리가 정하지 않는 수였다(<a href="ch04.html#prob-conformal-coupling">4장의 등각 결합</a>). 1차인 디랙 작용에는 그런 여지가 없고, 제곱하면 \(\tfrac14\)이 저절로 나온다.</p>
+    </div>
+    <p>짧은 파장에서는 <a href="ch04.html#eq-geometric-optics-null">4장의 기하 광학</a>과 같은 길을 간다. \(\psi = \zeta\,e^{i\Theta}\)로 놓고 위상 \(\Theta\)가 진폭 \(\zeta\)와 계량보다 훨씬 빨리 변한다고 하자. \(p_\mu = \partial_\mu\Theta\)라 하면 \((-\nabla^2 + \tfrac14R + m^2)\psi = 0\)의 큰 항부터 차례로</p>
+    <div class="formula" id="eq-electron-geometric-optics">\[ \begin{aligned} p_\mu p^\mu &= -m^2 \\ 2p^\mu\nabla_\mu\zeta + (\nabla_\mu p^\mu)\,\zeta &= 0 \end{aligned} \]</div>
+    <p>이다. 첫 줄을 미분하면 \(p^\mu\nabla_\mu p_\nu = 0\)이므로 전자는 측지선을 간다. 둘째 줄에서 \(\zeta = \sqrt n\,\xi\)로 크기를 떼고 \(\nabla_\mu(np^\mu) = 0\)으로 두면 \(p^\mu\nabla_\mu\xi = 0\)이다. 스핀의 상태 \(\xi\)는 측지선을 따라 평행 이동한다. \(\tfrac14R\)은 그다음 차수에서야 들어온다. 스핀이 있는 입자도 이 차수에서는 사과와 똑같이 떨어진다.</p>
+    <div class="box ex" id="ex-neutron-gravity-phase"><div class="box-h">중성자 간섭계와 중력의 위상</div>
+      <p>파장 \(\lambda\)의 중성자 빔을 위아래로 떨어진 두 길로 보냈다가 합친다. 두 길이 둘러싼 연직 면의 넓이가 \(A\)일 때 위상차를 구하라. \(\lambda = 1.4\) Å, \(A = 10\) cm²(1975년 실험을 본뜬 어림값)이면 얼마인가?</p>
+      <p><b>풀이.</b> 위상은 \(\int p_\mu\,dx^\mu/\hbar\)이고, 정지한 장이라 에너지는 두 길에서 같다. 느린 입자의 에너지 \(p^2/(2m_{\mathrm n}) + m_{\mathrm n}g_{\mathrm n}z\)가 일정하므로 높이 \(z\)의 수평 길에서 \(\delta p = -m_{\mathrm n}^2g_{\mathrm n}z/p\)다. 길이 \(l\)을 곱하고 \(lz = A\), \(p = h/\lambda\)를 쓴다.</p>
+      <div class="formula" id="eq-neutron-gravity-phase">\[ \Delta\Theta = -\frac{m_{\mathrm n}^2g_{\mathrm n}A}{\hbar p} = -\frac{2\pi m_{\mathrm n}^2g_{\mathrm n}\lambda A}{h^2} \]</div>
+      <p>\(m_{\mathrm n} = 1.675\times10^{-27}\) kg을 넣으면 크기가 55 rad, 거의 아홉 바퀴다.</p>
+      <p><b>확인.</b> 간섭계를 눕혀 가면 연직 면의 넓이가 줄어 위상차도 0으로 간다. 그동안 무늬가 아홉 번 가까이 밝았다 어두워진다. \(\hbar \to 0\)이면 위상은 끝없이 커지지만 길은 그대로다.</p>
+      <p><b>어디에 쓰이나.</b> 이 차수에서는 스핀이 나오지 않았다. 접속 항 \(\omega_{\mu ab}\gamma^a\gamma^b\)이 하는 일은 각속도가 \(g_{\mathrm n}v/c^2\)쯤인 스핀의 회전이고, 이 빔(\(v = 2.8\) km/s)에서는 초당 \(10^{-13}\) rad의 크기다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 8.8 -->
+  <section id="s8">
+    <h2>구면 위의 디랙 연산자</h2>
+    <p>중력의 양자 이론을 점근적 안전성으로 다루는 사람들은 대부분의 계산을 \(S^4\) 위에서 한다. 상수 곡률이라 고윳값을 낱낱이 알 수 있기 때문이다. 표준 모형의 쿼크와 렙톤이 중력 상수의 흐름을 어느 쪽으로 미는지도 거기서 계산한다. 그 재료가 \(S^4\) 위 디랙 연산자의 고윳값과 겹침수다. 구면의 스피너라면 까다로운 특수 함수가 나올 것 같지만, 그럴 필요가 없다. 어디서나 길이가 같은 특별한 스피너 네 개를 찾고 나면 나머지는 스칼라 조화 함수의 개수를 세는 일이 된다.</p>
+
+    <h3 id="s8-euclidean">유클리드 부호의 디랙 작용</h3>
+    <p>7장의 <a href="ch07.html#eq-euclidean-rotation-rule">유클리드 회전</a> \(t = -it_{\mathrm E}\), \(iS = -S_{\mathrm E}\)를 디랙 작용에 쓴다. \(\gamma_{\mathrm E}^i = -i\gamma^i\), \(\gamma_{\mathrm E}^4 = \gamma^0\)(<a href="../../math-phys-grad/chapters/ch05.html#eq-euclidean-gamma">대학원 수리 5장의 유클리드 감마 행렬</a>)이면 \(i\,dt\,(i\gamma^0\partial_t) = -dt_{\mathrm E}\,\gamma_{\mathrm E}^4\,\partial_{t_{\mathrm E}}\)이고 \(i\gamma^i = -\gamma_{\mathrm E}^i\)이므로 전체가 한 부호로 모인다.</p>
+    <div class="formula" id="eq-euclidean-dirac-action">\[ \begin{aligned} S_{\mathrm E} &= \int d^4x\,\sqrt g\;\bar\psi\,(D + m)\,\psi \\ D &\equiv \gamma_{\mathrm E}^\mu\nabla_\mu \\ \nabla_\mu\psi &= \partial_\mu\psi + \tfrac14\,\omega_{\mu ab}\,\gamma_{\mathrm E}^a\gamma_{\mathrm E}^b\,\psi \end{aligned} \]<div class="where">\(\{\gamma_{\mathrm E}^a, \gamma_{\mathrm E}^b\} = 2\delta^{ab}\). 이 절의 \(D\)는 디랙 연산자다(8.6절의 \(D(\Lambda)\)와 다르다). \(\bar\psi\)는 \(\psi\)와 독립인 변수로 둔다</div></div>
+    <p>\(\gamma_{\mathrm E}^a\)는 에르미트이고 \(\nabla_\mu\)는 부분 적분에서 부호가 바뀌므로 \(D\)는 반에르미트다. 고윳값은 순허수다. \(-D^2 = -\nabla^2 + \tfrac14R\)이고 \(S^4\)에서 \(R = 12/r_0^2 > 0\)이므로 \(D\psi = 0\)인 해는 없다.</p>
+
+    <h3 id="s8-killing">킬링 스피너</h3>
+    <p>스칼라라면 상수 함수가 가장 단순한 출발점이다. 구면의 스피너에서는 \(\nabla_\mu\psi = 0\)이 풀리지 않는다. 식 <a class="ref" href="#eq-lorentzian-spinor-curvature"></a>의 유클리드 꼴에서 \([\nabla_\mu, \nabla_\nu]\psi = \tfrac14R_{ab\mu\nu}\gamma_{\mathrm E}^a\gamma_{\mathrm E}^b\psi\)이고, 반지름 \(r_0\)의 구면에서는 이것이 \(\tfrac1{4r_0^2}[\gamma_{\mathrm E\mu}, \gamma_{\mathrm E\nu}]\psi\)로 0이 아니다. 대신 감마 행렬 하나로 곡률을 지울 수 있다.</p>
+    <div class="formula" id="eq-sphere-killing-spinor">\[ \nabla_\mu\psi_A = \frac i{2r_0}\,\gamma_{\mathrm E\mu}\,\psi_A \]</div>
+    <p>이 식의 해를 <span class="term">킬링 스피너</span> <span class="en">(Killing spinor)</span>라 한다. \(\tilde\nabla_\mu = \nabla_\mu - \tfrac i{2r_0}\gamma_{\mathrm E\mu}\)의 곡률은 \(\tfrac1{4r_0^2}[\gamma_{\mathrm E\mu}, \gamma_{\mathrm E\nu}] + \big(\tfrac i{2r_0}\big)^2[\gamma_{\mathrm E\mu}, \gamma_{\mathrm E\nu}] = 0\)이다. \(S^4\)는 단순 연결이므로 한 점에서 \(\psi_A\)의 값을 아무렇게나 정하면 전체로 하나뿐인 해가 이어진다(<a href="../../math-phys-grad/chapters/ch08.html#thm-flat-connection">대학원 수리 8장의 평탄한 접속</a>). 그래서 해는 넷이고 모든 점에서 일차 독립이다. \(i\gamma_{\mathrm E\mu}\)가 반에르미트라 \(\psi_A^\dagger\psi_B\)는 상수다.</p>
+    <div class="box ex" id="ex-stereographic-killing-spinor"><div class="box-h">입체 사영으로 쓴 킬링 스피너</div>
+      <p>\(r_0 = 1\)인 \(S^4\)에서 \(e^a = \Omega\,\mathrm dx^a\), \(\Omega = 2/(1 + x^2)\)이다. \(\hat x = x_a\gamma_{\mathrm E}^a\)라 할 때 \(\psi = (1 + x^2)^{-1/2}(1 + i\hat x)\psi_0\)(\(\psi_0\)는 상수)가 킬링 스피너임을 보이고 \(D\)의 고윳값을 구하라.</p>
+      <p><b>풀이.</b> \(\partial_b\ln\Omega = -\Omega x_b\)이므로 \(\omega_{ab} = \Omega(x_a\,\mathrm dx^b - x_b\,\mathrm dx^a)\)이고, 접속 항은 \(\tfrac14\Omega[\hat x, \gamma_{\mathrm E}^\mu] = \tfrac12\Omega(x_\mu - \gamma_{\mathrm E}^\mu\hat x)\)다. \(u = (1 + x^2)^{-1/2}\)은 \(\partial_\mu u = -\tfrac12\Omega x_\mu u\)이므로 \(x_\mu\)의 항이 지워지고 다음이 남는다.</p>
+      <div class="formula">\[ \begin{aligned} \nabla_\mu\psi &= u\,\gamma_{\mathrm E}^\mu\big[i - \tfrac12\Omega\,\hat x(1 + i\hat x)\big]\psi_0 \\ &= \tfrac i2\,\Omega\,\gamma_{\mathrm E}^\mu\,\psi \end{aligned} \]</div>
+      <p>둘째 줄에는 \(\hat x^2 = x^2\)과 \(1 - \tfrac12\Omega x^2 = \tfrac12\Omega\)를 썼다. \(\gamma_{\mathrm E\mu} = e^a{}_\mu\gamma_{\mathrm E}^a = \Omega\gamma_{\mathrm E}^\mu\)이므로 식 <a class="ref" href="#eq-sphere-killing-spinor"></a>다. \(\gamma_{\mathrm E}^\mu\)를 곱해 더하면 \(D\psi = \tfrac i2\cdot4\psi = 2i\psi\)다.</p>
+      <p><b>확인.</b> \(\psi^\dagger\psi = u^2\psi_0^\dagger(1 - i\hat x)(1 + i\hat x)\psi_0 = \psi_0^\dagger\psi_0\)로 어디서나 같다. 남극(\(x \to \infty\))에서는 \(\psi \to i(\hat x/|x|)\psi_0\)로 방향에 따라 달라 보이는데, 남극에서 틀 \(e^a\)가 뒤집히며 감기기 때문이고 스피너는 매끄럽다.</p>
+      <p><b>어디에 쓰이나.</b> \(2i\)는 아래 정리의 가장 작은 고윳값이다. <a href="../../math-phys-grad/chapters/ch08.html#prob-dirac-eigenvalue-bound">대학원 수리 8장의 고윳값의 아래 한계</a>에서 등호가 성립하는 경우가 이것이다.</p>
+    </div>
+
+    <h3 id="s8-spectrum">스펙트럼</h3>
+    <div class="box thm" id="thm-dirac-spectrum-s4"><div class="box-h">\(S^4\) 위 디랙 연산자의 스펙트럼</div>
+      <p>반지름 \(r_0\)인 \(S^4\)에서 \(D = \gamma_{\mathrm E}^\mu\nabla_\mu\)의 고윳값은 \(n = 0, 1, 2, \ldots\)마다 둘씩이고, 부호마다 겹침수가 \(m_n\)이다.</p>
+      <div class="formula" id="eq-dirac-spectrum-s4">\[ \begin{aligned} D\psi &= \pm\,i\,\frac{n + 2}{r_0}\,\psi \\ m_n &= \tfrac23(n + 1)(n + 2)(n + 3) \end{aligned} \]</div>
+    </div>
+    <p>겹침수는 앞 책이 중복도라 부른 것이다. 캄포레시와 히구치는 이 결과를 고유함수까지 구해 얻었다(<a href="https://arxiv.org/abs/gr-qc/9505009">arXiv:gr-qc/9505009</a>의 식 3.34와 3.44). 아래의 증명은 킬링 스피너를 쓰는 베어의 방법(<a href="https://www.jstage.jst.go.jp/article/jmath1948/48/1/48_1_69/_article">J. Math. Soc. Japan 48, 69</a>)을 따른다.</p>
+    <p><b>증명.</b> (1) <i>제곱.</i> 함수 \(f\)와 킬링 스피너 \(\psi_A\)의 곱에 \(D\)를 작용한다. \(\lambda = i/(2r_0)\)로 적으면 \(D\psi_A = 4\lambda\psi_A\)다.</p>
+    <div class="formula" id="eq-dirac-on-product">\[ D(f\psi_A) = (\partial_\mu f)\,\gamma_{\mathrm E}^\mu\psi_A + 4\lambda f\psi_A \]</div>
+    <p>한 번 더 작용할 때 \(\gamma_{\mathrm E}^\mu\gamma_{\mathrm E}^\nu\nabla_\mu\partial_\nu f = \nabla^2f\)와 \(\sum_\mu\gamma_{\mathrm E}^\mu\gamma_{\mathrm E}^\nu\gamma_{\mathrm E\mu} = -2\gamma_{\mathrm E}^\nu\)를 쓰고, \((\partial_\mu f)\gamma_{\mathrm E}^\mu\psi_A\)를 식 <a class="ref" href="#eq-dirac-on-product"></a>으로 없애면</p>
+    <div class="formula" id="eq-shifted-dirac-square">\[ (D - \lambda)^2(f\psi_A) = \Big(\nabla^2f - \frac9{4r_0^2}f\Big)\psi_A \]</div>
+    <p>이다. \(f\)가 차수 \(\ell\)인 조화 함수이면 \(\nabla^2f = -\ell(\ell + 3)f/r_0^2\)이므로(<a href="../../math-phys-grad/chapters/ch21.html#eq-sphere-laplacian-spectrum">대학원 수리 21장의 구면의 스펙트럼</a>) 오른쪽은 \(-(\ell + \tfrac32)^2f\psi_A/r_0^2\)이다.</p>
+    <p>(2) <i>고윳값.</i> 차수 \(\ell\)의 조화 함수 \(N_\ell\)개와 \(\psi_A\) 넷의 곱이 만드는 공간을 \(V_\ell\)이라 하자. \(\psi_A\)가 점마다 기저이므로 \(V_\ell\)의 차원은 \(4N_\ell\)이고, 조화 함수가 완비이므로 \(V_\ell\)을 모두 모으면 모든 스피너를 얼마든지 가깝게 만든다. \((D - \lambda)^2\)의 값은 \(\ell\)마다 다르고 \(D\)는 \((D - \lambda)^2\)과 교환하므로 \(D\)는 \(V_\ell\)을 \(V_\ell\) 안으로 보낸다. 반에르미트라 대각화되고, 고윳값은 \(\lambda \pm i(\ell + \tfrac32)/r_0\), 곧</p>
+    <div class="formula" id="eq-dirac-split-of-harmonics">\[ D\,\big|_{V_\ell} = \begin{cases} +\,i\,(\ell + 2)/r_0 \\ -\,i\,(\ell + 1)/r_0 \end{cases} \]</div>
+    <p>이다.</p>
+    <p>(3) <i>겹침수.</i> \(\gamma_5\)는 \(\gamma_{\mathrm E}^\mu\) 모두와 반교환하고 공변 미분을 통과하므로 \(D\gamma_5 = -\gamma_5D\)다. 그래서 \(+i\mu\)와 \(-i\mu\)의 겹침수가 같다. \(\pm i(n + 2)/r_0\)의 겹침수를 \(m_n\)이라 하면, \(V_\ell\) 안에서 \(+i(\ell + 2)/r_0\)이 \(m_\ell\)개, \(-i(\ell + 1)/r_0\)이 \(m_{\ell-1}\)개다. \(V_0\)에서는 \(D\psi_A = 2i\psi_A/r_0\)뿐이다.</p>
+    <div class="formula" id="eq-dirac-degeneracy-recursion">\[ \begin{aligned} m_0 &= 4 \\ m_\ell + m_{\ell-1} &= 4N_\ell \\ N_\ell &= \tfrac16(\ell + 1)(\ell + 2)(2\ell + 3) \end{aligned} \]</div>
+    <p>\(N_\ell = 1, 5, 14, 30, \ldots\)이므로 \(m_n = 4, 16, 40, 80, \ldots\)이다. \(m_n = 4\binom{n+3}3\)이면 \(m_\ell + m_{\ell-1} = \tfrac46(\ell + 1)(\ell + 2)\big[(\ell + 3) + \ell\big] = 4N_\ell\)로 점화식을 만족한다. ∎</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 400 310" role="img" style="max-width:500px;margin:0 auto" aria-label="차수 0, 1, 2, 3의 스칼라 조화 함수로 만든 스피너 공간이 각각 두 고윳값으로 갈라진다. 위쪽 고윳값은 2, 3, 4, 5이고 겹침수는 4, 16, 40, 80. 아래쪽은 마이너스 2, 마이너스 3, 마이너스 4이고 겹침수는 한 칸 왼쪽 위쪽의 값과 같다"><defs><marker id="f0805-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="46" y1="150" x2="388" y2="150" class="s-line" style="stroke-width:1.2"/><line x1="50" y1="277.2" x2="50" y2="13.2" class="s-line" style="stroke-width:1.4" marker-end="url(#f0805-d)"/><line x1="46" y1="102" x2="50" y2="102" class="s-line" style="stroke-width:1.4"/><text x="41" y="106" class="t-dim" text-anchor="end">2</text><line x1="46" y1="78" x2="50" y2="78" class="s-line" style="stroke-width:1.4"/><text x="41" y="82" class="t-dim" text-anchor="end">3</text><line x1="46" y1="54" x2="50" y2="54" class="s-line" style="stroke-width:1.4"/><text x="41" y="58" class="t-dim" text-anchor="end">4</text><line x1="46" y1="30" x2="50" y2="30" class="s-line" style="stroke-width:1.4"/><text x="41" y="34" class="t-dim" text-anchor="end">5</text><line x1="46" y1="198" x2="50" y2="198" class="s-line" style="stroke-width:1.4"/><text x="41" y="202" class="t-dim" text-anchor="end">−2</text><line x1="46" y1="222" x2="50" y2="222" class="s-line" style="stroke-width:1.4"/><text x="41" y="226" class="t-dim" text-anchor="end">−3</text><line x1="46" y1="246" x2="50" y2="246" class="s-line" style="stroke-width:1.4"/><text x="41" y="250" class="t-dim" text-anchor="end">−4</text><line x1="68" y1="102" x2="116" y2="102" class="s-acc" style="stroke-width:3.4"/><line x1="92" y1="105" x2="92" y2="150" class="s-line" style="stroke-width:1" stroke-dasharray="2 4"/><line x1="148" y1="78" x2="196" y2="78" class="s-acc" style="stroke-width:3.4"/><line x1="148" y1="198" x2="196" y2="198" class="s-acc2" style="stroke-width:3.4"/><line x1="172" y1="81" x2="172" y2="195" class="s-line" style="stroke-width:1" stroke-dasharray="2 4"/><line x1="228" y1="54" x2="276" y2="54" class="s-acc" style="stroke-width:3.4"/><line x1="228" y1="222" x2="276" y2="222" class="s-acc2" style="stroke-width:3.4"/><line x1="252" y1="57" x2="252" y2="219" class="s-line" style="stroke-width:1" stroke-dasharray="2 4"/><line x1="308" y1="30" x2="356" y2="30" class="s-acc" style="stroke-width:3.4"/><line x1="308" y1="246" x2="356" y2="246" class="s-acc2" style="stroke-width:3.4"/><line x1="332" y1="33" x2="332" y2="243" class="s-line" style="stroke-width:1" stroke-dasharray="2 4"/><line x1="112" y1="108" x2="152" y2="192" class="s-line" style="stroke-width:1.2" stroke-dasharray="5 4" marker-end="url(#f0805-d)"/><line x1="192" y1="84" x2="232" y2="216" class="s-line" style="stroke-width:1.2" stroke-dasharray="5 4" marker-end="url(#f0805-d)"/><line x1="272" y1="60" x2="312" y2="240" class="s-line" style="stroke-width:1.2" stroke-dasharray="5 4" marker-end="url(#f0805-d)"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="120" y="107" class="t-acc" text-anchor="start">4</text><text x="92" y="283.2" class="t-math" text-anchor="middle"><tspan font-style="italic">ℓ</tspan> = 0</text><text x="92" y="301.2" class="t-dim" text-anchor="middle">4·1 = 4개</text><text x="200" y="83" class="t-acc" text-anchor="start">16</text><text x="200" y="203" class="t" text-anchor="start">4</text><text x="172" y="283.2" class="t-math" text-anchor="middle"><tspan font-style="italic">ℓ</tspan> = 1</text><text x="172" y="301.2" class="t-dim" text-anchor="middle">4·5 = 20개</text><text x="280" y="59" class="t-acc" text-anchor="start">40</text><text x="280" y="227" class="t" text-anchor="start">16</text><text x="252" y="283.2" class="t-math" text-anchor="middle"><tspan font-style="italic">ℓ</tspan> = 2</text><text x="252" y="301.2" class="t-dim" text-anchor="middle">4·14 = 56개</text><text x="360" y="35" class="t-acc" text-anchor="start">80</text><text x="360" y="251" class="t" text-anchor="start">40</text><text x="332" y="283.2" class="t-math" text-anchor="middle"><tspan font-style="italic">ℓ</tspan> = 3</text><text x="332" y="301.2" class="t-dim" text-anchor="middle">4·30 = 120개</text><text x="58" y="23.2" class="t-dim" text-anchor="start">고윳값 (단위 <tspan font-style="italic">i</tspan>/<tspan font-style="italic">r</tspan><tspan dy="3" font-size="9">0</tspan><tspan dy="-3">)</tspan></text></g></svg>
+      <figcaption><b>그림 8-5.</b> \(S^4\)의 디랙 스펙트럼을 세는 법. 차수 \(\ell\)의 조화 함수 \(N_\ell\)개와 킬링 스피너 네 개의 곱 \(4N_\ell\)개가 \(+(\ell + 2)\)와 \(-(\ell + 1)\)로 갈라진다. 점선 화살표는 부호만 다른 두 고윳값의 겹침수가 같다는 조건이고, 이것으로 차례로 센다.</figcaption>
+    </figure>
+
+    <h3 id="s8-heat">열 대각합으로 검산하기</h3>
+    <p>고윳값을 모두 더한 수와 곡률에서 온 수가 같은지 보자. \(-D^2 = -\nabla^2 + \tfrac14R\)은 <a href="../../math-phys-grad/chapters/ch21.html#def-laplace-type-operator">대학원 수리 21장의 라플라스형 연산자</a>에서 \(E = \tfrac14R\)인 경우이고, 그 장의 열핵 전개가 \(s \to 0\)의 모양을 정한다. 그 장의 <a href="../../math-phys-grad/chapters/ch21.html#prob-dirac-squared-spheres">디랙 연산자의 제곱 문제</a>는 스펙트럼을 받아 \(s^0\)까지 견주었다. 여기서는 증명한 스펙트럼으로 한 차수 더 간다.</p>
+    <div class="box calc" id="calc-dirac-heat-trace-s4"><div class="box-h">\(S^4\): 디랙 연산자의 열 대각합</div>
+      <p>\(r_0 = 1\)에서 \(\operatorname{Tr}e^{sD^2}\)을 \(s\)의 1차까지 구하고, 앞의 두 항을 곡률에서 온 값과 견준다.</p>
+      <p><b>계산.</b> (1) <i>합.</i> \(\nu = n + 2\)로 적으면 두 부호를 합친 겹침수는 \(\tfrac43(\nu - 1)\nu(\nu + 1) = \tfrac43(\nu^3 - \nu)\)이고, \(\nu = 0, 1\)에서 0이다. 그래서 \(\nu = 0\)부터 더해도 된다.</p>
+      <div class="formula">\[ \operatorname{Tr}e^{sD^2} = \tfrac43\sum_{\nu=0}^\infty(\nu^3 - \nu)\,e^{-s\nu^2} \]</div>
+      <p>(2) <i>적분과 보정.</i> 오일러-매클로린 공식은 \(\sum_{\nu=0}^\infty F(\nu) = \int_0^\infty F\,d\nu + \tfrac12F(0) - \tfrac1{12}F'(0) + \tfrac1{720}F'''(0) - \tfrac1{30240}F^{(5)}(0) + \cdots\)이다. \(F = (\nu^3 - \nu)e^{-s\nu^2} = -\nu + (1 + s)\nu^3 - (s + \tfrac12s^2)\nu^5 + \cdots\)에서 적분은 \(\tfrac1{2s^2} - \tfrac1{2s}\), \(F'(0) = -1\), \(F'''(0) = 6(1 + s)\), \(F^{(5)}(0) = -120s + O(s^2)\)이다.</p>
+      <p>(3) <i>모으기.</i> \(s^0\)은 \(\tfrac1{12} + \tfrac1{120} = \tfrac{11}{120}\), \(s^1\)은 \(\tfrac1{120} + \tfrac1{252} = \tfrac{31}{2520}\)이다. \(\tfrac43\)을 곱한다.</p>
+      <div class="formula" id="eq-dirac-heat-trace-s4">\[ \begin{aligned} \operatorname{Tr}e^{sD^2} &= \frac2{3s^2} - \frac2{3s} \\ &\quad + \frac{11}{90} + \frac{31}{1890}\,s + O(s^2) \end{aligned} \]</div>
+      <p>(4) <i>곡률에서.</i> 부피는 \(\tfrac{8\pi^2}3\), 스피너의 성분은 넷, 첫 계수는 \(\tfrac R6 - E = \tfrac R6 - \tfrac R4 = -\tfrac R{12} = -1\)이다. \(\tfrac{8\pi^2/3}{16\pi^2s^2}\cdot4\,(1 - s) = \tfrac2{3s^2} - \tfrac2{3s}\)다.</p>
+      <p class="calc-result"><b>결과.</b> 겹침수 \(4, 16, 40, 80\)에서 \(\operatorname{Tr}e^{sD^2} = \tfrac2{3s^2} - \tfrac2{3s} + \tfrac{11}{90} + \tfrac{31}{1890}s + \cdots\)이고, 앞의 두 항이 부피와 \(-R/12\)에서 온 값과 같다.</p>
+      <p><b>확인.</b> \(s = 0.01\)에서 \(6666.667 - 66.667 + 0.122 = 6600.122\)다. 겹침수의 \(\tfrac23\)이 \(\tfrac13\)이었다면 첫 항부터 절반이 되어 부피와 맞지 않는다. 고윳값이 \(n + 1\)이었다면 \(s^{-3/2}\) 항이 생긴다. 경계가 없는 4차원에서는 나올 수 없는 항이다.</p>
+    </div>
+    <div class="box code" id="code-dirac-heat-trace-s4" data-run="python" data-packages="mpmath" data-check="calc-dirac-heat-trace-s4 eq-dirac-spectrum-s4 eq-dirac-heat-trace-s4">
+      <div class="box-h">겹침수를 세고 열 대각합을 더하기</div>
+      <p>식 <a class="ref" href="#eq-dirac-degeneracy-recursion"></a>의 점화식만으로 겹침수를 만들어 합을 직접 더한다. 두 항을 뺀 나머지가 \(\tfrac{11}{90} + \tfrac{31}{1890}s\)로 가는지 본다. 넓히기는 다른 차원이다. 고윳값 \(\pm i(n + \tfrac d2)\), 겹침수 \(2^{\lfloor d/2\rfloor}\binom{n+d-1}n\)(<a class="ref" href="#prob-dirac-spectrum-any-dimension"></a>)을 2차원에서 7차원까지 넣고, 세 점의 \(s\)에서 \(s \to 0\)으로 이어 부피와 \(-R/12\)를 꺼낸다.</p>
+      <pre><code class="language-python">from math import comb
+import mpmath as mp
+mp.mp.dps = 20
+
+# 1) 손 계산 8.3: 겹침수를 점화식 m_l = 4 N_l - m_(l-1)로 만든다
+N = lambda l: comb(l + 4, 4) - (comb(l + 2, 4) if l &gt;= 2 else 0)
+m = [4]                                  # N_l: S^4의 스칼라 조화 함수
+for l in range(1, 400):
+    m.append(4*N(l) - m[-1])
+assert m[:4] == [4, 16, 40, 80]
+assert all(3*m[n] == 2*(n + 1)*(n + 2)*(n + 3) for n in range(400))
+
+def trace(s, mult, shift):               # Tr exp(-s D^2), 부호 둘
+    return mp.fsum(2*k*mp.exp(-s*(n + shift)**2)
+                   for n, k in enumerate(mult))
+
+c0, c1 = mp.mpf(11)/90, mp.mpf(31)/1890
+assert mp.almosteq(c0, mp.mpf(4)/3*(mp.zeta(-3) - mp.zeta(-1)))
+print("    s     Tr exp(-s D^2)   minus 2 terms   11/90 + 31s/1890")
+for s in map(mp.mpf, ("0.02", "0.01", "0.005")):
+    f = trace(s, m, 2)
+    rest = f - 2/(3*s**2) + 2/(3*s)
+    assert abs(rest - c0 - c1*s) &lt; 0.01*s**2
+    print(f"{float(s):.3f} {mp.nstr(f, 12):&gt;18} {float(rest):14.6f}"
+          f" {float(c0 + c1*s):18.6f}")
+
+# 2) 넓히기: 반지름 1인 S^d. 앞의 두 계수와 부피, -R/12
+print(" d  rank   a0/(rank Vol)   a1/a0    -R/12")
+for d in range(2, 8):
+    rank = 2**(d//2)
+    mult = [rank*comb(n + d - 1, n) for n in range(600)]
+    vol = 2*mp.pi**((d + 1)/mp.mpf(2)) / mp.gamma((d + 1)/mp.mpf(2))
+    g = lambda s: (4*mp.pi*s)**(mp.mpf(d)/2)*trace(s, mult, mp.mpf(d)/2)
+    s = mp.mpf("0.0005")
+    u, v, w = g(s), g(2*s), g(3*s)       # 2차식을 지나게 s -&gt; 0으로
+    a0, a1 = 3*u - 3*v + w, (-5*u + 8*v - 3*w)/(2*s)
+    assert abs(a0/(rank*vol) - 1) &lt; 1e-6
+    assert abs(a1/a0 + mp.mpf(d*(d - 1))/12) &lt; 1e-4
+    print(f"{d:2d} {rank:4d} {float(a0/(rank*vol)):14.6f}"
+          f" {float(a1/a0):11.4f} {-d*(d - 1)/12:8.4f}")</code></pre>
+      <pre class="code-out"><code>    s     Tr exp(-s D^2)   minus 2 terms   11/90 + 31s/1890
+0.020      1633.45588579       0.122552           0.122550
+0.010      6600.12238679       0.122387           0.122386
+0.005      26533.4556377       0.122304           0.122304
+ d  rank   a0/(rank Vol)   a1/a0    -R/12
+ 2    2       1.000000     -0.1667  -0.1667
+ 3    2       1.000000     -0.5000  -0.5000
+ 4    4       1.000000     -1.0000  -1.0000
+ 5    4       1.000000     -1.6667  -1.6667
+ 6    8       1.000000     -2.5000  -2.5000
+ 7    8       1.000000     -3.5000  -3.5000</code></pre>
+      <p class="code-note">표의 마지막 두 열이 \(s^2\)의 크기로 가까워진다. 둘째 표의 \(a_1/a_0 = -d(d - 1)/12\)은 \(R = d(d - 1)\)인 단위 구면에서 \(\tfrac R6 - \tfrac R4\)다. 홀수 차원에서도 맞으므로 겹침수의 공식과 고윳값의 \(\tfrac d2\)를 따로 확인한 셈이다.</p>
+    </div>
+    <p>스칼라 장의 첫 계수는 \(+\tfrac R6\)이고 디랙 장은 성분마다 \(-\tfrac R{12}\)다. \(\tfrac14R\) 때문에 부호가 뒤집혔다. 여기에 페르미온의 1루프가 반대 부호로 들어간다는 사실(『양자장론』 8장)이 더해져 중력 상수의 흐름에 주는 몫이 정해진다. \(S^4\)는 <a href="ch11.html#thm-euclidean-de-sitter-sphere">더시터르 공간을 유클리드로 돌린 것</a>이기도 하므로, 이 스펙트럼은 급팽창하는 우주의 전자에도 쓰인다.</p>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>유한한 성분의 좌표 변환 규칙은 한 바퀴 회전에서 제자리로 돌아오므로 스피너를 옮길 수 없다. 스피너는 사건마다 놓은 정규직교 틀에 대해 적는다. \(g_{\mu\nu} = \eta_{ab}\,e^a{}_\mu e^b{}_\nu\)이고, 틀을 바꿀 자유가 국소 로런츠 변환이다.</li>
+      <li>스핀 접속은 이웃한 틀의 어긋남이다. \(\omega^i{}_0(E_0)\)는 관측자의 가속도, \(\omega^i{}_0(E_j)\)는 이웃의 상대 속도다. \(\omega_{ab} = -\omega_{ba}\)이므로 \(\omega^0{}_i = +\omega^i{}_0\)이다.</li>
+      <li>\(0 = \mathrm de^a + \omega^a{}_b\wedge e^b\)로 \(\omega\)를 풀고 \(R^a{}_b = \mathrm d\omega^a{}_b + \omega^a{}_c\wedge\omega^c{}_b\)로 곡률을 얻는다. 팽창하는 우주에서 \(\omega^i{}_0 = \dot a\,\mathrm dx^i\), \(R^i{}_0 = (\ddot a/a)\,e^0\wedge e^i\), \(R^i{}_j = (\dot a^2/a^2)\,e^i\wedge e^j\)다.</li>
+      <li><b>\(S[e, \omega] = \tfrac1{32\pi G}\int\varepsilon_{abcd}\,e^a\wedge e^b\wedge(R^{cd} - \tfrac\Lambda6e^c\wedge e^d)\)</b>에서 \(\omega\)의 변분은 비틀림 0을, \(e\)의 변분은 아인슈타인 방정식을 준다. \(\varepsilon_{0123} = +1\)이고 \(\varepsilon_{abcd}\,e^a\wedge e^b\wedge R^{cd} = 2R\,\mathrm{vol}\)이다.</li>
+      <li>\(\{\gamma^a, \gamma^b\} = -2\eta^{ab}\)에서 \(\nabla_\mu\psi = \partial_\mu\psi - \tfrac14\omega_{\mu ab}\gamma^a\gamma^b\psi\), \(S_{\mathrm D} = \int d^4x\,e\,\bar\psi(i\gamma^\mu\nabla_\mu - m)\psi\)다. 팽창하는 우주에서 정지한 전자는 \(\psi \propto a^{-3/2}e^{-imt}\)이고 \(T_{00} \propto a^{-3}\)이다.</li>
+      <li>\((\gamma^\mu\nabla_\mu)^2 = -\nabla^2 + \tfrac14R\)이다. \(\tfrac14\)은 고를 수 있는 수가 아니다. 짧은 파장의 전자는 측지선을 가고 스핀은 평행 이동한다.</li>
+      <li>\(S^4\)에서 \(D = \gamma_{\mathrm E}^\mu\nabla_\mu\)의 고윳값은 \(\pm i(n + 2)/r_0\), 부호마다 겹침수는 \(\tfrac23(n + 1)(n + 2)(n + 3)\)이다. 열 대각합은 \(\tfrac2{3s^2} - \tfrac2{3s} + \tfrac{11}{90} + \cdots\)(\(r_0 = 1\))이고 첫 계수는 성분마다 \(-\tfrac R{12}\)다.</li>
     </ol>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>14장(최소 결합된 물질)은 디랙 장 \(N_{\mathrm D}\)개가 중력 상수와 우주 상수의 흐름에 주는 몫을 \(S^4\)에서 구한다. 거기 들어가는 연산자가 <a class="ref" href="#thm-lichnerowicz-lorentzian"></a>의 유클리드 꼴 \(-\nabla^2 + \tfrac14R\)이고, 그 고윳값과 겹침수가 <a class="ref" href="#thm-dirac-spectrum-s4"></a>이다. 양자 중력의 계산에서 디랙 장이 있으면 계량의 요동 \(h_{\mu\nu}\)를 사다리꼴의 요동으로 바꾸어야 하고, 그때 <a class="ref" href="#prob-symmetric-tetrad-expansion"></a>의 전개를 쓴다.</p></div>
+    <div class="callout deep" data-later="qft"><strong>다음에 쓰이는 곳: 『양자장론』</strong><p>8장(페르미온 경로적분)은 디랙 연산자의 행렬식을 구하고, 21장(이상)은 \(\gamma_5\)를 넣은 열 대각합 \(\operatorname{Tr}\gamma_5\,e^{sD^2}\)을 센다. 이 장의 \(S^4\)에서는 \(D\gamma_5 = -\gamma_5D\)가 고윳값을 부호만 다른 짝으로 묶고 0인 고윳값이 없어 그 수가 0이다. 게이지 장이 있으면 0이 아닐 수 있고, 그것이 카이랄 이상이다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 좌표를 \(x' = 2x\)로 바꾸고 틀 \(e^a\)는 그대로 두었다. 스피너의 네 성분은?</p><div class="opts">
+        <button class="opt">모두 \(\sqrt2\)배가 된다</button>
+        <button class="opt" data-correct>변하지 않는다</button>
+        <button class="opt">\(D(\Lambda)\)만큼 돌아간다</button>
+        <button class="opt">좌표의 야코비 행렬이 로런츠 행렬이 아니라 정할 수 없다</button>
+      </div><div class="quiz-exp">스피너의 성분은 틀에 대해 적은 것이라 좌표 변환에서는 스칼라다. 바뀌는 것은 \(e^a{}_\mu\)의 \(\mu\)쪽 성분이다.</div></div>
+      <div class="quiz-q"><p>2. 팽창하는 우주에서 \(\omega^0{}_1 = -\omega^1{}_0\)으로 잘못 썼다. 결과의 어디가 틀리는가?</p><div class="opts">
+        <button class="opt">\(R^1{}_0\)의 부호</button>
+        <button class="opt">\(\mathrm de^1 + \omega^1{}_0\wedge e^0 = 0\)이 깨진다</button>
+        <button class="opt" data-correct>\(R^1{}_2\)의 부호. 공간이 음의 곡률처럼 보인다</button>
+        <button class="opt">틀리지 않는다. 부호는 약속이다</button>
+      </div><div class="quiz-exp">\(R^1{}_2 = \omega^1{}_0\wedge\omega^0{}_2\)에 \(\omega^0{}_2\)가 들어 있다. \(R^1{}_0 = \mathrm d\omega^1{}_0\)에는 \(\omega^0{}_i\)가 나오지 않는다.</div></div>
+      <div class="quiz-q"><p>3. 지표에 서 있는 실험실의 틀에서 \(\omega^3{}_0(E_0) = g_{\mathrm n} \ne 0\)이다(3은 위쪽). 이것으로 시공간이 굽었다고 말할 수 있는가?</p><div class="opts">
+        <button class="opt">그렇다. 평평하면 \(\omega = 0\)이다</button>
+        <button class="opt" data-correct>아니다. 떨어지는 틀을 고르면 그 자리에서 없앨 수 있다</button>
+        <button class="opt">그렇다. 스핀 접속은 텐서다</button>
+        <button class="opt">아니다. \(E_0\)방향의 성분은 언제나 0으로 놓을 수 있는 약속이다</button>
+      </div><div class="quiz-exp">로켓의 틀에서도 같은 값이 나오지만 그 시공간은 평평하다. 굽음은 \(R^a{}_b\)를 보아야 안다.</div></div>
+      <div class="quiz-q"><p>4. 1차 형식의 작용에서 비틀림이 0이라는 것은 어디서 왔는가?</p><div class="opts">
+        <button class="opt">접속의 정의에 들어 있다</button>
+        <button class="opt">\(\omega_{ab} = -\omega_{ba}\)에서 따라 나온다</button>
+        <button class="opt">\(e\)에 대한 변분</button>
+        <button class="opt" data-correct>\(\omega\)에 대한 변분. 스핀이 있는 물질을 더하면 달라질 수 있다</button>
+      </div><div class="quiz-exp">\(\omega_{ab}\)의 반대칭은 접속이 계량과 맞는다는 조건이고 비틀림과는 따로다. \(\omega\)의 방정식이 \(T^a = 0\)이고, 디랙 장이 있으면 오른쪽이 생긴다.</div></div>
+      <div class="quiz-q"><p>5. \(R = 0\)이지만 굽은 진공(별의 바깥)에서 디랙 연산자의 제곱은?</p><div class="opts">
+        <button class="opt" data-correct>\(-\nabla^2\)이다. 곡률은 \(\nabla_\mu\) 안의 스핀 접속으로만 들어온다</button>
+        <button class="opt">평평한 시공간의 \(-\eta^{\mu\nu}\partial_\mu\partial_\nu\)와 같다</button>
+        <button class="opt">\(-\nabla^2 + \tfrac14R_{abcd}R^{abcd}\)이다</button>
+        <button class="opt">리만 텐서가 남아 정해지지 않는다</button>
+      </div><div class="quiz-exp">리만 텐서는 0이 아니지만 감마 행렬 넷과 묶이면 \(R\)만 남는다. \([\nabla_\mu, \nabla_\nu]\psi\)는 0이 아니므로 스핀은 여전히 조석의 영향을 받는다.</div></div>
+      <div class="quiz-q"><p>6. \(S^4\)에서 \(-D^2\)의 가장 작은 고윳값은 \(4/r_0^2\)이다. \(-\nabla^2\)의 같은 스피너에서의 값은?</p><div class="opts">
+        <button class="opt">0. 가장 낮은 상태는 상수다</button>
+        <button class="opt" data-correct>\(1/r_0^2\)</button>
+        <button class="opt">\(4/r_0^2\)</button>
+        <button class="opt">\(7/r_0^2\)</button>
+      </div><div class="quiz-exp">\(-D^2 = -\nabla^2 + \tfrac14R\)이고 \(\tfrac14R = 3/r_0^2\)이다. \(\nabla_\mu\psi = \tfrac i{2r_0}\gamma_{\mathrm E\mu}\psi\)를 두 번 써도 \(-\nabla^2\psi = 4\cdot\tfrac1{4r_0^2}\psi\)다. 공변 미분이 0인 스피너는 \(S^4\)에 없다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-falling-observer-light" data-level="1"><p>질량 \(M\)인 별의 바깥에서 먼 곳의 에너지가 \(E_\infty\)인 빛이 지름 방향으로 지나간다. 서 있는 관측자가 재는 에너지는 \(E_\infty/\sqrt f\), \(f = 1 - 2GM/r\)이다. (가) 식 <a class="ref" href="#eq-falling-tetrad"></a>의 부스트로, 떨어지는 관측자가 재는 에너지를 안쪽으로 가는 빛과 바깥으로 가는 빛에서 각각 구하라. (나) \(r = 8GM\)과 \(r \to 2GM\)에서 값은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 서 있는 틀에서 \(p^0 = E_\infty/\sqrt f\), \(p^1 = \pm p^0\)(위가 바깥)이다. \(p'^0 = (p^0 + v\,p^1)/\sqrt f = E_\infty(1 \pm v)/f\)이고 \(f = (1 - v)(1 + v)\)이므로 바깥으로 가는 빛은 \(E_\infty/(1 - v)\), 안쪽으로 가는 빛은 \(E_\infty/(1 + v)\)다.</p>
+        <p>(나) \(r = 8GM\)이면 \(v = \tfrac12\)이라 \(2E_\infty\)와 \(\tfrac23E_\infty\)다. 지평선에서 안쪽으로 가는 빛은 \(\tfrac12E_\infty\)로 유한하다. 서 있는 관측자에게는 무한대다. 그 차이는 빛이 아니라 관측자에게 있다. 바깥으로 가는 빛은 지평선에서 먼 곳까지 나온 것이므로 그 자리의 에너지가 커야 하고, 두 관측자 모두에게 발산한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-curved-space-flrw-cartan" data-level="1"><p>(손 계산) 공간이 굽은 우주 \(ds^2 = -dt^2 + a^2\big[dr^2/(1 - kr^2) + r^2d\Omega^2\big]\)에서 \(\omega^a{}_b\)를 식 <a class="ref" href="#eq-diagonal-tetrad-connection"></a>로 적고, \(R^1{}_0\)과 \(R^2{}_1\)을 구하라. 등방성을 써서 \(G_{00}\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(q = \sqrt{1 - kr^2}\)이라 하면 \(h_1 = a/q\), \(h_2 = ar\), \(h_3 = ar\sin\theta\)다. \(\omega^i{}_0 = (\dot a/a)\,e^i\)이고 나머지는</p>
+        <div class="formula">\[ \begin{aligned} \omega^2{}_1 &= q\,\mathrm d\theta \\ \omega^3{}_1 &= q\sin\theta\,\mathrm d\phi \\ \omega^3{}_2 &= \cos\theta\,\mathrm d\phi \end{aligned} \]</div>
+        <p>다. \(R^1{}_0 = \mathrm d\omega^1{}_0 + \omega^1{}_2\wedge\omega^2{}_0 + \omega^1{}_3\wedge\omega^3{}_0\)에서 뒤의 둘은 \(\mathrm d\theta\wedge\mathrm d\theta\), \(\mathrm d\phi\wedge\mathrm d\phi\)라 0이고, \(R^1{}_0 = (\ddot a/q)\,\mathrm dt\wedge\mathrm dr = (\ddot a/a)\,e^0\wedge e^1\)이다. \(R^2{}_1\)에는 \(\mathrm dq = -(kr/q)\,\mathrm dr\)가 들어간다.</p>
+        <div class="formula">\[ \begin{aligned} R^2{}_1 &= \mathrm dq\wedge\mathrm d\theta + \omega^2{}_0\wedge\omega^0{}_1 \\ &= \frac{\dot a^2 + k}{a^2}\,e^2\wedge e^1 \end{aligned} \]</div>
+        <p>\(G_{00}\)은 <a href="ch05.html#eq-sectional-contractions">공간의 세 면의 단면 곡률의 합</a>이므로 \(3(\dot a^2 + k)/a^2\)이고 <a href="ch05.html#eq-flrw-einstein-tensor">5장의 값</a>과 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-kasner-cartan" data-level="2"><p>(손 계산) 방향마다 다르게 팽창하는 우주 \(ds^2 = -dt^2 + \sum_it^{2p_i}(dx^i)^2\)에서 (가) \(\omega^a{}_b\)와 \(R^a{}_b\)를 구하라. (나) 진공 \(R_{ab} = 0\)이 되는 \(p_i\)의 조건은? (다) \((-\tfrac13, \tfrac23, \tfrac23)\)과 \((1, 0, 0)\)을 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(e^i = t^{p_i}\,\mathrm dx^i\)이므로 \(\omega^i{}_0 = p_it^{p_i-1}\,\mathrm dx^i = (p_i/t)\,e^i\)이고</p>
+        <div class="formula">\[ \begin{aligned} R^i{}_0 &= \frac{p_i(p_i - 1)}{t^2}\,e^0\wedge e^i \\ R^i{}_j &= \frac{p_ip_j}{t^2}\,e^i\wedge e^j \end{aligned} \]</div>
+        <p>이다. (나) \(R_{00} = -\sum_ip_i(p_i - 1)/t^2\)이고, \(R_{11} = \big[p_1(p_1 - 1) + p_1(p_2 + p_3)\big]/t^2 = p_1\big(\sum_ip_i - 1\big)/t^2\)이다. 나머지도 같은 꼴이므로 \(\sum_ip_i = 1\)이고 \(\sum_ip_i^2 = 1\)이다. 모두 0인 경우는 평평한 시공간이다.</p>
+        <p>(다) 첫째 것은 \(\sum p_i = 1\), \(\tfrac19 + \tfrac49 + \tfrac49 = 1\)이라 진공이다. \(R^1{}_0 = \tfrac4{9t^2}\,e^0\wedge e^1\), \(R^2{}_3 = \tfrac4{9t^2}\,e^2\wedge e^3\)으로 굽어 있고 \(t \to 0\)에서 발산한다. 두 방향이 늘어나는 동안 한 방향은 줄어든다. 둘째 것도 조건을 만족하지만 \(p_i(p_i - 1)\)과 \(p_ip_j\)가 모두 0이라 평평하다. \(T = t\cosh x^1\), \(X = t\sinh x^1\)으로 바꾸면 민코프스키 계량이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-falling-frame-connection" data-level="2"><p>(손 계산) 떨어지는 틀 \(e^0 = \mathrm dT\), \(e^1 = \mathrm dr + v(r)\,\mathrm dT\), \(e^2 = r\,\mathrm d\theta\), \(e^3 = r\sin\theta\,\mathrm d\phi\)에서 (가) \(\omega^1{}_0\)과 \(\omega^2{}_0\)을 구하고 뜻을 말하라. (나) \(R^1{}_0\)을 구하고 \(v = \sqrt{2GM/r}\)을 넣어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(v' = dv/dr\)로 적는다. \(\mathrm dr = e^1 - v\,e^0\)이므로 \(\mathrm de^1 = v'\,\mathrm dr\wedge\mathrm dT = v'\,e^1\wedge e^0\)이고 \(\mathrm de^0 = 0\)이다. \(\omega^1{}_0 = -v'\,e^1\)이 두 식을 모두 만족한다. \(\mathrm de^2 = \mathrm dr\wedge\mathrm d\theta = \tfrac1r(e^1 - v\,e^0)\wedge e^2\)에서 \(\omega^2{}_0 = -\tfrac vr\,e^2\), \(\omega^2{}_1 = \tfrac1r\,e^2\)이다. \(\omega^a{}_b(E_0) = 0\)이므로 이 사람들은 자유 낙하하고 자도 돌지 않는다. 안쪽으로 가는 속도가 \(-v\)이므로 \(-v'\)은 지름 방향 이웃의 상대 속도이고(\(v' \lt 0\)이라 벌어진다), \(-v/r\)은 옆 사람이 모여드는 빠르기다.</p>
+        <p>(나) \(\omega^1{}_2\wedge\omega^2{}_0\)과 \(\omega^1{}_3\wedge\omega^3{}_0\)은 같은 1-형식이 두 번 나와 0이다.</p>
+        <div class="formula">\[ \begin{aligned} R^1{}_0 &= -v''\,\mathrm dr\wedge e^1 - v'\,\mathrm de^1 \\ &= (v\,v'' + v'^2)\,e^0\wedge e^1 \\ &= \tfrac12(v^2)''\,e^0\wedge e^1 \end{aligned} \]</div>
+        <p>\(\tfrac12v^2 = GM/r\)이면 \(R^1{}_0 = (2GM/r^3)\,e^0\wedge e^1\)이고 \(R^1{}_{010} = -2GM/r^3\)으로 <a class="ref" href="#code-cartan-curvature-forms"></a>의 출력과 같다. 뉴턴 퍼텐셜 \(\Phi = -\tfrac12v^2\)의 2차 미분, 곧 3장의 조석이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-clifford-sign-translation" data-level="2"><p>(부호 옮기기) 어떤 글이 계량 \((+,-,-,-)\), \(\{\tilde\gamma^a, \tilde\gamma^b\} = +2\tilde\eta^{ab}\), 이 책과 같은 정의의 \(\omega^a{}_b\)와 \(R^a{}_{b\mu\nu}\)를 쓰고</p>
+      <div class="formula">\[ \begin{aligned} \nabla_\mu\psi &= \partial_\mu\psi + \tfrac14\tilde\omega_{\mu ab}\tilde\gamma^a\tilde\gamma^b\psi \\ (\tilde\gamma^\mu\nabla_\mu)^2 &= \tilde\nabla^2 - \tfrac14\tilde R \end{aligned} \]</div>
+      <p>라고 적었다. 이 책의 식과 같은 말인지 확인하라. 디랙 방정식은 그 글에서 어떻게 적히는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\tilde\eta^{ab} = -\eta^{ab}\)이므로 \(+2\tilde\eta^{ab} = -2\eta^{ab}\)이고, 위 지수의 행렬은 같은 것을 쓴다. \(\tilde\gamma^a = \gamma^a\)다. 위아래 지수가 하나씩인 \(\omega^a{}_b\)와 \(R^a{}_{b\mu\nu}\)는 계량의 부호와 무관하다. 지수를 내리면 \(\tilde\omega_{ab} = \tilde\eta_{ac}\omega^c{}_b = -\omega_{ab}\)이므로 \(+\tfrac14\tilde\omega_{ab} = -\tfrac14\omega_{ab}\)로 첫 식이 같다.</p>
+        <p>\(R_{bd} = R^a{}_{bad}\)도 같고, 역계량을 한 번 곱한 \(\tilde R = -R\), \(\tilde\nabla^2 = -\nabla^2\)이다. 그러므로 \(\tilde\nabla^2 - \tfrac14\tilde R = -\nabla^2 + \tfrac14R\)이다. \(\gamma^\mu = E_a{}^\mu\gamma^a\)도 같아 디랙 방정식은 두 글에서 모두 \((i\gamma^\mu\nabla_\mu - m)\psi = 0\)이다. \(\tfrac14\)의 부호만 보고 식을 섞어 쓰면 스핀이 거꾸로 돈다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-dirac-conformal-invariance" data-level="2"><p>(가) 대각 계량 \(e^a = h_a\,\mathrm dx^a\)에서 다음을 보여라.</p>
+      <div class="formula" id="eq-dirac-operator-diagonal">\[ \gamma^\mu\nabla_\mu\psi = \sum_a\frac{\gamma^a}{h_a}\Big(\partial_a + \tfrac12\partial_a\ln\prod_{b\ne a}h_b\Big)\psi \]</div>
+      <p>(나) \(e^a = \Omega(x)\,\mathrm dx^a\)에서 \(\psi = \Omega^{-3/2}\chi\)로 두면 질량 없는 디랙 방정식에서 \(\Omega\)가 사라짐을 보여라. (다) 팽창하는 우주에서 이것이 말하는 것은? (→ 『점근적 안전성과 양자 중력』 1장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-diagonal-tetrad-connection"></a>에서 \(\mathrm dx^c\)의 접속 항은 \(-\tfrac12\eta_{cc}\sum_{b\ne c}(\partial_bh_c/h_b)\gamma^c\gamma^b\)다. 앞에 \(\gamma^c/h_c\)를 곱하면 \(\gamma^c\gamma^c = -\eta^{cc}\)이므로 \(+\tfrac12\sum_{b\ne c}(\gamma^b/h_b)\,\partial_b\ln h_c\)다. \(c\)에 대해 더하고 \(b\)로 묶으면 된다.</p>
+        <p>(나) \(h_a\)가 모두 \(\Omega\)이면 셋이 곱해지므로 \(\gamma^\mu\nabla_\mu\psi = \Omega^{-1}\gamma^a(\partial_a + \tfrac32\partial_a\ln\Omega)\psi = \Omega^{-5/2}\gamma^a\partial_a\chi\)다. \(m = 0\)이면 \(\gamma^a\partial_a\chi = 0\)으로 평평한 시공간의 식이다.</p>
+        <p>(다) 등각 시간으로 적은 평평한 우주가 \(\Omega = a\)인 경우다. 질량 없는 페르미온은 팽창을 느끼지 않고 \(\chi\)가 민코프스키 시공간의 해 그대로다. 스칼라 장은 \(\xi = \tfrac16\)을 골라야 그랬지만(<a href="ch04.html#prob-conformal-coupling">4장의 등각 결합</a>) 디랙 장은 고를 것이 없다. 질량이 있으면 \(m\Omega\chi\)가 남아 팽창을 느낀다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-local-lorentz-symmetric-stress" data-level="2"><p>물질의 작용 \(S_{\mathrm m}[e, \psi]\)가 국소 로런츠 변환에서 변하지 않는다고 하자. \(\delta S_{\mathrm m} = \int d^4x\,e\,T_a{}^\mu\,\delta e^a{}_\mu\)로 정한 \(T_{ab} = T_a{}^\mu e_{b\mu}\)가 물질의 방정식을 만족하는 \(\psi\)에서 대칭임을 보여라. 방정식을 쓰지 않으면 무엇이 남는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\delta e^a{}_\mu = \lambda^a{}_b\,e^b{}_\mu\), \(\delta\psi = \hat\lambda\psi\)로 두면 작용은 변하지 않는다. \(\psi\)가 방정식을 만족하면 \(\delta\psi\)의 몫은 0이므로 \(0 = \int d^4x\,e\,T_a{}^\mu\lambda^a{}_be^b{}_\mu = \int d^4x\,e\,T_{ab}\,\lambda^{ab}\)다. \(\lambda^{ab}(x)\)는 자리마다 마음대로인 반대칭 행렬이므로 \(T_{ab} - T_{ba} = 0\)이다.</p>
+        <p>방정식을 쓰지 않으면 반대칭 부분은 \(\psi\)의 방정식에 \(\hat\lambda\psi\)를 곱한 것과 같다. 디랙 장에서는 \(\bar\psi\gamma^a\gamma^b\)와 식 <a class="ref" href="#eq-curved-dirac-equation"></a>의 왼쪽의 곱이다. 7장에서 <a href="ch07.html#thm-diffeomorphism-conservation">좌표 불변성이 보존을 준 것</a>과 같은 논법이고, 좌표 변환이 보존을, 국소 로런츠 변환이 대칭을 맡는다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-torsion-equation-rank" data-level="2"><p>[코드] \(d\)차원의 작용 \(\int\varepsilon_{a_1\cdots a_d}\,e^{a_1}\wedge\cdots\wedge e^{a_{d-2}}\wedge R^{a_{d-1}a_d}\)를 \(\omega\)로 변분해도 식 <a class="ref" href="#eq-torsion-field-equation"></a>가 나온다. 이것을 미지수 \(T^k{}_{cd}\)의 일차 방정식으로 보고, 미지수의 수와 계수(행렬의 랭크)를 \(d = 2, 3, 4, 5\)에서 구하라. 2차원에서 무슨 일이 일어나는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>미지수는 \(d\cdot\tfrac12d(d - 1)\)개다.</p>
+        <pre><code class="language-python">import itertools
+import numpy as np
+
+def torsion_rank(D):
+    """delta^{kmn}_{acd} T^a_{mn} = 0 (m &lt; n, c &lt; d)의 미지수와 계수"""
+    pairs = list(itertools.combinations(range(D), 2))
+    col = {(a, *p): i for i, (a, p) in enumerate(
+        itertools.product(range(D), pairs))}
+    rows = []
+    for k, (c, d) in itertools.product(range(D), pairs):
+        row = np.zeros(len(col))
+        def add(a, m, n, sign):          # sign * T^a_{mn}을 더한다
+            if m != n:
+                row[col[(a, min(m, n), max(m, n))]] += (
+                    sign if m &lt; n else -sign)
+        add(k, c, d, 1)                  # T^k_cd
+        for a in range(D):               # + d^k_d t_c - d^k_c t_d
+            add(a, a, c, k == d)
+            add(a, a, d, -(k == c))
+        rows.append(row)
+    return len(col), np.linalg.matrix_rank(np.array(rows))
+
+for D in (2, 3, 4, 5):
+    n, rank = torsion_rank(D)
+    print(f"D = {D}: unknowns {n:3d}, rank {rank:3d}")</code></pre>
+        <pre class="code-out"><code>D = 2: unknowns   2, rank   0
+D = 3: unknowns   9, rank   9
+D = 4: unknowns  24, rank  24
+D = 5: unknowns  50, rank  50</code></pre>
+        <p>3차원부터는 계수가 미지수의 수와 같아 \(T = 0\)뿐이다. 손으로는 식을 \(k = c\)로 묶은 \((2 - d)\,t_d = 0\)에서 보인다. 2차원에서는 방정식이 항등적으로 0이라 아무것도 정하지 못한다. 2차원의 작용은 \(\int R^{01}\)에 비례하고, 반대칭인 \(\omega\)가 하나뿐이라 \(R^{01} = \mathrm d\omega^{01}\)이 전미분이기 때문이다. 7장의 <a href="ch07.html#thm-gauss-bonnet-no-contribution">가우스-보네 항</a>이 4차원에서 하는 일을 2차원에서는 \(R\)이 한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-symmetric-tetrad-expansion" data-level="2"><p>\(g_{\mu\nu} = \eta_{\mu\nu} + h_{\mu\nu}\)에서 \(e_{a\mu} = \eta_{ab}e^b{}_\mu\)가 대칭이 되게 틀을 고른다. (가) \(e\)를 \(h\)의 2차까지 구하라. (나) \(\det e\)를 2차까지 전개하고 \(\sqrt{-g}\)와 견주어라. (다) 디랙 작용을 \(h\)의 2차까지 전개할 때 이 전개의 2차 항이 필요한 까닭은? (→ 『점근적 안전성과 양자 중력』 14장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 지수 하나를 \(\eta\)로 올린 행렬로 적으면 \(e_{a\mu}\)가 대칭일 때 \(g = \eta\,e^2\)이므로 \(e = (1 + h)^{1/2}\)이다.</p>
+        <div class="formula" id="eq-symmetric-gauge-tetrad">\[ e^a{}_\mu = \delta^a{}_\mu + \tfrac12h^a{}_\mu - \tfrac18h^{a\lambda}h_{\lambda\mu} + O(h^3) \]</div>
+        <p>(나) \(\ln\det e = \tfrac12\operatorname{tr}\ln(1 + h) = \tfrac12h - \tfrac14h_{\mu\nu}h^{\mu\nu}\)(\(h = h^\mu{}_\mu\))이므로</p>
+        <div class="formula">\[ \det e = 1 + \tfrac12h + \tfrac18h^2 - \tfrac14h_{\mu\nu}h^{\mu\nu} \]</div>
+        <p>이고 \(\sqrt{-g}\)의 전개와 같다.</p>
+        <p>(다) 디랙 작용은 계량이 아니라 \(e\)와 \(\omega(e)\)의 함수다. 1차의 \(\tfrac12h\)만 넣으면 \(h^2\)에 비례하는 항 \(-\tfrac18h^2\bar\psi\,\partial\psi\) 꼴이 빠져, \(h\)의 고리에 디랙 장이 붙은 도형의 계수가 틀린다. 배경이 굽었으면 \(\eta\)와 \(\delta\) 자리에 배경의 계량과 사다리꼴이 온다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-matter-heat-coefficients" data-level="2"><p>유클리드 부호의 굽은 배경에 질량 없는 스칼라 장 \(N_{\mathrm S}\)개와 디랙 장 \(N_{\mathrm D}\)개가 있다. 1루프 유효 작용은 스칼라마다 \(\tfrac12\operatorname{Tr}\ln(-\nabla^2)\), 디랙 장마다 \(-\operatorname{Tr}\ln D\)이다(페르미온의 음의 부호는 『양자장론』 8장에서 얻는다. 받아 쓴다). (가) 고윳값이 \(\pm i\mu\)로 짝지어짐을 써서 디랙 장의 몫을 \(-\tfrac12\operatorname{Tr}\ln(-D^2)\)으로 고쳐라. (나) \(\operatorname{Tr}e^{-s\Delta}\)의 전개에서 부피와 \(\int\sqrt g\,R\)에 곱해지는 수를 두 장에서 합쳐라. (→ 『점근적 안전성과 양자 중력』 14장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 한 쌍의 몫은 \(\ln(i\mu) + \ln(-i\mu) = \ln\mu^2\)이고, \(-D^2\)에서는 같은 쌍이 \(2\ln\mu^2\)을 준다. 그래서 \(\operatorname{Tr}\ln D = \tfrac12\operatorname{Tr}\ln(-D^2)\)이다.</p>
+        <p>(나) 두 몫에는 모두 \(\tfrac12\)이 붙고 디랙 장에는 음의 부호와 성분 수 4가 붙는다. 스칼라의 계수는 \(1\)과 \(\tfrac R6\), 디랙 장은 \(4\)와 \(4(-\tfrac R{12}) = -\tfrac R3\)이다.</p>
+        <div class="formula" id="eq-matter-heat-combination">\[ \frac12\Big[(N_{\mathrm S} - 4N_{\mathrm D}) + \frac{s}6(N_{\mathrm S} + 2N_{\mathrm D})\,R\Big] \]</div>
+        <p>이것을 \((4\pi s)^{-2}\int\sqrt g\)와 곱한다. 첫 항은 우주 상수를, 둘째 항은 중력 상수를 민다. 부피의 몫에서는 보손과 페르미온이 반대로 일하지만 \(R\)의 몫에서는 같은 방향이다. 페르미온의 음의 부호와 \(\tfrac16 - \tfrac14\)의 음의 부호가 서로 지워지기 때문이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-torsion-from-spin" data-level="3"><p>1차 형식의 중력 작용에 디랙 작용 \(S_{\mathrm D}[e, \omega, \psi]\)를 더하고 \(\omega\)를 독립으로 둔다. (가) \(\omega\)의 방정식에서 비틀림을 구하라. 식 <a class="ref" href="#eq-symmetric-dirac-lagrangian"></a> 아래의 \(\omega\)항을 쓴다. (나) 비틀림이 물질 바깥으로 퍼지는가? (다) 이 항을 에너지 밀도로 바꾸면 스핀이 모두 정렬된 전자에서 \(\tfrac{3\pi}2G\hbar^2n^2/c^2\)의 크기가 된다고 한다(받아 쓴다). 정지 에너지와 견줄 만해지는 질량 밀도를 어림하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) <a class="ref" href="#thm-first-order-torsion-free"></a>의 증명에서 중력의 몫은 \(\delta S = \tfrac1{16\pi G}\int d^4x\,e\,(T^k{}_{cd} + \delta^k{}_dt_c - \delta^k{}_ct_d)\,\delta\omega_k{}^{cd}\)이다. 디랙 장의 몫은, \(\{\gamma^c, \gamma^a\gamma^b\}\)가 세 지수에 완전히 반대칭일 때만 \(2\gamma^c\gamma^a\gamma^b\)로 남으므로, \(-\tfrac i4\int d^4x\,e\,\delta\omega_{kcd}\,\bar\psi\gamma^{[k}\gamma^c\gamma^{d]}\psi\)다. 완전히 반대칭인 오른쪽은 대각합이 없어 \(t_c = 0\)이고</p>
+        <div class="formula" id="eq-torsion-from-spin">\[ T_{kcd} = 4\pi iG\,\bar\psi\gamma_{[k}\gamma_c\gamma_{d]}\psi \]</div>
+        <p>이다. \(\gamma_5 = i\gamma^0\gamma^1\gamma^2\gamma^3\)으로 쓰면 \(T_{kcd} = -4\pi G\,\varepsilon_{kcdf}\,\bar\psi\gamma^f\gamma_5\psi\)다.</p>
+        <p>(나) 미분이 없는 식이라 \(\psi = 0\)인 곳에서는 \(T = 0\)이다. 퍼지지 않는다.</p>
+        <p>(다) \(\tfrac{3\pi}2G\hbar^2n^2/c^2 = n\,m_{\mathrm e}c^2\)에서 \(n = 2m_{\mathrm e}c^4/(3\pi G\hbar^2) = 2\times10^{81}\) m⁻³이고, 질량 밀도는 \(2\times10^{51}\) kg/m³이다. 물의 \(10^{48}\)배다. 보통의 물질에서는 비틀림이 있든 없든 계산이 달라지지 않는다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-dirac-spectrum-any-dimension" data-level="3"><p>\(S^d\)(\(d \ge 2\))에서 \(\nabla_\mu\psi = +\tfrac i{2r_0}\gamma_{\mathrm E\mu}\psi\)와 \(\nabla_\mu\psi = -\tfrac i{2r_0}\gamma_{\mathrm E\mu}\psi\)의 해는 각각 \(2^{\lfloor d/2\rfloor}\)개다. 홀수 차원에는 모든 \(\gamma_{\mathrm E}^\mu\)와 반교환하는 행렬이 없다. 두 종류를 함께 써서 \(D\)의 고윳값이 \(\pm i(n + \tfrac d2)/r_0\)이고 부호마다 겹침수가 \(2^{\lfloor d/2\rfloor}\binom{n+d-1}n\)임을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>첫째 종류의 \(\psi_A\)로 본문의 계산을 되풀이한다. \(\sum_\mu\gamma_{\mathrm E}^\mu\gamma_{\mathrm E}^\nu\gamma_{\mathrm E\mu} = (2 - d)\gamma_{\mathrm E}^\nu\)이므로 \(\lambda = \tfrac i{2r_0}\)로</p>
+        <div class="formula">\[ \begin{aligned} &(D - \lambda)^2(f\psi_A) \\ &\; = \Big(\nabla^2f - \frac{(d - 1)^2}{4r_0^2}f\Big)\psi_A \end{aligned} \]</div>
+        <p>이고, \(\nabla^2f = -\ell(\ell + d - 1)f/r_0^2\)을 넣으면 오른쪽은 \(-(\ell + \tfrac{d-1}2)^2/r_0^2\)배다. 고윳값은 \(+i(\ell + \tfrac d2)/r_0\)이거나 \(-i(\ell + \tfrac d2 - 1)/r_0\)이다. 둘째 종류로는 두 부호가 모두 뒤집힌다.</p>
+        <p>\(r = 2^{\lfloor d/2\rfloor}\), \(\pm i(n + \tfrac d2)/r_0\)의 겹침수를 \(m_n^\pm\)라 하자. 첫째 종류에서 \(m_\ell^+ + m_{\ell-1}^- = rN_\ell\), 둘째 종류에서 \(m_\ell^- + m_{\ell-1}^+ = rN_\ell\)이다. \(\ell = 0\)에서 \(D\psi_A = \pm\tfrac{id}{2r_0}\psi_A\)이므로 \(m_0^+ = m_0^- = r\)이고, 두 식이 같은 꼴이라 차례로 \(m_n^+ = m_n^-\)다. 구면의 조화 함수는 \(N_\ell = \binom{\ell+d}d - \binom{\ell+d-2}d\)개이고, 파스칼의 규칙을 두 번 쓰면 \(\binom{\ell+d-1}{d-1} + \binom{\ell+d-2}{d-1}\)과 같다. 그러므로 \(m_n = r\binom{n+d-1}{d-1}\)이 점화식을 만족하고, \(\binom{n+d-1}{d-1} = \binom{n+d-1}n\)이다.</p>
+        <p>\(d = 2\)이면 \(2(n + 1)\), \(d = 4\)이면 \(4\binom{n+3}3\)이다. <a class="ref" href="#code-dirac-heat-trace-s4"></a>의 둘째 표가 이 식의 검산이다.</p>
+      </details>
     </div>
   </section>
 </main>

@@ -143,7 +143,7 @@
 | EHT, M87* I, arXiv:1906.11238 (ApJ 875, L1 (2019)) | 고리 지름 \(42 \pm 3\) μas, 질량 \((6.5 \pm 0.7)\times10^9\,M_\odot\) | 10 |
 
 - **초록에 없는 값은 확인 필요입니다**: M87*까지의 거리(8절은 16.8 Mpc를 넣어 계산), PSR B1913+16의 궤도 주기와 이심률(8절은 0.322997448918일, 0.6171340을 넣음), 수성의 궤도 요소, GPS 궤도 반지름, 파운드-레브카 실험의 높이와 정밀도, 카시니의 \(\gamma - 1\), 태양 가장자리 빛의 휨의 측정 정밀도. 집필자가 원문이나 Will의 개설에서 확인하고, 확인되지 않으면 숫자를 빼고 무엇을 시험했는지만 적습니다.
-- 2026년 이후의 새 관측은 이 책의 범위가 아닙니다. 최근 1년 안의 연구를 다루는 장은 없습니다.
+- 2026년 이후의 새 관측은 이 책의 범위가 아닙니다. 예외로 11장 6절은 허블 상수와 암흑 에너지의 2025~2026년 논문을 arXiv 판과 함께 인용합니다(초록과 대조함, 2027-01-01). 최근 1년 안의 연구를 다루는 장은 없습니다.
 
 ### 1-6. 이 책이 넘기는 주제
 
@@ -156,7 +156,7 @@
 | 게이지 고정한 헤세의 대각합, 열핵 계산, β 함수 | `asymptotic-safety` 7~9장 | 14장이 연산자까지. 대각합은 하지 않음 |
 | \(f(R)\) 흐름 방정식 | `asymptotic-safety` 11·12장 | 7장이 장 방정식, 14장이 구면 위 2차 변분 |
 | 로런츠 부호의 흐름, ADM 엽층 위의 흐름 | `asymptotic-safety` 18장 | 15장이 고전 3+1 분해 |
-| 평평한 시공간의 장론, 로런츠 대칭의 표현, 중력자의 산란 | `qft` | 2장과 12장이 고전 장까지 |
+| 평평한 시공간의 장론, 로런츠 대칭의 표현, 중력자의 산란 | `qft`(중력자는 `asymptotic-safety` 4장) | 2장과 12장이 고전 장까지 |
 | 우주론적 섭동, CMB, 급팽창의 요동 | 책이 정해지지 않음 | 11장에서 진술(C) |
 | 수치 상대론, 포스트뉴턴 전개, 중력파 파형 | 책이 정해지지 않음 | 13장에서 사중극 근사까지 |
 
@@ -718,7 +718,7 @@ assert np.allclose(g, [[4, 2], [2, 2]])
 | **08 사다리꼴 형식과 스피너** | `asymptotic-safety` (14), `qft` | 사다리꼴, 스핀 접속, 굽은 시공간의 디랙 작용, 리히네로비츠 공식, \(S^4\)의 디랙 스펙트럼 | 페르미온이 흐름에 주는 몫은 `asymptotic-safety` 14장 |
 | 09·10 슈바르츠실트, 블랙홀 | `black-holes` (전체), `asymptotic-safety` (20) | 계량, 지평선, 크러스컬 좌표, 표면 중력, 유클리드 주기 | 펜로즈 도형, 호킹 복사의 유도, 역학 법칙의 증명은 `black-holes` |
 | 11 우주론 | `asymptotic-safety` (20), `black-holes` | FLRW, 프리드만 방정식, 더시터르와 유클리드 \(S^4\) | 흐르는 \(G\), \(\Lambda\)로 고친 우주론은 `asymptotic-safety` 20장 |
-| 12 선형 중력 | `qft`, `asymptotic-safety` (8) | 피르츠-파울리 작용, 게이지 변환, 더돈더르 게이지, 자유도 세기, 평평한 배경의 전파 인자 | 중력자의 양자화와 산란은 `qft` |
+| 12 선형 중력 | `asymptotic-safety` (4, 8) | 피르츠-파울리 작용, 게이지 변환, 더돈더르 게이지, 자유도 세기, 평평한 배경의 전파 인자 | 중력자의 양자화와 산란은 `asymptotic-safety` 4장 |
 | 13 중력파 | — (이 책에서 끝남) | | |
 | **14 배경 위의 섭동 전개** | `asymptotic-safety` (2, 7, 8, 9, 11, 12) | \(g = \bar g + h\), 2차 변분, 게이지 고정과 유령 연산자, 요크 분해와 야코비안, 블록으로 나눈 헤세, \(f(R)\)의 2차 변분 | 배경장 방법과 그 대칭의 논의, 자름 함수, 대각합, β 함수는 `asymptotic-safety`. **그 책 8장은 이 장의 식을 다시 유도하지 않고 링크** |
 | **15 ADM 형식** | `asymptotic-safety` (18), `black-holes`, `cm-grad` (13) | 3+1 분해, 외재 곡률, ADM 작용, 구속 조건, 미니슈퍼스페이스 | 엽층 위의 흐름은 `asymptotic-safety` 18장. 구속계의 일반론은 `cm-grad` 13장 |
@@ -1345,6 +1345,14 @@ def scalar(g, Ric, simp=sp.simplify):
 - 2027-01-01, 6장: 구속 조건은 위 지수 \(G^{t\nu}\)로 진술합니다. 비기는 반지름 \(r_\Lambda\), 가우스 곡률 \(K_{\mathrm G}\), 구속의 어긋남 \(\mathcal C\), 자유도 \(N\). `calc-vacuum-energy-numbers`의 짝 코드는 `code-vacuum-energy-scales`입니다.
 - 2027-01-01, 5장(검토 반영): \(\Upsilon_\mu = \partial_\mu\ln\Omega\), 측지선 족의 이름표 \(\zeta\)(9장의 \(\zeta = e^\Phi\)와 다름).
 - 2027-01-01, 6장(검토 반영): 멈춘 먼지의 부피가 느는 비율 \(\vartheta\)(\(= 3H\)), 구속의 어긋남 \(\mathcal C = E_{tt}\), \(\mathcal C_i = E_{ti}\).
+- 2027-01-01, 7장: 먼지의 축소 작용에서 변분할 때 고정하는 \(\rho\)는 좌표 부피마다의 질량입니다. 비선형 등각 공식은 \(\ln\Omega\)로 유도합니다.
+- 2027-01-01, 8장: 작용은 \(\tfrac{1}{32\pi G}\int\varepsilon_{abcd}\,e^a\wedge e^b\wedge(R^{cd} - \tfrac\Lambda6e^c\wedge e^d)\)입니다. \(S^4\) 디랙 스펙트럼은 인용이 아니라 증명합니다.
+- 2027-01-01, 9장: 수학 상자가 없습니다(예외. 유도는 소제목 `s1-curvature`). 비엔탈피는 \(H\), 4-속도 \(u^\mu\)와 \(u = 1/r\)은 본문에서 구별합니다.
+- 2027-01-01, 12장: 운동 연산자는 \(\mathsf K\), 사영은 \(\mathsf P\), 항등 연산자는 \(\mathbf 1\)입니다. 전파 인자의 글자는 \(\mathcal D\)입니다(\(\Delta\)는 14장의 \(-\bar\nabla^2\)에만).
+- **정리의 증명은 정리 상자 밖에 둡니다.** "증명의 생각"만 `details.proof`로 둡니다. 정리의 가정은 인용하는 정리의 가정보다 넓게 적지 않고, 정리가 다루는 영역과 뒤에서 부르는 영역이 같은지 봅니다.
+- 통계역학의 낱말(분배 함수, 엔트로피, 열 평형)은 처음 나올 때 한 문장으로 풀어 씁니다. photon은 "광자"입니다.
+- 본문이 "0이다"라고 말하는 것은 코드에서 찍기만 하지 않고 `assert`합니다. 큰 수에서 작은 차를 빼 찍는 출력은 셈하는 방식을 바꿔 잡음을 재고 자릿수를 정합니다.
+- 장의 id를 없애면 그 id로 들어오는 링크를 모든 책에서 grep합니다.
 - 식 둘을 `,\;\;`로 한 줄에 잇는 것도 `\quad`와 같이 쓰지 않습니다(4장 검토).
 - 2027-01-01, 6장: 수학 상자 6.1 안의 `eq-ricci-divergence`는 예외입니다. 한 조건을 이루는 두 부등식은 한 줄에 적어도 됩니다. 단위 질량당 에너지는 \(\tilde E\)입니다.
 - 2027-01-01, 7장: 작용의 변분 계수 \(E_{\mu\nu}\), 가우스-보네 텐서 \(H_{\mu\nu}\), 곡률 제곱 항의 계수 \(c_1, c_2, c_3\), 등각 변분 \(\omega\). 등각 인자를 곱하기 전의 양은 아래 글자 0(\(g_0\), \(R_0\))으로 적습니다(윗줄은 14장의 배경). 가우스-보네의 수치 확인은 코드 7.2에 있습니다.
@@ -1436,3 +1444,24 @@ def scalar(g, Ric, simp=sp.simplify):
 - 코드: `code-einstein-tensor-check` 6.1, `code-vacuum-energy-scales` 6.2
 - 정의: `def-cosmological-constant` 6.1, `def-energy-conditions` 6.2
 - 문제: `prob-trace-three-materials` 6.1, `prob-de-sitter-observer-redshift` 6.2, `prob-only-g-tt-slab` 6.3, `prob-domain-wall-and-string` 6.4, `prob-einstein-static-universe` 6.5, `prob-electromagnetic-energy-conditions` 6.6, `prob-code-bianchi-coefficient` 6.7, `prob-code-constraint-violation` 6.8, `prob-dimensionless-g-lambda` 6.9, `prob-zero-point-cutoff` 6.10
+
+**7장**
+
+- 식: `eq-scalar-density-action` 7.1, `eq-divergence-theorem-normal` 7.2, `eq-inverse-metric-variation` 7.3, `eq-sqrt-g-variation` 7.4, `eq-christoffel-variation` 7.5, `eq-ricci-tensor-variation` 7.6, `eq-riemann-variation` 7.7, `eq-ricci-tensor-variation-metric` 7.8, `eq-curvature-boundary-vector` 7.9, `eq-ricci-scalar-variation` 7.10, `eq-conformal-curvature-variation` 7.11, `eq-bump-curvature` 7.12, `eq-einstein-hilbert-action` 7.13, `eq-einstein-hilbert-variation` 7.14, `eq-einstein-equation-from-action` 7.15, `eq-newtonian-reduced-action` 7.16, `eq-mechanics-boundary-term` 7.17, `eq-gibbons-hawking-york-term` 7.18, `eq-action-with-boundary-variation` 7.19, `eq-boundary-normal-derivative` 7.20, `eq-extrinsic-trace-variation` 7.21, `eq-minisuperspace-curvature` 7.22, `eq-minisuperspace-action` 7.23, `eq-reduced-variation-dictionary` 7.24, `eq-metric-stress-energy` 7.25, `eq-stress-energy-from-lagrangian` 7.26, `eq-particle-metric-stress-energy` 7.27, `eq-scalar-field-stress-energy` 7.28, `eq-maxwell-metric-stress-energy` 7.29, `eq-metric-diffeomorphism` 7.30, `eq-f-of-r-field-equation` 7.31, `eq-two-integrations-by-parts` 7.32, `eq-f-of-r-trace` 7.33, `eq-f-of-r-constant-curvature` 7.34, `eq-r-squared-scalar` 7.35, `eq-r-squared-potentials` 7.36, `eq-quadratic-gravity-action` 7.37, `eq-ricci-squared-field-equation` 7.38, `eq-generalized-delta-densities` 7.39, `eq-gauss-bonnet-variation-tensor` 7.40, `eq-gauss-bonnet-p-tensor` 7.41, `eq-gauss-bonnet-mixed` 7.42, `eq-five-index-delta` 7.43, `eq-gauss-bonnet-five-dimensions` 7.44, `eq-gauss-bonnet-friedmann` 7.45, `eq-euclidean-rotation-rule` 7.46, `eq-euclidean-scalar-action` 7.47, `eq-euclidean-einstein-hilbert` 7.48, `eq-conformal-factor-action` 7.49, `eq-euclidean-s4-action` 7.50, `eq-s4-conformal-hessian` 7.51
+- 수학 상자: `math-divergence-theorem-normal` 7.1
+- 예제: `ex-stretch-clock-and-ruler` 7.1, `ex-volume-only-action` 7.2, `ex-sphere-radius-variation` 7.3, `ex-conformal-bump-curvature` 7.4, `ex-newtonian-reduced-action` 7.5, `ex-free-particle-second-derivative` 7.6, `ex-flat-ball-boundary-term` 7.7, `ex-scalar-field-stress-energy` 7.8, `ex-maxwell-metric-stress-energy` 7.9, `ex-quadratic-f-of-r-scalar` 7.10, `ex-gauss-bonnet-expanding-universe` 7.11, `ex-conformal-factor-action` 7.12
+- 정리: `thm-palatini-identity` 7.1, `thm-einstein-hilbert-variation` 7.2, `thm-gibbons-hawking-york-variation` 7.3, `thm-diffeomorphism-conservation` 7.4, `thm-f-of-r-field-equation` 7.5, `thm-gauss-bonnet-no-contribution` 7.6
+- 정의: `def-einstein-hilbert-action` 7.1, `def-gibbons-hawking-york-term` 7.2, `def-metric-stress-energy` 7.3, `def-euclidean-gravity-action` 7.4
+- 손 계산: `calc-minisuperspace-action` 7.1, `calc-euclidean-s4-action` 7.2
+- 코드: `code-minisuperspace-variation` 7.1, `code-gauss-bonnet-radius-independence` 7.2
+- 문제: `prob-off-diagonal-metric-variation` 7.1, `prob-scalar-conservation-off-shell` 7.2, `prob-warped-timelike-boundary` 7.3, `prob-static-spherical-reduced-action` 7.4, `prob-kinetic-function-fluid` 7.5, `prob-opposite-signature-action` 7.6, `prob-fixed-volume-variation` 7.7, `prob-cubic-curvature-de-sitter` 7.8, `prob-code-ricci-squared-universe` 7.9, `prob-product-spheres-saddle` 7.10, `prob-conformal-scalar-trace` 7.11
+
+**9장**
+
+- 식: `eq-spherical-metric-general` 9.1, `eq-spherical-metric-two-functions` 9.2, `eq-spherical-einstein-components` 9.3, `eq-spherical-field-equations` 9.4, `eq-schwarzschild-metric` 9.5, `eq-schwarzschild-radius` 9.6, `eq-isotropic-radius` 9.7, `eq-schwarzschild-isotropic` 9.8, `eq-isotropic-expansion` 9.9, `eq-flamm-paraboloid` 9.10, `eq-schwarzschild-conserved-quantities` 9.11, `eq-schwarzschild-radial` 9.12, `eq-schwarzschild-effective-potential` 9.13, `eq-schwarzschild-light-radial` 9.14, `eq-capture-impact-parameter` 9.15, `eq-orbit-first-integral` 9.16, `eq-schwarzschild-orbit-equation` 9.17, `eq-schwarzschild-circular-orbit` 9.18, `eq-schwarzschild-kepler` 9.19, `eq-circular-orbit-speed` 9.20, `eq-epicyclic-ratio` 9.21, `eq-isco-radius` 9.22, `eq-perihelion-precession` 9.23, `eq-perihelion-exact-integral` 9.24, `eq-photon-sphere-radius` 9.25, `eq-critical-impact-parameter` 9.26, `eq-light-deflection` 9.27, `eq-light-orbit-first-order` 9.28, `eq-light-deflection-gamma` 9.29, `eq-strong-deflection` 9.30, `eq-shapiro-delay` 9.31, `eq-shapiro-frequency-shift` 9.32, `eq-schwarzschild-redshift` 9.33, `eq-orbiting-emitter-redshift` 9.34, `eq-tov-equation` 9.35, `eq-constant-density-pressure` 9.36, `eq-buchdahl-bound` 9.37
+- 정리: `thm-birkhoff` 9.1, `thm-perihelion-precession` 9.2, `thm-light-deflection` 9.3, `thm-buchdahl-bound` 9.4
+- 예제: `ex-hollow-shell-interior` 9.1, `ex-proper-radial-distance` 9.2, `ex-capture-slow-particle` 9.3, `ex-s2-star` 9.4, `ex-deflection-gamma` 9.5, `ex-shapiro-mars` 9.6, `ex-isco-gas-light` 9.7, `ex-neutron-star-compactness` 9.8
+- 정의: `def-schwarzschild-metric` 9.1
+- 손 계산: `calc-mercury-precession` 9.1, `calc-light-deflection-sun` 9.2, `calc-constant-density-star` 9.3
+- 코드: `code-schwarzschild-orbits` 9.1, `code-light-deflection-exact` 9.2, `code-tov-neutron-gas` 9.3
+- 문제: `prob-schwarzschild-christoffel` 9.1, `prob-orbiting-and-hovering-clocks` 9.2, `prob-perihelion-other-planets` 9.3, `prob-isotropic-inversion` 9.4, `prob-einstein-ring` 9.5, `prob-light-escape-cone` 9.6, `prob-falling-emitter` 9.7, `prob-code-isco-plunge` 9.8, `prob-uniform-star-binding` 9.9, `prob-ppn-perihelion` 9.10, `prob-running-coupling-orbit` 9.11
