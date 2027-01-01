@@ -116,7 +116,7 @@
     <p>맨 장의 그린 함수와 재규격화된 장의 그린 함수는 장마다 \(Z_\varphi^{1/2}\)만큼 다르다. 바깥 다리를 뗀 꼭짓점 함수 \(\Gamma^{(n)}\)은 다리마다 두 점 함수로 나눈 것이므로 거꾸로 \(Z_\varphi^{-1/2}\)이 붙는다.</p>
     <div class="formula" id="eq-renormalized-vertex-functions">\[ \begin{aligned} G_0^{(n)} &= Z_\varphi^{n/2}\,G^{(n)} \\ \Gamma_0^{(n)} &= Z_\varphi^{-n/2}\,\Gamma^{(n)} \end{aligned} \]<div class="where">왼쪽은 \((m_0, \lambda_0)\)의 함수, 오른쪽은 \((m, \lambda, \mu)\)의 함수. 모두 \(\varepsilon \ne 0\)에서</div></div>
     <p>둘째 줄의 까닭은 이렇다. \(G^{(2)}\)가 \(Z_\varphi\)배이면 그 역수인 \(\Gamma^{(2)}\)는 \(Z_\varphi^{-1}\)배다. 연결된 \(G^{(n)}\)에서 다리 \(n\)개, 곧 \(G^{(2)}\) \(n\)개를 떼면 \(Z_\varphi^{n/2 - n} = Z_\varphi^{-n/2}\)이 남는다.</p>
-    <p>S-행렬은 이 인수를 보지 못한다. <a href="ch06.html#thm-lsz-reduction">LSZ 환산 공식</a>은 다리를 떼고 극의 잔여 \(Z^{1/2}\)으로 나누어 장의 크기를 지운다. \(\varphi_0\)로 계산하든 \(\varphi\)로 계산하든 진폭이 같으므로, \(Z_\varphi\)는 잴 수 없다. 그런데도 필요한 까닭은, 그것 없이는 중간 단계의 \(\Gamma^{(n)}\)이 유한하지 않기 때문이다.</p>
+    <p>S-행렬은 이 인수를 보지 못한다. <a href="ch06.html#thm-lsz-reduction">LSZ 환산 공식</a>은 다리를 떼고 극의 유수 \(Z^{1/2}\)으로 나누어 장의 크기를 지운다. \(\varphi_0\)로 계산하든 \(\varphi\)로 계산하든 진폭이 같으므로, \(Z_\varphi\)는 잴 수 없다. 그런데도 필요한 까닭은, 그것 없이는 중간 단계의 \(\Gamma^{(n)}\)이 유한하지 않기 때문이다.</p>
     <p>유한한지 살필 것은 한 입자 기약 도형뿐이다. 선 하나로 이어진 도형은 기약인 조각들의 곱이고 그 선의 운동량은 바깥에서 정해진다. 조각이 유한하면 곱도 유한하다.</p>
     <div class="callout tip"><strong>빼는 것이 아니라 나누어 적는 것</strong><p>"무한대에서 무한대를 뺐다"는 말은 오해를 부른다. \(\varepsilon\)(또는 \(\Lambda\))을 붙들어 둔 동안 모든 수는 유한하고, 식 <a class="ref" href="#eq-lagrangian-split"></a>는 그 수들 사이의 항등식이다. 반대항은 손으로 더한 것이 아니라 처음부터 맨 라그랑지안 안에 있었다. 뜻을 바꾼 것은 \(m\)과 \(\lambda\)라는 글자뿐이다.</p></div>
   </section>
@@ -166,7 +166,7 @@
 import mpmath as mp
 
 # d = 4 - eps, MS-bar. g = lambda/(16 pi^2), L = ln(m^2/mu^2)
-eps, g, L, k2 = sp.symbols("eps g L k2")
+eps, g, L = sp.symbols("eps g L")
 bm, bl = sp.symbols("bm bl")
 
 # 1) 손 계산 10.1: 16 pi^2 I_1/m^2과 16 pi^2 I_2를 감마 함수에서
@@ -188,7 +188,7 @@ Zm = 1 - sig.coeff(eps, -1) / eps                # 극만 지운다
 Zl = 1 - amp.coeff(eps, -1) / eps
 assert sp.simplify(Zm - 1 - g / eps) == 0
 assert sp.simplify(Zl - 1 - 3 * g / eps) == 0
-assert sp.diff(sig, k2) == 0                     # 그래서 Z_phi = 1
+# 올챙이의 적분에는 바깥 운동량이 없으므로 Z_phi = 1
 one = {g: 1 / (16 * sp.pi**2), eps: 0.1}         # lambda = 1
 assert abs(float((Zm - 1).subs(one)) - 0.0633) &lt; 5e-5
 assert abs(float((Zl - 1).subs(one)) - 0.190) &lt; 5e-4
@@ -206,7 +206,7 @@ def first(e):                                    # g의 1차 계수
 b, a = sp.solve(first(c1), bl)[0], sp.solve(first(c2), bm)[0]
 assert (b, a) == (3, 1)
 print(f"dlam/dlnmu = {b} lam^2/(16 pi^2),",
-      f"dm^2/dlnmu = {a} lam m^2/(16 pi^2)")
+      f"dln m^2/dlnmu = {a} lam/(16 pi^2)")
 
 # 3) 넓히기: 차원 정규화 없이. 낮은 에너지의 결합을 1로 묶어 두고
 #    자르기 Lam(단위 m = 1)을 옮길 때 맨 결합이 움직이는 빠르기
@@ -221,9 +221,9 @@ print("dlam_0/dlnLam =", f"{float(rate):.5f},",
       <pre class="code-out"><code>Z_m - 1 = g/eps   Z_lambda - 1 = 3*g/eps
 남은 Sigma/m^2 = g*(L - 1)/2
 남은 -M/lambda = 3*L*g/2 + 1
-dlam/dlnmu = 3 lam^2/(16 pi^2), dm^2/dlnmu = 1 lam m^2/(16 pi^2)
+dlam/dlnmu = 3 lam^2/(16 pi^2), dln m^2/dlnmu = 1 lam/(16 pi^2)
 dlam_0/dlnLam = 0.01900, 3/(16 pi^2) = 0.01900</code></pre>
-      <p class="code-note">출력의 <code>g</code>는 \(\lambda/(16\pi^2)\), <code>L</code>은 \(\ln(m^2/\mu^2)\)이다. 셋째 줄까지가 재규격화이고, 다섯째 줄은 그 대가로 \(\lambda\)와 \(m^2\)이 \(\mu\)를 따라 움직여야 한다는 말이다. 어떻게 움직이는지, 얼마나 멀리까지 믿을 수 있는지는 11장이 다룬다.</p>
+      <p class="code-note">출력의 <code>g</code>는 \(\lambda/(16\pi^2)\), <code>L</code>은 \(\ln(m^2/\mu^2)\)이다. 셋째 줄까지가 재규격화이고, 넷째 줄은 그 대가로 \(\lambda\)와 \(m^2\)이 \(\mu\)를 따라 움직여야 한다는 말이다. 다섯째 줄은 차원 정규화 없이 자르기를 옮겨서 얻은 같은 수 \(3/(16\pi^2)\)이다. 어떻게 움직이는지, 얼마나 멀리까지 믿을 수 있는지는 11장이 다룬다.</p>
     </div>
 
     <h3 id="s3-six">발산하지 않는 것은 예측이다</h3>
@@ -246,14 +246,14 @@ dlam_0/dlnLam = 0.01900, 3/(16 pi^2) = 0.01900</code></pre>
     <h3 id="s4-list">네 가지 약속</h3>
     <div class="box def" id="def-renormalization-schemes"><div class="box-h">재규격화 조건과 스킴</div>
       <p>반대항의 유한한 부분을 정하는 조건을 <span class="term">재규격화 조건</span> <span class="en">(renormalization condition)</span>, 그렇게 정한 체계를 <span class="term">스킴</span> <span class="en">(scheme)</span>이라 한다.</p>
-      <p>(가) <span class="term">온셸 스킴</span> <span class="en">(on-shell scheme)</span>. \(m\)은 전파 함수의 극, \(\lambda\)는 잰 산란 진폭이고, 장은 극의 잔여가 1이 되게 늘인다.</p>
+      <p>(가) <span class="term">온셸 스킴</span> <span class="en">(on-shell scheme)</span>. \(m\)은 전파 함수의 극, \(\lambda\)는 잰 산란 진폭이고, 장은 극의 유수가 1이 되게 늘인다.</p>
       <div class="formula" id="eq-on-shell-conditions">\[ \begin{aligned} \Sigma(-m^2) &= 0 \\ \Sigma'(-m^2) &= 0 \\ \mathcal M(s = 4m^2,\; t = u = 0) &= -\lambda \end{aligned} \]<div class="where">프라임은 \(k^2\)에 대한 미분. 셋째 줄의 기준점은 고르기 나름이고, 문턱으로 하면 산란 길이로 정하는 것과 같다</div></div>
       <p>(나) <span class="term">운동량 빼기</span> <span class="en">(momentum subtraction, MOM)</span>. 질량 껍질이 아니라 유클리드 쪽의 점에서 정한다. 눈금 \(\kappa\)를 하나 골라 \(\Sigma(\kappa^2) = 0\), \(\Sigma'(\kappa^2) = 0\), 그리고 \(s = t = u = -\kappa^2\)에서 \(-\mathcal M = \lambda\)로 둔다.</p>
       <p>(다) <span class="term">최소 빼기</span> <span class="en">(minimal subtraction, MS)</span>. \(\tilde\mu\)로 적은 식에서 \(\tfrac1\varepsilon\)의 극만 뺀다.</p>
       <p>(라) <span class="term">수정된 최소 빼기</span>(\(\overline{\mathrm{MS}}\)). <a href="ch09.html#eq-msbar-scale">\(\mu^2 = 4\pi e^{-\gamma}\tilde\mu^2\)</a>으로 적은 식에서 극만 뺀다.</p>
     </div>
     <p>(가)와 (나)는 무엇을 재는지로 정하고, (다)와 (라)는 계산하는 방법으로 정한다. 뒤의 둘에서 \(m\)과 \(\lambda\)는 아무 측정값과도 같지 않다. 대신 \(Z\)에 질량이 들어가지 않아 계산이 쉽고, 질량이 0이어도 쓸 수 있다. MS와 \(\overline{\mathrm{MS}}\)는 눈금의 이름만 다르다. \(Z\)의 식이 같으므로 \(\lambda_{\mathrm{MS}}(\tilde\mu) = \lambda_{\overline{\mathrm{MS}}}(2.656\,\tilde\mu)\)이다.</p>
-    <p>\(Z_\varphi\)와 6장의 잔여 \(Z\)는 뜻이 다르지만 온셸에서는 값이 같다. 재규격화된 장의 전파 함수는 극에서 잔여가 \(R = [1 + \Sigma'(-m_{\mathrm{ph}}^2)]^{-1}\)이고(<a href="ch07.html#eq-residue-from-self-energy">7장의 잔여 공식</a>), \(\varphi_0 = Z_\varphi^{1/2}\varphi\)이므로 <a href="ch06.html#eq-pole-residue-field-strength">맨 장의 잔여</a>는 \(Z = Z_\varphi R\)이다. 온셸 스킴은 \(R = 1\)이라 \(Z_\varphi = Z\)다. \(\overline{\mathrm{MS}}\)에서는 \(R \ne 1\)이 될 수 있고, LSZ 공식의 다리마다 \(R^{1/2}\)을 곱해야 한다. 6장의 \(0 \le Z \le 1\)은 정준 교환 관계를 만족하는 \(\varphi_0\)의 성질이라, 늘이거나 줄인 \(\varphi\)의 \(R\)에는 해당하지 않는다.</p>
+    <p>\(Z_\varphi\)와 6장의 유수 \(Z\)는 뜻이 다르지만 온셸에서는 값이 같다. 재규격화된 장의 전파 함수는 극에서 유수가 \(R = [1 + \Sigma'(-m_{\mathrm{ph}}^2)]^{-1}\)이고(<a href="ch07.html#eq-residue-from-self-energy">7장의 유수 공식</a>), \(\varphi_0 = Z_\varphi^{1/2}\varphi\)이므로 <a href="ch06.html#eq-pole-residue-field-strength">맨 장의 유수</a>는 \(Z = Z_\varphi R\)이다. 온셸 스킴은 \(R = 1\)이라 \(Z_\varphi = Z\)다. \(\overline{\mathrm{MS}}\)에서는 \(R \ne 1\)이 될 수 있고, LSZ 공식의 다리마다 \(R^{1/2}\)을 곱해야 한다. 6장의 \(0 \le Z \le 1\)은 정준 교환 관계를 만족하는 \(\varphi_0\)의 성질이라, 늘이거나 줄인 \(\varphi\)의 \(R\)에는 해당하지 않는다.</p>
 
     <h3 id="s4-mass">\(\overline{\mathrm{MS}}\)의 질량과 극 질량</h3>
     <p>잴 수 있는 질량은 전파 함수의 극 \(k^2 = -m_{\mathrm{ph}}^2\)이다. 식 <a class="ref" href="#eq-phi4-self-energy-one-loop"></a>을 <a href="ch07.html#eq-pole-mass-condition">극의 조건</a> \(-m_{\mathrm{ph}}^2 + m^2 + \Sigma(-m_{\mathrm{ph}}^2) = 0\)에 넣는다.</p>
@@ -420,7 +420,7 @@ lambda  (진폭의 차)/lambda^3
     <div class="formula" id="eq-sunset-pole">\[ \begin{aligned} \mathcal K(k^2) &= -\frac{k^2}{2(16\pi^2)^2}\Big[\frac1\varepsilon - L + \cdots\Big] \\ \Sigma &= \frac{\hat\lambda^2k^2}{12}\Big[\frac1\varepsilon - L + \cdots\Big] \end{aligned} \]<div class="where">질량 없는 꼴. 줄임표는 상수. 질량이 있으면 \(m^2\)에 비례하는 극이 더 있고 \(Z_m\)으로 간다</div></div>
     <p>극이 \(k^2\)에 비례한다. 지울 것은 \((Z_\varphi - 1)k^2\)뿐이다.</p>
     <div class="formula" id="eq-phi4-field-renormalization-two-loop">\[ Z_\varphi = 1 - \frac{\lambda^2}{12(16\pi^2)^2\,\varepsilon} + O(\lambda^3) \]</div>
-    <p>1루프에서 1이던 \(Z_\varphi\)가 여기서 처음 움직인다. 극과 함께 나온 \(-L\)도 뜻이 있다. 두 점 함수가 \(k^2[1 - \tfrac{\hat\lambda^2}{12}\ln\tfrac{k^2}{\mu^2}]\)이 되어, 높은 차수까지 모으면 \(k^2\)의 지수가 2에서 벗어난다. 11장은 이것을 <a href="ch11.html#eq-phi4-field-anomalous-dimension">장의 이상 차원</a>이라 부른다.</p>
+    <p>1루프에서 1이던 \(Z_\varphi\)가 여기서 처음 움직인다. 극과 함께 나온 \(-L\)도 뜻이 있다. 두 점 함수가 \(k^2[1 - \tfrac{\hat\lambda^2}{12}\ln\tfrac{k^2}{\mu^2}]\)이 되어, 높은 차수까지 모으면 \(k\)의 지수가 2에서 벗어난다. 11장은 이것을 <a href="ch11.html#eq-phi4-field-anomalous-dimension">장의 이상 차원</a>이라 부른다.</p>
     <div class="box ex" id="ex-sunset-position-space"><div class="box-h">위치 공간에서 같은 로그를 읽는다</div>
       <p>차원 정규화를 쓰지 않고, 짧은 거리 \(a\)에서 잘라 \(\mathcal K\)의 \(k^2\)항에 붙는 로그를 구하라.</p>
       <p><b>풀이.</b> \(\mathcal K(k)\)는 위치 공간의 전파 함수 세제곱을 푸리에 변환한 것이고, 질량이 없으면 전파 함수는 \(\tfrac1{4\pi^2x^2}\)이다. \(e^{-ikx}\)의 2차항을 각도로 평균하면 \(-\tfrac18k^2x^2\)이다.</p>
@@ -522,7 +522,7 @@ L=2 차         -2.0000   1.0000
     <div class="formula" id="eq-phi4-z-lambda-two-loop">\[ \begin{aligned} Z_\lambda = {}&1 + \frac{3\hat\lambda}\varepsilon - \hat\lambda^2\Big[6\cdot\frac12\Big(-\frac2{\varepsilon^2} + \frac1\varepsilon\Big) \\ &+ 3\cdot\frac14\Big(-\frac4{\varepsilon^2}\Big)\Big] \\ = {}&1 + \frac{3\hat\lambda}\varepsilon + \hat\lambda^2\Big(\frac9{\varepsilon^2} - \frac3\varepsilon\Big) \end{aligned} \]<div class="where">\(\overline{\mathrm{MS}}\), \(\hat\lambda = \lambda/(16\pi^2)\)</div></div>
     <p>이다. \(\tfrac1{\varepsilon^2}\)의 계수 9는 1루프 계수 3의 제곱이다. 새로운 정보는 \(\tfrac1\varepsilon\)의 \(-3\)과 \(Z_\varphi\)의 \(-\tfrac1{12}\)에만 있다. 맨 결합 \(\lambda_0\)가 \(\mu\)를 모른다는 조건에 이 둘을 넣으면 \(d = 4\)에서</p>
     <div class="formula" id="eq-two-loop-beta-statement">\[ \mu\frac{d\lambda}{d\mu} = \frac{3\lambda^2}{16\pi^2} - \frac{17}3\,\frac{\lambda^3}{(16\pi^2)^2} + O(\lambda^4) \]</div>
-    <p>를 얻는다. 조립은 <a class="ref" href="#prob-two-loop-beta"></a>에서 한다. 둘째 항이 음수라 결합이 자라는 것을 조금 늦추고, \(\lambda = 1\)이면 첫째 항의 1.2%다. \(O(n)\) 모형을 6루프까지 계산한 콤파니에츠(Kompaniets)와 판처(Panzer)의 논문(<a href="https://arxiv.org/abs/1705.06483">arXiv:1705.06483</a>)에서 \(n = 1\)을 넣은 낮은 차수와도 같다. 그 글의 차원은 \(d = 4 - 2\varepsilon\)이다.</p>
+    <p>를 얻는다. 조립은 <a class="ref" href="#prob-two-loop-beta"></a>에서 한다. 둘째 항이 음수라 결합이 자라는 것을 조금 늦추고, \(\lambda = 1\)이면 첫째 항의 1.2%다. \(O(n)\) 모형을 6루프까지 계산한 콤파니에츠(Kompaniets)와 판처(Panzer)의 논문(<a href="https://arxiv.org/abs/1705.06483v2">arXiv:1705.06483v2</a>)에서 \(n = 1\)을 넣은 낮은 차수와도 같다. 그 글의 차원은 \(d = 4 - 2\varepsilon\)이다.</p>
   </section>
 
   <!-- ============================================================ 10.7 -->
@@ -565,11 +565,11 @@ L=2 차         -2.0000   1.0000
     <div class="box ex" id="ex-counterterm-census"><div class="box-h">반대항을 세어 본다</div>
       <p>\(d = 4\), \(\varphi \to -\varphi\) 대칭인 스칼라 이론이다. (가) \(\varphi^4\)만 있을 때 필요한 연산자를 모두 적어라. (나) \(\tfrac{c}{720}\varphi^6\)을 더하면 \(c\)의 1차와 2차에서 무엇이 새로 필요한가?</p>
       <p><b>풀이.</b> (가) 차원 4 이하이고 \(\varphi\)가 짝수인 것은 \(1\), \(\varphi^2\), \((\partial\varphi)^2\), \(\varphi^4\)이다. \(\varphi\partial^2\varphi\)는 부분 적분하면 \(-(\partial\varphi)^2\)이다. 상수를 빼면 셋이고, \(Z_\varphi\), \(Z_m\), \(Z_\lambda\)와 수가 같다.</p>
-      <p>(나) \([c] = -2\)이므로 1차에서는 차원 6까지, 2차에서는 8까지다. 차원 6에서는 부분 적분으로 같은 것을 빼고 \(\varphi^6\), \(\varphi^2(\partial\varphi)^2\), \((\partial^2\varphi)^2\)의 셋이 새로 나온다. 2차에서는 \(\varphi^8\)과 미분이 붙은 것들이 더해진다.</p>
+      <p>(나) \([c] = -2\)이므로 1차에서는 차원 6까지, 2차에서는 8까지다. 차원 6에서는 부분 적분으로 같은 것을 빼고 \(\varphi^6\), \(\varphi^2(\partial\varphi)^2\), \((\partial^2\varphi)^2\)의 셋이 새로 나올 수 있다. 2차에서는 \(\varphi^8\)과 미분이 붙은 것들이 더해진다.</p>
       <p><b>확인.</b> 1루프는 퍼텐셜로 바로 볼 수 있다. \(U = \tfrac\lambda{24}\varphi^4 + \tfrac c{720}\varphi^6\)이면 \(U'' = \tfrac\lambda2\varphi^2 + \tfrac c{24}\varphi^4\)이고, 로그 발산 \(\tfrac12(U'')^2\)은 \(\tfrac{\lambda^2}8\varphi^4 + \tfrac{\lambda c}{48}\varphi^6 + \tfrac{c^2}{1152}\varphi^8\)이다. \(c\)의 차수마다 차원이 2씩 는다.</p>
       <p><b>어디에 쓰이나.</b> \(\varphi^8\)을 받으려면 상수를 하나 더 재야 하고, 그 상수는 다시 \(\varphi^{10}\)을 부른다. 그래도 낮은 에너지에서는 쓸 수 있다는 것이 12장의 <a href="ch12.html#eq-eft-power-counting">유효 장론의 차수 세기</a>다.</p>
     </div>
-    <p>확인에 쓴 식은 대학원 수리 21장의 <a href="../../math-phys-grad/chapters/ch21.html#eq-one-loop-divergences-d4">열핵 계수의 표</a>에서 온 것이다. 그 표의 말로 하면 4차원의 1루프 발산은 \(\Lambda^2U''\)과 \(\ln\Lambda^2\,(U'')^2\)뿐이다. \(U\)가 \(n\)차 다항식이면 \((U'')^2\)은 \(2(n - 2)\)차이고, 이것이 \(n\)차를 넘지 않을 조건이 \(n \le 4\)다. 그 장의 <a href="../../math-phys-grad/chapters/ch21.html#prob-phi4-running-coupling">\(\varphi^4\) 문제</a>가 얻은 \(\tfrac{3\lambda^2}{16\pi^2}\)과 \(\tfrac{\lambda m^2}{16\pi^2}\)이 <a class="ref" href="#code-phi4-renormalization"></a>의 값이다.</p>
+    <p>확인에 쓴 식은 대학원 수리 21장의 <a href="../../math-phys-grad/chapters/ch21.html#eq-one-loop-divergences-d4">열핵 계수의 표</a>에서 온 것이다. 그 표의 말로 하면 4차원의 1루프 발산은 \(\Lambda^2U''\)과 \(\ln\Lambda^2\,(U'')^2\)뿐이다. \(U\)가 \(n\)차 다항식이면 \((U'')^2\)은 \(2(n - 2)\)차이고, 이것이 \(n\)차를 넘지 않을 조건이 \(n \le 4\)다. <a href="../../math-phys-grad/chapters/ch19.html#s7-potential">대학원 수리 19장의 1루프 유효 퍼텐셜</a>이 발산을 작용의 상수로 흡수할 수 있다고 한 까닭이 이것이다. 그 장의 <a href="../../math-phys-grad/chapters/ch21.html#prob-phi4-running-coupling">\(\varphi^4\) 문제</a>가 얻은 \(\tfrac{3\lambda^2}{16\pi^2}\)과 \(\tfrac{\lambda m^2}{16\pi^2}\)이 <a class="ref" href="#code-phi4-renormalization"></a>의 값이다.</p>
 
     <h3 id="s7-bphz">모든 차수에서</h3>
     <p>셈이 맞더라도 실제로 모든 차수에서 반대항이 다항식으로 끝나는지는 따로 보여야 한다. 10.6절의 겹친 거품은 한 예였을 뿐이다.</p>
@@ -577,7 +577,7 @@ L=2 차         -2.0000   1.0000
       <p>질량이 있는 스칼라와 스피너의 이론이 유클리드 공간에서 <a class="ref" href="#def-renormalizable-classes"></a>의 초재규격화 가능이나 재규격화 가능에 속하고, 대칭이 허락하는 차원 \(d\) 이하의 항을 모두 가진다고 하자. 그러면 섭동의 각 차수에서 반대항을 낮은 차수부터 차례로 고를 수 있어서, 모든 꼭짓점 함수가 정규화를 치운 극한에서 유한하다. 각 도형이 내놓는 반대항은 바깥 운동량의 \(D_{\mathrm{div}}\)차 이하 다항식이다.</p>
     </div>
     <p>이름은 보골류보프(Bogoliubov)와 파라시우크(Parasiuk), 헤프(Hepp), 치머만(Zimmermann)의 머리글자다. 1957년에서 1969년에 걸쳐 완성되었다. 증명의 뼈대는 이렇다. 고리의 수에 대한 귀납법을 쓴다. 부분 도형의 발산은 낮은 차수의 반대항이 이미 지웠다. 남은 적분을 바깥 운동량으로 \(D_{\mathrm{div}} + 1\)번 미분하면 전체 차수까지 음수가 되고, 모든 부분 도형과 전체의 차수가 음수인 적분은 수렴한다. 마지막 주장이 와인버그(Weinberg)의 수렴 정리(1960)다. 수렴하는 것을 거꾸로 적분하면 모르는 것은 다항식뿐이다. 어려운 곳은 부분 도형 둘이 선을 나누어 가지고 겹칠 때다. 해넘이에서는 세 선 가운데 어느 둘을 골라도 부분 도형이 되어 서로 걸친다. 이 경우에도 빼는 순서를 꼬이지 않게 정하는 방법이 있다는 것이 정리의 핵심이고, 이 책은 결과만 쓴다. 게이지 이론은 대칭이 반대항을 묶어 준다는 것을 따로 보여야 한다(14장, 16장).</p>
-    <div class="callout deep"><strong>차수마다 유한해도 급수는 발산한다</strong><p>BPHZ 정리는 계수 하나하나가 유한하다고 말할 뿐, 급수의 합이 있다고 말하지 않는다. 도형의 수가 차수의 계승처럼 늘어 \(\varphi^4\)의 섭동급수는 수렴 반경이 0이라고 여겨진다. 적분 하나짜리 이론에서는 <a href="../../math-phys-grad/chapters/ch14.html#calc-zero-dim-phi4-borel">대학원 수리 14장의 0차원 \(\varphi^4\)</a>이 그 모습을 숫자로 보여 준다. 섭동론의 예측은 점근급수를 알맞은 곳에서 끊은 값이고, 결합이 작으면 그것으로 충분하다.</p></div>
+    <div class="callout deep"><strong>차수마다 유한해도 급수는 발산한다</strong><p>BPHZ 정리는 계수 하나하나가 유한하다고 말할 뿐, 급수의 합이 있다고 말하지 않는다. 도형의 수가 차수의 계승처럼 늘어 \(\varphi^4\)의 섭동급수는 수렴 반경이 0이라고 여겨진다. 적분 하나짜리 이론에서는 <a href="../../math-phys-grad/chapters/ch14.html#calc-zero-dim-phi4-borel">대학원 수리 14장의 0차원 \(\varphi^4\)</a>이 그 모습을 숫자로 보여 준다. <a href="../../math-phys/chapters/ch01.html#s6-integrals">『수리물리학』 1장의 발산하는데도 쓸모 있는 급수</a>가 그 가장 간단한 예다. 섭동론의 예측은 점근급수를 알맞은 곳에서 끊은 값이고, 결합이 작으면 그것으로 충분하다.</p></div>
   </section>
 
   <!-- ============================================================ 10.8 -->
@@ -605,7 +605,7 @@ L=2 차         -2.0000   1.0000
         <tr><td>무거운 벡터 하나(란다우 게이지)</td><td>\(+3\)</td><td>\(\tfrac56\)</td></tr>
       </tbody>
     </table></div>
-    <p>스칼라의 줄은 이미 보였다. 페르미온은 진공 에너지의 부호가 반대이고 스핀 둘, 입자와 반입자로 상태가 넷이다. 디랙 행렬의 크기는 \(d\)차원에서도 4로 두므로 상수는 스칼라와 같다. 벡터는 편광의 수가 \(d - 1 = 3 - \varepsilon\)이어서 \(-\varepsilon\)이 극과 곱해져 유한한 조각을 남긴다.</p>
+    <p>스칼라의 줄은 이미 보였다. 페르미온은 진공 에너지의 부호가 반대이고 스핀 둘, 입자와 반입자로 상태가 넷이다. 디랙 행렬의 크기는 \(d\)차원에서도 4로 두므로 상수는 스칼라와 같다. 벡터는 편극의 수가 \(d - 1 = 3 - \varepsilon\)이어서 \(-\varepsilon\)이 극과 곱해져 유한한 조각을 남긴다.</p>
     <div class="formula">\[ \begin{aligned} (3 - \varepsilon)&\Big[-\frac2\varepsilon + \ln\frac{M^2}{\mu^2} - \frac32\Big] \\ &\to -\frac6\varepsilon + 3\Big(\ln\frac{M^2}{\mu^2} - \frac56\Big) \end{aligned} \]</div>
     <p>색이 있으면 색의 수를 더 곱한다. 상수 \(c_i\)는 스킴의 약속이지 물리가 아니다. 골드스톤 장이 있는 \(O(N)\) 모형의 <a href="ch07.html#eq-on-effective-potential-one-loop">7장의 식</a>은 스칼라 줄만 쓴 경우이고, 세 줄이 모두 나오는 곳이 18장의 전기약 이론이다.</p>
     <div class="box ex" id="ex-coleman-weinberg-msbar"><div class="box-h"><span>\(-\tfrac32\)과 \(-\tfrac{25}6\)은 같은 퍼텐셜이다</span></div>
@@ -756,7 +756,7 @@ L=2 차         -2.0000   1.0000
         <p>(다) 문턱 스킴으로 옮기면 \(\lambda_{\mathrm{MOM}} = \lambda_{\mathrm{th}} + \tfrac{\lambda_{\mathrm{th}}^2}{32\pi^2}[3\mathcal B(\kappa^2) + 2]\)이다. \(v = \sqrt{1.04}\)에서 \(\mathcal B = 2.7165\), 답은 \(1.0321\)이다. 질량 껍질 위에서는 \(s + t + u = 4m^2\)이라 세 값이 모두 음수일 수 없다. 이 점은 산란이 아니라 \(k_i^2 = \tfrac34\kappa^2\)인 꼭짓점 함수의 값이고, 실제 산란은 해석 접속으로 얻는다.</p>
       </details>
     </div>
-    <div class="prob" id="prob-gravity-counterterms" data-level="2"><p>중력의 라그랑지안은 \(\tfrac1{16\pi G}R\)이다. \(R\)에는 미분이 정확히 둘 들어 있다는 것만 쓰자. 작은 요동 \(h\)로 전개하면 전파 함수는 \(1/\ell^2\), 모든 꼭짓점은 운동량의 제곱에 비례한다. (가) 4차원에서 \([G]\)를 구하라. (나) 고리가 \(L\)개인 도형의 \(D_{\mathrm{div}}\)를 구하라. (다) 필요한 반대항을 \(R\)의 거듭제곱으로 적으면? (라) 에너지 1 TeV에서 고리 하나가 주는 보정의 크기 \(GE^2\)을 구하라. \(G^{-1/2} = 1.22\times10^{19}\) GeV이다. (→ 『점근적 안전성과 양자 중력』 4장)</p>
+    <div class="prob" id="prob-gravity-counterterms" data-level="2"><p>중력의 라그랑지안은 \(\tfrac1{16\pi G}R\)이다. \(R\)은 계량의 곡률을 재는 스칼라다. 그 식은 쓰지 않고, \(R\)에 미분이 정확히 둘 들어 있다는 것만 쓰자. 작은 요동 \(h\)로 전개하면 전파 함수는 \(1/\ell^2\), 모든 꼭짓점은 운동량의 제곱에 비례한다. (가) 4차원에서 \([G]\)를 구하라. (나) 고리가 \(L\)개인 도형의 \(D_{\mathrm{div}}\)를 구하라. (다) 필요한 반대항을 \(R\)의 거듭제곱으로 적으면? (라) 에너지 1 TeV에서 고리 하나가 주는 보정의 크기 \(GE^2\)을 구하라. \(G^{-1/2} = 1.22\times10^{19}\) GeV이다. (→ 『점근적 안전성과 양자 중력』 4장)</p>
       <details class="sol"><summary>풀이</summary>
         <p>(가) \([\mathcal L] = 4\), \([R] = 2\)이므로 \([1/G] = 2\), \([G] = -2\)다. 재규격화 불가능이다.</p>
         <p>(나) 꼭짓점마다 \(+2\), 안쪽 선마다 \(-2\)이므로 \(D_{\mathrm{div}} = 4L + 2V - 2I\)이고, \(L = I - V + 1\)을 넣으면 \(2L + 2\)다. 바깥 선의 수와 무관하다.</p>
@@ -808,7 +808,8 @@ for Lam in (20, 50, 200):
     lam0 = 1 + C * S(thr, mp.mpf(Lam))           # 문턱에 맞춘 맨 결합
     M = lam0 - C * S(pt, mp.mpf(Lam))
     d = (M - goal) * Lam**4
-    print(f"{Lam:5d} {float(lam0):9.5f} {float(M):11.8f} {float(d):9.4f}")
+    print(f"{Lam:5d} {float(lam0):9.5f}",
+          f"{float(M):11.8f} {float(d):9.4f}")
 assert abs(d - C * 1.5 * (100**2 + 2 * 48**2 - 16) / 30) &lt; 0.01</code></pre>
         <pre class="code-out"><code>Lam -&gt; oo: -Re M = 1.02734064
 Lam/m   lambda_0    -Re M     차 * Lam^4
