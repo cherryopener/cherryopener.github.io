@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>05 곡률 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="공변 미분의 순서에서 리만 텐서를 얻어 조석력과 측지선 편차를 읽고, 리치와 바일의 몫, 발산이 0인 아인슈타인 텐서, 계량에서 곡률을 만드는 SymPy 함수, 구면과 더시터르의 곡률, 4차원의 2차 불변량과 가우스-보네 밀도를 손 계산과 코드로 확인한다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,83 +25,758 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="relativity" data-field="phys" data-chapter="ch05">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">05</span></div>
+    <h1 data-fill="chapter-title">곡률</h1>
+    <p class="lead">4장은 한 사건에서 \(\Gamma\)를 모두 지웠고, 2차 미분 스무 개는 끝내 지우지 못했다. 이 장은 그 스무 개에 이름을 붙인다. 떨어지는 두 물체의 간격이 달라지는 까닭을 텐서 하나로 적고, 그 텐서를 부피를 줄이는 몫과 모양을 바꾸는 몫으로 나누며, 발산이 언제나 0인 조합을 찾아 6장의 아인슈타인 방정식에 넘긴다. 끝의 두 절에서 구하는 구면과 더시터르의 곡률, 곡률 제곱의 적분은 양자 중력의 계산이 그대로 가져다 쓴다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>공변 미분의 순서를 바꾸면 나오는 리만 텐서를 국소 관성 좌표에서 계량의 2차 미분으로 적고, 3장의 조석 텐서가 그 일부임을 보일 수 있다.</li>
+      <li>대칭만으로 독립 성분의 수 \(d^2(d^2 - 1)/12\)를 세고, 측지선 편차 식에서 곡률 성분을 읽을 수 있다.</li>
+      <li>리만 텐서를 리치와 바일로 나누어 각 부분이 먼지 공에 하는 일을 말하고, 아인슈타인 텐서의 발산이 0임을 유도할 수 있다.</li>
+      <li>계량에서 리만, 리치, 스칼라 곡률을 손과 SymPy 함수로 구하고, 대칭이 높은 계량은 단면 곡률 여섯 개로 끝낼 수 있다.</li>
+      <li>구면과 더시터르, 일반 \(d\)차원 최대 대칭 공간의 곡률과 2차 불변량 \(E_4\), \(C^2\)을 계수까지 적고, \(\int\sqrt g\,E_4\)가 왜 모양에 기대지 않는지 예로 보일 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>4장의 <a href="ch04.html#def-local-inertial-coordinates">국소 관성 좌표</a>, <a href="ch04.html#eq-covariant-derivative-curved">공변 미분</a>, <a href="ch04.html#code-christoffel-from-metric">크리스토펠 기호의 함수</a>, 3장의 <a href="ch03.html#def-newtonian-tidal-tensor">조석 텐서</a>와 <a href="ch03.html#thm-tidal-trace-volume">먼지 공의 부피</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') 8장의 <a href="../../math-phys-grad/chapters/ch08.html#def-riemann-tensor">리만 텐서</a>와 <a href="../../math-phys-grad/chapters/ch08.html#thm-maximally-symmetric">최대 대칭 공간</a>. 쓰는 만큼 그 자리에서 다시 적는다. \(c = 1\)이고 계량은 \((-,+,+,+)\)이다.</p>
   </header>
 
+  <!-- ============================================================ 5.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>조석력에서 곡률로</h2>
+    <p>2009년부터 2013년까지 고도 약 260 km를 돈 위성 GOCE에는 <a href="https://www.esa.int/Applications/Observing_the_Earth/FutureEO/GOCE/Instruments">가속도계 여섯 개가 50 cm 길이의 팔 세 개의 양 끝에</a> 달려 있었다. 위성은 자유 낙하하므로 한가운데에서는 중력이 보이지 않는다. 그런데 팔의 두 끝이 가리키는 눈금은 서로 달랐고, 그 차이로 지구의 중력장을 그렸다. 4장의 말로는 국소 관성 좌표로도 지우지 못한 2차 미분을 잰 것이다. 잰 사람이 어떤 좌표를 쓰든 이 차이는 사라지지 않는다. 이 절은 그것을 좌표에 기대지 않는 양 하나로 적고, 3장의 조석 텐서가 그 안의 어디에 있는지 찾는다.</p>
+
+    <h3 id="s1-order">미분의 순서가 남기는 것</h3>
+    <p>4장의 최소 결합은 \(\partial_\mu\partial_\nu\)를 옮길 때 순서를 정해 주지 못했다. 그 차이를 직접 계산하자. 사건 \(p\)의 <a href="ch04.html#def-local-inertial-coordinates">국소 관성 좌표</a>에서는 \(\Gamma(p) = 0\)이므로 \(\nabla_\mu\nabla_\nu V^\rho\)에서 살아남는 것은 바깥 미분이 \(\Gamma\)에 닿은 항뿐이다.</p>
+    <div class="formula">\[ \nabla_\mu\nabla_\nu V^\rho = \partial_\mu\partial_\nu V^\rho + (\partial_\mu\Gamma^\rho_{\nu\sigma})\,V^\sigma \]</div>
+    <p>\(\mu\)와 \(\nu\)를 바꾸어 빼면 \(V\)의 2차 미분이 지워지고 \(V\)에 곱해진 수만 남는다.</p>
+    <div class="formula" id="eq-commutator-local-inertial">\[ [\nabla_\mu, \nabla_\nu]V^\rho = \big(\partial_\mu\Gamma^\rho_{\nu\sigma} - \partial_\nu\Gamma^\rho_{\mu\sigma}\big)V^\sigma \]<div class="where">\(p\)에서, \(p\)의 국소 관성 좌표로</div></div>
+    <p>왼쪽은 텐서이므로 오른쪽 괄호도 \(p\)에서 텐서의 성분이다. 아무 좌표에서나 쓸 수 있게 \(\Gamma\)의 제곱 항까지 적은 것이 리만 텐서다.</p>
+
+    <div class="box math" id="math-riemann-tensor-summary"><div class="box-h">리만 텐서의 정의와 성분</div>
+      <p><a href="../../math-phys-grad/chapters/ch08.html#def-riemann-tensor">대학원 수리 8장의 정의</a>에 따라 레비치비타 접속의 <span class="term">리만 텐서</span> <span class="en">(Riemann tensor)</span>는 공변 미분의 순서를 바꾼 차이로 정해지는 텐서다. 성분은 다음과 같다.</p>
+      <div class="formula">\[ \begin{aligned} R^\rho{}_{\sigma\mu\nu} = {}&\partial_\mu\Gamma^\rho_{\nu\sigma} - \partial_\nu\Gamma^\rho_{\mu\sigma} \\ &+ \Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma} - \Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma} \end{aligned} \]</div>
+      <p>이 책에서 쓰는 꼴은 <a href="../../math-phys-grad/chapters/ch08.html#eq-ricci-identity">\([\nabla_\mu, \nabla_\nu]V^\rho = R^\rho{}_{\sigma\mu\nu}V^\sigma\)</a>와 \([\nabla_\mu, \nabla_\nu]\omega_\sigma = -R^\rho{}_{\sigma\mu\nu}\,\omega_\rho\)다. 뒤의 두 지수 \(\mu, \nu\)가 미분의 방향이다. 어떤 영역에서 리만 텐서가 0인 것과 그 영역이 <a href="../../math-phys-grad/chapters/ch08.html#thm-flat-connection">국소적으로 평평한 것</a>은 같은 말이다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+
+    <div class="callout warn"><strong>리만 텐서의 부호는 약속이다</strong><p>글마다 \(\mu, \nu\)의 순서나 전체 부호가 다르다. 점검할 때는 반지름 \(r_0\)인 구면 하나면 된다. \(\Gamma^\theta_{\phi\phi} = -\sin\theta\cos\theta\), \(\Gamma^\phi_{\theta\phi} = \cot\theta\)를 넣으면 이 책의 약속으로 \(R^\theta{}_{\phi\theta\phi} = -\cos2\theta + \cos^2\theta = +\sin^2\theta\)이고, 4절의 스칼라 곡률은 \(R = +2/r_0^2\)이다. 열핵을 다루는 <a href="https://arxiv.org/abs/hep-th/0306138">바실레비치의 개설 논문</a>(2장)은 \(R^\mu{}_{\nu\rho\sigma} = \partial_\sigma\Gamma^\mu_{\nu\rho} - \cdots\)로 적어 리만 텐서의 부호가 이 책과 반대이고, \(R_{\mu\nu} = R^\sigma{}_{\mu\nu\sigma}\)로 축약해 리치 텐서와 \(R\)은 같다.</p></div>
+
+    <h3 id="s1-second-derivative">계량의 2차 미분으로 적기</h3>
+    <p>국소 관성 좌표에서는 \(\Gamma_{\rho\nu\sigma} = g_{\rho\lambda}\Gamma^\lambda_{\nu\sigma}\)의 미분이 \(\tfrac12\partial_\mu(\partial_\nu g_{\rho\sigma} + \partial_\sigma g_{\rho\nu} - \partial_\rho g_{\nu\sigma})\)다. \(\mu\)와 \(\nu\)를 바꾸어 빼면 첫 항은 지워지고 네 항이 남는다.</p>
+    <div class="formula" id="eq-riemann-local-inertial">\[ \begin{aligned} R_{\rho\sigma\mu\nu} = \tfrac12\big(&\partial_\mu\partial_\sigma g_{\rho\nu} - \partial_\mu\partial_\rho g_{\nu\sigma} \\ &- \partial_\nu\partial_\sigma g_{\rho\mu} + \partial_\nu\partial_\rho g_{\mu\sigma}\big) \end{aligned} \]<div class="where">\(p\)에서, 국소 관성 좌표로. \(g = \eta + h\)이고 \(|h| \ll 1\)이면 어디서나 \(h\)의 1차까지 맞다.</div></div>
+    <p>약한 장에서도 쓸 수 있는 것은 \(\Gamma\)의 제곱 항이 \(h\)의 2차이기 때문이다. 12장의 선형 중력은 이 식에서 출발한다. 지금은 3장의 약한 정적인 중력장 \(g_{00} = -(1 + 2\Phi)\)에 써 보자. 시간 미분은 모두 0이므로 \(\rho = \mu = 0\), \(\sigma = i\), \(\nu = j\)에서 한 항만 남는다.</p>
+    <div class="formula" id="eq-weak-field-tidal-riemann">\[ R_{0i0j} = -\tfrac12\partial_i\partial_jg_{00} = \partial_i\partial_j\Phi = \mathcal E_{ij} \]</div>
+    <p>3장의 <a href="ch03.html#eq-newtonian-tidal-tensor">조석 텐서</a>다. 공간 성분 \(g_{ij}\)가 무엇이든 이 성분에는 들어오지 않는다. 가속도 \(\partial_i\Phi\)는 \(\Gamma\)에 들어 있어 낙하하는 틀에서 사라지고, 가속도의 <i>차이</i>는 곡률에 들어 있어 사라지지 않는다. 고도 260 km에서 위아래 방향의 성분은 \(2GM_\oplus/r^3 = 2.73\times10^{-6}\) s⁻²이다. 50 cm 떨어진 두 가속도계의 눈금은 이 몫만으로 \(1.37\times10^{-6}\) m/s²만큼 다르다. 지표 중력의 천만분의 일을 조금 넘는다. GOCE는 이 크기의 곡률을 쟀다.</p>
+
+    <div class="box ex" id="ex-two-dim-static-curvature"><div class="box-h">어디서나 눈금이 같은 가속도계</div>
+      <p>한 방향만 생각한 정적인 계량 \(ds^2 = -N(x)^2dt^2 + dx^2\)의 곡률을 구하라. \(x\)에 멈춘 사람의 가속도계는 \(N'/N\)을 가리킨다(<a href="ch04.html#eq-static-observer-acceleration">4장의 식</a>). (가) 로켓의 좌표 \(N = 1 + g_{\mathrm n}x\)와 (나) 어느 높이에서나 눈금이 \(g_{\mathrm n}\)인 방은 평평한가?</p>
+      <p><b>풀이.</b> 0이 아닌 기호는 \(\Gamma^x_{tt} = NN'\), \(\Gamma^t_{tx} = N'/N\)이다. 정의에 넣으면</p>
+      <div class="formula">\[ \begin{aligned} R^x{}_{txt} &= \partial_x\Gamma^x_{tt} - \Gamma^x_{tt}\,\Gamma^t_{xt} \\ &= (NN')' - N'^2 = NN'' \end{aligned} \]</div>
+      <p>이다. 2차원에서 나머지 성분은 이것과 부호와 계량의 인수만 다르다(2절). (가)는 \(N'' = 0\)이라 평평하다. 로켓은 민코프스키 시공간 안에 있다. 대신 눈금 \(g_{\mathrm n}/(1 + g_{\mathrm n}x)\)는 위로 갈수록 작다. (나)는 \(N'/N = g_{\mathrm n}\)에서 \(N = e^{g_{\mathrm n}x}\)이고 \(N'' = g_{\mathrm n}^2N\)이므로 굽어 있다.</p>
+      <p><b>확인.</b> 놓은 물체로도 안다. 평평한 시공간에서 처음에 서로 멈춰 있던 두 물체는 관성계에서 간격이 그대로다. (나)의 방에서는 \(R_{xtxt}/N^2 = g_{\mathrm n}^2\)의 조석력이 있어 간격이 바뀐다. \(c\)를 되살린 \(g_{\mathrm n}^2/c^2 = 1.1\times10^{-15}\) s⁻²은 지표에서 지구가 만드는 \(3.1\times10^{-6}\) s⁻²보다 훨씬 작다.</p>
+      <p><b>어디에 쓰이나.</b> 가속도계의 눈금은 곡률을 말해 주지 않는다. "고른 중력장"을 눈금이 같다는 뜻으로 쓰면 굽은 시공간이고, 로켓과 같다는 뜻으로 쓰면 평평하다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 5.2 -->
+  <section id="s2">
+    <h2>리만 텐서: 대칭과 성분의 수</h2>
+    <p>4차원에서 지수가 넷인 텐서는 숫자가 256개다. 앞 절의 위성이 가속도계의 차이로 알 수 있는 것은 그 가운데 \(R_{0i0j}\) 여섯 개뿐이다. 나머지 250개도 재야 곡률을 다 안 것인가? 아니면 대부분은 이미 잰 것에서 따라 나오는가? 4장의 셈은 좌표로 지울 수 없는 숫자가 스무 개라고 했다. 이 절은 리만 텐서의 대칭만으로 같은 수를 얻고, 그 스무 개가 계량의 2차 미분을 빠짐없이 정한다는 것을 좌표로 확인한다.</p>
+
+    <div class="box math" id="math-riemann-symmetries-summary"><div class="box-h">리만 텐서의 대칭</div>
+      <p><a href="../../math-phys-grad/chapters/ch08.html#thm-riemann-symmetries">대학원 수리 8장의 정리</a>: 지수를 모두 내린 \(R_{\rho\sigma\mu\nu}\)는 앞의 두 지수를 바꾸면 부호가 바뀌고, 뒤의 두 지수를 바꾸어도 부호가 바뀌고, 앞 쌍과 뒤 쌍을 통째로 바꾸면 그대로다. 또 뒤의 세 지수를 순환시켜 더하면 0이다.</p>
+      <div class="formula">\[ R_{\rho\sigma\mu\nu} + R_{\rho\mu\nu\sigma} + R_{\rho\nu\sigma\mu} = 0 \]</div>
+      <p>마지막 식을 첫째 비앙키 항등식이라 한다. 네 성질 모두 식 <a class="ref" href="#eq-riemann-local-inertial"></a>에서 눈으로 확인할 수 있다. 텐서의 식이므로 한 좌표에서 맞으면 모든 좌표에서 맞다.</p>
+    </div>
+
+    <p>첫 두 대칭 때문에 앞 지수의 짝과 뒤 지수의 짝은 각각 서로 다른 두 수여야 한다. 4차원이면 짝은 여섯 개(01, 02, 03, 23, 31, 12)이고, 셋째 대칭은 그 짝으로 만든 6×6 표가 대칭이라는 뜻이다. <b>그림 5-1</b>에서 세면 스물한 칸이다. 첫째 비앙키 항등식은 지수 넷이 모두 다를 때만 새로운 말을 한다. 두 지수가 같으면 앞의 대칭에서 저절로 0이 되기 때문이다. 4차원에서 지수 넷을 모두 다르게 고르는 법은 하나뿐이라 조건도 하나다.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 380 300" role="img" style="max-width:440px;margin:0 auto" aria-label="지수의 짝 여섯 개로 만든 6행 6열의 표. 위쪽 삼각형이 전기 부분 여섯 칸, 자기 부분 아홉 칸, 공간 부분 여섯 칸으로 나뉘고, 자기 부분의 대각선 세 칸에 점이 찍혀 있다"><defs></defs><text x="63" y="43" class="t" text-anchor="middle">01</text><text x="37" y="74" class="t" text-anchor="end">01</text><rect x="47" y="53" width="32" height="32" rx="3" class="f-acc-soft"/><rect x="81" y="53" width="32" height="32" rx="3" class="f-acc-soft"/><rect x="115" y="53" width="32" height="32" rx="3" class="f-acc-soft"/><rect x="149" y="53" width="32" height="32" rx="3" class="f-acc2-soft"/><rect x="183" y="53" width="32" height="32" rx="3" class="f-acc2-soft"/><rect x="217" y="53" width="32" height="32" rx="3" class="f-acc2-soft"/><text x="97" y="43" class="t" text-anchor="middle">02</text><text x="37" y="108" class="t" text-anchor="end">02</text><rect x="47" y="87" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="81" y="87" width="32" height="32" rx="3" class="f-acc-soft"/><rect x="115" y="87" width="32" height="32" rx="3" class="f-acc-soft"/><rect x="149" y="87" width="32" height="32" rx="3" class="f-acc2-soft"/><rect x="183" y="87" width="32" height="32" rx="3" class="f-acc2-soft"/><rect x="217" y="87" width="32" height="32" rx="3" class="f-acc2-soft"/><text x="131" y="43" class="t" text-anchor="middle">03</text><text x="37" y="142" class="t" text-anchor="end">03</text><rect x="47" y="121" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="81" y="121" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="115" y="121" width="32" height="32" rx="3" class="f-acc-soft"/><rect x="149" y="121" width="32" height="32" rx="3" class="f-acc2-soft"/><rect x="183" y="121" width="32" height="32" rx="3" class="f-acc2-soft"/><rect x="217" y="121" width="32" height="32" rx="3" class="f-acc2-soft"/><text x="165" y="43" class="t" text-anchor="middle">23</text><text x="37" y="176" class="t" text-anchor="end">23</text><rect x="47" y="155" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="81" y="155" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="115" y="155" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="149" y="155" width="32" height="32" rx="3" class="f-surface" style="stroke:var(--text-dim)"/><rect x="183" y="155" width="32" height="32" rx="3" class="f-surface" style="stroke:var(--text-dim)"/><rect x="217" y="155" width="32" height="32" rx="3" class="f-surface" style="stroke:var(--text-dim)"/><text x="199" y="43" class="t" text-anchor="middle">31</text><text x="37" y="210" class="t" text-anchor="end">31</text><rect x="47" y="189" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="81" y="189" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="115" y="189" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="149" y="189" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="183" y="189" width="32" height="32" rx="3" class="f-surface" style="stroke:var(--text-dim)"/><rect x="217" y="189" width="32" height="32" rx="3" class="f-surface" style="stroke:var(--text-dim)"/><text x="233" y="43" class="t" text-anchor="middle">12</text><text x="37" y="244" class="t" text-anchor="end">12</text><rect x="47" y="223" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="81" y="223" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="115" y="223" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="149" y="223" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="183" y="223" width="32" height="32" rx="3" class="f-elev" style="stroke-dasharray:2 3"/><rect x="217" y="223" width="32" height="32" rx="3" class="f-surface" style="stroke:var(--text-dim)"/><circle cx="165.0" cy="69.0" r="5" class="f-acc2"/><circle cx="199.0" cy="103.0" r="5" class="f-acc2"/><circle cx="233.0" cy="137.0" r="5" class="f-acc2"/><rect x="264" y="58" width="15" height="15" rx="3" class="f-acc-soft"/><text x="286" y="70" class="t">전기 부분</text><text x="286" y="88" class="t-dim">6</text><rect x="264" y="110" width="15" height="15" rx="3" class="f-acc2-soft"/><text x="286" y="122" class="t">자기 부분</text><text x="286" y="140" class="t-dim">9 - 1 = 8</text><rect x="264" y="162" width="15" height="15" rx="3" class="f-surface" style="stroke:var(--text-dim)"/><text x="286" y="174" class="t">공간 부분</text><text x="286" y="192" class="t-dim">6</text><text x="264" y="230" class="t-b">모두 20</text><text x="148" y="280" class="t-dim" text-anchor="middle">점 찍은 세 칸의 합은 0</text></svg>
+      <figcaption><b>그림 5-1.</b> 4차원 리만 텐서 \(R_{[\rho\sigma][\mu\nu]}\)의 표. 가로와 세로가 지수의 짝이고, 아래쪽 점선 칸은 위쪽과 같다. 관측자가 시간 지수를 0으로 잡으면 전기 부분 \(R_{0i0j}\), 자기 부분 \(R_{0ijk}\), 공간 부분 \(R_{ijkl}\)로 나뉜다. 점 찍은 세 칸 \(R_{0123}\), \(R_{0231}\), \(R_{0312}\)의 합이 0이므로 독립인 것은 \(21 - 1 = 20\)개다.</figcaption>
+    </figure>
+
+    <div class="box thm" id="thm-riemann-component-count"><div class="box-h">리만 텐서의 독립 성분의 수</div>
+      <p>\(d\)차원(\(d \ge 2\))의 리만 텐서에서 대칭을 빼고 남는 독립 성분의 수는 다음과 같다. 이 수는 국소 관성 좌표로도 지울 수 없는 계량의 2차 미분의 수와 같다.</p>
+      <div class="formula" id="eq-riemann-component-count">\[ \frac{d^2(d^2 - 1)}{12} \]<div class="where">\(d = 2, 3, 4, 5\)에서 1, 6, 20, 50</div></div>
+    </div>
+    <p><b>증명.</b> (1) <i>대칭에서.</i> 짝은 \(n = d(d-1)/2\)개, 대칭인 표의 칸은 \(n(n+1)/2\)개다. 첫째 비앙키 항등식은 서로 다른 지수 넷을 고를 때마다 하나이므로 \(\tbinom d4\)개를 뺀다.</p>
+    <div class="formula">\[ \begin{aligned} &\frac{d(d-1)(d^2 - d + 2)}8 \\ &\; - \frac{d(d-1)(d-2)(d-3)}{24} = \frac{d^2(d^2-1)}{12} \end{aligned} \]</div>
+    <p>(2) <i>좌표에서.</i> 계량의 2차 미분은 \([\tfrac12d(d+1)]^2\)개이고, 좌표 변환의 3차 계수 \(\partial^3x^\mu/\partial y^\alpha\partial y^\beta\partial y^\gamma\)는 \(d\cdot\tfrac16d(d+1)(d+2)\)개다. 그 차이는</p>
+    <div class="formula">\[ \begin{aligned} &\frac{d^2(d+1)^2}4 - \frac{d^2(d+1)(d+2)}6 \\ &\; = \frac{d^2(d+1)(d-1)}{12} \end{aligned} \]</div>
+    <p>로 (1)과 같다. 개수의 뺄셈은 3차 계수가 낭비 없이 쓰인다고 보고 센 것이다. 정말 그런지는 바로 아래의 정규 좌표가 보여 준다. ∎</p>
+    <p>\(d = 2\)에서는 숫자가 하나이고, \(d = 3\)에서는 여섯 개로 대칭 텐서인 리치 텐서의 성분 수와 같다. <a href="../../math-phys-grad/chapters/ch08.html#prob-low-dimension-curvature">대학원 수리의 문제</a>가 보였듯이 이 두 차원에서는 리치 텐서가 곡률을 모두 정한다. 4차원이 되어야 리치만으로 정해지지 않는 곡률이 생긴다.</p>
+
+    <h3 id="s2-normal">곡률이 정하는 계량</h3>
+    <p>국소 관성 좌표 가운데 원점을 지나는 측지선이 모두 직선 \(y^\alpha = v^\alpha\lambda\)가 되는 것을 <a href="../../math-phys-grad/chapters/ch08.html#thm-normal-coordinates">정규 좌표</a>라 한다. 직선을 측지선 식에 넣으면 모든 \(v\)에서 \(\Gamma^\alpha_{\beta\delta}(v\lambda)\,v^\beta v^\delta = 0\)이다. \(\lambda\)의 1차를 보면 \(\partial_\gamma\Gamma^\alpha_{\beta\delta}\)를 아래 세 지수에 대해 순환시켜 더한 것이 원점에서 0이다. 이 조건과 \(R^\alpha{}_{\beta\gamma\delta} = \partial_\gamma\Gamma^\alpha_{\delta\beta} - \partial_\delta\Gamma^\alpha_{\gamma\beta}\)를 함께 풀면</p>
+    <div class="formula">\[ \partial_\gamma\Gamma^\alpha_{\beta\delta} = \tfrac13\big(R^\alpha{}_{\beta\gamma\delta} + R^\alpha{}_{\delta\gamma\beta}\big) \]</div>
+    <p>다. 실제로 오른쪽 괄호는 \(2\partial_\gamma\Gamma^\alpha_{\beta\delta} - \partial_\delta\Gamma^\alpha_{\gamma\beta} - \partial_\beta\Gamma^\alpha_{\gamma\delta}\)이고, 순환 합이 0이므로 \(3\partial_\gamma\Gamma^\alpha_{\beta\delta}\)다. \(\partial_\delta g_{\alpha\beta} = \Gamma_{\alpha\delta\beta} + \Gamma_{\beta\delta\alpha}\)를 한 번 더 미분해 이것을 넣으면 계량의 2차항이 곡률만으로 적힌다.</p>
+    <div class="formula" id="eq-normal-coordinate-metric">\[ g_{\alpha\beta}(y) = \eta_{\alpha\beta} - \tfrac13R_{\alpha\gamma\beta\delta}(p)\,y^\gamma y^\delta + O(y^3) \]</div>
+    <p>그러므로 스무 개의 숫자를 알면 계량의 2차 미분 100개를 모두 안다. 계량과 1차 미분, 2차 미분으로 만든 텐서는 무엇이든 리만 텐서와 \(g_{\mu\nu}\)로 적을 수 있다. 6장이 장 방정식의 왼쪽을 고를 때 이 사실을 쓴다. 행렬식에서는 대각합만 남는다.</p>
+    <div class="formula" id="eq-normal-volume-element">\[ \sqrt{|g|} = 1 - \tfrac16R_{\gamma\delta}(p)\,y^\gamma y^\delta + O(y^3) \]<div class="where">\(R_{\gamma\delta} = R^\lambda{}_{\gamma\lambda\delta}\)는 4절의 리치 텐서</div></div>
+
+    <div class="box ex" id="ex-fill-riemann-components"><div class="box-h">지수 넷이 모두 다른 성분</div>
+      <p>어느 사건의 정규직교 틀에서 \(R_{0123} = 1\), \(R_{0231} = 2\)를 쟀다(단위는 적당히). 지수 넷이 모두 다른 성분은 24개다. 나머지를 구하라.</p>
+      <p><b>풀이.</b> \(\rho = 0\)에서 첫째 비앙키 항등식은 \(R_{0123} + R_{0231} + R_{0312} = 0\)이므로 \(R_{0312} = -3\)이다. 반대칭에서 \(R_{0132} = -1\), \(R_{0213} = -2\), \(R_{0321} = 3\)이고, 이것이 첫 지수가 0인 여섯 개다. 앞 짝을 뒤집으면 부호가 바뀌고(\(R_{1023} = -1\)), 짝을 통째로 바꾸면 그대로다(\(R_{2301} = 1\)). 값 하나마다 \(2\times2\times2 = 8\)자리이므로 \(3\times8 = 24\)개가 모두 정해진다.</p>
+      <p><b>확인.</b> \(\rho = 1\)에서도 맞아야 한다. \(R_{1023} + R_{1230} + R_{1302}\)에서 \(R_{1230} = R_{3012} = -R_{0312} = 3\), \(R_{1302} = R_{0213} = -2\)이므로 \(-1 + 3 - 2 = 0\)이다. 새 조건은 나오지 않는다.</p>
+      <p><b>어디에 쓰이나.</b> 곡률을 코드로 구한 뒤 가장 싸게 하는 검사가 이 네 대칭이다. 6절의 함수는 뒤 두 지수의 반대칭만 미리 쓰고 나머지는 결과로 얻는다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 5.3 -->
+  <section id="s3">
+    <h2>측지선 편차</h2>
+    <p>위성 GRACE-FO는 둘이다. 같은 궤도를 <a href="https://arxiv.org/abs/1907.00104">약 220 km 떨어져 따라 돌며 그 사이의 거리를 레이저로</a> 잰다. 레이저 거리계의 잡음은 0.1 Hz 위에서 1 nm/√Hz다. 두 위성 모두 떨어지고 있을 뿐이고 어느 쪽도 힘을 느끼지 않지만, 아래의 산맥과 지하수에 따라 거리가 늘고 준다. 이것이 곡률을 재는 가장 직접적인 방법이다. 이 절은 이웃한 두 측지선의 간격이 따르는 식을 유도한다. 그 식에서 곡률 성분을 거꾸로 읽고, 4장이 미뤄 둔 물음, 한 바퀴를 도는 궤도는 왜 가장 긴 고유 시간이 아닌지에 답한다.</p>
+
+    <h3 id="s3-derivation">두 측지선의 간격</h3>
+    <p>측지선이 한 줄로 늘어선 묶음 \(x^\mu(\tau, s)\)를 생각하자. \(s\)를 고정하면 고유 시간 \(\tau\)로 매긴 측지선 하나이고, \(s\)를 바꾸면 이웃으로 옮겨 간다. 벡터 둘이 생긴다.</p>
+    <div class="formula" id="eq-deviation-vectors">\[ U^\mu = \frac{\partial x^\mu}{\partial\tau},\;\; S^\mu = \frac{\partial x^\mu}{\partial s} \]</div>
+    <p>\(U^\mu\)는 4-속도이고 \(S^\mu\delta s\)는 같은 \(\tau\)에서 이웃 측지선까지의 변위다. \(S^\mu\)를 <span class="term">편차 벡터</span> <span class="en">(deviation vector)</span>라 한다. 간격의 빠르기와 가속도는 \(\Gamma\)가 만드는 가짜 변화를 빼야 하므로 공변 미분 \(D/d\tau = U^\mu\nabla_\mu\)로 잰다.</p>
+
+    <div class="box thm" id="thm-geodesic-deviation"><div class="box-h">측지선 편차의 식</div>
+      <p>\(x^\mu(\tau, s)\)가 \(\tau\)와 \(s\)로 매끄럽게 미분되고, \(s\)마다 \(\tau\)를 아핀 매개변수로 하는 측지선이면 편차 벡터는 다음을 따른다.</p>
+      <div class="formula" id="eq-geodesic-deviation">\[ \frac{D^2S^\mu}{d\tau^2} = R^\mu{}_{\nu\rho\sigma}\,U^\nu U^\rho S^\sigma \]</div>
+    </div>
+    <p><b>증명.</b> (1) <i>순서를 바꾼다.</i> 편미분은 순서가 상관없고 \(\Gamma\)는 아래 지수에 대칭이므로</p>
+    <div class="formula">\[ \begin{aligned} U^\nu\nabla_\nu S^\mu &= \frac{\partial^2x^\mu}{\partial\tau\,\partial s} + \Gamma^\mu_{\nu\lambda}U^\nu S^\lambda \\ &= S^\nu\nabla_\nu U^\mu \end{aligned} \]</div>
+    <p>이다. (2) <i>한 번 더 미분한다.</i> \(\nabla_US = \nabla_SU\)에 다시 \(\nabla_U\)를 걸고 \(\nabla_S\)와 순서를 바꾼다. \(U\)와 \(S\)는 좌표 \(\tau, s\)의 기저이므로 \([U, S] = 0\)이고, 순서를 바꾼 차이는 리만 텐서뿐이다.</p>
+    <div class="formula">\[ \begin{aligned} \nabla_U\nabla_US^\mu &= \nabla_U\nabla_SU^\mu \\ &= \nabla_S\nabla_UU^\mu + R^\mu{}_{\nu\rho\sigma}U^\nu U^\rho S^\sigma \end{aligned} \]</div>
+    <p>(3) <i>측지선이다.</i> \(s\)마다 \(\nabla_UU = 0\)이므로 첫 항은 0이다. ∎</p>
+    <p>이 식은 \(S\)의 1차까지 맞다. 실제로 떨어져 있는 두 물체에 쓰려면 간격이 곡률이 변하는 거리보다 짧고, 서로에 대한 속력이 빛보다 훨씬 느려야 한다. 버린 항은 간격의 제곱과, 서로에 대한 속력과 간격의 곱에 비례한다. 식에 \(U_\mu\)를 곱하면 리만 텐서의 반대칭에서 오른쪽이 0이다. 그래서 \(U_\mu S^\mu\)는 \(\tau\)의 1차식이고, 처음에 \(S\)를 \(U\)에 수직으로 잡고 두 시계의 빠르기를 맞추면 계속 수직이다.</p>
+
+    <h3 id="s3-tidal">관측자가 재는 조석 텐서</h3>
+    <p>4-속도 \(U^\mu\)로 떨어지는 관측자에게 중요한 것은 다음 조합뿐이다.</p>
+    <div class="formula" id="eq-relativistic-tidal-tensor">\[ \begin{aligned} \mathcal E_{\mu\nu} &= R_{\mu\rho\nu\sigma}\,U^\rho U^\sigma \\ \frac{D^2S_\mu}{d\tau^2} &= -\mathcal E_{\mu\nu}S^\nu \end{aligned} \]</div>
+    <p>뒤의 두 지수를 바꾸면서 부호가 하나 나왔다. \(\mathcal E_{\mu\nu}\)는 대칭이고 \(\mathcal E_{\mu\nu}U^\nu = 0\)이라 관측자의 공간에서 3×3 대칭 행렬, 숫자 여섯 개다. 약하고 정적인 장에서 느리게 떨어지면 식 <a class="ref" href="#eq-weak-field-tidal-riemann"></a>에 따라 3장의 \(\partial_i\partial_j\Phi\)가 되고, 둘째 줄은 3장의 <a href="ch03.html#eq-tidal-relative-acceleration">\(d^2S^i/dt^2 = -\mathcal E_{ij}S^j\)</a>다. 구면처럼 시간이 없는 공간에서도 \(\tau\)를 길이 \(s\)로 바꾸면 같은 식이 맞는다. <b>그림 5-2</b>의 두 자오선이 그 예이고, 6절에서 손으로 계산한다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row">
+        <svg viewBox="0 0 340 262" role="img" aria-label="구면에서 적도를 수직으로 떠난 두 자오선이 극에서 만난다. 두 자오선을 잇는 간격이 갈수록 짧아진다"><defs></defs><text x="10" y="20" class="t">(가) 나란히 출발한 두 대원</text><circle cx="170" cy="140" r="100" class="s-line"/><path d="M70,140 L70.4,143.4 L71.6,146.7 L73.6,150 L76.4,153.2 L79.9,156.3 L84.2,159.2 L89.1,162 L94.7,164.6 L100.9,167.1 L107.7,169.3 L114.9,171.3 L122.6,173 L130.7,174.4 L139.1,175.6 L147.7,176.5 L156.6,177.1 L165.5,177.4 L174.5,177.4 L183.4,177.1 L192.3,176.5 L200.9,175.6 L209.3,174.4 L217.4,173 L225.1,171.3 L232.3,169.3 L239.1,167.1 L245.3,164.6 L250.9,162 L255.8,159.2 L260.1,156.3 L263.6,153.2 L266.4,150 L268.4,146.7 L269.6,143.4 L270,140" class="s-line" style="opacity:.6"/><path d="M136.7,175.3 L136.7,171.1 L136.8,166.9 L137,162.6 L137.2,158.2 L137.5,153.8 L137.9,149.4 L138.3,144.9 L138.8,140.5 L139.3,136 L140,131.6 L140.6,127.2 L141.4,122.8 L142.2,118.4 L143,114.1 L143.9,109.8 L144.9,105.6 L145.9,101.5 L147,97.4 L148.1,93.4 L149.2,89.5 L150.4,85.7 L151.6,82.1 L152.9,78.5 L154.2,75.1 L155.5,71.8 L156.9,68.6 L158.3,65.6 L159.7,62.7 L161.1,60 L162.6,57.5 L164,55.1 L165.5,52.9 L167,50.8 L168.5,49 L170,47.3" class="s-acc" style="stroke-width:2.8"/><path d="M203.3,175.3 L203.3,171.1 L203.2,166.9 L203,162.6 L202.8,158.2 L202.5,153.8 L202.1,149.4 L201.7,144.9 L201.2,140.5 L200.7,136 L200,131.6 L199.4,127.2 L198.6,122.8 L197.8,118.4 L197,114.1 L196.1,109.8 L195.1,105.6 L194.1,101.5 L193,97.4 L191.9,93.4 L190.8,89.5 L189.6,85.7 L188.4,82.1 L187.1,78.5 L185.8,75.1 L184.5,71.8 L183.1,68.6 L181.7,65.6 L180.3,62.7 L178.9,60 L177.4,57.5 L176,55.1 L174.5,52.9 L173,50.8 L171.5,49 L170,47.3" class="s-acc" style="stroke-width:2.8"/><path d="M136.7,175.3 L147.5,176.5 L158.7,177.2 L170,177.5 L181.3,177.2 L192.5,176.5 L203.3,175.3" class="s-acc2" style="stroke-width:2"/><path d="M138.7,141.5 L148.9,142.6 L159.4,143.3 L170,143.5 L180.6,143.3 L191.1,142.6 L201.3,141.5" class="s-acc2" style="stroke-width:2"/><path d="M144.5,107.5 L152.8,108.4 L161.3,108.9 L170,109.1 L178.7,108.9 L187.2,108.4 L195.5,107.5" class="s-acc2" style="stroke-width:2"/><path d="M153.3,77.4 L158.8,78 L164.3,78.3 L170,78.4 L175.7,78.3 L181.2,78 L186.7,77.4" class="s-acc2" style="stroke-width:2"/><path d="M161.4,59.6 L164.2,59.9 L167.1,60.1 L170,60.1 L172.9,60.1 L175.8,59.9 L178.6,59.6" class="s-acc2" style="stroke-width:2"/><circle cx="170" cy="47.3" r="3.5" class="f-dim"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="170" y="195.5" class="t-dim" text-anchor="middle">간격 <tspan font-style="italic">S</tspan>(0)</text><text x="204.5" y="110.5" class="t-math"><tspan font-style="italic">S</tspan>(<tspan font-style="italic">s</tspan>)</text><text x="170" y="38.3" class="t-dim" text-anchor="middle">극</text><text x="268" y="182" class="t-dim" text-anchor="end">적도</text></g></svg>
+        <svg viewBox="0 0 340 262" role="img" aria-label="나란히 떠난 두 측지선의 간격. 구면에서는 코사인으로 줄고 평면에서는 그대로이고 쌍곡면에서는 쌍곡 코사인으로 는다"><defs><marker id="f0502b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(나) 간격의 변화</text><line x1="48" y1="200" x2="316" y2="200" class="s-line" marker-end="url(#f0502b-b)"/><line x1="48" y1="222" x2="48" y2="34" class="s-line" marker-end="url(#f0502b-b)"/><path d="M48,130 L53.6,130.1 L59.3,130.2 L64.9,130.5 L70.6,130.9 L76.2,131.4 L81.8,132 L87.5,132.8 L93.1,133.6 L98.7,134.5 L104.4,135.6 L110,136.8 L115.7,138 L121.3,139.4 L126.9,140.8 L132.6,142.4 L138.2,144 L143.9,145.8 L149.5,147.6 L155.1,149.5 L160.8,151.5 L166.4,153.6 L172.1,155.7 L177.7,157.9 L183.3,160.2 L189,162.6 L194.6,165 L200.2,167.5 L205.9,170 L211.5,172.6 L217.2,175.2 L222.8,177.8 L228.4,180.5 L234.1,183.2 L239.7,186 L245.4,188.8 L251,191.6 L256.6,194.4 L262.3,197.2 L267.9,200" class="s-acc" style="stroke-width:3"/><path d="M48,130 L293,130" class="s-line" style="stroke-width:2"/><path d="M48,130 L53.7,129.9 L59.4,129.8 L65.1,129.5 L70.8,129.1 L76.5,128.5 L82.2,127.9 L87.9,127.1 L93.6,126.3 L99.3,125.2 L105,124.1 L110.7,122.9 L116.4,121.5 L122.1,120 L127.8,118.3 L133.5,116.5 L139.2,114.6 L144.9,112.5 L150.6,110.3 L156.3,108 L162,105.5 L167.7,102.8 L173.4,100 L179.1,97 L184.8,93.8 L190.5,90.5 L196.2,87 L201.9,83.2 L207.6,79.3 L213.3,75.2 L219.1,70.9 L224.8,66.4 L230.5,61.7 L236.2,56.7 L241.9,51.5 L247.6,46" class="s-acc2" style="stroke-width:3"/><line x1="267.9" y1="197" x2="267.9" y2="203" class="s-line"/><line x1="188" y1="197" x2="188" y2="203" class="s-line"/><text x="316" y="217" class="t-math" text-anchor="end"><tspan font-style="italic">s</tspan>/<tspan font-style="italic">r</tspan><tspan dy="4" font-size="11">0</tspan></text><text x="56" y="42" class="t-math"><tspan font-style="italic">S</tspan>(<tspan font-style="italic">s</tspan>)/<tspan font-style="italic">S</tspan>(0)</text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="264.9" y="217" class="t-dim" text-anchor="end">π/2</text><text x="188" y="217" class="t-dim" text-anchor="middle">1</text><text x="40" y="134" class="t-dim" text-anchor="end">1</text><text x="224" y="170.6" class="t-acc">cos: 구면</text><text x="293" y="123" class="t-dim" text-anchor="end">1: 평면</text><text x="172" y="88" class="t" text-anchor="end">cosh: 쌍곡면</text></g></svg>
+      </div>
+      <figcaption><b>그림 5-2.</b> 나란히 떠난 두 측지선. (가) 구면의 적도에서 둘 다 북쪽으로 곧장 떠난 두 자오선. 어느 쪽도 방향을 틀지 않았지만 간격이 줄어 극에서 만난다. (나) 처음에 나란했을 때의 간격. 곡률이 \(+1/r_0^2\)이면 \(\cos(s/r_0)\), 0이면 그대로, \(-1/r_0^2\)이면 \(\cosh(s/r_0)\)이다.</figcaption>
+    </figure>
+    <!-- sim: geodesic-deviation -->
+
+    <div class="box ex" id="ex-read-curvature-from-galaxies"><div class="box-h">이웃 은하의 간격에서 읽는 곡률</div>
+      <p>평평한 우주 \(ds^2 = -dt^2 + a(t)^2(dx^2 + dy^2 + dz^2)\)에서 좌표가 일정한 은하는 측지선을 따른다. 크리스토펠 기호의 미분을 계산하지 않고, 은하 사이의 간격만으로 은하에 탄 관측자가 재는 \(\mathcal E_{\mu\nu}\)를 구하라. 오늘의 값은 얼마인가?</p>
+      <p><b>풀이.</b> \(U^\mu = (1, 0, 0, 0)\)이고 이웃 은하까지의 편차 벡터는 좌표로 \(S^\mu = (0, \delta x, 0, 0)\), 상수다. 세계선을 따라 평행 이동되는 단위 벡터는 \(\mathbf e_{\hat x} = a^{-1}\partial_x\)이므로(\(\Gamma^x_{tx} = \dot a/a\)가 \(\dot a/a^2\)을 지운다) 틀의 성분은 \(S^{\hat x} = a\,\delta x\)다. 평행 이동되는 틀에서 \(D/d\tau\)는 보통의 미분이다.</p>
+      <div class="formula">\[ \frac{d^2(a\,\delta x)}{dt^2} = \frac{\ddot a}a\,(a\,\delta x) \]</div>
+      <p>어느 방향이든 같으므로 \(\mathcal E_{\hat\imath\hat\jmath} = -(\ddot a/a)\,\delta_{ij}\), 곧 \(R^x{}_{ttx} = \ddot a/a\)다.</p>
+      <p><b>확인.</b> 4장에 적은 <a href="https://arxiv.org/abs/1807.06209">플랑크의 모형 값</a> \(H_0 = 67.4\) km/s/Mpc, \(\Omega_m = 0.315\)와 평평한 ΛCDM 모형의 식 \(\ddot a/a = H_0^2(\Omega_\Lambda - \tfrac12\Omega_m)\)(11장)을 쓰면 오늘 \(\ddot a/a = 0.5275\,H_0^2 = 2.52\times10^{-36}\) s⁻²이다. 1 Mpc 떨어진 두 은하는 이 몫으로 \(7.8\times10^{-14}\) m/s²씩 더 빨리 멀어진다.</p>
+      <p><b>어디에 쓰이나.</b> 팽창하는 것(\(\dot a\))이 아니라 팽창이 빨라지거나 느려지는 것(\(\ddot a\))이 조석력이다. \(\mathcal E_{\mu\nu}\)에는 전단이 없고 모든 방향으로 같은 것만 있다. 그 까닭은 다음 절에서 이름을 얻는다.</p>
+    </div>
+
+    <div class="box ex" id="ex-tool-beside-station"><div class="box-h">우주 정거장 옆으로 밀어낸 공구</div>
+      <p>고도 422 km의 원 궤도를 도는 정거장에서 공구를 궤도면에 수직으로 \(v = 0.1\) m/s로 밀어냈다. 지구는 점질량으로 본다. 공구는 어디까지 가고 언제 돌아오는가?</p>
+      <p><b>풀이.</b> 궤도면에 수직인 방향은 반지름에 수직이므로 \(\mathcal E_{zz} = GM_\oplus/r^3 = \omega^2\), 바로 정거장의 각진동수의 제곱이다. 이 방향은 궤도를 도는 동안 바뀌지 않는다.</p>
+      <div class="formula">\[ \ddot S^z = -\omega^2S^z \;\Rightarrow\; S^z = \frac v\omega\sin\omega t \]</div>
+      <p>\(r = 6793\) km에서 \(\omega = 1.128\times10^{-3}\) s⁻¹이므로 88.7 m까지 갔다가 \(\pi/\omega = 46.4\)분, 꼭 반 바퀴 뒤에 정거장을 지난다.</p>
+      <p><b>확인.</b> 공구도 지구를 도는 위성이다. 궤도면이 \(v/(\omega r)\)만큼 기울었을 뿐이고, 중심이 같은 두 원은 반 바퀴마다 만난다.</p>
+      <p><b>어디에 쓰이나.</b> 한 사건을 떠난 이웃 측지선의 편차 벡터가 다시 0이 되는 사건을 <span class="term">켤레점</span> <span class="en">(conjugate point)</span>이라 한다. 무거운 물체가 측지선들을 다시 모은 자리다.</p>
+    </div>
+
+    <p><b>한 바퀴를 도는 궤도가 가장 길지 않은 까닭.</b> 4장의 <a href="ch04.html#prob-code-two-free-falls">두 자유 낙하 문제</a>에서 지구를 한 바퀴 돈 시계는 위로 던졌다 받은 시계보다 덜 갔다. 둘 다 측지선이었다. 이제 까닭을 말할 수 있다. 정거장의 세계선을 출발점 A에서 반 바퀴를 넘긴 C까지 따라가자. 반 바퀴 지점 B는 켤레점이므로 A에서 B까지는 공구의 세계선으로 가도 고유 시간이 편차의 2차까지 같다. 공구로 B까지 간 다음 정거장으로 갈아타면 길이 B에서 꺾인다. 시공간에서는 꺾인 모서리를 펴면 고유 시간이 늘어나므로(2장의 <a href="ch02.html#eq-reversed-inequality">뒤집힌 부등식</a>), 정거장의 세계선보다 고유 시간이 긴 길이 바로 옆에 있다. 그러므로 켤레점을 지난 측지선은 가장 긴 길이 아니다. 위로 던진 시계는 켤레점을 만나지 않는다. 위아래의 조석은 벌리는 쪽이고, 옆으로 퍼진 편차는 \(r\int dt/r^2\)에 비례해 0으로 돌아오지 않는다.</p>
+  </section>
+
+  <!-- ============================================================ 5.4 -->
+  <section id="s4">
+    <h2>리치 텐서, 스칼라 곡률, 바일 텐서</h2>
+    <p>먼지 알갱이를 공 모양으로 모아 가만히 놓고 함께 떨어뜨린다. 지구 밖에서 떨어지는 공은 위아래로 늘고 옆으로 줄어 달걀 모양이 되지만 부피는 처음에 변하지 않는다. 지구 속에 곧은 굴을 여러 개 뚫어 떨어뜨리면 모양은 그대로이고 부피가 준다. 3장은 이 차이를 \(\nabla^2\Phi = 4\pi G\rho\)로 계산했다. 물질이 있는 곳에서만 부피가 줄었다. 그렇다면 리만 텐서에서 부피를 줄이는 몫만 꺼낼 수 있어야 하고, 물질이 정하는 것은 바로 그 몫이어야 한다. 이 절은 스무 개의 성분을 그 몫과 나머지로 나눈다.</p>
+
+    <h3 id="s4-ricci">부피를 바꾸는 몫</h3>
+    <p>리만 텐서를 축약하는 길은 부호를 빼면 하나뿐이다. <a href="../../math-phys-grad/chapters/ch08.html#def-ricci-scalar">대학원 수리 8장의 정의</a>대로 <span class="term">리치 텐서</span> <span class="en">(Ricci tensor)</span>와 <span class="term">스칼라 곡률</span> <span class="en">(scalar curvature)</span>을 다음과 같이 적는다.</p>
+    <div class="formula" id="eq-ricci-and-scalar">\[ \begin{aligned} R_{\mu\nu} &= R^\lambda{}_{\mu\lambda\nu} \\ R &= g^{\mu\nu}R_{\mu\nu} \end{aligned} \]<div class="where">반지름 \(r_0\)인 \(S^2\)에서 \(R_{\mu\nu} = g_{\mu\nu}/r_0^2\), \(R = +2/r_0^2\)</div></div>
+    <p>관측자가 재는 조석 텐서의 대각합이 리치 텐서의 시간 성분이다. 3장의 정리를 굽은 시공간으로 옮기면 이렇다.</p>
+    <div class="box thm" id="thm-dust-volume-ricci"><div class="box-h">먼지 공의 부피와 리치 텐서</div>
+      <p>자유 낙하하는 작은 먼지 공이 있고, 한 순간 알갱이들이 서로 멈춰 있다고 하자. 가운데 알갱이의 4-속도가 \(U^\mu\)이면 그 순간 부피 \(V\)는 다음을 따른다.</p>
+      <div class="formula" id="eq-dust-volume-ricci">\[ \frac1V\frac{d^2V}{d\tau^2} = -R_{\mu\nu}U^\mu U^\nu \]</div>
+    </div>
+    <p><b>증명.</b> (1) 평행 이동되는 정규직교 틀에서 편차 벡터 셋 \(S_{(1)}, S_{(2)}, S_{(3)}\)을 열로 세운 행렬을 \(M(\tau)\)라 하면 \(V \propto \det M\)이고, 식 <a class="ref" href="#eq-relativistic-tidal-tensor"></a>에서 \(\ddot M = -\mathcal EM\)이다. (2) \(\dot V/V = \operatorname{tr}(\dot MM^{-1})\)을 한 번 더 미분하고 \(\dot M = 0\)을 넣으면 \(\ddot V/V = \operatorname{tr}(\ddot MM^{-1}) = -\operatorname{tr}\mathcal E\)다. (3) \(\mathcal E_{\mu\nu}U^\nu = 0\)이므로 공간의 대각합은 4차원의 대각합과 같고 \(g^{\mu\nu}\mathcal E_{\mu\nu} = R^\nu{}_{\rho\nu\sigma}U^\rho U^\sigma = R_{\rho\sigma}U^\rho U^\sigma\)다. ∎</p>
+    <p>모든 관측자에게 부피가 처음에 변하지 않으면 \(R_{\mu\nu}U^\mu U^\nu = 0\)이 모든 \(U\)에서 성립하고, \(R_{\mu\nu}\)가 대칭이므로 \(R_{\mu\nu} = 0\)이다. 6장의 진공 방정식이 이것이다. 진공은 평평하다는 뜻이 아니라 먼지 공의 부피가 처음에 줄지 않는다는 뜻이다.</p>
+
+    <h3 id="s4-weyl">모양을 바꾸는 몫</h3>
+    <p>리만 텐서에서 리치로 적을 수 있는 부분을 모두 덜어 낸 것이 <span class="term">바일 텐서</span> <span class="en">(Weyl tensor)</span> \(C_{\rho\sigma\mu\nu}\)다. 거꾸로 쓰면 \(d \ge 3\)에서 리만 텐서가 세 부분으로 나뉜다.</p>
+    <div class="formula" id="eq-ricci-weyl-decomposition">\[ \begin{aligned} R_{\rho\sigma\mu\nu} = {}&C_{\rho\sigma\mu\nu} \\ &+ \tfrac1{d-2}\big(g_{\rho\mu}R_{\sigma\nu} - g_{\rho\nu}R_{\sigma\mu} \\ &\; - g_{\sigma\mu}R_{\rho\nu} + g_{\sigma\nu}R_{\rho\mu}\big) \\ &- \tfrac R{(d-1)(d-2)}\big(g_{\rho\mu}g_{\sigma\nu} \\ &\; - g_{\rho\nu}g_{\sigma\mu}\big) \end{aligned} \]</div>
+    <p>계수는 바일 텐서를 어떻게 축약해도 0이라는 조건이 정한다. \(g^{\rho\mu}\)로 축약하면 둘째 줄이 \(\tfrac1{d-2}[(d-2)R_{\sigma\nu} + Rg_{\sigma\nu}]\), 셋째 줄이 \(-\tfrac R{d-2}g_{\sigma\nu}\)라 \(R_{\sigma\nu}\)만 남는다. 4차원의 관측자가 보는 조석 텐서는 이렇게 갈린다.</p>
+    <div class="formula" id="eq-tidal-tensor-split">\[ \begin{aligned} \mathcal E_{ij} = {}&C_{0i0j} + \tfrac12\big(\delta_{ij}R_{00} - R_{ij}\big) \\ &+ \tfrac16R\,\delta_{ij} \end{aligned} \]<div class="where">정규직교 틀에서, \(d = 4\). \(C_{0i0j}\)의 대각합은 0</div></div>
+    <p>3장의 먼지 공에서 본 두 가지가 이제 이름을 얻는다. 부피를 줄이는 몫은 리치이고, 부피를 그대로 두고 모양을 바꾸는 몫은 바일이다. 빈 곳에서는 리치가 0이므로 떨어지는 공을 길게 늘이는 것은 모두 바일의 몫이다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row">
+        <svg viewBox="0 0 300 240" role="img" aria-label="점선 원이 처음 공이고 그 안에 고르게 줄어든 공이 있다"><defs><marker id="f0503a-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(가) 리치의 몫</text><path d="M212,124 L211.5,115.9 L209.9,108 L207.3,100.3 L203.7,93 L199.2,86.3 L193.8,80.2 L187.7,74.8 L181,70.3 L173.7,66.7 L166,64.1 L158.1,62.5 L150,62 L141.9,62.5 L134,64.1 L126.3,66.7 L119,70.3 L112.3,74.8 L106.2,80.2 L100.8,86.3 L96.3,93 L92.7,100.3 L90.1,108 L88.5,115.9 L88,124 L88.5,132.1 L90.1,140 L92.7,147.7 L96.3,155 L100.8,161.7 L106.2,167.8 L112.3,173.2 L119,177.7 L126.3,181.3 L134,183.9 L141.9,185.5 L150,186 L158.1,185.5 L166,183.9 L173.7,181.3 L181,177.7 L187.7,173.2 L193.8,167.8 L199.2,161.7 L203.7,155 L207.3,147.7 L209.9,140 L211.5,132.1 L212,124" class="s-line" stroke-dasharray="4 4"/><path d="M195.9,124 L195.5,118 L194.3,112.1 L192.4,106.4 L189.7,101.1 L186.4,96.1 L182.4,91.6 L177.9,87.6 L172.9,84.3 L167.6,81.6 L161.9,79.7 L156,78.5 L150,78.1 L144,78.5 L138.1,79.7 L132.4,81.6 L127.1,84.3 L122.1,87.6 L117.6,91.6 L113.6,96.1 L110.3,101.1 L107.6,106.4 L105.7,112.1 L104.5,118 L104.1,124 L104.5,130 L105.7,135.9 L107.6,141.6 L110.3,146.9 L113.6,151.9 L117.6,156.4 L122.1,160.4 L127.1,163.7 L132.4,166.4 L138.1,168.3 L144,169.5 L150,169.9 L156,169.5 L161.9,168.3 L167.6,166.4 L172.9,163.7 L177.9,160.4 L182.4,156.4 L186.4,151.9 L189.7,146.9 L192.4,141.6 L194.3,135.9 L195.5,130 L195.9,124Z" class="f-acc-soft"/><line x1="212" y1="124" x2="195.9" y2="124" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><line x1="193.8" y1="80.2" x2="182.4" y2="91.6" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><line x1="150" y1="62" x2="150" y2="78.1" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><line x1="106.2" y1="80.2" x2="117.6" y2="91.6" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><line x1="88" y1="124" x2="104.1" y2="124" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><line x1="106.2" y1="167.8" x2="117.6" y2="156.4" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><line x1="150" y1="186" x2="150" y2="169.9" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><line x1="193.8" y1="167.8" x2="182.4" y2="156.4" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503a-s)"/><text x="150" y="232" class="t-dim" text-anchor="middle">고르게 줄어든다</text></svg>
+        <svg viewBox="0 0 300 240" role="img" aria-label="점선 원이 처음 공이고 세로로 늘고 가로로 눌린 길쭉한 공이 겹쳐 있다"><defs><marker id="f0503b-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="10" y="20" class="t">(나) 바일의 몫</text><path d="M212,124 L211.5,115.9 L209.9,108 L207.3,100.3 L203.7,93 L199.2,86.3 L193.8,80.2 L187.7,74.8 L181,70.3 L173.7,66.7 L166,64.1 L158.1,62.5 L150,62 L141.9,62.5 L134,64.1 L126.3,66.7 L119,70.3 L112.3,74.8 L106.2,80.2 L100.8,86.3 L96.3,93 L92.7,100.3 L90.1,108 L88.5,115.9 L88,124 L88.5,132.1 L90.1,140 L92.7,147.7 L96.3,155 L100.8,161.7 L106.2,167.8 L112.3,173.2 L119,177.7 L126.3,181.3 L134,183.9 L141.9,185.5 L150,186 L158.1,185.5 L166,183.9 L173.7,181.3 L181,177.7 L187.7,173.2 L193.8,167.8 L199.2,161.7 L203.7,155 L207.3,147.7 L209.9,140 L211.5,132.1 L212,124" class="s-line" stroke-dasharray="4 4"/><path d="M201.5,124 L201,113.2 L199.7,102.5 L197.5,92.2 L194.6,82.5 L190.8,73.4 L186.4,65.3 L181.3,58.1 L175.7,52.1 L169.7,47.2 L163.3,43.8 L156.7,41.6 L150,40.9 L143.3,41.6 L136.7,43.8 L130.3,47.2 L124.3,52.1 L118.7,58.1 L113.6,65.3 L109.2,73.4 L105.4,82.5 L102.5,92.2 L100.3,102.5 L99,113.2 L98.5,124 L99,134.8 L100.3,145.5 L102.5,155.8 L105.4,165.5 L109.2,174.6 L113.6,182.7 L118.7,189.9 L124.3,195.9 L130.3,200.8 L136.7,204.2 L143.3,206.4 L150,207.1 L156.7,206.4 L163.3,204.2 L169.7,200.8 L175.7,195.9 L181.3,189.9 L186.4,182.7 L190.8,174.6 L194.6,165.5 L197.5,155.8 L199.7,145.5 L201,134.8 L201.5,124Z" class="f-acc-soft"/><line x1="212" y1="124" x2="201.5" y2="124" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><line x1="193.8" y1="80.2" x2="186.4" y2="65.3" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><line x1="150" y1="62" x2="150" y2="40.9" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><line x1="106.2" y1="80.2" x2="113.6" y2="65.3" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><line x1="88" y1="124" x2="98.5" y2="124" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><line x1="106.2" y1="167.8" x2="113.6" y2="182.7" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><line x1="150" y1="186" x2="150" y2="207.1" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><line x1="193.8" y1="167.8" x2="186.4" y2="182.7" class="s-acc2" style="stroke-width:2" marker-end="url(#f0503b-s)"/><text x="150" y="232" class="t-dim" text-anchor="middle">모양만 바뀐다</text></svg>
+      </div>
+      <figcaption><b>그림 5-3.</b> 점선은 처음에 서로 멈춰 있던 먼지 공, 색을 칠한 것은 잠시 뒤의 공이고 변화를 크게 그렸다. (가) 리치의 몫만 있고 세 방향이 똑같을 때. 밀도가 고른 천체의 속이 그렇다. (나) 바일의 몫만 있을 때. 세로가 천체 쪽이고, 세로로 \(2\)만큼 늘면 옆의 두 방향은 \(1\)만큼씩 줄어 부피가 그대로다.</figcaption>
+    </figure>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th>차원 \(d\)</th><th>리만</th><th>리치</th><th>바일</th><th>진공(\(R_{\mu\nu} = 0\))에서</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>1</td><td>3(실은 1)</td><td>0</td><td>평평하다</td></tr>
+        <tr><td>3</td><td>6</td><td>6</td><td>0</td><td>평평하다</td></tr>
+        <tr><td>4</td><td>20</td><td>10</td><td>10</td><td>바일 10개가 남는다</td></tr>
+        <tr><td>5</td><td>50</td><td>15</td><td>35</td><td>바일 35개가 남는다</td></tr>
+      </tbody>
+    </table></div>
+    <p>\(d \ge 3\)에서 바일의 수는 \(\tfrac1{12}d^2(d^2-1) - \tfrac12d(d+1)\)이다. 2차원의 리치 텐서는 대칭 행렬이라 칸이 셋이지만 언제나 \(R_{\mu\nu} = \tfrac12Rg_{\mu\nu}\)이므로 정보는 하나다. 3차원 시공간의 빈 곳에는 조석력이 없다. 천체 바깥에도 중력이 퍼지고 중력파가 빈 공간을 건너오는 것은 차원이 4 이상이기 때문이다.</p>
+
+    <div class="box ex" id="ex-weak-field-ricci-weyl"><div class="box-h">지구 속과 지구 밖의 곡률</div>
+      <p>약한 정적인 계량 \(ds^2 = -(1 + 2\Phi)dt^2 + (1 - 2\Phi)d\mathbf x^2\)의 리치 텐서, 스칼라 곡률, 바일 텐서의 \(C_{0i0j}\)를 \(\Phi\)의 1차까지 구하라. 밀도가 고른 지구라는 모형의 속과 밖에서 각각 무엇이 남는가? (공간 부분의 \(-2\Phi\)는 6장의 방정식이 정해 줄 꼴을 미리 쓴 것이다.)</p>
+      <p><b>풀이.</b> 식 <a class="ref" href="#eq-riemann-local-inertial"></a>에 \(h_{00} = -2\Phi\), \(h_{ij} = -2\Phi\delta_{ij}\)를 넣는다. \(R_{0i0j} = \partial_i\partial_j\Phi\)이고</p>
+      <div class="formula">\[ \begin{aligned} R_{ikjl} = {}&\delta_{kl}\partial_i\partial_j\Phi + \delta_{ij}\partial_k\partial_l\Phi \\ &- \delta_{il}\partial_j\partial_k\Phi - \delta_{jk}\partial_i\partial_l\Phi \end{aligned} \]</div>
+      <p>다. 축약하면 \(R_{00} = \sum_iR_{i0i0} = \nabla^2\Phi\)이고, \(R_{kl}\)은 공간의 축약 \(\delta_{kl}\nabla^2\Phi + \partial_k\partial_l\Phi\)에 시간의 몫 \(-R_{0k0l} = -\partial_k\partial_l\Phi\)를 더한 것이다.</p>
+      <div class="formula" id="eq-weak-field-ricci">\[ \begin{aligned} R_{00} &= \nabla^2\Phi \\ R_{ij} &= \delta_{ij}\nabla^2\Phi \\ R &= 2\nabla^2\Phi \end{aligned} \]</div>
+      <p>식 <a class="ref" href="#eq-tidal-tensor-split"></a>에 넣으면 \(C_{0i0j} = \partial_i\partial_j\Phi - \tfrac13\delta_{ij}\nabla^2\Phi\), 조석 텐서에서 대각합을 뺀 것이다. 고른 밀도의 속에서는 \(\Phi = \tfrac23\pi G\rho r^2 + \)상수이므로 \(\partial_i\partial_j\Phi = \tfrac43\pi G\rho\,\delta_{ij}\)이고 바일의 몫이 0이다. 밖에서는 \(\nabla^2\Phi = 0\)이라 리치가 0이고 전부 바일이다.</p>
+      <p><b>확인.</b> 대각합은 \(-R_{00} + 3\nabla^2\Phi = 2\nabla^2\Phi\)로 \(R\)과 맞는다. 표면에서 바일의 크기는 \(GM/r^3\), 리치의 크기는 \(4\pi G\rho = 3GM/r^3\)으로 같은 정도다.</p>
+      <p><b>어디에 쓰이나.</b> \(R_{00} = \nabla^2\Phi\)는 6장에서 비례 상수 \(8\pi G\)를 정하는 식이다.</p>
+    </div>
+
+    <h3 id="s4-scalar">스칼라 곡률이 재는 것</h3>
+    <p>유클리드 부호의 \(d\)차원 공간에서 한 점에서 같은 거리 \(r\)만큼 떨어진 점을 모은 작은 구면을 그린다. 정규 좌표에서는 \(y^\gamma y^\delta\)를 방향에 대해 평균한 것이 \(\delta^{\gamma\delta}r^2/d\)이므로, 식 <a class="ref" href="#eq-normal-volume-element"></a>에서 그 넓이는 평평한 공간의 넓이와 이만큼 다르다.</p>
+    <div class="formula" id="eq-small-sphere-area">\[ \frac{\text{넓이}}{\text{평평할 때}} = 1 - \frac{R}{6d}\,r^2 + O(r^4) \]</div>
+    <p>\(d = 2\)이면 넓이는 원둘레이고 비는 \(1 - \tfrac1{12}Rr^2\)이다. 구면의 \(2\pi r_0\sin(r/r_0)\)을 펴면 \(R = 2/r_0^2\)에서 꼭 맞는다. 스칼라 곡률이 양수인 곳에서는 같은 반지름의 원둘레가 짧다. 리치가 한 방향의 측지선 다발을 본다면 스칼라 곡률은 모든 방향을 평균한 것이다.</p>
+  </section>
+
+  <!-- ============================================================ 5.5 -->
+  <section id="s5">
+    <h2>비앙키 항등식과 아인슈타인 텐서</h2>
+    <p>맥스웰 방정식의 전류는 아무렇게나 고를 수 없다. \(\partial_\mu F^{\nu\mu}\)를 한 번 더 미분하면 \(F\)의 반대칭 때문에 저절로 0이 되므로, 오른쪽의 전하가 보존되지 않으면 방정식에 해가 없다. 중력의 방정식도 그래야 한다. 오른쪽에 올 에너지-운동량 텐서는 \(\nabla_\mu T^{\mu\nu} = 0\)을 만족하므로, 왼쪽에는 발산이 저절로 0인 곡률 텐서가 와야 한다. 리치 텐서는 그렇지 않다. 이 절은 리만 텐서의 미분이 지키는 항등식을 몇 줄에 증명하고, 거기서 발산이 언제나 0인 조합을 찾는다.</p>
+
+    <h3 id="s5-bianchi">리만 텐서를 미분하면</h3>
+    <p>4장의 <a href="ch04.html#def-local-inertial-coordinates">국소 관성 좌표</a>를 쓰면 증명이 짧다. 사건 \(p\)에서 \(\Gamma = 0\)이므로 공변 미분은 보통의 미분이고, 리만 텐서의 \(\Gamma\Gamma\) 항은 미분해도 \(p\)에서 \(\Gamma\)가 하나 남아 0이다. 남는 것은</p>
+    <div class="formula">\[ \nabla_\lambda R^\rho{}_{\sigma\mu\nu} = \partial_\lambda\partial_\mu\Gamma^\rho_{\nu\sigma} - \partial_\lambda\partial_\nu\Gamma^\rho_{\mu\sigma} \]</div>
+    <p>뿐이다. \(\lambda, \mu, \nu\)를 순환시켜 세 식을 더하면 \(\partial_\lambda\partial_\mu\Gamma_{\nu}\)가 부호를 바꾸어 두 번씩 나오므로 모두 지워진다.</p>
+    <div class="formula" id="eq-second-bianchi">\[ \nabla_\lambda R^\rho{}_{\sigma\mu\nu} + \nabla_\mu R^\rho{}_{\sigma\nu\lambda} + \nabla_\nu R^\rho{}_{\sigma\lambda\mu} = 0 \]</div>
+    <p>텐서의 식이 한 좌표에서 맞으므로 모든 좌표에서 맞고, \(p\)는 아무 사건이나 된다. <a href="../../math-phys-grad/chapters/ch08.html#thm-bianchi-identities">대학원 수리 8장</a>의 둘째 비앙키 항등식이다. 퍼텐셜 \(A_\mu\)로 적은 \(F_{\mu\nu}\)가 \(\partial_\lambda F_{\mu\nu} + \partial_\mu F_{\nu\lambda} + \partial_\nu F_{\lambda\mu} = 0\)을 만족하는 것과 까닭이 같다. \(\Gamma\)가 퍼텐셜이고 곡률이 장의 세기다. 미분 형식의 말로는 둘 다 \(\mathrm d^2 = 0\)에서 나오고, 그 계산은 8장이 한다.</p>
+
+    <h3 id="s5-einstein">두 번 축약하기</h3>
+    <p>식 <a class="ref" href="#eq-second-bianchi"></a>에서 \(\rho\)와 \(\mu\)를 축약한다. \(R^\mu{}_{\sigma\mu\nu} = R_{\sigma\nu}\)이고, 둘째 항은 발산, 셋째 항은 \(R^\mu{}_{\sigma\lambda\mu} = -R_{\sigma\lambda}\)다.</p>
+    <div class="formula">\[ \nabla_\lambda R_{\sigma\nu} + \nabla_\mu R^\mu{}_{\sigma\nu\lambda} - \nabla_\nu R_{\sigma\lambda} = 0 \]</div>
+    <p>이제 \(g^{\sigma\nu}\)를 곱한다. \(\nabla g = 0\)이므로 미분 안으로 들어간다. 첫 항은 \(\nabla_\lambda R\)이다. 둘째 항은 \(g^{\sigma\nu}R^\mu{}_{\sigma\nu\lambda} = -R^\mu{}_\lambda\)이므로 \(-\nabla_\mu R^\mu{}_\lambda\)이고, 셋째 항도 \(-\nabla_\nu R^\nu{}_\lambda\)다.</p>
+    <div class="formula" id="eq-contracted-bianchi-ricci">\[ \nabla^\mu R_{\mu\nu} = \tfrac12\nabla_\nu R \]</div>
+    <p>리치 텐서의 발산은 스칼라 곡률이 변하는 곳에서 0이 아니다. 그만큼을 빼 주면 된다.</p>
+
+    <div class="box def" id="def-einstein-tensor"><div class="box-h">아인슈타인 텐서</div>
+      <p>리치 텐서와 스칼라 곡률로 만든 다음 대칭 텐서를 <span class="term">아인슈타인 텐서</span> <span class="en">(Einstein tensor)</span>라 한다.</p>
+      <div class="formula" id="eq-einstein-tensor">\[ G_{\mu\nu} = R_{\mu\nu} - \tfrac12R\,g_{\mu\nu} \]</div>
+    </div>
+    <div class="box thm" id="thm-einstein-tensor-divergence"><div class="box-h">아인슈타인 텐서의 발산</div>
+      <p>세 번 미분할 수 있는 모든 계량에서 다음이 성립한다. 장 방정식을 쓰지 않은 항등식이다.</p>
+      <div class="formula" id="eq-einstein-tensor-divergence">\[ \nabla^\mu G_{\mu\nu} = 0 \]</div>
+      <p>상수 \(a, b\)로 만든 \(aR_{\mu\nu} + bRg_{\mu\nu}\) 가운데 모든 계량에서 발산이 0인 것은 \(G_{\mu\nu}\)에 상수를 곱한 것뿐이다. 여기에 \(g_{\mu\nu}\)에 상수를 곱한 것은 더해도 된다.</p>
+    </div>
+    <p><b>증명.</b> \(\nabla^\mu(aR_{\mu\nu} + bRg_{\mu\nu}) = (\tfrac12a + b)\nabla_\nu R\)이다. \(R\)이 상수가 아닌 계량이 있으므로(예를 들면 반지름이 자리마다 다른 회전면) 언제나 0이려면 \(b = -\tfrac12a\)여야 하고, 그때는 언제나 0이다. \(\nabla^\mu g_{\mu\nu} = 0\)이므로 \(g_{\mu\nu}\)의 상수배는 발산을 바꾸지 않는다. ∎</p>
+    <p>더할 수 있는 \(g_{\mu\nu}\)의 상수배가 6장의 우주 상수 항 \(\Lambda g_{\mu\nu}\)이다. 축약하면 \(g^{\mu\nu}G_{\mu\nu} = -\tfrac12(d - 2)R\), 4차원에서 \(-R\)이다. 그래서 \(G_{\mu\nu} = 0\)과 \(R_{\mu\nu} = 0\)은 \(d \ge 3\)에서 같은 말이고, \(d = 2\)에서는 \(G_{\mu\nu}\)가 언제나 0이라 아무 말도 아니다.</p>
+
+    <h3 id="s5-meaning">관측자가 재는 것</h3>
+    <p>\(R_{\mu\nu}U^\mu U^\nu\)는 시간 방향의 곡률 셋을 더한 것이었다. 아인슈타인 텐서의 같은 성분은 거꾸로 공간끼리의 곡률만 더한다. 정규직교 틀에서 \(R_{00} = \sum_iR_{0i0i}\)와 \(R = -2\sum_iR_{0i0i} + 2\sum_{i&lt;j}R_{ijij}\)를 넣으면 시간이 든 것이 지워진다.</p>
+    <div class="formula" id="eq-einstein-tensor-00">\[ G_{\mu\nu}U^\mu U^\nu = R_{1212} + R_{2323} + R_{3131} \]<div class="where">\(d = 4\), \(U\)를 시간 축으로 하는 정규직교 틀에서</div></div>
+    <p>6장의 방정식은 이것이 \(8\pi G\rho\)라고 말한다. 어느 관측자에게나 에너지 밀도는 그 사람이 본 공간 쪽 곡률의 합이다.</p>
+
+    <div class="box ex" id="ex-einstein-space-constant"><div class="box-h">리치 텐서가 계량에 비례하는 공간</div>
+      <p>\(R_{\mu\nu} = \lambda(x)\,g_{\mu\nu}\)인 \(d\)차원 시공간이 있다. 비례 인수 \(\lambda\)는 자리마다 달라도 되는가?</p>
+      <p><b>풀이.</b> 축약하면 \(R = d\lambda\)다. 식 <a class="ref" href="#eq-contracted-bianchi-ricci"></a>의 왼쪽은 \(\partial_\nu\lambda\), 오른쪽은 \(\tfrac12d\,\partial_\nu\lambda\)이므로</p>
+      <div class="formula">\[ (d - 2)\,\partial_\nu\lambda = 0 \]</div>
+      <p>이다. \(d \ge 3\)이면 연결된 영역에서 \(\lambda\)는 상수다.</p>
+      <p><b>확인.</b> \(d = 2\)이면 조건이 없다. 달걀 껍데기는 어디서나 \(R_{\mu\nu} = \tfrac12Rg_{\mu\nu}\)이지만 \(R\)은 뾰족한 끝에서 크다.</p>
+      <p><b>어디에 쓰이나.</b> 이런 시공간을 <span class="term">아인슈타인 공간</span> <span class="en">(Einstein space)</span>이라 한다. 진공 방정식 \(G_{\mu\nu} + \Lambda g_{\mu\nu} = 0\)의 해가 모두 그렇다. \(\Lambda\)를 자리마다 다른 함수로 바꾸는 것은 이 식이 막는다. 7절의 최대 대칭 공간은 그 가운데 가장 대칭이 높은 것이고, 14장은 아인슈타인 공간을 배경으로 잡고 섭동을 편다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 5.6 -->
+  <section id="s6">
+    <h2>곡률을 실제로 계산하는 법</h2>
+    <p>4차원 계량 하나의 리만 텐서를 정의대로 구하려면 크리스토펠 기호 마흔 개와 그 미분, 곱의 합이 필요하다. 아무 대칭이 없으면 사람이 할 일이 아니다. 그런데 교과서에 나오는 계량은 거의 모두 대칭이 높고, 그때는 숫자 여섯 개로 끝난다. 이 절은 그 여섯 개를 읽는 법과, 평평한 계량에 함수 하나를 곱한 계량의 공식을 얻는다. 그다음 구면과 슈바르츠실트를 손으로 풀고, 어떤 계량이든 받는 함수를 짠다. 이 함수는 뒤의 장이 그대로 이어 쓴다.</p>
+
+    <h3 id="s6-sectional">여섯 개의 단면 곡률</h3>
+    <p>정규직교 틀의 두 방향 \(a, b\)가 만드는 면의 <span class="term">단면 곡률</span> <span class="en">(sectional curvature)</span>을 다음으로 정한다. 같은 글자가 두 번 나와도 합하지 않는다.</p>
+    <div class="formula" id="eq-sectional-curvature">\[ \mathcal K_{ab} = R^{ab}{}_{ab},\;\; a \neq b \]<div class="where">합하지 않음. 15장의 외재 곡률 \(K_{ij}\)와 다른 양</div></div>
+    <p>구면이면 \(\mathcal K = 1/r_0^2\)이다. 팽창하는 우주나 정적이고 구대칭인 시공간에서는 이 여섯 개가 곡률의 전부다. 축 하나를 뒤집는 반사가 계량을 바꾸지 않으면 그 지수가 홀수 번 든 성분은 부호가 바뀌면서도 그대로여야 하므로 0이다. 네 축 가운데 세 축의 반사가 대칭이면 남는 지수도 짝수 번이고, 0이 아닌 것은 \(R_{abab}\) 꼴뿐이다. 이때 축약은 덧셈이 된다.</p>
+    <div class="formula" id="eq-sectional-contractions">\[ \begin{aligned} R^a{}_a &= \sum_{b \neq a}\mathcal K_{ab} \\ R &= 2\sum_{a &lt; b}\mathcal K_{ab} \\ G^a{}_a &= -\sum_{\substack{b &lt; c \\ b, c \neq a}}\mathcal K_{bc} \end{aligned} \]<div class="where">\(a\)로 합하지 않음. 비대각 성분은 0</div></div>
+    <p>셋째 줄은 첫 줄에서 둘째 줄의 반을 뺀 것이다. \(a\)가 든 면이 지워지고 \(a\)에 수직인 면만 남는다. 식 <a class="ref" href="#eq-einstein-tensor-00"></a>이 그 예다. 조석 텐서와는 \(\mathcal E_{ii} = R_{i0i0} = -\mathcal K_{0i}\)로 이어진다. 시간이 든 면에서는 \(\mathcal K > 0\)이면 벌어지고, 공간끼리의 면에서는 \(\mathcal K > 0\)이면 모인다.</p>
+
+    <div class="box ex" id="ex-expanding-universe-six-curvatures"><div class="box-h">팽창하는 우주의 여섯 단면</div>
+      <p>\(ds^2 = -dt^2 + a(t)^2\Big[\dfrac{dr^2}{1 - kr^2} + r^2(d\theta^2 + \sin^2\theta\,d\phi^2)\Big]\)의 리치 텐서, 스칼라 곡률, 아인슈타인 텐서를 손으로 구하라. \(k\)는 공간의 곡률을 정하는 상수이고, 대괄호 안의 공간은 단면 곡률이 모두 \(k\)다.</p>
+      <p><b>풀이.</b> 시간이 든 세 면은 <a class="ref" href="#ex-read-curvature-from-galaxies"></a>에서 읽은 \(\ddot a/a\)다. 공간끼리의 면은 \(k = 0\)일 때 4장의 기호로 \(R^x{}_{yxy} = \Gamma^x_{xt}\Gamma^t_{yy} = \dot a^2\)이므로 \(\dot a^2/a^2\)이고, 공간이 굽어 있으면 그 몫 \(k/a^2\)이 더해진다.</p>
+      <div class="formula" id="eq-flrw-sectional">\[ \mathcal K_{ti} = \frac{\ddot a}a,\;\; \mathcal K_{ij} = \frac{k + \dot a^2}{a^2} \]</div>
+      <p>식 <a class="ref" href="#eq-sectional-contractions"></a>에 넣는다. \(R^t{}_t = 3\ddot a/a\)이므로 \(R_{tt} = -3\ddot a/a\)이고</p>
+      <div class="formula" id="eq-flrw-einstein-tensor">\[ \begin{aligned} R &= \frac{6(k + a\ddot a + \dot a^2)}{a^2} \\ G_{tt} &= \frac{3(k + \dot a^2)}{a^2} \\ G^i{}_j &= -\frac{k + 2a\ddot a + \dot a^2}{a^2}\,\delta^i{}_j \end{aligned} \]</div>
+      <p>다.</p>
+      <p><b>확인.</b> \(\nabla_\mu G^{\mu\nu} = 0\)도 맞는지 보자. 4장의 <a href="ch04.html#eq-expanding-fluid-energy">유체의 에너지 식</a>에서 \(\rho\)의 자리에 \(3(k + \dot a^2)/a^2\), \(p\)의 자리에 \(-(k + 2a\ddot a + \dot a^2)/a^2\)을 넣으면 \(\dot\rho\)와 \(3(\dot a/a)(\rho + p)\)가 꼭 상쇄된다. 유체가 무엇인지 말하지 않았는데도 그렇다. 또 \(a = t\), \(k = -1\)이면 여섯 개가 모두 0이다. 한 사건에서 흩어지는 은하들을 그린 <a href="ch04.html#prob-milne-christoffel">4장의 계량</a>을 공간 3차원으로 늘린 것, 곧 민코프스키 시공간의 일부다. \(k \neq 0\)일 때 \(k/a^2\)을 그냥 더해도 되는지는 아래 코드가 확인한다.</p>
+      <p><b>어디에 쓰이나.</b> 11장의 프리드만 방정식은 \(G_{tt}\)와 \(G^i{}_j\)를 물질에 놓은 것이다. \(G_{tt}\)에는 \(\ddot a\)가 없다. 그래서 첫째 방정식은 처음 값에 대한 제약이 된다.</p>
+    </div>
+
+    <h3 id="s6-conformal">등각으로 평평한 계량</h3>
+    <p>평평한 계량에 양의 함수를 곱한 \(g_{\mu\nu} = \Omega(x)^2\eta_{\mu\nu}\)를 등각으로 평평하다고 하고, \(\Omega\)를 <span class="term">등각 인자</span> <span class="en">(conformal factor)</span>라 한다. 등각 시간으로 적은 평평한 우주(\(\Omega = a(u)\)), 입체 사영 좌표의 구면이 그렇다. \(p_\mu = \partial_\mu\ln\Omega\)로 적으면 크리스토펠 기호는</p>
+    <div class="formula">\[ \Gamma^\lambda_{\mu\nu} = \delta^\lambda{}_\mu p_\nu + \delta^\lambda{}_\nu p_\mu - \eta_{\mu\nu}p^\lambda \]</div>
+    <p>이다. 이 절에서 \(p\)의 지수는 \(\eta\)로 올린다. \(\Gamma^\lambda_{\lambda\nu} = d\,p_\nu\)이고, 두 곱의 합은</p>
+    <div class="formula">\[ \begin{aligned} \Gamma^\lambda_{\lambda\alpha}\Gamma^\alpha_{\nu\sigma} &= d\,(2p_\nu p_\sigma - \eta_{\nu\sigma}p^2) \\ \Gamma^\lambda_{\nu\alpha}\Gamma^\alpha_{\lambda\sigma} &= (d + 2)\,p_\nu p_\sigma - 2\eta_{\nu\sigma}p^2 \end{aligned} \]</div>
+    <p>이므로 \(R_{\sigma\nu} = -(d-2)(\partial_\nu p_\sigma - p_\nu p_\sigma) - \eta_{\nu\sigma}[\partial^\lambda p_\lambda + (d-2)p^2]\)다. \(\partial_\nu p_\sigma = \partial_\nu\partial_\sigma\Omega/\Omega - p_\nu p_\sigma\)를 넣고 \(g^{\sigma\nu} = \Omega^{-2}\eta^{\sigma\nu}\)로 축약한다.</p>
+    <div class="formula" id="eq-conformal-flat-curvature">\[ \begin{aligned} R_{\mu\nu} = {}&-(d-2)\Big[\frac{\partial_\mu\partial_\nu\Omega}\Omega - \frac{2\,\partial_\mu\Omega\,\partial_\nu\Omega}{\Omega^2}\Big] \\ &- \eta_{\mu\nu}\Big[\frac{\partial^2\Omega}\Omega + (d-3)\frac{(\partial\Omega)^2}{\Omega^2}\Big] \\ R = {}&-\frac{d-1}{\Omega^2}\Big[\frac{2\,\partial^2\Omega}\Omega + (d-4)\frac{(\partial\Omega)^2}{\Omega^2}\Big] \end{aligned} \]<div class="where">\(\partial^2 = \eta^{\mu\nu}\partial_\mu\partial_\nu\), \((\partial\Omega)^2 = \eta^{\mu\nu}\partial_\mu\Omega\,\partial_\nu\Omega\). \(\eta\)를 \(\delta\)로 바꾸면 유클리드 부호의 식</div></div>
+    <p>4차원에서는 \(R = -6\,\partial^2\Omega/\Omega^3\)으로 간단하다. 등각 시간의 평평한 우주에서 \(\partial^2a = -a''\)이므로 \(R = 6a''/a^3\)이고, 4장의 <a href="ch04.html#prob-conformal-coupling">등각 결합 문제</a>가 빌려 쓴 식이 이것이다. 2차원에서는 \(R = -2\,\Omega^{-2}\partial^2\ln\Omega\)로 <a href="../../math-phys-grad/chapters/ch08.html#prob-conformal-curvature">대학원 수리의 문제</a>와 같다. 등각으로 평평한 계량의 바일 텐서는 언제나 0이므로(<a class="ref" href="#prob-weyl-squared-conformal"></a>) 이 식이 곡률의 전부다.</p>
+
+    <div class="box calc" id="calc-sphere-geodesic-deviation"><div class="box-h">구면의 편차와 슈바르츠실트의 조석: 리만 성분</div>
+      <p>반지름 \(r_0\)인 구면에서 리만 성분과 \(R\), 나란히 떠난 두 자오선의 간격을 구한다. 같은 순서로 \(f = 1 - 2GM/r\)인 슈바르츠실트 계량 \(ds^2 = -f\,dt^2 + dr^2/f + r^2(d\theta^2 + \sin^2\theta\,d\phi^2)\)에서 멈춘 관측자가 재는 조석을 구한다. 계량은 9장이 유도하고 여기서는 받아 쓴다.</p>
+      <p><b>계산.</b> (1) <i>구면.</i> \(\Gamma^\theta_{\phi\phi} = -\sin\theta\cos\theta\), \(\Gamma^\phi_{\theta\phi} = \cot\theta\)뿐이다.</p>
+      <div class="formula">\[ \begin{aligned} R^\theta{}_{\phi\theta\phi} &= \partial_\theta\Gamma^\theta_{\phi\phi} - \Gamma^\theta_{\phi\phi}\Gamma^\phi_{\theta\phi} \\ &= -\cos2\theta + \cos^2\theta = \sin^2\theta \end{aligned} \]</div>
+      <p>\(g^{\phi\phi}\)를 곱하면 \(\mathcal K = 1/r_0^2\)이고 \(R = 2\mathcal K = 2/r_0^2\)이다.</p>
+      <p>(2) <i>자오선.</i> 적도를 떠나 북쪽으로 가는 대원은 \(U^\theta = -1/r_0\)이고 편차는 \(S^\phi\)뿐이다. \(R^\phi{}_{\theta\theta\phi} = -R^\phi{}_{\theta\phi\theta} = -1\)이므로</p>
+      <div class="formula">\[ \frac{D^2S^\phi}{ds^2} = R^\phi{}_{\theta\theta\phi}(U^\theta)^2S^\phi = -\frac{S^\phi}{r_0^2} \]</div>
+      <p>이다. 나란히 떠났으므로 간격은 \(S(s) = S(0)\cos(s/r_0)\)다. 지구(\(r_0 = 6371\) km인 구로 본다)에서 1 km 떨어져 북쪽으로 1000 km를 가면 \(\cos(0.15696) = 0.98771\) km다.</p>
+      <p>(3) <i>슈바르츠실트의 반지름 방향.</i> 쓰는 기호는 \(\Gamma^r_{tt} = \tfrac12ff'\), \(\Gamma^t_{tr} = f'/(2f)\), \(\Gamma^r_{rr} = -f'/(2f)\), \(\Gamma^\theta_{r\theta} = 1/r\)이다.</p>
+      <div class="formula">\[ \begin{aligned} R^r{}_{ttr} &= -\partial_r\Gamma^r_{tt} + \Gamma^r_{tt}\Gamma^t_{rt} - \Gamma^r_{rr}\Gamma^r_{tt} \\ &= -\tfrac12(ff')' + \tfrac12f'^2 \\ &= -\tfrac12ff'' \end{aligned} \]</div>
+      <p>(4) <i>옆 방향.</i> \(R^\theta{}_{tt\theta} = -\Gamma^\theta_{\theta r}\Gamma^r_{tt} = -ff'/(2r)\)이고 \(\phi\)도 같다. 멈춘 관측자는 \((U^t)^2 = 1/f\)이므로 \(f\)로 나눈다. \(f' = 2GM/r^2\), \(f'' = -4GM/r^3\)을 넣으면 편차 식의 계수는 반지름 방향 \(-\tfrac12f'' = +2GM/r^3\), 옆의 두 방향 \(-f'/(2r) = -GM/r^3\)이다.</p>
+      <p>(5) <i>리치.</i> 이 셋이 \(\mathcal K_{tr}\), \(\mathcal K_{t\theta}\), \(\mathcal K_{t\phi}\)다. 나머지는 <a href="../../math-phys-grad/chapters/ch08.html#eq-static-curvature-forms">대학원 수리 8장</a>에서 \(\mathcal K_{r\theta} = \mathcal K_{r\phi} = -f'/(2r) = -GM/r^3\), \(\mathcal K_{\theta\phi} = (1 - f)/r^2 = 2GM/r^3\)이다. \(GM/r^3\)을 단위로 네 방향의 합은 차례로 \(2 - 1 - 1\), \(2 - 1 - 1\), \(-1 - 1 + 2\), \(-1 - 1 + 2\), 모두 0이다.</p>
+      <p class="calc-result"><b>결과.</b> 구면: \(R^\theta{}_{\phi\theta\phi} = \sin^2\theta\), \(R = 2/r_0^2\), 편차의 계수 \(-1/r_0^2\), 지구에서 1 km가 1000 km 뒤에 0.98771 km. 슈바르츠실트에서 멈춘 관측자: 반지름 방향 \(+2GM/r^3\), 옆의 두 방향 \(-GM/r^3\), \(R_{\mu\nu} = 0\).</p>
+      <p><b>확인.</b> 점질량의 뉴턴 퍼텐셜에서 3장이 얻은 <a href="ch03.html#eq-point-mass-tidal-tensor">조석 텐서</a>와 계수까지 같다. 이번에는 약한 장이라는 가정이 없다. 지표에서 \(2GM_\oplus/R_\oplus^3 = 3.083\times10^{-6}\) s⁻²이다.</p>
+    </div>
+
+    <div class="box code" id="code-riemann-from-metric" data-run="python" data-packages="sympy" data-check="calc-sphere-geodesic-deviation">
+      <div class="box-h">계량에서 리만, 리치, 스칼라 곡률을 만드는 함수</div>
+      <p>4장의 <code>christoffel</code>을 그대로 적고 함수 셋을 잇는다. <code>Riem[a, b, c, d]</code>는 \(R^a{}_{bcd}\)이고 <code>c &lt; d</code>만 계산한다. 리만의 성분은 <code>cancel</code>로 분수만 정리하고, 느린 <code>simplify</code>는 축약한 뒤에 쓴다. 1)과 2)가 <a class="ref" href="#calc-sphere-geodesic-deviation"></a>의 값을 다시 얻고, 3)은 손으로 하기에 긴 \(k \neq 0\)의 팽창하는 우주에서 <a class="ref" href="#ex-expanding-universe-six-curvatures"></a>의 식을 성분 열 개에 대해 확인한다.</p>
+      <pre><code class="language-python">import itertools
+import sympy as sp
+
+def christoffel(g, x, simp=sp.simplify):
+    """Gam[a, b, c] = Gam^a_{bc}. g: 아래 지수 계량(Matrix),
+    x: 좌표의 목록, simp: 독립 성분마다 한 번 쓰는 정리 함수"""
+    n, gi = len(x), g.inv().applyfunc(simp)
+    dg = [g.diff(q) for q in x]          # dg[c][a, b] = d_c g_ab
+    Gam = sp.MutableDenseNDimArray.zeros(n, n, n)
+    for a in range(n):
+        for b in range(n):
+            for c in range(b, n):        # 아래 두 지수에 대칭
+                s = sum(gi[a, e] * (dg[b][e, c] + dg[c][e, b]
+                                    - dg[e][b, c]) for e in range(n))
+                Gam[a, b, c] = Gam[a, c, b] = simp(s / 2)
+    return sp.Array(Gam)
+
+def riemann(Gam, x, simp=sp.cancel):
+    """Riem[a, b, c, d] = R^a_{bcd}. c &lt; d만 계산하고 뒤집는다"""
+    n = len(x)
+    Riem = sp.MutableDenseNDimArray.zeros(n, n, n, n)
+    for a, b, d in itertools.product(range(n), repeat=3):
+        for c in range(d):
+            s = Gam[a, d, b].diff(x[c]) - Gam[a, c, b].diff(x[d])
+            s += sum(Gam[a, c, e] * Gam[e, d, b]
+                     - Gam[a, d, e] * Gam[e, c, b] for e in range(n))
+            Riem[a, b, c, d] = simp(s)
+            Riem[a, b, d, c] = -Riem[a, b, c, d]
+    return sp.Array(Riem)
+
+def ricci(Riem, simp=sp.simplify):
+    """Ric[b, d] = R^a_{bad} (Matrix)"""
+    n = Riem.shape[0]
+    return sp.Matrix(n, n, lambda b, d: simp(
+        sum(Riem[a, b, a, d] for a in range(n))))
+
+def scalar(g, Ric, simp=sp.simplify):
+    """R = g^{bd} Ric[b, d]"""
+    return simp((g.inv() * Ric).trace())
+
+t, r, th, ph, r0, GM, k = sp.symbols("t r theta phi r_0 GM k")
+# 1) 손 계산 5.1: 구면의 곡률, 자오선을 따른 편차의 계수 dev
+g, x = r0**2 * sp.diag(1, sp.sin(th)**2), [th, ph]
+Riem = riemann(christoffel(g, x), x)
+R, dev = scalar(g, ricci(Riem)), sp.simplify(Riem[1, 0, 0, 1] / r0**2)
+S = sp.cos(1000 / 6371.0)   # 지구에서 1 km의 간격이 1000 km 뒤에 S km
+assert sp.simplify(Riem[0, 1, 0, 1] - sp.sin(th)**2) == 0
+assert (R, dev) == (2/r0**2, -1/r0**2) and abs(S - .98771) &lt; 5e-6
+print("구면: R =", R, "  편차의 계수 =", dev, f"  S = {S:.5f} km")
+# 2) 손 계산 5.1: 슈바르츠실트에서 멈춘 관측자의 조석 성분
+f, u, x = 1 - 2 * GM / r, GM / r**3, [t, r, th, ph]
+g = sp.diag(-f, 1/f, r**2, r**2 * sp.sin(th)**2)
+Riem = riemann(christoffel(g, x), x)
+tide = [sp.simplify(Riem[i, 0, 0, i] / f) for i in (1, 2, 3)]
+assert tide == [2 * u, -u, -u] and ricci(Riem) == sp.zeros(4)
+print("슈바르츠실트:", tide, " 리치 = 0")
+# 3) 넓히기: 팽창하는 우주(k 포함)의 R과 G_mn
+a = sp.Function("a")(t)
+g = sp.diag(-1, a**2/(1 - k*r**2), a**2*r**2, (a*r*sp.sin(th))**2)
+Ric = ricci(riemann(christoffel(g, x), x))
+R, v, w = scalar(g, Ric), (k + a.diff(t)**2)/a**2, a.diff(t, 2)/a
+G = sp.diag(3*v, *[-(v + 2*w) * g[i, i] for i in (1, 2, 3)])
+assert sp.simplify(Ric - R*g/2 - G) == sp.zeros(4)
+assert sp.simplify(R - 6*(v + w)) == 0
+print("우주: R = 6(v + w), G_tt = 3v, G_ii = -(v + 2w) g_ii")</code></pre>
+      <pre class="code-out"><code>구면: R = 2/r_0**2   편차의 계수 = -1/r_0**2   S = 0.98771 km
+슈바르츠실트: [2*GM/r**3, -GM/r**3, -GM/r**3]  리치 = 0
+우주: R = 6(v + w), G_tt = 3v, G_ii = -(v + 2w) g_ii</code></pre>
+      <p class="code-note">첫 줄의 \(R = 2/r_0^2\)이 부호 약속의 점검이다. 편차의 계수는 \(R^\phi{}_{\theta\theta\phi}/r_0^2\)이다. 둘째 줄은 \(r, \theta, \phi\) 방향의 \(R^i{}_{tti}/f\)이고 리치 텐서의 성분은 모두 0이다. 마지막 줄의 \(v = (k + \dot a^2)/a^2\), \(w = \ddot a/a\)는 공간끼리의 단면과 시간이 든 단면이다. 비대각 성분까지 식 <a class="ref" href="#eq-flrw-einstein-tensor"></a>와 같으므로 \(k/a^2\)을 그냥 더한 것이 옳았다. 다른 계량을 넣을 때는 <code>g</code>와 <code>x</code>만 바꾸면 된다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 5.7 -->
+  <section id="s7">
+    <h2>최대 대칭 공간</h2>
+    <p>양자 중력의 첫 계산은 거의 언제나 \(S^4\) 위에서 한다. 시공간을 \(S^4\)로 믿어서가 아니다. 곡률이 어디서나 같아서 미분 연산자의 고윳값을 모두 알 수 있고, 반지름 하나를 바꾸는 것으로 곡률을 조절할 수 있기 때문이다. 그 공간의 로런츠 부호 쪽 짝이 더시터르 시공간이고, 우주 상수가 있는 모형에서 우주의 먼 미래가 여기에 가까워진다. 둘은 평평한 공간에 놓인 같은 꼴의 곡면이다. 이 절은 그 곡률을 두 가지 방법으로 구해 계수를 못 박고, 구면과 더시터르가 어떻게 이어지는지 본다.</p>
+
+    <div class="box math" id="math-maximally-symmetric-summary"><div class="box-h">최대 대칭이면 곡률은 숫자 하나</div>
+      <p><a href="../../math-phys-grad/chapters/ch08.html#thm-maximally-symmetric">대학원 수리 8장의 정리</a>: 연결된 \(d\)차원 공간의 일차 독립인 킬링 벡터는 많아야 \(\tfrac12d(d+1)\)개이고, 꼭 그만큼 있으면 스칼라 곡률 \(R\)이 상수이며 리만 텐서는 계량의 곱으로 적힌다. 증명은 계량의 부호와 무관하다.</p>
+      <div class="formula">\[ R_{\rho\sigma\mu\nu} \propto g_{\rho\mu}g_{\sigma\nu} - g_{\rho\nu}g_{\sigma\mu} \]</div>
+      <p>평행 이동이 모든 점을, 회전이 모든 방향을 같게 만들었으므로 방향을 가리키는 텐서가 계량 말고는 남지 않는다.</p>
+    </div>
+    <p>비례 상수는 두 번 축약하면 나온다. \(g^{\rho\mu}\)로 축약하면 \((d-1)g_{\sigma\nu}\), 한 번 더 축약하면 \(d(d-1)\)이다.</p>
+    <div class="formula" id="eq-maximally-symmetric-lorentzian">\[ \begin{aligned} R_{\rho\sigma\mu\nu} &= \frac R{d(d-1)}\big(g_{\rho\mu}g_{\sigma\nu} - g_{\rho\nu}g_{\sigma\mu}\big) \\ R_{\mu\nu} &= \frac Rd\,g_{\mu\nu} \\ G_{\mu\nu} &= -\frac{d-2}{2d}\,R\,g_{\mu\nu} \end{aligned} \]<div class="where">모든 단면 곡률이 \(\mathcal K = R/[d(d-1)]\). 유클리드 부호와 로런츠 부호에서 같은 식</div></div>
+
+    <h3 id="s7-hyperboloid">쌍곡면 위의 더시터르</h3>
+    <p>구면은 유클리드 공간에서 원점으로부터 거리가 일정한 점들이다. 민코프스키 공간에서 같은 말을 해 보자.</p>
+    <div class="box def" id="def-de-sitter-hyperboloid"><div class="box-h">더시터르 시공간</div>
+      <p>계량이 \(-dX_0^2 + dX_1^2 + \cdots + dX_d^2\)인 \((d+1)\)차원 공간에서 다음을 만족하는 점들에 그 공간의 계량을 그대로 물려준 \(d\)차원 시공간을 반지름 \(r_0\)인 <span class="term">더시터르 시공간</span> <span class="en">(de Sitter spacetime)</span>이라 한다.</p>
+      <div class="formula" id="eq-de-sitter-hyperboloid">\[ -X_0^2 + X_1^2 + \cdots + X_d^2 = r_0^2 \]</div>
+    </div>
+    <p>바깥 공간의 회전과 부스트가 이 곡면을 자기 자신으로 옮긴다. 생성자는 \(\tfrac12d(d+1)\)개이므로 최대 대칭이고, 4차원이면 열 개다. 그러니 한 점에서만 곡률을 구하면 된다.</p>
+    <p><b>첫째 방법: 한 점의 국소 관성 좌표.</b> 점 \(X_d = r_0\) 둘레에서 나머지 \(x^\mu = (X_0, \dots, X_{d-1})\)을 좌표로 쓴다. \(x^2 = \eta_{\mu\nu}x^\mu x^\nu\)로 적으면 \(X_d = \sqrt{r_0^2 - x^2}\), \(dX_d = -x_\mu dx^\mu/X_d\)다.</p>
+    <div class="formula" id="eq-de-sitter-projection-metric">\[ g_{\mu\nu} = \eta_{\mu\nu} + \frac{x_\mu x_\nu}{r_0^2 - x^2} \]</div>
+    <p>원점에서 \(g = \eta\), \(\partial g = 0\)이므로 이것은 국소 관성 좌표이고, 2차 미분은 \(\partial_\alpha\partial_\beta g_{\mu\nu} = (\eta_{\mu\alpha}\eta_{\nu\beta} + \eta_{\mu\beta}\eta_{\nu\alpha})/r_0^2\)이다. 식 <a class="ref" href="#eq-riemann-local-inertial"></a>의 네 항에 넣으면 여덟 항 가운데 \(\eta_{\rho\sigma}\eta_{\mu\nu}\) 넷이 지워지고, 남은 것은 둘씩 같다.</p>
+    <div class="formula" id="eq-de-sitter-riemann">\[ \begin{aligned} R_{\rho\sigma\mu\nu} &= \frac1{r_0^2}\big(g_{\rho\mu}g_{\sigma\nu} - g_{\rho\nu}g_{\sigma\mu}\big) \\ R &= \frac{d(d-1)}{r_0^2} \end{aligned} \]<div class="where">\(d = 4\)이면 \(R_{\mu\nu} = 3g_{\mu\nu}/r_0^2\), \(R = 12/r_0^2\), \(G_{\mu\nu} = -3g_{\mu\nu}/r_0^2\)</div></div>
+    <p>\(\eta\)를 \(\delta\)로 바꾸면 한 글자도 고치지 않고 <a href="../../math-phys-grad/chapters/ch08.html#ex-sphere-n-curvature">구면 \(S^d\)의 계산</a>이 된다. 더시터르의 곡률은 같은 반지름의 구면과 계수까지 같다.</p>
+    <p><b>둘째 방법: 등각 인자.</b> 구면의 입체 사영처럼 \(g_{\mu\nu} = \Omega^2\eta_{\mu\nu}\), \(\Omega = [1 + x^2/(4r_0^2)]^{-1}\)로 적는다(여기의 \(x\)는 첫째 방법의 좌표와 다르다). \(\partial_\mu\Omega = -\Omega^2x_\mu/(2r_0^2)\)이므로</p>
+    <div class="formula">\[ \begin{aligned} \frac{2\,\partial^2\Omega}\Omega &= -\frac{d\,\Omega}{r_0^2} + \frac{\Omega^2x^2}{r_0^4} \\ \frac{(\partial\Omega)^2}{\Omega^2} &= \frac{\Omega^2x^2}{4r_0^4} \end{aligned} \]</div>
+    <p>이다. 식 <a class="ref" href="#eq-conformal-flat-curvature"></a>에 넣으면 \(R = \dfrac{d(d-1)}{\Omega r_0^2}\Big(1 - \dfrac{\Omega x^2}{4r_0^2}\Big)\)이고, 괄호 안이 바로 \(\Omega\)이므로 \(R = d(d-1)/r_0^2\)이다. 한 점이 아니라 모든 점에서 얻은 값이고 첫째 방법과 같다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row">
+        <svg viewBox="0 0 300 280" role="img" aria-label="구면과 그 위의 대원 하나"><defs></defs><text x="10" y="20" class="t">(가) 구면</text><circle cx="150" cy="146" r="88" class="s-line"/><path d="M62,146 L62.8,149.7 L65,153.3 L68.7,156.8 L73.8,160.1 L80.2,163.1 L87.8,165.9 L96.4,168.3 L106,170.4 L116.3,172 L127.2,173.2 L138.5,173.9 L150,174.2 L161.5,173.9 L172.8,173.2 L183.7,172 L194,170.4 L203.6,168.3 L212.2,165.9 L219.8,163.1 L226.2,160.1 L231.3,156.8 L235,153.3 L237.2,149.7 L238,146" class="s-line"/><path d="M238,146 L237.2,142.3 L235,138.7 L231.3,135.2 L226.2,131.9 L219.8,128.9 L212.2,126.1 L203.6,123.7 L194,121.6 L183.7,120 L172.8,118.8 L161.5,118.1 L150,117.8 L138.5,118.1 L127.2,118.8 L116.3,120 L106,121.6 L96.4,123.7 L87.8,126.1 L80.2,128.9 L73.8,131.9 L68.7,135.2 L65,138.7 L62.8,142.3 L62,146" class="s-line" stroke-dasharray="2 4"/><path d="M79.6,196 L80.2,199 L82,201.9 L85,204.6 L89,207.3 L94.1,209.7 L100.2,212 L107.1,213.9 L114.8,215.5 L123.1,216.8 L131.8,217.8 L140.8,218.4 L150,218.6 L159.2,218.4 L168.2,217.8 L176.9,216.8 L185.2,215.5 L192.9,213.9 L199.8,212 L205.9,209.7 L211,207.3 L215,204.6 L218,201.9 L219.8,199 L220.4,196" class="s-line" style="opacity:.7"/><path d="M220.4,196 L219.8,193.1 L218,190.2 L215,187.4 L211,184.8 L205.9,182.3 L199.8,180.1 L192.9,178.2 L185.2,176.5 L176.9,175.2 L168.2,174.3 L159.2,173.7 L150,173.5 L140.8,173.7 L131.8,174.3 L123.1,175.2 L114.8,176.5 L107.1,178.2 L100.2,180.1 L94.1,182.3 L89,184.8 L85,187.4 L82,190.2 L80.2,193.1 L79.6,196" class="s-line" stroke-dasharray="2 4" style="opacity:.6"/><path d="M79.6,96 L80.2,98.9 L82,101.8 L85,104.6 L89,107.2 L94.1,109.7 L100.2,111.9 L107.1,113.8 L114.8,115.5 L123.1,116.8 L131.8,117.7 L140.8,118.3 L150,118.5 L159.2,118.3 L168.2,117.7 L176.9,116.8 L185.2,115.5 L192.9,113.8 L199.8,111.9 L205.9,109.7 L211,107.2 L215,104.6 L218,101.8 L219.8,98.9 L220.4,96" class="s-line" style="opacity:.7"/><path d="M220.4,96 L219.8,93 L218,90.1 L215,87.4 L211,84.7 L205.9,82.3 L199.8,80 L192.9,78.1 L185.2,76.5 L176.9,75.2 L168.2,74.2 L159.2,73.6 L150,73.4 L140.8,73.6 L131.8,74.2 L123.1,75.2 L114.8,76.5 L107.1,78.1 L100.2,80 L94.1,82.3 L89,84.7 L85,87.4 L82,90.1 L80.2,93 L79.6,96" class="s-line" stroke-dasharray="2 4" style="opacity:.6"/><path d="M150,229.4 L154.4,230.9 L158.8,231.8 L163.1,232.2 L167.3,232.1 L171.4,231.4 L175.4,230.1 L179.2,228.3 L182.8,225.9 L186.2,223.1 L189.3,219.7 L192.3,215.8 L194.9,211.5 L197.3,206.8 L199.3,201.7 L201,196.2 L202.4,190.4 L203.5,184.3 L204.2,178 L204.5,171.4 L204.5,164.7 L204.2,157.9 L203.5,151 L202.4,144 L201,137.1 L199.3,130.2 L197.3,123.4 L194.9,116.8 L192.3,110.4 L189.3,104.2 L186.2,98.2 L182.8,92.6 L179.2,87.3 L175.4,82.4 L171.4,78 L167.3,73.9 L163.1,70.3 L158.8,67.3 L154.4,64.7 L150,62.6" class="s-acc" style="stroke-width:3"/><text x="150" y="270" class="t-dim" text-anchor="middle">모든 방향이 공간</text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="206.3" y="123.4" class="t-acc">측지선</text></g></svg>
+        <svg viewBox="0 0 300 280" role="img" aria-label="허리가 잘록한 쌍곡면. 시간꼴 측지선은 쌍곡선이고 빛의 길은 곧은 직선이다"><defs><marker id="f0504b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(나) 더시터르</text><path d="M60.2,223.9 L60.9,227.7 L63.2,231.4 L67,235 L72.2,238.3 L78.7,241.5 L86.5,244.3 L95.3,246.8 L105.1,248.8 L115.6,250.5 L126.7,251.7 L138.3,252.5 L150,252.7 L161.7,252.5 L173.3,251.7 L184.4,250.5 L194.9,248.8 L204.7,246.8 L213.5,244.3 L221.3,241.5 L227.8,238.3 L233,235 L236.8,231.4 L239.1,227.7 L239.8,223.9" class="s-line"/><path d="M239.8,223.9 L239.1,220.2 L236.8,216.5 L233,212.9 L227.8,209.6 L221.3,206.4 L213.5,203.6 L204.7,201.1 L194.9,199.1 L184.4,197.4 L173.3,196.2 L161.7,195.4 L150,195.2 L138.3,195.4 L126.7,196.2 L115.6,197.4 L105.1,199.1 L95.3,201.1 L86.5,203.6 L78.7,206.4 L72.2,209.6 L67,212.9 L63.2,216.5 L60.9,220.2 L60.2,223.9" class="s-line" stroke-dasharray="2 4" style="opacity:.7"/><path d="M89,189.1 L89.6,191.6 L91.1,194.1 L93.7,196.6 L97.2,198.9 L101.6,201 L106.9,202.9 L112.9,204.6 L119.5,206 L126.7,207.1 L134.2,207.9 L142,208.4 L150,208.6 L158,208.4 L165.8,207.9 L173.3,207.1 L180.5,206 L187.1,204.6 L193.1,202.9 L198.4,201 L202.8,198.9 L206.3,196.6 L208.9,194.1 L210.4,191.6 L211,189.1" class="s-line"/><path d="M211,189.1 L210.4,186.6 L208.9,184.1 L206.3,181.6 L202.8,179.3 L198.4,177.2 L193.1,175.3 L187.1,173.6 L180.5,172.2 L173.3,171.1 L165.8,170.3 L158,169.8 L150,169.6 L142,169.8 L134.2,170.3 L126.7,171.1 L119.5,172.2 L112.9,173.6 L106.9,175.3 L101.6,177.2 L97.2,179.3 L93.7,181.6 L91.1,184.1 L89.6,186.6 L89,189.1" class="s-line" stroke-dasharray="2 4" style="opacity:.7"/><path d="M109,144 L109.4,145.7 L110.4,147.4 L112.1,149 L114.5,150.6 L117.5,152 L121,153.3 L125,154.4 L129.5,155.4 L134.3,156.1 L139.4,156.7 L144.6,157 L150,157.1 L155.4,157 L160.6,156.7 L165.7,156.1 L170.5,155.4 L175,154.4 L179,153.3 L182.5,152 L185.5,150.6 L187.9,149 L189.6,147.4 L190.6,145.7 L191,144" class="s-line" style="stroke-width:2"/><path d="M191,144 L190.6,142.3 L189.6,140.6 L187.9,139 L185.5,137.4 L182.5,136 L179,134.7 L175,133.6 L170.5,132.6 L165.7,131.9 L160.6,131.3 L155.4,131 L150,130.9 L144.6,131 L139.4,131.3 L134.3,131.9 L129.5,132.6 L125,133.6 L121,134.7 L117.5,136 L114.5,137.4 L112.1,139 L110.4,140.6 L109.4,142.3 L109,144" class="s-line" stroke-dasharray="2 4" style="opacity:.7"/><path d="M89,98.9 L89.6,101.4 L91.1,103.9 L93.7,106.4 L97.2,108.7 L101.6,110.8 L106.9,112.7 L112.9,114.4 L119.5,115.8 L126.7,116.9 L134.2,117.7 L142,118.2 L150,118.4 L158,118.2 L165.8,117.7 L173.3,116.9 L180.5,115.8 L187.1,114.4 L193.1,112.7 L198.4,110.8 L202.8,108.7 L206.3,106.4 L208.9,103.9 L210.4,101.4 L211,98.9" class="s-line"/><path d="M211,98.9 L210.4,96.4 L208.9,93.9 L206.3,91.4 L202.8,89.1 L198.4,87 L193.1,85.1 L187.1,83.4 L180.5,82 L173.3,80.9 L165.8,80.1 L158,79.6 L150,79.4 L142,79.6 L134.2,80.1 L126.7,80.9 L119.5,82 L112.9,83.4 L106.9,85.1 L101.6,87 L97.2,89.1 L93.7,91.4 L91.1,93.9 L89.6,96.4 L89,98.9" class="s-line" stroke-dasharray="2 4" style="opacity:.7"/><path d="M60.2,64 L60.9,67.8 L63.2,71.5 L67,75.1 L72.2,78.4 L78.7,81.6 L86.5,84.4 L95.3,86.9 L105.1,88.9 L115.6,90.6 L126.7,91.8 L138.3,92.6 L150,92.8 L161.7,92.6 L173.3,91.8 L184.4,90.6 L194.9,88.9 L204.7,86.9 L213.5,84.4 L221.3,81.6 L227.8,78.4 L233,75.1 L236.8,71.5 L239.1,67.8 L239.8,64.1" class="s-line"/><path d="M239.8,64 L239.1,60.3 L236.8,56.6 L233,53 L227.8,49.7 L221.3,46.5 L213.5,43.7 L204.7,41.2 L194.9,39.2 L184.4,37.5 L173.3,36.3 L161.7,35.5 L150,35.3 L138.3,35.5 L126.7,36.3 L115.6,37.5 L105.1,39.2 L95.3,41.2 L86.5,43.7 L78.7,46.5 L72.2,49.7 L67,53 L63.2,56.6 L60.9,60.3 L60.2,64" class="s-line"/><path d="M60.2,223.9 L61.1,219.8 L63.9,215.8 L67.7,211.6 L71.4,207.6 L75,203.4 L78.6,199.3 L82.1,195.2 L85.5,191.2 L88.8,187.1 L91.9,182.9 L94.9,178.8 L97.7,174.8 L100.3,170.7 L102.6,166.6 L104.6,162.5 L106.3,158.3 L107.6,154.2 L108.5,150.2 L108.9,146.1 L108.9,142 L108.5,137.9 L107.6,133.8 L106.3,129.7 L104.6,125.5 L102.6,121.5 L100.3,117.4 L97.7,113.3 L94.9,109.2 L91.9,105.1 L88.8,101 L85.5,96.9 L82.1,92.8 L78.6,88.7 L75,84.6 L71.4,80.5 L67.7,76.4 L63.9,72.3 L61.1,68.2 L60.2,64" class="s-line"/><path d="M239.8,223.9 L238.9,219.8 L236.1,215.8 L232.3,211.6 L228.6,207.6 L225,203.4 L221.4,199.3 L217.9,195.2 L214.5,191.2 L211.2,187.1 L208.1,182.9 L205.1,178.8 L202.3,174.8 L199.7,170.7 L197.4,166.6 L195.4,162.5 L193.7,158.3 L192.4,154.2 L191.5,150.2 L191.1,146.1 L191.1,142 L191.5,137.9 L192.4,133.8 L193.7,129.7 L195.4,125.5 L197.4,121.5 L199.7,117.4 L202.3,113.3 L205.1,109.2 L208.1,105.1 L211.2,101 L214.5,96.9 L217.9,92.8 L221.4,88.7 L225,84.6 L228.6,80.5 L232.3,76.4 L236.1,72.3 L238.9,68.2 L239.8,64" class="s-line"/><path d="M193.1,249.2 L190.4,241.3 L187.9,233.9 L185.7,227 L183.6,220.5 L181.7,214.4 L180,208.7 L178.4,203.4 L177,198.3 L175.7,193.6 L174.6,189.1 L173.5,184.8 L172.7,180.8 L171.9,177 L171.3,173.3 L170.7,169.8 L170.3,166.5 L170,163.2 L169.8,160.1 L169.7,157 L169.7,154 L169.8,151.1 L170,148.2 L170.3,145.3 L170.7,142.5 L171.3,139.6 L171.9,136.7 L172.7,133.7 L173.5,130.7 L174.6,127.7 L175.7,124.5 L177,121.3 L178.4,117.9 L180,114.4 L181.7,110.7 L183.6,106.9 L185.7,102.8 L187.9,98.6 L190.4,94.1 L193.1,89.3" class="s-acc" style="stroke-width:3"/><path d="M196.7,248.5 L60.4,61.9" class="s-acc2" style="stroke-width:2.4" stroke-dasharray="2 5"/><line x1="20" y1="214" x2="20" y2="70" class="s-line" marker-end="url(#f0504b-b)"/><text x="28" y="80" class="t-math"><tspan font-style="italic">X</tspan><tspan dy="4" font-size="11">0</tspan></text><text x="150" y="270" class="t-dim" text-anchor="middle">세로가 시간 방향</text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="183.7" y="126.5" class="t-acc">자유 낙하</text><text x="66.4" y="77.9" class="t">빛</text></g></svg>
+      </div>
+      <figcaption><b>그림 5-4.</b> 2차원으로 줄여 그린 (가) 구면과 (나) 더시터르. 구면의 측지선은 중심을 지나는 평면이 자른 대원이다. 더시터르에서도 중심을 지나는 평면이 자른 곡선이 측지선이고, 시간꼴이면 쌍곡선, 빛의 길이면 곧은 직선이 된다. 허리의 원은 시각 \(t = 0\)의 공간이다. 종이 위의 모양은 유클리드의 눈으로 본 것이라, 어느 점이나 똑같다는 사실은 그림에 보이지 않는다.</figcaption>
+    </figure>
+
+    <h3 id="s7-sphere">구면과 더시터르를 잇기</h3>
+    <p>\(X_0 = r_0\sinh(t/r_0)\)로 두면 나머지 좌표는 반지름 \(r_0\cosh(t/r_0)\)인 \(S^{d-1}\) 위에 있다. 계량은</p>
+    <div class="formula" id="eq-de-sitter-global">\[ ds^2 = -dt^2 + r_0^2\cosh^2\!\Big(\frac t{r_0}\Big)\,d\Omega_{d-1}^2 \]<div class="where">\(d\Omega_{d-1}^2\)은 단위 \(S^{d-1}\)의 계량</div></div>
+    <p>이다. 공간이 닫혀 있고, 줄었다가 \(t = 0\)에서 가장 작아진 뒤 다시 커지는 우주다. 셋째 점검으로, 식 <a class="ref" href="#eq-flrw-sectional"></a>에 \(a = r_0\cosh(t/r_0)\), \(k = 1\)을 넣으면 \(\ddot a/a\)도 \((1 + \dot a^2)/a^2\)도 \(1/r_0^2\)이다.</p>
+    <p>이제 \(t = -it_{\mathrm E}\)로 놓자. \(X_0 = -iX_{\mathrm E}\)가 되어 곡면의 식은 \(X_{\mathrm E}^2 + X_1^2 + \cdots + X_d^2 = r_0^2\)이고, 계량은 \(dt_{\mathrm E}^2 + r_0^2\cos^2(t_{\mathrm E}/r_0)\,d\Omega_{d-1}^2\), 곧 \(t_{\mathrm E}/r_0\)를 위도로 쓴 구면 \(S^d\)다. 유클리드 시간은 \(-\tfrac\pi2r_0\)에서 \(\tfrac\pi2r_0\)까지 가면 양극에서 끝난다. 곡률 \(R\)은 이 바꿈에서 그대로다. 유클리드 부호에서 \(S^4\)로 계산한 결과를 더시터르의 것으로 읽는 근거의 절반이 이것이고, 나머지 절반인 장의 바꿈은 7장과 11장에서 다룬다.</p>
+    <p>더시터르의 모든 자유 낙하 관측자에게 조석은 똑같다. 식 <a class="ref" href="#eq-de-sitter-riemann"></a>에서</p>
+    <div class="formula" id="eq-de-sitter-tidal">\[ \mathcal E_{\mu\nu} = -\frac1{r_0^2}\big(g_{\mu\nu} + U_\mu U_\nu\big) \]</div>
+    <p>이므로 처음에 멈춰 있던 이웃은 \(S(0)\cosh(\tau/r_0)\)로 어느 방향으로나 멀어진다. 구면에서 \(\cos\)이던 것이 \(U_\mu U^\mu = -1\)의 부호 때문에 \(\cosh\)가 되었다. 단면 곡률이 음수인 쪽도 정리하면 다음과 같다.</p>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th>공간</th><th>곡면의 식과 바깥 계량</th><th>대칭</th><th>\(R\)</th><th>멈춘 이웃과의 간격</th></tr></thead>
+      <tbody>
+        <tr><td>구면 \(S^d\)</td><td>\(\sum_{A=0}^dX_A^2 = r_0^2\), 유클리드</td><td>\(SO(d+1)\)</td><td>\(d(d-1)/r_0^2\)</td><td>\(\cos(s/r_0)\)</td></tr>
+        <tr><td>쌍곡 공간 \(H^d\)</td><td>\(-X_0^2 + \sum_{i=1}^dX_i^2 = -L^2\), 시간 하나</td><td>\(SO(1, d)\)</td><td>\(-d(d-1)/L^2\)</td><td>\(\cosh(s/L)\)</td></tr>
+        <tr><td>더시터르</td><td>\(-X_0^2 + \sum_{i=1}^dX_i^2 = r_0^2\), 시간 하나</td><td>\(SO(1, d)\)</td><td>\(d(d-1)/r_0^2\)</td><td>\(\cosh(\tau/r_0)\)</td></tr>
+        <tr><td>반더시터르</td><td>\(-X_0^2 - X_d^2 + \sum_{i=1}^{d-1}X_i^2 = -L^2\), 시간 둘</td><td>\(SO(2, d-1)\)</td><td>\(-d(d-1)/L^2\)</td><td>\(\cos(\tau/L)\)</td></tr>
+        <tr><td>민코프스키</td><td>없음</td><td>푸앵카레 군</td><td>0</td><td>그대로</td></tr>
+      </tbody>
+    </table></div>
+    <p>위 네 줄은 \(r_0^2 \to -L^2\)으로 바꾸면 서로 옮겨 가고, 곡률 식은 그 바꿈을 그대로 따른다. 간격의 열은 로런츠 부호이면 시간꼴 측지선, 유클리드 부호이면 길이로 잰 측지선의 것이다. 반더시터르의 곡면에는 닫힌 시간꼴 곡선이 있어서, 보통은 시간을 한 바퀴마다 새로 세어 풀어 쓴다. 떨어지는 물체들이 다시 모이는 모습은 <a class="ref" href="#prob-anti-de-sitter-refocus"></a>에서 본다.</p>
+
+    <div class="box ex" id="ex-de-sitter-killing-vectors"><div class="box-h">더시터르의 킬링 벡터 열 개</div>
+      <p>4차원 더시터르의 킬링 벡터를 \(X_A\)로 모두 적어라. 그 가운데 에너지를 정의할 시간꼴 킬링 벡터가 있는가?</p>
+      <p><b>풀이.</b> 바깥 공간의 회전 \(X_i\partial_j - X_j\partial_i\)(\(1 \le i &lt; j \le 4\))가 여섯, 부스트 \(X_i\partial_0 + X_0\partial_i\)가 넷이다. \(-X_0^2 + \sum X_i^2\)을 바꾸지 않으므로 곡면에 접하고, 곡면의 계량도 바꾸지 않는다. 회전의 노름 \(X_i^2 + X_j^2\)은 음수가 될 수 없다. 부스트 \(\xi = X_4\partial_0 + X_0\partial_4\)의 노름은</p>
+      <div class="formula" id="eq-de-sitter-boost-norm">\[ \begin{aligned} \xi_\mu\xi^\mu &= -X_4^2 + X_0^2 \\ &= -\big(r_0^2 - X_1^2 - X_2^2 - X_3^2\big) \end{aligned} \]</div>
+      <p>이다. \(r^2 = X_1^2 + X_2^2 + X_3^2\)으로 적으면 \(r &lt; r_0\)에서만 시간꼴이고, \(r = r_0\)에서 빛꼴, 그 바깥에서 공간꼴이다.</p>
+      <p><b>확인.</b> \(6 + 4 = 10\)은 민코프스키의 회전 셋, 부스트 셋, 병진 넷과 같은 수다. \(r_0 \to \infty\)이면 \(X_4 \approx r_0\)이고 \(\xi/r_0 \to \partial_0\), 시간 병진이 된다.</p>
+      <p><b>어디에 쓰이나.</b> 더시터르 전체에서 시간꼴인 킬링 벡터는 없다. 어떻게 조합해도 허리 \(X_0 = 0\)에는 시간 성분이 0인 점이 있다. \(r = r_0\)가 그 관측자의 지평선이고, 안쪽만 덮는 좌표가 <a href="ch06.html#eq-de-sitter-static-patch">6장의 정적 조각</a>이다. 물리는 11장 7절에서 본다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 5.8 -->
+  <section id="s8">
+    <h2>곡률의 2차 불변량과 가우스-보네 밀도</h2>
+    <p>굽은 시공간에서 양자장의 1루프 계산을 하면 발산이 나온다. 그 발산을 흡수하려고 작용에 넣어야 하는 항은 \(R\)만이 아니라 곡률의 제곱들이다. 4차원에서 그런 항은 전미분 \(\nabla^2R\)을 빼면 셋이고, 그중 한 조합은 적분하면 공간의 모양에 기대지 않는 정수에 비례한다. 어느 것을 기본으로 잡고 계수를 어떻게 적느냐에 따라 뒤의 모든 결과가 달라지므로, 이 절은 조합을 정하고 계수를 두 번씩 확인한다. 좌표로 만든 가짜 무한대와 진짜 특이점을 가르는 수도 여기서 나온다.</p>
+
+    <div class="box def" id="def-curvature-quadratic-invariants"><div class="box-h">곡률의 2차 불변량</div>
+      <p>리만 텐서 둘과 계량만으로, 미분 없이 만드는 스칼라는 \(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}\), \(R_{\mu\nu}R^{\mu\nu}\), \(R^2\)의 조합이다(완전 반대칭 텐서를 쓰지 않을 때). 이 가운데 다음 둘에 이름을 붙인다.</p>
+      <div class="formula" id="eq-gauss-bonnet-density">\[ \begin{aligned} E_4 = {}&R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} \\ &- 4R_{\mu\nu}R^{\mu\nu} + R^2 \end{aligned} \]</div>
+      <div class="formula" id="eq-weyl-squared-4d">\[ \begin{aligned} C^2 &= C_{\mu\nu\rho\sigma}C^{\mu\nu\rho\sigma} \\ &= R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} \\ &\; - 2R_{\mu\nu}R^{\mu\nu} + \tfrac13R^2 \end{aligned} \]<div class="where">둘째 등호는 \(d = 4\)</div></div>
+      <p>\(E_4\)를 <span class="term">가우스-보네 밀도</span> <span class="en">(Gauss-Bonnet density)</span>, \(C^2\)을 바일 제곱이라 한다.</p>
+    </div>
+    <p><b>바일 제곱의 계수.</b> 바일 텐서는 축약하면 0이므로 \(C^2 = C_{\rho\sigma\mu\nu}R^{\rho\sigma\mu\nu}\)다. 식 <a class="ref" href="#eq-ricci-weyl-decomposition"></a>의 \(C\)를 넣으면 \(g_{\rho\mu}R_{\sigma\nu}\) 꼴의 네 항은 각각 \(R_{\sigma\nu}R^{\sigma\nu}\)를, 마지막 괄호는 \(2R\)을 준다.</p>
+    <div class="formula" id="eq-weyl-squared-general">\[ \begin{aligned} C^2 = {}&R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} - \frac4{d-2}R_{\mu\nu}R^{\mu\nu} \\ &+ \frac2{(d-1)(d-2)}R^2 \end{aligned} \]</div>
+    <p>\(d = 4\)에서 계수가 \(-2\)와 \(\tfrac13\)이다. 4차원의 셋은 \((C^2, E_4, R^2)\)으로 바꾸어 적을 수도 있고, 뒤 책은 이쪽을 쓴다.</p>
+    <div class="formula" id="eq-quadratic-basis-change">\[ \begin{aligned} R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} &= 2C^2 - E_4 + \tfrac13R^2 \\ R_{\mu\nu}R^{\mu\nu} &= \tfrac12\big(C^2 - E_4\big) + \tfrac13R^2 \end{aligned} \]</div>
+
+    <h3 id="s8-values">대칭이 높은 계량의 값</h3>
+    <p>최대 대칭 공간에서는 식 <a class="ref" href="#eq-maximally-symmetric-lorentzian"></a>을 제곱하면 된다. \((g_{\rho\mu}g_{\sigma\nu} - g_{\rho\nu}g_{\sigma\mu})\)를 제 자신과 모두 축약하면 \(2d^2 - 2d\)이므로</p>
+    <div class="formula" id="eq-maximally-symmetric-quadratic-invariants">\[ \begin{aligned} R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} &= \frac{2R^2}{d(d-1)} \\ R_{\mu\nu}R^{\mu\nu} &= \frac{R^2}d \\ E_4 &= \frac{(d-2)(d-3)}{d(d-1)}R^2 \\ C^2 &= 0 \end{aligned} \]<div class="where">\(d = 4\)에서 차례로 \(\tfrac16R^2\), \(\tfrac14R^2\), \(\tfrac16R^2\), 0</div></div>
+    <p>이다. 둘째 방법은 6절의 단면 곡률이다. 0이 아닌 성분이 \(R_{abab}\) 꼴뿐이면 면 하나가 네 자리에 나오므로</p>
+    <div class="formula" id="eq-quadratic-from-sectional">\[ \begin{aligned} R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} = {}&4\sum_{a &lt; b}\mathcal K_{ab}^2 \\ E_4 = {}&8\big(\mathcal K_{01}\mathcal K_{23} + \mathcal K_{02}\mathcal K_{13} \\ &+ \mathcal K_{03}\mathcal K_{12}\big) \end{aligned} \]<div class="where">둘째 식은 \(d = 4\)</div></div>
+    <p>다. \(E_4\)에서는 제곱항의 계수가 \(4 - 8 + 4 = 0\), 축을 공유하는 두 면의 곱은 \(-8 + 8 = 0\)으로 지워지고 서로 수직인 두 면의 곱만 남는다. 여섯 개가 모두 \(\mathcal K\)이면 \(24\mathcal K^2\)과 \(24\mathcal K^2\)으로, \(R = 12\mathcal K\)를 넣은 위의 \(\tfrac16R^2\)과 같다.</p>
+
+    <div class="box calc" id="calc-s4-quadratic-invariants"><div class="box-h"><span>\(S^4\)와 슈바르츠실트: 2차 불변량과 적분</span></div>
+      <p>반지름 \(r_0\)인 \(S^4\)의 2차 불변량과 그 적분, 슈바르츠실트 계량의 2차 불변량을 구한다.</p>
+      <p><b>계산.</b> (1) <i>\(S^4\)의 제곱.</i> \(R_{\rho\sigma\mu\nu} = (g_{\rho\mu}g_{\sigma\nu} - g_{\rho\nu}g_{\sigma\mu})/r_0^2\)이고 괄호의 제곱은 \(2\cdot16 - 2\cdot4 = 24\)다. \(R_{\mu\nu} = 3g_{\mu\nu}/r_0^2\)의 제곱은 \(9\cdot4 = 36\), \(R = 12/r_0^2\)의 제곱은 144다. \(1/r_0^4\)을 단위로</p>
+      <div class="formula">\[ \begin{aligned} E_4 &= 24 - 4\cdot36 + 144 = 24 \\ C^2 &= 24 - 2\cdot36 + \tfrac13\cdot144 = 0 \end{aligned} \]</div>
+      <p>(2) <i>부피.</i> 극에서 잰 각을 \(\psi\)라 하면 단면은 반지름 \(r_0\sin\psi\)인 \(S^3\), 부피 \(2\pi^2r_0^3\sin^3\psi\)다.</p>
+      <div class="formula">\[ \begin{aligned} \text{부피} &= 2\pi^2r_0^4\int_0^\pi\sin^3\psi\,d\psi \\ &= 2\pi^2r_0^4\cdot\tfrac43 = \tfrac83\pi^2r_0^4 \end{aligned} \]</div>
+      <p>(3) <i>적분.</i> \(\int\sqrt g\,R = 12\cdot\tfrac83\pi^2r_0^2 = 32\pi^2r_0^2\)이고 \(\int\sqrt g\,E_4 = 24\cdot\tfrac83\pi^2 = 64\pi^2\)이다. 뒤의 것에는 \(r_0\)가 없다.</p>
+      <p>(4) <i>슈바르츠실트.</i> <a class="ref" href="#calc-sphere-geodesic-deviation"></a>의 여섯 단면은 \(GM/r^3\)을 단위로 \(2, -1, -1, -1, -1, 2\)다. \(R_{\mu\nu} = 0\)이고 식 <a class="ref" href="#eq-quadratic-from-sectional"></a>에서</p>
+      <div class="formula">\[ \begin{aligned} 4\,(4 + 1 + 1 + 1 + 1 + 4) &= 48 \\ 8\,(2\cdot2 + 1 + 1) &= 48 \end{aligned} \]</div>
+      <p>이다. 둘째 줄이 \(E_4\)이고, 리치가 0이므로 세 불변량이 모두 같아야 한다.</p>
+      <p class="calc-result"><b>결과.</b> \(S^4\): \(R = 12/r_0^2\), \(R_{\mu\nu}R^{\mu\nu} = 36/r_0^4\), \(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} = 24/r_0^4\), \(E_4 = 24/r_0^4\), \(C^2 = 0\), \(\int\sqrt g\,R = 32\pi^2r_0^2\), \(\int\sqrt g\,E_4 = 64\pi^2\). 슈바르츠실트: \(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} = E_4 = C^2 = 48G^2M^2/r^6\), \(R = R_{\mu\nu}R^{\mu\nu} = 0\).</p>
+      <p><b>확인.</b> \(S^4\)를 여섯 단면으로 세면 \(4\cdot6 = 24\), \(8\cdot3 = 24\)다. 앞의 세 값은 <a href="../../math-phys-grad/chapters/ch08.html#ex-sphere-n-curvature">대학원 수리 8장의 값</a>과도 같다.</p>
+    </div>
+
+    <div class="box code" id="code-curvature-invariants" data-run="python" data-packages="sympy" data-check="calc-s4-quadratic-invariants">
+      <div class="box-h">2차 불변량의 함수와 구면의 변형</div>
+      <p><a class="ref" href="#code-riemann-from-metric"></a>의 함수 둘에 불변량을 만드는 함수를 더한다. 삼각함수를 정리하는 데 시간이 걸리므로 각 대신 \(z = \cos\theta\)를 좌표로 써서 계량을 분수식으로 만든다. 1)은 <a class="ref" href="#calc-s4-quadratic-invariants"></a>, 2)는 구면 둘의 곱, 3)은 \(S^4\)를 \(dy^2 + F(y)^2d\Omega_3^2\), \(F = \sin y + c\sin^3y\)로 찌그러뜨린 것이다. 2)와 3)은 적분이 모양에 기대는지 본다.</p>
+      <pre><code class="language-python">import itertools, math
+import sympy as sp
+
+def christoffel(g, x, simp=sp.simplify):
+    """Gam[a, b, c] = Gam^a_{bc}. g: 아래 지수 계량(Matrix),
+    x: 좌표의 목록, simp: 독립 성분마다 한 번 쓰는 정리 함수"""
+    n, gi = len(x), g.inv().applyfunc(simp)
+    dg = [g.diff(q) for q in x]          # dg[c][a, b] = d_c g_ab
+    Gam = sp.MutableDenseNDimArray.zeros(n, n, n)
+    for a in range(n):
+        for b in range(n):
+            for c in range(b, n):        # 아래 두 지수에 대칭
+                s = sum(gi[a, e] * (dg[b][e, c] + dg[c][e, b]
+                                    - dg[e][b, c]) for e in range(n))
+                Gam[a, b, c] = Gam[a, c, b] = simp(s / 2)
+    return sp.Array(Gam)
+
+def riemann(Gam, x, simp=sp.cancel):
+    """Riem[a, b, c, d] = R^a_{bcd}. c &lt; d만 계산하고 뒤집는다"""
+    n = len(x)
+    Riem = sp.MutableDenseNDimArray.zeros(n, n, n, n)
+    for a, b, d in itertools.product(range(n), repeat=3):
+        for c in range(d):
+            s = Gam[a, d, b].diff(x[c]) - Gam[a, c, b].diff(x[d])
+            s += sum(Gam[a, c, e] * Gam[e, d, b]
+                     - Gam[a, d, e] * Gam[e, c, b] for e in range(n))
+            Riem[a, b, c, d] = simp(s)
+            Riem[a, b, d, c] = -Riem[a, b, c, d]
+    return sp.Array(Riem)
+
+def invariants(g, x):
+    """[R, 리치 제곱, 리만 제곱, E4, C2]. M[a,b,c,d] = R^{ab}_{cd}"""
+    n, gi = range(len(x)), g.inv()
+    Riem = riemann(christoffel(g, x, sp.cancel), x)
+    M = {(a, b, c, d): sp.cancel(
+            sum(gi[b, e] * Riem[a, e, c, d] for e in n))
+         for a, b, c, d in itertools.product(n, repeat=4)}
+    P = sp.Matrix(4, 4, lambda b, d: sum(M[a, b, a, d] for a in n))
+    R, S = P.trace(), (P * P).trace()
+    K = sum(M[a, b, c, d] * M[c, d, a, b] for a, b, c, d in M)
+    return [sp.factor(v) for v in (R, S, K, K-4*S+R**2, K-2*S+R**2/3)]
+
+y, z, w, p, t, r, GM, r0, a, b = sp.symbols("y z w p t r GM r_0 a b")
+Y, Z, W, V = 1 - y**2, 1 - z**2, 1 - w**2, 8 * sp.pi**2 * r0**4 / 3
+# 1) 손 계산 5.2. z = cos(theta)이면 Z = sin^2이다. V는 S^4의 부피
+S4 = invariants(r0**2 * sp.diag(1/Y, Y/Z, Y*Z/W, Y*Z*W), [y, z, w, p])
+assert S4 == [12/r0**2, 36/r0**4, 24/r0**4, 24/r0**4, 0]
+assert [S4[0]*V, S4[3]*V] == [32*sp.pi**2*r0**2, 64*sp.pi**2]
+f = 1 - 2*GM/r                          # 슈바르츠실트
+Q = invariants(sp.diag(-f, 1/f, r**2/Z, r**2*Z), [t, r, z, p])
+assert Q == [0, 0] + [48 * GM**2 / r**6] * 3
+print("S^4:", S4)
+# 2) 넓히기: 반지름 a, b인 S^2 x S^2. 부피는 (4 pi)^2 a^2 b^2
+Q = invariants(sp.diag(a**2/Y, a**2*Y, b**2/Z, b**2*Z), [y, w, z, p])
+print("S^2 x S^2:", Q[3:], " E4의 적분/32pi^2:", Q[3]*a**2*b**2/2)
+# 3) 넓히기: 찌그러진 구면 dy^2 + F(y)^2 dOmega_3^2, F = sin + c sin^3
+F, mid = sp.Function("F")(y), [(j + .5)*math.pi/400 for j in range(400)]
+Q = invariants(sp.diag(1, F**2/Z, F**2*Z/W, F**2*Z*W), [y, z, w, p])
+for c in (0, 0.4, 1):       # sqrt(g)는 F^3, 단위 S^3의 부피는 2 pi^2
+    h = [sp.lambdify(y, (F**3*q).subs(F, sp.sin(y) + c*sp.sin(y)**3)
+                     .doit(), "math") for q in (Q[3], Q[0]**2)]
+    u = [sum(map(q, mid)) * math.pi / 6400 for q in h]
+    print(f"c = {c}: E4는 {u[0]:.6f}, R^2은 {u[1]:.4f}")
+    assert abs(u[0] - 2) &lt; 1e-6     # 검산: 오일러 수 chi = 2</code></pre>
+      <pre class="code-out"><code>S^4: [12/r_0**2, 36/r_0**4, 24/r_0**4, 24/r_0**4, 0]
+S^2 x S^2: [8/(a**2*b**2), 4*(a**2 + b**2)**2/(3*a**4*b**4)]  E4의 적분/32pi^2: 4
+c = 0: E4는 2.000000, R^2은 12.0000
+c = 0.4: E4는 2.000000, R^2은 18.5767
+c = 1: E4는 2.000000, R^2은 65.6788</code></pre>
+      <p class="code-note">첫 줄의 순서는 \(R\), 리치 제곱, 리만 제곱, \(E_4\), \(C^2\)이다. 둘째 줄은 반지름 \(a, b\)인 \(S^2\times S^2\)의 \(E_4\)와 \(C^2\)이고, 적분은 \(32\pi^2\)을 단위로 \(a, b\)에 상관없이 4다. 나머지는 \(c\)마다 \(E_4\)와 \(R^2\)의 적분을 \(32\pi^2\)으로 나눈 것이다. \(R^2\)의 적분은 다섯 배 넘게 커지는데 \(E_4\)의 적분은 2에서 움직이지 않는다.</p>
+    </div>
+
+    <div class="formula" id="eq-schwarzschild-kretschmann">\[ R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} = \frac{48G^2M^2}{r^6} \]<div class="where">슈바르츠실트. \(c\)를 되살리면 \(48G^2M^2/(c^4r^6)\)</div></div>
+    <p>스칼라이므로 어느 좌표로 계산해도 같은 수다. \(r \to 0\)에서 이 값이 끝없이 커지므로 어떤 좌표로도 그 자리를 매끈하게 만들 수 없다. \(r = 2GM\)에서는 계량의 성분 \(1/f\)이 무한대가 되지만 이 값은 \(3/(4G^4M^4)\)으로 유한하다. 불변량이 유한하다는 것만으로 좌표의 탓이라고 단정할 수는 없고, 10장이 실제로 매끈한 좌표를 만들어 보인다.</p>
+
+    <h3 id="s8-euler">적분하면 정수가 되는 밀도</h3>
+    <p>2차원에서 닫힌 곡면의 \(\int\sqrt g\,R\)은 모양이 어떻든 \(4\pi\chi\)다. \(\chi\)는 오일러 수로, 구면이면 2, 도넛이면 0이다. 4차원에서 같은 일을 하는 것이 \(E_4\)다.</p>
+    <div class="box thm" id="thm-gauss-bonnet-chern"><div class="box-h">4차원의 가우스-보네-천 정리</div>
+      <p>경계가 없고 닫힌(콤팩트) 4차원 리만 다양체에서 다음이 성립한다. \(\chi\)는 오일러 수이고 계량에 기대지 않는 정수다.</p>
+      <div class="formula" id="eq-gauss-bonnet-chern">\[ \int d^4x\,\sqrt g\,E_4 = 32\pi^2\chi \]</div>
+    </div>
+    <p>증명하지 않고 쓴다. 계수까지 적은 진술은 <a href="https://arxiv.org/abs/1504.02623">사이먼의 논문</a> 식 (3.6)에 있고 부록에 증명이 있다. 여기서는 값을 확인한다. \(S^4\)의 \(64\pi^2\)은 \(\chi(S^4) = 2\)와 맞는다. \(\chi(S^2\times S^2) = 2\cdot2 = 4\)도 아래 예제의 \(128\pi^2\)과 맞는다. 모양에 기대지 않는 까닭은 찌그러진 \(S^4\)에서 손으로 볼 수 있다. \(dy^2 + F(y)^2d\Omega_3^2\)의 단면은 \(\mathcal K_{yi} = -F''/F\), \(\mathcal K_{ij} = (1 - F'^2)/F^2\)이므로 \(E_4 = -24F''(1 - F'^2)/F^3\)이고, \(\sqrt g\)의 \(F^3\)이 분모를 지운다.</p>
+    <div class="formula" id="eq-warped-sphere-euler">\[ \begin{aligned} \int\sqrt g\,E_4 &= -48\pi^2\int dy\,F''(1 - F'^2) \\ &= -48\pi^2\Big[F' - \tfrac13F'^3\Big]_0^\ell \\ &= 64\pi^2 \end{aligned} \]<div class="where">\(0 \le y \le \ell\). 양 끝에서 뾰족하지 않으려면 \(F'(0) = 1\), \(F'(\ell) = -1\)</div></div>
+    <p>적분할 것이 전미분이라 끝점의 값만 남고, 끝점의 기울기는 매끈하다는 조건이 정한다. <b>그림 5-5</b>가 코드의 값을 그린 것이다. 일반 계량에서도 \(\sqrt g\,E_4\)는 부분마다 전미분으로 적히고, 그래서 4차원의 작용에 \(E_4\)를 더해도 장 방정식이 바뀌지 않는다. 7장이 변분으로 확인한다. \(d \neq 4\)에서는 그렇지 않다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row">
+        <svg viewBox="0 0 340 250" role="img" aria-label="가로가 극에서 잰 거리, 세로가 그 자리 세제곱 구면의 반지름. 셋 모두 양 끝에서 같은 기울기로 0이 된다"><defs><marker id="f0505a-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(가) 구면을 찌그러뜨리기</text><line x1="44" y1="206" x2="316" y2="206" class="s-line" marker-end="url(#f0505a-b)"/><line x1="44" y1="214" x2="44" y2="34" class="s-line" marker-end="url(#f0505a-b)"/><path d="M44,206 L49.1,200.9 L54.2,195.9 L59.2,190.9 L64.3,185.9 L69.4,181.1 L74.5,176.3 L79.6,171.7 L84.6,167.3 L89.7,163 L94.8,158.9 L99.9,155 L105,151.4 L110,148 L115.1,144.8 L120.2,141.9 L125.3,139.4 L130.4,137.1 L135.4,135.1 L140.5,133.4 L145.6,132.1 L150.7,131.1 L155.8,130.4 L160.8,130 L165.9,130 L171,130.4 L176.1,131.1 L181.2,132.1 L186.2,133.4 L191.3,135.1 L196.4,137.1 L201.5,139.4 L206.6,141.9 L211.6,144.8 L216.7,148 L221.8,151.4 L226.9,155 L232,158.9 L237,163 L242.1,167.3 L247.2,171.7 L252.3,176.3 L257.4,181.1 L262.4,185.9 L267.5,190.9 L272.6,195.9 L277.7,200.9 L282.8,206" class="s-line" style="stroke-width:2.2"/><path d="M44,206 L49.1,200.9 L54.2,195.8 L59.2,190.6 L64.3,185.4 L69.4,180 L74.5,174.5 L79.6,168.9 L84.6,163.2 L89.7,157.5 L94.8,151.7 L99.9,145.8 L105,140.1 L110,134.4 L115.1,129 L120.2,123.7 L125.3,118.8 L130.4,114.4 L135.4,110.4 L140.5,106.9 L145.6,104.1 L150.7,101.9 L155.8,100.4 L160.8,99.7 L165.9,99.7 L171,100.4 L176.1,101.9 L181.2,104.1 L186.2,106.9 L191.3,110.4 L196.4,114.4 L201.5,118.8 L206.6,123.7 L211.6,129 L216.7,134.4 L221.8,140.1 L226.9,145.8 L232,151.7 L237,157.5 L242.1,163.2 L247.2,168.9 L252.3,174.5 L257.4,180 L262.4,185.4 L267.5,190.6 L272.6,195.8 L277.7,200.9 L282.8,206" class="s-acc2" style="stroke-width:2.4"/><path d="M44,206 L49.1,200.9 L54.2,195.7 L59.2,190.3 L64.3,184.5 L69.4,178.4 L74.5,171.8 L79.6,164.8 L84.6,157.2 L89.7,149.2 L94.8,140.8 L99.9,132.1 L105,123.1 L110,114.1 L115.1,105.2 L120.2,96.4 L125.3,88.1 L130.4,80.3 L135.4,73.3 L140.5,67.2 L145.6,62.1 L150.7,58.2 L155.8,55.5 L160.8,54.2 L165.9,54.2 L171,55.5 L176.1,58.2 L181.2,62.1 L186.2,67.2 L191.3,73.3 L196.4,80.3 L201.5,88.1 L206.6,96.4 L211.6,105.2 L216.7,114.1 L221.8,123.1 L226.9,132.1 L232,140.8 L237,149.2 L242.1,157.2 L247.2,164.8 L252.3,171.8 L257.4,178.4 L262.4,184.5 L267.5,190.3 L272.6,195.7 L277.7,200.9 L282.8,206" class="s-acc" style="stroke-width:3"/><line x1="282.8" y1="203" x2="282.8" y2="209" class="s-line"/><text x="282.8" y="223" class="t-dim" text-anchor="middle">π</text><text x="316" y="223" class="t-math" text-anchor="end"><tspan font-style="italic">y</tspan></text><text x="52" y="42" class="t-math"><tspan font-style="italic">F</tspan>(<tspan font-style="italic">y</tspan>)</text><line x1="41" y1="130" x2="47" y2="130" class="s-line"/><line x1="41" y1="54" x2="47" y2="54" class="s-line"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="163.4" y="123" class="t-dim" text-anchor="middle"><tspan font-style="italic">c</tspan> = 0</text><text x="163.4" y="92.6" class="t-dim" text-anchor="middle"><tspan font-style="italic">c</tspan> = 0.4</text><text x="163.4" y="47" class="t-dim" text-anchor="middle"><tspan font-style="italic">c</tspan> = 1</text><text x="37" y="134" class="t-dim" text-anchor="end">1</text><text x="37" y="58" class="t-dim" text-anchor="end">2</text></g></svg>
+        <svg viewBox="0 0 340 250" role="img" aria-label="가로가 찌그러뜨린 정도. 가우스-보네 밀도의 적분은 수평선이고 스칼라 곡률 제곱의 적분은 다섯 배 넘게 커진다"><defs><marker id="f0505b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(나) 적분의 변화</text><line x1="44" y1="206" x2="316" y2="206" class="s-line" marker-end="url(#f0505b-b)"/><line x1="44" y1="214" x2="44" y2="34" class="s-line" marker-end="url(#f0505b-b)"/><path d="M44,179 L50,179 L56.1,178.8 L62.1,178.5 L68.1,178.2 L74.1,177.7 L80.2,177.1 L86.2,176.4 L92.2,175.5 L98.2,174.5 L104.3,173.4 L110.3,172.1 L116.3,170.7 L122.3,169.1 L128.4,167.3 L134.4,165.4 L140.4,163.4 L146.4,161.1 L152.5,158.7 L158.5,156.1 L164.5,153.3 L170.5,150.3 L176.6,147.1 L182.6,143.7 L188.6,140.2 L194.6,136.4 L200.7,132.3 L206.7,128.1 L212.7,123.6 L218.7,118.9 L224.8,114 L230.8,108.8 L236.8,103.4 L242.8,97.8 L248.9,91.8 L254.9,85.6 L260.9,79.2 L266.9,72.5 L273,65.5 L279,58.2" class="s-acc2" style="stroke-width:2.6"/><path d="M44,179 L279,179" class="s-acc" style="stroke-width:3"/><line x1="161.5" y1="203" x2="161.5" y2="209" class="s-line"/><text x="161.5" y="223" class="t-dim" text-anchor="middle">0.5</text><line x1="279" y1="203" x2="279" y2="209" class="s-line"/><text x="279" y="223" class="t-dim" text-anchor="middle">1</text><line x1="41" y1="179" x2="47" y2="179" class="s-line"/><text x="37" y="183" class="t-dim" text-anchor="end">1</text><line x1="41" y1="125" x2="47" y2="125" class="s-line"/><text x="37" y="129" class="t-dim" text-anchor="end">3</text><line x1="41" y1="71" x2="47" y2="71" class="s-line"/><text x="37" y="75" class="t-dim" text-anchor="end">5</text><text x="316" y="223" class="t-math" text-anchor="end"><tspan font-style="italic">c</tspan></text><text x="52" y="42" class="t-dim">둥근 구면의 값으로 나눈 비</text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="205.2" y="119.3" class="t" text-anchor="end">∫√g <tspan font-style="italic">R</tspan><tspan dy="-6" font-size="11">2</tspan></text><text x="189.7" y="196" class="t-acc" text-anchor="middle">∫√g <tspan font-style="italic">E</tspan><tspan dy="4" font-size="11">4</tspan></text></g></svg>
+      </div>
+      <figcaption><b>그림 5-5.</b> (가) \(S^4\)를 찌그러뜨리는 함수 \(F(y)\). 세로는 극에서 \(y\)만큼 간 자리에 놓인 \(S^3\)의 반지름이다. 가운데가 불룩해져도 양 끝의 기울기는 1과 \(-1\)이다. (나) 둥근 구면의 값으로 나눈 적분. \(R^2\)의 적분은 \(c = 1\)에서 5.47배이고 \(E_4\)의 적분은 그대로다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-product-of-spheres"><div class="box-h">구면 둘의 곱</div>
+      <p>반지름 \(a\)인 \(S^2\)와 반지름 \(b\)인 \(S^2\)의 곱 \(S^2\times S^2\)의 \(R\), \(E_4\), \(C^2\), \(\int\sqrt g\,E_4\)를 손으로 구하라.</p>
+      <p><b>풀이.</b> 0이 아닌 단면은 각 구면의 \(\mathcal K_{01} = 1/a^2\), \(\mathcal K_{23} = 1/b^2\)뿐이다. 한 구면의 방향과 다른 구면의 방향이 만드는 면은 평평하다. \(R = 2/a^2 + 2/b^2\), \(R_{\mu\nu}R^{\mu\nu} = 2/a^4 + 2/b^4\), \(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} = 4/a^4 + 4/b^4\)이므로</p>
+      <div class="formula" id="eq-product-spheres-invariants">\[ \begin{aligned} E_4 &= \frac8{a^2b^2} \\ C^2 &= \frac{4(a^2 + b^2)^2}{3a^4b^4} \end{aligned} \]</div>
+      <p>이고, 부피 \((4\pi a^2)(4\pi b^2)\)을 곱하면 \(\int\sqrt g\,E_4 = 128\pi^2 = 32\pi^2\cdot4\)다.</p>
+      <p><b>확인.</b> \(b \to \infty\)이면 \(E_4 \to 0\)이다. 평평한 방향이 섞이면 수직인 두 면이 함께 굽을 수 없다. \(C^2\)은 \(4/(3a^4)\)로 남는다.</p>
+      <p><b>어디에 쓰이나.</b> \(S^4\) 하나로는 \(R^2\)과 \(E_4\)의 계수를 가를 수 없다. 둘 다 \(1/r_0^4\)에 수를 곱한 것이기 때문이다. \(C^2\)은 아예 보이지 않는다. 배경을 \(S^4\)로 고르는 것은 계산이 쉬운 대신 이만큼을 포기하는 것이다.</p>
+    </div>
+
+    <div class="callout warn"><strong>로런츠 부호에서는 불변량이 모두 0이어도 굽어 있을 수 있다</strong><p>유클리드 부호에서 \(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}\)는 제곱의 합이라 0이면 평평하다. 로런츠 부호에서는 시간 지수가 음수를 만들므로 그렇지 않다. 빛처럼 달리는 평면 중력파는 \(R\), \(R_{\mu\nu}R^{\mu\nu}\), \(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}\)가 모두 0이지만 지나가는 길의 물체를 흔든다(<a class="ref" href="#prob-code-plane-wave-invariants"></a>). 가우스-보네-천 정리도 유클리드 부호의 정리다. 더시터르의 부피는 무한대라 적분부터 정해지지 않는다.</p></div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>공변 미분의 순서를 바꾸면 \([\nabla_\mu, \nabla_\nu]V^\rho = R^\rho{}_{\sigma\mu\nu}V^\sigma\)가 남는다. 국소 관성 좌표에서 리만 텐서는 계량의 2차 미분이고, 약한 정적인 장에서 \(R_{0i0j} = \partial_i\partial_j\Phi\)가 조석 텐서다. 부호는 \(S^2\)에서 \(R = +2/r_0^2\)으로 점검한다.</li>
+      <li>독립 성분은 \(d^2(d^2-1)/12\)개, 4차원에서 20개다. 좌표로 지울 수 없는 계량의 2차 미분의 수와 같고, 정규 좌표에서 \(g_{\alpha\beta} = \eta_{\alpha\beta} - \tfrac13R_{\alpha\gamma\beta\delta}y^\gamma y^\delta + O(y^3)\)이다.</li>
+      <li>이웃한 측지선의 간격은 \(D^2S^\mu/d\tau^2 = R^\mu{}_{\nu\rho\sigma}U^\nu U^\rho S^\sigma\)를 따른다(간격이 곡률의 길이보다 짧고 서로 느릴 때). 편차가 다시 0이 되는 켤레점을 지난 시간꼴 측지선은 가장 긴 고유 시간의 길이 아니다.</li>
+      <li>리치는 부피를, 바일은 모양을 바꾼다. 처음에 서로 멈춘 먼지 공은 \(\ddot V/V = -R_{\mu\nu}U^\mu U^\nu\)다. \(R_{\mu\nu} = 0\)은 3차원까지는 평평하다는 뜻이고, 4차원부터는 바일이 남는다.</li>
+      <li>둘째 비앙키 항등식을 두 번 축약하면 \(\nabla^\mu R_{\mu\nu} = \tfrac12\nabla_\nu R\)이고, \(G_{\mu\nu} = R_{\mu\nu} - \tfrac12Rg_{\mu\nu}\)의 발산은 모든 계량에서 0이다. 더할 수 있는 것은 \(g_{\mu\nu}\)의 상수배뿐이다(\(R_{\mu\nu}\), \(Rg_{\mu\nu}\), \(g_{\mu\nu}\)의 조합에서).</li>
+      <li>반사 대칭이 셋 있는 계량은 단면 곡률 \(\mathcal K_{ab} = R^{ab}{}_{ab}\) 여섯 개로 끝난다. 슈바르츠실트는 \(GM/r^3\)을 단위로 \(2, -1, -1, -1, -1, 2\)이고, 팽창하는 우주는 \(\ddot a/a\) 셋과 \((k + \dot a^2)/a^2\) 셋이다.</li>
+      <li>최대 대칭 공간은 \(R_{\rho\sigma\mu\nu} = \tfrac{R}{d(d-1)}(g_{\rho\mu}g_{\sigma\nu} - g_{\rho\nu}g_{\sigma\mu})\)이다. 반지름 \(r_0\)인 \(S^d\)와 더시터르는 똑같이 \(R = d(d-1)/r_0^2\)이고 \(t = -it_{\mathrm E}\)로 이어진다. \(d = 4\)에서 12, 3, \(-3\)이 \(R\), \(R_{\mu\nu}\), \(G_{\mu\nu}\)의 계수다.</li>
+      <li>\(E_4 = R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} - 4R_{\mu\nu}R^{\mu\nu} + R^2\), 4차원의 \(C^2 = R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} - 2R_{\mu\nu}R^{\mu\nu} + \tfrac13R^2\)이다. 닫힌 4차원 리만 다양체에서 \(\int\sqrt g\,E_4 = 32\pi^2\chi\)다. \(S^4\)에서 \(64\pi^2\), \(S^2\times S^2\)에서 \(128\pi^2\)이고 크기와 모양에 기대지 않는다.</li>
     </ol>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>2장(1루프 유효 작용)의 발산에는 이 장의 2차 불변량이 \(\tfrac1{180}(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma} - R_{\mu\nu}R^{\mu\nu}) + \tfrac1{72}R^2\)의 꼴로 들어온다(최소 결합한 질량 없는 스칼라 장). 식 <a class="ref" href="#eq-quadratic-basis-change"></a>으로 바꾸면 \(\tfrac1{120}C^2 - \tfrac1{360}E_4 + \tfrac1{72}R^2\)이다. 9장과 11장은 \(S^4\)를 배경으로 잡으므로 식 <a class="ref" href="#eq-de-sitter-riemann"></a>와 부피 \(\tfrac83\pi^2r_0^4\)을 그대로 쓰고, <a class="ref" href="#ex-product-of-spheres"></a>의 한계가 그 계산의 한계가 된다. 13장은 \(C^2\)을 작용에 넣는다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>3장(특이점 정리)은 식 <a class="ref" href="#eq-dust-volume-ricci"></a>을 공이 아니라 측지선 다발 전체로 넓혀, 모이기 시작한 다발을 물질이 흩지 않으면 켤레점이 반드시 생긴다는 데서 출발한다. 켤레점을 지난 측지선이 가장 긴 길이 될 수 없다는 3절의 논증이 그 증명의 뼈대다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 어느 점의 국소 관성 좌표에서 계량의 1차 미분과 \(\Gamma\)가 모두 0이다. 그 점의 리만 텐서는?</p><div class="opts">
+        <button class="opt">언제나 0이다</button>
+        <button class="opt" data-correct>계량의 2차 미분이 정하고, 0이 아닐 수 있다</button>
+        <button class="opt">\(\Gamma\)의 제곱 항이 정한다</button>
+        <button class="opt">국소 관성 좌표에서는 정의되지 않는다</button>
+      </div><div class="quiz-exp">\(\Gamma\)가 한 점에서 0이어도 그 미분은 0이 아니다. 지워지는 것은 \(\Gamma\)의 제곱 항이고, 남는 것이 식 <a class="ref" href="#eq-riemann-local-inertial"></a>이다.</div></div>
+      <div class="quiz-q"><p>2. 6차원 시공간의 바일 텐서는 독립 성분이 몇 개인가?</p><div class="opts">
+        <button class="opt">21</button>
+        <button class="opt">35</button>
+        <button class="opt" data-correct>84</button>
+        <button class="opt">105</button>
+      </div><div class="quiz-exp">리만은 \(36\cdot35/12 = 105\)개, 리치는 \(6\cdot7/2 = 21\)개이므로 \(105 - 21 = 84\)개다.</div></div>
+      <div class="quiz-q"><p>3. 먼지 공을 떨어뜨렸더니 처음에 세 방향이 똑같이 줄었다. 그 자리에 대해 말할 수 있는 것은?</p><div class="opts">
+        <button class="opt">공을 따라가는 관측자에게 \(C_{0i0j} \neq 0\)이다</button>
+        <button class="opt">빈 곳이다</button>
+        <button class="opt">\(R_{\mu\nu} = 0\)이다</button>
+        <button class="opt" data-correct>\(R_{\mu\nu}U^\mu U^\nu > 0\)이다</button>
+      </div><div class="quiz-exp">\(\mathcal E_{ij}\)가 \(\delta_{ij}\)에 비례하고 양수다. 대각합 \(R_{\mu\nu}U^\mu U^\nu\)는 그 비례 상수의 세 배다. 빈 곳이면 대각합이 0이라 부피가 줄지 않는다. \(C_{0i0j}\)가 0이 아니라고는 말할 수 없다. 밀도가 고른 천체의 속에서는 이렇게 줄면서 0이다.</div></div>
+      <div class="quiz-q"><p>4. \(R_{\mu\nu} + \alpha Rg_{\mu\nu}\)를 에너지-운동량 텐서와 같다고 놓는 이론을 생각한다. \(\alpha = -\tfrac14\)(4차원)로 고르면 생기는 일은?</p><div class="opts">
+        <button class="opt">아무 문제가 없다. 계수는 단위의 문제다</button>
+        <button class="opt" data-correct>에너지와 운동량이 보존되려면 \(R\)이 상수여야 한다</button>
+        <button class="opt">진공의 해가 없어진다</button>
+        <button class="opt">텐서의 식이 아니게 된다</button>
+      </div><div class="quiz-exp">발산은 \((\tfrac12 + \alpha)\nabla_\nu R = \tfrac14\nabla_\nu R\)이다. 오른쪽의 발산이 0이므로 \(R\)이 상수인 시공간만 허용된다. 별의 안과 밖처럼 \(R\)이 변하는 곳을 그릴 수 없다.</div></div>
+      <div class="quiz-q"><p>5. 반지름이 같은 \(S^4\)와 4차원 더시터르 시공간에서 서로 다른 것은?</p><div class="opts">
+        <button class="opt">스칼라 곡률 \(R\)</button>
+        <button class="opt">\(R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}\)</button>
+        <button class="opt">킬링 벡터의 수</button>
+        <button class="opt" data-correct>나란히 출발한 이웃 측지선의 간격이 변하는 모양</button>
+      </div><div class="quiz-exp">구면에서는 \(\cos\), 더시터르의 시간꼴 측지선에서는 \(\cosh\)다. 리만 텐서의 식은 같지만 \(U_\mu U^\mu\)의 부호가 다르다. 나머지 셋은 \(12/r_0^2\), \(24/r_0^4\), 10으로 같다.</div></div>
+      <div class="quiz-q"><p>6. \(S^4\)의 반지름을 두 배로 늘리고 또 찌그러뜨렸다. \(\int\sqrt g\,E_4\)는?</p><div class="opts">
+        <button class="opt">16배가 된다</button>
+        <button class="opt">\(\tfrac1{16}\)배가 된다</button>
+        <button class="opt" data-correct>그대로 \(64\pi^2\)이다</button>
+        <button class="opt">찌그러뜨린 모양에 따라 다르다</button>
+      </div><div class="quiz-exp">크기를 바꾸면 \(\sqrt g\)는 길이의 네제곱, \(E_4\)는 그 역수로 변해 상쇄된다. 모양을 바꾸어도 그대로인 것은 \(\sqrt g\,E_4\)가 전미분이기 때문이고, \(\int\sqrt g\,R^2\)에는 앞의 성질만 있다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-torus-curvature" data-level="1"><p>도넛의 겉면은 \(ds^2 = b^2d\theta^2 + (a + b\cos\theta)^2d\phi^2\)(\(a > b\))이다. 손으로 계산하라. (가) 스칼라 곡률을 구하고 양수인 곳, 음수인 곳, 0인 곳을 말하라. (나) \(\int\sqrt g\,R\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(s = b\theta\)로 두면 \(ds^2 + F^2d\phi^2\), \(F = a + b\cos(s/b)\)이다. 정의에 넣으면 단면 곡률은 \(-F''/F\)이므로</p>
+        <div class="formula">\[ R = -\frac{2F''}F = \frac{2\cos\theta}{b\,(a + b\cos\theta)} \]</div>
+        <p>이다. 바깥쪽(\(|\theta| &lt; \tfrac\pi2\))은 양수, 안쪽은 음수, 맨 위와 맨 아래의 원에서 0이다.</p>
+        <p>(나) \(\sqrt g = b(a + b\cos\theta)\)를 곱하면 \(2\cos\theta\)만 남아 적분은 0이다. \(4\pi\chi\)에서 \(\chi = 0\), 구멍이 하나인 도넛의 값이다. 늘이거나 찌그러뜨려도 음의 곡률과 양의 곡률이 꼭 상쇄된다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-circumference-measures-radius" data-level="1"><p>지구 위의 평지에서 한 점으로부터 땅을 따라 1000 km인 점들을 이어 원을 그리고 둘레를 쟀더니 6257.4 km였다. 지구를 완전한 구로 보고 밖으로 나가지 않은 채 반지름을 구하라. 둘레를 0.1 km까지만 믿을 수 있다면 반지름의 오차는 얼마나 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>평평하면 \(2\pi\cdot1000 = 6283.2\) km다. 모자라는 비율 \(\delta = 1 - 6257.4/6283.2 = 4.10\times10^{-3}\)을 식 <a class="ref" href="#eq-small-sphere-area"></a>의 \(d = 2\)와 견주면</p>
+        <div class="formula">\[ \frac{Rr^2}{12} = \frac{r^2}{6r_0^2} = \delta \]</div>
+        <p>이므로 \(r_0 = r/\sqrt{6\delta} = 6.37\times10^3\) km다. 버린 항은 \(\delta\)의 \(\tfrac1{20}(r/r_0)^2\)배, 약 0.1%다.</p>
+        <p>둘레의 0.1 km는 \(\delta\)를 \(1.6\times10^{-5}\), 곧 0.39%만큼 바꾼다. \(r_0 \propto \delta^{-1/2}\)이므로 반지름의 오차는 그 반인 0.19%, 약 12 km다. 곡률은 곡면 안에서만 재어도 알 수 있다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-vanishing-curvature-universe" data-level="1"><p><a class="ref" href="#ex-expanding-universe-six-curvatures"></a>의 우주에서 (가) 리만 텐서가 0인 \(a(t)\)와 \(k\)를 모두 찾아라. (나) \(k = 0\), \(a \propto t^{1/2}\)이면 \(R\)은 얼마인가? 이 우주는 평평한가? 먼지 공은 어떻게 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\ddot a = 0\)이고 \(\dot a^2 = -k\)여야 한다. \(k = 0\)이면 \(a\)는 상수이고, \(k &lt; 0\)이면 \(a = \pm\sqrt{-k}\,t + \)상수다. \(k > 0\)이면 없다.</p>
+        <p>(나) \(\ddot a/a = -1/(4t^2)\), \(\dot a^2/a^2 = 1/(4t^2)\)이므로 \(R = 6(-\tfrac14 + \tfrac14)/t^2 = 0\)이다. 여섯 단면이 0이 아니므로 평평하지 않다. \(R_{tt} = -3\ddot a/a = 3/(4t^2) > 0\)이라 먼지 공은 줄어든다. 11장에서 복사로 찬 우주가 이것이다. 복사는 \(T_{\mu\nu}\)의 대각합이 0이고, 6장의 방정식에서 그것은 \(R = 0\)을 뜻한다. 그래도 \(R_{\mu\nu}\)는 0이 아니다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-tide-at-horizon" data-level="1"><p>멀리서 가만히 놓여 \(r = 2GM\)을 지나는 키 2 m인 사람의 머리와 발이 받는 조석 가속도의 차이를 \(c\)를 되살려 적어라. 반지름 방향으로 떨어지는 사람이 재는 반지름 방향의 조석은 멈춘 사람과 같다(<a class="ref" href="#prob-moving-observer-tides"></a>). 태양 질량의 10배와 \(10^9\)배에서 값을 구하고, 차이가 \(g_{\mathrm n}\)이 되는 질량을 구하라. 회전하지 않는 블랙홀로 본다.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>키를 \(\ell\), \(r_{\mathrm s} = 2GM/c^2\)으로 적으면 \(2GM/r_{\mathrm s}^3 = c^2/r_{\mathrm s}^2\)이다. 질량이 클수록 약하다.</p>
+        <div class="formula">\[ \Delta a = \frac{c^2}{r_{\mathrm s}^2}\,\ell \]</div>
+        <p>태양 질량의 \(r_{\mathrm s} = 2953\) m를 쓰면 10배에서 \(2.1\times10^8\) m/s², \(10^9\)배에서 \(2.1\times10^{-8}\) m/s²이다. \(\Delta a = g_{\mathrm n}\)은 \(r_{\mathrm s} = c\sqrt{\ell/g_{\mathrm n}} = 1.35\times10^8\) m, 태양 질량의 약 4만 6천 배다.</p>
+        <p>\(r = 2GM\)이라는 자리의 곡률은 블랙홀이 크면 얼마든지 작다. 그 자리를 지나는 사람이 국소 실험으로 알아차릴 수 없는 까닭이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-equal-spheres-einstein" data-level="2"><p>\(S^2\times S^2\)의 두 반지름이 모두 \(a\)이면 리치 텐서가 계량에 비례함을 보여라. 그런데도 최대 대칭이 아님을 (가) 바일 텐서와 (나) 킬링 벡터의 수로 보여라. 두 반지름이 다르면 무엇이 달라지는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>각 방향에는 단면이 하나뿐이므로 \(R^a{}_a = 1/a^2\)이고 \(R_{\mu\nu} = g_{\mu\nu}/a^2\), \(R = 4/a^2\)이다. 아인슈타인 공간이다.</p>
+        <p>(가) 식 <a class="ref" href="#eq-product-spheres-invariants"></a>에서 \(C^2 = 16/(3a^4)\)이다. 최대 대칭이면 0이어야 한다. (나) 회전이 구면마다 셋이므로 모두 여섯이고 열에 못 미친다. 한 구면의 방향을 다른 구면의 방향으로 돌리는 대칭은 없다.</p>
+        <p>반지름이 다르면 비례 상수가 \(1/a^2\)과 \(1/b^2\)로 갈려 \(R_{\mu\nu} \propto g_{\mu\nu}\)도 깨진다. 우주 상수만 있는 방정식의 유클리드 해는 \(S^4\)만이 아니고, 이 공간도 해다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-moving-observer-tides" data-level="2"><p>슈바르츠실트 시공간의 한 사건에서 멈춘 관측자에 대해 속력 \(v\)로 움직이는 관측자가 재는 조석 텐서를 구하라. (가) 반지름 방향으로 움직일 때, (나) \(\phi\) 방향으로 움직일 때. \(m = GM/r^3\)으로 적어라. (다) 원 궤도에서는 멈춘 관측자에 대해 \(v^2 = GM/(r - 2GM)\)이다(9장). 궤도면에 수직인 조석은 얼마인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>멈춘 틀에서 0이 아닌 것은 \(R_{r0r0} = -2m\), \(R_{\theta0\theta0} = R_{\phi0\phi0} = m\), \(R_{r\theta r\theta} = R_{r\phi r\phi} = -m\), \(R_{\theta\phi\theta\phi} = 2m\)이다. \(\mathcal E_{\mu\nu} = R_{\mu\rho\nu\sigma}U^\rho U^\sigma\)에 넣는다.</p>
+        <p>(가) \(U = \gamma(1, v, 0, 0)\)이면 옆 방향은 \(\gamma^2(m - v^2m) = m\)이고, 대각합이 0이므로 반지름 방향은 \(-2m\)이다. 멈춘 관측자와 같다. 아무리 빨리 떨어져도 조석은 커지지 않는다.</p>
+        <p>(나) \(U = \gamma(1, 0, 0, v)\)이면</p>
+        <div class="formula">\[ \begin{aligned} \mathcal E_{rr} &= -\gamma^2(2 + v^2)\,m \\ \mathcal E_{\theta\theta} &= \gamma^2(1 + 2v^2)\,m \end{aligned} \]</div>
+        <p>이고, 움직이는 방향은 대각합이 0이라는 조건에서 \(m\)이다. 이번에는 \(\gamma^2\)이 남는다.</p>
+        <p>(다) \(\gamma^2 = (r - 2GM)/(r - 3GM)\), \(1 + 2v^2 = r/(r - 2GM)\)이므로</p>
+        <div class="formula">\[ \mathcal E_{\theta\theta} = \frac{GM}{r^3}\,\frac r{r - 3GM} \]</div>
+        <p>이다. 밀어낸 공구는 궤도의 시계로 \(\pi/\sqrt{\mathcal E_{\theta\theta}}\)마다 돌아온다. \(r\)이 크면 <a class="ref" href="#ex-tool-beside-station"></a>와 같고, \(r \to 3GM\)에서는 한없이 짧아진다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-anti-de-sitter-refocus" data-level="2"><p>반더시터르 시공간에서 한 사건을 떠난 자유 낙하 물체들은 방향과 속력에 상관없이 고유 시간 \(\pi L\) 뒤에 한 사건에서 다시 만난다. (가) 측지선 편차로, (나) 곡면 \(-X_0^2 - X_d^2 + \sum X_i^2 = -L^2\)에서 측지선을 직접 적어 보여라. 더시터르에서는 왜 그렇지 않은가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-de-sitter-tidal"></a>에서 \(r_0^2 \to -L^2\)으로 바꾸면 \(D^2S_\mu/d\tau^2 = -S_\mu/L^2\)이다. \(S(0) = 0\)인 해는 \(\sin(\tau/L)\)이고 \(\tau = \pi L\)에서 다시 0이다. 이웃한 것끼리는 만난다.</p>
+        <p>(나) 측지선은 중심을 지나는 평면이 자른 곡선이다. 출발점 \(P\)와, \(P\)에 수직이고 노름이 \(-1\)인 접벡터 \(u\)로</p>
+        <div class="formula">\[ X(\tau) = P\cos\frac\tau L + uL\sin\frac\tau L \]</div>
+        <p>이다. 실제로 \(X\cdot X = -L^2(\cos^2 + \sin^2) = -L^2\)이고 \(\dot X\cdot\dot X = -1\)이다. \(\tau = \pi L\)에서 \(u\)와 상관없이 \(X = -P\)다. 이웃만이 아니라 모두가 만난다.</p>
+        <p>더시터르에서는 \(P\cdot P = +r_0^2\)이므로 \(X = P\cosh(\tau/r_0) + ur_0\sinh(\tau/r_0)\)이고, \(u\)가 다르면 다시 만나지 않는다. 우주 상수가 음수이면 모든 물체를 한가운데로 모으는 용수철처럼, 양수이면 흩는 쪽으로 일한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-riemann-sign-translation" data-level="2"><p>리만 텐서의 부호가 이 책과 반대이고 리치와 \(R\)은 같은 글에서 식을 옮긴다. (가) 1절에 인용한 바실레비치의 개설 4장에는 연산자 \(-(\nabla^2 + E)\)의 열핵 계수 \(a_4\)가 있고, \(E = 0\)이고 안쪽 지수가 없는 스칼라 장이면 전미분을 뺀 밀도는 \(\tfrac1{360}(5R^2 - 2R_{\mu\nu}R^{\mu\nu} + 2R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma})\)이다. 이 책의 부호로 바꾸고 \(C^2, E_4, R^2\)으로 적어라. (나) 그 글이 \(R_{\mu\rho\nu\sigma}h^{\mu\nu}h^{\rho\sigma}\)라는 항을 적었다면 어떻게 바꾸는가? \(S^d\)에서 점검하라. (→ 『점근적 안전성과 양자 중력』 2·11장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 제곱에서는 부호가 사라지므로 식이 그대로다. 식 <a class="ref" href="#eq-quadratic-basis-change"></a>을 넣으면 \(C^2\)은 \(\tfrac1{180}(2 - \tfrac12) = \tfrac1{120}\), \(E_4\)는 \(\tfrac1{180}(-1 + \tfrac12) = -\tfrac1{360}\), \(R^2\)은 \(\tfrac1{180}(\tfrac13 - \tfrac13) + \tfrac1{72}\)이다.</p>
+        <div class="formula">\[ \frac{C^2}{120} - \frac{E_4}{360} + \frac{R^2}{72} \]</div>
+        <p>(나) 리만 텐서가 한 번 나오므로 전체 부호를 바꾼다. 이 책의 부호로 \(S^d\)에서</p>
+        <div class="formula">\[ R_{\mu\rho\nu\sigma}h^{\mu\nu}h^{\rho\sigma} = \frac{h^2 - h_{\mu\nu}h^{\mu\nu}}{r_0^2} \]</div>
+        <p>이다(\(h = g_{\mu\nu}h^{\mu\nu}\)). 그 글의 부호로 같은 것을 계산하면 부호가 반대다. 규칙은 리만 텐서가 홀수 번 나온 항만 뒤집는 것이고, 리치와 \(R\)은 세지 않는다. 14장의 2차 변분에 바로 이런 항이 나온다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-plane-wave-invariants" data-level="2"><p>[코드] \(ds^2 = -dt^2 + dx^2 + dy^2 + dz^2 + H\,(dt - dz)^2\), \(H = (x^2 - y^2)\,h(t - z)\)는 \(z\) 방향으로 빛의 속력으로 달리는 평면 중력파다. \(h\)는 아무 함수나 된다. <a class="ref" href="#code-curvature-invariants"></a>의 함수로 2차 불변량을 모두 구하고, \(x = y = 0\) 둘레에 멈춰 있는 물체들의 조석을 구하라. (→ 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+      <pre><code class="language-python"># --- 코드 5.2의 invariants까지를 위에 두고 이어 붙인다
+t, x, y, z = sp.symbols("t x y z")
+H = (x**2 - y**2) * sp.Function("h")(t - z)
+n = sp.Matrix([1, 0, 0, -1])                 # dt - dz
+g = sp.diag(-1, 1, 1, 1) + H * n * n.T
+Riem = riemann(christoffel(g, [t, x, y, z]), [t, x, y, z])
+print("불변량:", invariants(g, [t, x, y, z]))
+for name, i in (("x", 1), ("y", 2), ("z", 3)):
+    print(name, [Riem[i, 0, 0, i], Riem[i, 0, 0, 3]])</code></pre>
+      <pre class="code-out"><code>불변량: [0, 0, 0, 0, 0]
+x [h(t - z), 0]
+y [-h(t - z), 0]
+z [0, 0]</code></pre>
+        <p>불변량은 \(h\)가 아무리 커도 모두 0이다. 그런데 \(R^x{}_{ttx} = h\), \(R^y{}_{tty} = -h\)라 \(x\) 방향으로 늘어날 때 \(y\) 방향으로 준다. 진행 방향 \(z\)에는 조석이 없다. 가로로만, 부피를 바꾸지 않고 흔드는 파동이다.</p>
+        <p>0이 되는 까닭은 부스트에 있다. \(z\) 방향으로 따라 달리는 관측자에게 \(h\)는 적색편이의 제곱만큼 작아진다. 스칼라는 모든 관측자에게 같아야 하는데 따라 달리면 얼마든지 작아지므로 0일 수밖에 없다. 파동의 세기는 불변량이 아니라 관측자마다 다른 양이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-weyl-squared-conformal" data-level="3"><p>계량을 \(g_{\mu\nu} \to \Omega(x)^2g_{\mu\nu}\)로 바꾸어도 \(C^\rho{}_{\sigma\mu\nu}\)는 그대로임을 보여라. 여기서 \(d\)차원의 \(\sqrt{|g|}\,C^2\)이 어떻게 변하는지 구하고, 4차원이 특별한 까닭을 말하라. (→ 『점근적 안전성과 양자 중력』 13장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>한꺼번에 바꾸지 말고 \(\Omega = 1 + \omega\)로 조금씩 바꾼다. \(\omega\)의 1차에서 크리스토펠 기호의 변화는 텐서다.</p>
+        <div class="formula">\[ \delta\Gamma^\rho_{\nu\sigma} = \delta^\rho{}_\nu\partial_\sigma\omega + \delta^\rho{}_\sigma\partial_\nu\omega - g_{\nu\sigma}\partial^\rho\omega \]</div>
+        <p>국소 관성 좌표에서 리만 텐서의 변화는 \(\nabla_\mu\delta\Gamma^\rho_{\nu\sigma} - \nabla_\nu\delta\Gamma^\rho_{\mu\sigma}\)다. \(\omega_{\mu\nu} = \nabla_\mu\nabla_\nu\omega\)로 적으면 대칭이므로</p>
+        <div class="formula">\[ \begin{aligned} \delta R^\rho{}_{\sigma\mu\nu} = {}&\delta^\rho{}_\nu\,\omega_{\mu\sigma} - \delta^\rho{}_\mu\,\omega_{\nu\sigma} \\ &- g_{\nu\sigma}\,\omega_\mu{}^\rho + g_{\mu\sigma}\,\omega_\nu{}^\rho \end{aligned} \]</div>
+        <p>이다. 모든 항이 계량에 대칭 텐서를 곱한 꼴이다. 식 <a class="ref" href="#eq-ricci-weyl-decomposition"></a>에서 그런 항은 모두 리치와 \(R\)의 몫으로 들어가고, 축약이 0인 바일의 몫에는 아무것도 보태지 않는다. 그러므로 \(\delta C^\rho{}_{\sigma\mu\nu} = 0\)이다. 이것이 모든 계량에서 맞으므로 작은 변화를 이어 붙인 유한한 \(\Omega\)에서도 그대로다.</p>
+        <p>\(C^2\)은 \(C^\rho{}_{\sigma\mu\nu}\) 둘을 \(g\) 하나와 \(g^{-1}\) 셋으로 묶은 것이라 \(\Omega^{2 - 6} = \Omega^{-4}\)배가 되고, \(\sqrt{|g|}\)는 \(\Omega^d\)배가 된다.</p>
+        <div class="formula">\[ \sqrt{|g|}\,C^2 \to \Omega^{d-4}\sqrt{|g|}\,C^2 \]</div>
+        <p>4차원에서는 변하지 않는다. 그래서 \(\int d^4x\sqrt{|g|}\,C^2\)에는 길이의 눈금이 없고 앞에 붙는 결합 상수도 차원이 없다. 평평한 계량은 \(C = 0\)이므로 등각으로 평평한 계량도 모두 \(C = 0\)이라는 것이 함께 나온다.</p>
+      </details>
     </div>
   </section>
 </main>

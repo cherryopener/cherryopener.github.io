@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>04 계량과 공변 미분 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="사건마다 다른 계량에서 시계와 자의 눈금을 읽고, 크리스토펠 기호를 손과 SymPy로 구해 측지선에서 뉴턴의 중력을 유도하며, 공변 미분과 최소 결합으로 보존 법칙, 적색편이, 굽은 시공간의 스칼라 장과 맥스웰 방정식을 얻는다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,83 +25,772 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="relativity" data-field="phys" data-chapter="ch04">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
-<!-- 이 파일을 books/<책-id>/chapters/<slug>.html 로 복사한 뒤 body의 data-book, data-field, data-chapter를 바꾸고 data/books.js에 장을 추가하세요. -->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">04</span></div>
+    <h1 data-fill="chapter-title">계량과 공변 미분</h1>
+    <p class="lead">2장까지는 계량이 \(\eta_{\mu\nu}\) 하나뿐이라, 좌표의 숫자가 곧 시계와 자의 눈금이었다. 이 장부터 계량 \(g_{\mu\nu}(x)\)는 사건마다 다르다. 그 계량에서 시계와 자의 눈금을 읽고, 한 번 미분해 사과가 떨어지는 까닭을 얻고, 평평한 시공간의 법칙을 굽은 시공간으로 옮긴다. 3장이 공준으로 세운 등가 원리는 여기서 계산 규칙이 되고, 이 장의 좌표로 끝내 지우지 못하는 것이 5장의 곡률이다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>좌표로 적은 계량에서 시계가 재는 시간, 자가 재는 거리, 좌표 상자의 실제 부피를 읽을 수 있다.</li>
+      <li>측지선 라그랑지안에서 크리스토펠 기호를 손으로 읽어 내고, 같은 일을 하는 SymPy 함수를 짤 수 있다.</li>
+      <li>약하고 변하지 않는 중력장의 느린 물체에 대해 측지선 식에서 뉴턴의 운동 방정식을 유도하고, 버린 항의 크기를 말할 수 있다.</li>
+      <li>국소 관성 좌표와 공변 미분으로 특수상대론의 식을 굽은 시공간의 식으로 바꾸고, 이 규칙이 정하지 못하는 것을 가려낼 수 있다.</li>
+      <li>킬링 벡터에서 보존량과 적색편이를 얻고, 굽은 시공간의 스칼라 장과 맥스웰 방정식을 쓸 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>3장의 <a href="ch03.html#post-equivalence-principle">등가 원리</a>와 <a href="ch03.html#eq-weak-field-g00">약한 중력장의 \(g_{00}\)</a>, <a href="ch02.html#def-observer-projection">2장의 관측자와 사영</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') 6장의 <a href="../../math-phys-grad/chapters/ch06.html#def-killing-vector">킬링 벡터</a>와 8장의 <a href="../../math-phys-grad/chapters/ch08.html#def-affine-connection">접속</a>, 『수리물리학』(줄여서 '학부') 21장의 <a href="../../math-phys/chapters/ch21.html#thm-euler-lagrange">오일러-라그랑주 방정식</a>, 『전자기학 (대학원)』(줄여서 '전자기학') 12장의 <a href="../../em-grad/chapters/ch12.html#eq-covariant-maxwell-source">공변 맥스웰 방정식</a>. 쓰는 만큼 그 자리에서 다시 적는다. \(c = 1\)이고 계량은 \((-,+,+,+)\)이다.</p>
   </header>
 
+  <!-- ============================================================ 4.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>계량이 재는 것</h2>
+    <p>적도를 따라 시계를 촘촘히 늘어놓고 이웃끼리 빛을 주고받아 시각을 맞춘다고 하자. 첫 시계에서 동쪽으로 차례차례 맞추어 한 바퀴를 돌아오면, 마지막 시계와 첫 시계는 바로 옆에 있는데도 약 207나노초 어긋난다. 시계가 나빠서가 아니라 회전하는 지구에서는 이웃끼리의 "동시"를 이어 붙여도 지구 전체의 "동시"가 되지 않기 때문이다. 나노초로 시각을 비교하는 일에는 이것을 넣어야 한다. 팽창하는 우주에서도 비슷한 일이 생긴다. 은하에 붙인 좌표는 그대로인데 은하 사이의 거리는 늘어난다. 좌표의 숫자는 사건의 이름표일 뿐이고, 시계와 자가 무엇을 가리킬지는 계량이 정한다. 이 절은 계량 한 줄에서 잴 수 있는 것을 읽는 법을 모은다.</p>
+
+    <h3 id="s1-clock">시계</h3>
+    <p>3장의 <a href="ch03.html#post-equivalence-principle">등가 원리</a>는 충분히 작고 자유 낙하하는 실험실에서 특수상대론이 그대로 맞다고 말한다. 그 실험실에서 이웃한 두 사건의 간격은 \(\eta_{\alpha\beta}\,dy^\alpha dy^\beta\)이고, 이것을 아무 좌표 \(x^\mu\)로나 고쳐 적으면 \(g_{\mu\nu}(x)\,dx^\mu dx^\nu\)가 된다. 수학으로는 <a href="../../math-phys-grad/chapters/ch06.html#def-metric-field">대학원 수리 6장의 계량장</a>이다. 그러므로 이상적인 시계가 재는 것은 여전히 \(d\tau = \sqrt{-ds^2}\)이고, 바뀐 것은 \(\eta_{\mu\nu}\)가 \(g_{\mu\nu}(x)\)가 된 것뿐이다.</p>
+    <div class="formula" id="eq-curved-proper-time">\[ \begin{aligned} ds^2 &= g_{\mu\nu}(x)\,dx^\mu dx^\nu \\ \tau &= \int\sqrt{-g_{\mu\nu}\,\dot x^\mu\dot x^\nu}\;d\lambda \end{aligned} \]<div class="where">시간꼴 곡선 \(x^\mu(\lambda)\)를 따라간 시계의 눈금. \(\dot x^\mu = dx^\mu/d\lambda\)</div></div>
+    <p>좌표가 멈춰 있는(\(dx^i = 0\)) 시계라면 \(d\tau = \sqrt{-g_{tt}}\,dt\)다. \(g_{tt} < 0\)인 곳에서만 그런 시계가 있을 수 있다. 시간꼴, 빛꼴, 공간꼴의 구별도 식 <a class="ref" href="#eq-curved-proper-time"></a>의 첫 줄의 부호로 한다. 한 사건에서 나가는 빛의 방향은 \(g_{\mu\nu}dx^\mu dx^\nu = 0\)의 해이고, 좌표로 적은 빛원뿔은 사건마다 기울거나 벌어진다.</p>
+
+    <h3 id="s1-ruler">자와 이웃끼리의 동시</h3>
+    <p>좌표가 멈춰 있는 관측자의 4-속도는 \(U^\mu = (1/\sqrt{-g_{tt}}, 0, 0, 0)\)이다. \(U_\mu = g_{\mu t}/\sqrt{-g_{tt}}\)이므로, <a href="ch02.html#def-observer-projection">2장의 사영</a> \(P_{\mu\nu} = g_{\mu\nu} + U_\mu U_\nu\)로 그가 이웃에 대해 재는 것을 곧바로 적을 수 있다. 이웃한 사건이 그에게 동시라는 것은 \(U_\mu dx^\mu = 0\)이고, 그가 자로 재는 거리의 제곱은 \(P_{\mu\nu}dx^\mu dx^\nu\)다.</p>
+    <div class="formula" id="eq-static-observer-ruler">\[ \begin{aligned} dt &= -\frac{g_{ti}}{g_{tt}}\,dx^i \\ dl^2 &= \Big(g_{ij} - \frac{g_{ti}\,g_{tj}}{g_{tt}}\Big)dx^i dx^j \end{aligned} \]<div class="where">첫 줄은 이웃이 동시일 조건, 둘째 줄은 그 이웃까지의 거리. \(P_{t\mu} = 0\)이라 둘째 줄에는 \(dt\)가 없다.</div></div>
+    <p>계량에 \(dt\,dx^i\) 항이 없으면 첫 줄은 \(dt = 0\)이고 둘째 줄은 \(g_{ij}dx^idx^j\)다. 그때에만 "좌표 시간이 같다"와 "이웃끼리 동시다"가 같은 말이 된다. \(dt\,dx^i\) 항이 있으면 \(g_{ij}\)를 자의 눈금으로 읽어서는 안 된다.</p>
+
+    <h3 id="s1-volume">부피</h3>
+    <p>좌표 상자 \(d^4x\)의 실제 크기는 얼마인가? 한 점에서 \(dy^\alpha = J^\alpha{}_\mu dx^\mu\)로 작은 실험실의 정규직교인 눈금 \(y^\alpha\)로 옮기면 \(g_{\mu\nu} = J^\alpha{}_\mu\eta_{\alpha\beta}J^\beta{}_\nu\)이고, 양변의 행렬식은 \(g = -(\det J)^2\)이다. 실험실이 재는 4차원 부피는 \(d^4y = \lvert\det J\rvert\,d^4x\)이므로 다음과 같다.</p>
+    <div class="formula" id="eq-proper-volume-element">\[ dV_4 = \sqrt{-g}\;d^4x,\;\; g = \det g_{\mu\nu} \]</div>
+    <p><a href="../../math-phys-grad/chapters/ch07.html#eq-volume-form">대학원 수리 7장의 부피 형식</a>과 같은 것이다. 행렬식은 \(g = g_{tt}\det(g_{ij} - g_{ti}g_{tj}/g_{tt})\)로 나뉘므로, 이 부피는 멈춘 관측자의 시계 \(\sqrt{-g_{tt}}\,dt\)와 그가 자로 잰 부피의 곱이기도 하다.</p>
+
+    <div class="box ex" id="ex-expanding-universe-reading"><div class="box-h">팽창하는 우주의 시계, 거리, 빛</div>
+      <p>먼지만 있는 평평한 우주의 모형에서 계량은 \(ds^2 = -dt^2 + a(t)^2(dx^2 + dy^2 + dz^2)\)이고 \(a = (t/t_0)^{2/3}\)이다(\(a\)가 이 꼴인 까닭은 11장이 밝힌다). \(t_0\)은 지금이고, 은하는 \(x, y, z\)가 일정하다. \(t_0/8\)에 떠나 지금 우리에게 닿은 빛이 있다. (가) 은하의 시계는 무엇을 재는가? (나) 빛을 보낸 은하까지의 거리는 지금 얼마이고, 빛이 떠날 때는 얼마였나? (다) 그때 은하의 수 밀도는 지금의 몇 배였나?</p>
+      <p><b>풀이.</b> (가) \(g_{tt} = -1\)이므로 \(d\tau = dt\)다. 은하마다 자기 시계로 \(t\)를 잰다. (나) \(x\)축을 따라오는 빛은 \(ds^2 = 0\)에서 \(dx = -dt/a\)다. 좌표 거리는</p>
+      <div class="formula">\[ \begin{aligned} \Delta x &= \int_{t_0/8}^{t_0}\Big(\frac{t_0}{t}\Big)^{2/3}dt \\ &= 3t_0\big(1 - \tfrac12\big) = \tfrac32t_0 \end{aligned} \]</div>
+      <p>이고, \(t\)가 같은 면에서 자로 잰 거리는 \(a\,\Delta x\)다. \(c\)를 되살리면 지금은 \(1.5\,ct_0\), 떠날 때는 \(a = \tfrac14\)이라 \(0.375\,ct_0\)이다. (다) \(\sqrt{-g} = a^3\)이고 은하는 \(\Delta x\,\Delta y\,\Delta z\)가 일정한 상자를 떠나지 않으므로, 수 밀도는 \(1/a^3 = 64\)배였다.</p>
+      <p><b>확인.</b> 빛이 날아온 시간은 \(\tfrac78t_0\)인데 은하는 지금 \(1.5\,ct_0\) 떨어져 있고, 떠날 때는 \(0.375\,ct_0\) 떨어져 있었다. \(0.375 < 0.875 < 1.5\)로, 셋은 서로 다른 양이다. "몇 광년 떨어진 은하"라는 말에는 어느 것을 말하는지가 빠져 있다.</p>
+      <p><b>어디에 쓰이나.</b> \(x\)는 은하의 이름표이고 거리는 계량이 정한다. 은하가 좌표에서 멈춰 있다는 것과 서로 멀어진다는 것은 어긋나지 않는다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+
+    <figure class="diagram">
+      <div class="fig-row">
+        <svg viewBox="0 0 340 262" role="img" aria-label="좌표 x로 그린 팽창하는 우주. 은하의 세계선은 세로선이고, 빛의 길은 처음에 눕고 나중에 선다. 작은 빛원뿔이 시간이 갈수록 좁아진다"><defs><marker id="f0401a-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(가) 좌표 그대로</text><line x1="126.5" y1="222" x2="126.5" y2="43.8" class="s-line" style="stroke-width:1.2;opacity:.6"/><line x1="209" y1="222" x2="209" y2="43.8" class="s-line" style="stroke-width:1.2;opacity:.6"/><line x1="291.5" y1="222" x2="291.5" y2="43.8" class="s-line" style="stroke-width:1.2;opacity:.6"/><line x1="34.1" y1="222" x2="331.1" y2="222" class="s-line" marker-end="url(#f0401a-b)"/><line x1="44" y1="228.6" x2="44" y2="33.9" class="s-line" marker-end="url(#f0401a-b)"/><path d="M291.5,201.4 L282.1,198.9 L273.3,196.5 L265.1,194 L257.3,191.6 L249.9,189.1 L242.9,186.7 L236.2,184.2 L229.8,181.8 L223.7,179.4 L217.8,176.9 L212.1,174.5 L206.5,172 L201.2,169.6 L196,167.1 L191,164.7 L186.1,162.2 L181.4,159.8 L176.7,157.3 L172.2,154.9 L167.8,152.4 L163.5,150 L159.3,147.5 L155.2,145.1 L151.2,142.6 L147.2,140.2 L143.4,137.8 L139.6,135.3 L135.8,132.9 L132.2,130.4 L128.6,128 L125.1,125.5 L121.6,123.1 L118.2,120.6 L114.8,118.2 L111.5,115.7 L108.3,113.3 L105.1,110.8 L101.9,108.4 L98.8,105.9 L95.7,103.5 L92.7,101 L89.7,98.6 L86.7,96.2 L83.8,93.7 L80.9,91.3 L78.1,88.8 L75.3,86.4 L72.5,83.9 L69.8,81.5 L67.1,79 L64.4,76.6 L61.8,74.1 L59.1,71.7 L56.6,69.2 L54,66.8 L51.5,64.3 L48.9,61.9 L46.5,59.4 L44,57" class="s-acc" style="stroke-width:2.6"/><line x1="113.7" y1="178.2" x2="139.3" y2="166.8" class="s-line" style="stroke-width:1.6"/><line x1="139.3" y1="178.2" x2="113.7" y2="166.8" class="s-line" style="stroke-width:1.6"/><line x1="197.7" y1="127.9" x2="220.3" y2="111.5" class="s-line" style="stroke-width:1.6"/><line x1="220.3" y1="127.9" x2="197.7" y2="111.5" class="s-line" style="stroke-width:1.6"/><line x1="195.3" y1="208.5" x2="222.7" y2="202.5" class="s-line" style="stroke-width:1.6"/><line x1="222.7" y1="208.5" x2="195.3" y2="202.5" class="s-line" style="stroke-width:1.6"/><line x1="281.2" y1="83.1" x2="301.8" y2="63.9" class="s-line" style="stroke-width:1.6"/><line x1="301.8" y1="83.1" x2="281.2" y2="63.9" class="s-line" style="stroke-width:1.6"/><line x1="116.3" y1="79.8" x2="136.7" y2="60.6" class="s-line" style="stroke-width:1.6"/><line x1="136.7" y1="79.8" x2="116.3" y2="60.6" class="s-line" style="stroke-width:1.6"/><circle cx="291.5" cy="201.4" r="4" class="f-acc"/><circle cx="44" cy="57" r="4" class="f-acc"/><line x1="41" y1="201.4" x2="47" y2="201.4" class="s-line"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="35" y="41.9" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan></text><text x="36" y="62" class="t-dim" text-anchor="end">1</text><text x="36" y="205.4" class="t-dim" text-anchor="end">1/8</text><text x="126.5" y="239" class="t-dim" text-anchor="middle">0.5</text><text x="209" y="239" class="t-dim" text-anchor="middle">1</text><text x="291.5" y="239" class="t-dim" text-anchor="middle">1.5</text><text x="156.3" y="133.5" class="t-acc">빛</text><text x="291.5" y="37.8" class="t-dim" text-anchor="middle">은하</text><text x="331.1" y="213" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan></text></g></svg>
+        <svg viewBox="0 0 340 262" role="img" aria-label="같은 우주를 거리로 그린 것. 은하들은 서로 멀어지고, 빛은 처음에 우리에게서 멀어졌다가 돌아온다"><defs><marker id="f0401b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(나) 그때그때 자로 잰 거리</text><path d="M44,222 L48.4,220 L50.9,218 L53.1,216 L55,214 L56.7,212 L58.4,210 L59.9,208 L61.4,206 L62.8,204 L64.2,202 L65.5,200 L66.8,198 L68.1,196 L69.3,194 L70.5,192 L71.7,190 L72.8,188 L73.9,186 L75,184 L76.1,182 L77.2,180 L78.2,178 L79.2,175.9 L80.2,173.9 L81.2,171.9 L82.2,169.9 L83.2,167.9 L84.2,165.9 L85.1,163.9 L86.1,161.9 L87,159.9 L87.9,157.9 L88.8,155.9 L89.7,153.9 L90.6,151.9 L91.5,149.9 L92.4,147.9 L93.2,145.9 L94.1,143.9 L95,141.9 L95.8,139.9 L96.6,137.9 L97.5,135.9 L98.3,133.9 L99.1,131.9 L99.9,129.9 L100.7,127.9 L101.5,125.9 L102.3,123.9 L103.1,121.9 L103.9,119.9 L104.7,117.9 L105.5,115.9 L106.2,113.9 L107,111.9 L107.8,109.9 L108.5,107.9 L109.3,105.9 L110,103.9 L110.8,101.9 L111.5,99.9 L112.2,97.9 L113,95.9 L113.7,93.9 L114.4,91.9 L115.1,89.9 L115.9,87.8 L116.6,85.8 L117.3,83.8 L118,81.8 L118.7,79.8 L119.4,77.8 L120.1,75.8 L120.8,73.8 L121.5,71.8 L122.2,69.8 L122.9,67.8 L123.5,65.8 L124.2,63.8 L124.9,61.8 L125.6,59.8 L126.2,57.8 L126.9,55.8 L127.6,53.8 L128.2,51.8 L128.9,49.8 L129.5,47.8 L130.2,45.8 L130.8,43.8" class="s-line" style="stroke-width:1.2;opacity:.6"/><path d="M44,222 L52.7,220 L57.8,218 L62.1,216 L66,214 L69.5,212 L72.8,210 L75.9,208 L78.9,206 L81.7,204 L84.4,202 L87.1,200 L89.7,198 L92.2,196 L94.6,194 L97,192 L99.3,190 L101.6,188 L103.8,186 L106,184 L108.2,182 L110.3,180 L112.4,178 L114.5,175.9 L116.5,173.9 L118.5,171.9 L120.5,169.9 L122.4,167.9 L124.3,165.9 L126.2,163.9 L128.1,161.9 L130,159.9 L131.8,157.9 L133.6,155.9 L135.4,153.9 L137.2,151.9 L139,149.9 L140.7,147.9 L142.5,145.9 L144.2,143.9 L145.9,141.9 L147.6,139.9 L149.3,137.9 L150.9,135.9 L152.6,133.9 L154.2,131.9 L155.9,129.9 L157.5,127.9 L159.1,125.9 L160.7,123.9 L162.3,121.9 L163.8,119.9 L165.4,117.9 L166.9,115.9 L168.5,113.9 L170,111.9 L171.5,109.9 L173,107.9 L174.6,105.9 L176.1,103.9 L177.5,101.9 L179,99.9 L180.5,97.9 L182,95.9 L183.4,93.9 L184.9,91.9 L186.3,89.9 L187.7,87.8 L189.2,85.8 L190.6,83.8 L192,81.8 L193.4,79.8 L194.8,77.8 L196.2,75.8 L197.6,73.8 L199,71.8 L200.3,69.8 L201.7,67.8 L203.1,65.8 L204.4,63.8 L205.8,61.8 L207.1,59.8 L208.5,57.8 L209.8,55.8 L211.1,53.8 L212.4,51.8 L213.8,49.8 L215.1,47.8 L216.4,45.8 L217.7,43.8" class="s-line" style="stroke-width:1.2;opacity:.6"/><path d="M44,222 L57.1,220 L64.7,218 L71.2,216 L76.9,214 L82.2,212 L87.2,210 L91.8,208 L96.3,206 L100.5,204 L104.7,202 L108.6,200 L112.5,198 L116.3,196 L119.9,194 L123.5,192 L127,190 L130.4,188 L133.8,186 L137.1,184 L140.3,182 L143.5,180 L146.6,178 L149.7,175.9 L152.7,173.9 L155.7,171.9 L158.7,169.9 L161.6,167.9 L164.5,165.9 L167.4,163.9 L170.2,161.9 L173,159.9 L175.7,157.9 L178.5,155.9 L181.2,153.9 L183.8,151.9 L186.5,149.9 L189.1,147.9 L191.7,145.9 L194.3,143.9 L196.9,141.9 L199.4,139.9 L201.9,137.9 L204.4,135.9 L206.9,133.9 L209.4,131.9 L211.8,129.9 L214.2,127.9 L216.6,125.9 L219,123.9 L221.4,121.9 L223.7,119.9 L226.1,117.9 L228.4,115.9 L230.7,113.9 L233,111.9 L235.3,109.9 L237.6,107.9 L239.8,105.9 L242.1,103.9 L244.3,101.9 L246.5,99.9 L248.7,97.9 L250.9,95.9 L253.1,93.9 L255.3,91.9 L257.4,89.9 L259.6,87.8 L261.7,85.8 L263.9,83.8 L266,81.8 L268.1,79.8 L270.2,77.8 L272.3,75.8 L274.4,73.8 L276.4,71.8 L278.5,69.8 L280.6,67.8 L282.6,65.8 L284.6,63.8 L286.7,61.8 L288.7,59.8 L290.7,57.8 L292.7,55.8 L294.7,53.8 L296.7,51.8 L298.6,49.8 L300.6,47.8 L302.6,45.8 L304.5,43.8" class="s-line" style="stroke-width:1.2;opacity:.6"/><line x1="34.1" y1="222" x2="331.1" y2="222" class="s-line" marker-end="url(#f0401b-b)"/><line x1="44" y1="228.6" x2="44" y2="33.9" class="s-line" marker-end="url(#f0401b-b)"/><path d="M105.9,201.4 L108.1,198.9 L110.1,196.5 L111.7,194 L113.1,191.6 L114.2,189.1 L115.2,186.7 L115.9,184.2 L116.5,181.8 L116.9,179.4 L117.2,176.9 L117.3,174.5 L117.3,172 L117.2,169.6 L117,167.1 L116.7,164.7 L116.2,162.2 L115.7,159.8 L115.1,157.3 L114.4,154.9 L113.6,152.4 L112.8,150 L111.8,147.5 L110.9,145.1 L109.8,142.6 L108.7,140.2 L107.5,137.8 L106.2,135.3 L104.9,132.9 L103.6,130.4 L102.2,128 L100.7,125.5 L99.2,123.1 L97.6,120.6 L96,118.2 L94.4,115.7 L92.7,113.3 L90.9,110.8 L89.1,108.4 L87.3,105.9 L85.5,103.5 L83.6,101 L81.6,98.6 L79.7,96.2 L77.7,93.7 L75.6,91.3 L73.6,88.8 L71.5,86.4 L69.3,83.9 L67.2,81.5 L65,79 L62.8,76.6 L60.5,74.1 L58.2,71.7 L55.9,69.2 L53.6,66.8 L51.2,64.3 L48.8,61.9 L46.4,59.4 L44,57" class="s-acc" style="stroke-width:2.6"/><circle cx="105.9" cy="201.4" r="4" class="f-acc"/><circle cx="44" cy="57" r="4" class="f-acc"/><line x1="105.9" y1="219" x2="105.9" y2="225" class="s-line"/><line x1="209" y1="219" x2="209" y2="225" class="s-line"/><line x1="41" y1="201.4" x2="47" y2="201.4" class="s-line"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="35" y="41.9" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan></text><text x="105.9" y="239" class="t-dim" text-anchor="middle">0.375</text><text x="209" y="239" class="t-dim" text-anchor="middle">1</text><text x="36" y="62" class="t-dim" text-anchor="end">1</text><text x="36" y="205.4" class="t-dim" text-anchor="end">1/8</text><text x="81.2" y="120" class="t-acc" text-anchor="end">빛</text><text x="298.5" y="38.8" class="t-dim" text-anchor="middle">은하</text><text x="331.1" y="213" class="t" text-anchor="end">거리</text></g></svg>
+      </div>
+      <figcaption><b>그림 4-1.</b> <a class="ref" href="#ex-expanding-universe-reading"></a>의 우주를 두 가지로 그렸다. 시간의 단위는 \(t_0\), 길이의 단위는 \(ct_0\)이다. (가) 좌표 \(x\)로 그리면 은하는 멈춰 있고, 사건마다 놓은 작은 빛원뿔이 \(dx/dt = \pm1/a\)로 처음에는 누워 있다가 선다. (나) 같은 것을 거리 \(ax\)로 그리면 은하가 멀어진다. 빛은 우리 쪽으로 떠났는데도 처음에는 우리에게서 멀어진다. 두 그림은 같은 계량을 그린 것이다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-equator-clock-ring"><div class="box-h">적도를 한 바퀴 도는 시계 맞추기</div>
+      <p>관성계의 원통 좌표 \((t, \varrho, \phi', z)\)에서 \(\phi' = \phi + \omega t\)로 돌아가는 좌표로 옮긴다. 지구에 붙은 시계는 \(\phi\)가 일정하다. 지구의 중력은 넣지 않는다. (가) 계량을 구하라. (나) 적도의 시계를 이웃끼리 맞추어 동쪽으로 한 바퀴 돌면 얼마나 어긋나는가? (다) 땅에 놓은 자로 잰 적도의 둘레는?</p>
+      <p><b>풀이.</b> (가) \(d\phi' = d\phi + \omega\,dt\)를 평평한 계량에 넣는다.</p>
+      <div class="formula" id="eq-rotating-metric">\[ \begin{aligned} ds^2 = {}&-(1 - \omega^2\varrho^2)\,dt^2 + 2\omega\varrho^2\,dt\,d\phi \\ &+ d\varrho^2 + \varrho^2d\phi^2 + dz^2 \end{aligned} \]</div>
+      <p>(나) 식 <a class="ref" href="#eq-static-observer-ruler"></a>에서 \(dt = \omega\varrho^2d\phi/(1 - \omega^2\varrho^2)\)다. 한 바퀴 더하고 \(c\)를 되살리면</p>
+      <div class="formula" id="eq-clock-ring-gap">\[ \Delta t = \frac{2\pi\omega\varrho^2/c^2}{1 - \omega^2\varrho^2/c^2} \]</div>
+      <p>이다. \(\omega = 7.2921159\times10^{-5}\) rad/s, 적도의 반지름 \(\varrho = 6.378137\times10^6\) m이면 \(\omega\varrho = 465.1\) m/s이고 \(\Delta t = 2.074\times10^{-7}\) s, 곧 207.4 ns다. (다) \(dl^2 = \varrho^2d\phi^2/(1 - \omega^2\varrho^2)\)이므로 둘레는 \(2\pi\varrho/\sqrt{1 - \omega^2\varrho^2/c^2}\)이다. \(2\pi\varrho\)보다 \(\tfrac12(\omega\varrho/c)^2\cdot2\pi\varrho = 4.8\times10^{-5}\) m, 가는 머리카락의 굵기만큼 길다.</p>
+      <p><b>확인.</b> 적도를 따라 거울로 돌린 빛은 \(ds^2 = 0\)에서 \(dt = (\omega\varrho^2d\phi + \varrho\,\lvert d\phi\rvert)/(1 - \omega^2\varrho^2)\)다. 한 바퀴 도는 좌표 시간은 동쪽이 서쪽보다 \(2\Delta t\) 길다. 이 차이는 출발점의 시계 하나로 재므로 동시를 정하는 약속과 무관하다.</p>
+      <p><b>어디에 쓰이나.</b> 이 시공간은 평평하다. 그런데도 한 바퀴에 걸친 "이웃끼리의 동시"는 닫히지 않는다. 그래서 지구에서 쓰는 시각은 이웃끼리 맞춘 것이 아니라 관성 좌표의 \(t\)에 맞추고, 차이 \(\Delta t\)를 보정으로 넣는다. 207.4 ns는 계산한 예측값이다.</p>
+    </div>
+    <div class="callout warn"><strong>좌표의 크기를 거리로 읽지 않는다</strong><p>\(\Delta x\), \(\Delta r\), \(\Delta t\)는 이름표의 차이다. \(g_{rr} \neq 1\)이면 \(\Delta r\)은 자로 잰 거리가 아니고, \(g_{tt} \neq -1\)이면 \(\Delta t\)는 그 자리의 시계가 간 시간이 아니다. 잴 수 있는 것은 \(ds^2\), 관측자의 4-속도와 축약한 값처럼 좌표를 바꾸어도 그대로인 수뿐이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.2 -->
+  <section id="s2">
+    <h2>크리스토펠 기호를 얻는 법</h2>
+    <p>별 둘레를 도는 행성의 궤도도, 팽창하는 우주를 건너오는 빛의 길도 계량을 미분한 것에서 나온다. 그 미분을 정리해 담은 것이 <span class="term">크리스토펠 기호</span> <span class="en">(Christoffel symbol)</span>다. 4차원에서 아래 두 지수가 대칭인 것만 세어도 마흔 개라 겁이 나지만, 9장의 별 둘레에서는 아홉 개, 11장의 평평한 우주에서는 여섯 개만 0이 아니다. 그러니 마흔 개를 정의대로 하나씩 구하는 것은 좋은 방법이 아니다. 손으로는 라그랑지안 하나를 미분해 0이 아닌 것만 꺼내고, 계량이 복잡하면 컴퓨터에 정의를 그대로 맡긴다. 이 절은 두 방법을 나란히 익히고 서로 견준다. 여기서 만드는 함수는 뒤 장의 곡률 코드가 모두 이어받는다.</p>
+
+    <div class="box math" id="math-levi-civita-summary"><div class="box-h">레비치비타 접속</div>
+      <p>굽은 좌표나 굽은 공간에서는 이웃한 두 점의 벡터를 곧바로 뺄 수 없다. 두 점의 기저가 달라서다. 기저가 어떻게 바뀌는지를 적은 계수가 <a href="../../math-phys-grad/chapters/ch08.html#def-affine-connection">대학원 수리 8장의 접속</a> \(\Gamma^\lambda_{\mu\nu}\)이고, 아래 첫 지수가 움직이는 방향이다. 아래 두 지수에 대해 대칭(비틀림 0)이고 계량의 공변 미분이 0인 접속은 <a href="../../math-phys-grad/chapters/ch08.html#thm-levi-civita">하나뿐이다</a>. 그 계수가 크리스토펠 기호다.</p>
+      <div class="formula">\[ \begin{aligned} \Gamma^\lambda_{\mu\nu} = \tfrac12g^{\lambda\rho}\big(&\partial_\mu g_{\rho\nu} + \partial_\nu g_{\rho\mu} \\ &- \partial_\rho g_{\mu\nu}\big) \end{aligned} \]</div>
+      <p>이 책의 접속은 언제나 이것이다. \(\Gamma\)는 텐서가 아니다. 좌표를 바꾸면 \(x\)의 2차 미분이 든 항이 더해진다(<a href="../../math-phys-grad/chapters/ch08.html#thm-connection-transformation">대학원 수리 8장의 접속 계수의 변환</a>). 그래서 평평한 시공간에서도 0이 아닐 수 있다.</p>
+    </div>
+
+    <h3 id="s2-lagrangian">라그랑지안에서 읽기</h3>
+    <p>식 <a class="ref" href="#eq-curved-proper-time"></a>의 \(\tau\)가 정지하는 곡선을 찾으려면 제곱근을 미분해야 한다. 제곱근을 뗀 2차식을 써도 같은 곡선이 나오고 계산은 훨씬 짧다.</p>
+    <div class="formula" id="eq-geodesic-lagrangian">\[ L(x, \dot x) = \tfrac12\,g_{\mu\nu}(x)\,\dot x^\mu\dot x^\nu,\;\; \dot x^\mu = \frac{dx^\mu}{d\lambda} \]</div>
+
+    <div class="box thm" id="thm-christoffel-from-geodesic-lagrangian"><div class="box-h">측지선 라그랑지안에서 읽는 크리스토펠 기호</div>
+      <p>(가) \(L\)의 오일러-라그랑주 식은 측지선 식 \(\ddot x^\sigma + \Gamma^\sigma_{\mu\nu}\dot x^\mu\dot x^\nu = 0\)과 같다. (나) 거꾸로, 오일러-라그랑주 식을 \(\ddot x^\sigma + Q^\sigma(x, \dot x) = 0\)으로 정리했을 때 \((\dot x^\mu)^2\)의 계수가 \(\Gamma^\sigma_{\mu\mu}\)이고, \(\mu \neq \nu\)인 \(\dot x^\mu\dot x^\nu\)의 계수가 \(2\Gamma^\sigma_{\mu\nu}\)다(되풀이된 지수를 합하지 않는다). (다) 해를 따라 \(L\)은 일정하다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>오일러-라그랑주 식.</i> \(\partial L/\partial\dot x^\rho = g_{\rho\nu}\dot x^\nu\)이고 \(\partial L/\partial x^\rho = \tfrac12\partial_\rho g_{\mu\nu}\dot x^\mu\dot x^\nu\)이므로 다음과 같다.</p>
+    <div class="formula" id="eq-geodesic-lowered">\[ \frac{d}{d\lambda}\big(g_{\rho\nu}\dot x^\nu\big) = \tfrac12\,\partial_\rho g_{\mu\nu}\,\dot x^\mu\dot x^\nu \]</div>
+    <p>(2) <i>\(\Gamma\)로 모으기.</i> 왼쪽을 미분하면 \(g_{\rho\nu}\ddot x^\nu + \partial_\mu g_{\rho\nu}\dot x^\mu\dot x^\nu\)다. 둘째 항의 계수는 \(\dot x^\mu\dot x^\nu\)와 곱해지므로 \(\mu\), \(\nu\)에 대해 대칭인 부분 \(\tfrac12(\partial_\mu g_{\rho\nu} + \partial_\nu g_{\rho\mu})\)만 남는다. 오른쪽을 넘기고 \(g^{\sigma\rho}\)를 곱하면</p>
+    <div class="formula" id="eq-geodesic-curved">\[ \ddot x^\sigma + \Gamma^\sigma_{\mu\nu}\,\dot x^\mu\dot x^\nu = 0 \]</div>
+    <p>이고 계수는 수학 상자의 식과 같다. (<a href="../../math-phys-grad/chapters/ch08.html#thm-geodesic-stationary">대학원 수리 8장의 측지선의 정류성</a>에서 한 계산이다.)</p>
+    <p>(3) <i>읽기.</i> 속도의 2차식 \(Q^\sigma\)는 모든 \(\dot x\)에서의 값으로 계수가 정해진다. 대칭인 \(\Gamma^\sigma_{\mu\nu}\)를 합하면 \(\mu \neq \nu\)인 항은 두 번 나오므로 계수가 \(2\Gamma^\sigma_{\mu\nu}\)다. (4) <i>\(L\)의 보존.</i> \(L\)에는 \(\lambda\)가 겉으로 나오지 않으므로 <a href="../../math-phys/chapters/ch21.html#thm-euler-lagrange">오일러-라그랑주 식</a>을 쓰면 \(\dot x^\rho\,\partial L/\partial\dot x^\rho - L\)이 일정하다. \(L\)이 속도의 2차식이라 이 양은 \(2L - L = L\)이다. ∎</p>
+    <p>(다)는 매개변수에 대한 말이기도 하다. 시간꼴 해에서는 \(L\)이 음의 상수이므로 \(d\tau/d\lambda = \sqrt{-2L}\)도 상수이고, \(\lambda\)를 고유 시간으로 고르면 \(L = -\tfrac12\)이다. 이때 \(\tau\)의 정류 곡선과 \(L\)의 해가 같다. 빛꼴이면 \(L = 0\)이라 \(\tau\)를 매개변수로 쓸 수 없지만 식 <a class="ref" href="#eq-geodesic-curved"></a>은 그대로 뜻이 있다. 이 식을 오른쪽이 0인 꼴로 만드는 매개변수를 <span class="term">아핀 매개변수</span> <span class="en">(affine parameter)</span>라 한다.</p>
+    <p>식 <a class="ref" href="#eq-geodesic-lowered"></a>에는 \(\Gamma\)도 역계량도 없다. 계량이 어떤 좌표 \(x^\rho\)에 기대지 않으면 오른쪽이 0이라 \(g_{\rho\nu}\dot x^\nu\)가 일정하다. 손으로 궤도를 풀 때는 이 꼴부터 쓴다. 평면의 극좌표로 손을 풀어 보자. \(L = \tfrac12(\dot r^2 + r^2\dot\phi^2)\)에서 \(\ddot r - r\dot\phi^2 = 0\), \(d(r^2\dot\phi)/d\lambda = 0\)이므로 \(\Gamma^r_{\phi\phi} = -r\), \(\Gamma^\phi_{r\phi} = 1/r\)이다. 이 책은 이 두 값으로 \(\Gamma\)의 부호와 2의 인수를 점검한다.</p>
+
+    <div class="box ex" id="ex-rindler-christoffel"><div class="box-h">로켓의 좌표</div>
+      <p><a href="ch02.html#eq-rindler-metric">2장의 린들러 계량</a> \(ds^2 = -(1 + g_{\mathrm n}\tilde x)^2d\tilde t^2 + d\tilde x^2\)에서 크리스토펠 기호를 모두 구하고, 로켓 안에서 놓은 공의 처음 가속도를 읽어라.</p>
+      <p><b>풀이.</b> \(N = 1 + g_{\mathrm n}\tilde x\)로 적으면 \(L = \tfrac12(-N^2\dot{\tilde t}{}^2 + \dot{\tilde x}{}^2)\)이다. 식 <a class="ref" href="#eq-geodesic-lowered"></a>을 두 좌표에 쓴다.</p>
+      <div class="formula">\[ \begin{aligned} \frac{d}{d\lambda}\big(-N^2\dot{\tilde t}\,\big) &= 0 \\ \ddot{\tilde x} &= -N g_{\mathrm n}\dot{\tilde t}{}^2 \end{aligned} \]</div>
+      <p>첫 줄을 \(-N^2\)으로 나누면 \(\ddot{\tilde t} + (2g_{\mathrm n}/N)\,\dot{\tilde x}\dot{\tilde t} = 0\)이다. 0이 아닌 것은 셋(대칭인 짝까지)이다.</p>
+      <div class="formula" id="eq-rindler-christoffel">\[ \begin{aligned} \Gamma^{\tilde x}_{\tilde t\tilde t} &= g_{\mathrm n}(1 + g_{\mathrm n}\tilde x) \\ \Gamma^{\tilde t}_{\tilde t\tilde x} = \Gamma^{\tilde t}_{\tilde x\tilde t} &= \frac{g_{\mathrm n}}{1 + g_{\mathrm n}\tilde x} \end{aligned} \]</div>
+      <p>바닥 \(\tilde x = 0\)에서 가만히 놓으면 \(\dot{\tilde t} = 1\)이므로 \(\ddot{\tilde x} = -g_{\mathrm n}\)이다.</p>
+      <p><b>확인.</b> 이 시공간은 평평하고 공은 관성계에서 가만히 있다. 그런데도 \(\Gamma \neq 0\)이다. \(\Gamma\)가 0이 아니라는 것만으로는 시공간이 굽었다고 말할 수 없다.</p>
+      <p><b>어디에 쓰이나.</b> \(\Gamma^{\tilde x}_{\tilde t\tilde t}\)는 승무원이 중력이라 부르는 것이다. 식 <a class="ref" href="#eq-rotating-metric"></a>의 회전하는 좌표에서는 \(\Gamma^\varrho_{tt} = -\omega^2\varrho\)가 원심력, \(\Gamma^\varrho_{t\phi} = -\omega\varrho\)가 코리올리 힘이 된다. 좌표가 만든 힘은 모두 \(\Gamma\)에 들어 있다.</p>
+    </div>
+
+    <h3 id="s2-calc">손으로, 그다음 코드로</h3>
+    <div class="box calc" id="calc-flrw-christoffel"><div class="box-h">팽창하는 우주의 크리스토펠 기호</div>
+      <p>\(ds^2 = -dt^2 + a(t)^2(dx^2 + dy^2 + dz^2)\)의 크리스토펠 기호를 라그랑지안에서 모두 읽는다. \(\lambda\)에 대한 미분은 \(t'\), \(x^{i\prime}\)으로 적고, 점은 \(\dot a = da/dt\)에만 쓴다.</p>
+      <p><b>계산.</b> (1) <i>라그랑지안.</i> \(a\)는 \(t\)를 통해서만 \(\lambda\)에 기댄다.</p>
+      <div class="formula">\[ L = \tfrac12\big(-t'^2 + a^2\,\delta_{ij}x^{i\prime}x^{j\prime}\big) \]</div>
+      <p>(2) <i>\(t\)의 식.</i> \(\dfrac{d}{d\lambda}(-t') = a\dot a\,\delta_{ij}x^{i\prime}x^{j\prime}\)이므로</p>
+      <div class="formula">\[ t'' + a\dot a\,\delta_{ij}x^{i\prime}x^{j\prime} = 0 \]</div>
+      <p>이다. 제곱항의 계수를 읽으면 \(\Gamma^t_{xx} = \Gamma^t_{yy} = \Gamma^t_{zz} = a\dot a\)이고, \(t'^2\)과 \(t'x^{i\prime}\)은 없으므로 \(\Gamma^t_{tt} = \Gamma^t_{ti} = 0\)이다.</p>
+      <p>(3) <i>\(x^i\)의 식.</i> \(L\)에 \(x^i\)가 없으므로 \(\dfrac{d}{d\lambda}(a^2x^{i\prime}) = 0\)이다. \(da/d\lambda = \dot a\,t'\)를 쓰고 \(a^2\)으로 나눈다.</p>
+      <div class="formula">\[ x^{i\prime\prime} + 2\,\frac{\dot a}{a}\,t'x^{i\prime} = 0 \]</div>
+      <p>교차항의 계수는 \(2\Gamma^i_{ti}\)이므로 \(\Gamma^i_{tj} = \Gamma^i_{jt} = (\dot a/a)\,\delta^i{}_j\)다. 나머지는 모두 0이다.</p>
+      <p>(4) <i>숫자.</i> \(a = t^{2/3}\)(시간의 단위를 \(t_0\)으로)이면 \(a\dot a = \tfrac23t^{1/3}\), \(\dot a/a = 2/(3t)\)다. \(t = 8\)에서 \(\tfrac43\)과 \(\tfrac1{12}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\Gamma^t_{ij} = a\dot a\,\delta_{ij}\), \(\Gamma^i_{tj} = (\dot a/a)\,\delta^i{}_j\), 나머지 0. 아래 대칭을 세면 64개 가운데 9개, 서로 다른 것은 6개. \(a = t^{2/3}\), \(t = 8\)에서 \(\Gamma^t_{xx} = \tfrac43\), \(\Gamma^x_{tx} = \tfrac1{12}\).</p>
+      <p><b>확인.</b> (3)에서 \(a^2x^{i\prime}\)이 일정하다. 은하가 자로 재는 운동량은 \(ma\,dx^i/d\tau\)이므로 \(1/a\)로 준다. 힘을 받지 않는 물체가 은하에 대해 느려진다(4.7절).</p>
+    </div>
+
+    <div class="box code" id="code-christoffel-from-metric" data-run="python" data-packages="sympy" data-check="calc-flrw-christoffel">
+      <div class="box-h">계량에서 크리스토펠 기호를 만드는 함수</div>
+      <p>극좌표(<a href="../../math-phys/chapters/ch22.html#ex-polar-christoffel">학부 22장의 극좌표의 크리스토펠 기호</a>)로 점검하고 <a class="ref" href="#calc-flrw-christoffel"></a>의 값을 다시 얻은 다음, 대각선이 아닌 회전 좌표와 9장에서 만날 슈바르츠실트 계량으로 넓힌다. 함수 <code>from_lagrangian</code>은 <a class="ref" href="#thm-christoffel-from-geodesic-lagrangian"></a>의 (가)를 확인하는 독립된 길이다. 오일러-라그랑주 식을 만들어 \(g_{ab}(\ddot x^b + \Gamma^b_{cd}\dot x^c\dot x^d)\)와 견준다.</p>
+      <pre><code class="language-python">import sympy as sp
+
+def christoffel(g, x, simp=sp.simplify):
+    """Gam[a, b, c] = Gam^a_{bc}. g: 아래 지수 계량(Matrix),
+    x: 좌표의 목록, simp: 독립 성분마다 한 번 쓰는 정리 함수"""
+    n, gi = len(x), g.inv().applyfunc(simp)
+    dg = [g.diff(q) for q in x]          # dg[c][a, b] = d_c g_ab
+    Gam = sp.MutableDenseNDimArray.zeros(n, n, n)
+    for a in range(n):
+        for b in range(n):
+            for c in range(b, n):        # 아래 두 지수에 대칭
+                s = sum(gi[a, e] * (dg[b][e, c] + dg[c][e, b]
+                                    - dg[e][b, c]) for e in range(n))
+                Gam[a, b, c] = Gam[a, c, b] = simp(s / 2)
+    return sp.Array(Gam)
+
+def from_lagrangian(g, x, Gam):
+    """오일러-라그랑주 식이 g_ab (w^b + Gam^b_{cd} v^c v^d)와 같은가"""
+    N = range(len(x))                    # v: 속도, w: 가속도
+    v, w = [sp.symbols(f"{s}:{len(x)}") for s in "vw"]
+    L = sum(g[i, j] * v[i] * v[j] for i in N for j in N) / 2
+    acc = [w[b] + sum(Gam[b, c, d] * v[c] * v[d]
+                      for c in N for d in N) for b in N]
+    for a in N:
+        p = sp.diff(L, v[a])
+        EL = sum(p.diff(x[b]) * v[b] + p.diff(v[b]) * w[b]
+                 for b in N) - sp.diff(L, x[a])
+        if sp.simplify(EL - sum(g[a, b] * acc[b] for b in N)) != 0:
+            return False
+    return True
+
+def report(name, g, x):
+    Gam = christoffel(g, x)
+    k = sum(c != 0 for row in Gam.tolist() for col in row for c in col)
+    print(f"{name:13s} nonzero {k:2d} of {len(x)**3:2d},",
+          "Euler-Lagrange:", from_lagrangian(g, x, Gam))
+    return Gam
+
+t, r, th, ph, z, GM, om = sp.symbols("t r theta phi z GM omega",
+                                     positive=True)
+# 1) 점검 값: 극좌표
+Gam = report("polar", sp.diag(1, r**2), [r, ph])
+assert Gam[0, 1, 1] == -r and Gam[1, 0, 1] == 1 / r
+# 2) 손 계산 4.1: 팽창하는 우주. 지수 0은 t
+a = sp.Function("a", positive=True)(t)
+Gam = report("expanding", sp.diag(-1, a**2, a**2, a**2),
+             [t, *sp.symbols("x y z")])
+assert Gam[0, 1:, 1:] == sp.Array(a * a.diff(t) * sp.eye(3))
+assert Gam[1:, 0, 1:] == sp.Array(a.diff(t) / a * sp.eye(3))
+N4 = range(4)                        # 64개 가운데 9개, 짝을 묶으면 6개
+nz = [j &lt;= k for i in N4 for j in N4 for k in N4 if Gam[i, j, k] != 0]
+assert len(nz) == 9 and sum(nz) == 6
+at8 = Gam.subs(a, t**sp.Rational(2, 3)).doit().subs(t, 8)
+assert at8[0, 1, 1] == sp.S(4) / 3 and at8[1, 0, 1] == sp.S(1) / 12
+# 3) 넓히기: 회전하는 좌표(비대각 계량)와 점질량의 둘레
+g = sp.diag(om**2 * r**2 - 1, 1, r**2, 1)
+g[0, 2] = g[2, 0] = om * r**2
+Gam = report("rotating", g, [t, r, ph, z])
+assert Gam[1, 0, 0] == -om**2 * r and Gam[1, 0, 2] == -om * r
+f = 1 - 2 * GM / r
+Gam = report("Schwarzschild", sp.diag(-f, 1 / f, r**2,
+             r**2 * sp.sin(th)**2), [t, r, th, ph])
+assert sp.simplify(Gam[1, 0, 0] - GM * (r - 2 * GM) / r**3) == 0
+print("Gam^r_tt at r = 10 GM:", Gam[1, 0, 0].subs(r, 10 * GM) * GM)</code></pre>
+      <pre class="code-out"><code>polar         nonzero  3 of  8, Euler-Lagrange: True
+expanding     nonzero  9 of 64, Euler-Lagrange: True
+rotating      nonzero  8 of 64, Euler-Lagrange: True
+Schwarzschild nonzero 13 of 64, Euler-Lagrange: True
+Gam^r_tt at r = 10 GM: 1/125</code></pre>
+      <p class="code-note"><code>Gam[a, b, c]</code>는 \(\Gamma^a_{bc}\)다. 배열의 첫 자리가 위 지수이고, 둘째 자리 <code>b</code>가 아래 첫 지수, 곧 미분 방향이다. <code>simplify</code>는 역계량의 성분과 \(b \le c\)인 \(\Gamma\)마다 한 번씩만 부른다. 삼각함수가 없는 계량이면 세 번째 인수로 <code>sp.cancel</code>을 넘기는 쪽이 몇 배 빠르다. <code>nonzero</code>는 대칭인 짝을 따로 센 수다. 슈바르츠실트의 13개는 짝을 하나로 세면 9개다. 뒤 장의 코드는 <code>christoffel</code>을 그대로 다시 적고 이어 쓴다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 4.3 -->
+  <section id="s3">
+    <h2>측지선과 뉴턴 극한</h2>
+    <p>던진 공은 포물선을 그리고 달은 지구를 돈다. 이것을 설명하지 못하는 이론은 아무리 아름다워도 중력 이론이 아니다. 그런데 지표에서 \(|\Phi|/c^2\)은 \(7\times10^{-10}\)밖에 되지 않는다. \(g_{tt}\)가 \(-1\)에서 십억 분의 일 남짓 벗어났을 뿐인데 사과가 눈에 보이게 떨어진다는 것이 이상하게 들릴 수 있다. 답은 우리가 시간 쪽으로 아주 빨리 간다는 데 있다. 1초는 30만 km이고, 그 먼 길을 가는 동안 작은 차이가 쌓인다. 이 절은 자유 낙하가 측지선이라는 것을 등가 원리에서 끌어내고, 어떤 조건에서 뉴턴의 식이 되는지, 그때 무엇을 버렸는지를 본다.</p>
+
+    <h3 id="s3-action">자유 낙하는 측지선이다</h3>
+    <p>작은 실험실에서 자유 입자의 작용은 <a href="../../em-grad/chapters/ch13.html#eq-free-particle-action">전자기학 13장</a>에서 본 \(-m\int d\tau\)다. 등가 원리는 세계선의 조각마다 이 작용이 맞다고 말한다. \(d\tau\)는 좌표와 무관한 수이므로 조각을 이어 붙인 전체의 작용도 같은 꼴이고, 바뀌는 것은 \(d\tau\)를 식 <a class="ref" href="#eq-curved-proper-time"></a>로 적는다는 것뿐이다.</p>
+    <div class="formula" id="eq-free-fall-action">\[ S = -m\int\sqrt{-g_{\mu\nu}\,\dot x^\mu\dot x^\nu}\;d\lambda \]</div>
+    <p>두 끝을 묶고 이것을 정류로 만드는 곡선은 <a class="ref" href="#thm-christoffel-from-geodesic-lagrangian"></a>에 따라 시간꼴 측지선이다. 측지선 운동은 공준에 더하는 가정이 아니라 공준 1과 이 작용에서 나온 결과다. 질량 \(m\)은 앞에 곱해져 있어 방정식에서 사라진다. 무거운 공과 가벼운 공이 같은 길로 떨어진다는 사실이 저절로 나온다. 다만 입자가 작고 가벼워서 스스로 만드는 중력을 무시할 수 있다는 조건이 숨어 있다.</p>
+    <p>빛에는 \(d\tau = 0\)이라 이 작용을 쓸 수 없다. 빛의 길이 빛꼴 측지선이라는 것은 4.8절에서 맥스웰 방정식의 짧은 파장 극한으로 얻는다. 그때까지는 결과만 쓴다.</p>
+
+    <div class="box ex" id="ex-thrown-ball-proper-time"><div class="box-h">던진 공이 고르는 길</div>
+      <p>손에서 던진 공이 \(t_1\) 뒤에 손으로 돌아온다. 같은 두 사건을 잇는 길 \(z = At(t_1 - t)\)를 여러 \(A\)에 대해 늘어놓고, 길마다 시계가 손의 시계보다 얼마나 더 가는지 견주어라. 가장 많이 가는 길은? 이 꼴이 아닌 길까지 넣으면? 지표에서 \(g_{tt} = -(1 + 2g_{\mathrm n}z)\)이고 나머지는 평평하다고 보자.</p>
+      <p><b>풀이.</b> \(g_{\mathrm n}z \ll 1\), \(\dot z \ll 1\)이므로 제곱근을 펴면 높은 곳의 이득과 빨리 움직인 손해가 나란히 나온다.</p>
+      <div class="formula" id="eq-proper-time-weak-slow">\[ \frac{d\tau}{dt} \approx 1 + g_{\mathrm n}z - \tfrac12\dot z^2 \]</div>
+      <p>\(\int z\,dt = At_1^3/6\), \(\int\dot z^2dt = A^2t_1^3/3\)이므로 더 간 시간은</p>
+      <div class="formula">\[ \Delta\tau = \tfrac16t_1^3\,(g_{\mathrm n}A - A^2) \]</div>
+      <p>이고, 가장 큰 것은 \(A = g_{\mathrm n}/2\), 곧 \(\ddot z = -g_{\mathrm n}\)인 자유 낙하다. 이제 여기에 양 끝에서 0인 아무 \(\zeta(t)\)나 더해 보자. 1차 항은 \(\int(g_{\mathrm n}\zeta - \dot z\dot\zeta)\,dt = \int(g_{\mathrm n} + \ddot z)\,\zeta\,dt = 0\)이고 2차 항만 남는다.</p>
+      <div class="formula" id="eq-proper-time-second-variation">\[ \Delta\tau[z + \zeta] = \Delta\tau[z] - \tfrac12\int\dot\zeta^2\,dt \]</div>
+      <p>다른 길은 모두 자유 낙하보다 적게 간다. \(c\)를 되살리면 자유 낙하의 이득은 \(g_{\mathrm n}^2t_1^3/(24c^2)\)이다. \(t_1 = 10\) s이면 122.6 m까지 오르고 \(96.17\times10^3/(24\times8.988\times10^{16}) = 4.46\times10^{-14}\) s를 더 간다.</p>
+      <p><b>확인.</b> \(A = g_{\mathrm n}\)은 \(\zeta = \tfrac12g_{\mathrm n}t(t_1 - t)\)를 더한 길이다. 손해 \(\tfrac12\int\dot\zeta^2dt = g_{\mathrm n}^2t_1^3/24\)가 이득과 꼭 같아서 손의 시계와 비긴다.</p>
+      <p><b>어디에 쓰이나.</b> 사과가 떨어지는 까닭은 아래로 당기는 힘이 아니라 위쪽 시계가 조금 빠르다는 사실에 있다. 2차 항이 늘 음수인 것은 \(g_{\mathrm n}\)이 고르기 때문이다. \(\Phi\)의 2차 미분이 있으면 \(\zeta^2\)의 항이 더해져, 오래 걸리는 길에서는 부호가 바뀔 수 있다. 그래서 측지선의 고유 시간은 정류라고만 말하고, 가장 길다는 것은 가까운 두 사건 사이에서만 말한다. 구면에서 먼 쪽으로 돌아가는 <a href="../../math-phys/chapters/ch21.html#ex-sphere-geodesic">대원</a>이 가장 짧은 길이 아닌 것과 같다. <a class="ref" href="#prob-code-two-free-falls"></a>가 어긋나는 예다.</p>
+    </div>
+
+    <figure class="diagram">
+      <div class="fig-row">
+        <svg viewBox="0 0 340 250" role="img" aria-label="가로가 시간, 세로가 높이인 그림에서 같은 두 사건을 잇는 세 길. 손에 둔 시계는 수평선, 자유 낙하는 포물선, 두 배 높이의 길은 더 높은 포물선"><defs><marker id="f0402a-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(가) 세 가지 길</text><line x1="40" y1="206" x2="320.5" y2="206" class="s-line" marker-end="url(#f0402a-b)"/><line x1="48" y1="214" x2="48" y2="34" class="s-line" marker-end="url(#f0402a-b)"/><path d="M48,206 L53.1,199.6 L58.2,193.5 L63.3,187.6 L68.4,182 L73.5,176.7 L78.6,171.6 L83.7,166.8 L88.8,162.3 L93.9,158 L99,154 L104.1,150.3 L109.2,146.8 L114.3,143.6 L119.4,140.7 L124.5,138 L129.6,135.6 L134.7,133.5 L139.8,131.6 L144.9,130 L150,128.7 L155.1,127.6 L160.2,126.8 L165.3,126.3 L170.4,126 L175.6,126 L180.7,126.3 L185.8,126.8 L190.9,127.6 L196,128.7 L201.1,130 L206.2,131.6 L211.3,133.5 L216.4,135.6 L221.5,138 L226.6,140.7 L231.7,143.6 L236.8,146.8 L241.9,150.3 L247,154 L252.1,158 L257.2,162.3 L262.3,166.8 L267.4,171.6 L272.5,176.7 L277.6,182 L282.7,187.6 L287.8,193.5 L292.9,199.6 L298,206" class="s-acc" style="stroke-width:3"/><path d="M48,206 L53.1,193.2 L58.2,180.9 L63.3,169.2 L68.4,158 L73.5,147.4 L78.6,137.2 L83.7,127.6 L88.8,118.6 L93.9,110 L99,102 L104.1,94.6 L109.2,87.6 L114.3,81.3 L119.4,75.4 L124.5,70.1 L129.6,65.3 L134.7,61 L139.8,57.3 L144.9,54.1 L150,51.4 L155.1,49.3 L160.2,47.7 L165.3,46.6 L170.4,46.1 L175.6,46.1 L180.7,46.6 L185.8,47.7 L190.9,49.3 L196,51.4 L201.1,54.1 L206.2,57.3 L211.3,61 L216.4,65.3 L221.5,70.1 L226.6,75.4 L231.7,81.3 L236.8,87.6 L241.9,94.6 L247,102 L252.1,110 L257.2,118.6 L262.3,127.6 L267.4,137.2 L272.5,147.4 L277.6,158 L282.7,169.2 L287.8,180.9 L292.9,193.2 L298,206" class="s-line" style="stroke-width:1.8"/><path d="M48,206 L298,206" class="s-line" style="stroke-width:3.4;opacity:.75"/><circle cx="48" cy="206" r="4" class="f-dim"/><circle cx="298" cy="206" r="4" class="f-dim"/><text x="173" y="223" class="t-dim" text-anchor="middle">손에 둔 시계</text><text x="318.5" y="223" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan></text><text x="39" y="44" class="t-math" text-anchor="end"><tspan font-style="italic">z</tspan></text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="173" y="117" class="t-acc" text-anchor="middle">자유 낙하</text><text x="173" y="37" class="t" text-anchor="middle">두 배 높이</text></g></svg>
+        <svg viewBox="0 0 340 250" role="img" aria-label="길의 높이 계수 A에 따라 시계가 손의 시계보다 더 간 시간. A가 표준 중력의 절반일 때 가장 크고, 표준 중력과 같으면 다시 0이 된다"><defs><marker id="f0402b-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><text x="10" y="20" class="t">(나) 손보다 더 간 시간</text><line x1="48" y1="178" x2="310" y2="178" class="s-line" marker-end="url(#f0402b-b)"/><line x1="56" y1="236" x2="56" y2="34" class="s-line" marker-end="url(#f0402b-b)"/><path d="M56,178 L60,169.2 L64,160.8 L68,152.7 L72,144.9 L76,137.4 L80.1,130.3 L84.1,123.5 L88.1,117.1 L92.1,111 L96.1,105.2 L100.1,99.7 L104.1,94.6 L108.1,89.9 L112.1,85.4 L116.1,81.3 L120.1,77.5 L124.1,74.1 L128.2,71 L132.2,68.2 L136.2,65.8 L140.2,63.6 L144.2,61.9 L148.2,60.4 L152.2,59.3 L156.2,58.6 L160.2,58.1 L164.2,58 L168.2,58.2 L172.2,58.8 L176.3,59.7 L180.3,60.9 L184.3,62.5 L188.3,64.4 L192.3,66.6 L196.3,69.2 L200.3,72.1 L204.3,75.3 L208.3,78.9 L212.3,82.8 L216.3,87 L220.3,91.6 L224.4,96.5 L228.4,101.7 L232.4,107.3 L236.4,113.2 L240.4,119.4 L244.4,126 L248.4,132.9 L252.4,140.1 L256.4,147.7 L260.4,155.6 L264.4,163.8 L268.4,172.4 L272.5,181.3 L276.5,190.5 L280.5,200.1 L284.5,210 L288.5,220.2 L292.5,230.8" class="s-acc" style="stroke-width:3"/><line x1="163.5" y1="175" x2="163.5" y2="181" class="s-line"/><text x="163.5" y="195" class="t-dim" text-anchor="middle">1/2</text><line x1="271" y1="175" x2="271" y2="181" class="s-line"/><text x="264" y="195" class="t-dim" text-anchor="end">1</text><line x1="163.5" y1="178" x2="163.5" y2="58" class="s-line" stroke-dasharray="2 5"/><circle cx="163.5" cy="58" r="4.2" class="f-acc"/><circle cx="56" cy="178" r="4" class="f-dim"/><circle cx="271" cy="178" r="4" class="f-dim"/><text x="308" y="169" class="t-math" text-anchor="end"><tspan font-style="italic">A</tspan>/<tspan font-style="italic">g</tspan><tspan dy="4" font-size="11">n</tspan></text><text x="47" y="182" class="t-dim" text-anchor="end">0</text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="163.5" y="48" class="t-acc" text-anchor="middle">자유 낙하</text></g></svg>
+      </div>
+      <figcaption><b>그림 4-2.</b> 같은 두 사건을 잇는 길들. (가) 가로가 시간, 세로가 높이다. 맨 아래가 손에 둔 시계, 가운데가 \(A = g_{\mathrm n}/2\)인 자유 낙하, 위가 \(A = g_{\mathrm n}\)인 길이다. (나) 손의 시계보다 더 간 시간을 \(A\)에 대해 그렸다. 꼭대기가 자유 낙하이고, 두 배 높이로 오르는 길은 이득이 0이다.</figcaption>
+    </figure>
+
+    <h3 id="s3-newton">뉴턴의 식이 나오는 조건</h3>
+    <div class="box thm" id="thm-newtonian-limit-geodesic"><div class="box-h">측지선의 뉴턴 극한</div>
+      <p>계량이 \(g_{\mu\nu} = \eta_{\mu\nu} + h_{\mu\nu}\)이고 (1) \(|h_{\mu\nu}| \ll 1\), (2) \(\partial_th_{\mu\nu} = 0\), (3) 물체가 느리다(\(|v^i| = |dx^i/dt| \ll 1\))고 하자. \(h_{\mu\nu}\)와 \(v\)의 가장 낮은 차수에서 측지선 식은 \(d^2x^i/dt^2 = \tfrac12\partial_ih_{tt}\)다. \(h_{tt} = -2\Phi\)이면 이것이 뉴턴의 식이다.</p>
+    </div>
+    <div class="formula" id="eq-newtonian-limit-geodesic">\[ \frac{d^2x^i}{dt^2} = -\partial_i\Phi,\;\; g_{tt} = -(1 + 2\Phi) \]</div>
+    <p><b>유도.</b> (1) <i>느리다.</i> \(U^\mu = dx^\mu/d\tau\)에서 \(U^i = v^iU^t\)이므로, 측지선 식의 \(\Gamma^i_{\mu\nu}U^\mu U^\nu\) 가운데 \(\Gamma^i_{tt}(U^t)^2\)이 으뜸이다. \(\Gamma^i_{tj}v^j\)와 \(\Gamma^i_{jk}v^jv^k\)는 \(v\)와 \(v^2\)만큼 작다. (2) <i>변하지 않는다.</i> \(\partial_tg_{\mu\nu} = 0\)이므로</p>
+    <div class="formula" id="eq-christoffel-itt">\[ \begin{aligned} \Gamma^i_{tt} &= -\tfrac12\,g^{i\rho}\,\partial_\rho g_{tt} \\ &\approx -\tfrac12\,\partial_ih_{tt} \end{aligned} \]</div>
+    <p>이다. \(g^{i\rho}\)에서 \(\delta^{i\rho}\)만 남긴 것이 (1)의 조건이고, 버린 것은 \(h^2\)의 크기다. (3) <i>\(\tau\)를 \(t\)로.</i> \(\Gamma^t_{tt} = -\tfrac12g^{tj}\partial_jh_{tt}\)는 \(h\)의 2차이고 \(\Gamma^t_{ti}v^i\)에는 \(v\)가 곱해진다. 그래서 \(U^t\)가 변해서 생기는 항은 남긴 항보다 \(h\)나 \(v^2\)만큼 작고, \(d^2x^i/d\tau^2 = (U^t)^2d^2x^i/dt^2\)로 적을 수 있다. 양변의 \((U^t)^2\)을 지우면</p>
+    <div class="formula">\[ \frac{d^2x^i}{dt^2} = \tfrac12\,\partial_ih_{tt} \]</div>
+    <p>이다. 3장이 가속하는 로켓과 시계의 비교에서 얻은 <a href="ch03.html#eq-weak-field-g00">약한 중력장의 \(g_{00}\)</a>, 곧 \(g_{tt} = -(1 + 2\Phi)\)를 넣으면 식 <a class="ref" href="#eq-newtonian-limit-geodesic"></a>이다. ∎</p>
+    <p>읽을 것이 셋 있다. 첫째, 쓴 것은 \(g_{tt}\)뿐이다. 공간 성분 \(h_{ij}\)가 \(\Phi\)만큼 커도 느린 물체는 그것을 \(v^2\)만큼만 느낀다. 그래서 떨어지는 사과로는 \(h_{ij}\)를 알 수 없고, 빛처럼 빠른 것을 보아야 한다(9장과 12장). 둘째, \(h_{tt}\)가 \(\Phi\)로 정해지는 것은 상수를 빼고다. 상수는 아주 먼 곳에서 \(\Phi = 0\), \(t\)가 그곳의 시계라고 약속해 정한다. 셋째, 버린 항은 남긴 항의 \(|\Phi|\)배, \(v\)배, \(v^2\)배다. 지표 가까이에서 \(|\Phi|/c^2 = 7.0\times10^{-10}\)이다. \(v\)에 비례하는 항은 \(h_{ti} = 0\)인 계량에서는 처음부터 없다.</p>
+    <p>작용으로 보아도 같다. 같은 어림에서 \(-m\,d\tau/dt \approx -m + \tfrac12mv^2 - m\Phi\)이므로, 식 <a class="ref" href="#eq-free-fall-action"></a>은 상수 \(-m\)을 빼면 뉴턴 역학의 작용이다.</p>
+
+    <h3 id="s3-calc">손 계산: 공간 성분까지 넣으면</h3>
+    <div class="box calc" id="calc-weak-field-geodesic"><div class="box-h">약한 중력장의 크리스토펠 기호와 원 궤도</div>
+      <p>\(ds^2 = -(1 + 2\Phi)dt^2 + (1 - 2\Phi)(dx^2 + dy^2 + dz^2)\), \(\Phi = \Phi(\mathbf x)\)를 쓴다. 공간 성분이 이 꼴이라는 것은 <a href="ch06.html#thm-newtonian-limit-coupling">6장의 아인슈타인 방정식</a>이 정한다. 여기서는 받아 쓴다.</p>
+      <p><b>계산.</b> (1) <i>\(\Gamma\).</i> \(\lambda\)에 대한 미분을 점으로 적는다. 식 <a class="ref" href="#eq-geodesic-lowered"></a>에서</p>
+      <div class="formula">\[ \begin{aligned} \frac{d}{d\lambda}\big[(1 + 2\Phi)\dot t\,\big] &= 0 \\ \frac{d}{d\lambda}\big[(1 - 2\Phi)\dot x^i\big] &= -\partial_i\Phi\,\big(\dot t^2 + \delta_{jk}\dot x^j\dot x^k\big) \end{aligned} \]</div>
+      <p>이다. \(\dot\Phi = \partial_k\Phi\,\dot x^k\)를 풀고 \(\Phi\)의 1차까지 읽는다.</p>
+      <div class="formula" id="eq-weak-field-christoffel">\[ \begin{aligned} \Gamma^i_{tt} &= \partial_i\Phi,\;\; \Gamma^t_{ti} = \partial_i\Phi \\ \Gamma^i_{jk} &= \delta_{jk}\,\partial_i\Phi - \delta_{ij}\,\partial_k\Phi \\ &\quad - \delta_{ik}\,\partial_j\Phi \end{aligned} \]</div>
+      <p>(2) <i>원 궤도.</i> \(\Phi = -GM/r\)인 점질량의 모형에서 평면 위의 원은 \(r\)의 식 \(\partial L/\partial r = 0\)이면 된다. \(2L = -(1 + 2\Phi)\dot t^2 + (1 - 2\Phi)(\dot r^2 + r^2\dot\phi^2)\)를 \(r\)로 미분하고 \(\Omega = \dot\phi/\dot t\)로 적으면</p>
+      <div class="formula">\[ \begin{aligned} \frac{GM}{r^2} &= \Omega^2\Big(r + 2GM - GM\Big) \\ \Omega^2 &= \frac{GM}{r^2(r + GM)} \end{aligned} \]</div>
+      <p>이다. 여기서는 이 계량을 어림 없이 그대로 썼다.</p>
+      <p>(3) <i>숫자.</i> \(r = 99\,GM\)이면 \(1/\Omega = \sqrt{99^2\times100}\,GM = 990\,GM\)이다. 뉴턴의 값은 \(99^{3/2}GM = 985.04\,GM\)이고, 각속도의 비는 \(0.9950\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 1차에서 \(\Gamma^i_{tt} = \Gamma^t_{ti} = \partial_i\Phi\), \(\Gamma^i_{jk} = \delta_{jk}\partial_i\Phi - \delta_{ij}\partial_k\Phi - \delta_{ik}\partial_j\Phi\). 원 궤도 \(\Omega^2 = GM/[r^2(r + GM)]\). \(r = 99\,GM\)에서 \(1/\Omega = 990\,GM\), 뉴턴 \(985.04\,GM\).</p>
+      <p><b>확인.</b> \(r \gg GM\)이면 \(\Omega^2 = GM/r^3\), 케플러의 법칙이다. 각속도의 첫 보정은 비율로 \(-GM/(2r)\)이지만 그 계수는 믿지 않는다. 계량에서 이미 \(\Phi^2\)을 버렸으므로 같은 크기의 항이 빠져 있다.</p>
+    </div>
+
+    <div class="box code" id="code-geodesic-integration" data-run="python" data-packages="numpy scipy" data-check="calc-weak-field-geodesic">
+      <div class="box-h">약한 중력장의 측지선 적분과 근일점 이동</div>
+      <p>먼 점의 \(\Gamma\)와 \(r = 99\,GM\)의 원 궤도로 <a class="ref" href="#calc-weak-field-geodesic"></a>를 재현하고, 닫힌 식으로 풀기 어려운 타원 궤도로 넓힌다. <code>christoffel_at</code>은 앞 함수의 수치판이고 지수의 순서가 같다. 계량을 복소수 점 \(x + ih\)에서 읽어 허수부를 \(h\)로 나누면 뺄셈 없이 도함수를 얻으므로 \(h\)를 \(10^{-20}\)까지 줄여도 된다. <code>solve_ivp</code>는 \(x^\mu\)와 \(U^\mu\)의 여덟 개 가운데 평면에 필요한 여섯 개를 적분한다.</p>
+      <pre><code class="language-python">import numpy as np
+from scipy.integrate import solve_ivp
+
+# 길이와 시간은 GM(SI로 GM/c^2, GM/c^3)으로 잰다. x = (t, x, y)
+def weak(x):                     # 아래 지수 계량 g[a, b], Phi = -GM/r
+    Phi = -1 / np.sqrt(x[1]**2 + x[2]**2)
+    return np.diag([-(1 + 2 * Phi), 1 - 2 * Phi, 1 - 2 * Phi])
+
+def christoffel_at(metric, x, h=1e-20):
+    """점 x에서 Gam[a, b, c] = Gam^a_{bc}. 계량은 복소 스텝으로 미분"""
+    n = len(x)
+    dg = np.array([metric(x + 1j * h * e).imag / h for e in np.eye(n)])
+    low = (np.einsum("bec-&gt;ebc", dg) + np.einsum("ceb-&gt;ebc", dg)
+           - dg) / 2             # dg[c, a, b] = d_c g_ab
+    Gam = np.linalg.solve(metric(x), low.reshape(n, -1))
+    return Gam.reshape(n, n, n)
+
+def rhs(tau, y):                 # y = (x^a, U^a)
+    U = y[3:]
+    Gam = christoffel_at(weak, y[:3])
+    return np.r_[U, -np.einsum("abc,b,c-&gt;a", Gam, U, U)]
+
+def perihelion(tau, y):          # r dr/dtau가 음에서 양으로 바뀌는 때
+    return y[1] * y[4] + y[2] * y[5]
+perihelion.direction = 1
+
+def orbit(r, v, T):              # x = r에서 y쪽으로 dy/dt = v로 떠난다
+    g = weak(np.array([0, r, 0]))
+    Ut = 1 / np.sqrt(-g[0, 0] - g[2, 2] * v**2)     # U.U = -1
+    return solve_ivp(rhs, (0, T), [0, r, 0, Ut, 0, v * Ut],
+                     method="DOP853", rtol=1e-11, atol=1e-11,
+                     events=perihelion)
+
+# 1) 손 계산 4.2: 아주 먼 점에서 1차 크리스토펠 기호
+x, one = np.array([0, 6e5, 8e5]), np.eye(3)[1:, 1:]
+Gam, dPhi = christoffel_at(weak, x), x[1:] / 1e18
+space = (np.einsum("jk,i-&gt;ijk", one, dPhi)
+         - np.einsum("ij,k-&gt;ijk", one, dPhi)
+         - np.einsum("ik,j-&gt;ijk", one, dPhi))
+for exact, first in [(Gam[1:, 0, 0], dPhi), (Gam[0, 0, 1:], dPhi),
+                     (Gam[1:, 1:, 1:], space)]:
+    assert np.allclose(exact, first, rtol=4e-6, atol=0)
+# 2) 손 계산 4.2: r = 99 GM의 원 궤도를 한 바퀴
+sol = orbit(99.0, 99 / 990, 2 * np.pi * 990)
+ang = np.unwrap(np.arctan2(sol.y[2], sol.y[1]))[-1]
+Om = ang / sol.y[0, -1]
+assert np.allclose(np.hypot(sol.y[1], sol.y[2]), 99)
+assert np.isclose(1 / Om, 990) and np.isclose(99**1.5, 985.04)
+print(f"circle r = 99 GM: 1/Omega = {1 / Om:.4f}, Newton {99**1.5:.4f}")
+# 3) 넓히기: 뉴턴의 타원(e = 0.2)과 같은 근일점, 같은 속도로 출발
+print("   GM/p   advance (rad)  advance/(GM/p)")
+for p in (1e2, 1e3, 1e4, 1e5):
+    T = 2 * np.pi * (p / 0.96)**1.5                 # 뉴턴의 주기
+    ev = orbit(p / 1.2, 1.2 / np.sqrt(p), 1.2 * T).y_events[0][-1]
+    adv = np.arctan2(ev[2], ev[1])
+    print(f"{1 / p:.0e} {adv:14.6f} {adv * p:13.3f}")
+# 검산: 1차 계량의 계수는 8 pi. 바른 계수 6 pi에는 Phi^2 항이 든다
+assert abs(adv * p - 8 * np.pi) &lt; 1e-2
+print(f"8 pi = {8 * np.pi:.3f}, 6 pi = {6 * np.pi:.3f}")</code></pre>
+      <pre class="code-out"><code>circle r = 99 GM: 1/Omega = 990.0000, Newton 985.0376
+   GM/p   advance (rad)  advance/(GM/p)
+1e-02       0.257160        25.716
+1e-03       0.025193        25.193
+1e-04       0.002514        25.139
+1e-05       0.000251        25.133
+8 pi = 25.133, 6 pi = 18.850</code></pre>
+      <p class="code-note">\(p\)는 뉴턴의 타원에서 \(r = p/(1 + e\cos\phi)\)에 나오는 길이이고 \(e = 0.2\)다. 계량은 평평한 값에서 \(GM/p\)만큼 벗어났을 뿐인데 타원은 닫히지 않고, 근일점이 한 바퀴에 \(8\pi GM/p\)씩 나아간다. 이 계수는 바른 값이 아니다. 관측과 맞는 \(6\pi GM/p\)를 얻으려면 \(g_{tt}\)에 \(\Phi^2\) 항까지 있어야 한다(<a class="ref" href="#prob-code-second-order-metric"></a>, 9장). 1차 계량은 뉴턴 극한을 확인하는 데까지만 믿을 수 있다.</p>
+    </div>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 290" role="img" style="max-width:640px;margin:0 auto" aria-label="점질량 둘레의 궤도. 파선은 닫힌 뉴턴의 타원, 실선은 약한 장의 계량을 그대로 푼 측지선으로 한 바퀴마다 근일점이 앞으로 돈다"><defs></defs><path d="M314,122 L314,119.3 L313.8,116.5 L313.6,113.8 L313.2,111 L312.8,108.3 L312.2,105.5 L311.6,102.8 L310.9,100 L310,97.3 L309.1,94.6 L308,91.8 L306.8,89.1 L305.5,86.4 L304.1,83.6 L302.5,80.9 L300.9,78.2 L299.1,75.5 L297.1,72.8 L295,70.2 L292.8,67.5 L290.4,64.9 L287.9,62.3 L285.2,59.8 L282.3,57.2 L279.2,54.8 L276,52.4 L272.5,50 L268.9,47.8 L265,45.6 L261,43.5 L256.7,41.5 L252.2,39.7 L247.4,38 L242.5,36.4 L237.3,35.1 L231.8,33.9 L226.2,33 L220.3,32.4 L214.2,32 L207.9,32 L201.4,32.2 L194.7,32.9 L187.9,34 L181,35.5 L174.1,37.5 L167.1,40 L160.2,43 L153.3,46.5 L146.6,50.6 L140.2,55.2 L134.1,60.4 L128.4,66.1 L123.2,72.4 L118.5,79.1 L114.5,86.3 L111.2,93.8 L108.7,101.6 L107,109.7 L106.1,117.9 L106.1,126.1 L107,134.3 L108.7,142.4 L111.2,150.2 L114.5,157.7 L118.5,164.9 L123.2,171.6 L128.4,177.9 L134.1,183.6 L140.2,188.8 L146.6,193.4 L153.3,197.5 L160.2,201 L167.1,204 L174.1,206.5 L181,208.5 L187.9,210 L194.7,211.1 L201.4,211.8 L207.9,212 L214.2,212 L220.3,211.6 L226.2,211 L231.8,210.1 L237.3,208.9 L242.5,207.6 L247.4,206 L252.2,204.3 L256.7,202.5 L261,200.5 L265,198.4 L268.9,196.2 L272.5,194 L276,191.6 L279.2,189.2 L282.3,186.8 L285.2,184.2 L287.9,181.7 L290.4,179.1 L292.8,176.5 L295,173.8 L297.1,171.2 L299.1,168.5 L300.9,165.8 L302.5,163.1 L304.1,160.4 L305.5,157.6 L306.8,154.9 L308,152.2 L309.1,149.4 L310,146.7 L310.9,144 L311.6,141.2 L312.2,138.5 L312.8,135.7 L313.2,133 L313.6,130.2 L313.8,127.5 L314,124.7 L314,122" class="s-line" style="stroke-width:2" stroke-dasharray="6 4"/><path d="M314,122 L313.7,115.8 L312.9,109.7 L311.4,103.1 L309.6,97.3 L307.3,91.8 L304.6,86.5 L301.2,80.9 L297.7,76.3 L293.6,71.5 L289.3,67.1 L284.7,63.2 L279.9,59.6 L274.5,56.1 L269,53.1 L263.5,50.5 L258,48.4 L251.9,46.4 L246.4,45 L240,43.7 L234.2,42.9 L228,42.4 L221.9,42.3 L215.6,42.5 L209.4,43.1 L203.5,43.9 L197.3,45.1 L191.4,46.6 L185.7,48.4 L179.9,50.5 L174.3,52.9 L168.7,55.7 L163.4,58.6 L158,62 L153,65.5 L148.3,69.2 L143.7,73.3 L139.4,77.5 L135.2,82 L131.2,86.9 L127.6,91.9 L124.4,97 L121.3,102.4 L118.7,107.9 L116.4,113.7 L114.4,119.5 L112.8,125.5 L111.6,131.5 L110.8,137.5 L110.5,143.8 L110.5,149.7 L111,156 L111.8,162 L113.2,168.1 L114.9,173.9 L117.1,179.7 L119.6,185.1 L122.6,190.6 L125.9,195.7 L129.7,200.8 L133.7,205.5 L137.9,209.7 L142.6,213.9 L147.5,217.6 L152.5,221 L157.7,224.1 L163.3,226.9 L168.9,229.3 L174.7,231.3 L180.8,233.1 L186.8,234.5 L192.7,235.5 L198.9,236.2 L204.9,236.6 L211,236.6 L217.3,236.3 L223.4,235.6 L229.6,234.6 L235.6,233.3 L241.3,231.8 L247.4,229.8 L253.2,227.6 L258.6,225.1 L264.1,222.4 L269.5,219.2 L274.6,215.9 L279.6,212.3 L284.5,208.2 L288.9,204.1 L293.3,199.7 L297.1,195.2 L300.8,190.4 L304.3,185.3 L307.6,179.9 L310.3,174.6 L312.7,169 L314.9,163.1 L316.6,156.9 L317.8,151.1 L318.7,145.1 L319.1,138.9 L319,132.6 L318.5,126.9 L317.4,120.4 L315.9,114.7 L314,109 L311.2,102.8 L308.3,97.4 L304.8,92.3 L300.9,87.5 L297.2,83.6 L292.6,79.5 L287.1,75.4 L281.9,72.3 L276.5,69.6 L271,67.3 L265.4,65.6 L259.2,64.1 L252.9,63.2 L246.7,62.8 L240.7,62.8 L234.7,63.2 L228.4,64.1 L222.8,65.3 L216.9,66.9 L210.8,69.1 L205.4,71.4 L199.8,74.1 L194.6,77.1 L189.2,80.6 L184.2,84.3 L179.6,88.2 L175.2,92.2 L170.9,96.7 L166.7,101.6 L163.1,106.2 L159.6,111.2 L156.2,116.6 L153.4,121.7 L150.6,127.5 L148.3,133 L146.1,139 L144.4,144.7 L142.9,150.7 L141.7,156.9 L140.9,162.7 L140.4,169 L140.3,175.2 L140.5,181.2 L141,187.4 L141.9,193.4 L143.2,199.5 L144.7,205.3 L146.7,211.2 L149.1,216.9 L151.8,222.5 L154.9,227.8 L158.2,232.9 L162,237.8 L165.9,242.3 L170.4,246.8 L175,250.7 L180,254.4 L185.1,257.7 L190.6,260.7 L196,263.1 L201.9,265.3 L207.7,267 L213.9,268.4 L220,269.3 L225.9,269.7 L232.2,269.8 L238.4,269.4 L244.3,268.7 L250.6,267.5 L256.3,266 L262.3,264.1 L268.1,261.9 L273.6,259.3 L279,256.4 L284.2,253.3 L289.3,249.8 L294.3,246 L298.9,241.9 L303.2,237.8 L307.4,233.3 L311.4,228.5 L315.1,223.7 L318.6,218.5 L321.7,213.3 L324.6,207.8 L327.3,202.1 L329.5,196.4 L331.5,190.9 L333.2,184.7 L334.6,178.6 L335.6,172.8 L336.3,166.4 L336.6,160.6 L336.6,154.3 L336.3,148.3 L335.6,142.1 L334.5,135.9 L333,130.1 L331.2,124.3 L329,118.4 L326.3,112.6 L323.4,107.4 L320.1,102.4 L316.3,97.4 L312.1,92.7 L308,88.7 L302.9,84.6 L298.1,81.2 L292.9,78.2 L286.8,75.3 L281,73.2 L275.1,71.6 L269,70.5 L263.6,69.9 L257.4,69.9 L250.6,70.4 L244.6,71.4 L238.8,72.9 L233.1,74.8 L227.8,77.1 L222.1,80.1 L216.7,83.5 L211.8,87.2 L207.2,91.2 L203,95.5 L198.8,100.3 L195.4,104.9 L192,110 L188.7,115.7 L186.2,120.9 L183.8,126.6 L181.8,132.3 L180.1,138.5 L178.7,144.6 L177.7,150.6 L177.1,156.5 L176.8,162.6 L176.8,168.7 L177.1,175 L177.8,181.1 L178.7,187 L180,193.1 L181.6,199 L183.5,204.9 L185.7,210.6 L188.3,216.4 L191.1,221.8 L194.2,227 L197.5,232.2 L201.1,237 L205.1,241.8 L209.2,246.3 L213.6,250.6 L218.2,254.5 L223.2,258.3 L228.2,261.7 L233.6,264.8 L239.1,267.6 L244.8,270 L250.7,272.1 L256.5,273.7 L262.6,275 L268.7,275.8 L274.8,276.2 L280.9,276.2 L287.1,275.7 L293.1,274.8 L299.1,273.5 L304.9,271.8 L310.7,269.6 L316.2,267.1 L321.8,264.1 L327,260.7 L331.8,257.2 L336.6,253.1 L341,248.8 L345,244.4 L348.9,239.4 L352.3,234.5 L355.6,229.1 L358.5,223.7 L361,218.2 L363.2,212.4 L365.1,206.4 L366.6,200.4 L367.8,194.6 L368.7,188.5 L369.2,182.2 L369.5,176.1 L369.3,169.8 L368.9,163.8 L368.2,158 L367.1,151.7 L365.7,145.6 L364,139.9 L362.1,134.1 L359.7,128.3 L357.2,122.9 L354.3,117.5 L351,112 L347.6,107.1 L343.8,102.2 L339.6,97.4 L335.4,93 L330.9,88.9 L325.9,84.9 L321.1,81.5 L315.9,78.3 L310.4,75.4 L304.5,72.8 L298.9,70.7 L293.1,69.1 L287.1,67.8 L280.8,67 L275.1,66.7 L268.6,66.8 L262.6,67.5 L256.7,68.6 L250.2,70.4 L244.5,72.6 L239,75.2 L233.7,78.4 L228.7,82 L224.5,85.5" class="s-acc" style="stroke-width:2"/><circle cx="262" cy="122" r="5" class="f-dim"/><circle cx="314" cy="122" r="4" class="f-acc"/><circle cx="301.1" cy="87.8" r="4" class="f-acc"/><circle cx="268.9" cy="70.5" r="4" class="f-acc"/><circle cx="233.3" cy="78.6" r="4" class="f-acc"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="327" y="126" class="t-acc" text-anchor="middle">0</text><text x="310.9" y="83.2" class="t-acc" text-anchor="middle">1</text><text x="270.7" y="61.6" class="t-acc" text-anchor="middle">2</text><text x="226.1" y="71.8" class="t-acc" text-anchor="middle">3</text><text x="135.1" y="47.8" class="t-dim" text-anchor="end">뉴턴의 타원</text></g></svg>
+      <figcaption><b>그림 4-3.</b> 가운데 점질량의 둘레를 도는 궤도. 파선은 \(p = 40\,GM\), \(e = 0.5\)인 뉴턴의 타원이고, 실선은 1차 계량을 그대로 적분한 측지선이다. 실선은 가장 가까운 거리와 가장 먼 거리를 타원과 같게 맞추었다. 숫자는 근일점을 지나는 차례이고, 한 바퀴마다 약 41° 나아간다. 1차 계산 \(8\pi GM/p\)는 36°인데 이보다 큰 것은 \(GM/p\)가 작지 않아서다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 4.4 -->
+  <section id="s4">
+    <h2>국소 관성계</h2>
+    <p>우주 정거장 안에서는 놓은 컵이 그 자리에 떠 있다. 그 안에서 하는 충돌 실험이나 레이저 실험은 중력을 잊고 특수상대론으로 분석해도 된다. 그런데 얼마나 오래, 얼마나 넓게 그래도 되는가? 3장은 조석 가속도로 상자의 크기를 재었다. 여기서는 같은 물음을 계량에 던진다. 계량을 한 점에서 \(\eta\)로 만들 수 있다면 그 점을 벗어나면서 얼마나 빨리 어긋나는가? 이 절은 자유 낙하하는 실험실을 좌표로 만들고, 그 좌표에서 남는 어긋남을 잰다. 좌표로 지울 수 있는 것과 없는 것을 세어 보면 지워지지 않는 것이 꼭 스무 개 남는다.</p>
+
+    <div class="box def" id="def-local-inertial-coordinates"><div class="box-h">국소 관성 좌표</div>
+      <p>사건 \(p\)에서 다음 두 조건을 만족하는 좌표 \(y^\alpha\)를 \(p\)의 <span class="term">국소 관성 좌표</span> <span class="en">(local inertial coordinates)</span>라 한다.</p>
+      <div class="formula" id="eq-local-inertial-conditions">\[ \begin{aligned} g_{\alpha\beta}(p) &= \eta_{\alpha\beta} \\ \partial_\gamma g_{\alpha\beta}(p) &= 0 \end{aligned} \]</div>
+    </div>
+    <p>둘째 조건은 \(\Gamma^\gamma_{\alpha\beta}(p) = 0\)과 같은 말이다. 그래서 \(p\)를 지나는 측지선은 그 자리에서 \(\ddot y^\gamma = 0\)이고, 놓은 물체는 그 자리에 떠 있다. 3장이 물리로 정한 <a href="ch03.html#def-local-inertial-frame-physical">국소 관성계</a>를 좌표로 적은 것이 이것이다. 이런 좌표는 언제나 있다.</p>
+
+    <div class="box math" id="math-normal-coordinates-summary"><div class="box-h">한 점의 정규 좌표</div>
+      <p><a href="../../math-phys-grad/chapters/ch08.html#thm-normal-coordinates">대학원 수리 8장의 정리</a>는 레비치비타 접속이면 어느 점에서나 \(\Gamma = 0\), \(g = \operatorname{diag}(\pm1)\), \(\partial g = 0\)인 좌표가 있다고 말한다. 로런츠 부호이면 음수가 하나이므로 식 <a class="ref" href="#eq-local-inertial-conditions"></a>이 된다. \(p\)를 원점에 두면 새 좌표는 다음과 같이 정하면 된다.</p>
+      <div class="formula">\[ x^\gamma = y^\gamma - \tfrac12\,\Gamma^\gamma_{\alpha\beta}(p)\,y^\alpha y^\beta \]</div>
+      <p>그다음 상수 행렬로 \(g(p)\)를 \(\eta\)로 만든다. 남는 자유는 로런츠 변환과 \(y\)의 3차 이상의 항이다. 그래서 국소 관성 좌표는 하나가 아니다. 속도가 다른 두 자유 낙하 실험실은 서로 다른 국소 관성 좌표를 쓴다.</p>
+    </div>
+
+    <h3 id="s4-count">지울 수 있는 것을 세기</h3>
+    <p>\(p\)의 둘레에서 좌표 변환 \(x(y)\)를 테일러로 펴면 차수마다 마음대로 고를 수 있는 수가 정해져 있다. 그것을 계량과 그 미분의 개수와 견준다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>\(p\)에서 맞출 것</th><th>개수</th><th>쓸 수 있는 것</th><th>개수</th><th>차이</th></tr></thead>
+      <tbody>
+        <tr><td>\(g_{\alpha\beta}\)</td><td>10</td><td>\(\partial x^\mu/\partial y^\alpha\)</td><td>16</td><td>6개가 남는다. 로런츠 변환</td></tr>
+        <tr><td>\(\partial_\gamma g_{\alpha\beta}\)</td><td>\(4\times10 = 40\)</td><td>\(\partial^2x^\mu/\partial y^\alpha\partial y^\beta\)</td><td>\(4\times10 = 40\)</td><td>꼭 맞는다</td></tr>
+        <tr><td>\(\partial_\gamma\partial_\delta g_{\alpha\beta}\)</td><td>\(10\times10 = 100\)</td><td>\(x^\mu\)의 3차 미분</td><td>\(4\times20 = 80\)</td><td>20개가 모자란다</td></tr>
+      </tbody>
+    </table></div>
+    <p>개수만으로는 정말 풀리는지 알 수 없지만, 둘째 줄까지 풀린다는 것은 수학 상자가 보장한다. 셋째 줄에서 모자란 스무 개가 좌표로 만든 것이 아닌 진짜 중력이다. <a href="ch05.html#thm-riemann-component-count">5장의 리만 텐서</a>의 독립 성분이 꼭 스무 개다. 그래서 국소 관성 좌표의 계량은 1차 항 없이 이렇게 시작한다.</p>
+    <div class="formula" id="eq-local-inertial-error">\[ g_{\alpha\beta}(y) = \eta_{\alpha\beta} + O\!\Big(\frac{y^2}{\ell^2}\Big) \]<div class="where">\(1/\ell^2\)은 지우지 못한 2차 미분의 크기. \(y^2\)은 좌표의 제곱의 크기이고 시간도 들어간다.</div></div>
+    <p>크기를 넣어 보자. 반지름 \(r\)인 천체의 표면에서 \(\partial^2\Phi/c^2\)은 \(GM/(c^2r^3)\)의 크기다. 지표에서 \(\ell = \sqrt{c^2r^3/(GM)} = 2.4\times10^{11}\) m로, 태양까지의 거리보다 길다. 크기가 10 m인 실험실이면 계량의 차이는 \((10/\ell)^2 = 1.7\times10^{-21}\)이다. 하지만 시간도 좌표다. 1초는 \(3.0\times10^8\) m이므로 1초 동안 지켜보면 \((3.0\times10^8/\ell)^2 = 1.5\times10^{-6}\)이 된다. 위아래로 10 m 떨어진 두 물체는 1초에 그 비율만큼, 약 15 μm 벌어진다. 3장의 조석 가속도로 구해도 같은 값이다. "충분히 작은 실험실"은 자리도 작고 시간도 짧은 실험실이다.</p>
+
+    <div class="box ex" id="ex-expanding-local-inertial"><div class="box-h">팽창하는 우주 속 우리 은하의 둘레</div>
+      <p>평평한 우주 \(ds^2 = -dt^2 + a(t)^2(dx^2 + dy^2 + dz^2)\)에서 \(x = 0\), \(t = t_0\)에 놓인 은하를 원점으로 국소 관성 좌표 \((T, X)\)를 만들어라. 이 좌표에서 이웃 은하는 어떻게 움직이고, 계량은 \(\eta\)와 얼마나 다른가? \(y\), \(z\)는 적지 않는다. (이 절에서 \(T\)는 온도가 아니라 시간이다.)</p>
+      <p><b>풀이.</b> \(a_0 = a(t_0)\), \(H = \dot a/a\)(\(t_0\)의 값)로 적는다. <a class="ref" href="#calc-flrw-christoffel"></a>에서 \(\Gamma^t_{xx} = a_0^2H\), \(\Gamma^x_{tx} = H\)이고, 길이의 눈금은 \(X = a_0\times\)(좌표)로 맞춘다. 수학 상자의 식은</p>
+      <div class="formula" id="eq-expanding-local-coordinates">\[ \begin{aligned} t &= t_0 + T - \tfrac12HX^2 \\ x &= \frac X{a_0}\,(1 - HT) \end{aligned} \]</div>
+      <p>가 된다. \(dt = dT - HX\,dX\), \(a_0dx = (1 - HT)\,dX - HX\,dT\)와 \(a/a_0 = 1 + HT - \tfrac12H^2X^2 + \tfrac12(\ddot a/a)T^2\)을 넣고 2차까지 모으면</p>
+      <div class="formula">\[ \begin{aligned} g_{TT} &= -1 + H^2X^2 \\ g_{TX} &= -H^2\,TX \\ g_{XX} &= 1 + \Big(\frac{\ddot a}a - 2H^2\Big)T^2 - 2H^2X^2 \end{aligned} \]</div>
+      <p>이다. 1차 항은 하나도 없다. \(x\)가 일정한 이웃 은하는 \(X \approx a_0x\,(1 + HT)\)이므로 거리 \(X\)에서 \(v = HX\)로 멀어진다. 국소 관성계에서 허블의 법칙은 평범한 등속 운동이고, 적색편이는 도플러 효과다.</p>
+      <p><b>확인.</b> <a href="https://arxiv.org/abs/1807.06209">플랑크 위성의 자료를 ΛCDM 모형에 맞춘 값</a> \(H_0 = 67.4\) km/s/Mpc를 쓰면 \(c/H_0 = 4448\) Mpc다. 그 1%인 44.5 Mpc까지는 \(v = 2998\) km/s이고 계량의 차이는 \((0.01)^2 = 10^{-4}\)이다. 가까운 은하의 적색편이를 도플러 효과로 읽어도 되는 까닭이 이것이고, 수천 Mpc 밖에서는 그렇게 읽을 수 없다.</p>
+      <p><b>어디에 쓰이나.</b> "은하가 움직이는가, 공간이 늘어나는가"는 좌표가 다른 두 가지 말이다. 작은 영역에서 두 계산은 \(H^2X^2\) 크기의 항에 가서야 갈린다.</p>
+    </div>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 330" role="img" style="max-width:640px;margin:0 auto" aria-label="우리 은하를 원점에 둔 국소 관성 좌표. 이웃 은하의 세계선은 거리에 비례하는 속도로 벌어지는 직선, 우주 시간이 같은 사건들은 위로 굽은 포물선, 빛은 45도 선이다"><defs><marker id="f0404-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="114" y1="302" x2="366" y2="50" class="s-line" stroke-dasharray="2 5"/><line x1="114" y1="50" x2="366" y2="302" class="s-line" stroke-dasharray="2 5"/><line x1="24" y1="176" x2="465" y2="176" class="s-line" marker-end="url(#f0404-b)"/><line x1="240" y1="311" x2="240" y2="20" class="s-line" marker-end="url(#f0404-b)"/><line x1="135.6" y1="302" x2="24" y2="116" class="s-line" style="stroke-width:1.4"/><line x1="170.4" y1="302" x2="69.6" y2="50" class="s-line" style="stroke-width:1.4"/><line x1="205.2" y1="302" x2="154.8" y2="50" class="s-line" style="stroke-width:1.4"/><line x1="240" y1="302" x2="240" y2="50" class="s-acc" style="stroke-width:3"/><line x1="274.8" y1="302" x2="325.2" y2="50" class="s-line" style="stroke-width:1.4"/><line x1="309.6" y1="302" x2="410.4" y2="50" class="s-line" style="stroke-width:1.4"/><line x1="344.4" y1="302" x2="456" y2="116" class="s-line" style="stroke-width:1.4"/><path d="M30,177.5 L38.6,183.4 L47.1,189 L55.7,194.4 L64.3,199.5 L72.9,204.4 L81.4,209.1 L90,213.5 L98.6,217.7 L107.1,221.6 L115.7,225.3 L124.3,228.7 L132.9,231.9 L141.4,234.8 L150,237.5 L158.6,239.9 L167.1,242.2 L175.7,244.1 L184.3,245.8 L192.9,247.3 L201.4,248.5 L210,249.5 L218.6,250.2 L227.1,250.7 L235.7,251 L244.3,251 L252.9,250.7 L261.4,250.2 L270,249.5 L278.6,248.5 L287.1,247.3 L295.7,245.8 L304.3,244.1 L312.9,242.2 L321.4,239.9 L330,237.5 L338.6,234.8 L347.1,231.9 L355.7,228.7 L364.3,225.3 L372.9,221.6 L381.4,217.7 L390,213.5 L398.6,209.1 L407.1,204.4 L415.7,199.5 L424.3,194.4 L432.9,189 L441.4,183.4 L450,177.5" class="s-acc2" style="stroke-width:1.6"/><path d="M30,102.5 L38.6,108.4 L47.1,114 L55.7,119.4 L64.3,124.5 L72.9,129.4 L81.4,134.1 L90,138.5 L98.6,142.7 L107.1,146.6 L115.7,150.3 L124.3,153.7 L132.9,156.9 L141.4,159.8 L150,162.5 L158.6,164.9 L167.1,167.2 L175.7,169.1 L184.3,170.8 L192.9,172.3 L201.4,173.5 L210,174.5 L218.6,175.2 L227.1,175.7 L235.7,176 L244.3,176 L252.9,175.7 L261.4,175.2 L270,174.5 L278.6,173.5 L287.1,172.3 L295.7,170.8 L304.3,169.1 L312.9,167.2 L321.4,164.9 L330,162.5 L338.6,159.8 L347.1,156.9 L355.7,153.7 L364.3,150.3 L372.9,146.6 L381.4,142.7 L390,138.5 L398.6,134.1 L407.1,129.4 L415.7,124.5 L424.3,119.4 L432.9,114 L441.4,108.4 L450,102.5" class="s-acc2" style="stroke-width:1.6"/><path d="M30,27.5 L38.6,33.4 L47.1,39 L55.7,44.4 L64.3,49.5 L72.9,54.4 L81.4,59.1 L90,63.5 L98.6,67.7 L107.1,71.6 L115.7,75.3 L124.3,78.7 L132.9,81.9 L141.4,84.8 L150,87.5 L158.6,89.9 L167.1,92.2 L175.7,94.1 L184.3,95.8 L192.9,97.3 L201.4,98.5 L210,99.5 L218.6,100.2 L227.1,100.7 L235.7,101 L244.3,101 L252.9,100.7 L261.4,100.2 L270,99.5 L278.6,98.5 L287.1,97.3 L295.7,95.8 L304.3,94.1 L312.9,92.2 L321.4,89.9 L330,87.5 L338.6,84.8 L347.1,81.9 L355.7,78.7 L364.3,75.3 L372.9,71.6 L381.4,67.7 L390,63.5 L398.6,59.1 L407.1,54.4 L415.7,49.5 L424.3,44.4 L432.9,39 L441.4,33.4 L450,27.5" class="s-acc2" style="stroke-width:1.6"/><circle cx="240" cy="176" r="4" class="f-dim"/><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="464" y="193" class="t-math" text-anchor="end"><tspan font-style="italic">X</tspan></text><text x="231" y="29" class="t-math" text-anchor="end"><tspan font-style="italic">T</tspan></text><text x="331" y="317" class="t-dim" text-anchor="middle">이웃 은하</text><text x="242" y="306" class="t-acc">우리</text><text x="24" y="18" class="t f-acc2"><tspan font-style="italic">t</tspan>가 같은 선</text><text x="116" y="308" class="t-dim" text-anchor="end">빛</text></g></svg>
+      <figcaption><b>그림 4-4.</b> 식 <a class="ref" href="#eq-expanding-local-coordinates"></a>의 좌표로 그린 우리 은하의 둘레. 길이와 시간의 단위는 \(1/H\)다. 이웃 은하는 한 점에서 퍼지는 곧은 선이 되고, 우주 시간 \(t\)가 같은 사건들은 \(T = t - t_0 + \tfrac12HX^2\)인 곡선이 된다. 빛은 45°로 간다. 이 모습은 원점의 둘레에서만 맞고, 벗어남은 \(X^2\)과 \(T^2\)에 비례해 커진다.</figcaption>
+    </figure>
+    <p>국소 관성 좌표는 계산의 도구이기도 하다. 양변이 텐서인 등식은 한 좌표계에서 맞으면 모든 좌표계에서 맞으므로(<a href="ch02.html#eq-lorentz-tensor-transformation">2장의 텐서의 변환</a>에서 \(\Lambda\)를 \(\partial x'/\partial x\)로 바꾼 것), 한 점을 골라 \(\Gamma = 0\)인 좌표에서 확인하면 충분하다. 5장은 이 방법으로 비앙키 항등식을 몇 줄에 증명한다.</p>
+    <div class="callout deep"><strong>세계선 하나를 따라가는 관성계</strong><p>우주 정거장처럼 한 측지선을 따라가는 실험실이라면 한 사건이 아니라 그 세계선 전체에서 \(g = \eta\), \(\partial g = 0\)이기를 바란다. 그런 좌표가 있다는 것이 알려져 있고 <span class="term">페르미 정규 좌표</span> <span class="en">(Fermi normal coordinates)</span>라 부른다(증명 없이 쓴다). 그때 벗어남은 세계선에서 떨어진 거리의 제곱만으로 커진다. 이 책에서는 쓰지 않는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.5 -->
+  <section id="s5">
+    <h2>공변 미분과 최소 결합</h2>
+    <p>인공위성의 전자에도 로런츠 힘이 걸리고 별 속의 기체도 압력에 밀린다. 그런데 2장까지 쓴 식에는 중력이 없다. 중력장에서 쓸 식을 법칙마다 새로 찾아야 한다면 끝이 없을 것이다. 등가 원리는 그럴 필요가 없다고 말한다. 국소 관성계에서 맞는 식을 아는데 그 식을 아무 좌표로나 옮겨 적으면 중력장의 식이 된다. 옮길 때 걸리는 것은 미분이다. 계량이 사건마다 다르면 벡터의 성분을 미분한 것이 더는 텐서가 아니고, <a href="ch01.html#thm-index-rules">1장의 지수 규칙</a>으로 지수를 내린 뒤 미분한 것과 미분한 뒤 내린 것도 서로 다르다. 이 절은 미분을 고치고, 고친 미분으로 법칙을 옮기는 규칙과 그 규칙의 한계를 정한다.</p>
+
+    <h3 id="s5-covariant">공변 미분</h3>
+    <p>사건 \(p\)의 국소 관성 좌표 \(y^\alpha\)에서는 \(\partial V^\alpha/\partial y^\beta\)가 특수상대론의 미분이다. 이것을 텐서로 보고 좌표 \(x^\mu\)로 옮긴 것을 \(\nabla_\mu V^\nu\)라 부르자. \(V^\alpha = (\partial y^\alpha/\partial x^\lambda)V^\lambda\)를 미분하면 \(y(x)\)의 2차 미분이 든 항이 하나 더 나온다.</p>
+    <div class="formula">\[ \begin{aligned} \nabla_\mu V^\nu &= \frac{\partial x^\nu}{\partial y^\alpha}\,\frac{\partial}{\partial x^\mu}\Big(\frac{\partial y^\alpha}{\partial x^\lambda}V^\lambda\Big) \\ &= \partial_\mu V^\nu + \frac{\partial x^\nu}{\partial y^\alpha}\,\frac{\partial^2y^\alpha}{\partial x^\mu\partial x^\lambda}\,V^\lambda \end{aligned} \]</div>
+    <p>\(y\)에서 \(\Gamma = 0\)이므로 <a href="../../math-phys-grad/chapters/ch08.html#thm-connection-transformation">접속의 변환 법칙</a>에 따라 마지막 계수는 \(x\)좌표의 \(\Gamma^\nu_{\mu\lambda}\)다. 쌍대 벡터는 \(\omega_\nu V^\nu\)가 스칼라라는 것에서 부호가 정해진다.</p>
+    <div class="formula" id="eq-covariant-derivative-curved">\[ \begin{aligned} \nabla_\mu V^\nu &= \partial_\mu V^\nu + \Gamma^\nu_{\mu\lambda}V^\lambda \\ \nabla_\mu\omega_\nu &= \partial_\mu\omega_\nu - \Gamma^\lambda_{\mu\nu}\,\omega_\lambda \end{aligned} \]</div>
+
+    <div class="box math" id="math-covariant-derivative-summary"><div class="box-h">공변 미분의 규칙</div>
+      <p><a href="../../math-phys-grad/chapters/ch08.html#eq-covariant-derivative-tensor">대학원 수리 8장의 텐서의 공변 미분</a>을 옮긴다. \(\nabla_\mu\)는 선형이고 곱의 미분 규칙을 따르며 축약과 순서를 바꿀 수 있다. 스칼라에서는 \(\nabla_\mu\varphi = \partial_\mu\varphi\)다. 지수가 여럿이면 위 지수마다 \(+\Gamma\), 아래 지수마다 \(-\Gamma\)를 하나씩 더한다.</p>
+      <div class="formula">\[ \begin{aligned} \nabla_\mu T^{\nu\rho} = \partial_\mu T^{\nu\rho} &+ \Gamma^\nu_{\mu\lambda}T^{\lambda\rho} \\ &+ \Gamma^\rho_{\mu\lambda}T^{\nu\lambda} \end{aligned} \]</div>
+      <p>이 책의 접속에서는 \(\nabla_\lambda g_{\mu\nu} = 0\)이다. 따라서 지수를 올리고 내리는 일과 \(\nabla\)의 순서를 바꿀 수 있다. \(\nabla_\mu V_\nu = g_{\nu\lambda}\nabla_\mu V^\lambda\)다.</p>
+    </div>
+    <p><a href="ch01.html#thm-index-rules">1장의 지수 규칙</a> 4번에는 계량이 상수라는 조건이 숨어 있었다. 그 조건이 이것으로 풀린다. 계량이 사건마다 달라도 \(\partial\) 대신 \(\nabla\)를 쓰면 지수 계산의 규칙은 모두 그대로다. \(\nabla g = 0\)은 국소 관성 좌표에서 \(\partial g(p) = 0\)이라는 것과 같은 말이기도 하다.</p>
+    <p>세계선을 따라 정해진 벡터에는 속도 방향의 미분만 쓴다.</p>
+    <div class="formula" id="eq-derivative-along-worldline">\[ \frac{DV^\nu}{d\tau} = U^\mu\nabla_\mu V^\nu = \frac{dV^\nu}{d\tau} + \Gamma^\nu_{\mu\lambda}U^\mu V^\lambda \]</div>
+    <p>이것이 0이면 \(V\)는 <a href="../../math-phys-grad/chapters/ch08.html#def-parallel-transport">평행 이동</a>한다. 국소 관성계에서 방향을 바꾸지 않는다는 뜻이다. 자유 낙하하는 작은 자이로의 축이 그렇게 움직인다. \(V = U\)로 놓으면 4-가속도 \(a^\nu = DU^\nu/d\tau\)이고, \(a^\nu = 0\)이 측지선 식 <a class="ref" href="#eq-geodesic-curved"></a>이다.</p>
+
+    <div class="box ex" id="ex-static-observer-acceleration"><div class="box-h">중력장 속에 멈춰 선 관측자의 가속도</div>
+      <p>계량이 \(t\)에 기대지 않고 \(g_{ti} = 0\)인 <span class="term">정적</span> <span class="en">(static)</span> 시공간에서, 좌표가 멈춰 있는 관측자의 4-가속도를 구하라. 로켓, 지표, 점질량 둘레에 넣어라.</p>
+      <p><b>풀이.</b> \(U^t = 1/\sqrt{-g_{tt}}\)이고 세계선을 따라 일정하므로 \(a^\mu = \Gamma^\mu_{tt}(U^t)^2\)이다. \(\Gamma^i_{tt} = -\tfrac12g^{ij}\partial_jg_{tt}\), \(\Gamma^t_{tt} = 0\)에서</p>
+      <div class="formula" id="eq-static-observer-acceleration">\[ a_i = \partial_i\ln\sqrt{-g_{tt}} \]</div>
+      <p>이다. 가속도계가 가리키는 크기는 \(\sqrt{g^{ij}a_ia_j}\)다. (가) 린들러 좌표에서는 \(g_{\mathrm n}/(1 + g_{\mathrm n}\tilde x)\)로 <a href="ch02.html#def-rindler-coordinates">2장의 로켓</a>과 같다. (나) 약한 중력장에서는 \(a_i = \partial_i\Phi\)다. 지표에서 위쪽으로 9.8 m/s²이다. (다) 9장의 슈바르츠실트 계량 \(-g_{tt} = 1/g_{rr} = 1 - 2GM/r\)에서는</p>
+      <div class="formula">\[ \sqrt{g^{rr}}\,a_r = \frac{GM}{r^2}\,\frac1{\sqrt{1 - 2GM/r}} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> (나)의 부호를 보자. 땅에 선 사람의 가속도는 아래가 아니라 위쪽이다. 가속되는 것은 떨어지는 사과가 아니라 발바닥을 밀어 올리는 땅에 붙은 사람이다. (다)는 \(r \to 2GM\)에서 끝없이 커진다. 그곳에 멈춰 서 있을 수 있는 로켓은 없다.</p>
+    </div>
+
+    <h3 id="s5-coupling">법칙을 옮기는 규칙</h3>
+    <div class="box def" id="def-minimal-coupling"><div class="box-h">최소 결합</div>
+      <p>특수상대론의 법칙을 관성 좌표에서 지수 식으로 적은 다음, 아래처럼 바꾸어 굽은 시공간의 법칙으로 삼는 것을 <span class="term">최소 결합</span> <span class="en">(minimal coupling)</span>이라 한다. 곡률이 든 항을 따로 더하지 않는다.</p>
+      <div class="formula" id="eq-minimal-coupling-rule">\[ \begin{aligned} \eta_{\mu\nu} &\to g_{\mu\nu} \\ \partial_\mu &\to \nabla_\mu \\ d^4x &\to \sqrt{-g}\;d^4x \end{aligned} \]</div>
+    </div>
+    <p>1차 미분까지만 든 식이면, 바꾼 식은 국소 관성 좌표의 원점에서 \(g = \eta\), \(\Gamma = 0\)이므로 본래의 식이 된다. 양변이 텐서이므로 좌표를 바꾸어도 꼴이 같다. <a href="ch01.html#thm-index-rules">1장</a>이 말한 '공변인 식'이다. 그러므로 <a href="ch03.html#post-equivalence-principle">등가 원리</a>를 만족한다. 이 책이 쓸 법칙을 한자리에 모은다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>법칙</th><th>평평한 시공간</th><th>굽은 시공간</th></tr></thead>
+      <tbody>
+        <tr><td>자유 입자</td><td>\(dU^\mu/d\tau = 0\)</td><td>\(DU^\mu/d\tau = 0\)</td></tr>
+        <tr><td>로런츠 힘</td><td>\(m\,dU^\mu/d\tau = qF^\mu{}_\nu U^\nu\)</td><td>\(m\,DU^\mu/d\tau = qF^\mu{}_\nu U^\nu\)</td></tr>
+        <tr><td>완전 유체</td><td>\((\rho + p)U^\mu U^\nu + p\,\eta^{\mu\nu}\)</td><td>\((\rho + p)U^\mu U^\nu + p\,g^{\mu\nu}\)</td></tr>
+        <tr><td>에너지와 운동량</td><td>\(\partial_\mu T^{\mu\nu} = 0\)</td><td>\(\nabla_\mu T^{\mu\nu} = 0\) (4.6절)</td></tr>
+        <tr><td>스칼라 장</td><td>\((\partial^2 - m^2)\varphi = 0\)</td><td>\((\nabla^2 - m^2)\varphi = 0\) (4.8절)</td></tr>
+        <tr><td>맥스웰 방정식</td><td>\(\partial_\mu F^{\nu\mu} = J^\nu\)</td><td>\(\nabla_\mu F^{\nu\mu} = J^\nu\) (4.8절)</td></tr>
+      </tbody>
+    </table></div>
+    <p>규칙이 정하지 못하는 것도 있다. 첫째, 2차 미분의 순서다. \(\partial_\mu\partial_\nu V^\rho\)에서는 순서가 상관없지만 \(\nabla_\mu\nabla_\nu V^\rho\)와 \(\nabla_\nu\nabla_\mu V^\rho\)는 곡률에 \(V\)를 곱한 만큼 다르다(5장). 그래서 식을 1차 미분으로 적어 놓고 바꾸거나, 작용에서 바꾸고 변분한다. 둘째, 곡률이 든 항이다. 국소 관성 좌표로도 곡률은 지워지지 않으므로, 법칙에 \(R\varphi\) 같은 항을 더해도 평평한 시공간의 식은 그대로다. 그런 항은 실험실이 아주 작으면 드러나지 않을 뿐이다. 더하지 않는다는 것은 등가 원리의 결론이 아니라 가장 단순한 것을 고른 모형의 가정이다. 4.8절과 <a class="ref" href="#prob-conformal-coupling"></a>에서 다시 만난다.</p>
+    <div class="callout tip"><strong>쉼표와 세미콜론</strong><p>문헌에는 \(\partial_\mu V^\nu\)를 \(V^\nu{}_{,\mu}\)로, \(\nabla_\mu V^\nu\)를 \(V^\nu{}_{;\mu}\)로 적는 글이 많다. 미분하는 지수가 맨 뒤에 온다. 최소 결합을 "쉼표를 세미콜론으로"라고 부르는 것은 이 표기에서 온 말이다. 이 책은 \(\partial\)와 \(\nabla\)만 쓴다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.6 -->
+  <section id="s6">
+    <h2>공변 발산과 보존 법칙</h2>
+    <p>별이 무너지지 않는 까닭은 압력이 중력을 받치기 때문이고, 초기 우주에서 복사가 먼지를 앞섰던 까닭은 팽창하는 동안 복사의 에너지 밀도가 더 빨리 줄기 때문이다. 두 이야기는 모두 식 하나 \(\nabla_\mu T^{\mu\nu} = 0\)에서 나온다. 이 식을 쓸 때마다 \(\Gamma\)를 마흔 개 늘어놓을 필요는 없다. 발산에서는 \(\Gamma\)가 한데 모여 \(\sqrt{-g}\) 하나로 줄어든다. 줄어든 꼴은 전하의 보존을 증명하는 데도 쓰인다. 그런데 에너지와 운동량에서는 끝까지 줄어들지 않는 항이 하나 남는다. 이 절은 그 항이 무엇을 뜻하는지, 곧 중력이 있을 때 에너지가 보존된다는 말이 어디까지 맞는지를 본다.</p>
+
+    <h3 id="s6-sqrt">\(\sqrt{-g}\)로 모이는 \(\Gamma\)</h3>
+    <p>발산에 나오는 것은 위와 아래가 축약된 \(\Gamma^\mu_{\mu\lambda}\)뿐이다. 정의에 넣으면 \(\partial_\mu g_{\rho\lambda}\)와 \(\partial_\rho g_{\mu\lambda}\)가 대칭인 \(g^{\mu\rho}\)와 곱해져 지워진다.</p>
+    <div class="formula" id="eq-contracted-christoffel">\[ \begin{aligned} \Gamma^\mu_{\mu\lambda} &= \tfrac12\,g^{\mu\rho}\,\partial_\lambda g_{\mu\rho} \\ &= \partial_\lambda\ln\sqrt{-g} \end{aligned} \]</div>
+    <p>둘째 등호는 행렬식의 미분 \(\partial_\lambda g = g\,g^{\mu\rho}\partial_\lambda g_{\mu\rho}\)이다. 이것을 \(\nabla_\mu V^\mu = \partial_\mu V^\mu + \Gamma^\mu_{\mu\lambda}V^\lambda\)에 넣고 곱의 미분을 거꾸로 쓰면 다음을 얻는다.</p>
+    <div class="formula" id="eq-divergence-sqrt-g">\[ \nabla_\mu V^\mu = \frac1{\sqrt{-g}}\,\partial_\mu\big(\sqrt{-g}\,V^\mu\big) \]</div>
+    <p><a href="../../math-phys/chapters/ch22.html#thm-covariant-divergence">학부 22장의 발산 공식</a>과 같은 꼴이고 \(\sqrt g\)가 \(\sqrt{-g}\)로 바뀌었다. 지수가 둘이면 둘째 지수의 \(\Gamma\)가 하나 더 붙는다. 반대칭인 \(F^{\nu\mu}\)에서는 \(\Gamma^\nu_{\mu\lambda}F^{\lambda\mu}\)가 대칭과 반대칭의 곱이라 0이고, 대칭인 \(T^{\mu\nu}\)에서는 남는다.</p>
+    <div class="formula" id="eq-divergence-two-index">\[ \begin{aligned} \nabla_\mu F^{\nu\mu} &= \frac1{\sqrt{-g}}\,\partial_\mu\big(\sqrt{-g}\,F^{\nu\mu}\big) \\ \nabla_\mu T^{\mu\nu} &= \frac1{\sqrt{-g}}\,\partial_\mu\big(\sqrt{-g}\,T^{\mu\nu}\big) \\ &\quad + \Gamma^\nu_{\mu\lambda}T^{\mu\lambda} \end{aligned} \]</div>
+
+    <h3 id="s6-charge">벡터의 보존: 전하가 남는다</h3>
+    <p>\(\nabla_\mu J^\mu = 0\)이면 \(\partial_\mu(\sqrt{-g}\,J^\mu) = 0\)이다. 시각 \(t\)가 일정한 면에서 적분하면</p>
+    <div class="formula" id="eq-curved-charge">\[ Q = \int\sqrt{-g}\,J^t\,d^3x,\;\; \frac{dQ}{dt} = 0 \]</div>
+    <p>이다. 버린 것은 공간의 먼 경계를 지나는 \(\sqrt{-g}\,J^i\)이고, 시각마다 \(J^\mu\)가 공간의 유계인 영역 밖에서 0이면 없다. 계량이 시간에 따라 아무렇게나 변해도 전하는 보존된다. 은하의 수처럼 없어지지 않는 것을 세는 흐름이면 모두 마찬가지다.</p>
+
+    <h3 id="s6-energy">에너지와 운동량: 남는 항</h3>
+    <div class="formula" id="eq-curved-stress-energy-conservation">\[ \nabla_\mu T^{\mu\nu} = 0 \]</div>
+    <p>국소 관성계마다 에너지와 운동량이 보존된다는 말이다. 식 <a class="ref" href="#eq-divergence-two-index"></a>의 마지막 항 때문에 이것은 \(\partial_\mu(\cdots) = 0\)의 꼴이 아니고, 더해서 보존되는 양을 바로 주지 않는다. 남는 항의 뜻은 약한 중력장에서 보인다. 느린 물질은 \(T^{tt} = \rho\)가 으뜸이므로 \(\nu = i\)에서</p>
+    <div class="formula">\[ \partial_\mu\big(\sqrt{-g}\,T^{\mu i}\big) \approx -\Gamma^i_{tt}\,T^{tt} = -\rho\,\partial_i\Phi \]</div>
+    <p>다. 오른쪽은 단위 부피에 걸리는 뉴턴의 중력이다. 좌표로 적은 물질의 운동량은 중력과 주고받는 만큼 변한다. 국소 관성계에서는 \(\Gamma = 0\)이라 그 항이 사라진다. 그래서 계량과 그 1차 미분만으로는 중력의 에너지가 "여기에 얼마 있다"고 말하는 텐서를 만들 수 없다. 한 점에서는 언제나 지울 수 있기 때문이다. 13장은 이 문제를 안고 중력파의 에너지를 잰다.</p>
+    <p>먼지 \(T^{\mu\nu} = \rho U^\mu U^\nu\)를 넣으면 \(U^\nu\nabla_\mu(\rho U^\mu) + \rho U^\mu\nabla_\mu U^\nu = 0\)이다. \(U_\nu\nabla_\mu U^\nu = 0\)이므로 \(U_\nu\)를 곱하면 \(\nabla_\mu(\rho U^\mu) = 0\)이고, 이것을 지우고 남는 것은 \(\rho\,DU^\nu/d\tau = 0\)이다. 먼지는 측지선을 따라 움직인다. 자유 낙하를 두 번째 길로 얻었다. 압력이 있으면 사정이 다르다. <a href="ch02.html#thm-relativistic-fluid-equations">2장의 유체 방정식</a>을 최소 결합으로 옮기면 \((\rho + p)a_\mu = -P_\mu{}^\nu\partial_\nu p\)이고, 멈춘 유체에서는 식 <a class="ref" href="#eq-static-observer-acceleration"></a>에 따라 다음과 같다.</p>
+    <div class="formula" id="eq-static-fluid-equilibrium">\[ \partial_ip = -(\rho + p)\,\partial_i\ln\sqrt{-g_{tt}} \]</div>
+    <p>별의 평형이 이 식에서 시작한다(9장). 약한 중력장에서 \(p \ll \rho\)이면 \(\partial_ip = -\rho\,\partial_i\Phi\), 잠수부가 쓰는 식이다. 복사라면 \(\rho = 3p\)를 넣어 \(p\,(-g_{tt})^2\)이 일정하다는 것을 얻는다. \(p\)는 온도의 네제곱에 비례하므로 (온도)\(\times\sqrt{-g_{tt}}\)가 일정하다. 평형인 복사는 깊은 곳이 더 뜨겁다. <a href="ch02.html#ex-accelerated-fluid-column">2장의 가속하는 유체 기둥</a>이 이것의 예였다.</p>
+
+    <div class="box ex" id="ex-expanding-fluid-energy"><div class="box-h">팽창하는 우주의 먼지, 복사, 진공 에너지</div>
+      <p>평평한 우주의 물질을 은하와 함께 움직이는 완전 유체로 본다(우주 원리를 받아들인 모형이다). \(\nabla_\mu T^{\mu t} = 0\)에서 \(\rho\)의 식을 구하고, \(p = w\rho\)일 때 \(a\)가 지금의 \(\tfrac14\)이던 때의 에너지 밀도를 구하라.</p>
+      <p><b>풀이.</b> \(U^\mu = (1, 0, 0, 0)\)이므로 \(T^{tt} = \rho\), \(T^{ij} = pg^{ij} = (p/a^2)\,\delta^{ij}\)다. \(\sqrt{-g} = a^3\)이고 <a class="ref" href="#calc-flrw-christoffel"></a>에서 \(\Gamma^t_{ij} = a\dot a\,\delta_{ij}\)이므로</p>
+      <div class="formula" id="eq-expanding-fluid-energy">\[ \begin{aligned} 0 &= \frac1{a^3}\frac{d}{dt}(a^3\rho) + 3\,\frac{\dot a}a\,p \\ &= \dot\rho + 3\,\frac{\dot a}a\,(\rho + p) \end{aligned} \]</div>
+      <p>다. \(p = w\rho\)이면 \(\rho \propto a^{-3(1 + w)}\)이다. \(a = \tfrac14\)에서 먼지(\(w = 0\))는 \(4^3 = 64\)배, 복사(\(w = \tfrac13\))는 \(4^4 = 256\)배, 진공 에너지(\(w = -1\))는 1배였다.</p>
+      <p><b>확인.</b> 첫 줄에 \(a^3\)을 곱하면 \(d(a^3\rho) = -p\,d(a^3)\), 늘어난 부피만큼 일을 한 기체의 식이다. 먼지의 64배는 <a class="ref" href="#ex-expanding-universe-reading"></a>에서 센 은하의 수와 같다.</p>
+      <p><b>어디에 쓰이나.</b> 복사의 \(a^3\rho\)는 \(1/a\)로 준다. 그 에너지가 어디로 갔는지 묻고 싶어지지만, 압력이 밀어낼 바깥이 없는 우주에서 그것을 받은 곳은 없다. \(\nabla_\mu T^{\mu\nu} = 0\)은 에너지의 총합이 일정하다고 말한 적이 없다. 총합이 일정하려면 대칭이 하나 더 있어야 한다. 다음 절이 그 이야기다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 4.7 -->
+  <section id="s7">
+    <h2>대칭과 보존량</h2>
+    <p>탑 꼭대기에서 보낸 빛은 바닥에서 조금 더 푸르게 보이고, 먼 은하에서 온 빛은 붉게 보인다. 측지선 방정식 넷을 적분하면 둘 다 구할 수 있지만 그렇게 하는 사람은 없다. 탑의 둘레는 시간이 가도 변하지 않고 우주는 어디로 옮겨 보아도 같다. 그런 대칭이 있으면 적분하지 않아도 일정한 수가 하나씩 나온다. 2장은 민코프스키 시공간의 대칭 열 개에서 보존량 열 개를 얻었다. 굽은 시공간에는 대칭이 그보다 적고, 하나도 없을 수도 있다. 이 절은 남아 있는 대칭마다 보존량을 얻고, 그것으로 적색편이와 떨어지는 물체의 속도를 한 줄에 구한다.</p>
+
+    <p>계량을 바꾸지 않는 방향을 적은 것이 <a href="../../math-phys-grad/chapters/ch06.html#def-killing-vector">킬링 벡터</a> \(\xi^\mu\)다. 조건은 <a href="../../math-phys-grad/chapters/ch08.html#eq-killing-covariant">대학원 수리 8장의 킬링 방정식</a> \(\nabla_\mu\xi_\nu + \nabla_\nu\xi_\mu = 0\)이다. 가장 흔한 경우는 눈으로 찾는다. 계량의 성분에 어떤 좌표 \(x^\sigma\)가 나오지 않으면 그 방향의 \(\partial_\sigma\)가 킬링 벡터다.</p>
+    <div class="box thm" id="thm-killing-conserved-quantity"><div class="box-h">킬링 벡터와 보존량</div>
+      <p>\(\xi^\mu\)가 킬링 벡터라 하자. (가) 운동량 \(p^\mu = mU^\mu\)으로 자유 낙하하는 입자에서 \(p_\mu\xi^\mu\)는 세계선을 따라 일정하다. 빛꼴 측지선에서는 아핀 매개변수로 \(k^\mu = dx^\mu/d\lambda\)라 할 때 \(k_\mu\xi^\mu\)가 일정하다. (나) \(T^{\mu\nu}\)가 대칭이고 \(\nabla_\mu T^{\mu\nu} = 0\)이면 \(J^\mu = T^{\mu\nu}\xi_\nu\)는 \(\nabla_\mu J^\mu = 0\)을 따른다.</p>
+    </div>
+    <p><b>증명.</b> (가) 측지선을 따라 \(p^\mu\nabla_\mu p^\nu = 0\)이다. 곱의 미분 규칙을 쓰면 다음과 같다.</p>
+    <div class="formula" id="eq-killing-conserved-quantity">\[ \begin{aligned} m\,\frac{d}{d\tau}(p_\nu\xi^\nu) &= p^\mu\nabla_\mu(p^\nu\xi_\nu) \\ &= p^\mu p^\nu\,\nabla_\mu\xi_\nu = 0 \end{aligned} \]</div>
+    <p>\(p^\mu p^\nu\)는 대칭이고 \(\nabla_\mu\xi_\nu\)는 킬링 방정식에 따라 반대칭이라 축약하면 0이다. 빛꼴에서도 \(k\)로 바꾸면 같다. (나) \(\nabla_\mu(T^{\mu\nu}\xi_\nu) = (\nabla_\mu T^{\mu\nu})\xi_\nu + T^{\mu\nu}\nabla_\mu\xi_\nu\)에서 첫 항은 보존 법칙으로, 둘째 항은 대칭과 반대칭의 축약으로 0이다. ∎</p>
+    <p>(가)는 식 <a class="ref" href="#eq-geodesic-lowered"></a>에서 오른쪽이 0이 되는 경우를 좌표 없이 적은 것이다. (나)와 식 <a class="ref" href="#eq-curved-charge"></a>을 합하면 대칭 하나마다 물질 전체의 보존량 \(\int\sqrt{-g}\,T^{t\nu}\xi_\nu\,d^3x\)가 하나씩 생긴다. 앞 절에서 에너지의 총합이 없다고 한 우주는 시간을 옮기는 대칭이 없는 우주다.</p>
+
+    <h3 id="s7-static">정적인 시공간의 에너지와 적색편이</h3>
+    <p>계량에 \(t\)가 없고 \(g_{ti} = 0\)이면 \(\xi = \partial_t\)이고 보존량은 \(E = -p_t\)다. 멈춰 선 관측자의 4-속도는 \(U^\mu = \xi^\mu/\sqrt{-g_{tt}}\)이므로, 그가 재는 에너지는 \(E\)와 다르다.</p>
+    <div class="formula" id="eq-static-observer-energy">\[ E_{\text{관측}} = -p_\mu U^\mu = \frac E{\sqrt{-g_{tt}}} \]</div>
+    <p>빛이면 \(p^\mu\)를 \(k^\mu\)로 바꾼다. 빛이 1에서 2로 가는 동안 \(E\)가 그대로이므로 두 관측자가 재는 각진동수의 비가 바로 나온다.</p>
+    <div class="formula" id="eq-static-observer-redshift">\[ \frac{\omega_2}{\omega_1} = \sqrt{\frac{g_{tt}(1)}{g_{tt}(2)}} \]</div>
+    <p>빛의 길도, 중간의 계량도 필요 없다. 약한 중력장이면 \(\omega_2/\omega_1 \approx 1 + \Phi_1 - \Phi_2\)이고 <a href="ch03.html#eq-gravitational-redshift-weak">3장의 중력 적색편이</a>가 된다. 물체에 대해서는 \(v\)와 \(\Phi\)가 작을 때 \(E \approx m + \tfrac12mv^2 + m\Phi\)다. 뉴턴 역학의 위치 에너지는 멈춘 관측자의 시계와 먼 곳의 시계가 다르게 간다는 사실에서 나왔다.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 350" role="img" style="max-width:640px;margin:0 auto" aria-label="정적인 시공간에서 바닥의 시계가 잇달아 보낸 두 빛의 세계선. 둘째는 첫째를 시간 쪽으로 그대로 옮긴 것이라 두 층에서 좌표 시간의 간격이 같지만, 바닥의 시계는 두 칸, 위층의 시계는 네 칸을 센다"><defs><marker id="f0405-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="84" y1="310" x2="436" y2="310" class="s-line" marker-end="url(#f0405-b)"/><line x1="96" y1="322" x2="96" y2="24" class="s-line" marker-end="url(#f0405-b)"/><line x1="96" y1="310" x2="96" y2="40.2" class="s-line" style="stroke-width:2.6"/><line x1="346" y1="310" x2="346" y2="40.2" class="s-line" style="stroke-width:2.6"/><line x1="90" y1="310" x2="102" y2="310" class="s-line" style="stroke-width:1.6"/><line x1="90" y1="262.5" x2="102" y2="262.5" class="s-line" style="stroke-width:1.6"/><line x1="90" y1="215" x2="102" y2="215" class="s-line" style="stroke-width:1.6"/><line x1="90" y1="167.5" x2="102" y2="167.5" class="s-line" style="stroke-width:1.6"/><line x1="90" y1="120" x2="102" y2="120" class="s-line" style="stroke-width:1.6"/><line x1="90" y1="72.5" x2="102" y2="72.5" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="310" x2="352" y2="310" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="286.2" x2="352" y2="286.2" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="262.5" x2="352" y2="262.5" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="238.8" x2="352" y2="238.8" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="215" x2="352" y2="215" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="191.2" x2="352" y2="191.2" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="167.5" x2="352" y2="167.5" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="143.8" x2="352" y2="143.8" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="120" x2="352" y2="120" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="96.2" x2="352" y2="96.2" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="72.5" x2="352" y2="72.5" class="s-line" style="stroke-width:1.6"/><line x1="340" y1="48.8" x2="352" y2="48.8" class="s-line" style="stroke-width:1.6"/><path d="M96,310 L102.4,305.2 L108.8,300.5 L115.2,295.9 L121.6,291.4 L128.1,287.1 L134.5,282.8 L140.9,278.6 L147.3,274.5 L153.7,270.5 L160.1,266.6 L166.5,262.8 L172.9,259 L179.3,255.3 L185.7,251.7 L192.2,248.2 L198.6,244.7 L205,241.3 L211.4,237.9 L217.8,234.6 L224.2,231.3 L230.6,228.2 L237,225 L243.4,221.9 L249.8,218.9 L256.3,215.9 L262.7,212.9 L269.1,210 L275.5,207.2 L281.9,204.4 L288.3,201.6 L294.7,198.9 L301.1,196.2 L307.5,193.5 L313.9,190.9 L320.4,188.3 L326.8,185.8 L333.2,183.2 L339.6,180.8 L346,178.3" class="s-acc" style="stroke-width:2.6"/><circle cx="96" cy="310" r="4.4" class="f-acc"/><circle cx="346" cy="178.3" r="4.4" class="f-acc"/><path d="M96,215 L102.4,210.2 L108.8,205.5 L115.2,200.9 L121.6,196.4 L128.1,192.1 L134.5,187.8 L140.9,183.6 L147.3,179.5 L153.7,175.5 L160.1,171.6 L166.5,167.8 L172.9,164 L179.3,160.3 L185.7,156.7 L192.2,153.2 L198.6,149.7 L205,146.3 L211.4,142.9 L217.8,139.6 L224.2,136.3 L230.6,133.2 L237,130 L243.4,126.9 L249.8,123.9 L256.3,120.9 L262.7,117.9 L269.1,115 L275.5,112.2 L281.9,109.4 L288.3,106.6 L294.7,103.9 L301.1,101.2 L307.5,98.5 L313.9,95.9 L320.4,93.3 L326.8,90.8 L333.2,88.2 L339.6,85.8 L346,83.3" class="s-acc" style="stroke-width:2.6"/><circle cx="96" cy="215" r="4.4" class="f-acc"/><circle cx="346" cy="83.3" r="4.4" class="f-acc"/><line x1="78" y1="310" x2="78" y2="215" class="s-acc2" style="stroke-width:1.8"/><line x1="74" y1="310" x2="82" y2="310" class="s-acc2" style="stroke-width:1.8"/><line x1="74" y1="215" x2="82" y2="215" class="s-acc2" style="stroke-width:1.8"/><text x="70" y="266.5" class="t" text-anchor="end">두 칸</text><line x1="366" y1="178.3" x2="366" y2="83.3" class="s-acc2" style="stroke-width:1.8"/><line x1="362" y1="178.3" x2="370" y2="178.3" class="s-acc2" style="stroke-width:1.8"/><line x1="362" y1="83.3" x2="370" y2="83.3" class="s-acc2" style="stroke-width:1.8"/><text x="375" y="134.8" class="t" text-anchor="start">네 칸</text><text x="436" y="327" class="t" text-anchor="end">높이</text><text x="86" y="34" class="t-math" text-anchor="end"><tspan font-style="italic">t</tspan></text><text x="96" y="338" class="t-dim" text-anchor="middle">바닥</text><text x="346" y="327" class="t-dim" text-anchor="middle">위층</text><g style="paint-order:stroke;stroke:var(--bg-elev);stroke-width:4;stroke-linejoin:round"><text x="229" y="245" class="t-acc">첫 빛</text><text x="213" y="132" class="t-acc" text-anchor="end">둘째 빛</text></g></svg>
+      <figcaption><b>그림 4-5.</b> 정적인 시공간에서 바닥의 시계가 두 번 보낸 빛. 계량은 \(g_{\mathrm n} = 1\)로 둔 린들러 계량이고 바닥은 \(\tilde x = 0\), 위층은 \(\tilde x = 1\)이다. 둘째 세계선은 첫째를 \(t\)쪽으로 그대로 옮긴 것이라 두 층에서 \(\Delta t\)가 같다. 눈금은 그 층의 시계가 간 고유 시간이다. 바닥에서 두 칸 만에 보낸 것을 위층은 네 칸 만에 받으므로 진동수는 반이 된다.</figcaption>
+    </figure>
+
+    <div class="box ex" id="ex-fall-from-rest-far-away"><div class="box-h">멀리서 놓은 물체가 지나가는 속도</div>
+      <p>멀리서 \(g_{tt} \to -1\)인 정적 시공간에서, 아주 먼 곳에 가만히 놓은 물체가 \(g_{tt}\)인 곳에 멈춰 선 관측자 옆을 지난다. 그가 재는 속도는? 태양의 표면에 넣어라.</p>
+      <p><b>풀이.</b> 처음에 \(E = m\)이고 그대로 남는다. 관측자가 재는 에너지는 \(m/\sqrt{1 - v^2}\)이므로 식 <a class="ref" href="#eq-static-observer-energy"></a>에서</p>
+      <div class="formula" id="eq-fall-speed-static">\[ v^2 = 1 + g_{tt} \]</div>
+      <p>이다. 별의 바깥에서 \(g_{tt} = -(1 - 2GM/r)\)(9장)이면 \(v^2 = 2GM/r\)이다. \(c\)를 되살려도 \(v = \sqrt{2GM/r}\)이고, 태양의 \(GM_\odot = 1.3271\times10^{20}\) m³/s², \(R_\odot = 6.957\times10^8\) m를 넣으면 617.7 km/s다.</p>
+      <p><b>확인.</b> 뉴턴의 탈출 속도와 글자까지 같다. 여기서 \(v\)는 그 자리에 선 관측자가 자기 자와 시계로 잰 속도이고, 좌표의 비 \(dr/dt\)는 이것과 다르다. 지평선 \(r = 2GM\)에 다가가면 \(v \to 1\)이다.</p>
+    </div>
+
+    <div class="box ex" id="ex-expanding-photon-momentum"><div class="box-h">팽창하는 우주를 건너는 빛과 양성자</div>
+      <p>평평한 우주에서 자유 낙하하는 입자가 은하에 대해 재어지는 운동량은 어떻게 변하는가? \(a\)가 \(\tfrac14\)에서 1로 커지는 동안 (가) 빛의 파장과 (나) 처음 속력이 \(\tfrac35\)이던 양성자의 속력을 구하라.</p>
+      <p><b>풀이.</b> 계량에 \(x\)가 없으므로 \(p_x = a^2p^x\)가 일정하다. \(x\)쪽으로 가는 입자를 은하의 관측자가 재면 운동량은 \(\lvert p\rvert = \sqrt{g_{xx}}\,\lvert p^x\rvert = a\,\lvert p^x\rvert\)이므로</p>
+      <div class="formula" id="eq-momentum-redshift">\[ \lvert p\rvert \propto \frac1a \]</div>
+      <p>이다. (가) 빛은 \(\lvert p\rvert = \omega\)이므로 진동수가 \(\tfrac14\), 파장이 4배다. (나) 처음 운동량은 \(\tfrac35m/\tfrac45 = \tfrac34m\)이고 \(\tfrac14\)배 하면 \(0.1875\,m\)이다. 속력은 \(0.1875/\sqrt{1 + 0.1875^2} = 0.1843\)이다.</p>
+      <p><b>확인.</b> 느린 입자는 \(v \propto 1/a\), 빛은 늘 속력 1에 파장만 \(a\)에 비례한다. 복사의 에너지 밀도가 \(a^{-4}\)인 것은 수가 \(a^{-3}\), 하나의 에너지가 \(a^{-1}\)이기 때문이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\partial_t\)는 킬링 벡터가 아니므로 \(E = -p_t\)는 보존되지 않는다. 빛이 잃은 에너지를 찾을 곳이 없는 까닭이 이것이다. 이 적색편이를 거리를 재는 데 쓰는 것이 11장의 <a href="ch11.html#eq-cosmological-redshift">우주론적 적색편이</a>다.</p>
+    </div>
+    <div class="callout warn"><strong>보존되는 것과 재는 것</strong><p>\(E = -p_t\)는 일정하지만 아무도 그 자리에서 재지 않는다. \(E_{\text{관측}}\)은 재는 값이지만 자리마다 다르다. \(g_{tt} = -1\)인 먼 곳에 선 관측자에게서만 둘이 같다. \(E\)를 "먼 곳에서 잰 에너지"라고 읽는 것은 그래서다. \(p_t\)와 \(p^t\)도 다르다. \(E = -p_t = -g_{tt}\,p^t\)다.</p></div>
+  </section>
+
+  <!-- ============================================================ 4.8 -->
+  <section id="s8">
+    <h2>굽은 시공간의 스칼라 장과 맥스웰 방정식</h2>
+    <p>펄서의 자기장은 질량이 태양만 한 별의 강한 중력 속에 있고, 우리가 보는 마이크로파 배경은 우주가 천 배 넘게 늘어나는 동안 그 위를 건너온 전자기파다. 둘 다 평평한 시공간의 맥스웰 방정식을 그대로 쓸 수는 없다. 스칼라 장도 그렇다. 우주론의 급팽창 모형도, 이 책 다음에 올 점근적 안전성의 계산도 굽은 시공간 위의 스칼라 장에서 시작한다. 입자를 옮길 때는 미분 하나를 바꾸면 되었지만 장의 방정식에는 2차 미분이 들어 있어 4.5절의 경고가 걸린다. 그래서 작용을 먼저 옮기고 변분한다. 이 절은 두 방정식을 얻고, 어디에 계량이 들어가고 어디에는 들어가지 않는지를 가려낸다.</p>
+
+    <h3 id="s8-scalar">스칼라 장</h3>
+    <p>스칼라 장은 \(\varphi\)로 적는다. \(\phi\)는 방위각, \(\Phi\)는 뉴턴 퍼텐셜이다. 대학원 수리 18장은 같은 것을 \(\phi\)로 적었다. 평평한 시공간의 작용에 식 <a class="ref" href="#eq-minimal-coupling-rule"></a>를 쓰면 다음과 같다. 스칼라의 1차 미분은 \(\nabla_\mu\varphi = \partial_\mu\varphi\)라 \(\Gamma\)가 나오지 않는다.</p>
+    <div class="formula" id="eq-curved-scalar-action">\[ \begin{aligned} S = -\tfrac12\int d^4x\,\sqrt{-g}\,\big(&g^{\mu\nu}\partial_\mu\varphi\,\partial_\nu\varphi \\ &+ m^2\varphi^2\big) \end{aligned} \]<div class="where">고전 장에서 \(m\)은 길이의 역수다. 양자론에서 입자의 질량이 \(m\)이면 \(mc/\hbar\)가 그 값이다.</div></div>
+    <p><b>유도.</b> \(\varphi \to \varphi + \delta\varphi\)에서 1차 항을 모으고 부분 적분한다.</p>
+    <div class="formula">\[ \begin{aligned} \delta S &= -\int d^4x\,\sqrt{-g}\,\big(g^{\mu\nu}\partial_\nu\varphi\,\partial_\mu\delta\varphi + m^2\varphi\,\delta\varphi\big) \\ &= \int d^4x\,\big[\partial_\mu(\sqrt{-g}\,g^{\mu\nu}\partial_\nu\varphi) \\ &\quad - \sqrt{-g}\,m^2\varphi\big]\delta\varphi \end{aligned} \]</div>
+    <p>버린 것은 전미분 \(-\partial_\mu(\sqrt{-g}\,g^{\mu\nu}\partial_\nu\varphi\,\delta\varphi)\)의 적분, 곧 경계 항이고, 경계에서 \(\delta\varphi = 0\)이면 0이다. 안쪽의 \(\delta\varphi\)는 마음대로이므로 \(\sqrt{-g}\)로 나누어</p>
+    <div class="formula" id="eq-curved-klein-gordon">\[ \begin{aligned} (\nabla^2 - m^2)\,\varphi &= 0 \\ \nabla^2\varphi &= \frac1{\sqrt{-g}}\,\partial_\mu\big(\sqrt{-g}\,g^{\mu\nu}\,\partial_\nu\varphi\big) \end{aligned} \]</div>
+    <p>을 얻는다. ∎</p>
+    <p>둘째 줄은 \(V^\mu = g^{\mu\nu}\partial_\nu\varphi\)에 식 <a class="ref" href="#eq-divergence-sqrt-g"></a>를 쓴 것이므로 \(\nabla^2 = g^{\mu\nu}\nabla_\mu\nabla_\nu\)다. 평평하면 <a href="ch01.html#ex-klein-gordon-signature">1장의 클라인-고든 방정식</a>으로 돌아간다. 스칼라에서는 \(\nabla_\mu\partial_\nu\varphi\)가 \(\mu\), \(\nu\)에 대해 대칭이라 2차 미분의 순서가 문제되지 않는다.</p>
+
+    <div class="box ex" id="ex-scalar-expanding-universe"><div class="box-h">팽창하는 우주에서 떠는 스칼라 장</div>
+      <p>평평한 우주에서 공간으로 고른 장 \(\varphi(t)\)의 방정식을 구하고, \(a \propto t^{2/3}\)일 때 풀어라. 에너지 밀도는 \(a\)에 어떻게 기대는가? 장이 우주의 팽창에 주는 영향은 무시한다.</p>
+      <p><b>풀이.</b> \(\sqrt{-g} = a^3\), \(g^{tt} = -1\)이므로 \(\nabla^2\varphi = -a^{-3}\,d(a^3\dot\varphi)/dt\)이고</p>
+      <div class="formula" id="eq-scalar-expanding-universe">\[ \ddot\varphi + 3\,\frac{\dot a}a\,\dot\varphi + m^2\varphi = 0 \]</div>
+      <p>이다. 팽창은 마찰처럼 들어간다. \(a \propto t^{2/3}\)이면 마찰의 계수는 \(2/t\)다. \(\varphi = u/t\)로 놓으면 \(\ddot u + m^2u = 0\)이 되어, 처음에 유한한 해는 \(\varphi = \varphi_0\sin(mt)/(mt)\)이다.</p>
+      <p>\(mt \gg 1\)이면 에너지 밀도 \(\rho = \tfrac12\dot\varphi^2 + \tfrac12m^2\varphi^2\)은 \(\varphi_0^2/(2t^2)\)이고 \(a^{-3}\)에 비례한다. 버린 항은 \(1/(mt)\)배다.</p>
+      <p><b>확인.</b> 압력 \(\tfrac12\dot\varphi^2 - \tfrac12m^2\varphi^2\)(<a href="ch02.html#prob-scalar-field-as-fluid">2장의 유체로 본 스칼라 장</a>)은 한 주기 평균이 0이다. \(w = 0\)인 먼지의 \(a^{-3}\)(<a class="ref" href="#ex-expanding-fluid-energy"></a>)과 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> 무겁고 고르게 떠는 장은 멀리서 보면 먼지다. 액시온 같은 장을 암흑 물질의 후보로 드는 까닭이 이것이다. \(mt \ll 1\)일 때는 마찰이 커서 장이 거의 멈춰 있다.</p>
+    </div>
+
+    <h3 id="s8-maxwell">맥스웰 방정식</h3>
+    <p>전자기장에서는 퍼텐셜 \(A_\mu\)의 2차 미분을 바꾸지 않고, \(F_{\mu\nu}\)의 1차 미분으로 적은 <a href="../../em-grad/chapters/ch16.html#eq-maxwell-natural">전자기학 16장의 맥스웰 방정식</a>을 바꾼다. 먼저 \(F_{\mu\nu} = \nabla_\mu A_\nu - \nabla_\nu A_\mu\)에서는 대칭인 \(\Gamma\)가 지워져 \(F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu\) 그대로다. 식 <a class="ref" href="#eq-divergence-two-index"></a>를 쓰면</p>
+    <div class="formula" id="eq-curved-maxwell-equations">\[ \begin{aligned} \frac1{\sqrt{-g}}\,\partial_\mu\big(\sqrt{-g}\,F^{\nu\mu}\big) &= J^\nu \\ \partial_\lambda F_{\mu\nu} + \partial_\mu F_{\nu\lambda} + \partial_\nu F_{\lambda\mu} &= 0 \end{aligned} \]<div class="where">첫 줄은 \(\nabla_\mu F^{\nu\mu} = J^\nu\). \(F^{\nu\mu} = g^{\nu\alpha}g^{\mu\beta}F_{\alpha\beta}\)</div></div>
+    <p>다. 둘째 줄에서도 \(\nabla\)의 \(\Gamma\)가 모두 지워졌다. 이 줄에는 계량이 아예 없다. <a href="../../em-grad/chapters/ch12.html#def-field-strength-tensor">전자기학 12장</a>과 <a href="../../math-phys-grad/chapters/ch07.html#thm-maxwell-forms">대학원 수리 7장의 형식 표현</a>으로 말하면 \(F = \mathrm dA\), \(\mathrm dF = 0\)이고, 외미분은 계량을 모른다. 자기력선이 끊기지 않는다는 것과 패러데이의 법칙은 시공간이 어떻게 굽어도 그대로다. 중력은 첫 줄에서 지수를 올리는 \(g^{\nu\alpha}g^{\mu\beta}\)와 \(\sqrt{-g}\)로만 들어온다. 중력장은 전자기장에게 굴절률이 자리마다 다른 매질처럼 보인다(<a class="ref" href="#prob-weak-field-light-speed"></a>).</p>
+    <p>전하의 보존도 남는다. 첫 줄에 \(\sqrt{-g}\)를 곱하고 \(\partial_\nu\)로 미분하면 왼쪽은 반대칭 \(F^{\nu\mu}\)와 대칭 \(\partial_\nu\partial_\mu\)의 축약이라 0이므로, \(\partial_\nu(\sqrt{-g}\,J^\nu) = 0\)이다.</p>
+
+    <div class="box ex" id="ex-maxwell-expanding-universe"><div class="box-h">팽창하는 우주의 전자기파</div>
+      <p>평평한 우주의 시간을 \(dt = a\,du\)인 <span class="term">등각 시간</span> <span class="en">(conformal time)</span> \(u\)로 바꾸면 \(ds^2 = a^2(-du^2 + d\mathbf x^2)\)이다. 전하가 없을 때 맥스웰 방정식은 어떻게 되는가? 은하의 관측자가 재는 에너지 밀도는?</p>
+      <p><b>풀이.</b> \(\sqrt{-g} = a^4\)이고 \(g^{\mu\nu} = a^{-2}\eta^{\mu\nu}\)이므로</p>
+      <div class="formula" id="eq-maxwell-conformal">\[ \sqrt{-g}\,F^{\nu\mu} = a^{4 - 2 - 2}\,\eta^{\nu\alpha}\eta^{\mu\beta}F_{\alpha\beta} \]</div>
+      <p>에서 \(a\)가 모두 지워진다. \((u, \mathbf x)\)로 적은 방정식은 평평한 시공간의 것과 같고, 해 \(F_{\alpha\beta}\)는 \(e^{i(\mathbf k\cdot\mathbf x - ku)}\) 꼴의 평면파다. 은하의 관측자는 시간과 길이를 \(a\,du\), \(a\,dx\)로 재므로 그가 재는 전기장은 \(F_{iu}/a^2\)이다. 장이 \(a^{-2}\)이면 에너지 밀도는 \(a^{-4}\)에 비례한다.</p>
+      <p><b>확인.</b> 재는 파장은 \(a\cdot2\pi/k\)로 \(a\)에 비례하고, <a class="ref" href="#ex-expanding-photon-momentum"></a>와 같다. \(a^{-4}\)은 <a class="ref" href="#ex-expanding-fluid-energy"></a>의 \(w = \tfrac13\)이다. 빛의 입자, 유체, 장의 세 계산이 모두 만난다.</p>
+      <p><b>어디에 쓰이나.</b> \(a\)의 지수가 지워지는 것은 4차원이라서다. \(d\)차원에서는 \(a^{d - 4}\)이 남는다. 질량 없는 스칼라 장은 4차원에서도 이렇게 되지 않는다. 무엇을 더해야 되는지가 <a class="ref" href="#prob-conformal-coupling"></a>이다.</p>
+    </div>
+
+    <h3 id="s8-ray">빛은 왜 빛꼴 측지선을 따라가는가</h3>
+    <p>4.3절에서 미룬 것을 갚는다. 파장이 계량이 변하는 거리보다 훨씬 짧은 빛을 \(A_\mu = C_\mu e^{i\theta}\)로 적자. \(k_\mu = \partial_\mu\theta\)는 크고 \(C_\mu\)와 \(k_\mu\)는 천천히 변한다. \(J = 0\)인 첫 줄에서 \(k\)의 2차 항만 남기면 \(k_\mu(k^\nu C^\mu - k^\mu C^\nu) = 0\)이다. \(k_\mu k^\mu \neq 0\)이면 \(C^\nu\)가 \(k^\nu\)에 비례해 \(F_{\mu\nu} = 0\)이므로, 빛이 있으려면</p>
+    <div class="formula" id="eq-geometric-optics-null">\[ \begin{aligned} k_\mu k^\mu &= 0 \\ k^\mu\nabla_\mu k_\nu &= 0 \end{aligned} \]</div>
+    <p>이다. 둘째 줄은 첫 줄을 미분한 것이다. \(0 = \tfrac12\nabla_\nu(k_\mu k^\mu) = k^\mu\nabla_\nu k_\mu\)이고, \(k_\mu\)가 기울기라 \(\nabla_\nu k_\mu = \nabla_\mu k_\nu\)다. 그러므로 \(k^\mu = dx^\mu/d\lambda\)를 따라간 곡선은 아핀 매개변수로 적은 빛꼴 측지선이다. 버린 항은 (파장)/(계량이나 진폭이 변하는 거리)의 크기다. 질량 없는 스칼라 장에서도 같은 결과가 나온다.</p>
+
+    <div class="callout deep" data-later="asymptotic-safety"><strong>작용에 더할 수 있는 항 \(\xi R\varphi^2\)</strong><p>식 <a class="ref" href="#eq-curved-scalar-action"></a>에 \(-\tfrac12\xi R\varphi^2\)을 더하면 방정식은 \((\nabla^2 - m^2 - \xi R)\varphi = 0\)이 된다. 여기서 \(\xi\)는 킬링 벡터가 아니라 차원이 없는 수이고, \(R\)은 5장의 스칼라 곡률이다. 평평한 시공간에서는 사라지므로 등가 원리로는 \(\xi\)를 정할 수 없다. \(\xi = 0\)이 최소 결합, 4차원에서 \(\xi = \tfrac16\)이 등각 결합이다. \(\lambda\varphi^4\)의 자기 상호작용이 있는 양자론에서는 \(\xi = 0\)으로 시작해도 양자 보정이 이 항을 만든다. 『점근적 안전성과 양자 중력』 1장이 이 항을 처음부터 넣고 시작한다.</p></div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>좌표는 이름표이고 잴 수 있는 것은 계량이 정한다. 시계는 \(d\tau = \sqrt{-g_{\mu\nu}dx^\mu dx^\nu}\), 멈춘 관측자의 자는 \(dl^2 = (g_{ij} - g_{ti}g_{tj}/g_{tt})\,dx^idx^j\), 4차원 부피는 \(\sqrt{-g}\,d^4x\)를 잰다. \(g_{ti} \neq 0\)이면 이웃끼리 맞춘 동시가 한 바퀴를 돌아 닫히지 않을 수 있다.</li>
+      <li>\(L = \tfrac12g_{\mu\nu}\dot x^\mu\dot x^\nu\)의 오일러-라그랑주 식이 측지선 식이고, 제곱항의 계수가 \(\Gamma^\sigma_{\mu\mu}\), 교차항의 계수가 \(2\Gamma^\sigma_{\mu\nu}\)다. 팽창하는 평평한 우주에서는 \(\Gamma^t_{ij} = a\dot a\,\delta_{ij}\), \(\Gamma^i_{tj} = (\dot a/a)\,\delta^i{}_j\)뿐이다. <b>\(\Gamma \neq 0\)이 시공간이 굽었다는 뜻은 아니다.</b></li>
+      <li>등가 원리와 작용 \(-m\int d\tau\)에서 자유 낙하는 측지선이 된다. 중력장이 약하고 변하지 않으며 물체가 느리면 \(d^2x^i/dt^2 = \tfrac12\partial_ih_{tt} = -\partial_i\Phi\)이고, \(g_{tt}\)만 쓰인다. 버린 항은 남긴 항의 \(|\Phi|\)배, \(v\)배, \(v^2\)배다.</li>
+      <li>어느 사건에서나 \(g = \eta\), \(\partial g = 0\)인 국소 관성 좌표가 있다. 2차 미분 100개 가운데 20개는 지울 수 없고, 벗어남은 좌표 거리와 시간의 제곱에 비례해 커진다.</li>
+      <li>\(\nabla_\mu V^\nu = \partial_\mu V^\nu + \Gamma^\nu_{\mu\lambda}V^\lambda\), \(\nabla_\mu\omega_\nu = \partial_\mu\omega_\nu - \Gamma^\lambda_{\mu\nu}\omega_\lambda\), \(\nabla g = 0\)이다. 최소 결합은 \(\eta \to g\), \(\partial \to \nabla\), \(d^4x \to \sqrt{-g}\,d^4x\)로 법칙을 옮긴다. 2차 미분의 순서와 곡률이 든 항은 이 규칙이 정하지 못한다.</li>
+      <li>\(\nabla_\mu V^\mu = \partial_\mu(\sqrt{-g}\,V^\mu)/\sqrt{-g}\)이므로 \(\nabla_\mu J^\mu = 0\)이면 전하가 보존된다(공간의 먼 경계를 지나는 흐름이 없을 때). \(\nabla_\mu T^{\mu\nu} = 0\)에는 \(\Gamma^\nu_{\mu\lambda}T^{\mu\lambda}\)가 남아서 에너지의 총합을 저절로 주지 않는다.</li>
+      <li>킬링 벡터마다 자유 낙하하는 입자의 \(p_\mu\xi^\mu\)가 일정하다. 정적인 시공간에서 멈춘 관측자가 재는 에너지는 \(E/\sqrt{-g_{tt}}\)이고 \(\omega_2/\omega_1 = \sqrt{g_{tt}(1)/g_{tt}(2)}\)다. 팽창하는 우주에는 시간 병진이 없고, 재는 운동량은 \(1/a\)로 준다.</li>
+      <li>최소 결합한 스칼라 장은 \((\nabla^2 - m^2)\varphi = 0\), 전자기장은 \(\partial_\mu(\sqrt{-g}\,F^{\nu\mu}) = \sqrt{-g}\,J^\nu\)와 계량이 없는 \(\mathrm dF = 0\)을 따른다. 파장이 짧은 빛은 빛꼴 측지선을 따라간다.</li>
     </ol>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>1장(곡률 공간의 장)은 식 <a class="ref" href="#eq-curved-scalar-action"></a>와 <a class="ref" href="#def-minimal-coupling"></a>에서 시작해 장을 양자화한다. 연산자 \(-\nabla^2 + m^2 + \xi R\)의 대각합이 1루프 유효 작용이 된다. 14장(최소 결합된 물질)은 스칼라, 스피너, 벡터장의 수가 중력의 결합 상수가 눈금에 따라 변하는 데 얼마나 기여하는지를 셈한다. 그때의 "최소 결합"이 이 장의 뜻 그대로다.</p></div>
+    <div class="callout deep" data-later="black-holes"><strong>다음에 쓰이는 곳: 『블랙홀』</strong><p>1장(커 해와 커-뉴먼 해)의 회전하는 블랙홀은 계량에 \(t\)와 \(\phi\)가 없어 \(E = -p_t\)와 \(p_\phi\)를 보존한다. 계량에 \(g_{t\phi}\)가 있으므로 <a class="ref" href="#ex-equator-clock-ring"></a>처럼 이웃끼리의 동시가 닫히지 않고, \(g_{tt} > 0\)이 되어 아무도 멈춰 설 수 없는 영역이 지평선 바깥에 생긴다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 어느 자리의 계량이 \(ds^2 = -4dt^2 + 9dx^2\)이다. \(x\)가 일정한 관측자가 자기 시계와 자로 잰 빛의 속력은?</p><div class="opts">
+        <button class="opt">\(\tfrac23\)</button>
+        <button class="opt">\(\tfrac32\)</button>
+        <button class="opt" data-correct>1</button>
+        <button class="opt">\(\tfrac49\)</button>
+      </div><div class="quiz-exp">\(ds^2 = 0\)에서 \(dx/dt = \tfrac23\)이지만 이것은 이름표의 비다. 시계는 \(2dt\), 자는 \(3dx\)를 재므로 재는 속력은 \(3dx/(2dt) = 1\)이다. 그 자리에서 잰 빛의 속력은 어떤 계량에서도 1이다.</div></div>
+      <div class="quiz-q"><p>2. 어떤 좌표에서 \(\Gamma^\sigma_{\mu\nu}\)를 모두 구했더니 0이 아닌 것이 여덟 개 나왔다. 이것만으로 말할 수 있는 것은?</p><div class="opts">
+        <button class="opt">시공간이 굽어 있다</button>
+        <button class="opt">시공간이 평평하다</button>
+        <button class="opt" data-correct>그 좌표의 계량이 상수가 아니다</button>
+        <button class="opt">어떤 좌표를 써도 \(\Gamma\)를 모두 0으로 만들 수 없다</button>
+      </div><div class="quiz-exp">\(\Gamma\)는 계량의 1차 미분이므로 계량이 사건마다 다르다는 것까지만 안다. 평평한 시공간의 회전하는 좌표도 여덟 개다(<a class="ref" href="#prob-rotating-frame-christoffel"></a>). 한 사건에서는 언제나 모두 0으로 만들 수 있고, 둘레 전체에서도 그럴 수 있는지는 곡률이 정한다.</div></div>
+      <div class="quiz-q"><p>3. 탑에서 떨어뜨린 돌의 가속도를 여섯 자리까지 재었다. 계량에 대해 알 수 있는 것은?</p><div class="opts">
+        <button class="opt" data-correct>\(g_{tt}\)가 높이에 따라 변하는 정도</button>
+        <button class="opt">\(g_{tt}\)의 값 자체</button>
+        <button class="opt">\(g_{zz}\)가 1에서 벗어난 정도</button>
+        <button class="opt">\(g_{tt}\)와 \(g_{zz}\)가 높이에 따라 변하는 정도</button>
+      </div><div class="quiz-exp">느린 물체의 가속도는 \(\tfrac12\partial_zh_{tt}\)다. \(g_{tt}\)에 상수를 더한 것은 드러나지 않고, 공간 성분은 \(v^2\)만큼 작게 들어온다. 초속 30 m인 돌에서 \(v^2/c^2\)은 \(10^{-14}\)이라 여섯 자리로는 볼 수 없다.</div></div>
+      <div class="quiz-q"><p>4. 자유 낙하하는 실험실의 크기와 실험 시간을 모두 \(\tfrac1{10}\)로 줄였다. 국소 관성 좌표의 계량이 \(\eta\)에서 벗어난 정도는?</p><div class="opts">
+        <button class="opt">\(\tfrac1{10}\)이 된다</button>
+        <button class="opt" data-correct>\(\tfrac1{100}\)이 된다</button>
+        <button class="opt">그대로다. 중력의 세기는 바뀌지 않았다</button>
+        <button class="opt">0이 된다</button>
+      </div><div class="quiz-exp">1차 항은 좌표로 지웠고 남은 것은 2차 항이다. 크기만 줄이고 시간을 그대로 두면 이만큼 줄지 않는다. 지표의 실험에서는 \(ct\)가 실험실의 크기보다 훨씬 커서 시간이 벗어남을 정한다.</div></div>
+      <div class="quiz-q"><p>5. 최소 결합의 규칙만으로는 답이 정해지지 않는 것은?</p><div class="opts">
+        <button class="opt">\(\partial_\mu J^\mu = 0\)을 옮긴 식</button>
+        <button class="opt">\(F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu\)를 옮긴 식</button>
+        <button class="opt">완전 유체의 \(T^{\mu\nu}\)를 옮긴 식</button>
+        <button class="opt" data-correct>\(\partial_\mu\partial_\nu A^\mu = 0\)을 옮긴 식</button>
+      </div><div class="quiz-exp">\(\nabla_\mu\nabla_\nu A^\mu\)와 \(\nabla_\nu\nabla_\mu A^\mu\)는 곡률이 든 항만큼 다르다. 평평할 때는 순서가 상관없어서 어느 쪽을 옮겨야 하는지 본래의 식이 말해 주지 않는다. 나머지 셋에는 1차 미분이 하나뿐이거나 미분이 없다.</div></div>
+      <div class="quiz-q"><p>6. 우주의 눈금 인자가 두 배가 되었다. 힘을 받지 않는 느린 원자의, 은하에 대해 잰 운동 에너지와 빛 입자 하나의 에너지는 각각 몇 배가 되는가?</p><div class="opts">
+        <button class="opt">둘 다 \(\tfrac12\)배</button>
+        <button class="opt" data-correct>\(\tfrac14\)배와 \(\tfrac12\)배</button>
+        <button class="opt">\(\tfrac12\)배와 \(\tfrac14\)배</button>
+        <button class="opt">원자는 그대로이고 빛은 \(\tfrac12\)배</button>
+      </div><div class="quiz-exp">재는 운동량은 둘 다 \(1/a\)로 준다. 느린 원자의 운동 에너지는 \(p^2/(2m)\)이라 \(\tfrac14\)배, 빛의 에너지는 \(p\) 자체라 \(\tfrac12\)배다. 그래서 원자의 기체는 복사보다 빨리 식는다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-mercator-map-scale" data-level="1"><p>반지름 \(r_0\)인 구의 메르카토르 지도에서 계량은 \(ds^2 = r_0^2(dx^2 + dy^2)/\cosh^2y\)다. \(x\)는 경도이고 위도는 \(\sin(\text{위도}) = \tanh y\)로 정해진다. 손으로 계산하라. (가) 위도 60°에서 지도의 1 cm와 1 cm²은 적도와 견주어 실제로 몇 배인가? (나) 적도에서 북극까지 지도 위의 거리와 실제 거리는? (다) 이 지도에서 각도는 바로 읽을 수 있는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(1/\cosh^2y = 1 - \tanh^2y = \cos^2(\text{위도})\)이므로 길이는 \(\tfrac12\)배(위도 60°의 코사인), 넓이는 \(\sqrt g = r_0^2/\cosh^2y\)에서 \(\tfrac14\)배다. 적도의 나라와 지도에서 같은 크기로 보이면 실제 넓이는 \(\tfrac14\)이다.</p>
+        <p>(나) 북극은 \(\tanh y = 1\), 곧 \(y = \infty\)라 지도에는 없다. 실제 거리는 유한하다.</p>
+        <div class="formula">\[ r_0\int_0^\infty\frac{dy}{\cosh y} = \frac\pi2\,r_0 \]</div>
+        <p>(다) 계량이 \(dx^2 + dy^2\)에 수를 곱한 꼴이므로 두 방향의 사잇각은 지도에서 잰 것과 같다. 좌표가 끝없이 멀다는 것과 실제로 멀다는 것은 다른 말이다. 10장의 지평선에서 같은 일이 생긴다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-milne-christoffel" data-level="1"><p>\(ds^2 = -dt^2 + t^2dx^2\)(\(t > 0\))의 크리스토펠 기호를 라그랑지안에서 손으로 모두 구하라. \(T = t\cosh x\), \(X = t\sinh x\)로 바꾸면 무엇이 되는가? \(x\)가 일정한 은하는 \((T, X)\)에서 어떻게 움직이는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\lambda\)의 미분을 점으로 적으면 \(L = \tfrac12(-\dot t^2 + t^2\dot x^2)\)이다.</p>
+        <div class="formula">\[ \begin{aligned} \ddot t + t\,\dot x^2 &= 0 \\ \ddot x + \frac2t\,\dot t\,\dot x &= 0 \end{aligned} \]</div>
+        <p>이므로 \(\Gamma^t_{xx} = t\), \(\Gamma^x_{tx} = \Gamma^x_{xt} = 1/t\)이고 나머지는 0이다. <a class="ref" href="#calc-flrw-christoffel"></a>에 \(a = t\)를 넣은 것과 같다.</p>
+        <p>\(dT = \cosh x\,dt + t\sinh x\,dx\), \(dX = \sinh x\,dt + t\cosh x\,dx\)에서 \(-dT^2 + dX^2 = -dt^2 + t^2dx^2\)이다. 민코프스키 시공간의 일부, \(T > |X|\)다. \(X/T = \tanh x\)가 일정하므로 은하는 원점의 한 사건에서 흩어진 등속 운동이다. 눈금 인자가 커진다고 해서 시공간이 굽은 것은 아니다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-rotating-frame-christoffel" data-level="2"><p>식 <a class="ref" href="#eq-rotating-metric"></a>의 회전하는 좌표에서 크리스토펠 기호를 손으로 모두 구하고(0이 아닌 것은 대칭인 짝까지 여덟 개), 느린 물체의 \(\varrho\)와 \(\phi\)의 식에서 원심력과 코리올리 힘을 찾아라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>라그랑지안을 제곱으로 묶으면 쉽다. \(L = \tfrac12[-\dot t^2 + \dot\varrho^2 + \varrho^2(\dot\phi + \omega\dot t)^2 + \dot z^2]\)이다. \(\phi\)의 식은 \(\varrho^2(\dot\phi + \omega\dot t)\)가 일정하다는 것이고, \(t\)의 식은 \(-\dot t + \omega\varrho^2(\dot\phi + \omega\dot t)\)가 일정하다는 것이므로 \(\ddot t = 0\)이다. 정리하면</p>
+        <div class="formula">\[ \begin{aligned} \ddot\varrho &= \varrho\,(\dot\phi + \omega\dot t)^2 \\ \ddot\phi &= -\frac2\varrho\,\dot\varrho\,(\dot\phi + \omega\dot t) \end{aligned} \]</div>
+        <p>이다. 계수를 읽으면 \(\Gamma^\varrho_{tt} = -\omega^2\varrho\), \(\Gamma^\varrho_{t\phi} = -\omega\varrho\), \(\Gamma^\varrho_{\phi\phi} = -\varrho\), \(\Gamma^\phi_{\varrho\phi} = 1/\varrho\), \(\Gamma^\phi_{t\varrho} = \omega/\varrho\)이고, 짝까지 세면 \(4 + 4 = 8\)개다. <a class="ref" href="#code-christoffel-from-metric"></a>이 센 수와 같다.</p>
+        <p>\(\ddot t = 0\)이므로 \(\lambda\)를 \(t\)로 골라도 된다. \(\ddot\varrho = \omega^2\varrho + 2\omega\varrho\dot\phi + \varrho\dot\phi^2\)에서 첫 항이 원심력, 둘째 항이 코리올리 힘의 반지름 성분이다. \(\varrho\ddot\phi\)의 \(-2\omega\dot\varrho\)가 코리올리 힘의 방위각 성분이다. 어림 없이 정확한 식이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-rindler-fall-conserved" data-level="2"><p>로켓의 바닥(\(\tilde x = 0\))에서 가만히 놓은 공의 운동을 린들러 좌표만 써서 풀어라. 보존량 하나와 \(U_\mu U^\mu = -1\)에서 \(1 + g_{\mathrm n}\tilde x\)를 공의 고유 시간 \(\tau\)로 적고, 지평선 \(\tilde x = -1/g_{\mathrm n}\)에 닿는 \(\tau\)를 구하라. 그때 \(\tilde t\)는 얼마인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(N = 1 + g_{\mathrm n}\tilde x\)로 적자. 계량에 \(\tilde t\)가 없으므로 \(N^2d\tilde t/d\tau\)가 일정하고, 처음 값은 1이다. \(-N^2(d\tilde t/d\tau)^2 + (d\tilde x/d\tau)^2 = -1\)에 넣으면</p>
+        <div class="formula">\[ \Big(\frac{d\tilde x}{d\tau}\Big)^2 = \frac1{N^2} - 1 \]</div>
+        <p>이다. \(dN = g_{\mathrm n}d\tilde x\)이고 공은 아래로 가므로 \(N\,dN/\sqrt{1 - N^2} = -g_{\mathrm n}d\tau\)다. 적분하면 \(\sqrt{1 - N^2} = g_{\mathrm n}\tau\), 곧</p>
+        <div class="formula">\[ 1 + g_{\mathrm n}\tilde x = \sqrt{1 - g_{\mathrm n}^2\tau^2} \]</div>
+        <p>다. \(\tau = 1/g_{\mathrm n}\)(SI로 \(c/g_{\mathrm n} = 0.9687\)년)에 지평선에 닿는다. 그런데 \(d\tilde t/d\tau = 1/N^2 = 1/(1 - g_{\mathrm n}^2\tau^2)\)이라 \(\tilde t\)는 끝없이 커진다.</p>
+        <p>공의 시계로는 유한한 시간에 아무 일 없이 지나가고, 승무원의 좌표로는 영원히 닿지 않는다. 관성계에서 보면 공은 \(x = 1/g_{\mathrm n}\)에 멈춰 있고 \(t = \tau\)다. \(x^2 - t^2 = N^2/g_{\mathrm n}^2\)에서 같은 식이 나온다. 10장에서 별 대신 블랙홀로 떨어질 때 이 계산이 되풀이된다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-static-point-charge" data-level="2"><p>\(ds^2 = -f(r)dt^2 + dr^2/f(r) + r^2(d\theta^2 + \sin^2\theta\,d\phi^2)\)에서 가운데 점전하 \(q\)의 정전기장을 구하라. 0이 아닌 것은 \(F_{rt}(r)\)뿐이라고 둔다. 멈춘 관측자가 재는 전기장은 \(f\)에 기대는가? (→ <a href="ch10.html#eq-reissner-nordstrom-metric">10장의 전하를 띤 블랙홀</a>)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\sqrt{-g} = r^2\sin\theta\)로 \(f\)가 지워진다. \(F^{tr} = g^{tt}g^{rr}F_{tr} = -F_{tr} = F_{rt}\)이므로 식 <a class="ref" href="#eq-curved-maxwell-equations"></a>의 \(\nu = t\) 성분은 전하 밖에서</p>
+        <div class="formula">\[ \partial_r\big(r^2F_{rt}\big) = 0 \]</div>
+        <p>이다. \(\sqrt{-g}\,J^t\)를 공간에 적분한 것이 \(q\)이므로 \(4\pi r^2F_{rt} = q\)다.</p>
+        <div class="formula">\[ F_{rt} = \frac q{4\pi r^2} \]</div>
+        <p>멈춘 관측자는 \(U^t = 1/\sqrt f\)이고 반지름 방향의 단위 벡터는 \(\sqrt f\,\partial_r\)이므로 재는 값은 \(\sqrt f\cdot F_{rt}\cdot(1/\sqrt f) = q/(4\pi r^2)\)이다. \(f\)와 무관하다. \(r\)이 넓이 \(4\pi r^2\)으로 정한 좌표라서 가우스 법칙이 평평할 때와 같은 꼴로 선다. 다만 \(r\)은 가운데에서 자로 잰 거리가 아니다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-weak-field-light-speed" data-level="2"><p><a class="ref" href="#calc-weak-field-geodesic"></a>의 계량에서 빛의 좌표 속력 \(|d\mathbf x/dt|\)를 \(\Phi\)의 1차까지 구하고, 진공을 굴절률 \(n\)인 매질로 읽어라. 태양의 가장자리에서 \(n - 1\)은 얼마인가? 공간 성분을 \(\delta_{ij}\)로 두면 어떻게 달라지는가? (→ 9장과 12장의 빛의 휨)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(ds^2 = 0\)에서</p>
+        <div class="formula">\[ \Big|\frac{d\mathbf x}{dt}\Big| = \sqrt{\frac{1 + 2\Phi}{1 - 2\Phi}} \approx 1 + 2\Phi \]</div>
+        <p>이므로 \(n \approx 1 - 2\Phi = 1 + 2GM/(c^2r)\)이다. 중력이 센 곳에서 느려지므로 빛은 그쪽으로 꺾인다. 태양의 가장자리에서 \(n - 1 = 2\times1476.6/(6.957\times10^8) = 4.245\times10^{-6}\)이다.</p>
+        <p>공간 성분을 \(\delta_{ij}\)로 두면 \(1 + \Phi\)이고 \(n - 1\)은 반이 된다. 3장이 등가 원리만으로 얻은 <a href="ch03.html#eq-light-bending-equivalence">빛의 휨의 절반</a>이 이것이다. 나머지 절반은 공간 성분에서 온다. 그 자리의 관측자가 잰 빛의 속력은 물론 1이다. \(n\)은 좌표를 골라야 뜻이 있다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-schwarzschild-radial-equation" data-level="2"><p>별의 바깥 \(ds^2 = -f\,dt^2 + dr^2/f + r^2(d\theta^2 + \sin^2\theta\,d\phi^2)\), \(f = 1 - 2GM/r\)에서 자유 낙하하는 입자가 \(\theta = \pi/2\)인 면에서 움직인다. 처음에 이 면 위에서 이 면을 따라 떠나면 벗어나지 않는다는 것을 보이고, 킬링 벡터 두 개의 보존량으로 \(r\)의 식을 \(r\)만의 식으로 만들어라. (→ <a href="ch09.html#eq-schwarzschild-effective-potential">9장의 유효 퍼텐셜</a>)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\theta\)의 식 <a class="ref" href="#eq-geodesic-lowered"></a>은 \(d(r^2\dot\theta)/d\tau = r^2\sin\theta\cos\theta\,\dot\phi^2\)이다. \(\theta = \pi/2\), \(\dot\theta = 0\)이면 오른쪽이 0이므로 \(\theta = \pi/2\)가 해이고, 처음 값이 같은 해는 하나뿐이다.</p>
+        <p>\(t\)와 \(\phi\)가 계량에 없으므로 \(\tilde E = f\,\dot t\), \(\tilde L = r^2\dot\phi\)가 일정하다(단위 질량당 에너지와 각운동량). \(U_\mu U^\mu = -1\)은 \(-f\dot t^2 + \dot r^2/f + r^2\dot\phi^2 = -1\)이고, 두 보존량을 넣어 \(f\)를 곱하면 다음을 얻는다.</p>
+        <div class="formula">\[ \dot r^2 = \tilde E^2 - f\Big(1 + \frac{\tilde L^2}{r^2}\Big) \]</div>
+        <p>\(\tilde L = 0\), \(\tilde E = 1\)이면 \(\dot r^2 = 2GM/r\)로, 뉴턴의 식과 같아 보인다. 점은 \(\tau\)의 미분이다. 빛이면 괄호 안의 1이 없다. 네 식의 2차 미분이 1차 미분 하나로 줄었다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-second-order-metric" data-level="2"><p>[코드] \(-g_{tt} = 1 + 2\Phi + q\,\Phi^2\), 공간 성분은 \(1 - 2\Phi\)인 계량에서 근일점 이동을 구하고 \(q = 0, 1, 2\)를 견주어라. 보존량 \(E\), \(L\)을 쓰면 궤도는 적분 하나가 된다. 점질량의 바른 계량은 이 차수에서 \(q = 2\)다(9장).</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(u = GM/r\), \(A = -g_{tt}\), \(B = 1 + 2u\)로 적고 길이를 \(GM\)으로 재면 \(U_\mu U^\mu = -1\)은 \(B\dot r^2 = F\), \(F = E^2/A - 1 - L^2u^2/B\)다. \(\dot\phi = Lu^2/B\)이고 \(du = -u^2dr\)이므로 \(d\phi = L\,du/\sqrt{BF}\)다. \(F = 0\)인 두 점, 곧 원일점과 근일점을 \(u = (1 \mp e)/p\)로 정하면 \(E^2\), \(L^2\)이 연립 일차식에서 나온다. \(u = (1 - e\cos\psi)/p\)로 바꾸면 양 끝의 \(1/\sqrt{\ }\)이 지워진다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# u = GM/r. -g_tt = 1 - 2u + q u^2, 공간은 (1 + 2u)(dr^2 + r^2 dphi^2)
+def advance(p, q, e=0.2, n=40):
+    A = lambda u: 1 - 2 * u + q * u**2
+    B = lambda u: 1 + 2 * u
+    ends = [(1 - e) / p, (1 + e) / p]           # 원일점과 근일점
+    E2, L2 = np.linalg.solve(
+        [[1 / A(u), -u**2 / B(u)] for u in ends], [1, 1])
+    psi = (np.arange(n) + 0.5) * np.pi / n     # u = (1 - e cos psi)/p
+    u = (1 - e * np.cos(psi)) / p
+    F = E2 / A(u) - 1 - L2 * u**2 / B(u)        # (dr/dtau)^2 B
+    dphi = np.sqrt(L2 / (B(u) * F)) * e / p * np.sin(psi)
+    return 2 * dphi.sum() * np.pi / n - 2 * np.pi
+
+print("  GM/p    q = 0    q = 1    q = 2    (advance / (GM/p))")
+for p in (1e2, 1e3, 1e4):
+    row = [advance(p, q) * p for q in (0, 1, 2)]
+    print(f"{1 / p:.0e}", *(f"{v:8.3f}" for v in row))
+assert np.allclose(row, np.pi * np.array([8, 7, 6]), rtol=1e-3)
+fine = [advance(1e4, q, n=80) * 1e4 for q in (0, 1, 2)]
+assert np.allclose(row, fine)          # 구간을 나눈 수와 무관
+print("8 pi, 7 pi, 6 pi =", np.round(np.pi * np.array([8, 7, 6]), 3))</code></pre>
+      <pre class="code-out"><code>  GM/p    q = 0    q = 1    q = 2    (advance / (GM/p))
+1e-02   26.471   22.801   19.123
+1e-03   25.258   22.068   18.877
+1e-04   25.145   21.999   18.852
+8 pi, 7 pi, 6 pi = [25.133 21.991 18.85 ]</code></pre>
+        <p>\(GM/p \to 0\)에서 계수는 \((8 - q)\pi\)다. \(q = 0\)은 <a class="ref" href="#code-geodesic-integration"></a>의 \(8\pi\)를 다른 길로 얻은 것이고, \(q = 2\)가 관측과 맞는 \(6\pi\)다. \(GM/p = 0.01\)에서 두 코드의 수가 다른 것은 \(p\)를 정하는 방법(근일점의 속도인가, 두 전환점인가)이 달라서다. \(h_{tt}\)의 1차만 쓰는 뉴턴 극한은 맞는데 그 첫 보정이 틀린 것은, 보정에 \(\Phi^2\), \(\Phi v^2\), \(v^4\)이 똑같은 크기로 들어오기 때문이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-two-free-falls" data-level="3"><p>[코드] 공기가 없는 지표(반지름 \(r_0\))에서 시계 셋을 같은 때 같은 곳에서 가른다. 하나는 탑 위에 멈춰 있고, 하나는 지표를 스치는 원 궤도로 한 바퀴 돌아오고, 하나는 곧장 위로 던져져 바로 그때 떨어진다. 지구의 자전은 무시한다. 식 <a class="ref" href="#eq-proper-time-weak-slow"></a>의 \(g_{\mathrm n}z\)를 \(\Phi = -GM/r\)로 바꾼 어림으로 세 시계를 견주어라. 측지선은 어느 것이고, 가장 많이 간 것은 어느 것인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>먼 곳의 시계에 대한 손해는 \(\int(\tfrac12v^2 - \Phi)\,dt\)다. \(GM = r_0 = 1\)이 되게 단위를 잡자. 원 궤도는 \(v^2 = 1\), 주기 \(2\pi\)이므로 \(\tfrac32\cdot2\pi = 3\pi\)이고, 멈춘 시계는 \(2\pi\)다. 위로 던진 시계는 걸린 시간이 \(2\pi\)가 되는 처음 속도를 수치로 찾아야 한다. \(r = r_m - (r_m - 1)s^2\)으로 바꾸면 꼭대기에서 \(1/v\)가 커지는 것이 지워진다.</p>
+      <pre><code class="language-python">import numpy as np
+from scipy.integrate import quad
+from scipy.optimize import brentq
+
+# GM = r0 = 1. 속력은 sqrt(GM/r0), 시간은 sqrt(r0^3/GM)으로 잰다
+def flight(v0):                 # 위로 던진 물체: (걸린 시간, 손해)
+    rm = 1 / (1 - v0**2 / 2)    # 꼭대기. E = v^2/2 - 1/r
+    def path(s):                # r = rm - (rm - 1) s^2, 0 &lt; s &lt; 1
+        r = rm - (rm - 1) * s**2
+        v = np.sqrt(2 * (1 / r - 1 / rm))
+        return r, v, 2 * (rm - 1) * s / v       # dt/ds
+    time = 2 * quad(lambda s: path(s)[2], 0, 1)[0]
+    loss = 2 * quad(lambda s: (path(s)[1]**2 / 2 + 1 / path(s)[0])
+                    * path(s)[2], 0, 1)[0]
+    return time, loss, rm
+
+T = 2 * np.pi                   # 원 궤도의 주기
+v0 = brentq(lambda v: flight(v)[0] - T, 0.5, 1.3)
+time, up, rm = flight(v0)
+print(f"v0 = {v0:.4f}, top r = {rm:.4f} r0")
+GM, r0, c = 3.986004418e14, 6.371e6, 299792458.0
+unit = np.sqrt(r0**3 / GM) * GM / (r0 * c**2)   # 손해의 단위(초)
+print(f"period {T * np.sqrt(r0**3 / GM):.1f} s")
+for name, loss in [("vertical", up), ("at rest", T),
+                   ("circle", 1.5 * T)]:
+    print(f"{name:9s} loss {loss:.4f} = {loss * unit * 1e6:.2f} us")
+assert np.isclose(time, T) and up &lt; T &lt; 1.5 * T</code></pre>
+      <pre class="code-out"><code>v0 = 1.0503, top r = 2.2298 r0
+period 5060.8 s
+vertical  loss 4.2525 = 2.38 us
+at rest   loss 6.2832 = 3.52 us
+circle    loss 9.4248 = 5.28 us</code></pre>
+        <p>한 바퀴는 5061초, 손해는 위로 던진 것이 2.38 μs, 멈춘 것이 3.52 μs, 원 궤도가 5.28 μs다. 측지선은 둘, 원 궤도와 위로 던진 것이다. 그런데 원 궤도는 측지선이면서 멈춰 있던 시계보다도 적게 갔다. 측지선은 고유 시간이 정류인 곡선이지 가장 긴 곡선이 아니다. 가장 긴 것은 두 사건이 가까울 때만 보장된다. 원 궤도는 한 바퀴를 도는 동안 그 범위를 벗어났다. 이웃한 측지선들이 다시 만나는 것이 그 까닭이고, 그것을 재는 식이 <a href="ch05.html#thm-geodesic-deviation">5장의 측지선 편차</a>다. 평평한 시공간의 <a href="ch02.html#thm-proper-time-maximal">2장의 가장 긴 고유 시간</a>에는 이런 일이 없었다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-conformal-coupling" data-level="3"><p>등각 시간 \(u\)로 적은 평평한 우주 \(ds^2 = a^2(-du^2 + d\mathbf x^2)\)에서 스칼라 장의 작용에 \(-\tfrac12\sqrt{-g}\,\xi R\varphi^2\)을 더한다. \(R = 6a''/a^3\)(프라임은 \(u\)의 미분. 5장에서 구한다)을 받아 쓰자. \(\varphi = \chi/a\)로 바꾸어 \(\chi\)의 방정식을 구하고, \(m = 0\)일 때 \(a\)가 사라지는 \(\xi\)를 찾아라. 이것이 등가 원리에 대해 말하는 것은? (→ 『점근적 안전성과 양자 중력』 1장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(\sqrt{-g} = a^4\), \(g^{uu} = -a^{-2}\)이므로 방정식 \((\nabla^2 - m^2 - \xi R)\varphi = 0\)은</p>
+        <div class="formula">\[ \begin{aligned} -\frac1{a^4}(a^2\varphi')' &+ \frac1{a^2}\nabla^2_{\mathbf x}\varphi \\ &- \Big(m^2 + 6\xi\frac{a''}{a^3}\Big)\varphi = 0 \end{aligned} \]</div>
+        <p>이다. \(\nabla^2_{\mathbf x}\)은 좌표 \(\mathbf x\)의 평범한 라플라시안이다. \(a^2(\chi/a)' = a\chi' - a'\chi\)를 한 번 더 미분하면 \(a\chi'' - a''\chi\)이다. \(-a^3\)을 곱하면 다음과 같다.</p>
+        <div class="formula">\[ \begin{aligned} \chi'' &- \nabla^2_{\mathbf x}\chi + m^2a^2\chi \\ &+ (6\xi - 1)\frac{a''}a\,\chi = 0 \end{aligned} \]</div>
+        <p>\(m = 0\), \(\xi = \tfrac16\)이면 평평한 시공간의 파동 방정식이다. <a class="ref" href="#ex-maxwell-expanding-universe"></a>의 전자기장처럼 장이 팽창을 \(1/a\)로만 느낀다. 최소 결합 \(\xi = 0\)이면 \(a''/a\)가 남는다.</p>
+        <p>\(\xi\)가 얼마이든 국소 관성 좌표의 원점에서 미분이 든 항은 평평한 식과 같고, 다른 것은 \(\xi R\varphi\)뿐이다. 파장이 곡률의 길이 \(\ell\)보다 훨씬 짧으면 이 항은 \(\nabla^2\varphi\)에 파장과 \(\ell\)의 비의 제곱을 곱한 만큼 작다. 작은 실험실의 실험은 \(\xi\)를 고르지 못한다. 그것을 고르는 것은 대칭, 실험, 또는 양자 보정이다.</p>
+      </details>
     </div>
   </section>
 </main>
