@@ -43,14 +43,10 @@ GUIDE 8절에는 그 자리에 "확인 필요"나 ☆로 표시했습니다. 해
 | | 확인할 것 | 장 |
 |---|---|---|
 | 가 | GUIDE 5-2절 상수 가운데 "확인 필요"인 것 전부(입자 질량, \(G_F\), \(\alpha_s(m_Z)\), \(f_\pi\)). \(\alpha^{-1}(m_Z) \approx 128\)의 실제 값, 뮤온 수명과 \(\pi^0\) 폭의 측정값 | 12, 13, 14, 18, 21 |
-| 바 | 클라인-니시나 식, 질량 있는 \(e^+e^- \to \mu^+\mu^-\), 스칼라 쌍의 단면적, 3체 위상 공간의 부피 | 6, 12, 13 |
-| 사 | 오일러-하이젠베르크의 계수, 램 이동의 조각들 | 12, 14 |
 | 아 | 대각합 이상의 부호와 계수, 비가환 이상의 계수 | 21 |
-| 자 | 표준 모형 \(\beta_\lambda\)의 1루프 식 | 18 |
 | 차 | **Peskin의 \(\epsilon^{0123}\)과 \(\gamma^5\) 대각합의 부호.** Peskin·와인버그·Zee의 서지(기억). 유료 교재의 본문은 열어 보지 못했고 스레드니키·Schwartz·Zinn-Justin은 서지만 확인 | 2, 8, 21, 책 홈 |
 | 카 | 스레드니키 3부(게이지 이론)의 장 번호와 관례. 초고 3부가 arXiv에 없음 | 13~18 |
 | 타 | 브라우저 실행기의 판. 이 컨테이너에서는 `cdn.jsdelivr.net`이 막혀 KaTeX와 Pyodide를 쓰는 렌더링 점검이 되지 않을 수 있음. KaTeX에서 `\not p`, `\not\partial`의 모양 | 메인 세션 |
-| 파 | 벡터 요동 연산자의 스핀 항 부호(17장), 양-밀스 방정식의 원천 항 부호(15장), 벡터 질량 행렬의 규격화(18장) | 15, 17, 18 |
 | 하 | arXiv에 없는 원전(콜먼-와인버그, 't Hooft-Veltman, Abbott, 후지카와, 아들러, 벨-재키브 등)은 이름과 해만 적음. D. Tong의 강의록과 스레드니키 홈페이지는 호스트가 막혀(403) 열지 못함 | — |
 
 ## 2. 장별 상태
@@ -67,18 +63,18 @@ GUIDE 8절에는 그 자리에 "확인 필요"나 ☆로 표시했습니다. 해
 | 04 | 디랙장과 벡터장의 양자화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | draft |
 | 06 | 상호작용과 파인만 도형 | 2 | opus/xhigh | fable/high | draft |
 | 07 | 유효 작용과 1PI | 2 | opus/xhigh | fable/xhigh (유도 중심) | draft |
-| 10 | 재규격화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
-| 08 | 페르미온 경로적분 | 3 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
-| 11 | 재규격화군 | 3 | opus/xhigh | fable/high | 집필 끝 |
-| 12 | 유효 장론과 윌슨의 관점 | 3 | opus/xhigh | fable/high | — |
-| 13 | 양자 전기역학 | 3 | opus/xhigh | fable/high | 검토 끝 |
-| 14 | QED의 1루프 | 4 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
-| 15 | 비가환 게이지 이론 | 4 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
-| 19 | 유클리드 장론 | 4 | opus/xhigh | fable/high | 집필 끝 |
-| 20 | 유한 온도 장론 맛보기 | 4 | opus/xhigh | fable/high | 검토 끝 |
-| 16 | BRST와 슬라브노프-테일러 항등식 | 5 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 17 | 배경장 방법 | 5 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 18 | 힉스 기구 | 5 | opus/xhigh | fable/high | — |
+| 10 | 재규격화 | 2 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 08 | 페르미온 경로적분 | 3 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 11 | 재규격화군 | 3 | opus/xhigh | fable/high | 검토 끝 |
+| 12 | 유효 장론과 윌슨의 관점 | 3 | opus/xhigh | fable/high | 집필 끝 |
+| 13 | 양자 전기역학 | 3 | opus/xhigh | fable/high | draft |
+| 14 | QED의 1루프 | 4 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
+| 15 | 비가환 게이지 이론 | 4 | opus/xhigh | fable/xhigh (유도 중심) | 검토 끝 |
+| 19 | 유클리드 장론 | 4 | opus/xhigh | fable/high | 검토 끝 |
+| 20 | 유한 온도 장론 맛보기 | 4 | opus/xhigh | fable/high | draft |
+| 16 | BRST와 슬라브노프-테일러 항등식 | 5 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
+| 17 | 배경장 방법 | 5 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
+| 18 | 힉스 기구 | 5 | opus/xhigh | fable/high | 집필 끝 |
 | 21 | 이상 | 5 | opus/xhigh | fable/xhigh (유도 중심) | — |
 
 - 집필(opus)은 동시에 최대 4개, 검토(fable)는 동시에 최대 2개입니다. `max` effort는 쓰지 않습니다.
