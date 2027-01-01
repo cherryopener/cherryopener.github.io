@@ -10,14 +10,19 @@
 
 ## 1. 지금 어디인가
 
-- 사용자 지시(2027-01-01): 1장의 확인을 기다리지 않고 여러 장을 동시에 씁니다. 검토와 화면 점검을 마친 장은 묻지 않고 바로 `main`에 올립니다.
-- 작업 브랜치 `claude/project-thread-9i9i9h`에 집필본이 모두 있고, `main`에는 검토를 마친 장만 있습니다. `data/books.js`에서 `draft`인 장이 공개된 장입니다.
-- 장별 상태는 2절 표 대신 `books.js`의 `status`와 git 기록으로 봅니다.
+- **13장 모두 초안, 검토, 반영, 화면 점검을 마치고 사이트에 올렸습니다**(2027-01-01). `books.js`의 상태는 모두 `draft`입니다. `done`은 사용자만 올립니다.
+- 사용자 지시(2027-01-01): 하던 것까지만 하고 이 책은 멈춥니다. 새 작업은 사용자가 다시 말할 때 시작합니다.
+- 검토에서 식의 부호와 계수 오류는 없었고, 설명 문장과 정리의 조건, 숫자의 끝자리 몇 곳을 고쳤습니다.
+- 실린 파이썬 코드 38개를 마지막에 모두 다시 돌렸습니다(Python 3.13.18, NumPy 2.6.0, SciPy 1.18.1, SymPy 1.14.0). 장 사이 링크의 대상은 모두 있습니다.
 
-### 사용자가 정할 수 있는 것(기본값으로 진행 중)
+### 남은 일 (다시 시작할 때)
 
-- 오일러 각은 zyz, 작용 변수는 \(J = \tfrac1{2\pi}\oint p\,\mathrm dq\).
-- CLAUDE.md의 "책을 이어 쓸 때" 줄에 `cm-grad`를 더할지.
+1. 사용자가 읽고 `done`으로 올리기.
+2. 브라우저의 "실행" 단추를 눌러 보기(작업 환경에서 CDN이 막혀 점검하지 못함).
+3. 새 실험 셋: `standard-map`, `henon-heiles-section`, `symmetric-top`(GUIDE 7절). 지금은 정적인 그림으로 대신했고 자리만 `<!-- sim: … -->`로 표시했습니다.
+4. `assets/sims/phys.js`의 `lorenz3d` 안내문은 ρ가 24.06~24.74일 때 끌개와 안정한 고정점이 함께 있다는 것을 빠뜨렸습니다.
+5. 2장(154KB)과 4장(160KB)은 분량 목표 150KB를 조금 넘습니다.
+6. 『상대성이론』 15장과 『양자장론』의 게이지 장이 나오면 13장 끝의 콜아웃에 링크를 겁니다.
 
 ### 기획 때 확인하지 못한 것
 
@@ -35,19 +40,19 @@ GUIDE 9절의 "확인 필요로 남은 것" (가)~(사)입니다. 특히 다음�
 
 | 장 | 제목 | 묶음 | 집필 | 검토 | 상태 |
 |---|---|---|---|---|---|
-| 01 | 변분 원리와 라그랑주 방정식 | 0 (기준) | opus/xhigh | fable/high | — |
-| 02 | 대칭과 보존량 | 1 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 04 | 강체 | 1 | opus/xhigh | fable/high | — |
-| 06 | 해밀턴 방정식과 위상 공간 | 1 | opus/xhigh | fable/high | — |
-| 07 | 푸아송 괄호와 정준 변환 | 1 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 03 | 중심력과 산란 | 2 | opus/xhigh | fable/high | — |
-| 05 | 미소 진동 | 2 | opus/xhigh | fable/high | — |
-| 08 | 해밀턴-야코비 이론 | 2 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 09 | 작용-각 변수 | 2 | opus/xhigh | fable/high | — |
-| 10 | 정준 섭동론과 KAM | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 11 | 혼돈 | 3 | opus/xhigh | fable/high | — |
-| 12 | 연속계와 장 | 3 | opus/xhigh | fable/high | — |
-| 13 | 구속계와 디랙 괄호 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
+| 01 | 변분 원리와 라그랑주 방정식 | 0 (기준) | opus/xhigh | fable/high | draft |
+| 02 | 대칭과 보존량 | 1 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 04 | 강체 | 1 | opus/xhigh | fable/high | draft |
+| 06 | 해밀턴 방정식과 위상 공간 | 1 | opus/xhigh | fable/high | draft |
+| 07 | 푸아송 괄호와 정준 변환 | 1 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 03 | 중심력과 산란 | 2 | opus/xhigh | fable/high | draft |
+| 05 | 미소 진동 | 2 | opus/xhigh | fable/high | draft |
+| 08 | 해밀턴-야코비 이론 | 2 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 09 | 작용-각 변수 | 2 | opus/xhigh | fable/high | draft |
+| 10 | 정준 섭동론과 KAM | 3 | opus/xhigh | fable/xhigh (유도 중심) | draft |
+| 11 | 혼돈 | 3 | opus/xhigh | fable/high | draft |
+| 12 | 연속계와 장 | 3 | opus/xhigh | fable/high | draft |
+| 13 | 구속계와 디랙 괄호 | 3 | opus/xhigh | fable/xhigh (유도 중심) | draft |
 
 - 집필(opus)은 동시에 최대 4개, 검토(fable)는 동시에 최대 2개입니다. `max` effort는 쓰지 않습니다.
 - 묶음의 선수 관계와 같은 묶음 안에서 계획 `id`로만 잇는 곳은 GUIDE 10-3절에 있습니다. **7장이 GUIDE 5-1절과 다른 부호를 얻으면 묶음 2를 시작하지 않고** 메인 세션이 확인합니다. 어느 장이든 꿰는 예(GUIDE 8절 머리)와 다른 값을 얻으면 그 묶음을 멈춥니다.

@@ -154,6 +154,7 @@ window.ALBUMS = [
 - [ ] `frg` (L5): 기획 fable/xhigh, 집필 fable/high(최근 연구 장은 fable/xhigh), 검토 fable/xhigh
 - [ ] `asymptotic-safety` (L5): `frg`와 같은 배정
 - [ ] 선택: `cm-grad`, `black-holes`
+  - `cm-grad`: 13장 모두 초안과 검토를 마치고 멈춤(2027-01-01, 사용자 결정). 남은 일은 [books/cm-grad/PROGRESS.md](../books/cm-grad/PROGRESS.md)
   - `black-holes`: 기획과 3·5·8장 초안까지 끝내고 멈춤(2027-01-01, 사용자 결정). 이어 쓸 때는 [books/black-holes/PROGRESS.md](../books/black-holes/PROGRESS.md)
 - [x] 엔진(2026-12-24 완료): 계산 트랙 부품. 손 계산 상자와 코드 상자, Pyodide 실행기(CDN 버전 고정), 내려받는 `.py` 파일의 자리. 처음 쓰는 책(`qm-grad` 20장 또는 `math-phys-grad` 5부)을 쓰기 전에 만듭니다. 여러 파일에 걸친 구조 변경이면 opus/high
 - [ ] 각 책 GUIDE.md 첫머리에 "이 책이 전제하는 것" 표를 둡니다
