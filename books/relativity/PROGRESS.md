@@ -10,7 +10,7 @@
 ## 1. 지금 어디인가
 
 - **기획과 1장(기준 장)이 끝났습니다**(2027-01-01). 1장은 집필, 검토(치명 0, 중요 8, 사소 16), 반영, 화면 점검까지 마쳤고 `books.js`에서 `draft`입니다. **사용자가 확인했습니다**(2027-01-01). 사이트에 올렸습니다.
-- **2~7장, 9장, 11장, 12장도 초안, 검토, 반영, 화면 점검까지 끝나 사이트에 올렸습니다**(2027-01-01). 나머지 장의 상태는 2절 표와 `git log`를 봅니다.
+- **2~12장도 초안, 검토, 반영, 화면 점검까지 끝나 사이트에 올렸습니다**(2027-01-01). 나머지 장의 상태는 2절 표와 `git log`를 봅니다.
 - `data/books.js` 항목, 장 파일 15개(아직 쓰지 않은 장은 빈 틀), 책 홈을 준비했습니다. 책 `status`는 `"writing"`입니다.
 - 브라우저의 "실행" 단추(Pyodide)는 CDN이 막힌 컨테이너라 눌러 보지 못했습니다. 로컬 Python 3.13, NumPy 2.6에서는 출력이 같습니다.
 
@@ -51,8 +51,8 @@ GUIDE 9절 첫머리의 "확인 필요로 남은 것" (가)~(타)입니다. 특�
 | 07 | 아인슈타인-힐베르트 작용 | 6 | opus/xhigh | fable/xhigh (유도 중심) | draft (156KB) |
 | 09 | 슈바르츠실트 해 | 6 | opus/xhigh | fable/high | draft (148KB) |
 | 11 | 우주론 | 6 | opus/xhigh | fable/high | draft (150KB) |
-| 08 | 사다리꼴 형식과 스피너 | 7 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 10 | 블랙홀 입문 | 7 | opus/xhigh | fable/high | — |
+| 08 | 사다리꼴 형식과 스피너 | 7 | opus/xhigh | fable/xhigh (유도 중심) | draft (151KB) |
+| 10 | 블랙홀 입문 | 7 | opus/xhigh | fable/high | draft (160KB) |
 | 12 | 선형 중력 | 7 | opus/xhigh | fable/xhigh (유도 중심) | draft (162KB) |
 | 15 | ADM 형식 | 7 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 13 | 중력파 | 8 | opus/xhigh | fable/high | — |
