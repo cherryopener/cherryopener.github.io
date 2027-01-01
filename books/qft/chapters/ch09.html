@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>09 발산과 정규화 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="고리 적분이 왜 발산하는지 세고, 파인만 매개변수와 윅 회전, d차원 적분 공식을 세운 뒤 차원 정규화, 운동량 자르기, 파울리-빌라스, 고유 시간으로 같은 적분을 계산해 무엇이 방법에 기대지 않는지 가린다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,764 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="qft" data-field="phys" data-chapter="ch09">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">09</span></div>
+    <h1 data-fill="chapter-title">발산과 정규화</h1>
+    <p class="lead">파인만 도형에 고리가 하나라도 있으면 안쪽 운동량의 적분이 남고, 그 적분은 대개 발산한다. 이 장은 발산이 어디서 오는지 밝히고, 고리 적분을 숫자로 바꾸는 일곱 단계와 모든 1루프 계산이 나누어 쓸 적분 표를 만든다. 그리고 같은 적분을 여러 방법으로 잘라 보아, 자르는 법에 따라 달라지는 것과 달라지지 않는 것을 가른다. 달라지는 것을 처리하는 일은 다음 장의 재규격화가 맡는다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>도형의 바깥 선만 세어 겉보기 발산 차수를 구하고, 어느 도형이 발산하는지 말할 수 있다.</li>
+      <li>파인만 매개변수로 분모를 합치고 윅 회전을 해, 고리 적분을 유클리드 공간의 지름 적분으로 바꿀 수 있다.</li>
+      <li>\(d\)차원 적분 공식을 증명하고, \(d = 4 - \varepsilon\)에서 극과 유한 부분을 \(\overline{\mathrm{MS}}\)의 \(\mu\)로 적을 수 있다.</li>
+      <li>\(\varphi^4\) 이론의 올챙이와 거품을 끝까지 계산하고, 문턱 \(s = 4m^2\)에서 허수부가 생기는 것을 보일 수 있다.</li>
+      <li>자르기, 파울리-빌라스, 차원 정규화, 고유 시간의 결과를 나란히 놓고, 로그의 계수와 비해석적인 항이 정규화에 기대지 않는 까닭을 증명할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>이 책 1장의 <a href="ch01.html#def-mass-dimension-counting">질량 차원</a>, 3장의 <a href="ch03.html#thm-feynman-propagator-scalar">파인만 전파 함수</a>, 6장의 <a href="ch06.html#def-phi4-feynman-rules">\(\varphi^4\)의 파인만 규칙</a>, 『수리물리학』(줄여서 '학부') 11장의 <a href="../../math-phys/chapters/ch11.html#def-gamma">감마 함수</a>와 19장의 <a href="../../math-phys/chapters/ch19.html#thm-cauchy">코시 정리</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') 12장의 <a href="../../math-phys-grad/chapters/ch12.html#ex-analytic-regularization">해석 접속과 유한 부분</a>과 21장의 <a href="../../math-phys-grad/chapters/ch21.html#thm-heat-kernel-expansion">열핵 전개</a>. 측도가 \(d^d\ell_{\mathrm E}\)인 적분은 유클리드 공간의 적분이고, 그 안의 \(\ell^2\)도 유클리드 제곱이다.</p>
   </header>
 
+  <!-- ============================================================ 9.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>고리 적분은 왜 발산하는가</h2>
+    <p>6장의 규칙으로 \(\varphi^4\) 이론의 산란 진폭을 결합 상수의 2차까지 쓰면, 바깥 운동량만으로는 정해지지 않는 안쪽 운동량이 하나 남는다. 양자역학의 규칙은 그 값을 모두 더하라고 하고, 더하면 무한대가 나온다. 전자기학 15장에서 점전하의 자기 에너지가 무한대가 된 것과 닮은 일이지만, 이번에는 양자 이론이다. 같은 일이 QED에서도, 양-밀스 이론에서도 일어난다. 그러니 계산을 잘못한 것이 아니라 장론의 구조에서 오는 것이다. 이 절은 발산이 생기는 자리를 운동량 공간과 위치 공간에서 한 번씩 보고, 적분을 하지 않고도 어느 도형이 발산하는지 세는 법을 만든다.</p>
+
+    <h3 id="s1-two">안쪽 운동량이 남는 두 도형</h3>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 210" role="img" style="max-width:640px;margin:0 auto" aria-label="왼쪽은 올챙이 도형. 운동량 k인 선이 꼭짓점 하나를 지나고 그 위에 운동량 ℓ의 고리가 붙어 있다. 대칭 인자 1/2. 오른쪽은 거품 도형. 왼쪽에서 k1과 k2가 들어와 꼭짓점에서 만나고, 운동량 ℓ과 k 빼기 ℓ인 두 선이 오른쪽 꼭짓점으로 이어진다. 대칭 인자 1/2"><defs><marker id="f0901-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0901-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker></defs><line x1="22.0" y1="138.0" x2="188.0" y2="138.0" class="s-line" style="stroke-width:2"/><circle cx="105.0" cy="102.0" r="36.0" class="s-line" style="stroke-width:2"/><circle cx="105.0" cy="138.0" r="4.4" class="f-acc"/><line x1="36.0" y1="152.0" x2="72.0" y2="152.0" class="s-line" style="stroke-width:1.2" marker-end="url(#f0901-a)"/><text x="54.0" y="170.0" class="t-math" text-anchor="middle"><tspan font-style="italic">k</tspan></text><line x1="138.0" y1="152.0" x2="174.0" y2="152.0" class="s-line" style="stroke-width:1.2" marker-end="url(#f0901-a)"/><text x="156.0" y="170.0" class="t-math" text-anchor="middle"><tspan font-style="italic">k</tspan></text><path d="M78.0,63.5 L83.1,60.4 L87.1,58.6 L89.8,57.5 L94.1,56.3 L96.9,55.7 L101.3,55.1 L104.3,55.0 L107.2,55.1 L111.6,55.5 L115.9,56.3 L118.8,57.1 L122.9,58.6 L125.6,59.8 L129.5,61.9 L132.0,63.5" class="s-acc" style="stroke-width:1.4" marker-end="url(#f0901-b)"/><text x="157.0" y="68.0" class="t-math acc" text-anchor="middle"><tspan font-style="italic">ℓ</tspan></text><text x="105.0" y="198.0" class="t" text-anchor="middle">(가) 올챙이 · 1/2</text><line x1="232.0" y1="58.0" x2="290.0" y2="100.0" class="s-line" style="stroke-width:2"/><line x1="232.0" y1="142.0" x2="290.0" y2="100.0" class="s-line" style="stroke-width:2"/><line x1="410.0" y1="100.0" x2="466.0" y2="58.0" class="s-line" style="stroke-width:2"/><line x1="410.0" y1="100.0" x2="466.0" y2="142.0" class="s-line" style="stroke-width:2"/><path d="M290.0,100.0 L295.2,93.1 L301.2,86.8 L308.0,81.3 L315.3,76.7 L323.2,73.0 L331.4,70.2 L339.9,68.5 L348.6,67.8 L357.2,68.2 L363.0,69.0 L368.6,70.2 L376.8,73.0 L384.7,76.7 L392.0,81.3 L398.8,86.8 L404.8,93.1 L410.0,100.0" class="s-line" style="stroke-width:2"/><path d="M290.0,100.0 L295.2,106.9 L301.2,113.2 L308.0,118.7 L315.3,123.3 L323.2,127.0 L331.4,129.8 L339.9,131.5 L348.6,132.2 L357.2,131.8 L365.8,130.4 L374.1,128.0 L379.5,125.9 L384.7,123.3 L392.0,118.7 L398.8,113.2 L404.8,106.9 L410.0,100.0" class="s-line" style="stroke-width:2"/><circle cx="290.0" cy="100.0" r="4.4" class="f-acc"/><circle cx="410.0" cy="100.0" r="4.4" class="f-acc"/><line x1="330.0" y1="56.8" x2="370.0" y2="56.8" class="s-acc" style="stroke-width:1.4" marker-end="url(#f0901-b)"/><text x="350.0" y="47.8" class="t-math acc" text-anchor="middle"><tspan font-style="italic">ℓ</tspan></text><line x1="330.0" y1="143.2" x2="370.0" y2="143.2" class="s-acc" style="stroke-width:1.4" marker-end="url(#f0901-b)"/><text x="350.0" y="163.2" class="t-math acc" text-anchor="middle"><tspan font-style="italic">k</tspan> − <tspan font-style="italic">ℓ</tspan></text><line x1="247.2" y1="55.4" x2="282.0" y2="80.6" class="s-line" style="stroke-width:1.2" marker-end="url(#f0901-a)"/><text x="262.0" y="54.0" class="t-math" text-anchor="middle"><tspan font-style="italic">k</tspan><tspan dy="4" style="font-size:10px">1</tspan><tspan dy="-4">​</tspan></text><line x1="247.2" y1="144.6" x2="282.0" y2="119.4" class="s-line" style="stroke-width:1.2" marker-end="url(#f0901-a)"/><text x="262.0" y="160.0" class="t-math" text-anchor="middle"><tspan font-style="italic">k</tspan><tspan dy="4" style="font-size:10px">2</tspan><tspan dy="-4">​</tspan></text><text x="350.0" y="198.0" class="t" text-anchor="middle">(나) 거품 · 1/2</text></svg>
+      <figcaption><b>그림 9-1.</b> \(\varphi^4\) 이론의 1루프 도형 둘과 운동량 배정. 시간은 왼쪽에서 오른쪽으로 흐른다. (가)의 고리 운동량 \(\ell\)은 바깥의 \(k\)와 상관없다. (나)에서는 \(k = k_1 + k_2\)가 두 안쪽 선에 나뉘고, 나누는 방법이 \(\ell\)이다. 옆의 숫자는 대칭 인자다.</figcaption>
+    </figure>
+    <p><a href="ch06.html#def-phi4-feynman-rules">6장의 \(\varphi^4\) 규칙</a>(안쪽 선 \(-i/(\ell^2 + m^2 - i\varepsilon)\), 꼭짓점 \(-i\lambda\), 고리마다 \(\int d^4\ell/(2\pi)^4\))을 그림 9-1에 쓴다. 대칭 인자는 둘 다 \(\tfrac12\)이고, <a href="ch05.html#calc-symmetry-factors-first-order">5장의 짝짓기 세기</a>에서 얻었다. 올챙이는 자체 에너지 \(-i\Sigma\), 거품은 진폭 \(i\mathcal M\)의 한 조각이다.</p>
+    <div class="formula" id="eq-loop-integrals-from-rules">\[ \begin{aligned} -i\Sigma &= \frac{-i\lambda}2\int\!\frac{d^4\ell}{(2\pi)^4}\,\frac{-i}{\ell^2 + m^2 - i\varepsilon} \\ i\mathcal M_s &= \frac{(-i\lambda)^2}2\int\!\frac{d^4\ell}{(2\pi)^4}\,\frac{-i}{\ell^2 + m^2 - i\varepsilon} \\ &\;\times\frac{-i}{(k - \ell)^2 + m^2 - i\varepsilon} \end{aligned} \]<div class="where">\(k = k_1 + k_2\), \(s = -k^2\). 네 점 함수에는 \(t\)와 \(u\)의 거품이 하나씩 더 있다</div></div>
+    <p>\(\ell\)의 네 성분이 모두 크면 \(m\)과 \(k\)는 무시해도 된다. 뒤에서 보듯 4차원 유클리드 공간의 적분으로 바꿀 수 있으므로, 반지름 \(\ell\)인 껍질의 부피는 \(\ell^3d\ell\)에 비례한다. 큰 \(\ell\) 쪽은 다음과 같이 행동한다.</p>
+    <div class="formula" id="eq-uv-behavior-two-loops">\[ \begin{aligned} \text{올챙이} &: \int^\Lambda\frac{\ell^3d\ell}{\ell^2} \sim \Lambda^2 \\ \text{거품} &: \int^\Lambda\frac{\ell^3d\ell}{\ell^4} \sim \ln\Lambda \end{aligned} \]<div class="where">\(\Lambda\)는 적분을 멈춘 운동량. \(\Lambda \to \infty\)에서의 크기</div></div>
+    <p>적분을 멈춘 운동량 \(\Lambda\)를 <span class="term">자르기</span> <span class="en">(cutoff, 컷오프)</span>라 한다. 큰 운동량에서 생기는 이런 발산을 <span class="term">자외선 발산</span> <span class="en">(ultraviolet divergence)</span>이라 부른다.</p>
+
+    <h3 id="s1-position">같은 점에서 곱한 전파 함수</h3>
+    <p>위치 공간에서 보면 까닭이 더 분명하다. <a href="ch05.html#eq-tadpole-position-space">5장의 올챙이</a>에 나온 적분은 같은 점의 전파 함수 \(-i\Delta_F(0)\)이었고, 거품은 \([-i\Delta_F(x - y)]^2\)을 푸리에 변환한 것이다. 전파 함수는 짧은 거리에서 \(1/(4\pi^2r^2)\)으로 커지므로 첫째는 무한대이고, 둘째는 \(1/r^4\)이라 4차원에서 원점을 지나 적분할 수 없다. 대학원 수리 12장의 말로 하면 발산은 <b>분포끼리의 곱</b>이 정해져 있지 않다는 사실이다. \(r \ne 0\)에서는 아무 문제가 없고, 원점까지 넓히는 방법이 \(c\,\delta^4(x)\)만큼 정해지지 않는다(<a href="../../math-phys-grad/chapters/ch12.html#prob-log-divergence-extension">대학원 수리 12장의 \(1/r^4\)을 넓히는 문제</a>). 이 \(c\)가 이 장과 다음 장의 주인공이다.</p>
+    <div class="box ex" id="ex-bubble-log-position-space"><div class="box-h">거품의 로그를 위치 공간에서 읽기</div>
+      <p>바깥 운동량이 0인 거품의 유클리드 적분은 \(\int d^4x\,\Delta_{\mathrm E}(x)^2\)이고 \(\Delta_{\mathrm E} = \tfrac{m}{4\pi^2r}K_1(mr)\)이다. 반지름 \(a\)인 공을 빼고 적분해, \(ma \ll 1\)에서 \(a\)에 어떻게 기대는지 구하라.</p>
+      <p><b>풀이.</b> 4차원 공의 겉넓이는 \(2\pi^2r^3\)이다. \(t = mr\)로 두면</p>
+      <div class="formula">\[ \begin{aligned} &\int_{r > a}\!d^4x\,\Delta_{\mathrm E}^2 = \frac1{8\pi^2}F(ma) \\ &F(x) = \int_x^\infty t\,K_1(t)^2\,dt \end{aligned} \]</div>
+      <p>이다. \(K_0' = -K_1\)과 \(K_1' = -K_0 - K_1/t\)를 쓰면</p>
+      <div class="formula">\[ F(x) = xK_0K_1 + \tfrac12x^2(K_0^2 - K_1^2) \]</div>
+      <p>임을 미분해서 확인할 수 있다. 미분하면 \(-xK_1^2\)만 남고, \(x \to \infty\)에서 0이다. 작은 \(x\)에서 \(xK_1 \to 1\), \(K_0 \to \ln\tfrac2x - \gamma\)이다(\(\gamma = 0.5772\)는 오일러 상수). 따라서</p>
+      <div class="formula" id="eq-bubble-position-cutoff">\[ \begin{aligned} &\int_{r > a}\!d^4x\,\Delta_{\mathrm E}^2 \\ &= \frac1{8\pi^2}\Big[\ln\frac2{ma} - \gamma - \frac12\Big] + O(m^2a^2\ln ma) \end{aligned} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> \(ma = 0.01\)에서 \(F\)의 정확한 값은 4.22139이고 대괄호는 4.22110이다. \(1/a\)를 운동량의 자르기로 읽으면 \(\ln\Lambda\)의 계수는 \(\tfrac1{8\pi^2} = 0.012665\)다. 이 수는 이 장에서 자르는 방법을 바꿀 때마다 다시 나온다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+
+    <h3 id="s1-counting">겉보기 발산 차수</h3>
+    <p>도형마다 적분해 보지 않고도 발산의 세기를 알 수 있다. 고리마다 운동량이 \(d\)개 더해지고, 안쪽 선마다 분모가 운동량의 제곱만큼 줄인다.</p>
+    <div class="box def" id="def-superficial-degree-divergence"><div class="box-h">겉보기 발산 차수</div>
+      <p>고리가 \(L\)개인 도형의 적분에서 모든 고리 운동량을 함께 \(\kappa\)배 했을 때, 측도와 피적분 함수의 곱이 큰 \(\kappa\)에서 \(\kappa^{D_{\mathrm{div}}}\)로 커지면 \(D_{\mathrm{div}}\)를 <span class="term">겉보기 발산 차수</span> <span class="en">(superficial degree of divergence)</span>라 한다. \(D_{\mathrm{div}} = 0\)이면 로그, \(D_{\mathrm{div}} > 0\)이면 \(\Lambda^{D_{\mathrm{div}}}\)의 발산을 예상한다. \(D_{\mathrm{div}} < 0\)이면 모든 고리 운동량이 함께 커지는 쪽은 수렴한다.</p>
+    </div>
+    <p><b>유도(\(\varphi^4\), 4차원).</b> 꼭짓점이 \(V\)개, 안쪽 선이 \(I\)개, 바깥 선이 \(E\)개인 연결 도형이다. (1) 안쪽 선마다 적분이 하나이고 꼭짓점마다 운동량 보존이 하나인데, 그 가운데 하나는 전체의 보존이다. 그래서 \(L = I - V + 1\)이다. (2) 꼭짓점의 다리 \(4V\)개는 안쪽 선이 둘씩, 바깥 선이 하나씩 쓴다. \(4V = 2I + E\)이다. (3) \(D_{\mathrm{div}} = 4L - 2I = 2I - 4V + 4\)에 (2)를 넣으면 \(I\)와 \(V\)가 함께 사라진다.</p>
+    <div class="formula" id="eq-superficial-degree-phi4">\[ D_{\mathrm{div}} = 4 - E \]<div class="where">\(d = 4\)의 \(\varphi^4\) 이론. 섭동의 차수 \(V\)에 기대지 않는다</div></div>
+    <p>같은 셈을 일반 이론에서 한다. 장 \(f\)의 질량 차원을 \([f]\)라 하면 전파 함수는 큰 운동량에서 \(\ell^{\,2[f] - d}\)다(4차원에서 스칼라는 \(-2\), 페르미온은 \(-1\)). 꼭짓점 \(i\)에는 미분이 \(p_i\)개, 장 \(f\)가 \(n_{i,f}\)개 있고 결합 상수의 차원은 \([g_i] = d - p_i - \sum_fn_{i,f}[f]\)다(<a href="ch01.html#eq-coupling-mass-dimension">1장의 결합 상수의 차원</a>). \(f\)의 안쪽 선을 \(I_f\)개, 바깥 선을 \(E_f\)개, 꼭짓점 \(i\)를 \(V_i\)개라 하면</p>
+    <div class="formula">\[ \begin{aligned} D_{\mathrm{div}} &= dL + \sum_fI_f(2[f] - d) + \sum_iV_ip_i \\ L &= \sum_fI_f - \sum_iV_i + 1 \\ 2I_f + E_f &= \sum_iV_in_{i,f} \end{aligned} \]</div>
+    <p>이다. 둘째 줄을 첫째 줄에 넣으면 \(d\sum_fI_f\)가 지워지고, 셋째 줄로 \(2I_f[f]\)를 바꾸면 꼭짓점마다의 계수가 정확히 \(-[g_i]\)로 모인다.</p>
+    <div class="formula" id="eq-superficial-degree-general">\[ D_{\mathrm{div}} = d - \sum_fE_f\,[f] - \sum_iV_i\,[g_i] \]<div class="where">\([f]\)와 \([g_i]\)는 질량 차원. 전파 함수가 \(\ell^{\,2[f] - d}\)로 줄어드는 장에서만 쓴다(질량 있는 벡터장은 예외)</div></div>
+    <p>결합 상수의 차원이 발산의 모습을 정한다. \([g] = 0\)이면 차수를 높여도 같은 바깥 선의 도형이 같은 세기로 발산하고, \([g] > 0\)이면 차수가 높을수록 수렴하며, \([g] < 0\)이면 차수를 높일 때마다 더 심하게, 더 많은 바깥 선에서 발산한다. 이 셋이 <a href="ch10.html#def-renormalizable-classes">10장의 분류</a>가 된다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>이론</th><th>\(D_{\mathrm{div}}\)</th><th>\(D_{\mathrm{div}} \ge 0\)인 바깥 선</th></tr></thead>
+      <tbody>
+        <tr><td>\(\varphi^4\), \(d = 4\)</td><td>\(4 - E\)</td><td>\(E = 0, 2, 4\)</td></tr>
+        <tr><td>\(\varphi^3\), \(d = 6\)</td><td>\(6 - 2E\)</td><td>\(E = 0, 1, 2, 3\)</td></tr>
+        <tr><td>QED, \(d = 4\)</td><td>\(4 - E_\gamma - \tfrac32E_\Psi\)</td><td>\((E_\gamma, E_\Psi) = (2, 0), (0, 2), (1, 2), (4, 0)\)과 \((0, 0), (1, 0), (3, 0)\)</td></tr>
+        <tr><td>네 페르미온 결합 \(G(\bar\Psi\Psi)^2\), \(d = 4\)</td><td>\(4 - \tfrac32E_\Psi + 2V\)</td><td>\(V\)가 크면 모두</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn"><strong>"겉보기"라는 말의 두 뜻</strong><p>\(D_{\mathrm{div}} < 0\)이어도 발산할 수 있다. \(\varphi^4\)의 6점 함수는 \(D_{\mathrm{div}} = -2\)이지만, 2루프 도형의 한구석에 거품이 들어 있으면 그 거품의 \(\ell\)만 커지는 쪽에서 로그로 발산한다. 반대로 \(D_{\mathrm{div}} \ge 0\)이어도 대칭 때문에 덜 발산할 수 있다. QED의 진공 편극은 \(D_{\mathrm{div}} = 2\)인데 게이지 대칭이 로그까지 낮추고(<a href="ch14.html#eq-vacuum-polarization-tensor">14장의 가로성</a>), 광자만 홀수 개인 도형은 전하 켤레 대칭으로 0이다. 1루프 도형에는 부분 도형이 없으므로 이 장에서는 \(D_{\mathrm{div}}\)가 그대로 맞는다.</p></div>
+
+    <h3 id="s1-meaning">발산이 말하는 것</h3>
+    <p>고전 전자기학에서 전자를 반지름 \(a\)인 껍질로 보면 전자기 질량은 \(1/a\)로 커졌다. 거기서 한 일은 \(a\)를 둔 채 맨 질량 \(m_0(a)\)를 관측 질량으로 다시 적는 것이었다(<a href="../../em-grad/chapters/ch15.html#def-bare-mass">전자기학 15장의 맨 질량</a>). 양자역학 10장이 말했듯이 \(\delta^3(\mathbf r)\) 같은 퍼텐셜의 2차 보정도 \(\int d^3q/q^2\)으로 발산했다. 셋의 공통점은 아주 짧은 거리를 아는 것처럼 계산했다는 데 있다. 점전하, 접촉 퍼텐셜, 한 점에서 곱한 장은 모두 그렇다. 발산은 이론이 틀렸다는 표지라기보다, 낮은 에너지의 답을 짧은 거리의 무지와 갈라 적지 않았다는 표지다.</p>
+    <p>가르는 일은 두 단계다. 먼저 적분을 유한하게 만드는 장치를 넣는다. 이것이 <span class="term">정규화</span> <span class="en">(regularization)</span>이고 이 장의 몫이다. 다음에 장치에 기대는 부분을 라그랑지안의 매개변수에 흡수한다. 이것이 재규격화이고 10장의 몫이다. 그러려면 먼저 고리 적분을 손으로 할 수 있어야 한다.</p>
   </section>
+
+  <!-- ============================================================ 9.2 -->
+  <section id="s2">
+    <h2>파인만 매개변수와 윅 회전</h2>
+    <p>10장의 산란 진폭과 14장의 진공 편극에는 분모가 둘인 적분이, 전자의 자기 모멘트에는 분모가 셋인 적분이 나온다. 분모마다 중심이 달라 각도 적분이 서로 얽히고, 게다가 민코프스키 공간의 \(\ell^2\)은 부호가 정해져 있지 않아 \(\ell^2 + m^2\)이 0인 곳을 지난다. 두 어려움은 따로 푼다. 첫째는 분모 여럿을 하나로 합치는 대수이고, 둘째는 시간 성분의 적분 길을 복소 평면에서 돌리는 일이다. 둘을 거치면 어떤 1루프 적분도 원점에 대칭인 유클리드 적분이 된다. 이 절은 그 두 도구를 부호와 조건까지 정해 둔다.</p>
+
+    <h3 id="s2-feynman">분모를 합친다</h3>
+    <div class="box thm" id="thm-feynman-parameters"><div class="box-h">파인만 매개변수</div>
+      <p>(가) 복소수 \(A\), \(B\)를 잇는 선분이 0을 지나지 않으면</p>
+      <div class="formula" id="eq-feynman-parameter-two">\[ \frac1{AB} = \int_0^1\frac{dx}{[xA + (1 - x)B]^2} \]</div>
+      <p>이다. (나) \(a_i > 0\)이고 \(A_1, \ldots, A_n\)의 실수부가 모두 양수이면</p>
+      <div class="formula" id="eq-feynman-parameter-general">\[ \begin{aligned} \prod_{i=1}^n\frac1{A_i^{a_i}} = {}&\frac{\Gamma(\sum_ia_i)}{\prod_i\Gamma(a_i)}\int_0^1\!dx_1\cdots dx_n \\ &\times\delta\Big(1 - \sum_ix_i\Big)\frac{\prod_ix_i^{a_i - 1}}{\big(\sum_ix_iA_i\big)^{\sum_ia_i}} \end{aligned} \]</div>
+      <p>이다. \(a_i\)가 모두 1이면 앞의 인수는 \((n - 1)!\)이다.</p>
+    </div>
+    <p><b>증명.</b> (가) \(A \ne B\)이면 \(z = xA + (1 - x)B\)로 두어 \(dz = (A - B)dx\)이고, 적분은 \(\tfrac1{A - B}\int_B^A\tfrac{dz}{z^2} = \tfrac1{A - B}\big(\tfrac1B - \tfrac1A\big) = \tfrac1{AB}\)이다. \(A = B\)이면 양변이 \(1/A^2\)이다.</p>
+    <p>(나) (1) <a href="../../math-phys/chapters/ch11.html#def-gamma">학부 11장의 감마 함수</a>에서 \(t = s_iA_i\)로 두면 \(A_i^{-a_i} = \tfrac1{\Gamma(a_i)}\int_0^\infty ds_i\,s_i^{a_i - 1}e^{-s_iA_i}\)이다. \(A_i\)가 양수일 때 얻은 식이고, 양변이 해석적이므로 실수부가 양수인 데까지 성립한다. (2) \(n\)개를 곱하고 \(1 = \int_0^\infty ds\,\delta(s - \sum_is_i)\)를 끼운 뒤 \(s_i = sx_i\)로 바꾼다. \(\prod ds_i = s^n\prod dx_i\)이고 \(\delta(s - s\sum x_i) = \tfrac1s\delta(1 - \sum x_i)\)이다. (3) \(s\)의 지수를 모으면 \(s^{\sum a_i - 1}\)이고, \(s\)의 적분은 다시 감마 함수 \(\Gamma(\sum a_i)/(\sum x_iA_i)^{\sum a_i}\)다. ∎</p>
+    <p>파인만 전파 함수의 분모는 \(A_i = (\text{실수}) - i\varepsilon\)이다. 허수부가 모두 음수라 섞어 더해도 0이 되지 않는다. 모든 \(A_i\)에 \(i\)를 곱하면 실수부가 \(\varepsilon > 0\)이 되어 (나)를 쓸 수 있고, 양변에서 같은 인수 \(i^{-\sum a_i}\)이 지워진다. <b>모든 선의 \(i\varepsilon\)이 같은 부호라서 분모를 합칠 수 있다.</b></p>
+
+    <h3 id="s2-shift">운동량을 옮긴다</h3>
+    <p>합친 분모는 \(\ell\)의 2차식이므로 완전 제곱으로 만든다. 분모가 \((\ell + p_i)^2 + m_i^2\)인 선이 여럿이고 \(\sum_ix_i = 1\)이면</p>
+    <div class="formula" id="eq-feynman-shifted-denominator">\[ \begin{aligned} &\sum_ix_i\big[(\ell + p_i)^2 + m_i^2\big] = (\ell + P)^2 + D \\ &P = \sum_ix_ip_i \\ &D = \sum_ix_im_i^2 + \sum_{i &lt; j}x_ix_j(p_i - p_j)^2 \end{aligned} \]<div class="where">1루프 도형의 분모는 모두 이 꼴. \(p_i - p_j\)는 두 선 사이로 들어온 바깥 운동량의 합</div></div>
+    <p>이다. \(\ell\)에 대해 2차와 1차의 항은 바로 맞고, 남는 상수는 \(\sum_ix_ip_i^2 - P^2\)이다. \(\sum_jx_j = 1\)을 곱해 \(\tfrac12\sum_{i,j}x_ix_j(p_i - p_j)^2\)으로 묶으면 마지막 줄이 된다. 이제 \(\ell \to \ell - P\)로 옮기면 피적분 함수는 \(\ell^2\)만의 함수다. 적분이 수렴하거나 로그로 발산하면 옮겨도 값이 같다. 더 세게 발산하면 정규화가 이동을 허락하는지 따져야 한다(9.5절과 9.7절).</p>
+    <p>거품은 \(p_1 = 0\), \(p_2 = -k\), \(m_1 = m_2 = m\)이므로 바로 읽힌다.</p>
+    <div class="formula" id="eq-bubble-denominator">\[ D(x) = m^2 + x(1 - x)k^2 \]</div>
+    <div class="box ex" id="ex-vertex-denominator"><div class="box-h">전자-광자 꼭짓점의 세 분모</div>
+      <p>14장에서 전자의 자기 모멘트를 계산하는 도형에는 질량 \(m\)인 선 둘과 광자 선 하나가 있다. 분모는 \((\ell + p)^2 + m^2\), \((\ell + p')^2 + m^2\), \(\ell^2 + m_\gamma^2\)이고 \(p^2 = p'^2 = -m^2\), \(q = p' - p\)다. \(m_\gamma\)는 적외선을 다루려고 넣은 작은 질량이다. 세 분모를 매개변수 \(x\), \(y\), \(z\)로 합쳐라.</p>
+      <p><b>풀이.</b> 식 <a class="ref" href="#eq-feynman-shifted-denominator"></a>에서 세 선의 \(p_i\)는 \(p\), \(p'\), 0이다.</p>
+      <div class="formula">\[ \begin{aligned} D = {}&(x + y)m^2 + zm_\gamma^2 + xy\,q^2 \\ &+ xz\,p^2 + yz\,p'^2 \\ = {}&(x + y)(1 - z)m^2 + xy\,q^2 + zm_\gamma^2 \end{aligned} \]</div>
+      <p>\(x + y = 1 - z\)이므로</p>
+      <div class="formula" id="eq-vertex-denominator">\[ D = (1 - z)^2m^2 + xy\,q^2 + z\,m_\gamma^2 \]</div>
+      <p>이다. 인수는 \(\Gamma(3) = 2\)이고, \(\ell\)은 \(\ell + xp + yp'\)로 옮긴다.</p>
+      <p><b>확인.</b> 운동량을 주고받는 산란이면 \(q^2 > 0\)이므로 \(D > 0\)이다. \(m_\gamma = 0\)이면 \(z \to 1\)에서 \(D \to 0\)이다. 이것은 \(\ell\)이 큰 데서 생기는 발산이 아니라, 광자의 \(\ell\)이 작은 데서 생기는 적외선 발산의 표지다.</p>
+    </div>
+
+    <h3 id="s2-wick">시간 성분의 길을 돌린다</h3>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 330" role="img" style="max-width:600px;margin:0 auto" aria-label="ℓ0의 복소 평면. 극 둘은 둘째 사분면과 넷째 사분면에 ×표로 있다. 실수축을 왼쪽에서 오른쪽으로 가는 길을 시계 반대 방향으로 90도 돌리면 허수축을 아래에서 위로 가는 길이 되고, 도는 동안 극을 지나지 않는다"><defs><marker id="f0902-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><marker id="f0902-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0902-c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><line x1="40.0" y1="166.0" x2="440.0" y2="166.0" class="s-line" style="stroke-width:1" marker-end="url(#f0902-a)"/><line x1="232.0" y1="312.0" x2="232.0" y2="18.0" class="s-line" style="stroke-width:1" marker-end="url(#f0902-a)"/><path d="M232.0,166.0 L360.0,166.0 L359.6,155.7 L358.3,145.5 L356.3,135.4 L353.4,125.5 L351.7,120.6 L347.6,111.1 L342.9,102.0 L337.3,93.3 L331.1,85.0 L327.8,81.1 L320.7,73.7 L313.0,66.9 L308.9,63.7 L300.4,57.8 L291.5,52.7 L282.2,48.2 L272.5,44.6 L262.6,41.7 L257.6,40.6 L247.4,38.9 L242.3,38.4 L232.0,38.0 L232.0,166.0" class="f-surface" style="opacity:.75;stroke:none"/><path d="M232.0,166.0 L104.0,166.0 L104.4,176.3 L105.7,186.5 L106.6,191.6 L109.1,201.6 L110.6,206.5 L112.3,211.4 L116.4,220.9 L121.1,230.0 L123.8,234.4 L126.7,238.7 L132.9,247.0 L139.7,254.7 L143.3,258.3 L147.1,261.8 L155.1,268.3 L163.6,274.2 L172.5,279.3 L181.8,283.8 L191.5,287.4 L201.4,290.3 L211.5,292.3 L221.7,293.6 L232.0,294.0 L232.0,166.0" class="f-surface" style="opacity:.75;stroke:none"/><line x1="40.0" y1="166.0" x2="440.0" y2="166.0" class="s-line" style="stroke-width:1" marker-end="url(#f0902-a)"/><line x1="232.0" y1="312.0" x2="232.0" y2="18.0" class="s-line" style="stroke-width:1" marker-end="url(#f0902-a)"/><line x1="104.0" y1="166.0" x2="360.0" y2="166.0" class="s-acc" style="stroke-width:3" marker-end="url(#f0902-b)"/><line x1="232.0" y1="294.0" x2="232.0" y2="38.0" class="s-acc2" style="stroke-width:3" marker-end="url(#f0902-c)"/><path d="M359.1,150.7 L357.7,142.0 L355.8,133.5 L354.6,129.3 L351.8,121.0 L348.5,113.0 L344.6,105.2 L340.2,97.6 L337.8,94.0 L332.6,86.9 L329.9,83.5 L324.0,77.0 L321.0,74.0 L314.5,68.1 L307.6,62.7 L300.4,57.8 L292.8,53.4 L289.0,51.4 L281.0,47.8 L272.8,44.7 L268.7,43.4 L260.2,41.2 L251.6,39.5 L247.3,38.9" class="s-line" style="stroke-width:1.5;stroke-dasharray:5 4" marker-end="url(#f0902-a)"/><path d="M104.9,181.3 L106.3,190.0 L108.2,198.5 L109.4,202.7 L112.2,211.0 L113.8,215.0 L117.4,223.0 L121.5,230.7 L126.2,238.0 L128.7,241.6 L134.1,248.5 L137.0,251.8 L143.0,258.0 L149.5,263.9 L152.9,266.6 L160.0,271.8 L167.3,276.5 L175.0,280.6 L183.0,284.2 L187.0,285.8 L195.3,288.6 L203.8,290.8 L212.4,292.5 L216.7,293.1" class="s-line" style="stroke-width:1.5;stroke-dasharray:5 4" marker-end="url(#f0902-a)"/><line x1="299.0" y1="181.0" x2="309.0" y2="191.0" class="s-acc" style="stroke-width:2.4"/><line x1="299.0" y1="191.0" x2="309.0" y2="181.0" class="s-acc" style="stroke-width:2.4"/><line x1="155.0" y1="141.0" x2="165.0" y2="151.0" class="s-acc" style="stroke-width:2.4"/><line x1="155.0" y1="151.0" x2="165.0" y2="141.0" class="s-acc" style="stroke-width:2.4"/><line x1="304.0" y1="168.0" x2="304.0" y2="177.0" class="s-line" style="stroke-width:1.1" marker-end="url(#f0902-a)"/><line x1="160.0" y1="164.0" x2="160.0" y2="155.0" class="s-line" style="stroke-width:1.1" marker-end="url(#f0902-a)"/><text x="314.0" y="206.0" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">E</tspan> − i0</text><text x="150.0" y="134.0" class="t-math" text-anchor="end" style="font-size:14px">−<tspan font-style="italic">E</tspan> + i0</text><text x="436.0" y="156.0" class="t-math" text-anchor="end" style="font-size:14px">Re <tspan font-style="italic">ℓ</tspan><tspan dy="-5" style="font-size:10px">0</tspan><tspan dy="5">​</tspan></text><text x="242.0" y="26.0" class="t-math" text-anchor="start" style="font-size:14px">Im <tspan font-style="italic">ℓ</tspan><tspan dy="-5" style="font-size:10px">0</tspan><tspan dy="5">​</tspan></text><text x="346.0" y="157.0" class="t-acc" text-anchor="end">처음 길</text><text x="222.0" y="54.0" class="t" text-anchor="end">돌린 길</text><text x="222.0" y="72.0" class="t-math acc2" text-anchor="end" style="font-size:14px"><tspan font-style="italic">ℓ</tspan><tspan dy="-5" style="font-size:10px">0</tspan><tspan dy="5">​</tspan> = i<tspan font-style="italic">ℓ</tspan><tspan dy="-5" style="font-size:10px">4</tspan><tspan dx="-5" dy="9" style="font-size:10px">E</tspan></text><text x="337.3" y="62.7" class="t-dim" text-anchor="start">90° 회전</text></svg>
+      <figcaption><b>그림 9-2.</b> \(\ell^0\) 평면. \(-i\varepsilon\)이 극(×표)을 작은 화살표 쪽으로 옮겨, 극은 둘째와 넷째 사분면에만 있다. 처음 길을 시계 반대 방향으로 90° 돌리는 동안 지나는 곳은 색칠한 첫째와 셋째 사분면이고, 거기에는 극이 없다.</figcaption>
+    </figure>
+    <p>이제 \(\int d^4\ell\,(\ell^2 + D - i\varepsilon)^{-n}\)만 남았다. 먼저 \(D > 0\)이라 하자. \(\ell^2 = -(\ell^0)^2 + \boldsymbol\ell^2\)이므로 \(E = \sqrt{\boldsymbol\ell^2 + D}\)라 하면 극은 \(\ell^0 = \pm(E - i0)\)에 있다. 오른쪽 극은 실수축 아래, 왼쪽 극은 위다. (1) 처음 길은 \(-\infty\)에서 \(+\infty\)로 가는 실수축이다. 이것을 허수축을 따라 \(-i\infty\)에서 \(+i\infty\)로 가는 길과 비교한다. (2) 두 길을 잇는 두 사분원 위에서 피적분 함수는 \(R^{-2n}\), 길이는 \(R\)에 비례하므로 \(R \to \infty\)에서 사분원의 몫이 사라진다. (3) 둘러싼 첫째와 셋째 사분면에는 극이 없으므로 <a href="../../math-phys/chapters/ch19.html#thm-cauchy">학부 19장의 코시 정리</a>에서 두 길의 적분이 같다. (4) 허수축 위의 점을 \(\ell^0 = i\ell_{\mathrm E}^4\)로 적으면 \(\ell_{\mathrm E}^4\)은 \(-\infty\)에서 \(+\infty\)로 간다. 이 바꿈을 <span class="term">윅 회전</span> <span class="en">(Wick rotation)</span>이라 한다.</p>
+    <div class="formula" id="eq-wick-rotation-loop-momentum">\[ \begin{aligned} &\ell^0 = i\,\ell_{\mathrm E}^4 \\ &d^4\ell = i\,d^4\ell_{\mathrm E} \\ &\ell^2 = \boldsymbol\ell^2 + (\ell_{\mathrm E}^4)^2 = \ell_{\mathrm E}^2 \\ &\int\!\frac{d^4\ell}{(2\pi)^4}\frac1{(\ell^2 + D - i\varepsilon)^n} = i\!\int\!\frac{d^4\ell_{\mathrm E}}{(2\pi)^4}\frac1{(\ell^2 + D)^n} \end{aligned} \]<div class="where">오른쪽의 \(\ell^2\)은 유클리드 제곱. \((-,+,+,+)\)에서는 분모의 부호가 바뀌지 않고 \(i\) 하나만 나온다</div></div>
+    <p>\(n = 1\)이면 유수로 바로 견줄 수 있다. 실수축의 길을 아래로 닫으면 \(\int\tfrac{d\ell^0}{2\pi}\tfrac1{-(\ell^0)^2 + E^2 - i0} = \tfrac i{2E}\)이고, 유클리드 쪽은 \(i\int\tfrac{d\ell_{\mathrm E}^4}{2\pi}\tfrac1{(\ell_{\mathrm E}^4)^2 + E^2} = \tfrac i{2E}\)다.</p>
+    <p>바깥 운동량이 시간꼴이면 \(k^2 = -s\)이고, \(s\)가 크면 \(D(x) < 0\)인 \(x\)가 생긴다. 그때는 길을 돌릴 때 극을 지난다. 그러나 \(D\)와 \(-i\varepsilon\)은 언제나 \(D - i\varepsilon\)으로 함께 나타나고, 적분은 \(D\)의 해석 함수다. 그러므로 <b>\(D > 0\)에서 얻은 답에 \(D \to D - i\varepsilon\)을 넣으면 된다.</b> 9.6절의 허수부가 여기서 나온다.</p>
+    <div class="callout warn"><strong>\((+,-,-,-)\)로 배운 식과 견줄 때</strong><p>그 관례에서는 분모가 \(\ell^2 - D\)이고 회전하면 \(\ell^2 \to -\ell_{\mathrm E}^2\)이라, 적분마다 \((-1)^n\)이 붙는다. 이 책의 분모는 \(\ell^2 + D\)라 부호가 생기지 않는다. 분자의 \(\ell^2\)도 그대로 \(\ell_{\mathrm E}^2\)이다. 돌리는 방향과 \(\ell^0 = i\ell_{\mathrm E}^4\)는 두 관례에서 같다. 방향을 거꾸로 돌리면 극을 둘 지나고 \(i\)의 부호가 틀린다. \(\ell^0t\)의 짝인 시간은 \(t = -i\tau\)로, 반대쪽으로 돈다.</p></div>
+  </section>
+
+  <!-- ============================================================ 9.3 -->
+  <section id="s3">
+    <h2><span>\(d\)차원 적분 공식</span></h2>
+    <p>10장의 \(Z\) 상수, 14장의 진공 편극, 15장의 글루온 자체 에너지는 물리는 달라도 마지막에 하는 적분이 같다. 분모는 \(\ell^2 + D\)의 거듭제곱이고 분자는 \(\ell\)의 곱이다. 그러니 이 적분을 한 번만, 분자와 분모의 거듭제곱과 차원까지 모두 글자로 둔 채 해 두면 뒤에서는 표를 찾기만 하면 된다. 차원을 글자로 두는 까닭은 다음 절에서 밝혀진다. 이 절의 식들은 적분이 수렴하는 \(d\)에서 모두 보통의 등식이다.</p>
+
+    <h3 id="s3-radial">각도와 반지름</h3>
+    <p>피적분 함수가 \(\ell^2\)에만 기대면 각도 적분은 단위 구의 넓이다. <a href="../../math-phys/chapters/ch11.html#thm-sphere-volume">학부 11장의 공의 겉넓이</a>에서</p>
+    <div class="formula" id="eq-sphere-area-d">\[ \begin{aligned} \Omega_d &= \frac{2\pi^{d/2}}{\Gamma(\frac d2)} \\ \frac{\Omega_d}{(2\pi)^d} &= \frac2{(4\pi)^{d/2}\,\Gamma(\frac d2)} \end{aligned} \]<div class="where">\(\Omega_2 = 2\pi\), \(\Omega_3 = 4\pi\), \(\Omega_4 = 2\pi^2\). 둘째 줄은 \(d = 4\)에서 \(\tfrac1{8\pi^2}\), \(d = 3\)에서 \(\tfrac1{2\pi^2}\)</div></div>
+    <p>이다. 4차원의 고리마다 붙는 \(\tfrac1{8\pi^2}\)이 여기서 온다. 지름 적분의 결과에는 대개 \(\tfrac12\)이 더 붙어 \(\tfrac1{16\pi^2}\)이 된다.</p>
+    <div class="box thm" id="thm-d-dimensional-integrals"><div class="box-h"><span>\(d\)차원 적분 공식</span></div>
+      <p>\(D > 0\), \(a + \tfrac d2 > 0\), \(b - a - \tfrac d2 > 0\)이면</p>
+      <div class="formula" id="eq-d-dimensional-integral-master">\[ \begin{aligned} &\int\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\,\frac{(\ell^2)^a}{(\ell^2 + D)^b} \\ &= \frac{\Gamma(a + \frac d2)\,\Gamma(b - a - \frac d2)}{(4\pi)^{d/2}\,\Gamma(\frac d2)\,\Gamma(b)}\,D^{\,a + \frac d2 - b} \end{aligned} \]</div>
+      <p>이다. 특히 \(a = 0\)이면</p>
+      <div class="formula" id="eq-d-dimensional-integral-simple">\[ \int\!\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\frac1{(\ell^2 + D)^b} = \frac{\Gamma(b - \frac d2)}{(4\pi)^{d/2}\,\Gamma(b)}\,D^{\frac d2 - b} \]</div>
+      <p>이다. 앞의 조건은 원점에서, 뒤의 조건은 무한대에서 적분이 수렴한다는 뜻이다.</p>
+    </div>
+    <p><b>증명.</b> (1) 각도를 적분하면 \(\tfrac{\Omega_d}{(2\pi)^d}\int_0^\infty d\ell\,\ell^{d - 1}\tfrac{\ell^{2a}}{(\ell^2 + D)^b}\)이다. (2) \(u = \ell^2/D\)로 두면 \(\ell^{d-1}d\ell = \tfrac12D^{d/2}u^{d/2 - 1}du\)이므로</p>
+    <div class="formula">\[ \frac{\Omega_d}{(2\pi)^d}\,\frac{D^{a + \frac d2 - b}}2\int_0^\infty\!du\,\frac{u^{a + \frac d2 - 1}}{(1 + u)^b} \]</div>
+    <p>이다. (3) 남은 적분은 <a href="../../math-phys/chapters/ch11.html#eq-beta-infinite">학부 11장의 무한 구간 베타 함수</a> \(B(p, q)\)이고 \(p = a + \tfrac d2\), \(q = b - a - \tfrac d2\)다. <a href="../../math-phys/chapters/ch11.html#eq-beta-gamma">베타 함수와 감마 함수의 관계</a>와 식 <a class="ref" href="#eq-sphere-area-d"></a>를 넣으면 된다. ∎</p>
+    <p>자주 쓰는 것에 이름을 붙인다.</p>
+    <div class="formula" id="eq-loop-integral-family">\[ \begin{aligned} I_b^{(a)}(D) &= \int\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\,\frac{(\ell^2)^a}{(\ell^2 + D)^b} \\ I_b(D) &= I_b^{(0)}(D) \end{aligned} \]<div class="where">\(I_1\)은 올챙이, \(I_2\)는 거품의 적분. 9.4절부터는 \(\tilde\mu^\varepsilon\)을 곱한 것을 같은 이름으로 부른다</div></div>
+    <p>이들은 서로 이어져 있어서 둘만 알면 나머지가 따라온다. \(\ell^2 = (\ell^2 + D) - D\)로 쓰고, \(D\)로 미분하면</p>
+    <div class="formula" id="eq-loop-integral-recursions">\[ \begin{aligned} I_b^{(a)} &= I_{b-1}^{(a-1)} - D\,I_b^{(a-1)} \\ I_{b+1} &= -\frac1b\,\frac{\partial I_b}{\partial D} \\ D\,I_2 &= \Big(1 - \frac d2\Big)I_1 \end{aligned} \]<div class="where">셋째 줄은 \(I_1 \propto D^{d/2 - 1}\)을 둘째 줄에 넣은 것</div></div>
+    <p>이다.</p>
+
+    <h3 id="s3-tensor">분자에 지수가 있을 때</h3>
+    <p>스핀이 있으면 분자에 \(\ell^\mu\ell^\nu\)가 생긴다. \(\ell^\mu\)가 홀수 개면 \(\ell \to -\ell\)에서 0이다. 짝수 개면 회전 대칭 때문에 결과가 \(\delta^{\mu\nu}\)로만 만들어져야 하고, 계수는 지수를 줄여 정한다. \(\delta^{\mu\mu} = d\)이므로 적분 안에서 다음처럼 바꿀 수 있다.</p>
+    <div class="formula" id="eq-tensor-integral-reduction">\[ \begin{aligned} \ell^\mu\ell^\nu &\to \frac{\ell^2}d\,\delta^{\mu\nu} \\ \ell^\mu\ell^\nu\ell^\rho\ell^\sigma &\to \frac{(\ell^2)^2}{d(d + 2)}\big(\delta^{\mu\nu}\delta^{\rho\sigma} \\ &\quad + \delta^{\mu\rho}\delta^{\nu\sigma} + \delta^{\mu\sigma}\delta^{\nu\rho}\big) \end{aligned} \]<div class="where">나머지 인수가 \(\ell^2\)에만 기댈 때. 민코프스키 지수로 적으려면 \(\delta^{\mu\nu} \to \eta^{\mu\nu}\)</div></div>
+    <p>넷째 지수까지의 계수는 \(\mu = \nu\), \(\rho = \sigma\)로 줄여 \(d^2 + 2d\)로 나눈 것이다. 민코프스키 공간으로 되돌릴 때 \(\delta\)를 \(\eta\)로 바꾸면 되는 까닭은 \(\ell^0\ell^0 = (i\ell_{\mathrm E}^4)^2 = -(\ell_{\mathrm E}^4)^2\)이고 \(\eta^{00} = -1\)이기 때문이다.</p>
+    <p>\(d\)를 4로 두지 않고 글자로 둔 것이 중요하다. \(d\)차원에서는 부분 적분이 더 깔끔한 꼴을 준다. 수렴하는 적분에서 전미분의 적분은 0이다.</p>
+    <div class="formula">\[ \begin{aligned} 0 &= \int\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\,\frac\partial{\partial\ell^\mu}\,\frac{\ell^\nu}{(\ell^2 + D)^b} \\ &= \int\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\Big[\frac{\delta^{\mu\nu}}{(\ell^2 + D)^b} - \frac{2b\,\ell^\mu\ell^\nu}{(\ell^2 + D)^{b+1}}\Big] \end{aligned} \]</div>
+    <p>한 번 더 하면 지수가 넷인 것도 나온다.</p>
+    <div class="formula" id="eq-tensor-integration-by-parts">\[ \begin{aligned} &\int\!\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\frac{\ell^\mu\ell^\nu}{(\ell^2 + D)^{b+1}} = \frac{\delta^{\mu\nu}}{2b}\,I_b(D) \\ &\int\!\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\frac{\ell^\mu\ell^\nu\ell^\rho\ell^\sigma}{(\ell^2 + D)^{b+2}} \\ &\quad = \frac{\delta^{\mu\nu}\delta^{\rho\sigma} + \delta^{\mu\rho}\delta^{\nu\sigma} + \delta^{\mu\sigma}\delta^{\nu\rho}}{4b(b + 1)}\,I_b(D) \end{aligned} \]</div>
+    <p>오른쪽의 수에 \(d\)가 없다. 이것은 식 <a class="ref" href="#eq-d-dimensional-integral-master"></a>에서 \(a = 1\), \(2\)를 넣어 \(d\)로 나눈 것과 같다. \(\Gamma(1 + \tfrac d2)/\Gamma(\tfrac d2) = \tfrac d2\)가 분모의 \(d\)를 지운다.</p>
+    <div class="box ex" id="ex-three-dimensional-loop-integrals"><div class="box-h">3차원에서 네 적분을 손으로</div>
+      <p>\(d = 3\)에서 \(I_2\), \(I_3\), \(\int\tfrac{\ell^i\ell^j}{(\ell^2 + D)^3}\)을 구하고, 지름 적분을 직접 해서 견주어라. \(I_1\)은 어떻게 되는가?</p>
+      <p><b>풀이.</b> \(\Gamma(\tfrac12) = \sqrt\pi\), \((4\pi)^{3/2} = 8\pi^{3/2}\)이다. 식 <a class="ref" href="#eq-d-dimensional-integral-simple"></a>에서</p>
+      <div class="formula" id="eq-three-dimensional-bubble">\[ \begin{aligned} I_2 &= \frac1{8\pi\sqrt D} \\ I_3 &= -\frac12\,\frac{\partial I_2}{\partial D} = \frac1{32\pi D^{3/2}} \\ \int\!\frac{d^3\ell}{(2\pi)^3}\frac{\ell^i\ell^j}{(\ell^2 + D)^3} &= \frac{\delta^{ij}}4I_2 = \frac{\delta^{ij}}{32\pi\sqrt D} \end{aligned} \]</div>
+      <p>이다. 직접 하면 \(\int_0^\infty\tfrac{\ell^2d\ell}{(\ell^2 + 1)^2} = \tfrac\pi4\)이고 \(\tfrac1{2\pi^2}\cdot\tfrac\pi4 = \tfrac1{8\pi}\)이다. 텐서 적분은 \(\tfrac13\cdot\tfrac1{2\pi^2}\int_0^\infty\tfrac{\ell^4d\ell}{(\ell^2 + 1)^3} = \tfrac1{6\pi^2}\cdot\tfrac{3\pi}{16} = \tfrac1{32\pi}\)로 같다.</p>
+      <p>\(I_1\)은 무한대에서 \(\int d\ell\)로 발산해 정리의 조건 밖이다. 그런데 공식의 오른쪽은 \(\Gamma(-\tfrac12) = -2\sqrt\pi\)라 유한하고 \(-\tfrac{\sqrt D}{4\pi}\)다. 양수를 적분했는데 음수다.</p>
+      <p><b>확인.</b> \(-\tfrac{\sqrt D}{4\pi}\)를 \(-D\)로 미분한 것이 \(\tfrac1{8\pi\sqrt D}\)이므로 식 <a class="ref" href="#eq-loop-integral-recursions"></a>과는 맞는다. 무엇이 빠졌는지는 다음 절에서 본다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 9.4 -->
+  <section id="s4">
+    <h2>차원 정규화</h2>
+    <p>4차원의 거품은 로그로 발산한다. 그런데 앞 절의 공식에서 \(d\)를 4보다 조금 줄이면 같은 적분이 수렴하고, 답은 \(d\)의 매끄러운 함수다. 발산은 \(d = 4\)에 있는 감마 함수의 극으로 모인다. 그러면 \(d\)를 4로 보내기 전에 극을 떼어 놓을 수 있다. 운동량을 자르는 방법과 달리 이 방법은 적분 변수를 옮겨도, 게이지 변환을 해도 식이 깨지지 않아서, 10장부터 이 책의 표준이 된다. 이 절은 그 약속을 정하고 뒤 장이 쓸 표를 만든다.</p>
+
+    <h3 id="s4-definition">약속</h3>
+    <div class="box def" id="def-dimensional-regularization"><div class="box-h">차원 정규화</div>
+      <p>고리 적분을 다음 차례로 계산하는 것을 <span class="term">차원 정규화</span> <span class="en">(dimensional regularization)</span>라 한다.</p>
+      <p>1. 시공간을 \(d\)차원으로 둔다. 지수의 합 \(\eta^\mu{}_\mu = d\)와 식 <a class="ref" href="#eq-tensor-integral-reduction"></a>의 \(d\)를 글자로 남긴다.</p>
+      <p>2. 분모를 합치고 윅 회전을 한 뒤, 적분의 값을 식 <a class="ref" href="#eq-d-dimensional-integral-master"></a>의 오른쪽으로 정한다. 적분이 수렴하지 않는 \(d\)에서는 오른쪽을 \(d\)의 해석 함수로 이은 값을 쓴다.</p>
+      <p>3. \(d = 4 - \varepsilon\)으로 두고 \(\varepsilon = 0\) 둘레에서 전개한다.</p>
+      <p>4. 결합 상수는 \(\lambda \to \lambda\tilde\mu^\varepsilon\)으로 적는다. \(\tilde\mu\)는 질량 차원의 임의의 상수다.</p>
+    </div>
+    <p>넷째 항목은 차원을 맞추는 일이다. \(d\)차원에서 \(\varphi^4\)의 결합 상수는 차원이 \(4 - d = \varepsilon\)이므로(<a href="ch01.html#eq-coupling-mass-dimension">1장의 결합 상수의 차원</a>), \(\tilde\mu^\varepsilon\)을 떼어 내면 \(\lambda\)가 차원 없는 수로 남는다. 고리마다 결합 상수가 하나씩 더 붙으므로 1루프 적분은 \(\tilde\mu^\varepsilon\)과 함께 나타난다. 앞으로 \(I_b^{(a)}\)는 이것까지 곱한 것을 뜻한다.</p>
+    <div class="formula" id="eq-loop-integral-with-scale">\[ I_b^{(a)}(D) = \tilde\mu^\varepsilon\!\int\!\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\,\frac{(\ell^2)^a}{(\ell^2 + D)^b} \]</div>
+    <p>\(d\)가 정수가 아닌 공간이 어디에 있는 것은 아니다. 우리가 잇는 것은 공간이 아니라 적분의 <b>결과</b>다. <a href="../../math-phys-grad/chapters/ch12.html#ex-analytic-regularization">대학원 수리 12장의 \(x_+^\lambda\)</a>에서 지수를 이은 것과 같은 일이고, 지름 적분 \(\int d\ell\,\ell^{d - 1}(\cdots)\)의 지수 \(d - 1\)이 그때의 \(\lambda\)다.</p>
+
+    <h3 id="s4-expansion">극과 \(\overline{\mathrm{MS}}\)의 눈금</h3>
+    <p><a href="../../math-phys/chapters/ch11.html#eq-gamma-near-zero">학부 11장의 0 근처의 감마 함수</a> \(\Gamma(z) = \tfrac1z - \gamma + O(z)\)와 \(\Gamma(z) = \Gamma(z + 1)/z\)에서</p>
+    <div class="formula" id="eq-gamma-function-epsilon-expansion">\[ \begin{aligned} \Gamma\Big(\frac\varepsilon2\Big) &= \frac2\varepsilon - \gamma + O(\varepsilon) \\ \Gamma\Big(-1 + \frac\varepsilon2\Big) &= -\frac2\varepsilon + \gamma - 1 + O(\varepsilon) \\ X^{\varepsilon/2} &= 1 + \frac\varepsilon2\ln X + O(\varepsilon^2) \end{aligned} \]<div class="where">\(\gamma = 0.5772\)는 오일러 상수</div></div>
+    <p>이다. 식 <a class="ref" href="#eq-d-dimensional-integral-simple"></a>에 \(b = 2\)를 넣고 \(\tfrac d2 = 2 - \tfrac\varepsilon2\)을 쓰면</p>
+    <div class="formula">\[ \begin{aligned} I_2(D) &= \frac{\Gamma(\frac\varepsilon2)}{16\pi^2}\Big(\frac{4\pi\tilde\mu^2}D\Big)^{\varepsilon/2} \\ &= \frac1{16\pi^2}\Big[\frac2\varepsilon - \gamma + \ln\frac{4\pi\tilde\mu^2}D\Big] + O(\varepsilon) \end{aligned} \]</div>
+    <p>이다. \(-\gamma + \ln4\pi\)는 모든 1루프 적분에 똑같이 따라붙는다. \(\tilde\mu\)가 어차피 임의의 상수이므로 이 수까지 눈금에 넣어 버린다.</p>
+    <div class="box def" id="def-msbar-scale"><div class="box-h"><span>\(\overline{\mathrm{MS}}\)의 눈금</span></div>
+      <div class="formula" id="eq-msbar-scale">\[ \mu^2 = 4\pi e^{-\gamma}\,\tilde\mu^2 \]</div>
+      <p>으로 정한 \(\mu\)를 <span class="term">수정된 최소 빼기의 눈금</span> <span class="en">(modified minimal subtraction, \(\overline{\mathrm{MS}}\))</span>이라 한다. \(\mu = 2.656\,\tilde\mu\)이다. 결과에서 \(1/\varepsilon\)의 극만 빼는 것이 \(\overline{\mathrm{MS}}\) 스킴이고, 빼는 일은 10장에서 한다.</p>
+    </div>
+    <p>그러면 거품의 적분은 한 줄이 된다.</p>
+    <div class="formula" id="eq-bubble-integral-pole">\[ I_2(D) = \frac1{16\pi^2}\Big[\frac2\varepsilon - \ln\frac D{\mu^2}\Big] + O(\varepsilon) \]</div>
+    <p>로그 안이 차원 없는 수라는 것을 눈여겨보라. \(\mu\)는 계산 도중에 들어온 임의의 눈금이므로, 잴 수 있는 양에서는 결합 상수의 \(\mu\) 의존과 함께 지워져야 한다. 그 조건이 11장의 재규격화군이 된다.</p>
+    <p>나머지는 식 <a class="ref" href="#eq-loop-integral-recursions"></a>으로 따라온다. \(1 - \tfrac d2 = -1 + \tfrac\varepsilon2\)이므로 \(I_1 = -D\,I_2\,(1 + \tfrac\varepsilon2 + \cdots)\)이고, 극 \(\tfrac2\varepsilon\)에 \(\tfrac\varepsilon2\)이 곱해져 유한한 \(-1\)이 생긴다. 뒤 장이 쓸 표는 다음과 같다.</p>
+    <div class="formula" id="eq-one-loop-integrals-msbar">\[ \begin{aligned} 16\pi^2I_1 &= D\Big[-\frac2\varepsilon + \ln\frac D{\mu^2} - 1\Big] \\ 16\pi^2I_2 &= \frac2\varepsilon - \ln\frac D{\mu^2} \\ 16\pi^2I_3 &= \frac1{2D} \\ 16\pi^2I_4 &= \frac1{6D^2} \\ 16\pi^2I_2^{(1)} &= D\Big[-\frac4\varepsilon + 2\ln\frac D{\mu^2} - 1\Big] \\ 16\pi^2I_3^{(1)} &= \frac2\varepsilon - \ln\frac D{\mu^2} - \frac12 \\ 16\pi^2I_4^{(1)} &= \frac1{3D} \\ 16\pi^2I_3^{(2)} &= D\Big[-\frac6\varepsilon + 3\ln\frac D{\mu^2} - \frac12\Big] \\ 16\pi^2I_4^{(2)} &= \frac2\varepsilon - \ln\frac D{\mu^2} - \frac56 \end{aligned} \]<div class="where">\(d = 4 - \varepsilon\), \(O(\varepsilon)\)은 버림. 위 첨자는 분자의 \((\ell^2)^a\), 아래 첨자는 분모의 거듭제곱</div></div>
+    <p>분자에 지수가 있으면 식 <a class="ref" href="#eq-tensor-integration-by-parts"></a>에 따라 \(\ell^\mu\ell^\nu/(\ell^2 + D)^2 \to \tfrac12\delta^{\mu\nu}I_1\), \(\ell^\mu\ell^\nu/(\ell^2 + D)^3 \to \tfrac14\delta^{\mu\nu}I_2\)이다. 이때는 \(-\tfrac12\) 같은 상수가 붙지 않는다.</p>
+    <p>2루프 계산에서는 극과 곱해질 \(O(\varepsilon)\)까지 필요하다. \(\ln\Gamma(1 + z) = -\gamma z + \tfrac{\pi^2}{12}z^2 + \cdots\)를 쓰면 다음과 같다.</p>
+    <div class="formula" id="eq-one-loop-integrals-order-epsilon">\[ \begin{aligned} 16\pi^2I_2 ={}& \frac2\varepsilon - u + \varepsilon\Big(\frac{u^2}4 + \frac{\pi^2}{24}\Big) \\ -\frac{16\pi^2}D I_1 ={}& \frac2\varepsilon - u + 1 \\ &+ \varepsilon\Big(\frac{u^2}4 - \frac{u}2 + \frac12 + \frac{\pi^2}{24}\Big) \end{aligned} \]<div class="where">\(u = \ln(D/\mu^2)\), \(O(\varepsilon^2)\)은 버림</div></div>
+    <div class="callout warn"><strong>\(d = 4 - \varepsilon\)과 \(d = 4 - 2\varepsilon\)</strong><p>이 책은 \(d = 4 - \varepsilon\)이고 극은 \(\tfrac2\varepsilon\)이다. QCD 문헌과 <a href="../../math-phys/chapters/ch11.html#def-gamma">학부 11장</a>의 콜아웃은 \(d = 4 - 2\varepsilon\)을 써서 극이 \(\tfrac1\varepsilon\)이다. 옮길 때는 극의 자리에서 \(\tfrac2\varepsilon \leftrightarrow \tfrac1\varepsilon\)만 바꾸면 되고, 유한 부분은 같다. 글에 따라 \(\tfrac2\varepsilon - \gamma + \ln4\pi\)를 한 글자로 묶고 \(\tilde\mu\)를 \(\mu\)로 적는다. 로그 안의 눈금이 \(\mu\)인지 \(\tilde\mu\)인지 먼저 본다.</p></div>
+
+    <h3 id="s4-power">거듭제곱 발산은 어디로 갔나</h3>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 차원 d, 세로축은 Γ(1 − d/2). d가 0과 2 사이에서만 적분이 수렴하고, 곡선은 2, 4, 6에서 위아래로 발산한다. d = 1에서 1.77, d = 3에서 −3.54, d = 5에서 2.36이다"><defs><clipPath id="f0903-clip"><rect x="54" y="22" width="408" height="228"/></clipPath></defs><rect x="54.0" y="22" width="116.6" height="228" class="f-acc-soft" style="stroke:none;opacity:.6"/><line x1="54.0" y1="209.5" x2="462.0" y2="209.5" class="s-grid"/><text x="46.0" y="213.5" class="t-dim" text-anchor="end">−4</text><line x1="54.0" y1="172.8" x2="462.0" y2="172.8" class="s-grid"/><text x="46.0" y="176.8" class="t-dim" text-anchor="end">−2</text><line x1="54.0" y1="99.2" x2="462.0" y2="99.2" class="s-grid"/><text x="46.0" y="103.2" class="t-dim" text-anchor="end">2</text><line x1="54.0" y1="62.5" x2="462.0" y2="62.5" class="s-grid"/><text x="46.0" y="66.5" class="t-dim" text-anchor="end">4</text><line x1="54.0" y1="136.0" x2="462.0" y2="136.0" class="s-line"/><text x="46.0" y="140.0" class="t-dim" text-anchor="end">0</text><line x1="54.0" y1="22.0" x2="54.0" y2="250.0" class="s-line"/><line x1="170.6" y1="22.0" x2="170.6" y2="250.0" class="s-line" style="stroke-dasharray:4 4;stroke-width:1.2"/><line x1="287.1" y1="22.0" x2="287.1" y2="250.0" class="s-line" style="stroke-dasharray:4 4;stroke-width:1.2"/><line x1="403.7" y1="22.0" x2="403.7" y2="250.0" class="s-line" style="stroke-dasharray:4 4;stroke-width:1.2"/><text x="54.0" y="268.0" class="t-dim" text-anchor="middle">0</text><text x="112.3" y="268.0" class="t-dim" text-anchor="middle">1</text><text x="170.6" y="268.0" class="t-dim" text-anchor="middle">2</text><text x="228.9" y="268.0" class="t-dim" text-anchor="middle">3</text><text x="287.1" y="268.0" class="t-dim" text-anchor="middle">4</text><text x="345.4" y="268.0" class="t-dim" text-anchor="middle">5</text><text x="403.7" y="268.0" class="t-dim" text-anchor="middle">6</text><text x="462.0" y="268.0" class="t-dim" text-anchor="middle">7</text><path d="M55.2,117.5 L69.5,115.8 L82.5,113.6 L93.2,111.0 L98.3,109.4 L103.3,107.6 L107.6,105.8 L111.9,103.6 L115.5,101.5 L119.1,99.1 L122.7,96.3 L125.6,93.7 L128.5,90.7 L131.3,87.3 L134.2,83.2 L137.1,78.4 L139.2,74.3 L141.4,69.4 L145.0,59.5 L147.1,52.1 L148.6,46.3 L151.4,32.0 L153.6,18.0 L155.8,-0.1 L157.9,-24.5 L158.6,-29.5 L169.4,-29.5" class="s-acc" style="stroke-width:2.4" clip-path="url(#f0903-clip)"/><path d="M171.7,301.5 L184.0,301.5 L184.7,301.1 L186.1,287.4 L187.5,276.0 L189.7,262.2 L191.9,251.3 L194.0,242.6 L196.9,233.3 L199.8,226.0 L203.4,219.0 L205.5,215.6 L208.4,211.9 L211.3,208.9 L214.8,205.9 L218.4,203.8 L222.0,202.3 L225.6,201.5 L229.2,201.2 L232.8,201.4 L236.4,202.3 L240.0,203.7 L243.6,205.8 L247.2,208.8 L250.1,211.8 L252.9,215.7 L255.1,219.1 L258.0,224.8 L260.8,231.9 L263.7,241.1 L265.9,249.7 L268.0,260.5 L269.5,269.2 L271.6,285.4 L273.0,299.1 L273.8,301.5 L286.0,301.5" class="s-acc" style="stroke-width:2.4" clip-path="url(#f0903-clip)"/><path d="M288.3,-29.5 L299.1,-29.5 L299.8,-28.3 L301.2,-11.3 L302.7,2.4 L304.8,18.8 L307.0,31.5 L309.1,41.6 L312.0,52.2 L313.5,56.6 L315.6,62.3 L319.2,69.9 L322.8,75.8 L326.4,80.4 L330.0,84.1 L334.3,87.5 L338.6,90.0 L343.6,92.0 L348.7,93.2 L353.7,93.7 L358.7,93.3 L363.0,92.3 L367.3,90.5 L371.7,87.8 L375.2,84.5 L378.1,81.0 L381.0,76.3 L383.9,70.1 L386.0,63.9 L388.2,55.9 L390.3,45.2 L391.8,35.9 L393.2,23.8 L394.6,7.9 L396.1,-14.1 L396.8,-28.6 L397.5,-29.5 L402.5,-29.5" class="s-acc" style="stroke-width:2.4" clip-path="url(#f0903-clip)"/><path d="M404.9,301.5 L409.4,301.5 L410.0,298.5 L411.9,259.0 L413.2,241.5 L415.1,222.8 L417.1,209.6 L419.0,199.7 L420.9,192.1 L423.5,184.3 L426.7,177.2 L429.9,171.8 L433.8,167.0 L437.6,163.5 L440.2,161.5 L442.7,159.9 L448.5,157.1 L454.9,154.9 L462.0,153.4" class="s-acc" style="stroke-width:2.4" clip-path="url(#f0903-clip)"/><circle cx="112.3" cy="103.4" r="4.2" class="f-acc"/><circle cx="228.9" cy="201.2" r="4.2" class="f-acc"/><circle cx="345.4" cy="92.5" r="4.2" class="f-acc"/><text x="114.3" y="123.5" class="t" text-anchor="middle">1.77</text><text x="228.9" y="191.1" class="t" text-anchor="middle">−3.54</text><text x="345.4" y="112.6" class="t" text-anchor="middle">2.36</text><text x="112.3" y="36.0" class="t-dim" text-anchor="middle">적분이 수렴</text><text x="464.0" y="14.0" class="t-dim" text-anchor="end">가로축은 차원 <tspan font-style="italic">d</tspan></text><text x="170.6" y="284.0" class="t-dim" text-anchor="middle">로그</text><text x="287.1" y="284.0" class="t-dim" text-anchor="middle">제곱</text><text x="403.7" y="284.0" class="t-dim" text-anchor="middle">네제곱</text></svg>
+      <figcaption><b>그림 9-3.</b> 차원의 함수로 본 올챙이. 세로축은 \((4\pi)^{d/2}I_1/D^{d/2 - 1} = \Gamma(1 - \tfrac d2)\)다. 적분이 수렴하는 곳은 색칠한 \(0 < d < 2\)뿐이고, 나머지는 그 함수를 이은 것이다. 극은 짝수 차원에만 있다. 아래 글자는 그 차원에서 자른 적분이 커지는 모습이다.</figcaption>
+    </figure>
+    <p>올챙이는 4차원에서 \(\Lambda^2\)으로 발산하는데 \(I_1\)의 극에는 로그의 흔적밖에 없다. 3차원에서는 \(\Lambda\)에 비례해 발산하는데 극조차 없다. 까닭은 <a class="ref" href="#ex-three-dimensional-loop-integrals"></a>의 적분을 잘라 보면 드러난다.</p>
+    <div class="formula" id="eq-three-dimensional-tadpole-cutoff">\[ \begin{aligned} \int_{\lvert\ell\rvert < \Lambda}\!\frac{d^3\ell}{(2\pi)^3}\frac1{\ell^2 + D} &= \frac1{2\pi^2}\Big[\Lambda - \sqrt D\arctan\frac\Lambda{\sqrt D}\Big] \\ &\to \frac\Lambda{2\pi^2} - \frac{\sqrt D}{4\pi} \end{aligned} \]</div>
+    <p>해석 접속은 \(\Lambda\)의 거듭제곱을 버리고 나머지만 남긴다. <b>차원 정규화에서 극은 로그 발산의 표지이고, 거듭제곱 발산은 0이다.</b> 수학으로는 <a href="../../math-phys-grad/chapters/ch12.html#def-finite-part">대학원 수리 12장의 유한 부분</a>과 같은 일이다. 물리로는 어떤가? \(\Lambda^2\)의 계수는 자르는 방법마다 다르고(9.7절) 질량 매개변수에 흡수되므로, 버려도 예측이 달라지지 않는다. 다만 "스칼라의 질량은 무거운 눈금에 민감하다"는 사실까지 없어진 것은 아니다. 그 이야기는 12장에서 한다.</p>
+
+    <h3 id="s4-scaleless">눈금이 없는 적분은 0</h3>
+    <p>질량도 바깥 운동량도 없는 적분 \(\int d^d\ell_{\mathrm E}(\ell^2)^{-b}\)는 어떤 \(d\)에서도 수렴하지 않는다. 크기를 줄 눈금이 없으니, \(\ell \to c\,\ell\)로 늘이면 자기 자신의 \(c^{\,d - 2b}\)배가 되어야 한다. 이동과 늘임을 지키는 적분의 값은 0뿐이다.</p>
+    <div class="formula" id="eq-scaleless-integral-vanishes">\[ \int\frac{d^d\ell_{\mathrm E}}{(2\pi)^d}\,\frac1{(\ell^2)^b} = 0 \]<div class="where">차원 정규화에서. 식 <a class="ref" href="#eq-d-dimensional-integral-simple"></a>의 \(D \to 0\)과도 맞는다(\(d > 2b\)에서 이으면)</div></div>
+    <div class="box ex" id="ex-scaleless-uv-ir"><div class="box-h">0이 되는 거품 속의 두 극</div>
+      <p>\(b = 2\), \(d = 4 - \varepsilon\)인 눈금 없는 적분을 \(\lvert\ell\rvert = p\)에서 둘로 나누어 계산하라.</p>
+      <p><b>풀이.</b> \(c_d = \Omega_d/(2\pi)^d\)라 하자. 바깥쪽은 \(d < 4\)에서, 안쪽은 \(d > 4\)에서 수렴한다.</p>
+      <div class="formula">\[ \begin{aligned} c_d\int_p^\infty\!\ell^{d - 5}d\ell &= \frac{c_d\,p^{d - 4}}{4 - d} \\ c_d\int_0^p\!\ell^{d - 5}d\ell &= \frac{c_d\,p^{d - 4}}{d - 4} \end{aligned} \]</div>
+      <p>각각을 \(d\)의 함수로 이으면 합이 정확히 0이다. 바깥쪽을 전개하면 \(c_d = \tfrac{2}{(4\pi)^{d/2}\Gamma(d/2)}\)와 \(\Gamma(2 - \tfrac\varepsilon2) = 1 - \tfrac\varepsilon2(1 - \gamma) + \cdots\)에서</p>
+      <div class="formula" id="eq-scaleless-uv-part">\[ \frac1{16\pi^2}\Big[\frac2{\varepsilon_{\mathrm{UV}}} + 1 - \ln\frac{p^2}{\mu^2}\Big] \]</div>
+      <p>이고 안쪽은 이것의 반대 부호(\(\varepsilon_{\mathrm{IR}}\))다. 둘의 극은 태어난 곳이 다르다. 하나는 큰 \(\ell\), 하나는 작은 \(\ell\)에서 왔다.</p>
+      <p><b>확인.</b> 질량이 있는 거품은 \(\ell < p\)의 몫이 \(\tfrac1{16\pi^2}[\ln\tfrac{p^2}D - 1]\)이다(\(D \ll p^2\)). 위의 식과 더하면 \(\tfrac2\varepsilon - \ln\tfrac D{\mu^2}\)로 식 <a class="ref" href="#eq-bubble-integral-pole"></a>이고 \(p\)가 사라진다.</p>
+      <p><b>어디에 쓰이나.</b> 질량 없는 이론에서 "적분이 0"은 "발산이 없다"가 아니다. 반대항을 정할 때는 자외선의 극만 세어야 한다. 14장과 15장에서 질량 없는 선의 자체 에너지를 다룰 때 이 구별이 필요하다.</p>
+    </div>
+    <div class="callout deep"><strong>차원 정규화가 지키는 것</strong><p>적분 변수의 이동, 회전, 부분 적분은 \(d\)차원에서 모두 성립하고, 게이지 불변성의 증명은 이 셋만 쓴다. 그래서 차원 정규화는 게이지 대칭을 지킨다. 여기서는 진술만 하고, <a class="ref" href="#ex-cutoff-photon-mass"></a>와 14·15장의 가로성에서 실제로 확인한다. 지키지 못하는 것도 있다. \(\gamma_5\)와 레비치비타 기호는 4차원에서만 뜻이 있어서, 카이랄 이론에서는 따로 약속이 필요하다(21장). 이 방법은 토프트 ('t Hooft)와 펠트만 (Veltman)이 1972년에 비가환 게이지 이론의 재규격화를 위해 내놓았다.</p></div>
+  </section>
+
+  <!-- ============================================================ 9.5 -->
+  <section id="s5">
+    <h2>운동량 자르기와 파울리-빌라스</h2>
+    <p>차원 정규화는 계산하기 좋지만 무엇을 하는지 눈에 보이지 않는다. 물리의 뜻이 분명한 방법은 따로 있다. 모르는 높은 에너지를 아예 더하지 않거나(자르기), 높은 에너지에서 선의 세기를 줄이는 무거운 짝을 넣는 것(파울리-빌라스)이다. 세 방법이 주는 답은 서로 다르다. 그러면 그 가운데 무엇을 믿어야 하는가? 같은 적분을 세 번 해서 비교하면 답이 보인다. 로그 앞의 수만 같고 나머지는 모두 다르다.</p>
+
+    <h3 id="s5-methods">두 방법의 약속</h3>
+    <p><b>운동량 자르기.</b> 윅 회전을 한 뒤 \(\lvert\ell_{\mathrm E}\rvert < \Lambda\)만 적분한다. \(\Lambda\)는 이 이론을 믿지 않기로 한 운동량이다. 5장의 격자에서는 \(\pi/a\)가 그 구실을 했다.</p>
+    <p><b>파울리-빌라스</b> <span class="en">(Pauli–Villars)</span>. 질량이 \(M\)인 무거운 짝의 고리를 반대 부호로 더한다. 짝은 \(\ell \ll M\)에서는 거의 보이지 않고, \(\ell \gg M\)에서는 원래의 적분을 지운다. 1949년에 파울리 (Pauli)와 빌라스 (Villars)가 QED를 위해 내놓았다. 일반으로는 짝을 여럿 두고</p>
+    <div class="formula" id="eq-pauli-villars-conditions">\[ \begin{aligned} I_b(D) &\to \sum_iC_i\,I_b(D + M_i^2 - m^2) \\ \sum_iC_i &= 0 \\ \sum_iC_iM_i^2 &= 0 \end{aligned} \]<div class="where">\(C_0 = 1\), \(M_0 = m\). 첫 조건은 로그, 둘째 조건은 제곱 발산을 지운다. 거품에는 첫 조건만 있으면 된다</div></div>
+    <p>으로 둔다. 분모 \(D\)에는 질량이 \(m^2\)으로 더해져 있으므로, 짝의 고리는 \(D\)의 \(m^2\)을 \(M_i^2\)으로 바꾼 것이다. \(C_i\)가 음수인 짝은 노름이 음수인 입자라 실제 입자가 아니다. 에너지가 \(M\)에 가까워지면 확률 해석이 깨지므로, 계산이 끝나면 \(M\)은 다른 모든 눈금보다 커야 한다.</p>
+
+    <h3 id="s5-hand">같은 적분을 세 번</h3>
+    <div class="box calc" id="calc-bubble-integral-pole"><div class="box-h">바깥 운동량이 0인 거품을 세 방법으로</div>
+      <p>4차원 유클리드 적분 \(I_2(D) = \int\tfrac{d^4\ell_{\mathrm E}}{(2\pi)^4}\tfrac1{(\ell^2 + D)^2}\)을 자르기, 파울리-빌라스, 차원 정규화로 구한다. 바깥 운동량이 0이면 \(D = m^2\)이다.</p>
+      <p><b>계산.</b> (1) <i>각도.</i> 식 <a class="ref" href="#eq-sphere-area-d"></a>에서 \(\Omega_4/(2\pi)^4 = \tfrac1{8\pi^2}\)이다. \(w = \ell^2 + D\)로 두면 \(\ell^3d\ell = \tfrac12(w - D)dw\)이고</p>
+      <div class="formula" id="eq-bubble-radial-antiderivative">\[ \begin{aligned} \frac1{8\pi^2}\int\!\frac{\ell^3d\ell}{(\ell^2 + D)^2} &= \frac1{16\pi^2}\int\!dw\,\frac{w - D}{w^2} \\ &= \frac1{16\pi^2}\Big[\ln w + \frac Dw\Big] \end{aligned} \]</div>
+      <p>이다.</p>
+      <p>(2) <i>자르기.</i> \(w\)를 \(D\)에서 \(\Lambda^2 + D\)까지 넣는다.</p>
+      <div class="formula" id="eq-cutoff-bubble">\[ \begin{aligned} I_2^\Lambda &= \frac1{16\pi^2}\Big[\ln\Big(1 + \frac{\Lambda^2}D\Big) - \frac{\Lambda^2}{\Lambda^2 + D}\Big] \\ &\to \frac1{16\pi^2}\Big[\ln\frac{\Lambda^2}D - 1\Big] \end{aligned} \]</div>
+      <p>화살표는 \(\Lambda^2 \gg D\)이고, 버린 것은 \(2D/\Lambda^2\)의 크기다.</p>
+      <p>(3) <i>파울리-빌라스.</i> 같은 \(\ell\)까지 적분한 두 고리를 뺀다. 위 끝에서는 두 대괄호의 차가 0으로 가고, 아래 끝은 각각 \(\ln D + 1\)과 \(\ln M^2 + 1\)이다.</p>
+      <div class="formula" id="eq-pauli-villars-bubble">\[ I_2(D) - I_2(M^2) = \frac1{16\pi^2}\ln\frac{M^2}D \]</div>
+      <p>근사가 없는 등식이다.</p>
+      <p>(4) <i>차원 정규화.</i> 각도에서 \(\tfrac2{(4\pi)^{d/2}\Gamma(d/2)}\), 지름에서 \(\tfrac12D^{d/2 - 2}\Gamma(\tfrac d2)\Gamma(2 - \tfrac d2)\)가 나온다. 곱하면 \(\Gamma(\tfrac d2)\)가 지워지고, \(\tilde\mu^\varepsilon\)과 함께</p>
+      <div class="formula">\[ \begin{aligned} I_2 &= \frac{\Gamma(\frac\varepsilon2)}{16\pi^2}\Big(\frac{4\pi\tilde\mu^2}D\Big)^{\varepsilon/2} \\ &= \frac1{16\pi^2}\Big(\frac2\varepsilon - \gamma\Big)\Big(1 + \frac\varepsilon2\ln\frac{4\pi\tilde\mu^2}D\Big) \\ &= \frac1{16\pi^2}\Big[\frac2\varepsilon - \ln\frac D{\mu^2}\Big] \end{aligned} \]</div>
+      <p>이다. 마지막 줄은 \(O(\varepsilon)\)을 버리고 \(\mu^2 = 4\pi e^{-\gamma}\tilde\mu^2\)을 썼다.</p>
+      <p class="calc-result"><b>결과.</b> \(16\pi^2I_2\)는 차례로 \(\ln\tfrac{\Lambda^2}D - 1\), \(\ln\tfrac{M^2}D\), \(\tfrac2\varepsilon - \ln\tfrac D{\mu^2}\)이다. \(\ln\Lambda\)와 \(\ln M\)의 계수, \(\tfrac1\varepsilon\)의 계수가 모두 \(\tfrac1{8\pi^2} = 0.012665\)다.</p>
+      <p><b>확인.</b> \(D\)로 미분하면 셋 모두 \(-\tfrac1{16\pi^2D} = -2I_3\)이다. 수렴하는 적분은 방법을 가리지 않는다. 숫자로 \(\Lambda^2/D = 10^4\)이면 정확한 식이 0.0519939, 큰 \(\Lambda\)의 꼴이 0.0519926이고, \(M^2/D = 10^4\)이면 0.0583252다.</p>
+    </div>
+    <div class="box code" id="code-bubble-three-regulators" data-run="python" data-packages="sympy mpmath" data-check="calc-bubble-integral-pole eq-bubble-position-cutoff">
+      <div class="box-h">로그의 계수는 같고 상수는 다르다</div>
+      <p><a class="ref" href="#calc-bubble-integral-pole"></a>의 세 결과를 다시 얻는다. 차원 정규화는 SymPy로 \(\varepsilon\,I_2\)의 값과 기울기를 구하고, 나머지는 지름 적분을 수치로 한다. 여기에 세 가지를 더한다. 선마다 \(\tfrac1{\ell^2 + D} - \tfrac1{\ell^2 + M^2}\)으로 바꾼 것, 9.8절의 고유 시간을 \(s > 1/\Lambda^2\)으로 자른 것, 9.1절의 위치 공간을 \(r > 1/\Lambda\)로 자른 것이다. 결과를 \(16\pi^2I_2 = 2\ln\Lambda + c\)로 놓고 \(\ln\Lambda\)의 계수와 상수 \(c\)를 찍는다.</p>
+      <pre><code class="language-python">import sympy as sp
+import mpmath as mp
+
+# 유클리드. I_2(D) = int d^dk/(2 pi)^d 1/(k^2 + D)^2
+eps, D, mu = sp.symbols("eps D mu", positive=True)
+g = sp.EulerGamma
+
+# 1) 손 계산 9.1: d = 4 - eps의 극과 유한 부분
+def radial(a, b, d):
+    """Omega_d/(2 pi)^d 곱하기 지름 적분(베타 함수)"""
+    omega = 2 * sp.pi**(d / 2) / sp.gamma(d / 2) / (2 * sp.pi)**d
+    beta = sp.gamma(a + d / 2) * sp.gamma(b - a - d / 2) / sp.gamma(b)
+    return omega * beta / 2 * D**(a + d / 2 - b)
+
+mut2 = mu**2 * sp.exp(g) / (4 * sp.pi)           # mu-tilde^2
+I2 = mut2**(eps / 2) * radial(0, 2, 4 - eps)
+# eps I_2는 eps = 0에서 매끄럽다: 값이 극, 기울기가 유한 부분
+F = sp.gammasimp(eps * I2).subs(
+    sp.gamma(eps / 2), 2 * sp.gamma(1 + eps / 2) / eps)
+pole = sp.simplify(F.subs(eps, 0))
+finite = sp.simplify(sp.diff(F, eps).subs(eps, 0))
+assert sp.simplify(pole - 1 / (8 * sp.pi**2)) == 0
+assert sp.simplify(finite + sp.log(D / mu**2) / (16 * sp.pi**2)) == 0
+print("차원 정규화: 극의 계수 =", pole, "=", f"{float(pole):.6f}")
+
+# 2) 손 계산 9.1: 나머지는 지름 적분을 수치로(D = 1)
+c = 1 / (8 * mp.pi**2)
+def line(f, top):
+    pts = [0, 1] + [mp.mpf(10)**j for j in range(1, 9)
+                    if 10**j &lt; top] + [top]
+    return c * mp.quad(f, pts)
+
+def cut(L):                                      # 운동량 자르기
+    return line(lambda k: k**3 / (k*k + 1)**2, L)
+def pv(M):                                       # 파울리-빌라스
+    return line(lambda k: k**3 * (1 / (k*k + 1)**2
+                                  - 1 / (k*k + M*M)**2), mp.inf)
+# 3) 넓히기: 자르는 법을 세 가지 더
+def pv_line(M):                                  # 선마다 뺀다
+    return line(lambda k: k**3 * (1 / (k*k + 1)
+                                  - 1 / (k*k + M*M))**2, mp.inf)
+def proper(L):                                   # s &gt; 1/L^2
+    return mp.quad(lambda s: mp.exp(-s) / s,
+                   [L**-2, 1e-4, 1e-2, 1, 10, 50]) / (16 * mp.pi**2)
+def space(L):                                    # r &gt; 1/L (9.1절)
+    x = 1 / L
+    K0, K1 = mp.besselk(0, x), mp.besselk(1, x)
+    return c * (x*K0*K1 + x*x*(K0**2 - K1**2) / 2)
+
+want = {"운동량 자르기": (cut, -1), "파울리-빌라스": (pv, 0),
+        "선마다 빼기": (pv_line, -2), "고유 시간": (proper, -mp.euler),
+        "위치 공간": (space, 2*mp.log(2) - 2*mp.euler - 1)}
+print("자르는 법: 로그의 계수, 상수")
+for name, (f, const) in want.items():
+    A, B = f(mp.mpf(1000)), f(mp.mpf(2000))
+    slope = (B - A) / mp.log(2)
+    rest = 16 * mp.pi**2 * B - 2 * mp.log(2000)
+    rest = rest if abs(rest) &gt; 1e-4 else 0       # -0.0000을 피한다
+    print(f"  {name}: {float(slope):.6f} {float(rest):.4f}")
+    assert abs(slope - c) &lt; 2e-7 and abs(rest - const) &lt; 1e-4
+# 검산: Lambda = 100의 값
+assert abs(cut(100) - 0.0519939) &lt; 1e-7
+assert abs(pv(100) - 0.0583251) &lt; 1e-7</code></pre>
+      <pre class="code-out"><code>차원 정규화: 극의 계수 = 1/(8*pi**2) = 0.012665
+자르는 법: 로그의 계수, 상수
+  운동량 자르기: 0.012665 -1.0000
+  파울리-빌라스: 0.012665 0.0000
+  선마다 빼기: 0.012665 -2.0000
+  고유 시간: 0.012665 -0.5772
+  위치 공간: 0.012665 -0.7681</code></pre>
+      <p class="code-note">다섯 방법에서 둘째 칸이 모두 \(\tfrac1{8\pi^2}\)이다. 셋째 칸은 방법마다 다르고, 차례로 \(-1\), \(0\), \(-2\), \(-\gamma\), \(2\ln2 - 2\gamma - 1\)이다. 상수의 차이는 \(\Lambda\)의 뜻을 조금 바꾸는 것과 같다. 예를 들어 자르기에서 \(\Lambda/\sqrt e\)를 새로 \(\Lambda\)라 부르면 상수가 \(-1\)에서 \(0\)이 된다. \(\Lambda\)는 잴 수 있는 수가 아니므로 이 차이에는 물리가 없다.</p>
+    </div>
+    <p>결과를 서로 옮기는 사전은 한 줄이다.</p>
+    <div class="formula" id="eq-regulator-dictionary">\[ \frac2\varepsilon + \ln\mu^2 \;\leftrightarrow\; \ln\Lambda^2 - 1 \;\leftrightarrow\; \ln M^2 \]<div class="where">로그로 발산하는 \(I_2\)에서. \(\tfrac2\varepsilon\)의 극과 \(\ln\Lambda^2\)이 같은 계수를 갖는다는 것은 모든 1루프 로그 발산에 성립하고(9.7절), 상수 \(-1\)은 적분마다 다르다</div></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 268" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 운동량의 상용로그, 세로축은 로그 구간마다의 기여. 세 곡선 모두 k가 √D보다 커지면 1로 올라가 평평하다. 자르기는 k = 100에서 수직으로 떨어지고, 파울리-빌라스는 그 근처에서 매끄럽게 0이 되고, 차원 정규화는 천천히 줄어든다"><line x1="54.0" y1="130.1" x2="462.0" y2="130.1" class="s-grid"/><text x="46.0" y="134.1" class="t-dim" text-anchor="end">0.5</text><line x1="54.0" y1="46.1" x2="462.0" y2="46.1" class="s-grid"/><text x="46.0" y="50.1" class="t-dim" text-anchor="end">1</text><line x1="54.0" y1="214.0" x2="462.0" y2="214.0" class="s-line"/><line x1="54.0" y1="26.0" x2="54.0" y2="214.0" class="s-line"/><text x="46.0" y="218.0" class="t-dim" text-anchor="end">0</text><line x1="91.1" y1="214.0" x2="91.1" y2="219.0" class="s-line"/><text x="91.1" y="234.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:10px">−1</tspan><tspan dy="5">​</tspan></text><line x1="165.3" y1="214.0" x2="165.3" y2="219.0" class="s-line"/><text x="165.3" y="234.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:10px">0</tspan><tspan dy="5">​</tspan></text><line x1="239.5" y1="214.0" x2="239.5" y2="219.0" class="s-line"/><text x="239.5" y="234.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:10px">1</tspan><tspan dy="5">​</tspan></text><line x1="313.6" y1="214.0" x2="313.6" y2="219.0" class="s-line"/><text x="313.6" y="234.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan></text><line x1="387.8" y1="214.0" x2="387.8" y2="219.0" class="s-line"/><text x="387.8" y="234.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:10px">3</tspan><tspan dy="5">​</tspan></text><line x1="462.0" y1="214.0" x2="462.0" y2="219.0" class="s-line"/><text x="462.0" y="234.0" class="t-dim" text-anchor="middle">10<tspan dy="-5" style="font-size:10px">4</tspan><tspan dy="5">​</tspan></text><path d="M54.0,214.0 L104.4,213.9 L113.9,213.7 L121.7,213.3 L128.0,212.6 L132.8,211.7 L137.5,210.2 L142.2,207.8 L145.4,205.5 L146.9,204.1 L150.1,200.8 L151.7,198.8 L154.8,194.2 L156.4,191.6 L159.5,185.5 L162.7,178.5 L167.4,166.3 L172.1,152.5 L184.7,114.4 L189.5,101.7 L192.6,94.1 L197.4,84.0 L202.1,75.7 L206.8,69.0 L210.0,65.3 L213.1,62.1 L216.3,59.5 L219.4,57.2 L222.6,55.3 L225.7,53.8 L228.9,52.4 L233.6,50.9 L238.3,49.7 L243.0,48.8 L254.1,47.5 L266.7,46.8 L284.0,46.4 L313.6,46.1 L313.6,214.0" class="s-line" style="stroke-width:2.2"/><path d="M54.0,214.0 L106.0,213.9 L115.4,213.7 L123.3,213.2 L129.6,212.4 L132.8,211.7 L135.9,210.8 L140.6,208.7 L143.8,206.7 L145.4,205.5 L148.5,202.6 L150.1,200.8 L153.2,196.6 L156.4,191.6 L158.0,188.7 L161.1,182.1 L164.3,174.6 L169.0,161.8 L183.2,119.0 L189.5,101.7 L194.2,90.5 L197.4,84.0 L200.5,78.3 L205.2,71.1 L210.0,65.3 L214.7,60.7 L217.8,58.3 L221.0,56.2 L224.1,54.5 L227.3,53.1 L230.4,51.9 L235.2,50.5 L243.0,48.8 L254.1,47.6 L265.1,47.2 L273.0,47.5 L279.3,48.3 L284.0,49.5 L288.7,51.5 L291.9,53.4 L293.4,54.5 L296.6,57.4 L299.7,61.0 L302.9,65.5 L307.6,74.1 L310.8,81.0 L313.9,88.9 L318.6,102.1 L332.8,144.9 L337.6,157.7 L342.3,169.0 L347.0,178.5 L351.7,186.4 L356.5,192.7 L359.6,196.2 L362.8,199.2 L365.9,201.6 L369.1,203.7 L372.2,205.5 L375.4,207.0 L378.5,208.2 L383.2,209.6 L388.0,210.7 L392.7,211.5 L403.7,212.8 L416.3,213.4 L433.6,213.8 L462.0,214.0" class="s-acc" style="stroke-width:2.2;stroke-dasharray:8 4"/><path d="M54.0,214.0 L98.1,213.9 L107.6,213.7 L115.4,213.3 L121.7,212.7 L128.0,211.6 L132.8,210.2 L137.5,208.1 L142.2,205.1 L145.4,202.4 L150.1,197.3 L153.2,193.1 L156.4,188.3 L159.5,182.9 L170.6,161.7 L175.3,153.2 L178.4,148.1 L181.6,143.9 L184.7,140.4 L187.9,137.8 L191.1,136.1 L192.6,135.6 L195.8,135.0 L198.9,135.2 L202.1,135.9 L205.2,137.1 L210.0,139.7 L217.8,145.1 L235.2,158.7 L244.6,165.7 L254.1,172.0 L265.1,178.5 L274.5,183.3 L284.0,187.4 L295.0,191.6 L306.0,195.1 L320.2,198.8 L334.4,201.8 L351.7,204.7 L369.1,206.9 L388.0,208.7 L410.0,210.2 L433.6,211.4 L462.0,212.3" class="s-acc2" style="stroke-width:2.2;stroke-dasharray:2.5 3.5"/><text x="323.6" y="62.9" class="t" text-anchor="start">(가) 자르기</text><text x="462.0" y="146.9" class="t" text-anchor="end">(나) 파울리-빌라스</text><text x="181.6" y="205.6" class="t" text-anchor="start">(다) 차원 정규화</text><text x="462.0" y="256.0" class="t" text-anchor="end"><tspan font-style="italic">k</tspan>/√<tspan font-style="italic">D</tspan></text><text x="60.0" y="18.0" class="t" text-anchor="start">로그 구간마다의 기여 × 8π<tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan></text></svg>
+      <figcaption><b>그림 9-4.</b> 거품의 적분이 \(\ln k\)의 구간마다 받는 몫. 세로 눈금은 \(8\pi^2\)을 곱한 것이다. \(k \gg \sqrt D\)에서 평평한 것이 로그 발산이고 그 높이가 로그의 계수다. (가) \(\Lambda = 10^2\sqrt D\)에서 자르기, (나) \(M = 10^2\sqrt D\)인 파울리-빌라스, (다) \(\varepsilon = 0.5\)인 차원 정규화. 평평한 곳을 끝내는 방법만 다르다.</figcaption>
+    </figure>
+
+    <h3 id="s5-power">제곱 발산과 대칭</h3>
+    <p>올챙이를 자르면 로그보다 센 발산이 그대로 보인다. 원시 함수는 \(\tfrac1{16\pi^2}[w - D\ln w]\)이므로</p>
+    <div class="formula" id="eq-cutoff-tadpole">\[ \begin{aligned} I_1^\Lambda &= \frac1{16\pi^2}\Big[\Lambda^2 - D\ln\Big(1 + \frac{\Lambda^2}D\Big)\Big] \\ &\to \frac1{16\pi^2}\Big[\Lambda^2 - D\ln\frac{\Lambda^2}D\Big] \end{aligned} \]</div>
+    <p>이다(<a href="ch05.html#prob-coincident-cutoffs">5장의 문제</a>에서 한 번 구했다). 대괄호 안의 \(-D\ln\Lambda^2\)은 차원 정규화의 극 \(-\tfrac2\varepsilon D\)와 짝이 맞는다. 그러나 \(\Lambda^2\)의 계수는 짝이 없고, 같은 \(\Lambda\)라도 방법에 따라 다르다. 공 모양으로 자르면 \(\tfrac1{16\pi^2} = 0.0063\)인데, \(\Lambda = \pi/a\)인 초입방 격자에서는 \(0.0157\)이다(<a href="ch05.html#eq-lattice-coincident-divergence">5장의 격자</a>에서 \(0.155/a^2\)). 거듭제곱 발산의 계수는 자르는 모양을 말할 뿐이다.</p>
+    <p>자르기에는 더 나쁜 점이 있다. 적분 변수를 옮길 수 없다는 것이다. 게이지 이론에서 이것이 무엇을 망치는지 가장 간단한 예로 본다.</p>
+    <div class="box ex" id="ex-cutoff-photon-mass"><div class="box-h">자르기가 광자에 주는 가짜 질량</div>
+      <p>전하 \(q\)인 복소 스칼라가 상수 배경 \(A_\mu\) 안에 있다. 1루프 에너지 밀도는 유클리드에서 \(V(A) = \int\tfrac{d^4\ell_{\mathrm E}}{(2\pi)^4}\ln[(\ell - qA)^2 + m^2]\)이다. \(A^2\)의 계수를 \(\tfrac12m_\gamma^2\)이라 할 때, \(\lvert\ell\rvert < \Lambda\)에서 자르면 \(m_\gamma\)는 얼마인가?</p>
+      <p><b>풀이.</b> 상수 \(A_\mu\)는 게이지 변환 \(e^{iqA\cdot x}\)으로 없앨 수 있으므로 옳은 답은 0이다. 적분에서는 \(\ell \to \ell + qA\)로 옮기는 일이 이 변환이다. 공으로 자르면 공도 함께 옮겨지므로 같지 않다. \(A\)의 2차까지 전개하고 회전 대칭을 쓰면</p>
+      <div class="formula">\[ \begin{aligned} V_2 &= \frac{q^2}2A_\mu A_\nu\int\!\frac{d^4\ell_{\mathrm E}}{(2\pi)^4}\,\partial_\mu\partial_\nu\ln(\ell^2 + m^2) \\ &= \frac{q^2A^2}8\int\!\frac{d^4\ell_{\mathrm E}}{(2\pi)^4}\,\partial^2\ln(\ell^2 + m^2) \end{aligned} \]</div>
+      <p>이다. 전미분이므로 표면의 값만 남는다. 표면의 넓이 \(2\pi^2\Lambda^3\)에 기울기 \(\tfrac{2\Lambda}{\Lambda^2 + m^2}\)를 곱하면</p>
+      <div class="formula" id="eq-cutoff-photon-mass">\[ m_\gamma^2 = \frac{q^2}{16\pi^2}\,\frac{\Lambda^4}{\Lambda^2 + m^2} \to \frac{q^2\Lambda^2}{16\pi^2} \]</div>
+      <p>이다. 차원 정규화에서는 표면이 없어서 0이다. 식 <a class="ref" href="#eq-tensor-integration-by-parts"></a>의 \(\int\tfrac{\ell^\mu\ell^\nu}{(\ell^2 + m^2)^2} = \tfrac12\delta^{\mu\nu}I_1\)이 \(\partial_\mu\partial_\nu\ln(\ell^2 + m^2) = \tfrac{2\delta_{\mu\nu}}{\ell^2 + m^2} - \tfrac{4\ell_\mu\ell_\nu}{(\ell^2 + m^2)^2}\)의 두 항을 정확히 지운다.</p>
+      <p><b>확인.</b> \(q = e = 0.3028\), \(\Lambda = 1\) TeV이면 \(m_\gamma = 24\) GeV다. 광자의 질량은 1971년의 실험만으로도 \(10^{-14}\) eV보다 작다(<a href="../../em-grad/chapters/ch01.html#s2-symmetry">전자기학 1장의 역제곱 법칙</a>에 딸린 콜아웃). 자르기를 쓰려면 이 \(\Lambda^2\)을 지우는 항을 손으로 더해야 한다.</p>
+      <p><b>어디에 쓰이나.</b> 게이지 이론에서 자르기를 피하는 까닭이 이것이다. 14장의 <a href="ch14.html#eq-vacuum-polarization-tensor">진공 편극</a>에서 같은 상쇄가 바깥 운동량이 있을 때도 일어난다. 거꾸로 『함수적 재규격화군』에서는 운동량을 자르므로, 깨진 대칭을 되찾는 방법을 따로 세워야 한다.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>방법</th><th>\(\Lambda^2\)이 보이나</th><th>지키는 것</th><th>잃는 것</th></tr></thead>
+      <tbody>
+        <tr><td>차원 정규화</td><td>아니오(0)</td><td>이동, 로런츠, 게이지</td><td>\(\gamma_5\)의 정의, 눈에 보이는 뜻</td></tr>
+        <tr><td>운동량 자르기</td><td>예</td><td>유클리드 회전, 눈금의 뜻</td><td>이동, 게이지</td></tr>
+        <tr><td>파울리-빌라스</td><td>짝의 질량으로</td><td>이동, 로런츠, QED의 게이지</td><td>\(M\) 위의 확률 해석, 비가환 게이지</td></tr>
+        <tr><td>고유 시간(9.8절)</td><td>예</td><td>배경장의 게이지 대칭</td><td>2루프부터는 번거로움</td></tr>
+        <tr><td>격자(5장)</td><td>예</td><td>게이지(격자의 꼴), 비섭동적 정의</td><td>회전과 이동(작은 \(a\)에서 회복)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============================================================ 9.6 -->
+  <section id="s6">
+    <h2><span>\(\varphi^4\)의 1루프 적분</span></h2>
+    <p>이제 연장이 다 모였다. 이 절은 그림 9-1의 두 도형을 규칙에서 숫자까지 끝낸다. 도형이 아무리 복잡해져도 순서는 같으므로, 일곱 단계에 이름을 붙여 둔다. 14장과 15장의 계산도 이 단계를 그대로 밟는다. 발산하는 부분은 상수 하나로 끝나지만, 그 옆에 남는 유한한 함수에는 물리가 들어 있다. 에너지가 두 입자의 질량을 넘는 순간 그 함수가 꺾이고 허수부가 생긴다.</p>
+
+    <h3 id="s6-bubble">거품: 일곱 단계</h3>
+    <p>(1) <b>도형과 운동량.</b> 그림 9-1의 (나)다. 바깥에서 \(k = k_1 + k_2\)가 들어와 \(\ell\)과 \(k - \ell\)로 나뉜다.</p>
+    <p>(2) <b>규칙으로 쓴 식.</b> 식 <a class="ref" href="#eq-loop-integrals-from-rules"></a>의 둘째 줄이다. \((-i\lambda)^2(-i)^2 = \lambda^2\)이므로 앞의 수는 \(\tfrac{\lambda^2}2\)이고, 적분할 것은 분모 둘뿐이다.</p>
+    <p>(3) <b>파인만 매개변수.</b> 식 <a class="ref" href="#eq-bubble-denominator"></a>에서 두 분모가 \([\ell^2 + D - i\varepsilon]^2\)으로 합쳐진다. \(D = m^2 + x(1 - x)k^2\)이다.</p>
+    <p>(4) <b>운동량 이동과 윅 회전.</b> 이동은 (3)에 이미 들어 있다. \(d^d\ell = i\,d^d\ell_{\mathrm E}\)에서 \(i\)가 나와 왼쪽의 \(i\mathcal M\)과 지워진다.</p>
+    <div class="formula" id="eq-bubble-amplitude">\[ \begin{aligned} \mathcal M_s &= \frac{\lambda^2}2\,I_2(k^2) \\ I_2(k^2) &= \int_0^1\!dx\;I_2\big(D(x)\big) \end{aligned} \]<div class="where">\(k^2 = -s\). 바깥 운동량의 함수도 같은 글자 \(I_2\)로 적는다. 괄호 안이 \(k^2\)이나 \(s\)이면 \(x\)로 적분한 것이다</div></div>
+    <p>(5) <b>\(d\)차원 적분.</b> 식 <a class="ref" href="#eq-d-dimensional-integral-simple"></a>의 \(b = 2\)다. 결합 상수 둘에서 온 \(\tilde\mu^{2\varepsilon}\) 가운데 하나는 \(I_2\)에 넣고, 하나는 \(d\)차원 진폭의 차원으로 남긴다.</p>
+    <p>(6) <b>\(\varepsilon\) 전개.</b> 식 <a class="ref" href="#eq-bubble-integral-pole"></a>을 쓴다. 극에는 \(D\)가 없어서 \(x\)의 적분이 1이다.</p>
+    <p>(7) <b>극과 유한 부분.</b></p>
+    <div class="formula" id="eq-bubble-integral-result">\[ \begin{aligned} I_2(k^2) = \frac1{16\pi^2}\Big[&\frac2\varepsilon \\ &- \int_0^1\!dx\,\ln\frac{m^2 + x(1 - x)k^2}{\mu^2}\Big] \end{aligned} \]</div>
+    <p>자르기를 썼다면 \(\tfrac2\varepsilon + \ln\mu^2\)이 \(\ln\Lambda^2 - 1\)로 바뀔 뿐이다. 1루프 진폭은 세 채널을 더한 \(\mathcal M = -\lambda + \tfrac{\lambda^2}2[I_2(s) + I_2(t) + I_2(u)]\)이고, 극을 없애는 일은 10장에서 한다.</p>
+
+    <h3 id="s6-finite">유한 부분의 닫힌 꼴과 문턱</h3>
+    <p>\(k\)에 기대는 부분만 떼어 \(k^2 = 0\)에서 0인 함수로 적는다.</p>
+    <div class="formula" id="eq-bubble-function-definition">\[ \begin{aligned} \mathcal B(k^2) &= \int_0^1\!dx\,\ln\frac{m^2 + x(1 - x)k^2}{m^2} \\ I_2(k^2) &= I_2(0) - \frac{\mathcal B(k^2)}{16\pi^2} \end{aligned} \]</div>
+    <p><b>유도.</b> 먼저 \(k^2 > 0\)이다. \(y = 2x - 1\)로 두면 \(x(1 - x) = \tfrac14(1 - y^2)\)이고, \(v = \sqrt{1 + 4m^2/k^2}\)로 쓰면 분자가 \(\tfrac{k^2}4(v^2 - y^2)\)으로 인수분해된다. 또 \(\tfrac{k^2}{4m^2} = \tfrac1{v^2 - 1}\)이다. 피적분 함수가 \(y\)의 짝함수이므로</p>
+    <div class="formula">\[ \begin{aligned} \mathcal B &= -\ln(v^2 - 1) + \int_0^1\!dy\,\ln(v^2 - y^2) \\ &= -\ln(v^2 - 1) + \int_{v-1}^{v+1}\!dw\,\ln w \\ &= -\ln(v^2 - 1) - 2 + (v + 1)\ln(v + 1) \\ &\quad - (v - 1)\ln(v - 1) \end{aligned} \]</div>
+    <p>이고 정리하면 첫 줄이 나온다. 나머지는 \(k^2 = -s\)로 이은 것이다.</p>
+    <div class="formula" id="eq-bubble-finite-part-closed">\[ \begin{aligned} k^2 > 0:\;\mathcal B &= -2 + v\ln\frac{v + 1}{v - 1} \\ 0 &lt; s &lt; 4m^2:\;\mathcal B &= -2 + 2w\arctan\frac1w \\ s > 4m^2:\;\mathcal B &= -2 + v\ln\frac{1 + v}{1 - v} - i\pi v \end{aligned} \]<div class="where">\(v = \sqrt{1 + 4m^2/k^2} = \sqrt{1 - 4m^2/s}\), \(w = \sqrt{4m^2/s - 1}\)</div></div>
+    <p>둘째 줄은 \(v = iw\)를 넣은 것이다. 셋째 줄에서는 \(D\)가 음수인 구간이 생긴다. \(D - i\varepsilon\)의 로그는 \(\ln\lvert D\rvert - i\pi\)이고, \(D &lt; 0\)인 곳은 \(\lvert y\rvert &lt; v\), 곧 \(x\)의 폭으로 \(v\)다. 그래서 허수부가 \(-\pi v\)다. \(s > 4m^2\)일 때 \(v\)는 질량중심계에서 두 입자 각각의 속력이기도 하다.</p>
+    <div class="formula" id="eq-bubble-imaginary-part-loop">\[ \begin{aligned} \operatorname{Im}I_2(s) &= \frac v{16\pi} \\ \operatorname{Im}\mathcal M_s &= \frac{\lambda^2}{32\pi}\sqrt{1 - \frac{4m^2}s} \end{aligned} \]<div class="where">\(s > 4m^2\). 그 아래에서는 0</div></div>
+    <p>이것은 <a href="ch06.html#eq-bubble-imaginary-part">6장에서 광학 정리로 얻은 허수부</a>와 같다. 거기서는 안쪽의 두 입자가 실제로 나갈 수 있는 상태의 수를 세었고, 여기서는 로그의 가지를 골랐다. \(\tfrac2\varepsilon\)나 \(\Lambda\)는 허수부에 나타나지 않는다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 280" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 s를 m의 제곱으로 나눈 값. 실수부는 s = 0에서 0이고 문턱 s = 4에서 뾰족한 꼭대기 2를 지난 뒤 줄어든다. 허수부는 문턱까지 0이고 그 뒤 π를 향해 커진다"><line x1="54.0" y1="195.3" x2="462.0" y2="195.3" class="s-grid"/><line x1="54.0" y1="72.9" x2="462.0" y2="72.9" class="s-grid"/><line x1="54.0" y1="38.0" x2="462.0" y2="38.0" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><text x="46.0" y="42.0" class="t-dim" text-anchor="end">π</text><line x1="54.0" y1="134.1" x2="462.0" y2="134.1" class="s-line"/><line x1="235.3" y1="24.0" x2="235.3" y2="232.0" class="s-line" style="stroke-dasharray:4 4;stroke-width:1.2"/><line x1="54.0" y1="24.0" x2="54.0" y2="232.0" class="s-line"/><text x="46.0" y="199.3" class="t-dim" text-anchor="end">−2</text><text x="46.0" y="138.1" class="t-dim" text-anchor="end">0</text><text x="46.0" y="76.9" class="t-dim" text-anchor="end">2</text><text x="54.0" y="250.0" class="t-dim" text-anchor="middle">−12</text><text x="99.3" y="250.0" class="t-dim" text-anchor="middle">−8</text><text x="144.7" y="250.0" class="t-dim" text-anchor="middle">−4</text><text x="190.0" y="250.0" class="t-dim" text-anchor="middle">0</text><text x="235.3" y="250.0" class="t-dim" text-anchor="middle">4</text><text x="280.7" y="250.0" class="t-dim" text-anchor="middle">8</text><text x="326.0" y="250.0" class="t-dim" text-anchor="middle">12</text><text x="371.3" y="250.0" class="t-dim" text-anchor="middle">16</text><text x="416.7" y="250.0" class="t-dim" text-anchor="middle">20</text><text x="462.0" y="250.0" class="t-dim" text-anchor="middle">24</text><path d="M54.0,166.0 L79.3,162.2 L102.2,158.3 L122.9,154.2 L141.2,150.1 L157.3,145.8 L173.4,140.7 L184.8,136.3 L191.1,133.6 L196.8,130.9 L201.9,128.1 L206.4,125.4 L210.4,122.7 L214.4,119.6 L217.8,116.7 L221.2,113.3 L224.0,109.9 L226.3,106.8 L228.5,103.1 L230.2,99.7 L231.9,95.5 L233.1,91.9 L234.2,86.8 L234.8,83.1 L235.3,72.9 L241.9,81.0 L246.4,85.8 L250.0,89.4 L254.2,93.1 L258.9,96.9 L266.9,102.7 L276.1,108.5 L286.4,114.1 L298.0,119.5 L310.7,124.7 L324.5,129.7 L339.6,134.4 L355.8,138.9 L373.2,143.1 L391.7,147.2 L411.4,151.0 L432.3,154.6 L462.0,159.2" class="s-acc" style="stroke-width:2.4"/><path d="M54.0,134.1 L235.3,134.1 L235.6,126.9 L236.0,122.1 L237.2,115.2 L238.2,110.7 L240.2,104.3 L241.8,100.2 L244.6,94.5 L246.8,91.0 L249.2,87.6 L251.8,84.5 L254.7,81.6 L259.4,77.5 L262.8,75.1 L268.4,71.7 L272.4,69.7 L278.9,66.9 L283.4,65.2 L290.7,62.9 L304.0,59.5 L312.7,57.8 L321.9,56.3 L341.8,53.6 L363.8,51.5 L392.0,49.5 L423.1,47.9 L462.0,46.4" class="s-acc2" style="stroke-width:2.4;stroke-dasharray:8 4"/><text x="337.3" y="123.8" class="t" text-anchor="start">실수부</text><text x="337.3" y="76.2" class="t" text-anchor="start">허수부</text><text x="227.3" y="59.2" class="t" text-anchor="end">문턱</text><text x="462.0" y="272.0" class="t" text-anchor="end"><tspan font-style="italic">s</tspan>/<tspan font-style="italic">m</tspan><tspan dy="-5" style="font-size:10px">2</tspan><tspan dy="5">​</tspan></text></svg>
+      <figcaption><b>그림 9-5.</b> 거품의 \(s\) 의존. 세로축은 \(16\pi^2[I_2(s) - I_2(0)] = -\mathcal B\)다. 실선이 실수부, 파선이 허수부다. 문턱 \(s = 4m^2\)에서 실수부는 뾰족하게 꺾여 최댓값 2를 갖고, 허수부가 \(\pi v\)로 자라 \(\pi\)에 다가간다. \(s &lt; 0\)은 \(t\), \(u\) 채널이 쓰는 쪽이고 언제나 실수다.</figcaption>
+    </figure>
+    <p>쓸모 있는 극한은 넷이다. 작은 운동량에서 \(\mathcal B \approx k^2/6m^2\)이고, 큰 운동량에서 \(\mathcal B \to \ln(k^2/m^2) - 2\)다. 문턱에서는 \(v = 0\)이라 \(\mathcal B = -2\)이고, \(k^2 = 4m^2\)에서는 \(-2 + 2\sqrt2\ln(1 + \sqrt2) = 0.4929\)다. 큰 운동량의 로그 앞의 수가 발산하는 로그 앞의 수와 같다는 데 주목하라. \(\ln\tfrac{\Lambda^2}{k^2}\)이라는 한 덩어리로 묶여 있기 때문이고, 이것이 11장의 출발점이다.</p>
+
+    <h3 id="s6-tadpole">올챙이</h3>
+    <div class="box calc" id="calc-tadpole-integral"><div class="box-h">올챙이를 규칙에서 숫자까지</div>
+      <p>식 <a class="ref" href="#eq-loop-integrals-from-rules"></a>의 첫 줄에서 \(\Sigma\)를 구하고, \(d = 4 - \varepsilon\)과 \(d = 3\)에서 값을 읽는다.</p>
+      <p><b>계산.</b> (1) <i>도형과 식.</i> 그림 9-1의 (가)다. 바깥 운동량이 고리를 지나지 않으므로 \(D = m^2\)이고 파인만 매개변수와 이동은 필요 없다.</p>
+      <p>(2) <i>윅 회전.</i> \(d^d\ell = i\,d^d\ell_{\mathrm E}\)와 전파 함수의 \(-i\)가 곱해져 1이다.</p>
+      <div class="formula">\[ -i\Sigma = -\frac{i\lambda}2\,I_1(m^2) \;\Rightarrow\; \Sigma = \frac\lambda2\,I_1(m^2) \]</div>
+      <p>(3) <i>\(d\)차원 적분.</i> 식 <a class="ref" href="#eq-d-dimensional-integral-simple"></a>에서 \(b = 1\), \(\Gamma(1) = 1\)이다.</p>
+      <div class="formula" id="eq-tadpole-any-dimension">\[ I_1(D) = \frac{\tilde\mu^\varepsilon\,\Gamma(1 - \frac d2)}{(4\pi)^{d/2}}\,D^{\frac d2 - 1} \]</div>
+      <p>(4) <i>\(\varepsilon\) 전개.</i> \(\Gamma(-1 + \tfrac\varepsilon2) = -(\tfrac2\varepsilon - \gamma + 1)\)이고 \(D^{d/2 - 1} = D\cdot D^{-\varepsilon/2}\)이다.</p>
+      <div class="formula">\[ \begin{aligned} I_1 &= -\frac D{16\pi^2}\Big(\frac2\varepsilon - \gamma + 1\Big)\Big(1 + \frac\varepsilon2\ln\frac{4\pi\tilde\mu^2}D\Big) \\ &= \frac D{16\pi^2}\Big[-\frac2\varepsilon + \ln\frac D{\mu^2} - 1\Big] \end{aligned} \]</div>
+      <p>(5) <i>3차원.</i> \(\Gamma(-\tfrac12) = -2\sqrt\pi\)와 \((4\pi)^{3/2} = 8\pi^{3/2}\)에서 \(I_1 = -\tfrac{\sqrt D}{4\pi}\)이다. 극이 없으므로 \(\tilde\mu^\varepsilon\)은 붙이지 않는다.</p>
+      <p class="calc-result"><b>결과.</b> \(d = 4 - \varepsilon\)에서</p>
+      <div class="formula" id="eq-tadpole-integral-result">\[ \Sigma = \frac{\lambda m^2}{32\pi^2}\Big[-\frac2\varepsilon + \ln\frac{m^2}{\mu^2} - 1\Big] \]</div>
+      <p>이다. \(I_1\)의 극은 \(-\tfrac D{8\pi^2\varepsilon}\)이고, \(d = 3\)에서는 극 없이 \(-\tfrac{\sqrt D}{4\pi}\)다.</p>
+      <p><b>확인.</b> \(-\partial I_1/\partial D\)는 \(\tfrac1{16\pi^2}[\tfrac2\varepsilon - \ln\tfrac D{\mu^2} + 1 - 1]\)로 \(I_2\)다. 3차원에서도 \(-\partial I_1/\partial D = \tfrac1{8\pi\sqrt D}\)로 식 <a class="ref" href="#eq-three-dimensional-bubble"></a>와 맞는다.</p>
+    </div>
+    <p>\(\Sigma\)가 \(k\)에 기대지 않는다는 것이 이 이론의 특징이다. 1루프에서는 질량만 옮겨지고 장의 크기는 바뀌지 않는다. \(m = 0\)이면 \(\Sigma = 0\)인데, 식 <a class="ref" href="#eq-scaleless-integral-vanishes"></a>의 한 경우다.</p>
+    <div class="box code" id="code-bubble-momentum-dependence" data-run="python" data-packages="mpmath" data-check="calc-tadpole-integral eq-bubble-finite-part-closed">
+      <div class="box-h">거품의 운동량 의존과 문턱</div>
+      <p>먼저 <a class="ref" href="#calc-tadpole-integral"></a>의 극과 유한 부분, 3차원의 값을 다시 얻는다. 그다음 \(\mathcal B(k^2)\)를 \(x\)의 1차원 적분으로 구해 세 구간의 닫힌 꼴과 견준다. \(k^2 > 0\)에서는 파인만 매개변수를 전혀 쓰지 않는 계산도 한다. 4차원에서 \(\tfrac1{(k - \ell)^2 + m^2}\)의 각도 평균이 닫힌 꼴로 나오므로 지름 적분만 남는다. 마지막 줄은 허수부 \(\pi v\)만 적분해서 \(k^2 = 10m^2\)의 실수부를 되찾은 것이다(9.7절).</p>
+      <pre><code class="language-python">import mpmath as mp
+
+# 유클리드, D와 m^2의 단위는 m^2 = 1, mu = 1
+P = 16 * mp.pi**2
+
+# 1) 손 계산 9.2: I_1 = Gamma(1 - d/2) D^(d/2-1)/(4 pi)^(d/2)
+def I1(D, d):
+    return mp.gamma(1 - d / 2) * D**(d / 2 - 1) / (4*mp.pi)**(d / 2)
+
+mut2 = mp.exp(mp.euler) / (4 * mp.pi)            # mu-tilde^2 (mu = 1)
+for D in (mp.mpf(1), mp.mpf(4)):
+    h = mp.mpf(1) / 1000
+    F = lambda e: e * mut2**(e / 2) * I1(D, 4 - e)
+    pole = (F(h) + F(-h)) / 2                    # eps I_1의 값
+    fin = (F(h) - F(-h)) / (2 * h)               # eps I_1의 기울기
+    assert abs(pole + D / (8 * mp.pi**2)) &lt; 1e-6
+    assert abs(fin - D / P * (mp.log(D) - 1)) &lt; 1e-6
+assert abs(I1(mp.mpf(1), mp.mpf(3)) + 1 / (4 * mp.pi)) &lt; 1e-12
+# d = 3: 자른 적분에서 Lambda/(2 pi^2)를 빼면 같은 수가 남는다
+cut3 = (1000 - mp.atan(1000)) / (2 * mp.pi**2)
+assert abs(cut3 - 1000 / (2*mp.pi**2) + 1 / (4*mp.pi)) &lt; 1e-4
+
+# 2) 넓히기: bub(k^2) = int_0^1 dx ln[1 + x(1 - x) k^2]
+def bub(k2):
+    """k^2 = -s &lt; -4이면 -i0를 따라 ln(-|D|) = ln|D| - i pi"""
+    f = lambda x: mp.log(abs(1 + x * (1 - x) * k2))
+    if k2 &gt;= -4:
+        return mp.quad(f, [0, 0.5, 1]), mp.mpf(0)
+    b = mp.sqrt(1 + 4 / k2)                      # D &lt; 0인 폭
+    re = 2 * mp.quad(f, [0, (1 - b) / 2, 0.5])
+    return re, -mp.pi * b
+
+def closed(k2):
+    """본문의 닫힌 꼴. b는 본문의 v, w"""
+    b = mp.sqrt(1 + 4 / mp.mpf(k2) + 0j)
+    if k2 &gt; 0 or k2 &lt; -4:
+        return -2 + b.real * mp.log(abs((1 + b) / (1 - b)))
+    return -2 + 2 * b.imag * mp.atan(1 / b.imag) if b.imag else -2
+
+def angle(k2):
+    """파인만 매개변수 없이: 각도 평균 뒤 지름 적분"""
+    def f(q):
+        A = q*q + k2 + 1
+        mean = 2 / (A + mp.sqrt(A*A - 4*q*q*k2))
+        return q**3 * (mean - 1 / (q*q + 1)) / (q*q + 1)
+    return -2 * mp.quad(f, [0, 1, 3, 10, 100, mp.inf])
+
+print("  k^2   실수부   허수부")
+for k2 in (10, 1, -2, -3.9, -4.5, -8, -100):
+    re, im = bub(mp.mpf(k2))
+    assert abs(re - closed(k2)) &lt; 1e-6
+    if k2 &gt; 0:
+        assert abs(re - angle(k2)) &lt; 1e-8
+    print(f"{k2:6.1f} {float(re):9.5f} {float(im):9.5f}")
+
+# 3) 검산: 허수부만으로 s = -10의 실수부를 되찾는다
+s = -10
+w = lambda u: mp.sqrt(1 - 4 / u) / (u * (u - s))
+back = -s * mp.quad(w, [4, 5, 10, 100, mp.inf])
+assert abs(back - bub(mp.mpf(10))[0]) &lt; 1e-8
+print("분산식:", f"{float(back):.5f}")</code></pre>
+      <pre class="code-out"><code>  k^2   실수부   허수부
+  10.0   0.93188   0.00000
+   1.0   0.15204   0.00000
+  -2.0  -0.42920   0.00000
+  -3.9  -1.54779   0.00000
+  -4.5  -1.76895  -1.04720
+  -8.0  -0.75355  -2.22144
+-100.0   2.49223  -3.07812
+분산식: 0.93188</code></pre>
+      <p class="code-note">단위는 \(m = 1\)이다. \(k^2 = -3.9\)와 \(-4.5\) 사이에 문턱이 있고 실수부는 그 근처에서 \(-2\) 쪽으로 내려갔다가 돌아온다. \(k^2 = -100\)의 실수부 2.492는 큰 운동량의 꼴 \(\ln100 - 2 = 2.605\)에 가깝고, 허수부의 크기는 \(\pi\)에 가깝다. 마지막 줄이 첫 행과 같다는 것은 거품의 \(k\) 의존이 실제로 일어나는 일(두 입자의 생성)만으로 정해진다는 뜻이다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 9.7 -->
+  <section id="s7">
+    <h2>정규화에 기대는 것과 기대지 않는 것</h2>
+    <p>같은 도형을 여러 방법으로 계산했더니 달라지는 것과 달라지지 않는 것이 갈렸다. 제곱 발산의 계수와 로그 옆의 상수는 방법을 바꿀 때마다 바뀌었다. 로그의 계수, 운동량에 기대는 모습, 문턱의 허수부는 한 번도 바뀌지 않았다. 이것은 우연이 아니다. 바깥 운동량으로 충분히 여러 번 미분하면 어떤 1루프 적분도 수렴하고, 수렴하는 적분에는 정규화가 필요 없다. 이 간단한 사실이 재규격화가 가능한 까닭의 핵심이다.</p>
+
+    <h3 id="s7-theorem">미분하면 수렴한다</h3>
+    <div class="box thm" id="thm-regulator-independence-logs"><div class="box-h">1루프의 정규화 의존은 다항식이다</div>
+      <p>\(F(k)\)를 안쪽 선이 모두 질량을 가진 4차원 1루프 도형의 유클리드 적분이라 하고, 겉보기 발산 차수를 \(n = D_{\mathrm{div}} \ge 0\)이라 하자. 정규화는 수렴하는 적분의 값을 바꾸지 않고(장치를 치운 극한에서), 바깥 운동량의 미분과 순서를 바꿀 수 있는 것만 생각한다. 그러면 다음이 성립한다.</p>
+      <p>(가) \(F\)를 바깥 운동량으로 \(n + 1\)번 미분한 것은 수렴하고, 정규화와 무관하다.</p>
+      <p>(나) 두 정규화로 구한 \(F\)의 차는 장치를 치운 극한에서 바깥 운동량의 \(n\)차 이하 다항식이다. 계수는 \(\Lambda\)나 \(\tfrac1\varepsilon\)에 기댈 수 있다.</p>
+      <p>(다) \(n = 0\)이면 \(k\)에 기대지 않는 수 \(c\)가 하나 있어서, 자르기에서는 \(F = c\ln\Lambda^2 + (\text{유한})\), 차원 정규화에서는 \(F = c\,\tfrac2\varepsilon + (\text{유한})\)이다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>(가).</i> 바깥 운동량은 분모 \((\ell + p)^2 + m^2\)과 분자의 다항식에만 들어 있다. \(p\)로 미분하면 \(\tfrac{\partial}{\partial p^\mu}\tfrac1{(\ell + p)^2 + m^2} = -\tfrac{2(\ell + p)_\mu}{[(\ell + p)^2 + m^2]^2}\)으로 큰 \(\ell\)에서 \(\ell\)의 거듭제곱이 하나 준다. 분자를 미분해도 하나 준다. \(n + 1\)번이면 차수가 \(-1\) 이하다. 고리가 하나라 부분 도형이 없고, 질량이 있어 작은 \(\ell\)에서도 문제가 없으므로 절대 수렴한다.</p>
+    <p>(2) <i>(나).</i> 나머지 항이 있는 테일러 정리를 \(t \mapsto F(tk)\)에 쓴다.</p>
+    <div class="formula" id="eq-taylor-subtraction">\[ \begin{aligned} F(k) &= \sum_{j=0}^n\frac1{j!}\frac{d^j}{dt^j}F(tk)\Big|_{t=0} \\ &\quad + \int_0^1\!dt\,\frac{(1 - t)^n}{n!}\,\frac{d^{n+1}}{dt^{n+1}}F(tk) \end{aligned} \]</div>
+    <p>둘째 줄은 (가)에 따라 정규화와 무관하다. 첫 줄은 \(k\)의 \(n\)차 이하 다항식이고, 정규화는 그 계수에만 들어간다. 그러므로 차는 다항식이다.</p>
+    <p>(3) <i>(다).</i> \(n = 0\)이면 (나)에서 \(F(k) - F(0)\)이 유한하므로 \(F(0)\)만 보면 된다. 결합 상수와 분자의 지수를 떼면 \(F(0)\)은 차원이 없다. 질량은 모두 한 질량 \(m\)에 비례한다고 놓는다. \(m^2\)으로 미분하면 차수가 2만큼 줄어 수렴하고, \(m^2\partial F(0)/\partial m^2\)은 차원 없는 유한한 수다. 이것을 \(-c\)라 하자. 자르기에서 \(F(0)\)은 \(\Lambda/m\)만의 함수이므로 \(F(0) = c\ln\tfrac{\Lambda^2}{m^2} + (\text{상수})\)이다. 차원 정규화에서는 \(F(0) = f(\varepsilon)(\tilde\mu/m)^\varepsilon\)이고, 미분하면 \(-\tfrac\varepsilon2F(0) \to -c\)다. 그래서 \(F(0) = \tfrac{2c}\varepsilon + (\text{유한})\)이다. ∎</p>
+    <p>거품에서는 \(n = 0\), \(c = \tfrac1{16\pi^2}\)이다. 올챙이는 \(n = 2\)인데 바깥 운동량이 없으므로 \(m^2\)을 운동량의 제곱처럼 센다. 두 번 미분하면 \(\partial^2I_1/\partial D^2 = 2I_3\)이 수렴하고, 차이는 \(c_0\Lambda^2 + c_1D\)의 꼴이다. 실제로 자르기와 차원 정규화의 \(I_1\)은 \(\Lambda^2\)과 \(D\)에 비례하는 항에서만 다르다.</p>
+    <p>다항식이라는 말을 위치 공간으로 옮기면 뜻이 분명하다. 운동량의 상수는 \(\delta^4(x)\), \(k^2\)은 \(-\partial^2\delta^4(x)\)의 푸리에 변환이다. 곧 <b>정규화에 기대는 것은 한 점에 모여 있다.</b> 9.1절에서 \([\Delta(x)]^2\)을 원점까지 넓힐 때 정해지지 않던 \(c\,\delta^4(x)\)가 바로 이것이다. 한 점에 모인 항은 라그랑지안에 적을 수 있는 항이다. \(I_2\)의 상수는 \(\varphi^4\), \(\Sigma\)의 상수는 \(\varphi^2\), \(\Sigma\)의 \(k^2\)은 \((\partial\varphi)^2\)과 꼴이 같다. 그래서 정규화를 바꾼 효과는 라그랑지안의 매개변수를 다시 정하는 것으로 정확히 지울 수 있다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>정규화에 기대는 것</th><th>기대지 않는 것</th></tr></thead>
+      <tbody>
+        <tr><td>\(\Lambda^2\), \(\Lambda^4\)의 계수</td><td>\(\ln\Lambda^2\)의 계수(\(\tfrac2\varepsilon\)의 계수)</td></tr>
+        <tr><td>로그나 극 옆의 상수</td><td>\(k\)에 기대는 함수 \(\mathcal B(k^2)\), 큰 \(k\)의 \(\ln k^2\)</td></tr>
+        <tr><td>눈금의 이름(\(\Lambda\), \(M\), \(\mu\))</td><td>문턱의 자리와 그 위의 허수부</td></tr>
+        <tr><td>\(x\)-공간의 \(\delta^4(x)\)와 그 미분</td><td>\(x \ne 0\)에서의 값</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="s7-dispersion">허수부가 나머지를 정한다</h3>
+    <div class="box ex" id="ex-bubble-dispersion-relation"><div class="box-h">허수부에서 거품을 되찾기</div>
+      <p>\(I_2(s)\)는 \(s \ge 4m^2\)에서만 절단을 갖는 해석 함수다. 허수부 식 <a class="ref" href="#eq-bubble-imaginary-part-loop"></a>만 알고 \(I_2(s) - I_2(0)\)을 구하라. 로그 발산의 계수도 읽어라.</p>
+      <p><b>풀이.</b> 코시 적분으로 \(I_2\)를 절단을 따라 쓰면 \(\tfrac1\pi\int ds'\,\tfrac{\operatorname{Im}I_2(s')}{s' - s}\)인데, 허수부가 \(\tfrac1{16\pi}\)로 다가가므로 로그로 발산한다. 한 점의 값을 빼면 수렴한다.</p>
+      <div class="formula" id="eq-bubble-once-subtracted">\[ I_2(s) - I_2(0) = \frac s\pi\int_{4m^2}^\infty\!ds'\,\frac{\operatorname{Im}I_2(s')}{s'(s' - s)} \]</div>
+      <p>\(s = -k^2 &lt; 0\)에서 \(s' = 4m^2/(1 - y^2)\)으로 바꾸면 \(\sqrt{1 - 4m^2/s'} = y\)이고 \(ds'/s' = 2y\,dy/(1 - y^2)\)이다. \(4m^2 = k^2(v^2 - 1)\)을 쓰면 \(s' + k^2 = k^2\tfrac{v^2 - y^2}{1 - y^2}\)이므로</p>
+      <div class="formula">\[ \begin{aligned} I_2(s) - I_2(0) &= -\frac1{16\pi^2}\int_0^1\!\frac{2y^2\,dy}{v^2 - y^2} \\ &= -\frac1{16\pi^2}\Big[-2 + v\ln\frac{v + 1}{v - 1}\Big] \end{aligned} \]</div>
+      <p>이다. 식 <a class="ref" href="#eq-bubble-finite-part-closed"></a>의 \(-\mathcal B/16\pi^2\)과 같다.</p>
+      <p><b>확인.</b> 빼지 않은 적분을 \(s' = \Lambda^2\)에서 멈추면 \(\tfrac1\pi\cdot\tfrac1{16\pi}\ln\Lambda^2 = \tfrac1{16\pi^2}\ln\Lambda^2\)이다. 로그 발산의 계수까지 허수부의 큰 \(s\) 값이 정한다. <a class="ref" href="#code-bubble-momentum-dependence"></a>의 마지막 줄은 같은 적분을 \(k^2 = 10m^2\)에서 수치로 한 것이다.</p>
+      <p><b>어디에 쓰이나.</b> 발산하는 적분을 만나지 않고도 진폭을 얻는 길이다. 도형을 잘라 얻은 확률(6장)에서 시작하므로 뺀 상수 \(I_2(0)\) 하나만 실험에서 정하면 된다. 이 상수 하나가 10장의 재규격화 조건이 된다. 유전율의 <a href="../../em-grad/chapters/ch07.html#thm-dielectric-kramers-kronig">크라머스-크로니히 관계</a>와 같은 수학이다.</p>
+    </div>
+    <div class="callout warn"><strong>변수를 옮길 때</strong><p>로그보다 센 발산이 있으면 자르기에서 \(\ell \to \ell + a\)로 옮길 때 표면 항이 남는다(<a class="ref" href="#prob-linear-shift-surface-term"></a>). 이 항도 바깥 운동량의 다항식이라 정리와 어긋나지 않는다. 그러나 대칭이 요구하는 값과 다를 수 있다. <a class="ref" href="#ex-cutoff-photon-mass"></a>의 광자 질량이 그랬고, 21장의 이상에서는 어떤 정규화로도 지울 수 없는 표면 항이 나온다.</p></div>
+    <div class="callout deep"><strong>고리가 둘 이상이면</strong><p>2루프부터는 한 고리만 커지는 부분 도형이 있어서 \(\tfrac1\varepsilon\ln k^2\)처럼 극이 로그에 곱해진 항이 나온다. 다항식이 아니므로 라그랑지안의 항으로 지울 수 없을 것 같지만, 1루프의 반대항을 넣은 도형이 이것을 정확히 지우고 나면 다시 다항식만 남는다. 10장 6절에서 예를 보고, 모든 차수의 주장은 <a href="ch10.html#thm-bphz">10장의 BPHZ 정리</a>에서 진술한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 9.8 -->
+  <section id="s8">
+    <h2>열핵과 고유 시간</h2>
+    <p>지금까지는 도형을 하나씩 계산했다. 도형의 수가 많거나 배경장이 있으면 한꺼번에 하는 방법이 필요하다. 대학원 수리 21장은 연산자의 행렬식을 열핵으로 적고, 발산이 국소적인 계수 몇 개로 정해진다는 것을 보였다. 이 절은 그 결과가 도형의 적분과 같은 것임을 확인한다. 분모를 지수 함수의 적분으로 바꾸기만 하면 둘이 이어진다. 17장의 배경장 계산과 뒤 두 책의 계산은 모두 이 길로 간다.</p>
+
+    <h3 id="s8-proper-time">분모를 지수 함수로</h3>
+    <p>감마 함수의 정의에서 \(A > 0\)이면</p>
+    <div class="formula" id="eq-proper-time-representation">\[ \frac1{A^b} = \frac1{\Gamma(b)}\int_0^\infty\!ds\,s^{b - 1}\,e^{-sA} \]<div class="where">\(s\)는 길이의 제곱 차원을 가진 <span class="term">고유 시간</span> <span class="en">(proper time)</span>. 연산자에 쓴 것이 <a href="../../math-phys-grad/chapters/ch21.html#eq-schwinger-proper-time">대학원 수리 21장의 고유 시간 표현</a></div></div>
+    <p>이다. \(A = \ell^2 + D\)를 넣으면 \(\ell\)의 적분이 가우스 적분이 된다. \(\int\tfrac{d^d\ell_{\mathrm E}}{(2\pi)^d}e^{-s\ell^2} = (4\pi s)^{-d/2}\)이므로</p>
+    <div class="formula" id="eq-loop-integral-proper-time">\[ \begin{aligned} I_b(D) &= \frac1{(4\pi)^{d/2}\Gamma(b)}\int_0^\infty\!ds\,s^{b - 1 - \frac d2}\,e^{-sD} \\ &= \frac{\Gamma(b - \frac d2)}{(4\pi)^{d/2}\,\Gamma(b)}\,D^{\frac d2 - b} \end{aligned} \]<div class="where">\(\tilde\mu^\varepsilon\)은 적지 않았다</div></div>
+    <p>이다. 식 <a class="ref" href="#eq-d-dimensional-integral-simple"></a>를 각도 적분 없이 두 줄에 다시 얻었다. 큰 운동량은 작은 \(s\)에 해당한다. \((4\pi s)^{-d/2}\)은 <a href="../../math-phys-grad/chapters/ch21.html#eq-heat-kernel-flat">평평한 공간의 열핵</a>을 같은 점에서 읽은 값이고, 자외선 발산은 \(s\)가 0에 가까울 때 이것이 커지는 데서 온다.</p>
+    <p>파인만 매개변수의 뜻도 드러난다. 거품의 두 분모에 \(s_1\), \(s_2\)를 따로 쓰고 \(s = s_1 + s_2\), \(x = s_1/s\)로 두면 \(ds_1ds_2 = s\,ds\,dx\)이고, 지수에서 완전제곱을 만들면</p>
+    <div class="formula">\[ \begin{aligned} &s_1[(k - \ell)^2 + m^2] + s_2[\ell^2 + m^2] \\ &= s\big[(\ell - xk)^2 + m^2 + x(1 - x)k^2\big] \end{aligned} \]</div>
+    <p>이다. \(x\)는 전체 고유 시간 가운데 한 선이 차지하는 몫이다.</p>
+    <p>\(s > 1/\Lambda^2\)만 적분하는 것이 고유 시간 정규화다. \(d = 4\)에서 두 기본 적분은</p>
+    <div class="formula" id="eq-proper-time-cutoff-integrals">\[ \begin{aligned} 16\pi^2I_2 &= \int_{1/\Lambda^2}^\infty\!\frac{ds}s\,e^{-sD} \\ &\to \ln\frac{\Lambda^2}D - \gamma \\ 16\pi^2I_1 &= \int_{1/\Lambda^2}^\infty\!\frac{ds}{s^2}\,e^{-sD} \\ &\to \Lambda^2 - D\Big[\ln\frac{\Lambda^2}D - \gamma + 1\Big] \end{aligned} \]</div>
+    <p>이다. 둘째 것은 부분 적분으로 첫째 것에 이어진다. 로그의 계수는 앞의 방법들과 같고 상수는 또 다르다. 이동과 배경장의 게이지 대칭은 \(\ell\)을 자르지 않으므로 깨지지 않는다.</p>
+
+    <h3 id="s8-heat-kernel">열핵 계수와 로그 발산</h3>
+    <p>스칼라 배경 \(\phi(x)\)에서 1루프 유효 작용은 유클리드 꼴로 \(\tfrac12\operatorname{Tr}\ln\Delta\)이고 \(\Delta = -\partial^2 + E(x)\), \(E = U''(\phi)\)다(<a href="../../math-phys-grad/chapters/ch19.html#thm-one-loop-effective-action">대학원 수리 19장의 1루프 유효 작용</a>, 민코프스키 꼴은 <a href="ch07.html#eq-one-loop-effective-action-minkowski">7장</a>). 게이지장까지 있으면 \(\Delta = -D^2 + E\)이고 \(\Omega_{\mu\nu} = [D_\mu, D_\nu]\)다. 평평한 4차원에서 <a href="../../math-phys-grad/chapters/ch21.html#eq-heat-kernel-coefficients">대학원 수리 21장의 계수</a>는 \(a_1 = -E\), \(a_2 = \tfrac12E^2 + \tfrac1{12}\Omega_{\mu\nu}\Omega_{\mu\nu} - \tfrac16D^2E\)이므로, <a href="../../math-phys-grad/chapters/ch21.html#eq-one-loop-divergences-d4">그 장의 발산 공식</a>은 다음이 된다.</p>
+    <div class="formula" id="eq-heat-kernel-log-divergence">\[ \begin{aligned} &\tfrac12\operatorname{Tr}\ln\Delta\,\big|_{\text{발산}} \\ &= \frac{\Lambda^2}{32\pi^2}\int\!d^4x\,\operatorname{tr}E \\ &\quad - \frac{\ln\Lambda^2}{32\pi^2}\int\!d^4x\,\operatorname{tr}\Big[\frac{E^2}2 + \frac{\Omega_{\mu\nu}\Omega_{\mu\nu}}{12}\Big] \end{aligned} \]<div class="where">평평한 4차원 유클리드 공간. 장에 기대지 않는 \(\Lambda^4\)과 전미분은 뺐다. \(\operatorname{tr}\)는 장의 성분에 대한 대각합. 차원 정규화에서는 \(\Lambda^2 \to 0\), \(\ln\Lambda^2 \to \tfrac2\varepsilon\)</div></div>
+    <p>적분을 하나도 하지 않고 1루프의 모든 로그 발산을 적은 식이다. 그 까닭은 \(\ln\)을 전개해 보면 안다. \(E = m^2 + V(x)\), \(G = (-\partial^2 + m^2)^{-1}\)로 쓰면</p>
+    <div class="formula" id="eq-trace-log-loop-expansion">\[ \begin{aligned} &\tfrac12\operatorname{Tr}\ln(1 + GV) \\ &= \frac12\operatorname{Tr}GV - \frac14\operatorname{Tr}GVGV + \cdots \end{aligned} \]</div>
+    <p>이고(<a href="../../math-phys-grad/chapters/ch19.html#eq-log-det-expansion">대학원 수리 19장의 로그의 전개</a>) \(n\)번째 항은 배경 \(V\)가 \(n\)번 붙은 고리다. 겉보기 발산 차수는 \(4 - 2n\)이므로 \(n = 1\)과 \(2\)만 발산한다. <a href="../../math-phys-grad/chapters/ch13.html#eq-fredholm-determinant-trace">대학원 수리 13장의 대각합 전개</a>에 딸린 콜아웃이 말한 "낮은 차수의 항을 떼어 따로 처리한다"가 이것이다. 3차원에서는 \(n = 1\)만, 4차원에서는 둘이 발산하고, 세 번째부터는 행렬식의 뜻이 그대로 선다.</p>
+    <div class="box ex" id="ex-phi4-divergences-heat-kernel"><div class="box-h"><span>\(\varphi^4\)의 발산을 열핵에서 한 번에</span></div>
+      <p>\(U = \tfrac12m^2\phi^2 + \tfrac\lambda{24}\phi^4\)에서 식 <a class="ref" href="#eq-heat-kernel-log-divergence"></a>로 질량과 결합 상수의 발산을 읽고, 9.6절의 두 적분과 견주어라.</p>
+      <p><b>풀이.</b> \(E = m^2 + \tfrac\lambda2\phi^2\)이고 게이지장이 없어 \(\Omega = 0\)이다. \(\phi\)에 기대는 부분은</p>
+      <div class="formula">\[ \frac{E^2}2 \to \frac{\lambda m^2}2\phi^2 + \frac{\lambda^2}8\phi^4 \]</div>
+      <p>이다. 이것을 \(\tfrac12\delta m^2\phi^2 + \tfrac1{24}\delta\lambda\,\phi^4\)과 견주면</p>
+      <div class="formula" id="eq-phi4-divergences">\[ \begin{aligned} \delta m^2 &= \frac\lambda{32\pi^2}\big[\Lambda^2 - m^2\ln\Lambda^2\big] \\ \delta\lambda &= -\frac{3\lambda^2}{32\pi^2}\ln\Lambda^2 \end{aligned} \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> 도형으로는 \(\delta m^2 = \Sigma = \tfrac\lambda2I_1\)이고 \(I_1\)의 발산은 \(\tfrac1{16\pi^2}[\Lambda^2 - m^2\ln\Lambda^2]\)이다. 결합 상수는 \(-\mathcal M = \lambda - \tfrac{\lambda^2}2\cdot3\,I_2\)이고 \(I_2\)의 발산은 \(\tfrac1{16\pi^2}\ln\Lambda^2\)이다. 둘 다 같다. 세 채널의 3과 대칭 인자 \(\tfrac12\)이 \(\tfrac18\)과 \(\tfrac1{24}\)의 비에 들어 있다.</p>
+      <p><b>어디에 쓰이나.</b> \(\delta\lambda\)의 \(\ln\Lambda^2\) 앞의 수가 11장의 \(\beta\) 함수다. \(\tfrac{\Omega^2}{12}\)은 17장에서 양-밀스 이론의 \(\beta\) 함수를 준다.</p>
+    </div>
+    <p>지금까지의 방법은 모두 \(s\)나 \(\ell\)에 무게 함수를 하나 곱한 것으로 볼 수 있다. 계단 함수면 자르기, \(1 - e^{-s(M^2 - m^2)}\)이면 파울리-빌라스, \(s^{\varepsilon/2}\)이면 차원 정규화다. 무게의 꼴을 어떻게 골라도 로그의 계수는 같다. 『함수적 재규격화군』은 이 생각을 한 걸음 더 민다. 분모를 \(p^2 + m^2 + R_k(p^2)\)으로 바꾸어 이번에는 \(k\)보다 <b>작은</b> 운동량을 누르고, \(k\)로 미분한다(<a href="../../math-phys-grad/chapters/ch21.html#def-regulator-notation">대학원 수리 21장의 조절 함수</a>). 그러면 \(p \sim k\)의 좁은 띠만 남아 자외선에서도 적외선에서도 수렴하고, 모르는 것은 \(k\)에 대한 미분 방정식의 처음 값으로 옮겨 간다. 마지막 연습문제에서 거품을 이 방법으로 계산한다.</p>
+  </section>
+
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li>고리 적분의 발산은 전파 함수를 같은 점에서 곱한 데서 온다. 겉보기 발산 차수는 \(\varphi^4\)(\(d = 4\))에서 \(4 - E\), 일반으로 \(d - \sum E_f[f] - \sum V_i[g_i]\)이다.</li>
+      <li>계산의 순서는 언제나 같다. 도형, 규칙, 파인만 매개변수 \(\tfrac1{AB} = \int_0^1\tfrac{dx}{[xA + (1 - x)B]^2}\), 이동과 윅 회전 \(d^d\ell = i\,d^d\ell_{\mathrm E}\), \(d\)차원 적분, \(\varepsilon\) 전개, 극과 유한 부분.</li>
+      <li><b>\(d\)차원 적분</b>: \(\int\tfrac{d^d\ell_{\mathrm E}}{(2\pi)^d}\tfrac1{(\ell^2 + D)^b} = \tfrac{\Gamma(b - d/2)}{(4\pi)^{d/2}\Gamma(b)}D^{d/2 - b}\). 분자의 \(\ell^\mu\ell^\nu\)는 \(\tfrac{\ell^2}d\delta^{\mu\nu}\)로 바꾼다. \(d\)를 4로 두면 유한 부분이 틀린다.</li>
+      <li><b>차원 정규화</b>(\(d = 4 - \varepsilon\), \(\mu^2 = 4\pi e^{-\gamma}\tilde\mu^2\)): \(I_1 = \tfrac D{16\pi^2}\big[-\tfrac2\varepsilon + \ln\tfrac D{\mu^2} - 1\big]\), \(I_2 = \tfrac1{16\pi^2}\big[\tfrac2\varepsilon - \ln\tfrac D{\mu^2}\big]\). 거듭제곱 발산과 눈금 없는 적분은 0이다.</li>
+      <li>같은 \(I_2\)가 자르기에서 \(\tfrac1{16\pi^2}\big[\ln\tfrac{\Lambda^2}D - 1\big]\), 파울리-빌라스에서 \(\tfrac1{16\pi^2}\ln\tfrac{M^2}D\)다. 로그의 계수 \(\tfrac1{8\pi^2} = 0.012665\)만 공통이다. 자르기는 게이지 대칭을 깨고 광자에 \(\tfrac{q^2\Lambda^2}{16\pi^2}\)의 가짜 질량 제곱을 준다.</li>
+      <li>\(\varphi^4\)에서 \(\Sigma = \tfrac\lambda2I_1(m^2)\)은 운동량에 기대지 않고, \(\mathcal M_s = \tfrac{\lambda^2}2I_2(s)\)는 문턱 \(s = 4m^2\)에서 꺾여 허수부 \(\tfrac{\lambda^2}{32\pi}\sqrt{1 - 4m^2/s}\)를 얻는다.</li>
+      <li><b>1루프에서 정규화를 바꾼 차이는 바깥 운동량의 다항식</b>이다. 위치 공간에서는 한 점에 모인 항이고 라그랑지안의 매개변수로 흡수된다. 로그의 계수, \(\mathcal B(k^2)\), 허수부는 방법과 무관하다.</li>
+      <li>고유 시간 \(\tfrac1{A^b} = \tfrac1{\Gamma(b)}\int ds\,s^{b - 1}e^{-sA}\)으로 쓰면 발산은 작은 \(s\)에서 오고, 배경장이 있어도 로그 발산은 \(-\tfrac{\ln\Lambda^2}{32\pi^2}\int\operatorname{tr}\big[\tfrac{E^2}2 + \tfrac{\Omega^2}{12}\big]\) 하나로 적힌다.</li>
     </ol>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>그 책 12장은 조절 함수 \(R_k\)를 고르는 법을 다룬다. 이 장의 말로 하면 분모의 작은 운동량 쪽을 누르는 정규화이고, 로그의 계수가 모양과 무관하다는 <a class="ref" href="#thm-regulator-independence-logs"></a>의 내용이 거기서는 \(\beta\) 함수의 첫 계수가 \(R_k\)에 기대지 않는다는 말이 된다. 11장의 흐름 방정식은 <a class="ref" href="#prob-litim-regulator-bubble"></a>의 미분을 모든 차수로 정확하게 만든 것이다.</p></div>
   </section>
+
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 민코프스키 적분 \(\int\tfrac{d^4\ell}{(2\pi)^4}\tfrac1{(\ell^2 + D - i\varepsilon)^2}\)은 유클리드 적분 \(I_2(D)\)의 몇 배인가? 계량은 \((-,+,+,+)\)이다.</p><div class="opts">
+        <button class="opt">\(-i\)배</button>
+        <button class="opt" data-correct>\(+i\)배</button>
+        <button class="opt">\(-1\)배</button>
+        <button class="opt">1배</button>
+      </div><div class="quiz-exp">\(\ell^0 = i\ell_{\mathrm E}^4\)에서 측도가 \(i\)를 내고, \(\ell^2 = \boldsymbol\ell^2 - (\ell^0)^2\)은 그대로 유클리드 제곱이 된다. 분모의 부호는 바뀌지 않는다. \((+,-,-,-)\) 관례에서는 분모가 \((\ell^2 - D)^2\)이고 \(\ell^2 \to -\ell_{\mathrm E}^2\)라 거듭제곱이 홀수일 때 부호가 하나 더 붙는다.</div></div>
+      <div class="quiz-q"><p>2. \(\varphi^4\)의 6점 함수는 \(D_{\mathrm{div}} = -2\)다. 2루프의 6점 도형은 모두 수렴하는가?</p><div class="opts">
+        <button class="opt">그렇다. \(D_{\mathrm{div}} &lt; 0\)이면 언제나 수렴한다</button>
+        <button class="opt" data-correct>아니다. 거품을 부분 도형으로 가진 것은 그 거품의 운동량만 커질 때 로그로 발산한다</button>
+        <button class="opt">아니다. 2루프 도형은 모두 \(\Lambda^2\)으로 발산한다</button>
+        <button class="opt">질량이 0일 때만 수렴한다</button>
+      </div><div class="quiz-exp">\(D_{\mathrm{div}}\)는 모든 고리 운동량이 함께 커지는 방향만 센다. 부분 도형의 발산은 1루프에서 정한 반대항이 없애므로 새 반대항은 필요 없다.</div></div>
+      <div class="quiz-q"><p>3. 누가 새 정규화를 만들어 거품을 계산했더니, 장치를 치운 극한에서 차원 정규화의 결과와 \(\tfrac{0.3}{16\pi^2}\ln\big(1 + \tfrac{k^2}{m^2}\big)\)만큼 달랐다. 옳은 결론은?</p><div class="opts">
+        <button class="opt">새 정규화의 \(\Lambda\)를 다시 정의하면 된다</button>
+        <button class="opt">정규화마다 유한 부분이 다르므로 이상하지 않다</button>
+        <button class="opt" data-correct>계산이 틀렸거나, 그 장치는 수렴하는 적분의 값까지 바꾼다</button>
+        <button class="opt">차원 정규화가 4차원의 답이 아니라는 뜻이다</button>
+      </div><div class="quiz-exp"><a class="ref" href="#thm-regulator-independence-logs"></a>에 따라 로그 발산하는 거품에서 두 정규화의 차는 \(k\)에 기대지 않는 상수여야 한다. \(\partial I_2/\partial k^2\)은 수렴하는 적분이므로 누가 계산해도 같다.</div></div>
+      <div class="quiz-q"><p>4. 3차원의 \(\int\tfrac{d^3\ell}{(2\pi)^3}\tfrac1{\ell^2 + D}\)은 양수를 더한 것인데 차원 정규화의 값은 \(-\tfrac{\sqrt D}{4\pi}\)다. 왜 음수인가?</p><div class="opts">
+        <button class="opt">윅 회전의 부호를 빠뜨렸다</button>
+        <button class="opt">3차원에는 차원 정규화를 쓸 수 없다</button>
+        <button class="opt" data-correct>양의 무한대인 \(\tfrac\Lambda{2\pi^2}\)가 해석 접속에서 빠지고 나머지만 남았다</button>
+        <button class="opt">\(\varepsilon\)이 음수이기 때문이다</button>
+      </div><div class="quiz-exp">자르면 \(\tfrac\Lambda{2\pi^2} - \tfrac{\sqrt D}{4\pi}\)다. 해석 접속은 \(\Lambda\)의 거듭제곱을 버린다. 남은 값의 부호에는 뜻이 없고, \(D\)에 기대는 모습에 뜻이 있다.</div></div>
+      <div class="quiz-q"><p>5. 질량 없는 이론에서 \(\int\tfrac{d^d\ell_{\mathrm E}}{(2\pi)^d}\tfrac1{(\ell^2)^2} = 0\)이다. 이 도형에 필요한 자외선 반대항은?</p><div class="opts">
+        <button class="opt">0이다. 적분이 0이므로 발산이 없다</button>
+        <button class="opt" data-correct>자외선의 극 \(\tfrac1{16\pi^2}\tfrac2\varepsilon\)를 지우는 것. 0은 적외선의 극과 상쇄된 결과다</button>
+        <button class="opt">적외선의 극을 지우는 것</button>
+        <button class="opt">\(d = 4\)에서는 정할 수 없다</button>
+      </div><div class="quiz-exp"><a class="ref" href="#ex-scaleless-uv-ir"></a>처럼 큰 \(\ell\)과 작은 \(\ell\)에서 온 극이 부호만 반대다. 반대항은 짧은 거리의 일만 흡수하므로 자외선의 극을 기준으로 정한다. 적외선의 극은 물리적으로 다른 까닭에서 사라진다(14장).</div></div>
+      <div class="quiz-q"><p>6. \(d = 4 - \varepsilon\)에서 \(\int\tfrac{\ell^\mu\ell^\nu}{(\ell^2 + D)^3}\)의 분자를 \(\tfrac14\ell^2\delta^{\mu\nu}\)로 바꾸어 계산했다. \(\tfrac{\delta^{\mu\nu}}{16\pi^2}\)를 뺀 결과는 옳은 값과 얼마나 다른가?</p><div class="opts">
+        <button class="opt">같다. \(\varepsilon \to 0\)에서 \(d = 4\)이므로</button>
+        <button class="opt">극의 계수가 다르다</button>
+        <button class="opt" data-correct>유한 부분이 \(-\tfrac18\)만큼 다르다</button>
+        <button class="opt">\(\ln D\)의 계수가 다르다</button>
+      </div><div class="quiz-exp">옳은 값은 \(\tfrac14\big(\tfrac2\varepsilon - \ln\tfrac D{\mu^2}\big)\)이고, \(\tfrac14\)로 바꾸면 \(\tfrac14\big(\tfrac2\varepsilon - \ln\tfrac D{\mu^2} - \tfrac12\big)\)이다. \(\tfrac1d = \tfrac14(1 + \tfrac\varepsilon4 + \cdots)\)의 \(\varepsilon\)이 극과 곱해져 유한한 차이를 남긴다. 게이지 이론에서 이 실수를 하면 광자의 질량이 생긴다.</div></div>
     </div>
   </section>
 
+
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-degree-counting" data-level="1"><p>식 <a class="ref" href="#eq-superficial-degree-general"></a>로 다음을 세어라. (가) QED에서 전자의 자체 에너지, 꼭짓점, 광자 넷의 도형. (나) 6차원의 \(\varphi^3\) 이론. 어떤 바깥 선에서 발산하는가? (다) 유카와 이론 \(-g\varphi\bar\Psi\Psi\)의 스칼라 넷의 도형. 라그랑지안에 \(\varphi^4\)이 없다면 무엇이 문제인가? (→ 10장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 4차원에서 \([A] = 1\), \([\Psi] = \tfrac32\), \([e] = 0\)이므로 \(D_{\mathrm{div}} = 4 - E_\gamma - \tfrac32E_\Psi\)다. 자체 에너지 \((0, 2)\)는 1, 꼭짓점 \((1, 2)\)는 0, 광자 넷 \((4, 0)\)은 0이다. 게이지 불변성 때문에 광자 넷의 실제 발산은 없고, 자체 에너지도 \(\Lambda\)가 아니라 \(m\ln\Lambda\)로 발산한다.</p>
+        <p>(나) \([\varphi] = 2\), \([g] = 6 - 3\cdot2 = 0\)이다. \(D_{\mathrm{div}} = 6 - 2E\)이므로 \(E \le 3\)에서 발산한다. 두 점 함수는 \(D_{\mathrm{div}} = 2\)라 \(k^2\)에 비례하는 발산도 있다.</p>
+        <p>(다) \([\varphi] = 1\), \([g] = 0\)이므로 \(D_{\mathrm{div}} = 4 - E_\varphi - \tfrac32E_\Psi\)이고 \(E_\varphi = 4\)이면 0이다. 페르미온 고리가 \(\ln\Lambda\)로 발산하는데, 이것을 흡수할 \(\varphi^4\) 항이 없다. 처음부터 \(-\tfrac\lambda{24}\varphi^4\)을 넣고 그 값은 실험에서 정해야 한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-feynman-parameter-numbers" data-level="1"><p>파인만 매개변수의 공식을 숫자로 점검하자. (가) \(\tfrac1{A^2B}\)의 공식을 쓰고 \(A = 2\), \(B = 5\)에서 적분이 \(\tfrac1{20}\)임을 확인하라. (나) \(\tfrac1{ABC}\)의 공식에 \(A = 1\), \(B = 2\), \(C = 3\)을 넣어 \(\tfrac16\)을 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-feynman-parameter-two"></a>을 \(A\)로 미분해 부호를 바꾸면 \(\tfrac1{A^2B} = \int_0^1dx\,\tfrac{2x}{[xA + (1 - x)B]^3}\)이다. 분모는 \(5 - 3x\)이고 \(u = 5 - 3x\)로 바꾼다.</p>
+        <div class="formula">\[ \begin{aligned} \frac29\int_2^5\!du\,\frac{5 - u}{u^3} &= \frac29\Big[-\frac5{2u^2} + \frac1u\Big]_2^5 \\ &= \frac29\Big(\frac1{10} + \frac18\Big) = \frac1{20} \end{aligned} \]</div>
+        <p>(나) \(z = 1 - x - y\)로 지우면 분모는 \(3 - 2x - y\)다.</p>
+        <div class="formula">\[ \begin{aligned} &\int_0^1\!dx\int_0^{1-x}\!dy\,\frac2{(3 - 2x - y)^3} \\ &= \int_0^1\!dx\Big[\frac1{(2 - x)^2} - \frac1{(3 - 2x)^2}\Big] \\ &= \frac12 - \frac13 = \frac16 \end{aligned} \]</div>
+        <p>분모가 셋이면 앞의 2(\(= 2!\))가 꼭 필요하다는 것도 확인된다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-loop-table-recursion" data-level="2"><p>식 <a class="ref" href="#eq-one-loop-integrals-msbar"></a>의 표를 \(I_1\)과 \(I_2\)만으로 다시 만들자. (가) \(I_3\), \(I_4\), \(I_3^{(1)}\), \(I_4^{(2)}\)를 구하라. (나) \(\tfrac1dI_3^{(1)} = \tfrac14I_2\)를 유한 부분까지 확인하라. (다) \(\int\tfrac{d^d\ell_{\mathrm E}}{(2\pi)^d}\tfrac{(p\cdot\ell)^2}{(\ell^2 + D)^3}\)을 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(L = \ln(D/\mu^2)\), 모든 식에 \(16\pi^2\)을 곱한 것으로 적는다. (가) 식 <a class="ref" href="#eq-loop-integral-recursions"></a>에서</p>
+        <div class="formula">\[ \begin{aligned} I_3 &= -\frac12\partial_DI_2 = \frac1{2D} \\ I_4 &= -\frac13\partial_DI_3 = \frac1{6D^2} \\ I_3^{(1)} &= I_2 - DI_3 = \frac2\varepsilon - L - \frac12 \\ I_4^{(1)} &= I_3 - DI_4 = \frac1{3D} \\ I_4^{(2)} &= I_3^{(1)} - DI_4^{(1)} = \frac2\varepsilon - L - \frac56 \end{aligned} \]</div>
+        <p>(나) \(\tfrac1{4 - \varepsilon} = \tfrac14(1 + \tfrac\varepsilon4)\)이고 \(\tfrac\varepsilon4\cdot\tfrac2\varepsilon = \tfrac12\)이 \(-\tfrac12\)을 지운다. 남는 것은 \(\tfrac14(\tfrac2\varepsilon - L) = \tfrac14I_2\)다.</p>
+        <p>(다) \(p_\mu p_\nu\)를 곱해 줄인 것이므로 \(\tfrac{p^2}4I_2 = \tfrac{p^2}{64\pi^2}[\tfrac2\varepsilon - L]\)이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-phi-cubed-six-dimensions" data-level="2"><p>6차원의 \(\mathcal L_1 = -\tfrac g6\varphi^3\)에서 자체 에너지를 \(d = 6 - \varepsilon\)으로 일곱 단계를 따라 구하라. 극이 \(k^2\)에 기대는 것이 \(\varphi^4\)의 올챙이와 어떻게 다른가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>꼭짓점이 \(-ig\), 대칭 인자가 \(\tfrac12\)이므로 \(-i\Sigma = \tfrac12(-ig)^2(-i)^2\int\tfrac{d^d\ell}{(2\pi)^d}\tfrac1{[\cdots][\cdots]}\)이고, 윅 회전의 \(i\)를 쓰면 \(\Sigma = -\tfrac{g^2}2\int_0^1dx\,I_2(D)\), \(D = m^2 + x(1 - x)k^2\)이다. \(d = 6 - \varepsilon\)에서</p>
+        <div class="formula">\[ \begin{aligned} I_2(D) &= \frac{\Gamma(-1 + \frac\varepsilon2)}{(4\pi)^3}\,D\,\Big(\frac{4\pi\tilde\mu^2}D\Big)^{\varepsilon/2} \\ &= -\frac D{(4\pi)^3}\Big[\frac2\varepsilon + 1 - \ln\frac D{\mu^2}\Big] \end{aligned} \]</div>
+        <p>이고 \(\int_0^1D\,dx = m^2 + \tfrac{k^2}6\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \Sigma = \frac{g^2}{2(4\pi)^3}\Big[&\Big(\frac2\varepsilon + 1\Big)\Big(m^2 + \frac{k^2}6\Big) \\ &- \int_0^1\!dx\,D\ln\frac D{\mu^2}\Big] \end{aligned} \]</div>
+        <p>이다. \(D_{\mathrm{div}} = 2\)이므로 <a class="ref" href="#thm-regulator-independence-logs"></a>의 말대로 극은 \(k\)의 2차 다항식이다. \(k^2\)에 비례하는 극은 \((\partial\varphi)^2\)의 계수를 다시 정해야 한다는 뜻이다. \(\varphi^4\)에서는 같은 일이 2루프에서 처음 생긴다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-two-dimensional-bubble" data-level="2"><p>2차원에서 거품을 구하라. (가) \(k^2 > 0\)과 \(0 &lt; s &lt; 4m^2\)에서 닫힌 꼴을 구하라. (나) \(k^2 = m^2\)에서 \(m^2I_2\)의 값은? (다) \(s \to 4m^2\)에서 어떻게 되는가? 4차원과 다른 까닭을 말하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(d = 2\)이면 \(I_2(D) = \tfrac1{4\pi D}\)로 유한하다. 9.6절과 같은 치환으로</p>
+        <div class="formula">\[ \begin{aligned} I_2(k^2) &= \frac1{\pi k^2}\int_0^1\!\frac{dy}{v^2 - y^2} \\ &= \frac1{2\pi k^2v}\ln\frac{v + 1}{v - 1} \\ I_2(s) &= \frac1{\pi sw}\arctan\frac1w \end{aligned} \]</div>
+        <p>이다. 둘째 식은 \(k^2 = -s\), \(v = iw\)를 넣은 것이다.</p>
+        <p>(나) \(v = \sqrt5\)이고 \(\tfrac{\ln2.618}{2\pi\sqrt5} = 0.0685\)다. \(k = 0\)의 값 \(\tfrac1{4\pi} = 0.0796\)보다 작다.</p>
+        <p>(다) \(w \to 0\)에서 \(\arctan\tfrac1w \to \tfrac\pi2\)이므로 \(I_2 \to \tfrac1{8m^2w}\)로 발산한다. 공간이 1차원이면 문턱에서 두 입자가 차지할 수 있는 상태의 밀도가 \(1/v\)로 커진다. 4차원에서는 \(v\)로 0이 된다. 그래서 공간 1차원에서는 끌어당기는 상호작용이 아무리 약해도 \(I_2\)를 거듭 더하면 문턱 바로 아래에 속박 상태가 생긴다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-pauli-villars-tadpole" data-level="2"><p>올챙이를 파울리-빌라스로 정규화하려면 짝이 둘 필요하다. \(M_1^2 = M^2\), \(M_2^2 = 2M^2\)으로 두고 (가) \(C_1\), \(C_2\)를 구하라. (나) \(\sum_iC_iI_1(M_i^2)\)를 구하라. (다) 제곱 발산과 로그 발산의 계수를 자르기와 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-pauli-villars-conditions"></a>에서 \(C_1 + C_2 = -1\), \(C_1 + 2C_2 = -\tfrac{m^2}{M^2}\)이므로 \(C_2 = 1 - \tfrac{m^2}{M^2}\), \(C_1 = -2 + \tfrac{m^2}{M^2}\)이다.</p>
+        <p>(나) 식 <a class="ref" href="#eq-cutoff-tadpole"></a>를 항마다 쓰면 \(\Lambda^2\)과 \(\ln\Lambda^2\)이 두 조건으로 지워지고 \(\tfrac1{16\pi^2}\sum_iC_iM_i^2\ln M_i^2\)이 남는다.</p>
+        <div class="formula">\[ \frac1{16\pi^2}\Big[2\ln2\,(M^2 - m^2) - m^2\ln\frac{M^2}{m^2}\Big] \]</div>
+        <p>\(M = 5m\)에서 \(0.19031\,m^2\)이고, 지름 적분을 수치로 한 값과 같다.</p>
+        <p>(다) \(m^2\ln M^2\)의 계수는 \(-\tfrac1{16\pi^2}\)로 자르기와 같다. 제곱 발산의 계수는 \(2\ln2 = 1.386\)배다. 짝의 질량을 \(M^2\)과 \(3M^2\)으로 바꾸면 이 수도 바뀐다. 제곱 발산의 계수에는 뜻이 없다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-tadpole-poles" data-level="2"><p>[코드] \(D = 1\)로 두고 \(I_1(d) = \Gamma(1 - \tfrac d2)/(4\pi)^{d/2}\)을 \(d\)의 함수로 본다. (가) 홀수 차원 \(d = 1, 3, 5, 7\)의 값을 찍어라. (나) \(d = n - \varepsilon\)에서 \(\tfrac1\varepsilon\)의 계수를 \(n = 2, 4, 6\)에서 구하고, 자른 적분의 \(\ln\Lambda\)의 계수와 견주어라. 왜 같은가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <pre><code class="language-python">import mpmath as mp
+
+# 유클리드, D = 1
+def I1(d):
+    return mp.gamma(1 - d / 2) / (4 * mp.pi)**(d / 2)
+
+def log_coeff(n):
+    """n차원에서 자른 적분의 ln(Lambda) 계수"""
+    c = 2 * mp.pi**(n / 2) / mp.gamma(n / 2) / (2 * mp.pi)**n
+    power = {2: lambda L: 0, 4: lambda L: L**2 / 2,
+             6: lambda L: L**4 / 4 - L**2 / 2}[n]
+    f = lambda L: mp.quad(lambda k: k**(n - 1) / (k*k + 1),
+                          [0, 1, 10, L]) - power(L)
+    return c * (f(200) - f(100)) / mp.log(2)
+
+for d in (1, 3, 5, 7):
+    print(f"d = {d}: I1 = {float(I1(mp.mpf(d))):9.6f}")
+for n in (2, 4, 6):
+    h = mp.mpf(1) / 10**6                        # d = n - h
+    res = (h * I1(n - h) - h * I1(n + h)) / 2
+    print(f"d = {n}: 극 {float(res):9.6f}",
+          f"로그 {float(log_coeff(n)):9.6f}")
+    assert abs(res - log_coeff(n)) &lt; 1e-5</code></pre>
+        <pre class="code-out"><code>d = 1: I1 =  0.500000
+d = 3: I1 = -0.079577
+d = 5: I1 =  0.004222
+d = 7: I1 = -0.000134
+d = 2: 극  0.159155 로그  0.159146
+d = 4: 극 -0.012665 로그 -0.012664
+d = 6: 극  0.000504 로그  0.000504</code></pre>
+        <p>(가) \(d = 1\)의 \(\tfrac12\)은 수렴하는 적분의 값이고, 나머지는 거듭제곱 발산을 버린 값이다. 부호가 번갈아 바뀐다.</p>
+        <p>(나) 큰 \(\ell\)에서 \(\tfrac{\ell^{d-1}}{\ell^2 + 1} = \ell^{d-3} - \ell^{d-5} + \ell^{d-7} - \cdots\)이다. \(d = n - \varepsilon\)이면 이 가운데 지수가 \(-1 - \varepsilon\)인 항이 하나 있고, \(\int_1^\infty d\ell\,\ell^{-1-\varepsilon} = \tfrac1\varepsilon\)이다. 자르면 같은 항이 \(\ln\Lambda\)를 준다. 홀수 차원에는 지수가 \(-1\)인 항이 없어 극도 로그도 없다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-casimir-dimensional-regularization" data-level="2"><p>3장의 카시미르 에너지를 차원 정규화로 다시 구하자. 간격 \(a\)인 두 판 사이에서 질량 없는 스칼라의 진동수는 \(\omega = \sqrt{\mathbf k_\perp^2 + (n\pi/a)^2}\)이고, 판에 나란한 방향을 \(d_\perp\)차원이라 하자. (가) 식 <a class="ref" href="#eq-d-dimensional-integral-simple"></a>에 \(b = -\tfrac12\)을 넣어 단위 넓이의 \(\tfrac12\sum\omega\)를 구하라. (나) \(d_\perp = 0\)과 \(2\)에서 3장의 답과 견주어라. 판 밖의 에너지를 빼지 않았는데 왜 맞는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(D = (n\pi/a)^2\)이고, \(n\)의 합은 제타 함수가 된다.</p>
+        <div class="formula">\[ \begin{aligned} \frac EA &= \frac12\sum_{n=1}^\infty\int\!\frac{d^{d_\perp}k}{(2\pi)^{d_\perp}}\Big(k^2 + \frac{n^2\pi^2}{a^2}\Big)^{1/2} \\ &= \frac{\Gamma(-\frac{1 + d_\perp}2)}{2(4\pi)^{d_\perp/2}\,\Gamma(-\frac12)}\Big(\frac\pi a\Big)^{1 + d_\perp} \\ &\quad\times\zeta(-1 - d_\perp) \end{aligned} \]</div>
+        <p>(나) \(d_\perp = 0\)이면 \(\tfrac\pi{2a}\zeta(-1) = -\tfrac\pi{24a}\)로 <a href="ch03.html#eq-casimir-one-dimension">3장의 1차원 값</a>이다. \(d_\perp = 2\)이면 \(\Gamma(-\tfrac32)/\Gamma(-\tfrac12) = -\tfrac23\), <a href="../../math-phys-grad/chapters/ch14.html#eq-zeta-negative-integers">\(\zeta(-3) = \tfrac1{120}\)</a>이므로</p>
+        <div class="formula">\[ \frac EA = -\frac23\cdot\frac1{8\pi}\cdot\frac{\pi^3}{a^3}\cdot\frac1{120} = -\frac{\pi^2}{1440a^3} \]</div>
+        <p>로 <a href="ch03.html#eq-casimir-plates">3장의 평행판 값</a>이다. 3장에서 뺀 것은 \(a\)에 비례하는 부피 에너지와 판마다의 상수이고 둘 다 \(\Lambda\)의 거듭제곱에 비례했다. 해석 접속에서는 거듭제곱 발산이 처음부터 0이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-linear-shift-surface-term" data-level="3"><p>선형으로 발산하는 적분에서 변수를 옮기면 무엇이 남는지 보자. \(f_\nu(\ell) = \tfrac{\ell_\nu}{(\ell^2 + D)^2}\)이고 \(\Delta_\nu(a) = \int\tfrac{d^4\ell_{\mathrm E}}{(2\pi)^4}[f_\nu(\ell + a) - f_\nu(\ell)]\)이다. (가) \(\lvert\ell\rvert &lt; \Lambda\)에서 자르고 \(\Lambda \to \infty\)로 보내 \(\Delta_\nu\)를 구하라. (나) 차원 정규화에서는 0임을 표의 적분으로 확인하라. (다) 이 차이가 <a class="ref" href="#thm-regulator-independence-logs"></a>과 어긋나지 않는 까닭은? (→ 21장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(a\)로 전개하면 첫 항은 전미분 \(a_\mu\partial_\mu f_\nu\)이고 가우스 정리로 표면의 값이 된다. \(n_\mu = \ell_\mu/\Lambda\)이고 \(n_\mu n_\nu\)의 각도 평균은 \(\tfrac14\delta_{\mu\nu}\)다.</p>
+        <div class="formula">\[ \begin{aligned} \Delta_\nu &= \lim_{\Lambda\to\infty}\frac{2\pi^2\Lambda^3}{(2\pi)^4}\cdot\frac{a_\nu}4\cdot\frac\Lambda{(\Lambda^2 + D)^2} \\ &= \frac{a_\nu}{32\pi^2} \end{aligned} \]</div>
+        <p>\(a\)의 2차부터는 표면의 값이 \(1/\Lambda\) 이하라 사라진다.</p>
+        <p>(나) \(\int\partial_\mu f_\nu = \delta_{\mu\nu}I_2 - 4\int\tfrac{\ell_\mu\ell_\nu}{(\ell^2 + D)^3} = \delta_{\mu\nu}(I_2 - I_2) = 0\)이다. 4차원에서 잘라 \(\tfrac14\ell^2\delta_{\mu\nu}\)로 바꾸면 \(I_2 - I_3^{(1)} = DI_3 = \tfrac1{32\pi^2}\)이 남아 (가)와 같다.</p>
+        <p>(다) \(a\)가 바깥 운동량에 비례하면 \(\Delta_\nu\)는 바깥 운동량의 1차 다항식이고, \(D_{\mathrm{div}} = 1\)인 적분에서 허락된 애매함이다. 카이랄 전류가 셋 달린 삼각형에서는 어떤 \(a\)를 골라도 세 전류의 보존을 한꺼번에 얻을 수 없다. 그것이 이상이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-contact-interaction-dimreg" data-level="3"><p>양자역학 14장은 접촉 상호작용 \(C\,\delta^3(\mathbf r)\)를 운동량 \(\Lambda\)에서 잘라 \(C(\Lambda)\)를 구했다(<a href="../../qm-grad/chapters/ch14.html#prob-contact-interaction">그 장의 문제</a>). 산란 단위에서 \(T = C/(1 - CI)\), \(I = \int\tfrac{d^dq}{(2\pi)^d}\tfrac1{k^2 - q^2 + i0}\), \(f_0 = -T/4\pi\)다. (가) \(d = 3\)의 차원 정규화로 \(f_0\)과 \(C\)를 구하라. 자르기의 \(C(\Lambda)\)와 무엇이 다른가? (나) \(d = 2 - \varepsilon\)에서는 극이 생긴다. \(\tfrac1C = \tfrac1{C_R(\mu)} - \tfrac1{2\pi\varepsilon}\)로 두고, 속박 상태의 \(\kappa\)와 \(\mu\tfrac{dC_R}{d\mu}\)를 구하라. (→ 11·12장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(D = -k^2 - i0\)인 올챙이의 부호를 바꾼 것이다. \(\sqrt{-k^2 - i0} = -ik\)이므로 \(I = -I_1 = \tfrac{\sqrt D}{4\pi} = -\tfrac{ik}{4\pi}\)다.</p>
+        <div class="formula">\[ \frac1{f_0} = -\frac{4\pi}C + 4\pi I = -\frac{4\pi}C - ik \]</div>
+        <p>\(\tfrac1{f_0} = -\tfrac1{a_s} - ik\)와 견주면 \(C = 4\pi a_s\)다. 자르기에서는 \(\tfrac{4\pi}C = \tfrac1{a_s} - \tfrac{2\Lambda}\pi\)였다. 거듭제곱 발산이 0이라 결합 상수가 바로 잴 수 있는 길이가 된다. 진폭은 두 방법에서 같다. 다만 \(a_s\)가 아주 크면 \(C\)도 커져 섭동론을 쓸 수 없고, 이때는 자르기 쪽의 \(C(\Lambda)\)가 상황을 더 잘 보여 준다.</p>
+        <p>(나) \(d = 2 - \varepsilon\)에서 \(I_1(D) = \tfrac1{4\pi}[\tfrac2\varepsilon - \ln\tfrac D{\mu^2}]\)이다. 속박 상태는 \(k^2 = -\kappa^2\)에서 \(\tfrac1C = I = -I_1(\kappa^2)\)이 되는 곳이므로</p>
+        <div class="formula">\[ \begin{aligned} \frac1{C_R(\mu)} &= \frac1{4\pi}\ln\frac{\kappa^2}{\mu^2} \\ \kappa &= \mu\,e^{2\pi/C_R(\mu)} \\ \mu\frac{dC_R}{d\mu} &= \frac{C_R^2}{2\pi} \end{aligned} \]</div>
+        <p>이다. 셋째 줄은 \(\kappa\)가 \(\mu\)에 기대지 않아야 한다는 조건이다. 차원 없는 결합 상수만 있던 이론에 길이의 눈금 \(1/\kappa\)가 생겼다. 11장이 이 일에 이름을 붙인다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-litim-regulator-bubble" data-level="3"><p>적외선 쪽을 누르는 조절 함수 \(R_k(p^2) = (k^2 - p^2)\,\Theta(k^2 - p^2)\)를 분모에 더한 \(I_b^{[k]} = \int\tfrac{d^4p}{(2\pi)^4}\tfrac1{[p^2 + m^2 + R_k(p^2)]^b}\)를 생각한다. (가) \(k\,\partial_kI_b^{[k]}\)를 구하라. 자외선에서 수렴하는가? (나) \(k \gg m\)에서 \(b = 2\)의 값을 로그 발산의 계수와 견주어라. 조절 함수가 \(R_k = k^2r(p^2/k^2)\)의 꼴이면 모양과 무관함을 보여라. (다) 운동량 0의 네 점 결합을 \(\lambda_k = \lambda - \tfrac{3\lambda^2}2I_2^{[k]}\)로 정의하면 \(k\,\partial_k\lambda_k\)는? (→ 『함수적 재규격화군』 12장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(p &lt; k\)에서 분모는 \(k^2 + m^2\)으로 상수다. \(p = k\)에서 피적분 함수가 이어지므로 경계의 미분은 지워지고</p>
+        <div class="formula">\[ \begin{aligned} k\,\partial_kI_b^{[k]} &= \frac1{8\pi^2}\cdot\frac{k^4}4\cdot\frac{-2b\,k^2}{(k^2 + m^2)^{b + 1}} \\ &= -\frac b{16\pi^2}\,\frac{k^6}{(k^2 + m^2)^{b + 1}} \end{aligned} \]</div>
+        <p>이다. \(p &lt; k\)의 공에서만 오므로 \(I_b\)가 발산하더라도 이 미분은 유한하다. \(\Lambda\)가 필요 없다.</p>
+        <p>(나) \(b = 2\), \(k \gg m\)이면 \(-\tfrac1{8\pi^2}\)로 \(\ln\Lambda\)의 계수와 크기가 같다. 일반으로 \(m = 0\)이면 \(I_2^{[k]}\)는 차원이 없어 \(\Lambda/k\)만의 함수이고, \(k\,\partial_k = -\Lambda\,\partial_\Lambda\)다. \(\Lambda\) 쪽은 \(R_k\)가 0인 곳이라 모양을 모른다.</p>
+        <p>(다) \(k \gg m\)에서</p>
+        <div class="formula">\[ k\,\partial_k\lambda_k = -\frac{3\lambda^2}2\cdot\Big(-\frac1{8\pi^2}\Big) = \frac{3\lambda^2}{16\pi^2} \]</div>
+        <p>이다. 10장에서 \(Z\) 상수를 거쳐 11장에서 얻을 \(\beta\) 함수가 발산을 한 번도 만나지 않고 나왔다. \(k \ll m\)에서는 \(k^6/m^6\)으로 0이 되어, 무거운 입자가 낮은 에너지에서 흐름을 멈추는 것도 보인다.</p>
+      </details>
     </div>
   </section>
 </main>
