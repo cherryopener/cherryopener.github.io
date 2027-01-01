@@ -330,7 +330,7 @@ DECISIONS.md 7-5절의 약속입니다. 모든 장이 세 단계를 갖습니다
 | 유령과 유니타리성 | 없음 | 15장 7절 |
 | 보통 게이지의 \(\beta\) 함수 | 15장? | 15장 8·9절은 구조와 결과, **완전한 계산은 17장**(배경장 방법과 열핵) |
 | 반괄호와 BV 형식 | 없음 | 16장 7절(맛보기) |
-| 조절자가 BRST를 깨는 법 | "준비" | 16장 8절(아벨 이론에서 손으로) |
+| 조절 함수가 BRST를 깨는 법 | "준비" | 16장 8절(아벨 이론에서 손으로) |
 | \(R_\xi\) 게이지, 골드스톤 동등 정리, 진공 안정성 | 없음 | 18장 2·7·8절 |
 | 유클리드 페르미온과 유클리드 게이지 이론 | 없음 | 19장 4·5절 |
 | 유효 평균 작용으로 가는 한 걸음 | 없음 | 19장 8절(개념만) |
@@ -671,12 +671,12 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | \(m_{\pi^0}\), \(f_\pi\) | 134.977 MeV, 92.4 MeV(\(f_\pi \approx 130/\sqrt2\)의 규격화) | 확인 필요 |
 | \(G_{\mathrm F}\) | \(1.166\,378\,8\times10^{-5}\) GeV⁻² | 확인 필요 |
 | \(v = (\sqrt2G_{\mathrm F})^{-1/2}\) | 246.22 GeV | 계산 |
-| \(m_W\), \(m_Z\), \(m_t\) | 80.377 GeV, 91.1876 GeV, 172.57 GeV | 확인 필요 |
+| \(m_W\), \(m_Z\), \(m_t\) | 80.3625(77) GeV(PDG 2026), 91.1876 GeV, 172.52(33) GeV(arXiv:2402.08713) | ★ |
 | \(m_H\) | 125.09 ± 0.24 GeV | 초록(1503.07589. 최신 값은 집필자가 확인) |
 | \(\alpha_s(m_Z)\) | 0.118 | 확인 필요 |
 | 고전 전자 반지름 \(r_e = \alpha/m_e\) | 2.8179 fm | 계산 |
 
-- 이 표로 계산한 값(기획 때): \(\sigma_{\mathrm T} = \tfrac{8\pi}{3}r_e^2 = 0.6652\) b. \(\sigma(e^+e^- \to \mu^+\mu^-) = 4\pi\alpha^2/3s = 86.85\ \mathrm{nb}/s[\mathrm{GeV}^2]\). \(\alpha/2\pi = 0.001\,161\,41\). 윌링 \(2s\) 이동 \(-4\alpha^5m_e/(15\pi n^3)\) = \(-27.13\) MHz. 뮤온 \(\Gamma = G_{\mathrm F}^2m_\mu^5/192\pi^3 = 3.009\times10^{-19}\) GeV, \(\tau = 2.187\) μs. \(g = 2m_W/v = 0.6529\), \(\cos\theta_W = m_W/m_Z = 0.8814\), \(\sin^2\theta_W = 0.2231\), \(g' = 0.3498\), \(y_t = \sqrt2m_t/v = 0.9912\), \(\lambda_H = 0.1291\). 1루프 \(\alpha_s(10\ \mathrm{GeV}) = 0.1731\)(\(n_f = 5\)). 1루프 렙톤만의 \(\alpha^{-1}(m_Z)\): 전자만 134.47, 세 렙톤 132.20(앞선 로그만). QED 란다우 극 \(\ln(\Lambda/m_e) = 3\pi/2\alpha = 645.8\). \(\Gamma(\pi^0 \to \gamma\gamma) = \alpha^2m_\pi^3/(64\pi^3f_\pi^2) = 7.73\) eV.
+- 이 표로 계산한 값(기획 때): \(\sigma_{\mathrm T} = \tfrac{8\pi}{3}r_e^2 = 0.6652\) b. \(\sigma(e^+e^- \to \mu^+\mu^-) = 4\pi\alpha^2/3s = 86.85\ \mathrm{nb}/s[\mathrm{GeV}^2]\). \(\alpha/2\pi = 0.001\,161\,41\). 윌링 \(2s\) 이동 \(-4\alpha^5m_e/(15\pi n^3)\) = \(-27.13\) MHz. 뮤온 \(\Gamma = G_{\mathrm F}^2m_\mu^5/192\pi^3 = 3.009\times10^{-19}\) GeV, \(\tau = 2.187\) μs. \(g = 2m_W/v = 0.6529\), \(\cos\theta_W = m_W/m_Z = 0.8814\), \(\sin^2\theta_W = 0.2231\), \(g' = 0.3498\), \(y_t = \sqrt2m_t/v = 0.9912\), \(\lambda_H = 0.1291\). 1루프 \(\alpha_s(10\ \mathrm{GeV}) = 0.1731\)(\(n_f = 5\)). 1루프 렙톤만의 \(\alpha^{-1}(m_Z)\): 전자만 134.47, 세 렙톤 132.20(앞선 로그만). QED 란다우 극 \(\ln(\Lambda/m_e) = 3\pi/2\alpha = 645.8\). \(\Gamma(\pi^0 \to \gamma\gamma) = \alpha^2m_\pi^3/(64\pi^3f_\pi^2) = 7.75\) eV.
 
 ### 5-3. 장과 상태 (1~4장)
 
@@ -942,7 +942,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 6 윌슨의 재규격화군 | 운동량 껍질의 1루프 흐름, 관련·무관 연산자 | 12장 **`thm-momentum-shell-flow`** **`def-relevant-marginal-irrelevant`** |
 | 7 \(\varepsilon\) 전개와 윌슨-피셔 고정점 | \(\beta\) 함수, 윌슨-피셔 고정점, \(O(N)\) | 11장 **`eq-phi4-beta-function`** **`eq-wilson-fisher-fixed-point`** **`eq-on-beta-function`** |
 | 9 윌슨-폴친스키 방정식 | 윌슨의 유효 작용 | 12장 **`def-wilsonian-effective-action`** |
-| 10 평균 유효 작용 | \(\Gamma\)의 정의와 1PI, 조절자 항의 미리보기 | 7장 **`def-effective-action-minkowski`** **`thm-gamma-generates-1pi`**, 19장 **`def-regulator-term-preview`** **`eq-euclidean-effective-action-sign`** |
+| 10 평균 유효 작용 | \(\Gamma\)의 정의와 1PI, 조절 항의 미리보기 | 7장 **`def-effective-action-minkowski`** **`thm-gamma-generates-1pi`**, 19장 **`def-regulator-term-preview`** **`eq-euclidean-effective-action-sign`** |
 | 11 베터리히 방정식 | 1루프 공식 \(\tfrac12\operatorname{Tr}\ln\)(흐름 방정식의 1루프 꼴) | 7장 **`eq-one-loop-effective-action-minkowski`**, 19장 **`eq-euclidean-one-loop-effective-action`** |
 | 12 조절 함수 | 자르기·고유 시간 정규화, 적분 공식 | 9장 **`thm-d-dimensional-integrals`** **`eq-proper-time-representation`** |
 | 15~17 국소 퍼텐셜 근사 | 유효 퍼텐셜, 콜먼-와인버그, 자발적 대칭 깨짐, 골드스톤 | 7장 **`def-effective-potential-field`** **`thm-coleman-weinberg-one-loop`** **`thm-goldstone`**, 10장 **`eq-msbar-effective-potential`** |
@@ -950,7 +950,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 19 꼭짓점 전개 | 1PI 꼭짓점 함수, 자체 에너지, 슈윙거-다이슨 방정식 | 7장 **`def-self-energy-field`**, 5장 **`thm-schwinger-dyson-field`** |
 | 20 근사와 오차의 검산 | 섭동 \(\beta\)의 보편 계수, 스킴 의존성 | 11장 **`thm-scheme-independence-beta`** |
 | 21 페르미온과 유카와 계 | 페르미온 경로적분, 고리의 부호, 유카와 규칙, 유클리드 페르미온 | 8장 **`thm-fermion-loop-sign`** **`def-yukawa-theory`** **`eq-fermion-one-loop-effective-action`**, 19장 **`eq-euclidean-dirac-action`** |
-| 22 게이지 이론의 FRG | 유령, BRST, ST 항등식, 조절자가 만드는 수정 항, 배경장 방법, 양-밀스 \(\beta\) | 15장 **`thm-faddeev-popov`** **`eq-ghost-lagrangian`**, 16장 **`thm-brst-nilpotency`** **`thm-slavnov-taylor`** **`eq-zinn-justin-equation`** **`thm-modified-ward-identity-mass`**, 17장 **`thm-background-gauge-invariance`** **`eq-yang-mills-beta-function`** |
+| 22 게이지 이론의 FRG | 유령, BRST, ST 항등식, 조절 함수가 만드는 수정 항, 배경장 방법, 양-밀스 \(\beta\) | 15장 **`thm-faddeev-popov`** **`eq-ghost-lagrangian`**, 16장 **`thm-brst-nilpotency`** **`thm-slavnov-taylor`** **`eq-zinn-justin-equation`** **`thm-modified-ward-identity-mass`**, 17장 **`thm-background-gauge-invariance`** **`eq-yang-mills-beta-function`** |
 | (1부 전체) | 유한 온도와 통계역학의 다리 | 20장 **`thm-matsubara-sum`** **`def-dimensional-reduction`** |
 
 **『점근적 안전성과 양자 중력』(`asymptotic-safety`)**
@@ -1067,7 +1067,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 윌링 | \(2s\) 준위 \(-\tfrac{4\alpha^5m}{15\pi n^3} = -27.13\) MHz ☆ | 14 |
 | 자기 모멘트 | \(F_2(0) = \tfrac\alpha{2\pi} = 0.001\,161\,41\)(측정 \(a_e = 0.001\,159\,652\,180\,59\)) | 14 |
 | 상수 | \(Z_1 = Z_2 = 1 - \tfrac{e^2}{8\pi^2\varepsilon}\), \(Z_m = 1 - \tfrac{e^2}{2\pi^2\varepsilon}\)(파인만 게이지. 확인 필요). 일반 \(\xi\)에서 \(Z_2 = 1 - \tfrac{\xi e^2}{8\pi^2\varepsilon}\)(확인 필요) | 14 |
-| 이상 | \(\partial_\mu j_5^\mu = \tfrac{e^2}{2\pi^2}\mathbf E\cdot\mathbf B\)(\(m = 0\)) ★. \(\Gamma(\pi^0 \to \gamma\gamma) = 7.73\) eV | 21 |
+| 이상 | \(\partial_\mu j_5^\mu = \tfrac{e^2}{2\pi^2}\mathbf E\cdot\mathbf B\)(\(m = 0\)) ★. \(\Gamma(\pi^0 \to \gamma\gamma) = 7.75\) eV | 21 |
 
 **꿰는 예 D: \(SU(N)\) 양-밀스와 페르미온.** \(\mathcal L = -\tfrac14F^a_{\mu\nu}F^{a\mu\nu} + i\bar\Psi\gamma^\mu D_\mu\Psi\), 게이지 고정과 유령은 5-1절 (라). 15·16·17·18·21장이 함께 씁니다.
 
@@ -1080,7 +1080,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 보통 게이지(파인만)의 극 | 글루온 고리 \(\tfrac{19}{12}k^2\eta_{\mu\nu} - \tfrac{11}{6}k_\mu k_\nu\), 유령 고리 \(\tfrac1{12}k^2\eta_{\mu\nu} + \tfrac16k_\mu k_\nu\)(공통 인수 \(\tfrac{g^2C_A\delta^{ab}}{16\pi^2}\tfrac2\varepsilon\), 전체 부호는 \(\Pi^{\mu\nu}\)의 정의를 따름). 합 \(\tfrac53(k^2\eta_{\mu\nu} - k_\mu k_\nu)\). **확인 필요**(기억한 값. 합이 가로라는 것만 일관) | 15 |
 | \(\alpha_s\) | 1루프 \(n_f = 5\): \(\alpha_s(m_Z) = 0.118\)에서 \(\alpha_s(10\ \mathrm{GeV}) = 0.1731\), \(\Lambda^{(5)} = 0.088\) GeV | 15, 17 |
 | 이상 상쇄(한 세대, 왼손 바일로) | \(Q_L(3, 2, \tfrac16)\), \(u^c(\bar3, 1, -\tfrac23)\), \(d^c(\bar3, 1, \tfrac13)\), \(L(1, 2, -\tfrac12)\), \(e^c(1, 1, 1)\): \(\sum Y = 0\), \(\sum Y^3 = 0\), \(SU(2)^2U(1)\): \(3\cdot\tfrac16 - \tfrac12 = 0\), \(SU(3)^2U(1)\): \(2\cdot\tfrac16 - \tfrac23 + \tfrac13 = 0\) ☆ | 21 |
-| 전기약 | \(m_W = \tfrac12gv\), \(m_Z = \tfrac12\sqrt{g^2 + g'^2}\,v\), \(e = g\sin\theta_W\). 트리 값 \(g = 0.6529\), \(g' = 0.3498\), \(\sin^2\theta_W = 0.2231\) ★ | 18 |
+| 전기약 | \(m_W = \tfrac12gv\), \(m_Z = \tfrac12\sqrt{g^2 + g'^2}\,v\), \(e = g\sin\theta_W\). 트리 값 \(g = 0.6528\), \(g' = 0.3500\), \(\sin^2\theta_W = 0.2233\) ★ | 18 |
 
 ### 1부 고전장론과 자유장
 
@@ -1251,7 +1251,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   6. **콜먼-와인버그 계산**: \(V_1 = \tfrac12\int\tfrac{d^4k_{\mathrm E}}{(2\pi)^4}\ln(k^2 + V_0''(\phi))\)를 자르기로 끝까지. 발산이 \(\phi^2\)과 \(\phi^4\) 꼴뿐임(대학원 수리 19장의 콜아웃을 받음). 조건을 걸어 \(\Lambda\)를 지움. 질량 없는 경우의 \(-\tfrac{25}{6}\)과 로그가 커지는 곳의 한계.
   7. **자발적 대칭 깨짐**: \(O(N)\) 모형의 진공 기댓값과 1루프 보정, 올챙이 조건 \(V_{\mathrm{eff}}'(v) = 0\).
   8. **골드스톤 정리**: \(\Gamma\)의 대칭에서 질량 행렬의 영 고유벡터(증명). 전류로 하는 증명은 개요(B). 1루프에서 골드스톤 질량이 0으로 남는 것을 꿰는 예 B로 확인.
-  9. **대칭과 유효 작용**: 선형 대칭이면 \(\Gamma\)도 대칭(대학원 수리 18장 `thm-linear-symmetry-effective-action` 링크), 비선형 변환이면 항등식에 \(\langle\delta\varphi\rangle\)가 남음(16장 예고). 조절자 항을 더하면 항등식이 어떻게 바뀌는지 한 문단(frg 예고).
+  9. **대칭과 유효 작용**: 선형 대칭이면 \(\Gamma\)도 대칭(대학원 수리 18장 `thm-linear-symmetry-effective-action` 링크), 비선형 변환이면 항등식에 \(\langle\delta\varphi\rangle\)가 남음(16장 예고). 조절 항을 더하면 항등식이 어떻게 바뀌는지 한 문단(frg 예고).
 - **선수 장**: **05**. 06, 09, 10(링크만). 대학원 수리 18·19장, 양자역학 19장은 링크
 - **`id`**: `def-classical-field-minkowski` `def-effective-action-minkowski` `eq-effective-action-legendre-minkowski` `eq-quantum-equation-of-motion-minkowski` `eq-minkowski-euclidean-dictionary` `thm-gamma-generates-1pi` `eq-gamma2-w2-inverse-minkowski` `eq-connected-three-point-tree` `def-self-energy-field` `eq-dyson-resummation` `eq-exact-propagator-self-energy` `thm-loop-expansion-hbar` `eq-one-loop-effective-action-minkowski` `eq-background-split-scalar` `def-effective-potential-field` `eq-effective-potential-from-gamma` `thm-coleman-weinberg-one-loop` `eq-one-loop-potential-integral` `eq-coleman-weinberg-cutoff` `eq-coleman-weinberg-massless` `eq-on-effective-potential-one-loop` `eq-tadpole-condition` `thm-goldstone` `eq-goldstone-mass-matrix` `thm-ward-identity-effective-action` `eq-nonlinear-symmetry-identity`
 - **손 계산·코드**:
@@ -1304,7 +1304,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   5. **운동량 자르기와 파울리-빌라스**: 같은 적분을 세 방법으로. 로그의 계수는 같고 멱 발산과 상수는 다름.
   6. **\(\varphi^4\)의 1루프 적분**: 올챙이 \(I_1\)과 거품 \(I_2(k^2)\)를 일곱 단계로 끝까지. 유한 부분 \(\int_0^1dx\ln D\)의 닫힌 꼴과 문턱 \(s = 4m^2\).
   7. **정규화에 기대는 것과 기대지 않는 것**: 운동량의 다항식(국소 항)은 정규화에 기대고 비해석적인 항(로그, 문턱)은 기대지 않습니다. 반대항의 예고(10장).
-  8. **열핵과 고유 시간**: \(\tfrac1A = \int_0^\infty ds\,e^{-sA}\)로 같은 적분을 다시. 대학원 수리 21장의 \(a_n\)과 로그 발산의 대응(`eq-one-loop-divergences-d4`). 뒤 책의 조절자가 이 꼴의 일반화임을 한 문단.
+  8. **열핵과 고유 시간**: \(\tfrac1A = \int_0^\infty ds\,e^{-sA}\)로 같은 적분을 다시. 대학원 수리 21장의 \(a_n\)과 로그 발산의 대응(`eq-one-loop-divergences-d4`). 뒤 책의 조절 함수가 이 꼴의 일반화임을 한 문단.
 - **선수 장**: 01, 03, 06(링크만). 학부 11장, 대학원 수리 12·21장, 전자기학 15장은 링크
 - **`id`**: `def-superficial-degree-divergence` `eq-superficial-degree-phi4` `eq-superficial-degree-general` `thm-feynman-parameters` `eq-feynman-parameter-two` `eq-feynman-parameter-general` `eq-wick-rotation-loop-momentum` `eq-sphere-area-d` `thm-d-dimensional-integrals` `eq-d-dimensional-integral-master` `eq-tensor-integral-reduction` `def-dimensional-regularization` `eq-gamma-function-epsilon-expansion` `def-msbar-scale` `eq-scaleless-integral-vanishes` `eq-cutoff-bubble` `eq-pauli-villars-bubble` `eq-tadpole-integral-result` `eq-bubble-integral-result` `eq-bubble-integral-pole` `eq-bubble-finite-part-closed` `thm-regulator-independence-logs` `eq-proper-time-representation` `eq-heat-kernel-log-divergence`
 - **손 계산·코드**:
@@ -1312,7 +1312,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   - `calc-tadpole-integral`(\(I_1 = \tfrac{\Gamma(1 - d/2)}{(4\pi)^{d/2}}D^{d/2 - 1}\): \(d = 4 - \varepsilon\)의 극 \(-\tfrac{D}{8\pi^2\varepsilon}\)과 유한 부분, \(d = 3\)에서 \(-\tfrac{\sqrt D}{4\pi}\)) → `code-bubble-momentum-dependence`(\(I_2(k^2)\)의 유한 부분을 1차원 구적으로, 닫힌 꼴과 비교, 문턱 위에서 허수부 \(\pi\sqrt{1 - 4m^2/s}\)) ★☆.
 - **증명 수준**: 모두 A. 차원 정규화가 게이지 대칭을 지킨다는 것은 진술(14·15장에서 확인)
 - **받는 예고**(6-1절의 번호): 13, 14, 28, 29, 30, 35, 45, 59, 69
-- **문제 방향**: \(n\)개 파인만 매개변수, 6차원 \(\varphi^3\)의 자체 에너지, 2차원 거품(유한), 제타 함수 정규화와의 관계(3장의 카시미르), `[코드]` \(d\)를 연속으로 바꾸며 \(I_1\)의 극 위치(\(d = 2, 4, 6\)) 보기, "(→ 『함수적 재규격화군』 12장) 조절자 \(R_k = (k^2 - p^2)\theta(k^2 - p^2)\)를 넣은 거품".
+- **문제 방향**: \(n\)개 파인만 매개변수, 6차원 \(\varphi^3\)의 자체 에너지, 2차원 거품(유한), 제타 함수 정규화와의 관계(3장의 카시미르), `[코드]` \(d\)를 연속으로 바꾸며 \(I_1\)의 극 위치(\(d = 2, 4, 6\)) 보기, "(→ 『함수적 재규격화군』 12장) 조절 함수 \(R_k = (k^2 - p^2)\theta(k^2 - p^2)\)를 넣은 거품".
 - **경계**: 반대항과 재규격화 조건은 10장. 스핀이 있는 적분(분자의 대각합)은 14장. \(\gamma_5\)는 21장. 열핵 계수의 증명은 대학원 수리 21장. 2루프 적분은 10장 6절.
 - **그림·실험**: 올챙이와 거품, \(k^0\) 평면의 윅 회전, \(\Gamma(z)\)의 극, 세 정규화의 피적분 함수, 문턱에서의 실수부·허수부.
 - **함정**: \(d^4k = i\,d^4k_{\mathrm E}\)의 \(i\). \(\tfrac2\varepsilon\)(이 책)과 \(\tfrac1\varepsilon\)(\(4 - 2\varepsilon\) 관례). \(\mu\)와 \(\tilde\mu\). 2차원 수치 적분은 브라우저에서 너무 느립니다(4-2절 규칙 8).
@@ -1384,7 +1384,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   - `calc-momentum-shell-flow`(껍질 적분으로 꿰는 예 A의 두 흐름 방정식) → `code-wilson-flow-fine-tuning`(룽게-쿠타로 \(\Lambda_{\mathrm{UV}}\)에서 아래로 적분. \(m^2_{\text{물리}} = (0.01\Lambda_{\mathrm{UV}})^2\)을 얻으려면 \(m^2(\Lambda_{\mathrm{UV}})\)를 몇 자리까지 맞춰야 하는지, \(\lambda\)는 로그로만 변함). 기대 값: \(\lambda = 1\), \(m \ll \Lambda\)에서 \(m^2(\Lambda_{\mathrm{UV}}) \approx m^2_{\text{물리}} - \tfrac{\lambda}{32\pi^2}\Lambda_{\mathrm{UV}}^2\)(\(\lambda\)의 흐름을 무시한 앞선 항) ☆.
 - **증명 수준**: C: 분리 정리, 중력의 1루프 발산. B: 1루프 맞추기
 - **받는 예고**(6-1절의 번호): 2, 8, 14, 58, 63, 64, 72
-- **문제 방향**: 차원 8 연산자까지 맞추기, 운동 방정식으로 연산자 줄이기, 뮤온 수명의 수치(측정값과의 차이는 보정 때문. 값은 확인 필요), \(d = 3\)에서 \(\varphi^6\)이 한계, "(→ 『함수적 재규격화군』 9·12장) 껍질을 매끄러운 조절자로 바꾸면", "(→ 『점근적 안전성과 양자 중력』 5장) \(G\)의 무차원 꼴 \(g = Gk^2\)의 흐름이 \(\beta_g = 2g + \dots\)로 시작함".
+- **문제 방향**: 차원 8 연산자까지 맞추기, 운동 방정식으로 연산자 줄이기, 뮤온 수명의 수치(측정값과의 차이는 보정 때문. 값은 확인 필요), \(d = 3\)에서 \(\varphi^6\)이 한계, "(→ 『함수적 재규격화군』 9·12장) 껍질을 매끄러운 조절 함수로 바꾸면", "(→ 『점근적 안전성과 양자 중력』 5장) \(G\)의 무차원 꼴 \(g = Gk^2\)의 흐름이 \(\beta_g = 2g + \dots\)로 시작함".
 - **경계**: 정확한 RG 방정식은 frg. 카이랄 섭동론과 HQET는 이름만. 중력의 실제 계산은 점근적 안전성 책. 페르미 이론의 \(V - A\) 구조는 18장이 게이지 이론으로 설명(이 장은 결합의 크기만).
 - **그림·실험**: 운동량 껍질, 무차원 평면의 흐름(관련·무관 방향), 전체 이론과 유효 이론의 진폭, 눈금의 사다리.
 - **함정**: "무관"은 "중요하지 않다"가 아닙니다(낮은 에너지에서 작아진다는 뜻). 뮤온 붕괴율의 식은 전자 질량을 버린 트리 값입니다.
@@ -1479,7 +1479,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   5. **항등식의 귀결**: 글루온 전파 함수의 세로 부분은 고리 보정을 받지 않음, 결합의 보편성 \(Z_1/Z_2 = \tilde Z_1/\tilde Z_2 = Z_{3g}/Z_3\), QED의 와드 항등식으로의 환원.
   6. **재규격화 가능성의 개요**: 발산의 꼴이 항등식의 선형화된 연산자의 코호몰로지로 제한됨(B).
   7. **반괄호와 BV 형식 맛보기**: 장과 반장, 반괄호, 주 방정식 \((S, S) = 0\). 게이지 대수가 열려 있을 때와 중력의 미분동형 BRST는 콜아웃(asymptotic-safety).
-  8. **조절자와 수정된 항등식**: 질량 꼴의 항 \(\tfrac12m^2A^2\)(조절자의 가장 간단한 꼴)을 넣으면 항등식에 우변이 생기는 것을 아벨 이론에서 손으로. \(k \to 0\)에서 원래 항등식으로 돌아감(frg 22장 예고).
+  8. **조절 함수와 수정된 항등식**: 질량 꼴의 항 \(\tfrac12m^2A^2\)(조절 함수의 가장 간단한 꼴)을 넣으면 항등식에 우변이 생기는 것을 아벨 이론에서 손으로. \(k \to 0\)에서 원래 항등식으로 돌아감(frg 22장 예고).
 - **선수 장**: **15**. 07, 13, 14(링크만). 대학원 수리 4·9·20장은 링크
 - **`id`**: `def-nakanishi-lautrup-field` `def-brst-transformation` `eq-brst-transformation-yang-mills` `thm-brst-nilpotency` `eq-gauge-fixing-brst-exact` `thm-gauge-fixing-independence` `def-brst-charge` `def-ghost-number` `thm-physical-states-cohomology` `def-brst-sources` `thm-slavnov-taylor` `eq-slavnov-taylor-generating` `eq-zinn-justin-equation` `eq-gluon-propagator-longitudinal` `thm-coupling-universality` `eq-z-factor-relations-yang-mills` `thm-gauge-theory-renormalizability` `def-antibracket` `eq-master-equation` `thm-modified-ward-identity-mass` `eq-massive-photon-longitudinal` `eq-modified-slavnov-taylor-form`
 - **손 계산·코드**:
@@ -1505,7 +1505,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
   5. **요동 연산자**: 2차 작용에서 벡터 연산자(스핀 항 \(\propto F\) 포함)와 유령 연산자. 라플라스형 \(-\bar D^2 + E\)의 \(E\)와 \(\Omega\)를 읽음.
   6. **열핵으로 1루프 발산 계산**: 대학원 수리 21장 `eq-heat-kernel-coefficients` `eq-one-loop-divergences-d4`에 넣어 \(\tfrac{11}{12}C_A\). \(Z_{\bar A}\)와 \(\beta = -\tfrac{11}{3}C_A\tfrac{g^3}{16\pi^2}\).
   7. **도형과 물리적 그림**: 배경장 규칙으로 같은 답(개요). 몫: 벡터 \(\tfrac{10}3\), 유령 \(\tfrac13\). 자기장 속 란다우 준위로 읽기: 스핀의 상자성 \(4\)와 궤도의 반자성 \(-\tfrac13\).
-  8. **물질과 중력으로 넓히기**: 디랙 페르미온 \(-\tfrac43T_F\), 복소 스칼라 \(-\tfrac13T\). \(g_{\mu\nu} = \bar g_{\mu\nu} + h_{\mu\nu}\)의 예고와, 조절자가 배경에 기댈 때 생기는 문제(`callout deep data-later="asymptotic-safety"`). 곡률은 쓰지 않습니다.
+  8. **물질과 중력으로 넓히기**: 디랙 페르미온 \(-\tfrac43T_F\), 복소 스칼라 \(-\tfrac13T\). \(g_{\mu\nu} = \bar g_{\mu\nu} + h_{\mu\nu}\)의 예고와, 조절 함수가 배경에 기댈 때 생기는 문제(`callout deep data-later="asymptotic-safety"`). 곡률은 쓰지 않습니다.
 - **선수 장**: **11**, **15**. 07, 16, 19(링크만). 대학원 수리 4·9·21장은 링크
 - **`id`**: `def-background-field-split` `eq-background-gauge-fixing` `eq-background-ghost-lagrangian` `def-background-gauge-transformation` `thm-background-gauge-invariance` `def-background-effective-action` `thm-background-charge-renormalization` `eq-zg-za-relation` `eq-beta-from-background-z` `def-fluctuation-operators-yang-mills` `eq-vector-fluctuation-operator` `eq-ghost-fluctuation-operator` `eq-yang-mills-one-loop-trace-log` `thm-yang-mills-heat-kernel-divergence` `eq-yang-mills-a2-coefficients` `eq-background-z-factor` `eq-beta-share-vector-ghost` `eq-paramagnetic-diamagnetic` `eq-matter-beta-contributions`
 - **손 계산·코드**:
@@ -1534,7 +1534,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 - **`id`**: `def-abelian-higgs-model` `eq-abelian-higgs-lagrangian` `eq-abelian-higgs-masses` `thm-higgs-mechanism-counting` `def-r-xi-gauge` `eq-r-xi-gauge-fixing` `eq-r-xi-propagators` `thm-vector-mass-matrix` `eq-vector-mass-matrix` `eq-w-mass` `def-electroweak-theory` `eq-electroweak-covariant-derivative` `eq-weinberg-angle` `eq-z-mass` `eq-electric-charge-formula` `eq-fermion-mass-yukawa` `eq-higgs-mass` `eq-higgs-fermion-width` `thm-goldstone-equivalence` `eq-longitudinal-polarization` `eq-higgs-quartic-sm-relation` `eq-top-yukawa-quartic-running`
 - **손 계산·코드**:
   - `calc-abelian-higgs-spectrum`(\(\varphi = \tfrac{1}{\sqrt2}(v + h + i\chi)\)를 넣어 2차까지: \(m_A = \lvert q\rvert v\), \(m_h\), 섞임 항 \(qvA^\mu\partial_\mu\chi\)) → `code-r-xi-propagator`(\(R_\xi\) 게이지의 벡터 전파 함수를 4×4 핵의 역으로, \(\xi = 0, 1, 10^6\)에서 보존 전류 사이의 값이 같음, \(\xi \to \infty\)가 유니타리 게이지). 기대 값: 차 \(< 10^{-10}\).
-  - `calc-electroweak-mass-matrix`(\(SU(2)\times U(1)\) 이중항의 4×4 질량 행렬: 고유값 \(0\), \(\tfrac14(g^2 + g'^2)v^2\), \(\tfrac14g^2v^2\) 둘) → `code-vector-mass-matrix`(생성자에서 질량 행렬을 조립. 이중항에서 \(\rho = m_W^2/(m_Z^2\cos^2\theta_W) = 1\), 실수 삼중항을 더하면 \(\rho \ne 1\). 숫자: \(g = 0.6529\), \(g' = 0.3498\), \(\sin^2\theta_W = 0.2231\)) ★.
+  - `calc-electroweak-mass-matrix`(\(SU(2)\times U(1)\) 이중항의 4×4 질량 행렬: 고유값 \(0\), \(\tfrac14(g^2 + g'^2)v^2\), \(\tfrac14g^2v^2\) 둘) → `code-vector-mass-matrix`(생성자에서 질량 행렬을 조립. 이중항에서 \(\rho = m_W^2/(m_Z^2\cos^2\theta_W) = 1\), 실수 삼중항을 더하면 \(\rho \ne 1\). 숫자: \(g = 0.6528\), \(g' = 0.3500\), \(\sin^2\theta_W = 0.2233\)) ★.
 - **증명 수준**: B: 골드스톤 동등 정리, 유니타리성 한계. \(\beta_\lambda\)는 진술
 - **받는 예고**(6-1절의 번호): 17
 - **문제 방향**: \(SU(2) \to U(1)\)(수반 힉스), \(SO(3)\)의 깨짐, 스칼라 QED의 콜먼-와인버그(차원 변환. 7장의 문제와 이어짐), \(h \to b\bar b\)의 폭 숫자, \(W_LW_L\) 산란의 \(E^2\) 항, "(→ 『점근적 안전성과 양자 중력』 15장)".
@@ -1611,7 +1611,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 - **`id`**: `def-axial-current` `eq-classical-axial-divergence` `thm-chiral-anomaly` `eq-chiral-anomaly` `eq-anomaly-e-dot-b` `eq-landau-level-spectral-flow` `thm-triangle-anomaly` `eq-triangle-shift-surface-term` `thm-fujikawa-jacobian` `eq-fujikawa-jacobian` `eq-fujikawa-regulated-trace` `eq-anomaly-heat-kernel` `thm-anomaly-index-relation` `eq-index-density` `def-gauge-anomaly-coefficient` `thm-anomaly-cancellation-sm` `eq-anomaly-cancellation-conditions` `eq-pion-decay-rate` `thm-trace-anomaly-flat` `eq-trace-anomaly-beta`
 - **손 계산·코드**:
   - `calc-anomaly-heat-kernel`(유클리드에서 상수 \(F_{12} = B_1\), \(F_{34} = B_2\): \(\tfrac12\operatorname{tr}(\gamma_5E^2) = 4q^2B_1B_2\), 지표 밀도 \(\tfrac{q^2}{4\pi^2}B_1B_2 = \tfrac{q^2}{32\pi^2}\varepsilon_{\mathrm E}^{\mu\nu\rho\sigma}F_{\mu\nu}F_{\rho\sigma}\)) → `code-anomaly-trace-landau`(유클리드 감마 행렬로 대각합을 직접, 영모드의 카이랄성이 \(+1\), 민코프스키의 오른손 해밀토니안 \(+\boldsymbol\sigma\cdot\boldsymbol\pi\)에서 가장 낮은 란다우 준위의 에너지가 \(+p_z\)) ★.
-  - `calc-anomaly-cancellation`(꿰는 예 D의 네 합) → `code-anomaly-cancellation`(유리수 계산으로 네 조건, 색의 수를 바꾸면 쿼크 전하가 어떻게 바뀌어야 하는지, \(\Gamma(\pi^0 \to \gamma\gamma) = 7.73\) eV와 \(N_c^2\) 의존) ☆.
+  - `calc-anomaly-cancellation`(꿰는 예 D의 네 합) → `code-anomaly-cancellation`(유리수 계산으로 네 조건, 색의 수를 바꾸면 쿼크 전하가 어떻게 바뀌어야 하는지, \(\Gamma(\pi^0 \to \gamma\gamma) = 7.75\) eV와 \(N_c^2\) 의존) ☆.
 - **증명 수준**: B: 삼각형 도형의 완전한 계산(표면 항까지는 A), 게이지 이상과 일관성. C: 아티야-싱어, 아들러-바딘, 이상 맞춤
 - **받는 예고**(6-1절의 번호): 10, 21, 24, 25, 42, 43, 55
 - **문제 방향**: 1+1차원의 이상(거품 하나), \(\gamma_5\)를 반교환시키는 차원 정규화가 왜 0을 주는가, 비가환 꼴의 계수, 중입자 수와 렙톤 수의 이상(진술), 부호 옮기기(\(\varepsilon^{0123} = +1\) 관례의 식. Bilal·스레드니키의 꼴), "(→ 『점근적 안전성과 양자 중력』) 굽은 공간의 대각합 이상".
@@ -1887,6 +1887,8 @@ def slash(p_up):                                  # gamma^mu p_mu
 - **12장**: 운동량 껍질의 흐름과 \(\lambda_{\mathrm{eff}} = -3g^2/M^2\), 오일러-하이젠베르크의 4와 7을 확인했습니다(★).
 - **11장의 유카와(행렬로 확인 ★)**: \(\beta_g = 5g^3/16\pi^2\), \(\beta_\lambda = (3\lambda^2 + 8g^2\lambda - 48g^4)/16\pi^2\).
 - **더한 규칙**: 강입자(하드론 아님). 뒤 장을 이미 읽은 것처럼 쓰지 않습니다. 통계역학의 기초(볼츠만 인자, 분배 함수, 자유 에너지)는 양자역학 18장을 링크합니다. 눈금 인자와 시각 차에 \(s\)를 쓰지 않습니다. 앞 책의 흐름 식은 \(\partial_k\)인지 \(k\,\partial_k\)인지 밝힙니다.
+- **21장**: 이 책의 계량에서 대각합 이상은 \(T^\mu{}_\mu = -\tfrac{\beta(e)}{2e}F^2\)입니다(★). 비가환 공변 꼴의 계수는 \(-g^2/64\pi^2\), 일관된 꼴은 \(-g^2/24\pi^2\)(★). Bilal의 강의록은 \(\varepsilon\)과 \(\gamma_5\)가 둘 다 반대라 발산이 같은 모양의 \(+\tfrac1{16\pi^2}\)입니다. \(\pi^0\)의 폭은 \(f_\pi = 92.3\) MeV로 7.75 eV입니다.
+- **이름**: 토프트, 펠트만, 라우트루프, 딘킨 지수. 힉스 질량은 11·12·20장이 125.09(\(\lambda = 0.774\)), 8·18장이 125.11 GeV(0.775)를 씁니다.
 
 ### 11-2. 장 사이의 몫
 
