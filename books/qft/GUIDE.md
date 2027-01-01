@@ -134,7 +134,7 @@
 
 - **모든 절은 숫자나 닫힌 식이 나오는 계산으로 끝납니다.** "이 도형은 로그로 발산한다"로 끝내지 않고 \(\dfrac{1}{8\pi^2\varepsilon}\)을 얻습니다. "\(\beta\) 함수가 양수다"로 끝내지 않고 \(\beta = \dfrac{3\lambda^2}{16\pi^2}\)과, \(\lambda = 1\)에서 란다우 극까지의 거리 \(\ln(\mu/\mu_0) = 52.6\)을 적습니다.
 - **같은 이론을 여러 장이 다시 씁니다.** 꿰는 예 A(실수 스칼라 \(\varphi^4\)), B(\(O(N)\) 선형 시그마 모형), C(QED), D(\(SU(N)\) 양-밀스와 페르미온)입니다(8절 머리). 새 개념을 넣을 때마다 새 모형을 만들지 않습니다.
-- **측정과 만나는 숫자를 장마다 하나 이상 둡니다.** \(e^+e^- \to \mu^+\mu^-\)의 \(86.85\ \mathrm{nb}/s[\mathrm{GeV}^2]\), 톰슨 단면적 0.6652 b, 전자의 \(a_e = \alpha/2\pi = 0.0011614\)(측정 0.00115965), 윌링 이동 \(-27.1\) MHz, 뮤온 수명, \(\alpha_s\)의 흐름, \(\pi^0 \to \gamma\gamma\)의 7.73 eV, 힉스 질량 125 GeV에서 읽는 \(\lambda\). 측정값은 조건과 출처를 밝힙니다(11-0절 5).
+- **측정과 만나는 숫자를 장마다 하나 이상 둡니다.** \(e^+e^- \to \mu^+\mu^-\)의 \(86.85\ \mathrm{nb}/s[\mathrm{GeV}^2]\), 톰슨 단면적 0.6652 b, 전자의 \(a_e = \alpha/2\pi = 0.0011614\)(측정 0.00115965), 윌링 이동 \(-27.1\) MHz, 뮤온 수명, \(\alpha_s\)의 흐름, \(\pi^0 \to \gamma\gamma\)의 7.75 eV, 힉스 질량 125 GeV에서 읽는 \(\lambda\). 측정값은 조건과 출처를 밝힙니다(11-0절 5).
 - **독자가 배운 책의 식과 나란히 놓습니다.** 부호가 걸리는 식(전파 함수, 디랙 방정식, 대각합, 공변 미분, 이상)은 처음 나오는 자리에서 "이 책 / \((+,-,-,-)\) 관례 / 바꾸는 법" 표로 적습니다(5-1절, 상대성이론 1장 `thm-signature-translation-rules`의 꼴).
 - **뒤 책의 계산을 미리 가장 작은 꼴로 해 봅니다.** 7장의 1루프 유효 퍼텐셜은 fRG 흐름 방정식의 우변과 같은 대각합이고, 12장의 운동량 껍질 흐름은 \(t = \ln k\)로 쓴 흐름 방정식의 첫 모습이며, 17장의 열핵 계산은 점근적 안전성 책이 곡률에 대해 되풀이할 계산입니다. 이런 자리에는 "다음에 쓰이는 곳" 콜아웃(3절)을 둡니다.
 
@@ -616,7 +616,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | 유클리드 작용 | \(S_{\mathrm E} = \displaystyle\int d^4x\,\big[\tfrac12(\partial\varphi)^2 + \tfrac12m^2\varphi^2 + \tfrac\lambda{24}\varphi^4\big]\). 디랙: \(\displaystyle\int\bar\psi(\gamma_{\mathrm E}^\mu D_\mu + m)\psi\). 게이지: \(\displaystyle\int\tfrac14F^a_{\mu\nu}F^a_{\mu\nu}\). \(A^{\mathrm E}_4 = -iA_0 = iA^0\) | 페르미온의 운동량 공간 핵 \(-i\gamma_{\mathrm E}\cdot p + m\)(\(\psi \sim e^{-ipx}\)) 또는 \(i\gamma_{\mathrm E}\cdot p + m\)(\(e^{ipx}\)). 대학원 수리 20장 `eq-dirac-hessian-momentum`은 \(K(p) = -i\gamma_{\mathrm E}^\mu p_\mu + m\)로 적음. 19장이 그 약속에 맞춤 | 대학원 수리 20장 |
 | 열핵 | \(\Delta = -D^2 + E\), \(\Omega_{\mu\nu} = [D_\mu, D_\nu]\). 평평한 공간에서 \(a_2 = \tfrac12E^2 + \tfrac1{12}\Omega_{\mu\nu}\Omega_{\mu\nu} - \tfrac16\partial^2E\). \(\tfrac12\operatorname{Tr}\ln\Delta\)의 4차원 로그 발산 \(-\dfrac{1}{32\pi^2}\ln\dfrac{\Lambda^2}{\mu^2}\displaystyle\int\operatorname{tr}a_2\) | 디랙: \(-(\gamma_{\mathrm E}D)^2 = -D^2 + E\), \(E = \tfrac i2\gamma_{\mathrm E}^\mu\gamma_{\mathrm E}^\nu F_{\mu\nu}\)(\(D = \partial - iA\), 결합 상수는 \(A\)에 넣음). \(\operatorname{tr}a_2 = \tfrac23q^2F_{\mu\nu}F_{\mu\nu}\) ★ | 대학원 수리 21장 `eq-heat-kernel-coefficients` `eq-one-loop-divergences-d4` `eq-dirac-gauge-endomorphism`. **Vassilevich는 \(E\)의 부호가 반대** |
 | 유한 온도 | \(\beta = 1/T\)(볼츠만 상수 \(k_{\mathrm B} = 1\)). 보손 \(\omega_n = 2\pi nT\), 페르미온 \(\omega_n = (2n + 1)\pi T\). \(\displaystyle\int\frac{d^4k_{\mathrm E}}{(2\pi)^4} \to T\sum_n\int\frac{d^3k}{(2\pi)^3}\) | \(m_{\mathrm{th}}^2 = \dfrac{\lambda T^2}{24}\), \(F/V = -\dfrac{\pi^2T^4}{90}\) ★ | 20장. 역온도 \(\beta\)와 \(\beta\) 함수는 5-8절 |
-| 축 전류와 이상 | \(j^\mu = \bar\Psi\gamma^\mu\Psi\), \(j_5^\mu = \bar\Psi\gamma^\mu\gamma_5\Psi\). \(\partial_\mu j_5^\mu = 2im\bar\Psi\gamma_5\Psi + \dfrac{q^2}{8\pi^2}F_{\mu\nu}\tilde F^{\mu\nu}\) | \(= \dfrac{q^2}{2\pi^2}\mathbf E\cdot\mathbf B = +\dfrac{q^2}{16\pi^2}\varepsilon^{\mu\nu\rho\sigma}F_{\mu\nu}F_{\rho\sigma}\) ★(란다우 준위의 스펙트럼 흐름과 열핵의 \(\operatorname{tr}\gamma_5a_2\)). 질량 항은 ☆ | 21장. 스레드니키·Bilal의 꼴은 \(\varepsilon\)의 부호가 반대라 \(-\tfrac{1}{16\pi^2}\)로 적힘 |
+| 축 전류와 이상 | \(j^\mu = \bar\Psi\gamma^\mu\Psi\), \(j_5^\mu = \bar\Psi\gamma^\mu\gamma_5\Psi\). \(\partial_\mu j_5^\mu = 2im\bar\Psi\gamma_5\Psi + \dfrac{q^2}{8\pi^2}F_{\mu\nu}\tilde F^{\mu\nu}\) | \(= \dfrac{q^2}{2\pi^2}\mathbf E\cdot\mathbf B = +\dfrac{q^2}{16\pi^2}\varepsilon^{\mu\nu\rho\sigma}F_{\mu\nu}F_{\rho\sigma}\) ★(란다우 준위의 스펙트럼 흐름과 열핵의 \(\operatorname{tr}\gamma_5a_2\)). 질량 항은 ☆ | 21장. \(\varepsilon\)만 반대인 관례는 \(-\tfrac{1}{16\pi^2}\), Bilal은 \(\gamma_5\)도 반대라 \(+\tfrac{1}{16\pi^2}\)로 적힘 |
 | 지표 | 유클리드에서 \(n_+ - n_- = \dfrac{q^2}{32\pi^2}\displaystyle\int d^4x\,\varepsilon_{\mathrm E}^{\mu\nu\rho\sigma}F_{\mu\nu}F_{\rho\sigma}\)(\(n_\pm\)는 \(\gamma_5 = \pm1\)인 영모드 수) | \(F_{12} = B_1\), \(F_{34} = B_2\)(둘 다 양수)이면 영모드는 \(\gamma_5 = +1\) ★ | 대학원 수리 9·21장 |
 
 
@@ -668,7 +668,7 @@ DECISIONS.md 7-4절의 공통 관례와 앞 책 다섯 권의 표기를 그대�
 | \(e = \sqrt{4\pi\alpha}\) | 0.302 822 | 계산 |
 | 전자 \(g/2\) | 1.001 159 652 180 59(13) | 초록 |
 | \(m_e\), \(m_\mu\), \(m_\tau\) | 0.510 998 95 MeV, 105.658 4 MeV, 1776.9 MeV | 확인 필요 |
-| \(m_{\pi^0}\), \(f_\pi\) | 134.977 MeV, 92.4 MeV(\(f_\pi \approx 130/\sqrt2\)의 규격화) | 확인 필요 |
+| \(m_{\pi^0}\), \(f_\pi\) | 134.977 MeV, 92.3 MeV(PDG의 \(130.56/\sqrt2\)) | ★ |
 | \(G_{\mathrm F}\) | \(1.166\,378\,8\times10^{-5}\) GeV⁻² | 확인 필요 |
 | \(v = (\sqrt2G_{\mathrm F})^{-1/2}\) | 246.22 GeV | 계산 |
 | \(m_W\), \(m_Z\), \(m_t\) | 80.3625(77) GeV(PDG 2026), 91.1876 GeV, 172.52(33) GeV(arXiv:2402.08713) | ★ |
@@ -1876,7 +1876,7 @@ def slash(p_up):                                  # gamma^mu p_mu
 - 대학원 수리 1장의 `thm-orbit-stabilizer`는 5장의 대칭 인자 증명에서 한 번 링크합니다(0절의 예외).
 - **15장(2027-01-02)**: 3·4-글루온과 유령 꼭짓점의 부호는 라그랑지안의 대칭화와 가로 조건으로 확인했습니다(★). 보통 게이지의 극도 확인했습니다: \(\xi = 1\)에서 글루온 고리 19/12와 −11/6, 유령 고리 1/12와 1/6, 합 5/3. 상수의 이름은 \(Z_1/Z_2 = \tilde Z_1/\tilde Z_2 = Z_{3g}/Z_3\)이고 \(\tilde Z_2\)가 유령장의 상수입니다. 운동 방정식은 \(D_\mu F^{\mu\nu} = -J^\nu\)입니다. 5·8절의 "확인 필요"는 풀렸습니다.
 - **14장(2027-01-02)**: \(Z_1 = Z_2 = 1 - \xi e^2/8\pi^2\varepsilon\), \(Z_m = 1 - (3+\xi)e^2/8\pi^2\varepsilon\), \(\gamma_m = -3e^2/8\pi^2\)(\(\xi\)와 무관), \(F_2(0) = +\alpha/2\pi\), 오일러-하이젠베르크의 자기장 쪽 계수 \(2\alpha^2/45m^4\)(★). 계수 7은 유도하지 않고 증명 없이 씁니다.
-- **11장(2027-01-02)**: \(\gamma_m = \hat\lambda/2 - 5\hat\lambda^2/12\), \(1/\nu = 2 - \varepsilon/3 - 19\varepsilon^2/162\). 고정점의 질량은 방법마다 다릅니다: MS-bar 0, 운동량 껍질 \(m^2/k^2 = -\varepsilon/6\), LPA(리트빔) \(-\varepsilon/12\). 12장의 흐름 \(dm^2/d\ln\Lambda = -\lambda\Lambda^4/(16\pi^2(\Lambda^2+m^2))\)이 가운데 값과 맞아야 합니다.
+- **11장(2027-01-02)**: \(\gamma_m = \hat\lambda/2 - 5\hat\lambda^2/12\), \(1/\nu = 2 - \varepsilon/3 - 19\varepsilon^2/162\). 고정점의 질량은 방법마다 다릅니다: MS-bar 0, 운동량 껍질 \(m^2/k^2 = -\varepsilon/6\), LPA(리팀) \(-\varepsilon/12\). 12장의 흐름 \(dm^2/d\ln\Lambda = -\lambda\Lambda^4/(16\pi^2(\Lambda^2+m^2))\)이 가운데 값과 맞아야 합니다.
 - **19장**: 시각의 반사는 \(\vartheta\), 반사한 범함수는 \(\Theta F\), 이징 결합은 \(\mathcal J\)와 \(K\), 격자 \(\varphi^4\)는 \(\kappa, g, \chi\). 용어는 질량 간극, 유효 질량, 상관 길이, 임계점, 부호 문제입니다. \(R_k\)는 앞 책을 따라 **조절 함수**, 그 항은 조절 항입니다("조절자"는 쓰지 않음).
 - **20장**: 유클리드 시간의 격자 간격은 \(a_\tau\)입니다(실시간은 \(a_t\)).
 - **검토에서 되풀이된 것**: (가) 감마 행렬 코드의 클리퍼드 `assert`를 빼지 않습니다. (나) 한 장에서 한 글자를 두 뜻으로 쓰지 않습니다(특히 \(q\) 전하/운동량, \(\beta\) 속력/온도의 역수, \(s\)). (다) code-note의 "몇째 줄"은 출력과 맞춰 셉니다. (라) 뒤로 이어지는 연습문제에는 "(→ …)"를 답니다. (마) "빠르기"는 신속도 \(\zeta\)에만 쓰고 보통은 속력입니다. (바) 다른 장이 하지 않는 일을 그 장의 몫으로 예고하지 않습니다(GUIDE 8절로 확인). (사) 링크 글은 "N장"만으로 끝내지 않고 무엇인지 적습니다. (아) 처음 쓰는 용어와 쓰지 않던 통계역학의 말(열용량, 상관 길이, 화학 퍼텐셜 등)은 한 줄로 풉니다.
@@ -1888,7 +1888,7 @@ def slash(p_up):                                  # gamma^mu p_mu
 - **11장의 유카와(행렬로 확인 ★)**: \(\beta_g = 5g^3/16\pi^2\), \(\beta_\lambda = (3\lambda^2 + 8g^2\lambda - 48g^4)/16\pi^2\).
 - **더한 규칙**: 강입자(하드론 아님). 뒤 장을 이미 읽은 것처럼 쓰지 않습니다. 통계역학의 기초(볼츠만 인자, 분배 함수, 자유 에너지)는 양자역학 18장을 링크합니다. 눈금 인자와 시각 차에 \(s\)를 쓰지 않습니다. 앞 책의 흐름 식은 \(\partial_k\)인지 \(k\,\partial_k\)인지 밝힙니다.
 - **21장**: 이 책의 계량에서 대각합 이상은 \(T^\mu{}_\mu = -\tfrac{\beta(e)}{2e}F^2\)입니다(★). 비가환 공변 꼴의 계수는 \(-g^2/64\pi^2\), 일관된 꼴은 \(-g^2/24\pi^2\)(★). Bilal의 강의록은 \(\varepsilon\)과 \(\gamma_5\)가 둘 다 반대라 발산이 같은 모양의 \(+\tfrac1{16\pi^2}\)입니다. \(\pi^0\)의 폭은 \(f_\pi = 92.3\) MeV로 7.75 eV입니다.
-- **이름**: 토프트, 펠트만, 라우트루프, 딘킨 지수. 힉스 질량은 11·12·20장이 125.09(\(\lambda = 0.774\)), 8·18장이 125.11 GeV(0.775)를 씁니다.
+- **이름**: 토프트, 펠트만, 라우트루프, 딘킨 지수, 리팀, 베스, 추미노. 힉스 질량은 11·12·20장이 125.09(\(\lambda = 0.774\)), 8·18장이 125.11 GeV(0.775)를 씁니다.
 
 ### 11-2. 장 사이의 몫
 
