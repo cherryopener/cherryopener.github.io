@@ -1326,6 +1326,9 @@ def scalar(g, Ric, simp=sp.simplify):
 - 대입식은 **적힌 숫자로** 끝자리까지 다시 계산합니다(3장).
 - "초록"이라 적을 때는 그 값이 정말 초록에 있는지 확인합니다(3장).
 - "몇 차 항이 필요하다"는 말에는 좌표의 이름을 붙입니다(4장).
+- 앞 장이 번호를 정해 넘긴 대상(더시터르의 \(X_A\), 킬링 벡터)은 같은 번호로 잇습니다(6장).
+- 참조 뒤 조사는 식을 더하거나 뺀 뒤 렌더링된 번호로 다시 확인합니다(6장).
+- 차원을 받는 함수는 `len(x)`로 크기를 정합니다. "증명이 있다"는 출처는 그 자리를 열어 확인합니다(5장).
 
 ### 11-1. 관례와 기호
 
@@ -1341,6 +1344,10 @@ def scalar(g, Ric, simp=sp.simplify):
 - 2027-01-01, 5장: 단면 곡률 \(\mathcal K_{ab} = R^{ab}{}_{ab}\)(합하지 않음. 15장의 \(K_{ij}\)와 다름), 등각 인자 \(\Omega(x)\). 손 계산 5.1과 코드 5.1은 6절에 있습니다.
 - 2027-01-01, 6장: 구속 조건은 위 지수 \(G^{t\nu}\)로 진술합니다. 비기는 반지름 \(r_\Lambda\), 가우스 곡률 \(K_{\mathrm G}\), 구속의 어긋남 \(\mathcal C\), 자유도 \(N\). `calc-vacuum-energy-numbers`의 짝 코드는 `code-vacuum-energy-scales`입니다.
 - 식 둘을 `,\;\;`로 한 줄에 잇는 것도 `\quad`와 같이 쓰지 않습니다(4장 검토).
+- 2027-01-01, 6장: 수학 상자 6.1 안의 `eq-ricci-divergence`는 예외입니다. 한 조건을 이루는 두 부등식은 한 줄에 적어도 됩니다. 단위 질량당 에너지는 \(\tilde E\)입니다.
+- 2027-01-01, 7장: 작용의 변분 계수 \(E_{\mu\nu}\), 가우스-보네 텐서 \(H_{\mu\nu}\), 곡률 제곱 항의 계수 \(c_1, c_2, c_3\), 등각 변분 \(\omega\). 등각 인자를 곱하기 전의 양은 아래 글자 0(\(g_0\), \(R_0\))으로 적습니다(윗줄은 14장의 배경). 가우스-보네의 수치 확인은 코드 7.2에 있습니다.
+- 2027-01-01, 9장: 근일점 공식의 \(p\)는 전환점 \(r = p/(1 \pm e)\)로 정합니다. 그러면 코드의 값은 \(p = 1000GM\)에서 0.018935, \(100GM\)에서 0.197448입니다. 8절의 0.018993, 0.204121은 \(\tilde L^2 = GMp\)로 정한 \(p\)의 값입니다(첫 계수 \(6\pi\)는 같음). 등방 좌표의 반지름 \(r_{\text{iso}}\), 질량 함수 \(m(r)\), PPN의 \(\beta\).
+- 실 A의 등각 킬링 벡터 5개는 5장이 아니라 14장이 맡습니다. 6-3절의 5장 줄에는 『점근적 안전성과 양자 중력』 9·13장도 더해 읽습니다.
 
 ### 11-2. 장 사이의 몫
 
@@ -1354,6 +1361,7 @@ def scalar(g, Ric, simp=sp.simplify):
 - 4장: 국소 관성 좌표, 아핀 매개변수, 최소 결합, 등각 시간, 페르미 정규 좌표
 - 5장: 편차 벡터, 켤레점, 단면 곡률, 등각 인자, 아인슈타인 공간, 가우스-보네 밀도, 오일러 수
 - 6장: 진공 에너지 밀도, 정적 조각, 구속 조건, 빛꼴·약한·지배·강한 에너지 조건, 결손각, 플랑크 단위
+- 9장: 유효 퍼텐셜, 가장 안쪽 안정 원 궤도(ISCO), 샤피로 지연, 플램 포물면, TOV 방정식, 부흐달 한계
 
 ### 11-4. 장마다 실제로 만든 `id`
 
@@ -1380,3 +1388,26 @@ def scalar(g, Ric, simp=sp.simplify):
 - 손 계산: `calc-rindler-horizon` 2.1, `calc-perfect-fluid-boost` 2.2
 - 코드: `code-rindler-signals` 2.1, `code-perfect-fluid-boost` 2.2
 - 문제: `prob-null-coordinates` 2.1, `prob-vacuum-energy-tensor` 2.2, `prob-read-fluid-from-components` 2.3, `prob-light-direction-observer` 2.4, `prob-two-rockets-rope` 2.5, `prob-code-proper-times` 2.6, `prob-sound-speed-fluid` 2.7, `prob-perfect-fluid-signature` 2.8, `prob-electromagnetic-field-as-fluid` 2.9, `prob-particle-number-adiabatic` 2.10, `prob-scalar-field-as-fluid` 2.11
+
+**3장**
+
+- 식: `eq-two-masses-free-fall` 3.1, `eq-eotvos-parameter` 3.2, `eq-torsion-balance-torque` 3.3, `eq-falling-box-mechanics` 3.4, `eq-local-inertial-interval` 3.5, `eq-tower-doppler-redshift` 3.6, `eq-gravitational-redshift-weak` 3.7, `eq-clock-rate-potential` 3.8, `eq-redshift-line-integral` 3.9, `eq-clock-rate-moving` 3.10, `eq-orbit-clock-offset` 3.11, `eq-rindler-potential` 3.12, `eq-static-frequency` 3.13, `eq-weak-field-g00` 3.14, `eq-static-observer-frequency` 3.15, `eq-weak-field-metric-unknown-spatial` 3.16, `eq-local-light-bending` 3.17, `eq-light-bending-equivalence` 3.18, `eq-light-bending-half-sun` 3.19, `eq-coordinate-light-speed` 3.20, `eq-light-bending-two-potentials` 3.21, `eq-tidal-relative-acceleration` 3.22, `eq-newtonian-tidal-tensor` 3.23, `eq-point-mass-tidal-tensor` 3.24, `eq-tidal-tensor-trace` 3.25, `eq-dust-ball-volume` 3.26, `eq-metric-from-local-frames` 3.27, `eq-falling-frame-g00` 3.28
+- 수학 상자: `math-newton-potential-recap` 3.1
+- 정의: `def-weak-equivalence-principle` 3.1, `def-local-inertial-frame-physical` 3.2, `def-newtonian-tidal-tensor` 3.3
+- 예제: `ex-binding-energy-falls` 3.1, `ex-drop-tower-residual` 3.2, `ex-pound-rebka-compensation` 3.3, `ex-station-clock-height` 3.4, `ex-earth-core-age` 3.5, `ex-light-across-room` 3.6, `ex-free-fall-lab-size` 3.7, `ex-falling-frame-metric` 3.8, `ex-tossed-clock` 3.9
+- 공준: `post-equivalence-principle`
+- 정리: `thm-gravitational-redshift` 3.1, `thm-tidal-trace-volume` 3.2
+- 손 계산: `calc-gps-clock-rates` 3.1, `calc-tidal-acceleration-earth` 3.2
+- 코드: `code-gps-clock-rates` 3.1, `code-tidal-dust-ball` 3.2
+- 문제: `prob-clock-height-resolution` 3.1, `prob-slab-line-tidal-tensor` 3.2, `prob-rocket-or-planet` 3.3, `prob-solar-surface-redshift` 3.4, `prob-photon-energy-cycle` 3.5, `prob-galileo-eccentric-clock` 3.6, `prob-newton-from-g00` 3.7, `prob-tunnel-tidal-tensor` 3.8, `prob-saturn-ice-grains` 3.9, `prob-box-of-light-weight` 3.10, `prob-torsion-balance-signal` 3.11
+
+**4장**
+
+- 식: `eq-curved-proper-time` 4.1, `eq-static-observer-ruler` 4.2, `eq-proper-volume-element` 4.3, `eq-rotating-metric` 4.4, `eq-clock-ring-gap` 4.5, `eq-geodesic-lagrangian` 4.6, `eq-geodesic-lowered` 4.7, `eq-geodesic-curved` 4.8, `eq-rindler-christoffel` 4.9, `eq-free-fall-action` 4.10, `eq-proper-time-weak-slow` 4.11, `eq-proper-time-second-variation` 4.12, `eq-newtonian-limit-geodesic` 4.13, `eq-christoffel-itt` 4.14, `eq-weak-field-christoffel` 4.15, `eq-local-inertial-conditions` 4.16, `eq-local-inertial-error` 4.17, `eq-expanding-local-coordinates` 4.18, `eq-covariant-derivative-curved` 4.19, `eq-derivative-along-worldline` 4.20, `eq-static-observer-acceleration` 4.21, `eq-minimal-coupling-rule` 4.22, `eq-contracted-christoffel` 4.23, `eq-divergence-sqrt-g` 4.24, `eq-divergence-two-index` 4.25, `eq-curved-charge` 4.26, `eq-curved-stress-energy-conservation` 4.27, `eq-static-fluid-equilibrium` 4.28, `eq-expanding-fluid-energy` 4.29, `eq-killing-conserved-quantity` 4.30, `eq-static-observer-energy` 4.31, `eq-static-observer-redshift` 4.32, `eq-fall-speed-static` 4.33, `eq-momentum-redshift` 4.34, `eq-curved-scalar-action` 4.35, `eq-curved-klein-gordon` 4.36, `eq-scalar-expanding-universe` 4.37, `eq-curved-maxwell-equations` 4.38, `eq-maxwell-conformal` 4.39, `eq-geometric-optics-null` 4.40
+- 예제: `ex-expanding-universe-reading` 4.1, `ex-equator-clock-ring` 4.2, `ex-rindler-christoffel` 4.3, `ex-thrown-ball-proper-time` 4.4, `ex-expanding-local-inertial` 4.5, `ex-static-observer-acceleration` 4.6, `ex-expanding-fluid-energy` 4.7, `ex-fall-from-rest-far-away` 4.8, `ex-expanding-photon-momentum` 4.9, `ex-scalar-expanding-universe` 4.10, `ex-maxwell-expanding-universe` 4.11
+- 수학 상자: `math-levi-civita-summary` 4.1, `math-normal-coordinates-summary` 4.2, `math-covariant-derivative-summary` 4.3
+- 정리: `thm-christoffel-from-geodesic-lagrangian` 4.1, `thm-newtonian-limit-geodesic` 4.2, `thm-killing-conserved-quantity` 4.3
+- 손 계산: `calc-flrw-christoffel` 4.1, `calc-weak-field-geodesic` 4.2
+- 코드: `code-christoffel-from-metric` 4.1, `code-geodesic-integration` 4.2
+- 정의: `def-local-inertial-coordinates` 4.1, `def-minimal-coupling` 4.2
+- 문제: `prob-mercator-map-scale` 4.1, `prob-milne-christoffel` 4.2, `prob-rotating-frame-christoffel` 4.3, `prob-rindler-fall-conserved` 4.4, `prob-static-point-charge` 4.5, `prob-weak-field-light-speed` 4.6, `prob-schwarzschild-radial-equation` 4.7, `prob-code-second-order-metric` 4.8, `prob-code-two-free-falls` 4.9, `prob-conformal-coupling` 4.10

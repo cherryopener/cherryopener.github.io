@@ -16,7 +16,7 @@
 
 ### 다음에 할 일
 
-1. 3장부터 차례로(GUIDE 10-3절). 3·4장을 함께 쓸지는 사용자가 정합니다.
+1. 2절 표의 `—`인 장을 병렬로 이어 씁니다. 사용자 지시(2027-01-01): 병렬로 계속 집필하고, 검토와 화면 점검을 마친 장은 묻지 않고 바로 main에 올립니다. 여러 책이 함께 main에 올리므로 푸시 직전에 최신 main을 받습니다.
 2. 실험 `oblique-axes`를 만듭니다(GUIDE 7절의 명세, opus/high).
 
 ### 사용자가 정할 것
@@ -42,8 +42,8 @@ GUIDE 9절 첫머리의 "확인 필요로 남은 것" (가)~(타)입니다. 특�
 |---|---|---|---|---|---|
 | 01 | 지수의 위와 아래 | 0 (기준) | opus/xhigh | fable/high | draft (146KB, 8절) |
 | 02 | 시공간과 로런츠 대칭 | 1 | opus/xhigh | fable/high | draft (147KB, 8절) |
-| 03 | 등가 원리 | 2 | opus/xhigh | fable/high | — |
-| 04 | 계량과 공변 미분 | 3 | opus/xhigh | fable/high | — |
+| 03 | 등가 원리 | 2 | opus/xhigh | fable/high | draft (152KB) |
+| 04 | 계량과 공변 미분 | 3 | opus/xhigh | fable/high | draft (151KB) |
 | 05 | 곡률 | 4 | opus/xhigh | fable/high | — |
 | 06 | 아인슈타인 방정식 | 5 | opus/xhigh | fable/high | — |
 | 07 | 아인슈타인-힐베르트 작용 | 6 | opus/xhigh | fable/xhigh (유도 중심) | — |
