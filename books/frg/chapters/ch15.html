@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>15 국소 퍼텐셜 근사 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="O(N) 모형의 국소 퍼텐셜 근사에서 퍼텐셜 함수 전체의 흐름 방정식을 유도하고, 가우스 고정점의 스펙트럼, 1루프와 ε 전개의 극한, 큰 N의 정확한 풀이, 윌슨-피셔 고정 함수와 깨진 상의 볼록성을 다룬다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,859 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="frg" data-field="phys" data-chapter="ch15">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">15</span></div>
+    <h1 data-fill="chapter-title">국소 퍼텐셜 근사</h1>
+    <p class="lead">11장의 Wetterich 방정식은 정확하지만 그대로는 풀 수 없다. 이 장은 가장 널리 쓰이는 절단을 세운다. 운동 항은 고전 작용의 것으로 두고 퍼텐셜 \(U_k(\rho)\)만 함수 전체로 흐르게 하는 국소 퍼텐셜 근사다. 그러면 범함수의 방정식이 변수 둘(\(\rho\)와 \(k\))의 편미분 방정식 하나로 줄어든다. 그 방정식을 유도하고, 답을 아는 세 곳(가우스 고정점 둘레, 약한 결합, 큰 \(N\))에서 손으로 풀어 본 뒤, 3차원의 윌슨-피셔 고정점과 깨진 상에서 풀이가 어떤 모습인지 본다. 양자장론 20장이 손대지 못한 임계 온도 곁의 물리가 여기서 처음 계산할 수 있는 꼴이 된다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>국소 퍼텐셜 근사의 가정을 적고, 무엇을 남기고 무엇을 버리는지 말할 수 있다.</li>
+      <li>\(O(N)\) 헤세의 두 고윳값에서 출발해 \(U_k(\rho)\)의 흐름 방정식을 유도할 수 있다.</li>
+      <li>무차원 변수로 옮겨 고정점 방정식을 적고, 가우스 고정점의 임계 지수 \(\theta_n = d - n(d - 2)\)와 고유 함수를 구할 수 있다.</li>
+      <li>약한 결합에서 1루프 \(\beta\) 함수와 \(\varepsilon\) 1차의 지수를 되찾고, 큰 \(N\) 극한을 풀어 \(\nu = 1/(d - 2)\)를 얻을 수 있다.</li>
+      <li>고정 함수가 띄엄띄엄 있는 까닭과, 깨진 상에서 퍼텐셜의 안쪽이 평평해지는 까닭을 설명할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b><a href="ch10.html#def-average-effective-potential">10장의 평균 유효 퍼텐셜</a>, <a href="ch11.html#thm-wetterich-equation">11장의 Wetterich 방정식</a>과 <a href="ch11.html#def-truncation">절단</a>, <a href="ch11.html#def-projection-rule">투영</a>, <a href="ch12.html#def-threshold-function">12장의 문턱 함수</a>. '대학원 수리'는 『수리물리학 (대학원)』, '학부 수리'는 『수리물리학』, '양자역학'은 『양자역학 (대학원)』, '양자장론'은 『양자장론』이다. <a href="../../math-phys-grad/chapters/ch18.html#ex-on-radial-goldstone">대학원 수리 18장의 \(O(N)\) 헤세의 고윳값</a>, <a href="../../math-phys-grad/chapters/ch21.html#eq-flat-flow-trace-litim">대학원 수리 21장의 리팀 조절 함수의 대각합</a>, <a href="../../qm-grad/chapters/ch20.html#eq-lpa-flow-litim">양자역학 20장의 0+1차원 국소 퍼텐셜 흐름</a>, <a href="../../qft/chapters/ch11.html#eq-on-fixed-point">양자장론 11장의 \(O(N)\) 윌슨-피셔 고정점</a>, <a href="../../qft/chapters/ch12.html#thm-momentum-shell-flow">양자장론 12장의 운동량 껍질 흐름</a>.</p>
   </header>
 
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>LPA의 가정</h2>
+    <p>fRG 패키지에 스칼라 모형을 넣으면 가장 먼저 돌려주는 것이 "퍼텐셜의 흐름"이다. 그 식이 어디서 왔는지는 <a href="ch11.html#eq-exact-potential-flow">11장의 퍼텐셜의 정확한 흐름</a>이 이미 보여 주었다. 상수 장에서 Wetterich 방정식을 읽으면 왼쪽은 \(\partial_tU_k\)인데, 오른쪽에는 균일한 배경에서의 정확한 두 점 함수 \(\Gamma_k^{(2)}(q; \phi)\)가 운동량 의존성까지 통째로 들어 있다. 퍼텐셜만 알아서는 오른쪽을 계산할 수 없으므로 식이 닫히지 않는다. 이 절은 두 점 함수의 운동량 의존성을 가장 단순한 꼴로 묶어 식을 닫는 가정을 세우고, 그 가정이 무엇을 남기고 무엇을 버리는지 적는다. 이 장의 모든 식은 유클리드 부호에서 적는다.</p>
+
+    <h3 id="s1-model">모형과 글자</h3>
+    <p>다루는 것은 성분이 \(N\)개인 실수 스칼라 장 \(\phi_a\)(\(a = 1, \ldots, N\))의 \(O(N)\) 모형이다. 회전 \(\phi_a \to O_{ab}\phi_b\)에서 작용이 바뀌지 않는 모형이고, \(N = 1\)은 이징 모형이 속한 부류(한 축 자석, 액체-기체 임계점), \(N = 2\)는 초유체 헬륨, \(N = 3\)은 등방성 자석, \(N = 4\)는 맛깔 둘인 QCD의 카이랄 전이를 본뜬다. 자연의 물질 그대로가 아니라 임계점 곁에서 같은 지수를 주는 모형이다.</p>
+    <p>\(O(N)\) 대칭이 있으면 상수 장의 함수는 불변량 하나로만 적힌다. <a href="ch10.html#def-average-effective-potential">10장의 평균 유효 퍼텐셜</a>에서 정한 글자를 그대로 쓴다.</p>
+    <div class="formula" id="eq-lpa-invariant">\[ \begin{aligned} \rho &= \tfrac12\phi_a\phi_a \\ \Gamma_k[\phi]\Big|_{\phi\,=\,\text{상수}} &= \mathrm{Vol}\;U_k(\rho) \\ V_k(\phi) &= U_k\big(\tfrac12\phi^2\big) \end{aligned} \]<div class="where">같은 지수는 더한다. \(U_k\)의 프라임은 \(\rho\)로 미분한 것이고, \(N = 1\)에서 장의 함수로 볼 때 쓰는 \(V_k\)의 프라임은 \(\phi\)로 미분한 것이다.</div></div>
+    <p>10장은 대칭이 허락하는 항을 미분의 수대로 늘어놓은 <a href="ch10.html#eq-average-action-derivative-expansion">\(\Gamma_k\)의 미분 전개</a>를 적었다. 미분이 없는 항이 \(U_k(\rho)\), 미분이 둘인 항이 \(\tfrac12Z_k(\rho)\,\partial_\mu\phi_a\partial_\mu\phi_a\)와 \(\tfrac14Y_k(\rho)\,\partial_\mu\rho\,\partial_\mu\rho\)이고, 그 뒤로 미분이 넷 이상인 항이 끝없이 이어진다. 그것은 근사가 아니라 목록이었다. 근사는 그 목록의 어디까지를 남기느냐를 정할 때 생긴다.</p>
+
+    <h3 id="s1-ansatz">가정</h3>
+    <div class="box def" id="def-lpa-ansatz"><div class="box-h">국소 퍼텐셜 근사</div>
+      <p>평균 유효 작용을</p>
+      <div class="formula" id="eq-lpa-ansatz-on">\[ \Gamma_k[\phi] = \int_x\Big[\tfrac12\,\partial_\mu\phi_a\,\partial_\mu\phi_a + U_k(\rho)\Big] \]<div class="where">미분 전개에서 \(Z_k(\rho) = 1\), \(Y_k(\rho) = 0\)으로 두고 미분이 넷 이상인 항을 버린 것이다.</div></div>
+      <p>의 꼴로 묶는 <a href="ch11.html#def-truncation">절단</a>을 <span class="term">국소 퍼텐셜 근사</span> <span class="en">(local potential approximation, LPA)</span>라 한다. 흐르는 것은 함수 \(U_k(\rho)\) 하나다. <a href="ch11.html#def-projection-rule">투영</a> 규칙은 "흐름 방정식의 오른쪽을 상수 장에서 계산해 부피로 나눈다"이다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+    <p>이 절단의 이론 공간은 함수 하나의 공간이다. 함수 하나는 결합 상수 무한 개와 같다. \(U_k\)를 \(\rho\)의 거듭제곱으로 펼쳤을 때의 계수가 모두 따로 흐르기 때문이다. 13장이 다루는 \(\varphi^4\) 절단은 그 가운데 둘만 남긴 것이고, LPA는 미분 없는 항 쪽으로는 아무것도 버리지 않는다. 버리는 것은 모두 운동량 쪽에 있다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>LPA가 남기는 것</th><th>LPA가 버리는 것</th></tr></thead>
+      <tbody>
+        <tr><td>작용의 항</td><td>\(U_k(\rho)\) 전체</td><td>\(Z_k(\rho) - 1\), \(Y_k(\rho)\), 미분이 넷 이상인 항</td></tr>
+        <tr><td>꼭짓점 함수</td><td>바깥 운동량이 모두 0일 때의 \(\Gamma_k^{(n)}\), 모든 \(n\)</td><td>\(\Gamma_k^{(n \ge 3)}\)의 운동량 의존성 전부</td></tr>
+        <tr><td>두 점 함수</td><td>\(p^2 + (\text{질량 제곱})\)</td><td>\(p^2\) 앞의 계수가 1에서 벗어나는 것, \(p^4\) 이상</td></tr>
+        <tr><td>이상 차원</td><td>\(\eta = 0\)</td><td>\(\eta = -\partial_t\ln Z_k\)의 값</td></tr>
+      </tbody>
+    </table></div>
+    <p>둘째 줄이 LPA가 섭동론과 다른 점이다. 상수 장에서 \(\Gamma_k\)를 \(n\)번 미분한 것이 바깥 운동량이 0인 \(n\)점 꼭짓점이므로(<a href="../../qft/chapters/ch07.html#def-effective-potential-field">양자장론 7장의 유효 퍼텐셜</a>), 퍼텐셜을 함수로 남기면 6점, 8점, … 꼭짓점이 모두 흐름에 되먹여진다. 결합이 약하다는 가정은 어디에도 없다. 대신 꼭짓점이 운동량에 따라 어떻게 바뀌는지는 전혀 보지 못한다.</p>
+    <p>마지막 줄은 이 근사가 얼마나 틀릴지를 어림하게 해 준다. 고정점에서 두 점 함수는 \(p^{2 - \eta}\)로 바뀌는데(<a href="ch18.html#def-anomalous-dimension-flow">18장의 이상 차원</a>), LPA는 그것을 \(p^2\)으로 묶는다. 3차원 이징 부류에서 \(\eta = 0.0363\)이다(공형 부트스트랩, Chang 외, arXiv:2411.15300의 \(\Delta_\sigma = 0.518148806(24)\)에서 \(\eta = 2\Delta_\sigma - 1\)). \(\eta\)가 작은 이론에서는 운동 항을 고전 꼴로 묶어도 크게 틀리지 않으리라고 기대할 수 있다. 다만 이것은 기대이지 오차의 한계가 아니다. 오차는 절단을 넓혀서 재야 하고(<a href="ch18.html#thm-lpa-prime-flow">18장의 LPA′</a>, <a href="ch20.html#def-truncation-error-estimate">20장의 절단 오차 어림</a>), 이 장에서는 답을 아는 극한 셋에서 LPA가 무엇을 맞히고 무엇을 놓치는지 본다.</p>
+
+    <h3 id="s1-dictionary">양자장론 책의 퍼텐셜과 잇기</h3>
+    <div class="box ex" id="ex-lpa-dictionary"><div class="box-h">4차 퍼텐셜을 두 가지로 적기</div>
+      <p><a href="../../qft/chapters/ch01.html#eq-on-mass-matrix">양자장론 1장의 \(O(N)\) 질량 행렬</a>은 퍼텐셜 \(V = \tfrac{\lambda}{24}(\varphi_a\varphi_a - v^2)^2\)에서 나왔다. (가) 이 퍼텐셜을 \(\rho\)의 함수로 적고 \(\rho\) 미분을 구하라. (나) 그 질량 행렬을 \(U'\), \(U''\)로 적어라. (다) \(N = 1\)에서 \(V' = \phi\,U'\), \(V'' = U' + 2\rho U''\)를 확인하라.</p>
+      <p><b>풀이.</b> (가) \(\varphi_a\varphi_a = 2\rho\)이므로</p>
+      <div class="formula" id="eq-lpa-quartic-dictionary">\[ \begin{aligned} U(\rho) &= \tfrac12\bar\lambda_2\,(\rho - \rho_0)^2 \\ \bar\lambda_2 &= \tfrac\lambda3 \\ \rho_0 &= \tfrac12v^2 \end{aligned} \]<div class="where">지수 없는 \(\lambda\)는 양자장론 책의 결합, 지수 달린 \(\bar\lambda_n\)은 \(\rho\)로 \(n\)번 미분한 결합이다. 막대는 차원이 있다는 표시다.</div></div>
+      <p>이고 \(U' = \bar\lambda_2(\rho - \rho_0)\), \(U'' = \bar\lambda_2\)다. 대칭 상의 꼴 \(V = \tfrac12m^2\phi^2 + \tfrac\lambda{24}\phi^4\)은 \(U = \bar\lambda_1\rho + \tfrac12\bar\lambda_2\rho^2\), \(\bar\lambda_1 = m^2\)이다.</p>
+      <p>(나) \(\partial\rho/\partial\phi_a = \phi_a\)이므로 \(\partial U/\partial\phi_a = U'\phi_a\)이고, 한 번 더 미분하면</p>
+      <div class="formula">\[ \frac{\partial^2U}{\partial\phi_a\,\partial\phi_b} = U'\,\delta_{ab} + U''\,\phi_a\phi_b \]</div>
+      <p>다. (가)를 넣으면 \(\tfrac\lambda6(\phi_c\phi_c - v^2)\,\delta_{ab} + \tfrac\lambda3\phi_a\phi_b\)로 양자장론 1장의 식과 같다. 이 식은 \(U\)가 4차식이 아니어도 성립한다.</p>
+      <p>(다) \(N = 1\)이면 \(\rho = \tfrac12\phi^2\)이고 위 식이 \(V'' = U' + U''\phi^2 = U' + 2\rho U''\)다. 한 번 미분한 쪽은 \(V' = \phi\,U'\)이므로 \(U' = V'/\phi\)다. <a href="../../qft/chapters/ch07.html#eq-on-background-masses">양자장론 7장의 배경 장에서의 두 질량</a>에서 접선 방향의 질량 제곱이 \(V'/\phi\)였던 것이 이것이다.</p>
+      <p><b>확인.</b> \(\rho = \rho_0\)에서 \(U' = 0\), \(U' + 2\rho U'' = 2\rho_0\bar\lambda_2 = \tfrac\lambda3v^2\)다. 양자장론 7장의 \(M_h^2(v) = \tfrac\lambda6(3v^2 - v^2)\)과 같다.</p>
+    </div>
+    <div class="callout warn"><strong>프라임이 둘이다</strong><p>이 장에서 가장 잦은 실수는 \(\rho\) 미분과 \(\phi\) 미분을 섞는 것이다. \(U'\)는 \(V''\)이 아니라 \(V'/\phi\)다. 질량 항 \(\tfrac12m^2\phi^2 = m^2\rho\)에서 \(U' = m^2\), \(V'' = m^2\)으로 우연히 같아서 헷갈리기 쉽다. 4차 항에서는 \(\tfrac\lambda{24}\phi^4 = \tfrac\lambda6\rho^2\)이므로 \(U'' = \tfrac\lambda3\)이고 \(V'''' = \lambda\)다. 패키지나 논문의 결합과 수를 견줄 때는 먼저 어느 변수로 미분한 결합인지 본다.</p></div>
+    <div class="callout tip"><strong>두 방향의 절단</strong><p>절단에는 방향이 둘 있다. 하나는 장의 거듭제곱 쪽(\(\varphi^4\), \(\varphi^6\), …)이고 다른 하나는 미분의 수 쪽이다. 13장의 \(\varphi^4\) 절단은 두 방향 모두에서 가장 낮은 곳에서 자른 것이다. LPA는 장의 거듭제곱 쪽을 끝까지 가고 미분 쪽만 가장 낮은 곳에서 자른다. 16장의 다항식 절단은 LPA 안에서 다시 거듭제곱 쪽을 자르는 것이고, 18장은 미분 쪽으로 한 걸음 더 간다.</p></div>
+  </section>
+
+  <section id="s2">
+    <h2>퍼텐셜의 흐름 방정식</h2>
+    <p>가정을 세웠으니 Wetterich 방정식에 넣어 \(U_k\)의 방정식을 얻을 차례다. 13장이 이름 붙이는 <a href="ch13.html#def-seven-steps">계산의 일곱 단계</a>로 말하면 ① 전개는 앞 절의 가정이고, 이 절이 ② 헤세, ③ 대각합, ④ 투영을 한다. 할 일은 셋뿐이다. 상수 배경에서 \(\Gamma_k^{(2)}\)를 구하고, 내부 지수의 \(N\times N\) 행렬을 대각화하고, 운동량 적분을 한다. 앞의 둘은 대학원 수리 18장이 고전 작용에 대해 이미 했으므로 결과를 가져오고, 가장 작은 경우인 \(N = 2\)를 손으로 끝까지 계산해 무엇이 일어나는지 본 뒤 일반적인 \(N\)으로 간다.</p>
+
+    <h3 id="s2-hessian">헤세와 두 가지 모드</h3>
+    <p>식 <a class="ref" href="#eq-lpa-ansatz-on"></a>는 <a href="../../math-phys-grad/chapters/ch18.html#eq-on-action">대학원 수리 18장의 \(O(N)\) 작용</a>에서 \(U\)를 \(U_k\)로 바꾼 것이다. 그러므로 상수 배경에서의 헤세도 <a href="../../math-phys-grad/chapters/ch18.html#eq-hessian-on-model">그 장의 \(O(N)\) 헤세</a>와 같은 꼴이다. 운동량 공간에서 \(\Gamma_{k,ab}^{(2)}(p, q) = (2\pi)^d\delta^d(p + q)\,\Gamma_{k,ab}^{(2)}(p)\)로 적으면</p>
+    <div class="formula" id="eq-lpa-hessian">\[ \Gamma_{k,ab}^{(2)}(p) = \big(p^2 + U_k'\big)\,\delta_{ab} + U_k''\,\phi_a\phi_b \]<div class="where">\(\phi_a\)는 상수 배경, \(U_k'\)와 \(U_k''\)은 그 배경의 \(\rho\)에서 계산한 값이다. \(p^2\delta_{ab}\)는 운동 항에서, 나머지는 <a class="ref" href="#ex-lpa-dictionary"></a>의 (나)에서 온다.</div></div>
+    <p>이다. 이 행렬이 대각이 아닌 까닭은 마지막 항이다. 가장 작은 경우에서 직접 대각화한다.</p>
+    <div class="box calc" id="calc-lpa-hessian-on"><div class="box-h">\(N = 2\)의 헤세와 대각합: \(\partial_tU_k = \tfrac{1}{9\pi^2}\)</div>
+      <p>식 <a class="ref" href="#eq-lpa-hessian"></a>를 \(N = 2\)에서 대각화하고, 리팀 조절 함수로 흐름 방정식의 오른쪽을 끝까지 계산한다. 13장의 <a href="ch13.html#calc-hessian-blocks-on">\(\varphi^4\) 절단의 같은 계산</a>을 함수 \(U_k\)로 넓힌 것이다. 숫자는 \(d = 3\), \(k = 1\), \(U_k = \tfrac12(\rho - 1)^2\), 배경 \(\phi = (\sqrt3, 1)\)로 잡는다.</p>
+      <p><b>계산.</b> (1) <i>행렬.</i> \(A \equiv p^2 + U_k'\), \(B \equiv U_k''\)로 줄여 적으면</p>
+      <div class="formula">\[ \Gamma_k^{(2)}(p) = \begin{pmatrix} A + B\phi_1^2 & B\phi_1\phi_2 \\ B\phi_1\phi_2 & A + B\phi_2^2 \end{pmatrix} \]</div>
+      <p>(2) <i>고윳값.</i> 대각합은 \(2A + B(\phi_1^2 + \phi_2^2) = 2A + 2\rho B\)이고, 행렬식은 \(A^2 + AB(\phi_1^2 + \phi_2^2) = A(A + 2\rho B)\)다. \(B^2\phi_1^2\phi_2^2\)는 서로 지워진다. 합이 \(2A + 2\rho B\), 곱이 \(A(A + 2\rho B)\)인 두 수이므로</p>
+      <div class="formula">\[ \begin{aligned} \text{고윳값 1} &= p^2 + U_k' + 2\rho\,U_k'' \\ \text{고윳값 2} &= p^2 + U_k' \end{aligned} \]</div>
+      <p>이다. 고유 벡터는 첫째가 \((\phi_1, \phi_2)\), 곧 배경에 나란한 방향이고 둘째가 \((-\phi_2, \phi_1)\), 곧 수직인 방향이다. 직접 곱해 보면 \(\Gamma_k^{(2)}\cdot(\phi_1, \phi_2)^{\mathsf T} = (A + 2\rho B)(\phi_1, \phi_2)^{\mathsf T}\)다.</p>
+      <p>(3) <i>조절 함수를 더하고 뒤집기.</i> \(R_k(p^2)\,\delta_{ab}\)는 단위 행렬에 비례하므로 고유 벡터를 바꾸지 않고 두 고윳값에 똑같이 더해진다. 역행렬의 대각합은 고윳값의 역수의 합이다.</p>
+      <div class="formula">\[ \begin{aligned} \operatorname{tr}\big(\Gamma_k^{(2)} &+ R_k\big)^{-1} = \frac{1}{p^2 + R_k + U_k'} \\ &+ \frac{1}{p^2 + R_k + U_k' + 2\rho U_k''} \end{aligned} \]</div>
+      <p>(4) <i>운동량 적분.</i> 리팀 조절 함수에서는 \(q^2 \lt k^2\)일 때 \(q^2 + R_k = k^2\), \(\partial_tR_k = 2k^2\)이고 그 밖에서는 \(\partial_tR_k = 0\)이다. 질량 제곱이 \(M^2\)인 모드 하나의 몫은, \(\int_qf(q^2) = 2v_d\int_0^\infty dz\,z^{d/2-1}f(z)\)를 써서</p>
+      <div class="formula">\[ \begin{aligned} &\frac12\int_q\frac{\partial_tR_k}{q^2 + R_k + M^2} \\ &= \frac12\cdot2v_d\int_0^{k^2}\!dz\,z^{\frac d2 - 1}\,\frac{2k^2}{k^2 + M^2} \\ &= \frac{4v_d}{d}\,\frac{k^{d+2}}{k^2 + M^2} \end{aligned} \]</div>
+      <p>이다. \(\int_0^{k^2}dz\,z^{d/2-1} = \tfrac2dk^d\)를 썼다. 앞의 수가 \(C_d = 4v_d/d\)이고 \(d = 3\)에서 \(C_3 = \tfrac{1}{6\pi^2}\)이다.</p>
+      <p>(5) <i>숫자.</i> \(\phi = (\sqrt3, 1)\)에서 \(\rho = \tfrac12(3 + 1) = 2\), \(U_k' = \rho - 1 = 1\), \(U_k'' = 1\)이다. \(p = 0\)의 헤세는 \(\begin{pmatrix} 4 & \sqrt3 \\ \sqrt3 & 2 \end{pmatrix}\)이고 대각합 6, 행렬식 5에서 고윳값은 5와 1이다. (2)의 식으로는 \(U_k' + 2\rho U_k'' = 1 + 4 = 5\)와 \(U_k' = 1\)이다. \(k = 1\)에서 두 모드의 몫을 더하면</p>
+      <div class="formula">\[ \begin{aligned} \partial_tU_k &= \frac{1}{6\pi^2}\Big[\frac{1}{1 + 5} + \frac{1}{1 + 1}\Big] \\ &= \frac{1}{6\pi^2}\cdot\frac23 = \frac{1}{9\pi^2} \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> \(N = 2\)의 헤세의 고윳값은 \(p^2 + U_k' + 2\rho U_k''\)와 \(p^2 + U_k'\)다. \(d = 3\), \(k = 1\), \(U_k = \tfrac12(\rho - 1)^2\), \(\phi = (\sqrt3, 1)\)에서 \(p = 0\)의 고윳값은 5와 1이고, 리팀 조절 함수로 \(\partial_tU_k = \tfrac{1}{9\pi^2} = 0.011258\)이다.</p>
+      <p><b>확인.</b> 배경을 돌려 \(\phi = (2, 0)\)으로 잡아도 \(\rho = 2\)다. 이때 헤세는 처음부터 대각이어서 \(\operatorname{diag}(1 + 4, 1)\)이고 같은 값이 나온다. 흐름이 \(\phi_a\)의 방향이 아니라 \(\rho\)에만 기댄다는 것, 곧 \(O(2)\) 대칭이 흐름에서 지켜진다는 것의 확인이다.</p>
+    </div>
+    <div class="box code" id="code-lpa-hessian-trace" data-run="python" data-packages="numpy" data-check="calc-lpa-hessian-on">
+      <div class="box-h">헤세를 수치로 만들고 대각합을 적분으로</div>
+      <p>단계 ②와 ③의 코드다. 고윳값의 식을 쓰지 않고 퍼텐셜 함수에서 출발한다. 헤세는 \(U(\tfrac12\phi_a\phi_a)\)를 \(\phi_a\)로 두 번 차분해 만들고(폭 \(10^{-4}\)), 대각합은 \(N\times N\) 행렬을 운동량마다 뒤집어 가우스-르장드르 구적으로 더한다. 먼저 손 계산의 고윳값 5, 1과 \(\tfrac{1}{9\pi^2}\)을 되찾는다. 다음으로 \(N = 4\), 6차 퍼텐셜, 아무렇게나 잡은 배경으로 넓혀 골드스톤 모드가 셋이고 반지름 모드가 하나임을 보고, 아래 <a class="ref" href="#thm-lpa-flow"></a>의 닫힌 꼴과 견준다. 끝으로 \(d = 1\), \(N = 1\)에서 양자역학 20장의 식이 나오는지 본다(표준 점검 가운데 손 계산 값과 다른 방법).</p>
+<pre><code class="language-python">import numpy as np
+from math import gamma, pi
+
+# 유클리드, LPA(Z_k = 1), 리팀 조절 함수. 단계 ②(헤세)와 ③(대각합)
+def vd(d):
+    return 1/(2**(d+1)*pi**(d/2)*gamma(d/2))
+
+def hessian(U, phi, h=1e-4):
+    """상수 배경 phi_a에서 U(phi.phi/2)의 2계 도함수(가운데 차분)"""
+    N = len(phi); E = h*np.eye(N); H = np.zeros((N, N))
+    V = lambda f: U(0.5*f@f)
+    for a in range(N):
+        for b in range(N):
+            H[a, b] = (V(phi+E[a]+E[b]) - V(phi+E[a]-E[b])
+                       - V(phi-E[a]+E[b]) + V(phi-E[a]-E[b]))/(4*h*h)
+    return H
+
+def flow(U, phi, d, k, n=40):
+    """(1/2) int_q dtR_k tr[(q^2 + R_k + 헤세)^(-1)]를 q 적분으로"""
+    H = hessian(U, phi); one = np.eye(len(phi))
+    x, w = np.polynomial.legendre.leggauss(n)
+    q = 0.5*k*(x+1)                  # 0 &lt; q &lt; k. 그 밖에서는 dtR_k = 0
+    tot = 0.0
+    for qi, wi in zip(q, 0.5*k*w):
+        Rk = k*k - qi*qi             # 리팀: q^2 + R_k = k^2
+        G = np.linalg.inv((qi*qi + Rk)*one + H)
+        tot += wi*qi**(d-1)*2*k*k*np.trace(G)
+    return 0.5*4*vd(d)*tot           # int_q = 4 v_d int dq q^(d-1)
+
+def closed(U1, U2, rho, d, k, N):
+    """식 (eq-lpa-flow-litim-on)"""
+    Cd = 4*vd(d)/d
+    return Cd*k**(d+2)*((N-1)/(k*k+U1) + 1/(k*k+U1+2*rho*U2))
+
+# 1) 손 계산 15.1: N = 2, U = (rho - 1)^2/2, phi = (sqrt3, 1), d = 3
+U = lambda r: 0.5*(r - 1)**2
+phi = np.array([np.sqrt(3.0), 1.0])
+ev = np.linalg.eigvalsh(hessian(U, phi))
+f1 = flow(U, phi, 3, 1.0)
+assert np.allclose(ev, [1, 5], atol=1e-6)
+assert abs(f1 - 1/(9*pi**2)) &lt; 1e-7
+print("고윳값 %.4f %.4f   흐름 %.6f   1/(9 pi^2) = %.6f"
+      % (ev[0], ev[1], f1, 1/(9*pi**2)))
+
+# 2) 넓히기: N = 4, U = rho^3 - rho, 아무 방향의 배경, d = 3, k = 0.8
+U = lambda r: r**3 - r
+phi = np.array([0.9, -0.4, 0.3, 0.7]); rho = 0.5*phi@phi
+ev = np.linalg.eigvalsh(hessian(U, phi))
+U1, U2 = 3*rho**2 - 1, 6*rho
+assert np.allclose(ev[:3], U1, atol=1e-5)            # 골드스톤 셋
+assert abs(ev[3] - (U1 + 2*rho*U2)) &lt; 1e-5           # 반지름 하나
+f2, c2 = flow(U, phi, 3, 0.8), closed(U1, U2, rho, 3, 0.8, 4)
+assert abs(f2 - c2) &lt; 1e-7
+print("N=4: 고윳값", " ".join("%.4f" % e for e in ev))
+print("     흐름 %.7f   닫힌 꼴 %.7f" % (f2, c2))
+
+# 3) 검산: d = 1, N = 1이면 양자역학 20장의 k^3/(pi (k^2 + V''))
+U = lambda r: r + 0.4*r**2            # V = x^2/2 + 0.1 x^4
+x0, k = 0.5, 1.3
+Vpp = 1 + 1.2*x0**2
+f3 = flow(U, np.array([x0]), 1, k)
+assert abs(f3 - k**3/(pi*(k*k + Vpp))) &lt; 1e-7
+print("d=1: 흐름 %.6f   k^3/(pi(k^2+V'')) = %.6f"
+      % (f3, k**3/(pi*(k*k + Vpp))))</code></pre>
+<pre class="code-out"><code>고윳값 1.0000 5.0000   흐름 0.011258   1/(9 pi^2) = 0.011258
+N=4: 고윳값 0.8019 0.8019 0.8019 8.0094
+     흐름 0.0121529   닫힌 꼴 0.0121529
+d=1: 흐름 0.233889   k^3/(pi(k^2+V'')) = 0.233889</code></pre>
+      <p class="code-note">첫 줄이 손 계산이다. 둘째 줄에서 같은 고윳값 셋이 골드스톤 모드 \(U' = 3\rho^2 - 1\)이고 나머지 하나가 반지름 모드 \(U' + 2\rho U'' = 15\rho^2 - 1\)이다(\(\rho = 0.775\)). 배경 \((0.9, -0.4, 0.3, 0.7)\)은 어느 축과도 나란하지 않지만 고윳값은 \(\rho\)만으로 정해진다. 셋째 줄은 행렬을 뒤집어 적분한 값과 닫힌 꼴이 일곱 자리까지 같음을 보인다. 리팀 조절 함수에서 피적분 함수가 \(q\)의 다항식이어서 구적은 정확하고, 남는 오차는 차분으로 만든 헤세에서 오고 \(10^{-8}\)보다 작다. 넷째 줄은 \(V = \tfrac12x^2 + 0.1x^4\), \(x = 0.5\), \(k = 1.3\)에서의 값이다.</p>
+    </div>
+
+    <h3 id="s2-general-n">일반적인 N</h3>
+    <p>\(N\)이 얼마든 구조는 같다. \(\phi_a\phi_b\)는 배경 방향으로의 사영에 \(2\rho\)를 곱한 것이므로, 배경에 나란한 요동 하나에는 \(2\rho U_k''\)이 더해지고 수직인 \(N - 1\)개에는 아무것도 더해지지 않는다(<a href="../../math-phys-grad/chapters/ch18.html#ex-on-radial-goldstone">대학원 수리 18장의 \(O(N)\) 헤세의 고윳값과 역</a>).</p>
+    <div class="formula" id="eq-lpa-two-modes">\[ \begin{aligned} \text{반지름 모드, 1개} &: \ p^2 + U_k' + 2\rho\,U_k'' \\ \text{골드스톤 모드, } N - 1 \text{개} &: \ p^2 + U_k' \end{aligned} \]<div class="where">\(\rho \gt 0\)일 때다. \(\rho = 0\)에서는 \(N\)개가 모두 \(p^2 + U_k'(0)\)이다.</div></div>
+    <p>수직인 방향이 \(N - 1\)개인 것은 군론으로도 센다. 0이 아닌 벡터 하나를 그대로 두는 회전은 \(O(N - 1)\)이고, \(O(N)\)과 \(O(N - 1)\)의 생성자 수의 차가 \(\tfrac12N(N - 1) - \tfrac12(N - 1)(N - 2) = N - 1\)이다(<a href="../../math-phys-grad/chapters/ch01.html#thm-orbit-stabilizer">대학원 수리 1장의 궤도-안정자 정리</a>를 차원으로 센 것). 퍼텐셜의 최솟값 \(\rho_0 \gt 0\)에서는 \(U_k'(\rho_0) = 0\)이어서 이 \(N - 1\)개의 모드에 질량이 없다. <a href="../../qft/chapters/ch07.html#thm-goldstone">양자장론 7장의 골드스톤 정리</a>가 말하는 모드다. 이 장에서는 최솟값이 아닌 \(\rho\)에서도 같은 이름으로 부른다.</p>
+    <p><b>유도.</b> (1) <i>왼쪽.</i> <a href="ch11.html#eq-wetterich-equation">11장의 Wetterich 방정식</a>에 상수 배경을 넣는다. 식 <a class="ref" href="#eq-lpa-ansatz-on"></a>에서 미분 항이 사라지므로 왼쪽은 \(\mathrm{Vol}\,\partial_tU_k(\rho)\)다. (2) <i>오른쪽.</i> 이제 LPA의 가정을 쓴다. 오른쪽의 \(\Gamma_k^{(2)}\)를 식 <a class="ref" href="#eq-lpa-hessian"></a>로 둔다. 병진 불변인 핵의 대각합은 \(\operatorname{Tr} = \mathrm{Vol}\int_q\operatorname{tr}\)이고(<a href="ch11.html#eq-trace-momentum">11장의 운동량 공간의 대각합</a>), 내부 지수의 대각합 \(\operatorname{tr}\)은 손 계산의 (3)처럼 고윳값의 역수의 합이다. 부피를 나누면</p>
+    <div class="formula" id="eq-lpa-flow-integral">\[ \begin{aligned} \partial_tU_k = {}&\frac12\int_q\partial_tR_k\,\Big[\frac{N - 1}{q^2 + R_k + U_k'} \\ &+ \frac{1}{q^2 + R_k + U_k' + 2\rho U_k''}\Big] \end{aligned} \]<div class="where">조절 함수는 아직 정하지 않았다. 왼쪽은 \(\rho\)를 고정한 미분이다.</div></div>
+    <p>이다. (3) <i>문턱 함수.</i> 괄호 안의 두 항은 질량 제곱만 다른 같은 적분이다. <a href="ch12.html#def-threshold-function">12장의 문턱 함수</a> \(l_0^d(w) = \tfrac14v_d^{-1}k^{-d}\int_q\partial_tR_k/(P_k + wk^2)\)(\(Z_k = 1\), \(P_k = q^2 + R_k\))로 적으면 \(\tfrac12\int_q\partial_tR_k/(P_k + M^2) = 2v_dk^d\,l_0^d(M^2/k^2)\)이다. ∎</p>
+    <div class="box thm" id="thm-lpa-flow"><div class="box-h">LPA의 흐름 방정식</div>
+      <p>\(d\)차원 \(O(N)\) 모형에서 국소 퍼텐셜 근사(<a class="ref" href="#def-lpa-ansatz"></a>)를 하면 평균 유효 퍼텐셜은</p>
+      <div class="formula" id="eq-lpa-flow-threshold">\[ \begin{aligned} \partial_tU_k = 2v_d\,k^d\Big[&(N - 1)\,l_0^d\Big(\frac{U_k'}{k^2}\Big) \\ &+ l_0^d\Big(\frac{U_k' + 2\rho U_k''}{k^2}\Big)\Big] \end{aligned} \]<div class="where">\(v_d^{-1} = 2^{d+1}\pi^{d/2}\Gamma(d/2)\). \(l_0^d(w)\)는 조절 함수가 정하는 문턱 함수다. 프라임은 \(\rho\) 미분, 왼쪽은 \(\rho\)를 고정한 \(\partial_t = k\,\partial_k\)다.</div></div>
+      <p>를 따른다. 리팀 조절 함수 \(R_k(z) = (k^2 - z)\,\Theta(k^2 - z)\)에서는 \(l_0^d(w) = \tfrac2d\tfrac{1}{1 + w}\)(<a href="ch12.html#eq-threshold-litim">12장의 닫힌 꼴</a>)이어서</p>
+      <div class="formula" id="eq-lpa-flow-litim-on">\[ \begin{aligned} \partial_tU_k = C_d\,k^{d+2}\Big[&\frac{N - 1}{k^2 + U_k'} \\ &+ \frac{1}{k^2 + U_k' + 2\rho U_k''}\Big] \end{aligned} \]<div class="where">\(C_d = \tfrac{4v_d}{d} = \tfrac{1}{(4\pi)^{d/2}\Gamma(d/2 + 1)}\). \(C_1 = \tfrac1\pi\), \(C_3 = \tfrac{1}{6\pi^2}\), \(C_4 = \tfrac{1}{32\pi^2}\).</div></div>
+      <p>이다. 두 식은 Wetterich 방정식과 달리 정확하지 않다. 오른쪽의 두 점 함수를 식 <a class="ref" href="#eq-lpa-hessian"></a>로 둔 절단의 식이다.</p>
+    </div>
+    <p>식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>은 <a href="../../math-phys-grad/chapters/ch21.html#eq-flat-flow-trace-litim">대학원 수리 21장의 리팀 대각합</a> \(\tfrac{1}{\mathrm{Vol}}\cdot\tfrac12\operatorname{Tr}[\partial_tR_k/(P_k + q)] = C_dk^{d+2}/(k^2 + q)\)의 \(q\)에 헤세의 두 고윳값을 넣은 것이기도 하다. 그 장이 예고한 쓰임이 이것이다.</p>
+
+    <h3 id="s2-reading">방정식 읽기</h3>
+    <p>얻은 것은 함수 \(U_k(\rho)\)에 대한 편미분 방정식이다. \(t\)에 대해 1계, \(\rho\)에 대해 2계이고, \(U_k'\)와 \(U_k''\)이 분모에 있어 선형이 아니다. \(k = \Lambda\)에서 \(U_\Lambda\)(고전 퍼텐셜)를 주고 \(k \to 0\)까지 풀면 유효 퍼텐셜의 LPA 값이 나온다. 네 가지를 읽는다.</p>
+    <p>첫째, 모드 하나의 몫은 \(k^{d+2}/(k^2 + M^2)\)의 꼴이다. \(M^2 \ll k^2\)이면 \(k^d\)이고 \(M^2 \gg k^2\)이면 \(k^{d+2}/M^2\)으로 꺼진다. 질량이 눈금보다 큰 모드는 흐름에서 빠진다(<a href="ch10.html#ex-heavy-mode-decoupling">10장의 무거운 모드의 분리</a>). 둘째, 두 모드의 질량 제곱은 \(\rho\)마다 다르다. 그래서 오른쪽이 \(\rho\)의 함수가 되고 퍼텐셜의 모양이 바뀐다(그림 15-1). 셋째, \(\rho\)에 기대지 않는 몫은 퍼텐셜을 통째로 올리고 내릴 뿐이다. 평평한 공간에서는 물리에 들어오지 않으므로 버려도 된다(<a href="ch11.html#prob-constant-shift">11장의 상수 이동</a>). 넷째, 분모는 양수여야 한다. \(U_k'\)가 음수인 곳, 곧 최솟값의 안쪽에서 이 조건이 무엇을 뜻하는지는 8절에서 본다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 272" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 rho를 퍼텐셜의 최솟값 rho0으로 나눈 값, 세로축은 모드 하나가 흐름에 보태는 몫. 골드스톤 모드의 곡선은 rho가 0일 때 2.5에서 출발해 최솟값에서 1을 지나고, 반지름 모드의 곡선은 같은 점에서 출발해 더 빨리 줄어 최솟값에서 0.45다"><defs><marker id="f1501-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f1501-c"><rect x="58" y="22" width="394" height="204"/></clipPath></defs><line x1="58" y1="185.2" x2="452" y2="185.2" class="s-grid"/><text x="50" y="189.2" class="t-dim" text-anchor="end">0.5</text><line x1="58" y1="144.4" x2="452" y2="144.4" class="s-grid"/><text x="50" y="148.4" class="t-dim" text-anchor="end">1</text><line x1="58" y1="103.6" x2="452" y2="103.6" class="s-grid"/><text x="50" y="107.6" class="t-dim" text-anchor="end">1.5</text><line x1="58" y1="62.8" x2="452" y2="62.8" class="s-grid"/><text x="50" y="66.8" class="t-dim" text-anchor="end">2</text><line x1="58" y1="22.0" x2="452" y2="22.0" class="s-grid"/><text x="50" y="26.0" class="t-dim" text-anchor="end">2.5</text><line x1="58.0" y1="226" x2="58.0" y2="230" class="s-line"/><text x="58.0" y="244" class="t-dim" text-anchor="middle">0</text><line x1="136.8" y1="226" x2="136.8" y2="230" class="s-line"/><text x="136.8" y="244" class="t-dim" text-anchor="middle">0.5</text><line x1="215.6" y1="226" x2="215.6" y2="230" class="s-line"/><text x="215.6" y="244" class="t-dim" text-anchor="middle">1</text><line x1="294.4" y1="226" x2="294.4" y2="230" class="s-line"/><text x="294.4" y="244" class="t-dim" text-anchor="middle">1.5</text><line x1="373.2" y1="226" x2="373.2" y2="230" class="s-line"/><text x="373.2" y="244" class="t-dim" text-anchor="middle">2</text><line x1="452.0" y1="226" x2="452.0" y2="230" class="s-line"/><text x="452.0" y="244" class="t-dim" text-anchor="middle">2.5</text><line x1="58" y1="226" x2="464" y2="226" class="s-line" marker-end="url(#f1501-a)"/><line x1="58" y1="226" x2="58" y2="10" class="s-line" marker-end="url(#f1501-a)"/><text x="50.0" y="230.0" class="t-dim" text-anchor="end">0</text><path d="M58.0,22.0 L65.9,36.2 L73.8,48.6 L81.6,59.5 L89.5,69.1 L97.4,77.6 L105.3,85.3 L113.2,92.2 L121.0,98.5 L128.9,104.2 L136.8,109.4 L144.7,114.2 L160.4,122.7 L168.3,126.5 L184.1,133.3 L207.7,141.9 L231.4,149.0 L247.1,153.1 L262.9,156.8 L294.4,163.2 L325.9,168.5 L365.3,174.0 L404.7,178.6 L452.0,183.1" class="s-acc" style="stroke-width:2.6;fill:none" clip-path="url(#f1501-c)"/><path d="M58.0,22.0 L65.9,59.5 L73.8,85.3 L81.6,104.2 L89.5,118.6 L97.4,130.0 L105.3,139.2 L113.2,146.8 L121.0,153.1 L128.9,158.6 L136.8,163.2 L144.7,167.3 L152.6,170.9 L168.3,176.8 L176.2,179.4 L192.0,183.7 L207.7,187.3 L223.5,190.4 L255.0,195.2 L294.4,199.7 L341.7,203.6 L389.0,206.5 L452.0,209.3" class="s-acc2" style="stroke-width:2.6;fill:none" clip-path="url(#f1501-c)"/><line x1="215.6" y1="226.0" x2="215.6" y2="144.4" class="s-line" style="stroke-width:1.2;stroke-dasharray:4 4"/><circle cx="215.6" cy="144.4" r="4" class="f-acc"/><circle cx="215.6" cy="188.9" r="4" class="f-acc2"/><text x="281.8" y="148.5" class="t" text-anchor="start">골드스톤 모드</text><text x="234.5" y="215.4" class="t" text-anchor="start">반지름 모드</text><text x="466.0" y="262.0" class="t-math" text-anchor="end"><tspan font-style="italic">&#961;</tspan>/<tspan font-style="italic">&#961;</tspan><tspan font-size="11" dy="4">0</tspan><tspan dy="-4">&#8203;</tspan></text><text x="68.0" y="16.0" class="t-dim" text-anchor="start"><tspan font-style="italic">k</tspan><tspan font-size="11" dy="-6">2</tspan><tspan dy="6">&#8203;</tspan>/(<tspan font-style="italic">k</tspan><tspan font-size="11" dy="-6">2</tspan><tspan dy="6">&#8203;</tspan> + 질량 제곱)</text></svg>
+      <figcaption><b>그림 15-1.</b> 두 모드가 흐름에 보태는 몫 \(k^2/(k^2 + M^2)\)을 \(\rho\)에 따라 그린 것. 퍼텐셜은 \(U_k = \tfrac12\bar\lambda_2(\rho - \rho_0)^2\)이고 \(\bar\lambda_2\rho_0 = 0.6k^2\)이다. 골드스톤 모드의 질량 제곱은 \(U_k' = \bar\lambda_2(\rho - \rho_0)\), 반지름 모드는 \(U_k' + 2\rho U_k'' = \bar\lambda_2(3\rho - \rho_0)\)이다. \(\rho = 0\)에서는 둘이 같고(\(2.5\)), 최솟값(세로 점선)에서 골드스톤 모드는 질량이 없어 1, 반지름 모드는 \(0.45\)다. 안쪽(\(\rho \lt \rho_0\))에서는 \(U_k' \lt 0\)이어서 몫이 1보다 크다.</figcaption>
+    </figure>
+    <div class="box ex" id="ex-lpa-flow-limits"><div class="box-h">아는 식 셋을 되찾기</div>
+      <p>식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>에서 (가) \(N = 1\)의 꼴, (나) \(d = 1\), \(N = 1\)의 꼴, (다) 자유장의 꼴을 구하고 앞에서 얻은 식과 견주어라.</p>
+      <p><b>풀이.</b> (가) \(N = 1\)이면 골드스톤 항이 없고 \(U_k' + 2\rho U_k'' = V_k''\)이므로</p>
+      <div class="formula" id="eq-lpa-flow-n1">\[ \partial_tV_k(\phi) = C_d\,\frac{k^{d+2}}{k^2 + V_k''(\phi)} \]<div class="where">\(N = 1\), 리팀. 프라임은 \(\phi\) 미분.</div></div>
+      <p>이다. (나) \(C_1 = \tfrac1\pi\)이므로 \(\partial_tV_k = \tfrac1\pi k^3/(k^2 + V_k'')\)다. <a href="../../qm-grad/chapters/ch20.html#eq-lpa-flow-litim">양자역학 20장의 국소 퍼텐셜 흐름</a>은 \(\partial_kU_k = \tfrac\hbar\pi k^2/(k^2 + U_k'')\)로 적혀 있다. 그 식은 \(\partial_k\)로 적었고 프라임이 \(\phi\) 미분이다. \(k\)를 곱해 \(\partial_t = k\,\partial_k\)로 옮기고 \(\hbar = 1\)로 두면 같은 식이다. (다) \(U_k = m^2\rho + u_k\)(\(u_k\)는 상수)이면 \(U_k' = m^2\), \(U_k'' = 0\)이어서 오른쪽이 \(\rho\)에 기대지 않는다. 흐르는 것은 상수뿐이고 \(\partial_tu_k = NC_dk^{d+2}/(k^2 + m^2)\)다. \(d = 3\), \(N = 1\)이면 \(\tfrac{k^5}{6\pi^2(k^2 + m^2)}\)으로 <a href="ch11.html#ex-free-field-potential-flow">11장의 자유장의 진공 에너지</a>에서 푼 흐름이다. 자유장에서는 LPA가 근사가 아니다.</p>
+      <p><b>확인.</b> 세 경우 모두 오른쪽의 차원은 \(k^d\)이고 \(U_k\)의 차원과 같다. \(\int_xU_k\)가 차원이 없어야 하므로 \([U_k] = d\)다.</p>
+    </div>
+    <div class="callout warn"><strong>같은 수의 세 이름</strong><p>각도 적분에서 나오는 수에는 이름이 셋 있다. \(v_d\), \(K_d = 4v_d\)(양자장론 12장), \(C_d = 4v_d/d = K_d/d\)(양자장론 11장, 대학원 수리 21장)다. 식 <a class="ref" href="#eq-lpa-flow-threshold"></a>의 \(2v_d\)와 식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>의 \(C_d\)는 다른 수이고, 차이 \(\tfrac2d\)는 리팀 문턱 함수 \(l_0^d(0) = \tfrac2d\)에 들어 있다. \(d = 3\)에서 \(v_3 = \tfrac{1}{8\pi^2} = 0.012665\), \(C_3 = \tfrac{1}{6\pi^2} = 0.016887\), \(K_3 = \tfrac{1}{2\pi^2} = 0.050661\)이다. 조절 함수를 바꾸면 \(C_d\)가 아니라 \(l_0^d\)가 바뀐다.</p></div>
+    <p>식 <a class="ref" href="#eq-lpa-flow-threshold"></a>의 오른쪽에서 \(U_k\)를 \(k\)에 기대지 않는 고전 퍼텐셜로 바꾸어 \(k\)로 적분하면 1루프 유효 퍼텐셜이 된다(<a href="ch11.html#eq-one-loop-from-flow">11장의 1루프 극한</a>). \(d = 1\)의 \(O(N)\) 모형에서 같은 두 고윳값으로 1루프 퍼텐셜을 세운 것이 <a href="../../math-phys-grad/chapters/ch19.html#prob-on-effective-potential">대학원 수리 19장의 문제</a>였다. LPA는 거기서 한 걸음 더 나가 오른쪽의 퍼텐셜도 함께 흐르게 한다. \(d = 4\)에서 그 차이가 무엇인지는 5절에서 본다.</p>
+  </section>
+
+  <section id="s3">
+    <h2>무차원 변수와 고정점 방정식</h2>
+    <p>임계점에서는 상관 길이가 발산해 계에 남은 길이의 눈금이 없다. 재규격화군의 말로는 흐름이 고정점에 머문다(<a href="../../qft/chapters/ch11.html#def-rg-fixed-point">양자장론 11장의 고정점</a>, <a href="ch06.html#def-rg-fixed-point-general">6장의 고정점</a>). 그런데 식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>의 \(U_k\)는 멈추는 법이 없다. 오른쪽에 \(k^d\)가 드러나 있어서, 질량이 없는 자유장에서도 \(U_k\)는 \(k\)와 함께 움직인다. 눈금이 없는 상태를 찾으려면 모든 양을 \(k\)의 단위로 재야 한다. 이 절은 그 변수 바꿈을 하고, 흐름이 멈추는 퍼텐셜이 따라야 할 방정식을 적는다. 패키지가 "고정점 방정식"이라 부르며 풀던 것이 이것이다.</p>
+
+    <h3 id="s3-variables">k의 단위로 재기</h3>
+    <p>질량 차원을 센다. 작용 \(\int_x\tfrac12(\partial\phi)^2\)에 차원이 없으려면 \([\phi] = \tfrac{d - 2}{2}\)이고(<a href="../../qft/chapters/ch12.html#eq-operator-dimension-gaussian">양자장론 12장의 연산자 차원</a>), 따라서 \([\rho] = d - 2\), \([U_k] = d\)다. \(k\)의 거듭제곱으로 나누어 차원을 없앤다.</p>
+    <div class="formula" id="eq-lpa-dimensionless-variables">\[ \begin{aligned} \tilde\rho &= k^{2-d}\,\rho \\ u(\tilde\rho) &= k^{-d}\,U_k(\rho) \\ \lambda_n &= k^{n(d-2)-d}\,\bar\lambda_n = u^{(n)} \end{aligned} \]<div class="where">LPA에서는 \(Z_k = 1\)이다. \(Z_k\)가 흐르는 절단에서는 \(\tilde\rho = Z_kk^{2-d}\rho\)가 된다(18장). \(u\)는 \(t\)에도 기대지만 인수에 적지 않는다. \(u\)의 프라임은 \(\tilde\rho\) 미분이다.</div></div>
+    <p><b>유도.</b> (1) <i>왼쪽.</i> \(U_k(\rho) = k^du(\tilde\rho)\)를 \(\rho\)를 고정하고 \(t\)로 미분한다. \(k^d\)에서 \(d\,k^du\)가, \(u\)가 \(t\)에 직접 기대는 데서 \(k^d\,\partial_tu\)가 나온다. 그리고 \(\rho\)를 고정하면 \(\tilde\rho\)가 움직인다. \(\partial_t\tilde\rho\big|_\rho = (2 - d)\tilde\rho\)이므로 \(k^du'\cdot(2 - d)\tilde\rho\)가 더해진다.</p>
+    <div class="formula">\[ \partial_tU_k\Big|_\rho = k^d\Big[\partial_tu\Big|_{\tilde\rho} + d\,u - (d - 2)\,\tilde\rho\,u'\Big] \]</div>
+    <p>(2) <i>오른쪽.</i> \(\partial/\partial\rho = k^{2-d}\,\partial/\partial\tilde\rho\)이므로 \(U_k' = k^2u'\), \(\rho\,U_k'' = k^2\tilde\rho\,u''\)이다. 두 모드의 질량 제곱이 모두 \(k^2\)에 비례하게 되어 식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>의 오른쪽이 \(C_dk^d[\cdots]\)가 된다. (3) 양변에서 \(k^d\)를 나눈다. ∎</p>
+    <div class="formula" id="eq-lpa-dimensionless">\[ \begin{aligned} \partial_tu = {}&-d\,u + (d - 2)\,\tilde\rho\,u' \\ &+ C_d\Big[\frac{N - 1}{1 + u'} + \frac{1}{1 + u' + 2\tilde\rho\,u''}\Big] \end{aligned} \]<div class="where">LPA, 리팀 조절 함수. 왼쪽은 \(\tilde\rho\)를 고정한 미분이다. 다른 조절 함수에서는 셋째 항이 \(2v_d\big[(N - 1)\,l_0^d(u') + l_0^d(u' + 2\tilde\rho u'')\big]\)이다.</div></div>
+    <p>세 항을 따로 읽는다. 처음 둘은 요동과 무관하다. \(k\)를 내리면 같은 \(U\)와 같은 \(\rho\)를 더 작은 자로 재게 되어 숫자가 달라지는 것뿐이다. \(-d\,u\)는 \(U\)의 차원에서, \((d - 2)\tilde\rho u'\)는 \(\rho\)의 차원에서 온다. 이 둘만 있으면 \(\bar\lambda_n\)이 멈춘 채 \(\lambda_n \propto k^{n(d-2)-d}\)로 바뀐다. 셋째 항이 요동의 몫이고, 이 항만이 \(\bar\lambda_n\)을 실제로 바꾼다. 그리고 식 어디에도 \(k\)가 드러나 있지 않다. \(u\)가 같으면 어느 눈금에서든 흐름의 오른쪽이 같다. 그래서 오른쪽이 0이 되는 함수가 있을 수 있다.</p>
+    <div class="box def" id="def-fixed-function"><div class="box-h">고정 함수</div>
+      <p>무차원 퍼텐셜의 흐름이 멈추는 함수 \(u_*(\tilde\rho)\), 곧 \(\partial_tu = 0\)의 풀이를 <span class="term">고정 함수</span> <span class="en">(fixed function)</span>라 한다. LPA(리팀)에서 따르는 방정식은</p>
+      <div class="formula" id="eq-lpa-fixed-point-equation">\[ \begin{aligned} 0 = {}&-d\,u_* + (d - 2)\,\tilde\rho\,u_*' \\ &+ C_d\Big[\frac{N - 1}{1 + u_*'} + \frac{1}{1 + u_*' + 2\tilde\rho\,u_*''}\Big] \end{aligned} \]<div class="where">\(0 \le \tilde\rho \lt \infty\)의 모든 곳에서 성립해야 한다.</div></div>
+      <p>이다. 결합 상수 몇 개의 고정점 \(g_*\)를 함수로 넓힌 것이고, 고정 함수 하나가 \(\lambda_{n*} = u_*^{(n)}(0)\)을 모두 정한다.</p>
+    </div>
+    <p>고정 함수는 상미분 방정식의 풀이다. \(\tilde\rho\)에 대해 2계이고 선형이 아니다. 차원이 있는 글자로 되돌리면 고정점에서 퍼텐셜은</p>
+    <div class="formula" id="eq-lpa-scaling-form">\[ U_k(\rho) = k^d\,u_*\big(k^{2-d}\rho\big) \]</div>
+    <p>의 꼴로 \(k\)에 기댄다. 멈춘 것은 모양이고, 차원이 있는 퍼텐셜은 모양을 지킨 채 눈금만 바뀐다. 이 방정식의 풀이가 몇 개나 있고 어떻게 생겼는지가 4절부터 7절까지의 내용이다.</p>
+
+    <h3 id="s3-couplings">함수에서 결합으로</h3>
+    <div class="box ex" id="ex-lpa-couplings-at-origin"><div class="box-h">원점의 결합 둘의 \(\beta\) 함수</div>
+      <p>식 <a class="ref" href="#eq-lpa-dimensionless"></a>에서 \(\lambda_1 = u'(0)\)과 \(\lambda_2 = u''(0)\)의 흐름을 구하라.</p>
+      <p><b>풀이.</b> 식을 \(\tilde\rho\)로 한 번 미분한다. \(\partial_{\tilde\rho}\big[-du + (d - 2)\tilde\rho u'\big] = -2u' + (d - 2)\tilde\rho u''\)이고, 분모의 미분은 \(\partial_{\tilde\rho}(u' + 2\tilde\rho u'') = 3u'' + 2\tilde\rho u'''\)이다.</p>
+      <div class="formula" id="eq-lpa-flow-uprime">\[ \begin{aligned} \partial_tu' = {}&-2u' + (d - 2)\,\tilde\rho\,u'' \\ &- C_d\,\frac{(N - 1)\,u''}{(1 + u')^2} \\ &- C_d\,\frac{3u'' + 2\tilde\rho\,u'''}{(1 + u' + 2\tilde\rho\,u'')^2} \end{aligned} \]</div>
+      <p>\(\tilde\rho = 0\)을 넣으면 \(\beta_1 \equiv \partial_t\lambda_1\)이다. 한 번 더 미분하고 \(\tilde\rho = 0\)을 넣으면 \(\beta_2\)다. 둘째 줄에서 \(-C_d(N - 1)\big[\lambda_3/(1 + \lambda_1)^2 - 2\lambda_2^2/(1 + \lambda_1)^3\big]\)이, 셋째 줄에서 \(-C_d\big[5\lambda_3/(1 + \lambda_1)^2 - 2\cdot9\lambda_2^2/(1 + \lambda_1)^3\big]\)이 나온다.</p>
+      <div class="formula" id="eq-lpa-beta-origin">\[ \begin{aligned} \beta_1 &= -2\lambda_1 - C_d\,\frac{(N + 2)\,\lambda_2}{(1 + \lambda_1)^2} \\ \beta_2 &= (d - 4)\,\lambda_2 + 2C_d\,\frac{(N + 8)\,\lambda_2^2}{(1 + \lambda_1)^3} \\ &\phantom{{}={}} - C_d\,\frac{(N + 4)\,\lambda_3}{(1 + \lambda_1)^2} \end{aligned} \]<div class="where">LPA, 리팀. \(\lambda_3 = u'''(0)\). 절단하지 않은 식이다.</div></div>
+      <p><b>확인.</b> \(N + 2 = (N - 1) + 3\)은 골드스톤 모드 \(N - 1\)개와, \(\varphi^4\) 꼭짓점이 반지름 모드에 주는 무게 3이다. \(N + 8 = (N - 1) + 9\)도 같은 셈이다. \(N = 1\), \(\lambda = 3\lambda_2\)로 옮기면 \(\beta_1\)의 둘째 항이 \(-C_d\lambda/(1 + \lambda_1)^2\)이고, \(d = 4\)에서 <a href="ch11.html#eq-phi4-dimensionless-flows">11장의 \(\varphi^4\) 절단의 무차원 흐름</a>의 \(-\lambda_k/(32\pi^2(1 + \tilde m^2)^2)\)과 같다. \(\lambda_3 = 0\)으로 두면 13장이 일곱 단계로 얻는 <a href="ch13.html#eq-beta-functions-quartic">\(\varphi^4\) 절단의 \(\beta\) 함수</a>다.</p>
+    </div>
+    <p>이 예제에서 LPA의 구조가 보인다. \(\beta_1\)에는 \(\lambda_2\)가, \(\beta_2\)에는 \(\lambda_3\)이 들어 있다. \(\beta_n\)에는 언제나 \(\lambda_{n+1}\)이 들어가므로 결합을 유한 개만 남겨서는 식이 닫히지 않는다. 함수 하나의 방정식은 이 무한한 사슬을 한꺼번에 적은 것이다. 사슬을 \(M\)번째에서 끊는 것이 다항식 절단이고, 끊은 자리에 따라 답이 어떻게 움직이는지는 <a href="ch16.html#eq-beta-functions-origin">16장의 원점 전개</a>가 다룬다.</p>
+    <div class="box ex" id="ex-lpa-absorb-constant"><div class="box-h">\(C_d\)를 결합에 넣으면</div>
+      <p>문헌에는 식 <a class="ref" href="#eq-lpa-dimensionless"></a>에서 \(C_d\)가 보이지 않는 꼴도 있다. \(u = C_d\,\hat u\), \(\tilde\rho = C_d\,\hat\rho\)로 바꾸면 식이 어떻게 되고, 고정점의 좌표와 임계 지수는 어떻게 바뀌는가?</p>
+      <p><b>풀이.</b> \(\hat u\)의 프라임을 \(\hat\rho\) 미분으로 읽으면 \(u' = \hat u'\), \(\tilde\rho\,u'' = \hat\rho\,\hat u''\)다. 두 모드의 질량 제곱은 그대로이고 나머지 항에는 \(C_d\)가 한 번씩 곱해지므로, 전체를 \(C_d\)로 나누면</p>
+      <div class="formula">\[ \begin{aligned} \partial_t\hat u = {}&-d\,\hat u + (d - 2)\,\hat\rho\,\hat u' \\ &+ \frac{N - 1}{1 + \hat u'} + \frac{1}{1 + \hat u' + 2\hat\rho\,\hat u''} \end{aligned} \]</div>
+      <p>이다. 결합은 \(\hat\lambda_n = C_d^{\,n-1}\lambda_n\)으로 바뀐다. \(\lambda_1\)은 그대로이고 \(\lambda_2\)는 \(C_d\)배가 된다. 임계 지수는 고정점 둘레에서 선형화한 흐름의 고윳값이고, 결합마다 상수를 곱하는 변환은 안정성 행렬을 닮음 변환할 뿐이어서 고윳값을 바꾸지 않는다.</p>
+      <p><b>확인.</b> \(d = 3\), \(N = 1\)의 \(\varphi^4\) 절단에서 \(\lambda_{2*} = 2.58757\)이다(13장). \(C_3\)을 넣은 규격화에서는 \(C_3\lambda_{2*} = 0.043696\)이 된다. 두 수는 같은 고정점이고 \(\nu = 0.5427\)은 같다.</p>
+    </div>
+    <div class="callout warn"><strong>고정점의 좌표를 견줄 때</strong><p>같은 고정점의 \(\lambda_{2*}\)가 글마다 다른 까닭은 대개 셋이다. (1) \(\lambda\)와 \(\lambda_2 = \lambda/3\) 가운데 어느 것인가. (2) \(C_d\)나 \(v_d\)를 결합에 넣었는가. (3) 어느 조절 함수인가. 좌표는 셋 모두에 기대고, 임계 지수는 (1)과 (2)에 기대지 않는다. (3)에는 정확한 이론의 지수는 기대지 않지만 절단한 뒤의 지수는 기댄다. 이 책은 \(C_d\)를 결합에 넣지 않는다.</p></div>
+    <p>\(N = 1\)에서는 \(\tilde\rho\) 대신 무차원 장 \(\tilde\phi = k^{(2-d)/2}\phi\)를 쓰는 편이 쉬울 때가 있다. \(v(\tilde\phi) = u(\tfrac12\tilde\phi^2)\)로 두면 \(\tilde\rho\,u' = \tfrac12\tilde\phi\,v'\), \(u' + 2\tilde\rho u'' = v''\)이므로</p>
+    <div class="formula" id="eq-lpa-dimensionless-n1">\[ \partial_tv = -d\,v + \frac{d - 2}{2}\,\tilde\phi\,v' + \frac{C_d}{1 + v''} \]<div class="where">\(N = 1\), LPA, 리팀. \(v\)의 프라임은 \(\tilde\phi\) 미분. \(v''(0) = u'(0) = \lambda_1\)이다.</div></div>
+    <p>이다. 7절과 17장의 사격법이 이 꼴에서 출발한다.</p>
+  </section>
+
+  <section id="s4">
+    <h2>가우스 고정점과 그 둘레</h2>
+    <p>식 <a class="ref" href="#eq-lpa-fixed-point-equation"></a>에는 보자마자 알 수 있는 풀이가 하나 있다. 상수다. 질량도 상호작용도 없는 자유장이고, 이 고정점을 가우스 고정점이라 부른다. 풀이 자체는 시시하지만 그 둘레가 중요하다. 고정점에서 조금 벗어난 퍼텐셜이 \(k\)를 내릴 때 멀어지는지 돌아오는지가 어떤 결합이 저에너지에서 살아남는지를 정하고, 차원을 세어 "관련, 한계, 무관"을 가르던 규칙(<a href="../../qft/chapters/ch12.html#def-relevant-marginal-irrelevant">양자장론 12장의 관련·한계·무관</a>)이 여기서는 미분 방정식의 고윳값 문제로 나온다. 함수의 공간에서 임계 지수를 구하는 첫 연습이고, 14장이 표준 점검으로 삼는 값 \(\theta_n = d - n(d - 2)\)가 나오는 자리다.</p>
+
+    <h3 id="s4-linearize">선형화</h3>
+    <p>\(u' = 0\)이면 식 <a class="ref" href="#eq-lpa-fixed-point-equation"></a>는 \(0 = -d\,u_* + C_dN\)이다.</p>
+    <div class="formula" id="eq-lpa-gaussian-fixed-point">\[ u_*(\tilde\rho) = \frac{C_dN}{d} \]<div class="where">가우스 고정점. LPA, 리팀. \(d = 3\), \(N = 1\)에서 \(\tfrac{1}{18\pi^2} = 0.005629\). 이 상수는 조절 함수에 기대고 물리에 들어오지 않는다.</div></div>
+    <p>\(u = u_* + \delta u\)로 두고 식 <a class="ref" href="#eq-lpa-dimensionless"></a>을 \(\delta u\)의 1차까지 편다. \(\tfrac{1}{1 + \delta u'} \approx 1 - \delta u'\), \(\tfrac{1}{1 + \delta u' + 2\tilde\rho\,\delta u''} \approx 1 - \delta u' - 2\tilde\rho\,\delta u''\)이므로</p>
+    <div class="formula" id="eq-lpa-gaussian-linearized">\[ \begin{aligned} \partial_t\delta u = {}&-d\,\delta u + (d - 2)\,\tilde\rho\,\delta u' \\ &- C_d\big[N\,\delta u' + 2\tilde\rho\,\delta u''\big] \end{aligned} \]</div>
+    <p>이다. 선형 방정식이므로 \(t\)에 대한 의존성이 지수 함수인 풀이를 찾는다. 이 책의 관례에서 고정점으로부터의 거리는 \((k/k_0)^{-\theta}\)로 바뀐다(<a href="ch06.html#def-critical-exponent-theta">6장의 임계 지수 \(\theta\)</a>). \(k = \Lambda e^t\)이므로</p>
+    <div class="formula" id="eq-lpa-eigenperturbation-ansatz">\[ \delta u(\tilde\rho, t) = e^{-\theta t}\,f(\tilde\rho) \]<div class="where">\(\theta \gt 0\)이면 \(k\)를 내릴 때(\(t \to -\infty\)) 자란다. 관련 방향이다. \(\theta \lt 0\)이면 줄어든다. 무관 방향이다.</div></div>
+    <p>로 둔다. 이런 \(f\)를 <span class="term">고유 섭동</span> <span class="en">(eigenperturbation)</span>이라 한다. 식 <a class="ref" href="#eq-lpa-gaussian-linearized"></a>에 넣으면 왼쪽이 \(-\theta f\)이고, 정리하면</p>
+    <div class="formula" id="eq-lpa-gaussian-eigen-equation">\[ \begin{aligned} &2C_d\,\tilde\rho\,f'' + \big[C_dN - (d - 2)\tilde\rho\big]f' \\ &+ (d - \theta)\,f = 0 \end{aligned} \]</div>
+    <p>이다. 변수를 \(x = \tfrac{(d - 2)\tilde\rho}{2C_d}\)로 바꾼다. \(\tilde\rho\,f'' = \tfrac{d - 2}{2C_d}\,x\,f_{xx}\), \(f' = \tfrac{d - 2}{2C_d}f_x\)이므로 전체가 \((d - 2)\)에 비례하는 꼴이 되고, \(d \gt 2\)에서 나누면</p>
+    <div class="formula" id="eq-lpa-gaussian-kummer">\[ \begin{aligned} &x\,f_{xx} + \Big(\frac N2 - x\Big)f_x + n\,f = 0 \\ &n \equiv \frac{d - \theta}{d - 2} \end{aligned} \]</div>
+    <p>이다. 이 방정식은 앞 책에 이미 있다.</p>
+    <div class="box math" id="math-kummer-laguerre"><div class="box-h">쿠머 방정식과 라게르 다항식</div>
+      <p><a href="../../math-phys-grad/chapters/ch17.html#eq-kummer-equation">대학원 수리 17장의 쿠머 방정식</a> \(x\,y'' + (b - x)\,y' - a\,y = 0\)에서 \(x = 0\)에서 정칙인 풀이는 <a href="../../math-phys-grad/chapters/ch17.html#def-confluent-hypergeometric">합류 초기하 함수</a> \(M(a, b, x)\) 하나다(\(b \gt 0\). 다른 풀이는 \(x = 0\)에서 \(x^{1-b}\)나 로그로 특이하다). \(a = -n\)이 0 이하의 정수이면 급수가 \(n\)차에서 끊겨 다항식이 되고, 그것이 <a href="../../math-phys/chapters/ch13.html#def-associated-laguerre">학부 수리 13장의 연관 라게르 다항식</a> \(L_n^{(\alpha)}(x)\), \(\alpha = b - 1\)이다. 그 밖의 \(a\)에서는 <a href="../../math-phys-grad/chapters/ch17.html#thm-kummer-asymptotics">\(M\)의 점근 꼴</a>에서 \(x \to +\infty\)일 때</p>
+      <div class="formula">\[ M(a, b, x) \approx \frac{\Gamma(b)}{\Gamma(a)}\,e^x\,x^{a - b} \]</div>
+      <p>로 지수 함수처럼 자란다. 이 장에서는 \(b = \tfrac N2\), \(a = -n\)으로 쓴다.</p>
+    </div>
+    <p>경계 조건이 둘 있다. 첫째, \(f\)는 \(\tilde\rho = 0\)에서 정칙이어야 한다. 퍼텐셜은 \(\phi_a\)의 매끄러운 함수이고 \(\tilde\rho = 0\)은 장이 0인 보통의 점이기 때문이다. 이것이 \(M(-n, \tfrac N2, x)\)를 고른다. 둘째, \(f\)는 \(\tilde\rho \to \infty\)에서 거듭제곱보다 빨리 자라지 않아야 한다. \(e^x\)로 자라는 섭동은 \(\tilde\rho\)가 조금만 커도 \(\delta u'\)가 1보다 커져서 선형화가 처음부터 성립하지 않고, 큰 장에서 흐름이 꺼진다는 성질(2절)과도 어긋난다. 이 조건이 \(n\)을 0 이상의 정수로 묶는다. \(\theta\)가 띄엄띄엄한 값만 가지는 까닭은 경계 조건이다. (둘째 조건을 함수 공간의 말로 엄밀히 세우는 일은 이 책에서 하지 않는다. 일반적인 고정점에서의 같은 논의는 <a href="ch17.html#thm-eigenperturbation-quantization">17장의 고유 섭동의 양자화</a>에 있다.)</p>
+    <div class="box thm" id="thm-gaussian-fixed-point-spectrum"><div class="box-h">가우스 고정점의 스펙트럼</div>
+      <p>\(d \gt 2\)의 \(O(N)\) 모형에서 LPA의 가우스 고정점 둘레의 고유 섭동 가운데 원점에서 정칙이고 큰 \(\tilde\rho\)에서 거듭제곱으로 묶이는 것은</p>
+      <div class="formula" id="eq-gaussian-spectrum">\[ \begin{aligned} \theta_n &= d - n\,(d - 2) \\ f_n(\tilde\rho) &= L_n^{(N/2 - 1)}\Big(\frac{(d - 2)\,\tilde\rho}{2C_d}\Big) \end{aligned} \]<div class="where">\(n = 0, 1, 2, \ldots\). \(f_n\)은 \(\tilde\rho\)의 \(n\)차 다항식이다. 리팀 조절 함수.</div></div>
+      <p>뿐이다. \(\theta_n\)은 조절 함수에 기대지 않는다. 다른 조절 함수에서는 \(f_n\)의 인수에서 \(C_d\)가 \(2v_d\,l_1^d(0)\)으로 바뀔 뿐이다(<a class="ref" href="#prob-gaussian-spectrum-regulator"></a>).</p>
+    </div>
+    <p>\(\theta_n\)은 차원 세기가 주는 값 그대로다. \(\rho^n\)의 결합 \(\bar\lambda_n\)의 질량 차원이 \(d - n(d - 2)\)이고, 가우스 고정점에는 그것을 고칠 상호작용이 없다. 달라진 것은 고유 함수다. \(\theta_n\)에 딸린 것은 \(\tilde\rho^n\)이 아니라 낮은 차수가 섞인 다항식이다.</p>
+    <div class="box calc" id="calc-gaussian-eigenfunctions"><div class="box-h">가우스 고정점의 첫 두 고유 함수: \(d = 3\), \(N = 1\)</div>
+      <p>식 <a class="ref" href="#eq-lpa-gaussian-linearized"></a>의 오른쪽을 \(\mathcal L\,\delta u\)라 적는다. 라게르 다항식을 쓰지 않고, 1차식과 2차식을 직접 넣어 \(\mathcal Lf = -\theta f\)가 되는 계수를 찾는다.</p>
+      <p><b>계산.</b> (1) <i>1차식.</i> \(f = \tilde\rho + a\)를 넣는다. \(f' = 1\), \(f'' = 0\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \mathcal Lf &= -d(\tilde\rho + a) + (d - 2)\tilde\rho - C_dN \\ &= -2\tilde\rho - (d\,a + C_dN) \end{aligned} \]</div>
+      <p>이다. \(\tilde\rho\)의 계수에서 \(\theta = 2\)이고, 상수항이 \(-2a\)와 같아야 하므로 \(d\,a + C_dN = 2a\), 곧 \(a = -\tfrac{C_dN}{d - 2}\)다.</p>
+      <p>(2) <i>2차식.</i> \(f = \tilde\rho^2 + b\,\tilde\rho + c\)를 넣는다. \(f' = 2\tilde\rho + b\), \(f'' = 2\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \mathcal Lf = {}&(d - 4)\,\tilde\rho^2 \\ &- \big[2b + 2C_d(N + 2)\big]\tilde\rho \\ &- (d\,c + C_dN\,b) \end{aligned} \]</div>
+      <p>이다. \(\tilde\rho^2\)의 계수에서 \(\theta = 4 - d\)다. \(\tilde\rho\)의 계수에서 \(-(4 - d)\,b = -2b - 2C_d(N + 2)\), 곧 \(b = -\tfrac{2C_d(N + 2)}{d - 2}\)이고, 상수항에서 \(-(4 - d)\,c = -d\,c - C_dN\,b\), 곧 \(c = -\tfrac{C_dN\,b}{2(d - 2)} = \tfrac{C_d^2N(N + 2)}{(d - 2)^2}\)다.</p>
+      <p>(3) <i>숫자.</i> \(d = 3\), \(N = 1\)에서 \(C_3 = \tfrac{1}{6\pi^2} = 0.016887\)이고 \(a = -C_3\), \(b = -6C_3 = -\tfrac{1}{\pi^2}\), \(c = 3C_3^2 = \tfrac{1}{12\pi^4}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(d = 3\), \(N = 1\), LPA, 리팀에서 가우스 고정점은 \(u_* = C_3/3 = 0.005629\)이고 임계 지수는 \(\theta_n = 3 - n\), 곧 \(3, 2, 1, 0, -1, \ldots\)이다. 첫 두 고유 함수(상수 다음의 둘)는 \(f_1 = \tilde\rho - 0.016887\)(\(\theta_1 = 2\))과 \(f_2 = \tilde\rho^2 - 0.101321\,\tilde\rho + 0.0008555\)(\(\theta_2 = 1\))다.</p>
+      <p><b>확인.</b> \(x = \tilde\rho/(2C_3)\)로 옮기면 \(f_1 \propto x - \tfrac12\), \(f_2 \propto x^2 - 3x + \tfrac34\)다. \(L_1^{(-1/2)}(x) = \tfrac12 - x\), \(L_2^{(-1/2)}(x) = \tfrac12\big(x^2 - 3x + \tfrac34\big)\)와 상수 배만 다르다.</p>
+    </div>
+    <div class="box code" id="code-gaussian-eigenperturbations" data-run="python" data-packages="numpy" data-check="calc-gaussian-eigenfunctions">
+      <div class="box-h">가우스 고정점 둘레의 안정성 행렬과 고유 다항식</div>
+      <p>단계 ④와 ⑤의 코드다. 선형화한 식 <a class="ref" href="#eq-lpa-gaussian-linearized"></a>을 쓰지 않고 선형화하기 전의 식 <a class="ref" href="#eq-lpa-dimensionless"></a>에서 출발한다. \(u = \sum_ng_n\tilde\rho^n\)을 넣고 분모를 급수의 역수로 펴서 다시 \(\tilde\rho\)의 거듭제곱으로 읽은 것이 <code>beta(g)</code>다. 안정성 행렬은 가운데 차분(폭 \(10^{-6}\))으로 얻는다. 먼저 손 계산의 \(\theta\)와 \(f_1\), \(f_2\)를 되찾고, 다음에 \(d\)와 \(N\)을 바꾸어 \(\theta_n = d - n(d - 2)\)(14장의 표준 점검 가운데 가우스 고정점의 고윳값)와 고유 벡터가 라게르 다항식의 계수임을 확인한다. 라게르 다항식의 계수는 검산에만 쓴다.</p>
+<pre><code class="language-python">import numpy as np
+from math import gamma, pi
+
+# 유클리드, LPA, 리팀. 단계 ④(rho~의 거듭제곱으로 투영), ⑤(안정성 행렬)
+def Cd(d):
+    return 1/((4*pi)**(d/2)*gamma(d/2 + 1))
+
+def inv_series(a):
+    """급수 a의 역수 1/a의 계수(같은 차수까지)"""
+    b = np.zeros(len(a)); b[0] = 1/a[0]
+    for n in range(1, len(a)):
+        b[n] = -(a[1:n+1]@b[n-1::-1])/a[0]
+    return b
+
+def beta(g, d, N):
+    """u = sum g[n] rho~^n을 무차원 LPA 흐름의 오른쪽에 넣고 다시 전개"""
+    n = np.arange(len(g)); one = np.eye(len(g))[0]
+    u1 = np.append((n*g)[1:], 0.0)                 # u'
+    ru2 = np.append(((n-1)*n*g)[1:], 0.0)          # rho~ u''
+    return (-d*g + (d-2)*n*g + Cd(d)*((N-1)*inv_series(one + u1)
+                                      + inv_series(one + u1 + 2*ru2)))
+
+def stability(g, d, N, h=1e-6):
+    """B_ij = d beta_i / d g_j. 가운데 차분, 폭 h"""
+    B = np.zeros((len(g), len(g)))
+    for j in range(len(g)):
+        e = np.zeros(len(g)); e[j] = h
+        B[:, j] = (beta(g + e, d, N) - beta(g - e, d, N))/(2*h)
+    return B
+
+def spectrum(d, N, M):
+    g = np.zeros(M + 1); g[0] = Cd(d)*N/d          # 가우스 고정점
+    assert np.allclose(beta(g, d, N), 0, atol=1e-15)
+    w, v = np.linalg.eig(stability(g, d, N))
+    idx = np.argsort(w.real)                       # theta가 큰 것부터
+    return -w.real[idx], v.real[:, idx]
+
+# 1) 손 계산 15.2: d = 3, N = 1의 theta와 첫 두 고유 함수
+theta, v = spectrum(3, 1, 6)
+C3 = Cd(3)
+f1, f2 = v[:2, 1]/v[1, 1], v[:3, 2]/v[2, 2]
+assert np.allclose(theta, [3, 2, 1, 0, -1, -2, -3], atol=1e-8)
+assert np.allclose(f1, [-C3, 1])
+assert np.allclose(f2, [3*C3**2, -6*C3, 1], atol=1e-9)
+print("C_3 = %.6f   u* = %.6f" % (C3, C3/3))
+print("theta:", " ".join("%.4f" % (t + 0.0) for t in theta.round(8)))
+print("f1 = rho - %.6f" % -f1[0])
+print("f2 = rho^2 - %.6f rho + %.7f" % (-f2[1], f2[0]))
+
+# 2) 넓히기: 다른 d, N에서 theta_n = d - n(d - 2)와 라게르 다항식
+def laguerre(n, al):
+    """L_n^(al)(x)의 계수. x^i의 계수는 (-1)^i C(n+al, n-i)/i!"""
+    return np.array([(-1)**i*gamma(n + al + 1)
+                     /(gamma(n - i + 1)*gamma(al + i + 1)*gamma(i + 1))
+                     for i in range(n + 1)])
+
+for d, N in [(3, 2), (3, 4), (2.5, 1), (3.5, 3)]:
+    theta, v = spectrum(d, N, 5)
+    assert np.allclose(theta, d - np.arange(6)*(d - 2), atol=1e-7)
+    s = 2*Cd(d)/(d - 2)                            # rho~ = s x
+    for n in range(1, 6):                          # 검산: 라게르 다항식
+        L = laguerre(n, N/2 - 1)*s**-np.arange(n + 1.0)
+        assert np.allclose(v[:n+1, n]/v[n, n], L/L[n], rtol=1e-4)
+    print("d=%.1f N=%d theta:" % (d, N),
+          " ".join("%.2f" % (t + 0.0) for t in theta.round(6)))</code></pre>
+<pre class="code-out"><code>C_3 = 0.016887   u* = 0.005629
+theta: 3.0000 2.0000 1.0000 0.0000 -1.0000 -2.0000 -3.0000
+f1 = rho - 0.016887
+f2 = rho^2 - 0.101321 rho + 0.0008555
+d=3.0 N=2 theta: 3.00 2.00 1.00 0.00 -1.00 -2.00
+d=3.0 N=4 theta: 3.00 2.00 1.00 0.00 -1.00 -2.00
+d=2.5 N=1 theta: 2.50 2.00 1.50 1.00 0.50 0.00
+d=3.5 N=3 theta: 3.50 2.00 0.50 -1.00 -2.50 -4.00</code></pre>
+      <p class="code-note">둘째 줄의 일곱 수가 \(n = 0, \ldots, 6\)의 \(\theta_n\)이다. 첫 수 3은 상수 섭동의 것으로 \(U_k\)의 차원 \(d\)다. 셋째와 넷째 줄은 최고차 계수를 1로 맞춘 고유 벡터이고 손 계산의 \(f_1\), \(f_2\)와 같다. \(d = 2.5\)에서는 \(n = 5\)까지 모두 \(\theta \ge 0\)이고, \(d = 3.5\)에서는 \(n = 2\)까지만 양수다. 급수를 \(M\)차에서 끊었는데도 값이 정확한 까닭은 가우스 고정점의 안정성 행렬이 위쪽 두 줄 대각 꼴이어서다(아래 식). 다른 고정점에서는 그렇지 않다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 272" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 x, 세로축은 원점의 값이 1이 되게 맞춘 고유 함수. 첫째는 x가 2분의 1인 곳에서 0을 한 번 지나는 직선, 둘째는 0을 두 번, 셋째는 세 번 지난다"><defs><marker id="f1502-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f1502-c"><rect x="58" y="22" width="394" height="204"/></clipPath></defs><line x1="58" y1="226.0" x2="452" y2="226.0" class="s-grid"/><text x="50" y="230.0" class="t-dim" text-anchor="end">&#8722;3</text><line x1="58" y1="192.0" x2="452" y2="192.0" class="s-grid"/><text x="50" y="196.0" class="t-dim" text-anchor="end">&#8722;2</text><line x1="58" y1="158.0" x2="452" y2="158.0" class="s-grid"/><text x="50" y="162.0" class="t-dim" text-anchor="end">&#8722;1</text><line x1="58" y1="90.0" x2="452" y2="90.0" class="s-grid"/><text x="50" y="94.0" class="t-dim" text-anchor="end">1</text><line x1="58" y1="56.0" x2="452" y2="56.0" class="s-grid"/><text x="50" y="60.0" class="t-dim" text-anchor="end">2</text><line x1="58" y1="22.0" x2="452" y2="22.0" class="s-grid"/><text x="50" y="26.0" class="t-dim" text-anchor="end">3</text><line x1="58.0" y1="226" x2="58.0" y2="230" class="s-line"/><text x="58.0" y="244" class="t-dim" text-anchor="middle">0</text><line x1="123.7" y1="226" x2="123.7" y2="230" class="s-line"/><text x="123.7" y="244" class="t-dim" text-anchor="middle">1</text><line x1="189.3" y1="226" x2="189.3" y2="230" class="s-line"/><text x="189.3" y="244" class="t-dim" text-anchor="middle">2</text><line x1="255.0" y1="226" x2="255.0" y2="230" class="s-line"/><text x="255.0" y="244" class="t-dim" text-anchor="middle">3</text><line x1="320.7" y1="226" x2="320.7" y2="230" class="s-line"/><text x="320.7" y="244" class="t-dim" text-anchor="middle">4</text><line x1="386.3" y1="226" x2="386.3" y2="230" class="s-line"/><text x="386.3" y="244" class="t-dim" text-anchor="middle">5</text><line x1="452.0" y1="226" x2="452.0" y2="230" class="s-line"/><text x="452.0" y="244" class="t-dim" text-anchor="middle">6</text><line x1="58" y1="226" x2="464" y2="226" class="s-line" marker-end="url(#f1502-a)"/><line x1="58" y1="226" x2="58" y2="10" class="s-line" marker-end="url(#f1502-a)"/><line x1="58" y1="124.0" x2="452" y2="124.0" class="s-line" style="stroke-width:1"/><path d="M58.0,90.0 L452.0,498.0" class="s-line" style="stroke-width:2.2;stroke-dasharray:7 4;fill:none" clip-path="url(#f1502-c)"/><path d="M58.0,90.0 L64.9,103.8 L71.8,116.6 L78.7,128.4 L85.6,139.2 L92.6,149.0 L99.5,157.8 L106.4,165.6 L113.3,172.4 L120.2,178.2 L127.1,182.9 L134.0,186.7 L140.9,189.5 L147.9,191.2 L154.8,192.0 L161.7,191.7 L168.6,190.5 L175.5,188.2 L182.4,184.9 L189.3,180.7 L196.2,175.4 L203.2,169.1 L210.1,161.8 L217.0,153.5 L223.9,144.2 L230.8,134.0 L237.7,122.7 L244.6,110.3 L251.5,97.0 L258.5,82.7 L265.4,67.4 L279.2,33.7 L293.0,-3.9 L299.9,-24.3 L306.8,-45.6 L320.7,-91.3 L334.5,-141.1 L348.3,-194.8 L362.1,-252.6 L376.0,-314.4 L382.9,-346.8 L396.7,-414.6 L410.5,-486.4 L424.4,-562.2 L438.2,-642.1 L452.0,-726.0" class="s-acc" style="stroke-width:2.6;fill:none" clip-path="url(#f1502-c)"/><path d="M58.0,90.0 L64.9,110.0 L71.8,127.1 L78.7,141.4 L85.6,153.1 L92.6,162.3 L99.5,169.2 L106.4,173.7 L113.3,176.2 L120.2,176.6 L127.1,175.2 L134.0,172.0 L140.9,167.2 L147.9,161.0 L154.8,153.3 L161.7,144.4 L168.6,134.4 L175.5,123.5 L182.4,111.6 L196.2,85.9 L210.1,58.3 L237.7,1.4 L251.5,-25.9 L258.5,-38.8 L265.4,-51.0 L272.3,-62.4 L279.2,-72.9 L286.1,-82.3 L293.0,-90.6 L299.9,-97.6 L306.8,-103.2 L313.8,-107.2 L320.7,-109.5 L327.6,-110.0 L334.5,-108.5 L341.4,-105.1 L348.3,-99.4 L355.2,-91.4 L362.1,-80.9 L369.1,-67.9 L376.0,-52.2 L382.9,-33.7 L389.8,-12.2 L396.7,12.3 L403.6,40.1 L410.5,71.2 L417.4,105.7 L424.4,143.9 L431.3,185.7 L438.2,231.4 L445.1,281.1 L452.0,334.8" class="s-acc2" style="stroke-width:2.6;fill:none" clip-path="url(#f1502-c)"/><text x="197.2" y="215.8" class="t" text-anchor="start"><tspan font-style="italic">n</tspan> = 1</text><text x="291.1" y="45.8" class="t" text-anchor="start"><tspan font-style="italic">n</tspan> = 2</text><text x="360.1" y="205.6" class="t" text-anchor="start"><tspan font-style="italic">n</tspan> = 3</text><text x="466.0" y="262.0" class="t-math" text-anchor="end"><tspan font-style="italic">x</tspan> = (<tspan font-style="italic">d</tspan> &#8722; 2)<tspan font-style="italic">&#961;</tspan><tspan dx="-7.5" dy="-8" font-size="12">~</tspan><tspan dy="8">&#8203;</tspan>/2<tspan font-style="italic">C</tspan><tspan font-size="11" dy="4"><tspan font-style="italic">d</tspan></tspan><tspan dy="-4">&#8203;</tspan></text></svg>
+      <figcaption><b>그림 15-2.</b> 가우스 고정점의 고유 함수 \(f_n \propto L_n^{(-1/2)}(x)\), \(n = 1, 2, 3\)(\(N = 1\)). 원점의 값이 1이 되게 맞추었다. \(n\)번째 함수는 0을 \(n\)번 지난다. 0을 지나는 자리는 \(n = 1\)이 \(x = \tfrac12\), \(n = 2\)가 \(0.275\)와 \(2.725\)다. 가로축의 눈금 하나는 \(d = 3\)에서 \(\tilde\rho = 2C_3 = 0.0338\)이다.</figcaption>
+    </figure>
+
+    <h3 id="s4-reading">스펙트럼 읽기</h3>
+    <p>결합의 말로 옮기면 같은 내용이 행렬로 보인다. 식 <a class="ref" href="#eq-lpa-gaussian-linearized"></a>을 \(\tilde\rho\)로 \(n\)번 미분하고 \(\tilde\rho = 0\)을 넣는다. \((\tilde\rho\,\delta u')^{(n)}(0) = n\lambda_n\), \((\tilde\rho\,\delta u'')^{(n)}(0) = n\lambda_{n+1}\)이므로</p>
+    <div class="formula" id="eq-gaussian-stability-bidiagonal">\[ \begin{aligned} \beta_n = {}&-\big[d - n(d - 2)\big]\lambda_n \\ &- C_d\,(N + 2n)\,\lambda_{n+1} + O(\lambda^2) \end{aligned} \]</div>
+    <p>이다. 안정성 행렬 \(B_{nm} = \partial\beta_n/\partial\lambda_m\)은 대각선과 그 바로 위에만 성분이 있다. 고윳값은 대각 성분 \(-[d - n(d - 2)]\)이고, \(\theta\)는 그 부호를 바꾼 것이다(<a href="../../qft/chapters/ch11.html#eq-stability-matrix">양자장론 11장의 안정성 행렬</a>의 고윳값 \(\omega_a\)와는 \(\theta_a = -\omega_a\)). 대각선 위의 성분이 고유 벡터에 낮은 차수를 섞는다. \(\lambda_2\)를 켜면 요동이 \(\lambda_1\)을 만들어 내기 때문이고, \(n = 1\)에서 이 식은 식 <a class="ref" href="#eq-lpa-beta-origin"></a>의 \(\beta_1\)의 선형 부분이다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>\(n\)</th><th>섭동의 최고차 항</th><th>\(\theta_n\)</th><th>\(d = 4\)</th><th>\(d = 3\)</th><th>\(d = 3\)에서</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>상수</td><td>\(d\)</td><td>4</td><td>3</td><td>물리에 들어오지 않음</td></tr>
+        <tr><td>1</td><td>\(\tilde\rho\) (\(\phi^2\))</td><td>\(2\)</td><td>2</td><td>2</td><td>관련</td></tr>
+        <tr><td>2</td><td>\(\tilde\rho^2\) (\(\phi^4\))</td><td>\(4 - d\)</td><td>0</td><td>1</td><td>관련</td></tr>
+        <tr><td>3</td><td>\(\tilde\rho^3\) (\(\phi^6\))</td><td>\(6 - 2d\)</td><td>\(-2\)</td><td>0</td><td>한계</td></tr>
+        <tr><td>4</td><td>\(\tilde\rho^4\) (\(\phi^8\))</td><td>\(8 - 3d\)</td><td>\(-4\)</td><td>\(-1\)</td><td>무관</td></tr>
+      </tbody>
+    </table></div>
+    <p>표에서 둘을 읽는다. \(d \gt 4\)이면 상수를 빼고 관련 방향이 \(n = 1\) 하나뿐이다. 매개변수 하나(온도)를 맞추면 가우스 고정점에 닿으므로 임계점은 가우스 고정점이 지배하고 지수는 평균장의 것이다(<a href="ch03.html#def-upper-critical-dimension">3장의 상위 임계 차원</a>). \(d \lt 4\)이면 \(\phi^4\) 결합도 관련 방향이 되어 가우스 고정점에 닿으려면 매개변수 둘을 맞추어야 한다. 그런데 자석의 임계점은 온도 하나만 맞추면 닿는다. 그러므로 \(d \lt 4\)의 임계점을 지배하는 것은 관련 방향이 하나뿐인 다른 고정점이어야 한다. 가우스 고정점을 떠난 \(\phi^4\) 방향의 흐름이 닿는 그 고정점이 윌슨-피셔 고정점이고, 다음 절에서 \(d\)가 4에 가까울 때의 모습을, 7절에서 \(d = 3\)의 모습을 본다.</p>
+    <div class="callout deep"><strong>고정점이 새로 생기는 차원</strong><p>\(\theta_n = 0\)이 되는 차원은 \(d_n = \tfrac{2n}{n - 1}\)이다. \(d_2 = 4\), \(d_3 = 3\), \(d_4 = \tfrac83\), \(d_5 = \tfrac52\)이고 \(n \to \infty\)에서 2로 모인다. \(d\)가 \(d_n\) 아래로 내려갈 때마다 \(\tilde\rho^n\) 방향이 관련 방향으로 바뀌고, 그 방향으로 가우스 고정점에서 갈라져 나오는 고정점이 하나씩 생긴다. \(d_2 = 4\)에서 생기는 것이 윌슨-피셔 고정점이고, 그 뒤의 것들은 매개변수를 둘, 셋 맞추어야 닿는 다중 임계점이다(<a class="ref" href="#prob-multicritical-dimensions"></a>, 16장).</p></div>
+  </section>
+
+  <section id="s5">
+    <h2>약한 결합: 1루프와 ε 전개</h2>
+    <p>LPA는 작은 매개변수로 편 근사가 아니다. 그래서 어디에서 옳은지를 따로 확인해야 한다. 옳아야 하는 자리가 둘 있다. \(d = 4\)에서 결합이 약할 때는 섭동론의 1루프 \(\beta\) 함수가 나와야 하고, \(d = 4 - \varepsilon\)에서는 \(\varepsilon\)의 첫 차수의 윌슨-피셔 고정점과 지수가 나와야 한다. 둘 다 앞 책에서 다른 길로 얻은 값이어서, 여기서 맞지 않으면 2절의 유도가 틀린 것이다. 14장의 표준 점검 가운데 1루프 극한과 \(\varepsilon \to 0\) 극한이 이것이고, 뒤의 장들은 절단을 넓힐 때마다 이 둘을 다시 확인한다.</p>
+
+    <h3 id="s5-one-loop">네 차원의 1루프 β 함수</h3>
+    <p>결합이 약하다는 것은 \(\lambda_2\)가 작다는 뜻이다. 다른 결합의 크기는 흐름이 정한다. 식 <a class="ref" href="#eq-lpa-beta-origin"></a>의 \(\beta_1\)에서 \(\lambda_1\)은 \(\lambda_2\)가 만들어 내므로 \(O(\lambda_2)\)다. \(\lambda_3\)은 어떤가. 식 <a class="ref" href="#eq-lpa-flow-uprime"></a>를 두 번 더 미분하면 \(\beta_3\)에 \(\lambda_2\)만으로 된 항 \(-6C_d(N + 26)\lambda_2^3/(1 + \lambda_1)^4\)이 있다. \(\lambda_3\)은 \(\lambda_2\)의 세제곱으로 만들어지므로 \(O(\lambda_2^3)\)이다. 그러므로 \(\beta_2\)에서 \(\lambda_2^2\)까지 남기면 \(\lambda_1\)과 \(\lambda_3\)을 0으로 두어도 된다.</p>
+    <p>조절 함수를 정하지 않고 같은 일을 한다. 식 <a class="ref" href="#eq-lpa-flow-threshold"></a>을 무차원으로 옮기면 요동 항이 \(2v_d\big[(N - 1)\,l_0^d(u') + l_0^d(u' + 2\tilde\rho u'')\big]\)이다. 문턱 함수는 미분하면 차수가 하나 오른다(<a href="ch12.html#def-threshold-function">12장의 문턱 함수</a>). \(\partial_wl_0^d = -l_1^d\), \(\partial_wl_1^d = -l_2^d\)이므로 \(\tilde\rho\)로 두 번 미분하고 \(\tilde\rho = 0\)을 넣으면 \(\lambda_2^2\)의 계수가 \(2v_d\,l_2^d(\lambda_1)\big[(N - 1) + 9\big]\)다.</p>
+    <div class="formula" id="eq-lpa-one-loop-limit">\[ \begin{aligned} \partial_t\lambda_2 = {}&(d - 4)\,\lambda_2 \\ &+ 2v_d\,l_2^d(0)\,(N + 8)\,\lambda_2^2 + O(\lambda_2^3) \\ \partial_t\lambda_2\Big|_{d=4} = {}&\frac{(N + 8)\,\lambda_2^2}{16\pi^2} + O(\lambda_2^3) \end{aligned} \]<div class="where">LPA. \(d = 4\)의 줄은 조절 함수에 기대지 않는다. \(2v_4 = \tfrac{1}{16\pi^2}\)이고 \(l_2^4(0) = 1\)이다. 리팀에서는 \(2v_d\,l_2^d(0) = 2C_d\).</div></div>
+    <p>\(l_2^4(0) = 1\)이 조절 함수와 무관한 것은 그 적분이 전미분이기 때문이다. 모양 함수로 \(R_k = k^2r(y)\), \(y = z/k^2\)라 적으면 \(l_2^4(0) = \int_0^\infty dy\,y\,(2r - 2yr')/(y + r)^3 = \big[y^2/(y + r)^2\big]_0^\infty\)이고, \(r(0)\)이 유한하고 \(y \to \infty\)에서 \(r \to 0\)이라는 것만으로 값이 1이다(<a href="ch12.html#thm-threshold-universal-values">12장의 보편 값</a>). 앞 책의 결합으로 옮기면 \(\lambda = 3\lambda_2\)이므로 \(\partial_t\lambda = \tfrac{(N + 8)\lambda^2}{48\pi^2}\)이고, <a href="../../qft/chapters/ch11.html#eq-on-beta-function">양자장론 11장의 \(O(N)\) 모형의 \(\beta\) 함수</a>의 \(\varepsilon = 0\)과 같다. \(N = 1\)에서는 \(\tfrac{3\lambda^2}{16\pi^2}\)이다. 차원을 정하지 않은 리팀의 계수 \(2C_d(N + 8)\lambda_2^2\)은 \(N = 1\)에서 \(18C_d\lambda_2^2\)이고, \(\lambda\)로 적으면 \(6C_d\lambda^2\)이다. <a href="../../qft/chapters/ch11.html#eq-lpa-beta-any-dimension">양자장론 11장이 미리 적어 둔 임의 차원의 LPA \(\beta\) 함수</a>가 이 식이다.</p>
+    <p>질량의 흐름은 사정이 다르다. 같은 방법으로 \(\beta_1 = -2\lambda_1 - 2v_d\,l_1^d(0)(N + 2)\lambda_2 + \cdots\)인데, \(l_1^4(0)\)은 리팀에서 \(\tfrac12\), 지수형 조절 함수에서 \(1\)이다. 질량 항의 계수는 조절 함수에 기댄다. 섭동론에서 2차 발산의 계수가 정칙화에 기대는 것과 같은 일이다. 차원이 없는 결합의 첫 계수만 보편이다(<a href="../../qft/chapters/ch11.html#thm-scheme-independence-beta">양자장론 11장의 방식 독립성</a>).</p>
+    <div class="callout warn"><strong>LPA가 정확히 주는 것은 첫 계수까지다</strong><p>\(\lambda_2^3\)의 계수(2루프)에는 파동 함수 재규격화와 꼭짓점의 운동량 의존성이 들어가고, LPA는 둘 다 버렸다. LPA의 \(\beta_2\)를 \(\lambda_2^3\)까지 펴서 2루프 계수와 견주면 맞지 않는다. 틀린 곳은 계산이 아니라 절단이다.</p></div>
+    <div class="box ex" id="ex-lpa-coleman-weinberg"><div class="box-h">LPA에서 1루프 유효 퍼텐셜로</div>
+      <p>\(d = 4\), \(N = 1\)에서 식 <a class="ref" href="#eq-lpa-flow-n1"></a>의 오른쪽에 \(V_k\) 대신 출발점의 \(V_\Lambda = \tfrac12m^2\phi^2 + \tfrac{\lambda}{24}\phi^4\)을 넣고 \(k = \Lambda\)에서 0까지 적분하라. <a href="../../qft/chapters/ch10.html#eq-msbar-effective-potential">양자장론 10장의 \(\overline{\mathrm{MS}}\) 유효 퍼텐셜</a>과 무엇이 같고 무엇이 다른가?</p>
+      <p><b>풀이.</b> \(M^2(\phi) = V_\Lambda'' = m^2 + \tfrac12\lambda\phi^2\)으로 두면 \(\partial_kV_k = C_4\,k^5/(k^2 + M^2)\)이다. \(k^5/(k^2 + M^2) = k^3 - M^2k + M^4k/(k^2 + M^2)\)이므로</p>
+      <div class="formula" id="eq-lpa-one-loop-potential">\[ \begin{aligned} V_0 = V_\Lambda + \frac{1}{64\pi^2}\Big[&\Lambda^2M^2 - \frac{\Lambda^4}{2} \\ &- M^4\ln\frac{\Lambda^2 + M^2}{M^2}\Big] \end{aligned} \]<div class="where">\(d = 4\), \(N = 1\), 리팀, 1루프. \(C_4 = \tfrac{1}{32\pi^2}\)을 썼다.</div></div>
+      <p>이다. \(\Lambda \gg M\)에서 로그는 \(M^4\ln(M^2/\Lambda^2)\)으로 읽힌다. \(\Lambda^2M^2\)은 \(\phi^2\)의 항과 상수이고 \(M^4\ln\Lambda^2\)은 \(\phi^0\), \(\phi^2\), \(\phi^4\)의 항이어서, 모두 \(V_\Lambda\)의 \(m^2\), \(\lambda\)와 상수를 다시 정하는 데 들어간다. 남는 것은 \(\tfrac{M^4}{64\pi^2}\ln M^2\)이고 계수가 양자장론 10장의 것과 같다. 다른 것은 로그 옆의 상수다. 거기서는 \(-\tfrac32\)이고 여기서는 0이다. 이 차이는 \(M^4\)에 비례하므로 \(m^2\), \(\lambda\), 상수를 다시 정하는 것으로 흡수되고, 물리가 아니라 방식의 차이다.</p>
+      <p><b>확인.</b> 오른쪽의 퍼텐셜을 멈추어 두고 적분하면 1루프가 나온다는 것은 <a href="ch11.html#eq-one-loop-from-flow">11장의 1루프 공식</a>의 특별한 경우다. \(O(N)\)에서는 같은 꼴이 모드마다 하나씩 나와 \((N - 1)M_{\mathrm G}^4\ln M_{\mathrm G}^2 + M_{\mathrm R}^4\ln M_{\mathrm R}^2\)이 된다. 오른쪽에 \(V_k\)를 그대로 두면 이 결과에 고리를 거듭 끼워 넣게 되고, 그것이 흐름 방정식이 1루프보다 많이 담는 부분이다.</p>
+    </div>
+
+    <h3 id="s5-epsilon">\(d = 4 - \varepsilon\)의 고정점</h3>
+    <p>\(d = 4 - \varepsilon\)으로 두고 식 <a class="ref" href="#eq-lpa-beta-origin"></a>의 고정점을 \(\varepsilon\)의 첫 차수에서 구한다. \(\beta_2 = 0\)에서 \(-\varepsilon\lambda_2 + 2C_4(N + 8)\lambda_2^2 = 0\)이므로 \(\lambda_{2*} = \tfrac{\varepsilon}{2C_4(N + 8)}\)이고(\(C_d\)를 \(C_4\)로 바꾼 오차는 \(\varepsilon^2\)이다), \(\beta_1 = 0\)에서 \(\lambda_{1*} = -\tfrac12C_4(N + 2)\lambda_{2*}\)다. \(\lambda_{3*}\)은 위에서 본 대로 \(O(\varepsilon^3)\)이다. 안정성 행렬의 성분은 고정점에서</p>
+    <div class="formula">\[ \begin{aligned} \frac{\partial\beta_1}{\partial\lambda_1} &= -2 + 2C_4(N + 2)\lambda_{2*} \\ &= -2 + \frac{N + 2}{N + 8}\,\varepsilon \\ \frac{\partial\beta_2}{\partial\lambda_2} &= -\varepsilon + 4C_4(N + 8)\lambda_{2*} = +\varepsilon \\ \frac{\partial\beta_2}{\partial\lambda_1} &= -6C_4(N + 8)\lambda_{2*}^2 = O(\varepsilon^2) \end{aligned} \]</div>
+    <p>이다. 왼쪽 아래 성분이 \(\varepsilon^2\)이므로 이 차수에서 행렬은 위 삼각 꼴이고 고윳값은 대각 성분이다. \(\theta\)는 그 부호를 바꾼 것이다.</p>
+    <div class="formula" id="eq-lpa-epsilon-limit">\[ \begin{aligned} \lambda_{2*} &= \frac{16\pi^2}{N + 8}\,\varepsilon \\ \lambda_{1*} &= -\frac{N + 2}{4(N + 8)}\,\varepsilon \\ \theta_1 &= 2 - \frac{N + 2}{N + 8}\,\varepsilon \\ \theta_2 &= -\varepsilon \end{aligned} \]<div class="where">LPA, \(d = 4 - \varepsilon\), 저마다 \(\varepsilon\)의 첫 차수. \(\lambda_{1*}\)만 조절 함수에 기대고(리팀의 값이다) 나머지 셋은 기대지 않는다. \(\nu = 1/\theta_1\), \(\omega = -\theta_2 = \varepsilon\).</div></div>
+    <p>\(\lambda_* = 3\lambda_{2*} = \tfrac{48\pi^2}{N + 8}\varepsilon\)과 \(\tfrac1\nu = 2 - \tfrac{N + 2}{N + 8}\varepsilon\)은 <a href="../../qft/chapters/ch11.html#eq-on-fixed-point">양자장론 11장의 \(O(N)\) 윌슨-피셔 고정점</a>과 같다. 4절의 말로 읽으면, 가우스 고정점에서 \(\theta = 4 - d = \varepsilon\)으로 관련 방향이던 \(\phi^4\)이 새 고정점에서는 \(\theta_2 = -\varepsilon\)의 무관 방향이 되었다. 관련 방향은 \(\theta_1\) 하나다. 온도 하나만 맞추면 닿는 고정점이다.</p>
+    <p>LPA가 이 차수에서 정확한 까닭은 버린 것들이 \(\varepsilon^2\)에서야 들어오기 때문이다. \(\eta = \tfrac{N + 2}{2(N + 8)^2}\varepsilon^2\)이고 꼭짓점의 운동량 의존성도 \(\lambda_{2*}^2 \propto \varepsilon^2\)에 비례한다. \(\varepsilon^2\)부터는 LPA가 틀린다. \(N = 1\)에서 정확한 값은 \(\theta_1 = 2 - \tfrac\varepsilon3 - \tfrac{19}{162}\varepsilon^2\)인데, LPA(리팀)의 수치에서는 \(\varepsilon^2\)의 계수가 약 \(-0.17\)이다(아래 표의 \(\varepsilon = 0.01\) 줄에서 \((0.33498 - 0.33333)/0.01 = 0.165\)).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>\(\varepsilon\)</th><th>\(\lambda_{2*}/(16\pi^2\varepsilon)\)</th><th>\(\lambda_{1*}/\varepsilon\)</th><th>\((2 - \theta_1)/\varepsilon\)</th><th>\(\omega/\varepsilon\)</th></tr></thead>
+      <tbody>
+        <tr><td>0.1</td><td>0.10227</td><td>\(-0.09283\)</td><td>0.34851</td><td>0.9204</td></tr>
+        <tr><td>0.01</td><td>0.11029</td><td>\(-0.08430\)</td><td>0.33498</td><td>0.9903</td></tr>
+        <tr><td>0.001</td><td>0.11103</td><td>\(-0.08343\)</td><td>0.33350</td><td>0.9990</td></tr>
+        <tr><td>식 <a class="ref" href="#eq-lpa-epsilon-limit"></a></td><td>\(\tfrac19 = 0.11111\)</td><td>\(-\tfrac1{12} = -0.08333\)</td><td>\(\tfrac13 = 0.33333\)</td><td>1</td></tr>
+      </tbody>
+    </table></div>
+    <p>표는 \(N = 1\), LPA, 리팀, 원점 둘레의 다항식 절단(\(\tilde\rho^6\)에서 \(\tilde\rho^9\)까지 넓혀도 적은 자리가 바뀌지 않는다)의 값이다. 절단한 식을 수치로 풀어도 \(\varepsilon \to 0\)에서 손으로 얻은 값에 닿는다. 코드로 이 표를 만드는 일이 <a class="ref" href="#prob-code-epsilon-limit"></a>다.</p>
+    <p>고정점의 좌표는 방식마다 다르다. \(N = 1\)에서 \(\lambda_*\)는 세 방식 모두 \(\tfrac{16\pi^2}{3}\varepsilon\)이지만 질량 좌표는 다음과 같다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>방식</th><th>질량 좌표 (\(N = 1\), \(\varepsilon\)의 첫 차수)</th><th>나온 곳</th></tr></thead>
+      <tbody>
+        <tr><td>최소 빼기</td><td>\(0\)</td><td><a href="../../qft/chapters/ch11.html#eq-wilson-fisher-fixed-point">양자장론 11장</a></td></tr>
+        <tr><td>운동량 껍질</td><td>\(-\tfrac\varepsilon6\)</td><td><a href="../../qft/chapters/ch12.html#eq-shell-fixed-point">양자장론 12장</a></td></tr>
+        <tr><td>LPA, 리팀</td><td>\(-\tfrac\varepsilon{12}\)</td><td>식 <a class="ref" href="#eq-lpa-epsilon-limit"></a></td></tr>
+      </tbody>
+    </table></div>
+    <p>좌표는 달라도 \(\theta_1\)과 \(\theta_2\)는 같다. 7장이 이 표를 더 넓게 다룬다(<a href="ch07.html#eq-fixed-point-scheme-table">7장의 방식별 고정점 표</a>). 껍질의 값이 리팀의 두 배인 까닭은 <a class="ref" href="#prob-lpa-sharp-cutoff"></a>에서 확인한다.</p>
+    <p>끝으로 \(\varepsilon = 1\)을 넣어 본다. \(N = 1\)에서 \(\nu = 1/(2 - \tfrac13) = 0.6\)이다. 평균장의 \(0.5\)보다 낫지만, \(d = 3\)에서 LPA의 고정 함수를 직접 풀어 얻는 \(0.6496\)(17장)과도, 가장 정밀한 값 \(0.62997\)과도 다르다. \(\varepsilon\)의 첫 차수는 \(\varepsilon = 1\)에서 믿을 만한 근사가 아니다. 3차원의 고정점을 알려면 \(d = 3\)에서 식 <a class="ref" href="#eq-lpa-fixed-point-equation"></a>를 직접 풀어야 하고, 손으로 끝까지 풀리는 경우가 하나 있다.</p>
+  </section>
+
+  <section id="s6">
+    <h2>큰 N 극한</h2>
+    <p>식 <a class="ref" href="#eq-lpa-dimensionless"></a>이 어려운 까닭은 반지름 모드의 항에 든 \(u''\)이다. 이 항이 방정식을 2계로 만든다. 그런데 이 항은 하나이고 골드스톤 모드의 항은 \(N - 1\)개다. \(N\)이 크면 2계 항을 버릴 수 있고, 남는 1계 방정식은 끝까지 풀린다. \(2 \lt d \lt 4\)에서 가우스 고정점이 아닌 고정 함수를 닫힌 꼴로 손에 쥘 수 있는 경우가 이것 하나다. 7장이 안장점 방법으로 얻는 큰 \(N\)의 지수가 흐름 방정식에서 그대로 나오는지가 이 절의 점검이고(표준 점검 (마)), 뒤의 장들이 새 절단을 만들 때마다 \(N \to \infty\)에서 이 절의 값으로 돌아오는지를 본다.</p>
+
+    <h3 id="s6-equation">1계 방정식</h3>
+    <p>\(N\)이 커질 때 남는 양을 고른다. 요동 항이 \(C_dN\)에 비례하므로 퍼텐셜도 그 최솟값의 자리도 \(N\)에 비례해 커진다.</p>
+    <div class="formula" id="eq-lpa-large-n-variables">\[ \begin{aligned} \tilde\rho &= N C_d\,z \\ u(\tilde\rho) &= N C_d\,\hat u(z) \\ W(z) &\equiv \hat u'(z) \end{aligned} \]<div class="where">\(\hat u\)의 프라임은 \(z\) 미분. \(u' = \hat u' = W\), \(\tilde\rho\,u'' = z\,W'\)이어서 두 모드의 질량 제곱은 모양이 그대로다.</div></div>
+    <p>식 <a class="ref" href="#eq-lpa-dimensionless"></a>에 넣고 \(NC_d\)로 나누면 요동 항이 \(\tfrac{1 - 1/N}{1 + W} + \tfrac{1/N}{1 + W + 2zW'}\)이 된다. \(N \to \infty\)에서 둘째 것이 사라진다.</p>
+    <div class="formula" id="eq-lpa-large-n-flow">\[ \begin{aligned} \partial_t\hat u &= -d\,\hat u + (d - 2)\,z\,\hat u' + \frac{1}{1 + \hat u'} \\ \partial_tW &= -2W + (d - 2)\,z\,W' - \frac{W'}{(1 + W)^2} \end{aligned} \]<div class="where">LPA, 리팀, \(N \to \infty\). 둘째 줄은 첫 줄을 \(z\)로 미분한 것이다.</div></div>
+    <p>둘째 줄은 \(W\) 하나의 1계 편미분 방정식이고 \(W'\)에 대해 선형이다. 이런 식은 함수와 변수의 자리를 바꾸면 풀린다. \(W(z, t)\)를 뒤집어 \(z(W, t)\)로 본다. \(W\)를 고정한 채 \(t\)를 바꾸면 \(0 = \partial_tW + W'\,\partial_tz\)이므로 \(\partial_tW\big|_z = -\partial_tz\big|_W/\partial_Wz\)이고 \(W' = 1/\partial_Wz\)다. 넣고 \(\partial_Wz\)를 곱하면</p>
+    <div class="formula" id="eq-lpa-large-n-hodograph">\[ \partial_tz\Big|_W = 2W\,\partial_Wz - (d - 2)\,z + \frac{1}{(1 + W)^2} \]</div>
+    <p>이다. \(z\)에 대해 선형인 방정식이 되었다. 비선형이던 \(1/(1 + W)^2\)이 이제는 주어진 원천 항이다. 풀이는 원천 항을 받는 특수해와 원천 항이 없는 식의 일반해의 합이다. 특수해로 \(t\)에 기대지 않는 것, 곧 고정 함수를 잡는다. 원천 항이 없는 식 \(\partial_tz = 2W\partial_Wz - (d - 2)z\)는 \(z = W^{(d-2)/2}F(We^{2t})\)이 임의의 함수 \(F\)에 대해 푼다(넣어 보면 \(F'\)의 항이 양쪽에서 같고 \(F\)의 항이 지워진다).</p>
+    <div class="box thm" id="thm-lpa-large-n"><div class="box-h">큰 N의 LPA</div>
+      <p>\(N \to \infty\), \(2 \lt d \lt 4\), LPA, 리팀 조절 함수에서 다음이 성립한다.</p>
+      <p>(1) 식 <a class="ref" href="#eq-lpa-large-n-flow"></a>의 일반해는 \(z = z_*(W) + W^{(d-2)/2}F(We^{2t})\)이다. \(z_*\)는</p>
+      <div class="formula" id="eq-large-n-fixed-function">\[ \begin{aligned} &2W\,z_*' - (d - 2)\,z_* + \frac{1}{(1 + W)^2} = 0 \\ &z_*(0) = \frac{1}{d - 2} \\ &z_*'(0) = \frac{2}{4 - d} \end{aligned} \]</div>
+      <p>의 풀이 가운데 \(W = 0\)에서 해석적인 것이고, 윌슨-피셔 고정 함수를 \(z = z_*(\hat u')\)로 준다. \(d = 3\)에서는</p>
+      <div class="formula" id="eq-large-n-fixed-function-d3">\[ \begin{aligned} z_*(W) = {}&1 + \frac32\sqrt W\arctan\sqrt W \\ &+ \frac{W}{2(1 + W)} \end{aligned} \]<div class="where">\(W \ge 0\). \(W = -\sigma^2 \lt 0\)에서는 \(1 - \tfrac32\sigma\operatorname{artanh}\sigma - \tfrac{\sigma^2}{2(1 - \sigma^2)}\)로 이어진다.</div></div>
+      <p>이다.</p>
+      <p>(2) 이 고정점 둘레의 고유 섭동은 \(\delta\hat u \propto e^{-\theta_nt}\,(\hat u_*')^n\)이고</p>
+      <div class="formula" id="eq-large-n-spectrum">\[ \theta_n = d - 2n \]<div class="where">\(n = 0, 1, 2, \ldots\)</div></div>
+      <p>이다. 상수(\(n = 0\))를 빼면 관련 방향은 \(\theta_1 = d - 2\) 하나이고 \(\nu = \tfrac{1}{d - 2}\), \(\omega = -\theta_2 = 4 - d\)다.</p>
+    </div>
+    <details class="proof"><summary>증명</summary>
+      <p>(1) 일반해는 위에서 보였다. \(z_*\)의 식에 \(W = 0\)을 넣으면 \(z_*(0) = \tfrac{1}{d - 2}\)이고, \(W\)의 1차에서 \(2z_1 - (d - 2)z_1 - 2 = 0\)이어서 \(z_1 = \tfrac{2}{4 - d}\)다. 이 식의 다른 풀이는 \(c\,W^{(d-2)/2}\)만큼 다르고 \(2 \lt d \lt 4\)에서 \(W = 0\)에서 해석적이지 않다. \(d = 3\)의 꼴은 넣어서 확인한다. \(g = \sqrt W\arctan\sqrt W\)는 \(2Wg' - g = \tfrac{W}{1 + W}\)를 따르고 \(h = \tfrac{W}{2(1 + W)}\)는 \(2Wh' - h = \tfrac{W(1 - W)}{2(1 + W)^2}\)을 따른다. \(2W(1 + \tfrac32g + h)' - (1 + \tfrac32g + h)\)를 통분하면 \(-\tfrac{1}{(1 + W)^2}\)이다.</p>
+      <p>(2) 고정점 둘레의 섭동은 \(\delta z = W^{(d-2)/2}F(We^{2t})\)이다. 고정 함수가 해석적인 \(W = 0\)(퍼텐셜의 최솟값)에서 섭동도 해석적이려면 \(\delta z\)가 \(W\)의 0 이상의 정수 제곱 \(W^m\)들의 합이어야 하고, 그러려면 \(F(s) \propto s^{m - (d-2)/2}\)이다. 그때 \(\delta z = W^me^{(2m - d + 2)t}\)이고 \(e^{-\theta t}\)와 견주면 \(\theta = d - 2 - 2m\)이다. \(n = m + 1\)로 적는다. \(z\)를 고정한 \(W\)의 변화는 \(\delta W = -W_*'\,\delta z \propto W_*'\,W_*^{n-1}\)이고 \(z\)로 적분하면 \(\delta\hat u \propto W_*^n\)이다. \(n = 0\)은 \(\hat u\)에 상수를 더하는 것으로 첫 줄에서 \(\theta_0 = d\)다. ∎</p>
+    </details>
+    <p>\(\nu = \tfrac{1}{d - 2}\), \(\omega = 4 - d\), \(\eta = 0\)은 큰 \(N\)의 정확한 값이다(<a href="ch07.html#thm-large-n-exponents">7장의 큰 \(N\) 지수</a>). \(N \to \infty\)에서는 LPA가 퍼텐셜에 대해 정확하다고 알려져 있고, 그래서 절단의 값이 정확한 값과 같다. \(d = 3\)에서 \(\nu = 1\)이고 \(d \to 4\)에서 평균장의 \(\tfrac12\)로 간다. \(\varepsilon\) 전개와도 맞는다. 식 <a class="ref" href="#eq-lpa-epsilon-limit"></a>에서 \(N \to \infty\)이면 \(\theta_1 = 2 - \varepsilon = d - 2\)다.</p>
+
+    <h3 id="s6-minimum">최솟값 둘레의 결합</h3>
+    <p>닫힌 꼴이 있어도 결합의 말로 한 번 옮겨 둔다. 뒤의 장들이 쓰는 방법, 곧 퍼텐셜의 최솟값 둘레에서 펴는 방법(<a href="ch16.html#eq-minimum-expansion">16장의 최솟값 전개</a>)이 가장 간단한 모습으로 나오기 때문이다.</p>
+    <div class="box calc" id="calc-large-n-fixed-point"><div class="box-h">큰 N의 고정점과 지수: 최솟값 둘레의 전개</div>
+      <p>\(W(z, t) = a_1(t)\,[z - \hat\kappa(t)] + a_2(t)\,[z - \hat\kappa(t)]^2 + \cdots\)로 둔다. \(\hat\kappa\)는 퍼텐셜의 최솟값의 자리(\(W(\hat\kappa) = 0\))다.</p>
+      <p><b>계산.</b> \(x = z - \hat\kappa\)로 적고 식 <a class="ref" href="#eq-lpa-large-n-flow"></a>의 둘째 줄의 양쪽을 \(x\)의 1차까지 편다.</p>
+      <p>(1) <i>왼쪽.</i> \(\hat\kappa\)도 움직이므로 \(\partial_tW\big|_z = -a_1\,\partial_t\hat\kappa + \big(\partial_ta_1 - 2a_2\,\partial_t\hat\kappa\big)\,x + \cdots\)이다.</p>
+      <p>(2) <i>오른쪽.</i> \(W' = a_1 + 2a_2x\), \(\tfrac{1}{(1 + W)^2} = 1 - 2a_1x + \cdots\)를 넣으면</p>
+      <div class="formula">\[ \begin{aligned} &\big[(d - 2)\hat\kappa - 1\big]\,a_1 + \Big[(d - 4)\,a_1 + 2a_1^2 \\ &+ 2a_2\big((d - 2)\hat\kappa - 1\big)\Big]\,x + \cdots \end{aligned} \]</div>
+      <p>(3) <i>견주기.</i> \(x^0\)에서 \(\partial_t\hat\kappa = 1 - (d - 2)\hat\kappa\)다. 이것을 \(x^1\)에 넣으면 \(a_2\)가 든 항이 양쪽에서 같아 지워진다.</p>
+      <div class="formula" id="eq-large-n-minimum-beta">\[ \begin{aligned} \partial_t\hat\kappa &= 1 - (d - 2)\,\hat\kappa \\ \partial_ta_1 &= (d - 4)\,a_1 + 2a_1^2 \end{aligned} \]<div class="where">LPA, 리팀, \(N \to \infty\). 절단하지 않은 식이다. 두 식은 서로 얽히지 않는다.</div></div>
+      <p>(4) <i>고정점과 지수.</i> \(\hat\kappa_* = \tfrac{1}{d - 2}\), \(a_{1*} = \tfrac{4 - d}{2}\)다(\(a_1 = 0\)은 가우스 고정점). 안정성 행렬은 대각 꼴이고 성분이 \(-(d - 2)\)와 \((d - 4) + 4a_{1*} = 4 - d\)다. \(\theta_1 = d - 2\), \(\theta_2 = -(4 - d)\)다.</p>
+      <p class="calc-result"><b>결과.</b> \(d = 3\), \(N \to \infty\), LPA, 리팀에서 \(\hat\kappa_* = 1\), \(a_{1*} = \tfrac12\), \(\nu = 1\), \(\omega = 1\)이다. 이 책의 변수로는 \(\kappa_* = NC_3 = \tfrac{N}{6\pi^2}\), \(\lambda_{2*} = u_*''(\kappa_*) = \tfrac{a_{1*}}{NC_3} = \tfrac{3\pi^2}{N}\)이다.</p>
+      <p><b>확인.</b> <a class="ref" href="#thm-lpa-large-n"></a>의 \(z_*(0) = \tfrac{1}{d - 2}\)가 \(\hat\kappa_*\)이고 \(1/z_*'(0) = \tfrac{4 - d}{2}\)가 \(a_{1*}\)이다. \(\theta\)도 같다.</p>
+    </div>
+    <p>원점 둘레의 전개에서는 \(\beta_n\)에 \(\lambda_{n+1}\)이 들어가 사슬이 닫히지 않았다(3절). 큰 \(N\)의 최솟값 전개에서는 \(\beta_{a_1}\)에 \(a_2\)가 들어가지 않는다. 사슬이 아래에서 위로만 이어져 있어서 \(\hat\kappa\)와 \(a_1\) 둘만 남긴 절단이 이미 정확한 \(\nu\)와 \(\omega\)를 준다. 유한한 \(N\)에서 최솟값 전개가 원점 전개보다 빨리 수렴하는 까닭의 절반이 이 구조다.</p>
+    <div class="box code" id="code-lpa-large-n" data-run="python" data-packages="numpy scipy" data-check="calc-large-n-fixed-point">
+      <div class="box-h">큰 N의 고정점: 전개, 뉴턴 방법, 닫힌 꼴</div>
+      <p>단계 ④, ⑤, ⑦의 코드다. <code>beta(g)</code>는 식 <a class="ref" href="#eq-large-n-minimum-beta"></a>을 쓰지 않고 식 <a class="ref" href="#eq-lpa-large-n-flow"></a>의 둘째 줄을 \(z - \hat\kappa\)의 급수로 펴서 만든다. 안정성 행렬은 가운데 차분(폭 \(10^{-6}\))이다. 먼저 \(\hat\kappa\)와 \(a_1\)만 남겨 손 계산의 \(\beta\) 함수, 고정점, \(\nu = 1\)을 되찾는다. 다음에 \(a_6\)까지 넓혀 \(\theta_n = 3 - 2n\)이 그대로인지 보고(표준 점검 (마)), 끝으로 전개한 \(W(z)\)가 닫힌 꼴 식 <a class="ref" href="#eq-large-n-fixed-function-d3"></a>과 같은 함수인지 확인한다(표준 점검 (바)).</p>
+<pre><code class="language-python">import numpy as np
+from scipy.optimize import brentq
+
+# 유클리드, LPA, 리팀, N -&gt; 무한대. z = rho~/(N C_d), W = du/drho~
+# 단계 ④(최솟값 둘레 전개), ⑤(고정점과 안정성 행렬), ⑦(검증)
+def inv_series(a):
+    b = np.zeros(len(a)); b[0] = 1/a[0]
+    for n in range(1, len(a)):
+        b[n] = -(a[1:n+1]@b[n-1::-1])/a[0]
+    return b
+
+def beta(g, d):
+    """g = (kappa^, a_1, ..., a_M), W = sum a_n (z - kappa^)^n.
+    dW/dt = -2W + (d-2) z W' - W'/(1+W)^2 를 (z - kappa^)로 전개"""
+    kap, M = g[0], len(g) - 1
+    a = np.append(0.0, g[1:]); n = np.arange(M + 1)
+    a1 = np.append((n*a)[1:], 0.0)                 # W'
+    one = np.eye(M + 1)[0]
+    i2 = np.convolve(inv_series(one + a), inv_series(one + a))[:M+1]
+    R = (-2*a + (d-2)*(n*a + kap*a1) - np.convolve(a1, i2)[:M+1])
+    kdot = -R[0]/a[1]                              # W(kappa^) = 0을 지킴
+    return np.append(kdot, (R + kdot*a1)[1:])
+
+def stability(g, d, h=1e-6):
+    B = np.zeros((len(g), len(g)))
+    for j in range(len(g)):
+        e = np.zeros(len(g)); e[j] = h
+        B[:, j] = (beta(g + e, d) - beta(g - e, d))/(2*h)
+    return B
+
+def fixed_point(g, d):
+    for _ in range(40):                            # 뉴턴 방법
+        g = g - np.linalg.solve(stability(g, d), beta(g, d))
+    assert np.abs(beta(g, d)).max() &lt; 1e-13
+    return g
+
+# 1) 손 계산 15.3: M = 1이면 beta = (1 - (d-2) kap, (d-4) a1 + 2 a1^2)
+for d in (3, 3.5):
+    g = np.array([0.7, 0.3])
+    hand = [1 - (d-2)*g[0], (d-4)*g[1] + 2*g[1]**2]
+    assert np.allclose(beta(g, d), hand)
+g = fixed_point(np.array([0.9, 0.4]), 3)
+theta = np.sort(-np.linalg.eigvals(stability(g, 3)).real)[::-1]
+assert np.allclose(g, [1, 0.5]) and np.allclose(theta, [1, -1])
+print("M=1: kappa^ = %.4f  a1 = %.4f  theta = %.4f %.4f  nu = %.4f"
+      % (g[0], g[1], theta[0], theta[1], 1/theta[0]))
+
+# 2) 넓히기: M = 6. 결합은 더 생기지만 theta는 d - 2n 그대로다
+g = fixed_point(np.array([0.9, 0.4, 0.1, 0, 0, 0, 0]), 3)
+theta = np.sort(-np.linalg.eigvals(stability(g, 3)).real)[::-1]
+assert np.allclose(theta, 3 - 2*np.arange(1, 8), atol=1e-6)
+print("M=6: a_n =", " ".join("%.5f" % x for x in g[1:5]))
+print("     theta =", " ".join("%.3f" % t for t in theta))
+
+# 검산: 닫힌 꼴 z*(W) (d = 3)과 전개가 같은 함수인가
+def zstar(W):
+    s = np.sqrt(abs(W))
+    if W &gt;= 0:
+        return 1 + 1.5*s*np.arctan(s) + W/(2*(1 + W))
+    return 1 - 1.5*s*np.arctanh(s) - s*s/(2*(1 - s*s))
+
+for x in (-0.3, 0.2, 0.4):
+    W = np.polyval(g[:0:-1], x)*x                  # 전개한 W(z = 1 + x)
+    assert abs(zstar(W) - (1 + x)) &lt; 2e-6
+W0 = brentq(zstar, -0.99, -0.01)                   # z = 0에서의 W
+assert abs(zstar(W0)) &lt; 1e-9
+print("u'(0) = %.6f" % W0)</code></pre>
+<pre class="code-out"><code>M=1: kappa^ = 1.0000  a1 = 0.5000  theta = 1.0000 -1.0000  nu = 1.0000
+M=6: a_n = 0.50000 0.12500 0.01250 -0.00112
+     theta = 1.000 -1.000 -3.000 -5.000 -7.000 -9.000 -11.000
+u'(0) = -0.388347</code></pre>
+      <p class="code-note">\(a_n\)은 \(\tfrac12\), \(\tfrac18\), \(\tfrac1{80}\), \(-\tfrac1{896}\)이다. 결합을 넓혀도 앞의 \(\theta\)가 바뀌지 않는 것은 안정성 행렬이 아래 삼각 꼴이어서다. 전개는 \(z = 0.7\), \(1.2\), \(1.4\)에서 닫힌 꼴과 \(2\times10^{-6}\) 안에서 같다. 마지막 줄은 닫힌 꼴에서 \(z_*(W) = 0\)을 푼 원점의 기울기 \(u_*'(0) = -0.388\)이다. 극이 있는 \(-1\)보다 위다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 284" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 z, 세로축은 퍼텐셜의 rho 미분. 큰 N의 곡선은 z가 0일 때 -0.388에서 출발해 z가 1일 때 0을 지나고 z가 3일 때 1.6쯤이다. N이 1인 곡선은 -0.186에서 출발해 z가 1.81일 때 0을 지나고 z가 3일 때 0.17로 더 완만하다"><defs><marker id="f1503-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f1503-c"><rect x="58" y="22" width="394" height="216"/></clipPath></defs><line x1="58" y1="238.0" x2="452" y2="238.0" class="s-grid"/><text x="50" y="242.0" class="t-dim" text-anchor="end">&#8722;0.5</text><line x1="58" y1="130.0" x2="452" y2="130.0" class="s-grid"/><text x="50" y="134.0" class="t-dim" text-anchor="end">0.5</text><line x1="58" y1="76.0" x2="452" y2="76.0" class="s-grid"/><text x="50" y="80.0" class="t-dim" text-anchor="end">1</text><line x1="58" y1="22.0" x2="452" y2="22.0" class="s-grid"/><text x="50" y="26.0" class="t-dim" text-anchor="end">1.5</text><line x1="58.0" y1="238" x2="58.0" y2="242" class="s-line"/><text x="58.0" y="256" class="t-dim" text-anchor="middle">0</text><line x1="181.1" y1="238" x2="181.1" y2="242" class="s-line"/><text x="181.1" y="256" class="t-dim" text-anchor="middle">1</text><line x1="304.2" y1="238" x2="304.2" y2="242" class="s-line"/><text x="304.2" y="256" class="t-dim" text-anchor="middle">2</text><line x1="427.4" y1="238" x2="427.4" y2="242" class="s-line"/><text x="427.4" y="256" class="t-dim" text-anchor="middle">3</text><line x1="58" y1="238" x2="464" y2="238" class="s-line" marker-end="url(#f1503-a)"/><line x1="58" y1="238" x2="58" y2="10" class="s-line" marker-end="url(#f1503-a)"/><line x1="58" y1="184.0" x2="452" y2="184.0" class="s-line" style="stroke-width:1"/><path d="M58.0,225.9 L81.9,219.5 L113.5,209.8 L141.2,200.1 L158.0,193.7 L173.7,187.2 L196.8,176.9 L225.4,162.8 L251.3,148.6 L274.9,134.5 L296.8,120.3 L327.0,99.1 L345.7,84.9 L371.9,63.7 L396.3,42.5 L419.3,21.3 L441.0,0.0 L461.6,-21.2" class="s-acc" style="stroke-width:2.6;fill:none" clip-path="url(#f1503-c)"/><path d="M58.0,204.1 L111.7,200.0 L165.5,195.5 L219.2,190.5 L264.0,185.9 L317.7,179.8 L362.5,174.3 L407.2,168.3 L452.0,161.7" class="s-acc2" style="stroke-width:2.6;fill:none" clip-path="url(#f1503-c)"/><circle cx="181.1" cy="184.0" r="4" class="f-acc"/><circle cx="281.5" cy="184.0" r="4" class="f-acc2"/><text x="310.4" y="65.2" class="t" text-anchor="end"><tspan font-style="italic">N</tspan> &#8594; &#8734;</text><text x="378.1" y="154.8" class="t" text-anchor="start"><tspan font-style="italic">N</tspan> = 1</text><text x="466.0" y="274.0" class="t-math" text-anchor="end"><tspan font-style="italic">z</tspan> = <tspan font-style="italic">&#961;</tspan><tspan dx="-7.5" dy="-8" font-size="12">~</tspan><tspan dy="8">&#8203;</tspan>/(<tspan font-style="italic">N</tspan><tspan font-style="italic">C</tspan><tspan font-size="11" dy="4">3</tspan><tspan dy="-4">&#8203;</tspan>)</text><text x="68.0" y="16.0" class="t-math" text-anchor="start"><tspan font-style="italic">u</tspan><tspan font-size="11" dy="4">*</tspan><tspan dy="-4">&#8203;</tspan><tspan style="font-family:var(--font)">&#8242;</tspan></text></svg>
+      <figcaption><b>그림 15-3.</b> \(d = 3\)의 윌슨-피셔 고정 함수의 기울기 \(u_*'\)(LPA, 리팀). 가로축은 \(z = \tilde\rho/(NC_3)\)이다. 큰 \(N\)의 닫힌 꼴은 원점에서 \(-0.388\), \(z = 1\)에서 0이고, \(N = 1\)의 수치 풀이(7절)는 원점에서 \(-0.186\), \(z = 1.815\)에서 0이다. 둘 다 원점에서 음수이고 한 번 0을 지나 끝없이 커진다. 퍼텐셜은 최솟값이 0이 아닌 자리에 있는 모양이다.</figcaption>
+    </figure>
+
+    <h3 id="s6-tuning">임계점 맞추기</h3>
+    <div class="box ex" id="ex-large-n-tuning"><div class="box-h">\(\nu\)를 눈금에서 직접 읽기</div>
+      <p>\(k = \Lambda\)에서 퍼텐셜의 최솟값이 \(\rho_0(\Lambda)\)에 있다. 큰 \(N\)에서 \(k\)를 0까지 내릴 때 최솟값이 어떻게 움직이는지 구하고, \(\nu\)를 읽어라.</p>
+      <p><b>풀이.</b> 차원이 있는 최솟값은 \(\rho_0(k) = NC_dk^{d-2}\hat\kappa\)다. 식 <a class="ref" href="#eq-large-n-minimum-beta"></a>의 첫 줄에서 \(\partial_t\rho_0 = NC_dk^{d-2}\big[(d - 2)\hat\kappa + \partial_t\hat\kappa\big] = NC_dk^{d-2}\)이다. 오른쪽에 퍼텐셜이 들어 있지 않으므로 그대로 적분된다.</p>
+      <div class="formula" id="eq-large-n-minimum-flow">\[ \rho_0(k) = \rho_0(\Lambda) - \frac{NC_d}{d - 2}\big(\Lambda^{d-2} - k^{d-2}\big) \]<div class="where">LPA, 리팀, \(N \to \infty\). \(\rho_0(k) \gt 0\)인 동안 성립한다.</div></div>
+      <p>\(k\)를 내리면 골드스톤 모드의 요동이 최솟값을 안으로 끌어당긴다. \(\rho_{0c} \equiv \tfrac{NC_d}{d - 2}\Lambda^{d-2}\)로 두고 \(\delta = \rho_0(\Lambda) - \rho_{0c}\)라 하면 \(\rho_0(k) = \delta + \tfrac{NC_d}{d - 2}k^{d-2}\)이다. 경우가 셋이다. \(\delta \gt 0\)이면 \(k \to 0\)에서 \(\rho_0 \to \delta\)로 남는다. 깨진 상이고 자발 자화가 \(\phi_0 = \sqrt{2\delta}\)다. \(\delta = 0\)이면 \(\hat\kappa\)가 \(\hat\kappa_*\)에 머문다. 임계점이다. \(\delta \lt 0\)이면 최솟값이</p>
+      <div class="formula">\[ k_s = \Big[\frac{(d - 2)\,|\delta|}{NC_d}\Big]^{1/(d-2)} \]</div>
+      <p>에서 원점에 닿고 그 아래에서는 대칭 상이다. \(k_s\)가 흐름이 고정점을 떠나는 눈금, 곧 상관 길이의 역수다. \(\xi \propto k_s^{-1} \propto |\delta|^{-1/(d-2)}\)이고 \(\delta\)는 온도가 임계 온도에서 벗어난 정도에 비례하므로 \(\nu = \tfrac{1}{d - 2}\)다.</p>
+      <p><b>확인.</b> \(\delta \gt 0\)에서 \(\phi_0 \propto \delta^{1/2}\)이므로 \(\beta = \tfrac12\)이다. 큰 \(N\)의 \(\beta\)는 차원과 무관하게 \(\tfrac12\)이고, 눈금 관계 \(\beta = \tfrac\nu2(d - 2 + \eta)\)(<a href="ch04.html#thm-scaling-relations">4장의 눈금 관계</a>)에 \(\nu = \tfrac{1}{d - 2}\), \(\eta = 0\)을 넣은 값과 같다.</p>
+    </div>
+  </section>
+
+  <section id="s7">
+    <h2>윌슨-피셔 고정 함수의 모습</h2>
+    <p>유한한 \(N\)에서 식 <a class="ref" href="#eq-lpa-fixed-point-equation"></a>는 2계 비선형 상미분 방정식이고 닫힌 꼴의 풀이가 알려져 있지 않다. 그래도 수치 계산을 하기 전에 알 수 있는 것이 많다. 풀이가 원점에서 어떻게 출발하는지, 큰 장에서 어떻게 자라야 하는지, 그리고 왜 풀이가 연속적인 무리로 있지 않고 띄엄띄엄 있는지다. 마지막 것이 가장 중요하다. 고정점이 띄엄띄엄 있어야 임계 지수가 정해진 수가 되고, 점근적 안전성의 논의에서 "고정점이 있다"는 말이 뜻을 가지려면 같은 셈을 해야 한다. 수치로 푸는 일은 17장의 몫이고, 이 절은 그 계산이 무엇을 찾는지를 정한다.</p>
+
+    <h3 id="s7-origin">원점에서 출발하기</h3>
+    <p>식 <a class="ref" href="#eq-lpa-fixed-point-equation"></a>에서 \(u''\)은 \(2\tilde\rho\,u''\)으로만 들어 있다. \(\tilde\rho = 0\)에서 최고차 미분의 계수가 사라지므로 원점은 방정식의 특이점이다. 2계 방정식의 풀이는 상수 둘로 정해지지만, 원점에서 매끄러운 풀이는 하나로 정해진다. \(\sigma \equiv u'(0)\)을 주면 나머지가 차례로 따라 나온다. 식에 \(\tilde\rho = 0\)을 넣으면 \(u(0)\)이, 식 <a class="ref" href="#eq-lpa-beta-origin"></a>의 \(\beta_1 = 0\)에서 \(u''(0)\)이 나온다.</p>
+    <div class="formula" id="eq-fixed-function-origin">\[ \begin{aligned} u_*(0) &= \frac{C_dN}{d\,(1 + \sigma)} \\ u_*''(0) &= -\frac{2\sigma\,(1 + \sigma)^2}{C_d\,(N + 2)} \end{aligned} \]<div class="where">\(\sigma = u_*'(0)\). LPA, 리팀. \(\beta_n = 0\)이 \(\lambda_{n+1}\)을 \(\lambda_1, \ldots, \lambda_n\)으로 정해 주므로 급수의 모든 계수가 \(\sigma\) 하나로 정해진다.</div></div>
+    <p>3절에서 사슬이 닫히지 않는다고 한 성질이 여기서는 쓸모가 된다. \(\beta_n\)에 \(\lambda_{n+1}\)이 1차로 들어 있어서 고정점 방정식이 점화식이 된다. \(\sigma = 0\)이면 모든 계수가 0이고 가우스 고정점이다. \(\sigma \lt 0\)이면 \(u_*''(0) \gt 0\)이다. 원점이 극대이고 바깥에 최솟값이 있는 퍼텐셜이다. 극 \(u' = -1\)을 넘을 수 없으므로 \(\sigma \gt -1\)이다.</p>
+    <p>\(N = 1\)에서는 식 <a class="ref" href="#eq-lpa-dimensionless-n1"></a>의 꼴이 다루기 쉽다. \(\partial_tv = 0\)을 \(v''\)에 대해 풀면</p>
+    <div class="formula" id="eq-lpa-fixed-point-n1">\[ v'' = \frac{C_d}{d\,v - \tfrac{d - 2}{2}\,\tilde\phi\,v'} - 1 \]<div class="where">\(N = 1\), LPA, 리팀. 출발 조건은 \(v'(0) = 0\), \(v(0) = \tfrac{C_d}{d(1 + \sigma)}\)이고 그때 \(v''(0) = \sigma\)다.</div></div>
+    <p>이다. 이 꼴에서는 원점이 특이점이 아니고, 매끄러움의 조건이 \(v'(0) = 0\), 곧 \(\tilde\phi \to -\tilde\phi\) 대칭으로 바뀐다. 어느 쪽으로 보든 원점에서 출발하는 풀이는 매개변수가 \(\sigma\) 하나인 무리다.</p>
+
+    <h3 id="s7-large-field">큰 장에서</h3>
+    <p>\(\tilde\rho\)가 크면 두 모드의 질량 제곱이 커져서 요동 항이 작다. 남는 것은 차원의 두 항이고 \(-d\,u + (d - 2)\tilde\rho\,u' = 0\)의 풀이는 \(u = A\,\tilde\rho^{\,d/(d-2)}\)이다. 이 풀이를 요동 항에 넣어 다음 항을 얻는다. \(u_0' = A\tfrac{d}{d - 2}\tilde\rho^{\,2/(d-2)}\)이고 \(u_0' + 2\tilde\rho u_0'' = \tfrac{d + 2}{d - 2}u_0'\)이므로 요동 항은 \(\tfrac{C_d}{u_0'}\big[N - 1 + \tfrac{d - 2}{d + 2}\big]\)이다. \(B\,\tilde\rho^{-2/(d-2)}\)를 차원의 두 항에 넣으면 \(-(d + 2)B\,\tilde\rho^{-2/(d-2)}\)이 나온다.</p>
+    <div class="formula" id="eq-fixed-function-asymptotics">\[ \begin{aligned} u_*(\tilde\rho) &\approx A\,\tilde\rho^{\,d/(d-2)} + B\,\tilde\rho^{-2/(d-2)} + \cdots \\ B &= \frac{C_d\,(d - 2)}{d\,(d + 2)\,A}\Big[N - 1 + \frac{d - 2}{d + 2}\Big] \end{aligned} \]<div class="where">\(\tilde\rho \to \infty\). LPA, 리팀. \(A\)는 방정식이 정하지 않는 상수다. \(d = 3\)에서 \(u_* \approx A\tilde\rho^3\), \(N = 1\)이면 \(B = \tfrac{C_3}{75A}\).</div></div>
+    <p>첫 항의 지수는 근사와 무관한 내용을 담고 있다. 차원을 되돌리면 \(U = k^du = A\,k^d\,(k^{2-d}\rho)^{d/(d-2)} = A\,\rho^{d/(d-2)}\)이고 \(k\)가 모두 지워진다. \(\rho\)를 고정하고 \(k\)를 0으로 내리면 \(\tilde\rho \to \infty\)이므로, 고정 함수의 큰 장 꼴이 곧 임계점의 유효 퍼텐셜이다. \(d = 3\)에서 \(U \propto \rho^3 \propto \phi^6\)이고 자기장은 \(H = \partial U/\partial\phi \propto \phi^5\)이다. 임계 등온선의 지수가 \(\delta = 5\)다. 일반적으로 \(\delta = \tfrac{d + 2}{d - 2}\)이고, 눈금 관계 \(\delta = \tfrac{d + 2 - \eta}{d - 2 + \eta}\)(<a href="ch04.html#thm-scaling-relations">4장의 눈금 관계</a>)에 \(\eta = 0\)을 넣은 값이다. LPA에서 \(\delta\)는 고정 함수를 풀지 않고도 정해진다. 그만큼 \(\delta\)는 이 근사에서 시험이 되지 못한다(가장 정밀한 값은 \(4.790\)이다).</p>
+    <p>큰 장 쪽에서도 풀이를 세어 본다. 식 <a class="ref" href="#eq-fixed-function-asymptotics"></a>의 꼴을 가진 풀이 둘레에서 방정식을 선형화하면 독립인 풀이가 둘이다. 하나는 \(A\)를 조금 바꾸는 것이고, 다른 하나는 큰 \(\tilde\rho\)에서 지수 함수보다 빨리 자라 첫 항을 이기므로 버려야 한다. 그러므로 끝없이 이어지는 풀이도 매개변수가 \(A\) 하나인 무리다.</p>
+
+    <h3 id="s7-counting">풀이가 띄엄띄엄 있는 까닭</h3>
+    <p>이제 센다. 2계 방정식의 풀이 전체는 상수 둘의 무리다. 원점에서 매끄럽다는 조건이 상수 하나를 쓰고(\(\sigma\)만 남는다), 큰 장까지 이어진다는 조건이 하나를 더 쓴다(\(A\)만 남는다). 두 조건을 함께 채우는 풀이에는 자유로운 상수가 남지 않는다. \(\sigma\)가 특별한 값일 때만 원점에서 출발한 풀이가 무한대까지 닿는다.</p>
+    <p>나머지 \(\sigma\)에서는 무슨 일이 생기는가. \(N = 1\)의 식 <a class="ref" href="#eq-lpa-fixed-point-n1"></a>을 수치로 풀어 보면 분모 \(D \equiv d\,v - \tfrac{d - 2}{2}\tilde\phi\,v'\)가 0에 닿는다. \(D\)가 작으면 \(v'' \approx C_d/D\)이고 \(D' \approx -\tfrac{d - 2}{2}\tilde\phi\,v''\)이므로 \(D\,D' \approx -\tfrac{d - 2}{2}C_d\tilde\phi\)이다. \(D^2\)이 \(\tilde\phi\)의 1차식으로 줄어 유한한 \(\tilde\phi_c\)에서 0이 된다. 그 근처에서 \(D \propto (\tilde\phi_c - \tilde\phi)^{1/2}\), \(v'' \propto (\tilde\phi_c - \tilde\phi)^{-1/2}\)이다. \(v\)와 \(v'\)는 유한한 채 \(v''\)이 발산하고, 풀이는 그 너머로 이어지지 않는다. 특이점의 자리 \(\tilde\phi_c\)는 방정식의 계수가 아니라 \(\sigma\)가 정한다. 비선형 방정식에만 있는, 움직이는 특이점이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 284" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 무차원 rho, 세로축은 퍼텐셜의 rho 미분. 윌슨-피셔 고정 함수는 -0.186에서 출발해 0.0306에서 0을 지나고 계속 오른다. 출발값이 -0.196인 해는 그 곡선보다 조금 위로 벗어나 0.059에서 끝나고, -0.176인 해는 0.08 근처에서 0.28까지 올랐다가 내려와 0.18 근처에서 다시 음수가 된다. 가우스 고정점은 가로축 위의 직선이다"><defs><marker id="f1504-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f1504-c"><rect x="58" y="22" width="394" height="216"/></clipPath></defs><line x1="58" y1="238.0" x2="452" y2="238.0" class="s-grid"/><text x="50" y="242.0" class="t-dim" text-anchor="end">&#8722;0.4</text><line x1="58" y1="211.0" x2="452" y2="211.0" class="s-grid"/><text x="50" y="215.0" class="t-dim" text-anchor="end">&#8722;0.2</text><line x1="58" y1="157.0" x2="452" y2="157.0" class="s-grid"/><text x="50" y="161.0" class="t-dim" text-anchor="end">0.2</text><line x1="58" y1="130.0" x2="452" y2="130.0" class="s-grid"/><text x="50" y="134.0" class="t-dim" text-anchor="end">0.4</text><line x1="58" y1="103.0" x2="452" y2="103.0" class="s-grid"/><text x="50" y="107.0" class="t-dim" text-anchor="end">0.6</text><line x1="58" y1="76.0" x2="452" y2="76.0" class="s-grid"/><text x="50" y="80.0" class="t-dim" text-anchor="end">0.8</text><line x1="58" y1="49.0" x2="452" y2="49.0" class="s-grid"/><text x="50" y="53.0" class="t-dim" text-anchor="end">1</text><line x1="58" y1="22.0" x2="452" y2="22.0" class="s-grid"/><text x="50" y="26.0" class="t-dim" text-anchor="end">1.2</text><line x1="58.0" y1="238" x2="58.0" y2="242" class="s-line"/><text x="58.0" y="256" class="t-dim" text-anchor="middle">0</text><line x1="189.3" y1="238" x2="189.3" y2="242" class="s-line"/><text x="189.3" y="256" class="t-dim" text-anchor="middle">0.1</text><line x1="320.7" y1="238" x2="320.7" y2="242" class="s-line"/><text x="320.7" y="256" class="t-dim" text-anchor="middle">0.2</text><line x1="452.0" y1="238" x2="452.0" y2="242" class="s-line"/><text x="452.0" y="256" class="t-dim" text-anchor="middle">0.3</text><line x1="58" y1="238" x2="464" y2="238" class="s-line" marker-end="url(#f1504-a)"/><line x1="58" y1="238" x2="58" y2="10" class="s-line" marker-end="url(#f1504-a)"/><line x1="58" y1="184.0" x2="452" y2="184.0" class="s-line" style="stroke-width:1"/><path d="M58.0,209.1 L71.1,202.1 L84.3,194.0 L97.4,184.7 L106.2,177.7 L119.3,165.9 L128.0,157.2 L141.2,142.5 L149.9,131.7 L163.1,113.9 L171.8,100.8 L180.6,86.8 L189.3,71.9 L202.5,47.7 L211.2,30.4 L220.0,12.1 L228.7,-7.3" class="s-acc" style="stroke-width:2.6;fill:none" clip-path="url(#f1504-c)"/><path d="M58.0,210.5 L73.4,201.8 L87.1,192.7 L100.8,181.8 L112.7,170.5 L117.9,165.0 L123.0,158.7 L126.4,154.0 L129.9,148.5 L133.3,140.8 L135.0,130.4" class="s-acc2" style="stroke-width:2.2;fill:none" clip-path="url(#f1504-c)"/><path d="M130.0,125.4 L140.0,135.4 M130.0,135.4 L140.0,125.4" class="s-acc2" style="stroke-width:2"/><path d="M58.0,207.8 L75.5,198.5 L93.0,187.6 L110.5,175.0 L136.8,154.5 L145.6,149.3 L154.3,146.6 L163.1,146.4 L171.8,147.9 L180.6,150.4 L224.4,165.2 L250.6,173.2 L276.9,180.1 L303.2,186.1 L338.2,192.9 L373.2,198.7 L408.2,203.6 L452.0,208.9" class="s-acc2" style="stroke-width:2.2;fill:none" clip-path="url(#f1504-c)"/><circle cx="98.3" cy="184.0" r="4" class="f-acc"/><text x="226.1" y="49.0" class="t" text-anchor="start"><tspan font-style="italic">&#963;</tspan><tspan font-size="11" dy="4">*</tspan><tspan dy="-4">&#8203;</tspan> = &#8722;0.186</text><text x="126.3" y="116.5" class="t" text-anchor="end">&#8722;0.196</text><text x="340.4" y="209.7" class="t" text-anchor="start">&#8722;0.176</text><text x="462.0" y="274.0" class="t-math" text-anchor="end"><tspan font-style="italic">&#961;</tspan><tspan dx="-7.5" dy="-8" font-size="12">~</tspan><tspan dy="8">&#8203;</tspan></text><text x="68.0" y="16.0" class="t-math" text-anchor="start"><tspan font-style="italic">u</tspan><tspan style="font-family:var(--font)">&#8242;</tspan>(<tspan font-style="italic">&#961;</tspan><tspan dx="-7.5" dy="-8" font-size="12">~</tspan><tspan dy="8">&#8203;</tspan>)</text></svg>
+      <figcaption><b>그림 15-4.</b> \(d = 3\), \(N = 1\)(LPA, 리팀)에서 원점의 기울기 \(\sigma\)를 바꾸며 고정점 방정식을 바깥으로 푼 \(u'(\tilde\rho)\). \(\sigma = -0.196\)은 위로 꺾여 \(\tilde\rho = 0.059\)에서 끝나고(×), \(\sigma = -0.176\)은 \(0.28\)까지 오른 뒤 내려가 \(\tilde\rho = 0.18\)에서 0을 지나고 그림 밖 \(\tilde\rho = 0.55\)에서 끝난다. 그 사이의 \(\sigma_* = -0.1861\)만 끝없이 이어진다.</figcaption>
+    </figure>
+    <p>세 곡선이 일어나는 일의 전부다. \(\sigma\)가 \(\sigma_*\)보다 작으면 풀이가 너무 빨리 올라 특이점에 닿고, 크면 꺾여 내려가 특이점에 닿는다. 끝나는 자리 \(\tilde\rho_c(\sigma)\)는 \(\sigma \to \sigma_*\)에서 무한대로 간다. 그러므로 \(\sigma\)를 훑으며 \(\tilde\rho_c\)가 솟는 곳을 찾으면 고정점을 모두 찾는다. 이것이 사격법이고 <a href="ch17.html#calc-shooting-fixed-function">17장의 사격법 계산</a>이 정밀하게 한다. \(d = 3\), \(N = 1\)에서 \(-1 \lt \sigma \le 0\)을 훑으면 솟는 곳이 \(\sigma = 0\)(가우스 고정점)과 \(\sigma_*\) 둘뿐이라고 알려져 있다. \(d\)를 3 아래로 내리면 4절의 콜아웃대로 솟는 곳이 하나씩 늘어난다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>양</th><th>값 (\(d = 3\), \(N = 1\), LPA, 리팀)</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td>\(\sigma_* = u_*'(0)\)</td><td>\(-0.18606\)</td><td>원점의 기울기</td></tr>
+        <tr><td>\(u_*(0)\)</td><td>\(0.0069157\)</td><td>식 <a class="ref" href="#eq-fixed-function-origin"></a>에 \(\sigma_*\)를 넣은 값</td></tr>
+        <tr><td>\(\kappa_*\)</td><td>\(0.030648\)</td><td>최솟값의 자리, \(u_*'(\kappa_*) = 0\)</td></tr>
+        <tr><td>\(\lambda_{2*} = u_*''(\kappa_*)\)</td><td>\(7.4712\)</td><td>최솟값에서의 결합</td></tr>
+        <tr><td>\(A\)</td><td>\(28.06\)</td><td>큰 장의 계수, \(u_* \approx A\tilde\rho^3\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>표의 값은 이 장을 쓰면서 두 가지 방법으로 구해 맞추어 본 것이다. 원점에서 바깥으로 쏘아 \(\sigma\)를 이분법으로 좁힌 것과, 식 <a class="ref" href="#eq-fixed-function-asymptotics"></a>에서 출발해 안으로 풀어 \(v'(0) = 0\)이 되도록 \(A\)를 맞춘 것이 \(\sigma_*\)와 \(u_*(0)\)에서 여덟 자리까지 같다. 계산의 방법과 코드는 17장에 있다. \(\kappa_*\)를 \(C_3\)으로 나누면 \(1.815\)이고 큰 \(N\)의 값 1(\(N\)으로 나눈 것)과 견줄 수 있다(그림 15-3).</p>
+    <p>임계 지수는 이 고정 함수 둘레의 선형화에서 나온다. 셈은 같다. 고유 섭동 \(\delta u = e^{-\theta t}f\)는 원점에서 매끄럽고, 큰 장에서는 차원의 항만 남아 \(f \propto \tilde\rho^{(d - \theta)/(d-2)}\)로 자라야 한다(차원을 되돌리면 이것도 \(k\)에 기대지 않는다). 선형 방정식이어서 크기는 뜻이 없으므로, 조건 둘이 상수 하나와 \(\theta\)를 묶는다. \(\theta\)가 띄엄띄엄한 값만 가진다(<a href="ch17.html#thm-eigenperturbation-quantization">17장의 고유 섭동의 양자화</a>). 4절에서 라게르 다항식을 고른 논의와 같은 구조다. 값은 \(\nu = 0.6496\)이다(\(d = 3\), \(N = 1\), LPA, 리팀. 17장). 3절의 사슬을 \(\tilde\rho^M\)에서 끊은 다항식 절단은 \(M = 4, \ldots, 8\)에서 \(\nu = 0.631\), \(0.651\), \(0.655\), \(0.652\), \(0.649\)로 흔들리며 이 값에 다가간다(16장).</p>
+    <div class="callout tip"><strong>고정 함수를 볼 때 확인할 셋</strong><p>(1) 원점에서 \(u_*(0)\), \(u_*'(0)\), \(u_*''(0)\)이 식 <a class="ref" href="#eq-fixed-function-origin"></a>를 따르는가. (2) 큰 장에서 \(u_*/\tilde\rho^{\,d/(d-2)}\)가 상수로 가는가. (3) 그 사이에서 \(1 + u_*'\)과 \(1 + u_*' + 2\tilde\rho u_*''\)이 양수인가. 다항식 절단이 내놓는 고정점 가운데에는 (2)를 채우는 함수로 이어지지 않는 것이 있고, 그것이 <a href="ch16.html#def-spurious-fixed-point">16장의 가짜 고정점</a>이다.</p></div>
+  </section>
+
+  <section id="s8">
+    <h2>깨진 상과 볼록성</h2>
+    <p>고정 함수는 임계점의 것이다. 임계점에서 조금 벗어나 깨진 상 쪽으로 간 흐름은 끝에서 다른 일을 겪는다. 퍼텐셜의 최솟값이 \(\rho_0 \gt 0\)에 남고, 그 안쪽 \(\rho \lt \rho_0\)에서 \(U_k'\)이 음수인 채로 \(k\)가 0으로 간다. 그런데 유효 퍼텐셜은 볼록해야 하고(<a href="ch10.html#thm-average-action-convexity">10장의 볼록성</a>), 볼록하면서 \(\rho_0\)에 최솟값이 있는 \(O(N)\) 대칭 퍼텐셜은 안쪽이 평평할 수밖에 없다. 평균장 이론은 이 평평한 바닥을 맥스웰 작도로 밖에서 넣어 주어야 했다. LPA의 흐름은 스스로 만든다. 자발 자화와 같은 깨진 상의 양을 흐름에서 읽으려면 이 구간에서 무슨 일이 생기는지 알아야 하고, 수치 계산이 가장 자주 무너지는 곳도 여기다.</p>
+
+    <h3 id="s8-pole">넘지 못하는 극</h3>
+    <p>식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>의 분모는 \(k^2 + U_k'\)과 \(k^2 + U_k' + 2\rho U_k''\)이다. 10장은 정확한 \(\Gamma_k\)에서 둘이 양수임을 보였다(<a href="ch10.html#eq-potential-convexity-bound">10장의 볼록성 한계</a>). 무차원 변수로는 \(u' \gt -1\), \(u' + 2\tilde\rho u'' \gt -1\)이다. \(k\)를 내리면 \(k^2\)이 줄어들므로 \(U_k'\)이 음수인 곳에서는 분모가 0에 다가간다. 다가갈수록 오른쪽이 커진다. \(\partial_tU_k\)가 크고 양수라는 것은 \(k\)를 내릴 때 \(U_k\)가 빠르게 내려간다는 뜻이고, 분모가 가장 작은 곳, 곧 \(U_k'\)이 가장 음수인 안쪽이 가장 빨리 내려간다. 언덕이 깎이고 \(U_k'\)이 0 쪽으로 밀려 올라간다. 분모는 0에 닿지 못하고 \(k^2\)과 함께 줄어든다.</p>
+    <p>큰 \(N\)에서는 이 과정을 정확히 따라갈 수 있다. <a class="ref" href="#thm-lpa-large-n"></a>의 일반해를 차원이 있는 양으로 옮긴다. \(\rho = NC_dk^{d-2}z\), \(U_k' = k^2W \equiv x\)이므로 \(W^{(d-2)/2}F(We^{2t})\)에 \(NC_dk^{d-2}\)를 곱한 것은 \(x\)만의 함수이고 \(k\)에 기대지 않는다. 그 함수를 \(k = \Lambda\)의 퍼텐셜로 정하면</p>
+    <div class="formula" id="eq-lpa-large-n-initial-value">\[ \begin{aligned} \rho(x, k) = \rho_\Lambda(x) + NC_d\Big[&k^{d-2}z_*\Big(\frac{x}{k^2}\Big) \\ &- \Lambda^{d-2}z_*\Big(\frac{x}{\Lambda^2}\Big)\Big] \end{aligned} \]<div class="where">LPA, 리팀, \(N \to \infty\). \(\rho(x, k)\)는 \(U_k'(\rho) = x\)를 \(\rho\)에 대해 푼 것이고 \(\rho_\Lambda(x)\)는 출발점의 같은 함수다. \(U_\Lambda = \tfrac12\bar\lambda_2(\rho - \rho_1)^2\)이면 \(\rho_\Lambda = \rho_1 + x/\bar\lambda_2\).</div></div>
+    <p>이다. 편미분 방정식을 풀지 않고 함수 하나의 값을 읽어 어느 \(k\)의 퍼텐셜이든 얻는다. \(x = 0\)을 넣으면 최솟값의 자리이고 식 <a class="ref" href="#eq-large-n-minimum-flow"></a>가 다시 나온다.</p>
+    <p>안쪽 구간은 \(x \lt 0\)이고, 볼록성 한계에서 \(x \gt -k^2\)이다. \(z_*(W)\)의 식 <a class="ref" href="#eq-large-n-fixed-function"></a>에서 \(W \to -1\)의 꼴을 본다. \(z_* \approx c/(1 + W)\)를 넣으면 \(2Wz_*' \approx 2c/(1 + W)^2\)이 원천 항과 맞아야 하므로 \(c = -\tfrac12\)이다. \(k \ll \Lambda\)이고 \(|x| \lt k^2\)이면 식 <a class="ref" href="#eq-lpa-large-n-initial-value"></a>의 첫째와 셋째 항은 \(x = 0\)에서의 값, 곧 \(k \to 0\)의 최솟값 \(\rho_0\)으로 바꾸어도 된다. 그러면 \(\rho_0 - \rho \approx \tfrac{NC_dk^{d-2}}{2(1 + x/k^2)}\)이다.</p>
+    <div class="formula" id="eq-lpa-flat-region-on">\[ k^2 + U_k'(\rho) \approx \frac{NC_d\,k^d}{2\,(\rho_0 - \rho)} \]<div class="where">LPA, 리팀, \(N \to \infty\), \(d \gt 2\). 깨진 상의 안쪽 \(\rho \lt \rho_0\)에서 \(k \to 0\)일 때, \(\rho_0 - \rho \gg NC_dk^{d-2}\)인 곳. 보정은 느리게 준다(<a class="ref" href="#prob-code-large-n-flow"></a>).</div></div>
+    <p>분모는 양수로 남고 \(k^d\)으로 줄어든다. \(U_k' \approx -k^2\)이다. 안쪽의 퍼텐셜은 \(U_k \approx -k^2(\rho - \rho_0)\)이고 \(k \to 0\)에서 평평해진다. 맥스웰 작도의 바닥이 흐름의 끝에서 나온다. 깊이가 \(k^2\)으로 줄어든다는 것은 조절 항 \(\tfrac12R_k\phi^2 \sim k^2\rho\)를 더한 \(U_k + k^2\rho\)가 겨우 볼록하다는 말이고, 10장이 증명한 것이 그것이었다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 284" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축은 rho, 세로축은 퍼텐셜의 rho 미분을 자외 눈금의 제곱으로 나눈 값. k가 자외 눈금과 같을 때는 -0.8에서 0.4로 가는 직선이고 rho가 2일 때 0이다. k를 내릴수록 0을 지나는 점이 왼쪽으로 옮겨 가 1에 다가가고, 그 안쪽의 곡선은 0 바로 아래로 눌려 평평해진다"><defs><marker id="f1505-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f1505-c"><rect x="58" y="22" width="394" height="216"/></clipPath></defs><line x1="58" y1="229.7" x2="452" y2="229.7" class="s-grid"/><text x="50" y="233.7" class="t-dim" text-anchor="end">&#8722;0.8</text><line x1="58" y1="196.5" x2="452" y2="196.5" class="s-grid"/><text x="50" y="200.5" class="t-dim" text-anchor="end">&#8722;0.6</text><line x1="58" y1="163.2" x2="452" y2="163.2" class="s-grid"/><text x="50" y="167.2" class="t-dim" text-anchor="end">&#8722;0.4</text><line x1="58" y1="130.0" x2="452" y2="130.0" class="s-grid"/><text x="50" y="134.0" class="t-dim" text-anchor="end">&#8722;0.2</text><line x1="58" y1="63.5" x2="452" y2="63.5" class="s-grid"/><text x="50" y="67.5" class="t-dim" text-anchor="end">0.2</text><line x1="58" y1="30.3" x2="452" y2="30.3" class="s-grid"/><text x="50" y="34.3" class="t-dim" text-anchor="end">0.4</text><line x1="58.0" y1="238" x2="58.0" y2="242" class="s-line"/><text x="58.0" y="256" class="t-dim" text-anchor="middle">0</text><line x1="189.3" y1="238" x2="189.3" y2="242" class="s-line"/><text x="189.3" y="256" class="t-dim" text-anchor="middle">1</text><line x1="320.7" y1="238" x2="320.7" y2="242" class="s-line"/><text x="320.7" y="256" class="t-dim" text-anchor="middle">2</text><line x1="452.0" y1="238" x2="452.0" y2="242" class="s-line"/><text x="452.0" y="256" class="t-dim" text-anchor="middle">3</text><line x1="58" y1="238" x2="464" y2="238" class="s-line" marker-end="url(#f1505-a)"/><line x1="58" y1="238" x2="58" y2="10" class="s-line" marker-end="url(#f1505-a)"/><line x1="58" y1="96.8" x2="452" y2="96.8" class="s-line" style="stroke-width:1"/><path d="M58.0,229.7 L452.0,30.3" class="s-line" style="stroke-width:2.2;stroke-dasharray:7 4;fill:none" clip-path="url(#f1505-c)"/><path d="M58.0,138.0 L82.1,135.7 L112.8,132.0 L136.2,128.6 L160.3,124.5 L196.6,117.0 L220.6,111.0 L244.4,104.2 L268.1,96.8 L285.0,91.0 L301.1,85.3 L331.1,73.8 L359.4,62.3 L386.4,50.8 L450.5,22.0" class="s-acc2" style="stroke-width:2.2;fill:none" clip-path="url(#f1505-c)"/><path d="M58.0,109.0 L98.9,108.0 L130.8,106.7 L150.7,105.6 L177.5,103.5 L193.4,101.9 L215.2,99.0 L228.7,96.8 L257.0,91.0 L279.8,85.3 L299.5,79.5 L317.4,73.8 L334.1,68.0 L349.7,62.3 L379.2,50.8 L406.9,39.3 L446.4,22.0" class="s-acc2" style="stroke-width:2.2;fill:none" clip-path="url(#f1505-c)"/><path d="M58.0,98.3 L149.3,98.1 L188.8,97.4 L202.5,96.8 L249.5,91.0 L275.9,85.3 L297.2,79.5 L315.9,73.8 L332.9,68.0 L348.9,62.3 L378.6,50.8 L406.5,39.3 L446.2,22.0" class="s-acc2" style="stroke-width:2.2;fill:none" clip-path="url(#f1505-c)"/><path d="M58.0,96.8 L192.0,96.8 L249.3,91.0 L275.9,85.3 L297.2,79.5 L315.8,73.8 L332.9,68.0 L348.9,62.3 L378.6,50.8 L406.5,39.3 L446.2,22.0" class="s-acc" style="stroke-width:2.8;fill:none" clip-path="url(#f1505-c)"/><circle cx="189.3" cy="96.8" r="4" class="f-acc"/><text x="192.0" y="184.8" class="t-dim" text-anchor="start"><tspan font-style="italic">k</tspan> = &#923;</text><text x="71.1" y="150.8" class="t-dim" text-anchor="start">0.6</text><text x="71.1" y="117.5" class="t-dim" text-anchor="start">0.3</text><text x="71.1" y="85.1" class="t" text-anchor="start">0.02</text><text x="466.0" y="274.0" class="t-math" text-anchor="end"><tspan font-style="italic">&#961;</tspan>/(<tspan font-style="italic">N</tspan><tspan font-style="italic">C</tspan><tspan font-size="11" dy="4">3</tspan><tspan dy="-4">&#8203;</tspan>&#923;)</text><text x="68.0" y="16.0" class="t-math" text-anchor="start"><tspan font-style="italic">U</tspan><tspan font-size="11" dy="4"><tspan font-style="italic">k</tspan></tspan><tspan dy="-4">&#8203;</tspan><tspan style="font-family:var(--font)">&#8242;</tspan>/&#923;<tspan font-size="11" dy="-6">2</tspan><tspan dy="6">&#8203;</tspan></text></svg>
+      <figcaption><b>그림 15-5.</b> 큰 \(N\), \(d = 3\)의 깨진 상에서 식 <a class="ref" href="#eq-lpa-large-n-initial-value"></a>로 그린 \(U_k'(\rho)\)(LPA, 리팀). 가로축은 \(\rho/(NC_3\Lambda)\), 세로축은 \(U_k'/\Lambda^2\)이다. 출발점은 \(U_\Lambda' = 0.4(\rho - 2)\)(점선)이고 \(k/\Lambda = 0.6\), \(0.3\), \(0.1\), \(0.02\)로 내려간다. 최솟값은 \(1 + k/\Lambda\)를 따라 2에서 1로 움직이고, 원점의 값은 출발점부터 차례로 \(-0.8\), \(-0.248\), \(-0.073\), \(-0.0094\), \(-0.0004\)로 \(-k^2\) 바로 위에 머문다. \(k\)가 작아지면 최솟값 바깥의 곡선은 서로 겹쳐 더 움직이지 않고 안쪽만 0으로 올라붙는다.</figcaption>
+    </figure>
+    <p>유한한 \(N\)에서도 같은 일이 생긴다. 안쪽에서 \(U_k = -k^2(\rho - \rho_0) + k^dg(\rho)\)로 두고 식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>에 넣으면, \(d \gt 2\)에서 \(k^2\)의 차수의 식이 \(-2(\rho - \rho_0) = C_d\big[\tfrac{N - 1}{g'} + \tfrac{1}{g' + 2\rho g''}\big]\)이다. 큰 \(N\)에서 \(g' = \tfrac{NC_d}{2(\rho_0 - \rho)}\)로 위의 식이 되고, \(N = 1\)에서는 \(\phi\)의 말로</p>
+    <div class="formula">\[ k^2 + V_k''(\phi) \approx \frac{C_d\,k^d}{\phi_0^2 - \phi^2} \]</div>
+    <p>이다. <a href="../../qm-grad/chapters/ch20.html#eq-lpa-flat-region">양자역학 20장의 평평한 구간의 식</a> \(\tfrac{\hbar k}{\pi(1 - \phi^2)}\)이 \(d = 1\), \(\phi_0 = 1\)의 이 꼴이다(\(C_1 = \tfrac1\pi\)). 다만 \(d = 1\)에서는 \(k^dg\)가 \(k^2\)보다 커서 이 꼴이 \(k\)가 아주 작아지기 전의 구간에서만 맞는다. 양자역학에는 깨진 상이 없고 터널링이 끝내 대칭을 되돌리기 때문이다. \(d \gt 2\)에서는 \(k \to 0\)까지 성립한다.</p>
+    <div class="callout warn"><strong>수치 계산이 무너지는 곳</strong><p>평평한 구간에서는 분모가 \(k^d\)으로 작아져서, 격자 위에서 \(U_k'\)을 \(10^{-6}\)만 틀려도 분모의 부호가 바뀐다. 결합 몇 개의 다항식 절단은 이 구간을 그리지 못하고(안쪽의 \(U_k\)는 \(\rho_0\)에서 매끄럽게 이어지는 다항식이 아니다), 함수 전체를 격자에서 풀 때에도 뻣뻣한 방정식용 적분기와 알맞은 차분이 필요하다. <a href="../../qm-grad/chapters/ch20.html#code-lpa-grid-flow">양자역학 20장의 격자 코드</a>가 \(d = 1\)에서 겪은 일이고, 일반적인 \(d\)에서는 <a href="ch17.html#code-potential-flow-grid">17장의 격자 위의 퍼텐셜 흐름</a>이 다룬다.</p></div>
+    <div class="callout deep"><strong>깨진 상에서도 멈추지 않는 결합</strong><p>식 <a class="ref" href="#eq-large-n-minimum-beta"></a>의 둘째 줄에는 \(\hat\kappa\)가 없다. 깨진 상에서 \(\hat\kappa \to \infty\)로 달아나도 \(a_1\)은 \(a_{1*} = \tfrac{4 - d}{2}\)로 흐른다. 차원을 되돌리면 \(U_k''(\rho_0) = \tfrac{a_1}{NC_d}k^{4-d}\)이어서 \(d \lt 4\)에서 \(k \to 0\)일 때 0으로 간다. 최솟값에서 골드스톤 모드의 질량이 0이므로 그 요동이 어느 눈금에서도 꺼지지 않기 때문이고, 깨진 상의 세로 방향 감수율이 발산한다는 알려진 골드스톤 특이성이다. 평균장 이론의 깨진 상에는 없는 효과다.</p></div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li><b>가정</b>: LPA는 \(\Gamma_k = \int_x\big[\tfrac12(\partial\phi_a)^2 + U_k(\rho)\big]\)로 둔다. 퍼텐셜은 함수 전체를 남기고 미분 항은 자유장의 것으로 묶는다. \(Z_k = 1\)이어서 \(\eta = 0\)이다(<a class="ref" href="#def-lpa-ansatz"></a>).</li>
+      <li><b>흐름 방정식</b>: 헤세의 고윳값은 골드스톤 모드 \(N - 1\)개의 \(U_k'\)과 반지름 모드의 \(U_k' + 2\rho U_k''\)이다. 리팀 조절 함수에서 \(\partial_tU_k = C_dk^{d+2}\big[\tfrac{N - 1}{k^2 + U_k'} + \tfrac{1}{k^2 + U_k' + 2\rho U_k''}\big]\)이다(<a class="ref" href="#thm-lpa-flow"></a>). 질량이 \(k\)보다 큰 모드는 흐름에서 빠진다.</li>
+      <li><b>무차원 꼴</b>: \(\partial_tu = -du + (d - 2)\tilde\rho u' + C_d\big[\tfrac{N - 1}{1 + u'} + \tfrac{1}{1 + u' + 2\tilde\rho u''}\big]\). 오른쪽에 \(k\)가 없어서 고정 함수 \(u_*\)가 있을 수 있다. \(\tilde\rho\)로 미분해 원점에서 읽으면 결합의 \(\beta\) 함수이고, \(\beta_n\)에 \(\lambda_{n+1}\)이 들어 사슬이 닫히지 않는다.</li>
+      <li><b>가우스 고정점</b>: \(u_* = C_dN/d\). 고유 섭동은 라게르 다항식 \(L_n^{(N/2-1)}\)이고 \(\theta_n = d - n(d - 2)\)이다. 조절 함수와 무관하다. \(d \lt 4\)에서 \(\phi^4\) 방향이 관련 방향이 되어 다른 고정점이 임계점을 지배한다.</li>
+      <li><b>약한 결합</b>: \(d = 4\)에서 \(\partial_t\lambda_2 = (N + 8)\lambda_2^2/(16\pi^2)\)이고 조절 함수에 기대지 않는다. \(d = 4 - \varepsilon\)에서 \(\lambda_{2*} = 16\pi^2\varepsilon/(N + 8)\), \(\theta_1 = 2 - \tfrac{N + 2}{N + 8}\varepsilon\), \(\omega = \varepsilon\)이다. LPA는 이 차수까지 정확하고 그다음 차수부터 틀린다.</li>
+      <li><b>큰 N</b>: 2계 항이 사라져 \(z\)와 \(W\)의 자리를 바꾸면 선형 방정식이 된다. \(d = 3\)의 고정 함수는 \(z_* = 1 + \tfrac32\sqrt W\arctan\sqrt W + \tfrac{W}{2(1 + W)}\)이고 \(\theta_n = d - 2n\), \(\nu = \tfrac{1}{d - 2}\)이다(<a class="ref" href="#thm-lpa-large-n"></a>).</li>
+      <li><b>고정 함수의 셈</b>: 원점의 매끄러움이 상수 하나를, 큰 장의 꼴 \(u_* \approx A\tilde\rho^{\,d/(d-2)}\)이 하나를 쓴다. 2계 방정식에 상수가 남지 않아 풀이가 띄엄띄엄 있다. 나머지 풀이는 유한한 곳의 특이점에서 끝난다. \(d = 3\), \(N = 1\)(LPA, 리팀)에서 \(u_*'(0) = -0.1861\), \(\kappa_* = 0.0306\)이다.</li>
+      <li><b>깨진 상</b>: 분모는 0을 넘지 못한다. 안쪽 구간에서 \(U_k' \approx -k^2\)으로 평평해져 볼록한 유효 퍼텐셜이 흐름의 끝에서 나온다. 큰 \(N\)에서 \(k^2 + U_k' \approx NC_dk^d/(2(\rho_0 - \rho))\)이다.</li>
     </ol>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>뒤 책의 11장(\(R^2\)와 \(f(R)\) 다항식)과 12장(\(f(R)\) 고정 함수)은 이 장을 본으로 삼는다. 그곳에서는 불변량 \(\rho\)의 자리에 곡률 스칼라가, \(U_k(\rho)\)의 자리에 함수 \(f_k\)가 오고, <a class="ref" href="#thm-lpa-flow"></a>처럼 함수 하나의 흐름 방정식을 얻은 뒤 식 <a class="ref" href="#eq-lpa-dimensionless"></a>처럼 무차원 꼴로 옮겨 고정 함수를 찾는다. 원점 둘레에서 펴면 결합의 사슬이 되는 것, 큰 인수에서의 꼴이 차원 세기로 정해지는 것, 그리고 7절의 셈(매끄러움의 조건과 미분 방정식의 차수를 견주어 풀이가 띄엄띄엄 있는지 보는 것)이 그대로 옮겨 간다. 4절의 스펙트럼 읽기는 관련 방향의 수, 곧 자외 임계면의 차원을 세는 일이 된다.</p></div>
   </section>
 
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. \(U_k'\)의 프라임은 무엇에 대한 미분이고, \(N = 1\)에서 \(V_k''(\phi)\)와 같은 것은?</p><div class="opts">
+        <button class="opt">\(\phi\) 미분, \(U_k''\)</button>
+        <button class="opt" data-correct>\(\rho\) 미분, \(U_k' + 2\rho U_k''\)</button>
+        <button class="opt">\(\rho\) 미분, \(U_k'\)</button>
+      </div><div class="quiz-exp">\(\rho = \tfrac12\phi^2\)이므로 \(V' = \phi U'\), \(V'' = U' + \phi^2U'' = U' + 2\rho U''\)이다. 반지름 모드의 질량 제곱이다.</div></div>
+      <div class="quiz-q"><p>2. \(\rho \gt 0\)에서 \(N = 4\)의 LPA 흐름에 \(k^2 + U_k'\)을 분모로 가진 항은 몇 개인가?</p><div class="opts">
+        <button class="opt">1개</button>
+        <button class="opt" data-correct>3개</button>
+        <button class="opt">4개</button>
+      </div><div class="quiz-exp">골드스톤 모드가 \(N - 1 = 3\)개이고 반지름 모드가 1개다. \(\rho = 0\)에서는 네 개가 모두 같아진다.</div></div>
+      <div class="quiz-q"><p>3. 무차원 흐름의 \(-d\,u + (d - 2)\tilde\rho\,u'\)은 어디에서 오는가?</p><div class="opts">
+        <button class="opt">골드스톤 모드의 요동</button>
+        <button class="opt" data-correct>\(U\)와 \(\rho\)를 \(k\)의 거듭제곱으로 나눈 것(차원)</button>
+        <button class="opt">조절 함수의 모양</button>
+      </div><div class="quiz-exp">요동이 없어도 있는 항이다. 이 둘만 있으면 차원이 있는 결합이 멈춘 채 무차원 결합이 \(k^{n(d-2)-d}\)로 바뀐다.</div></div>
+      <div class="quiz-q"><p>4. \(d = 3\)의 가우스 고정점에서 \(\tilde\rho^3\)(\(\phi^6\)) 방향의 \(\theta\)는?</p><div class="opts">
+        <button class="opt">\(1\)</button>
+        <button class="opt" data-correct>\(0\)</button>
+        <button class="opt">\(-1\)</button>
+      </div><div class="quiz-exp">\(\theta_n = d - n(d - 2) = 3 - n\)이므로 \(n = 3\)에서 0이다. 한계 결합이다. \(d\)가 3 아래로 내려가면 관련 방향이 되고 새 고정점이 갈라져 나온다.</div></div>
+      <div class="quiz-q"><p>5. \(d = 4\)의 \(\partial_t\lambda_2 = (N + 8)\lambda_2^2/(16\pi^2)\)이 조절 함수에 기대지 않는 까닭은?</p><div class="opts">
+        <button class="opt">LPA가 \(d = 4\)에서 정확해서</button>
+        <button class="opt" data-correct>\(l_2^4(0) = 1\)이 모양 함수와 무관한 전미분의 적분이어서</button>
+        <button class="opt">리팀 조절 함수를 골랐기 때문에</button>
+      </div><div class="quiz-exp">\(l_n^{2n}(0) = 1\)이다. 질량의 흐름에 드는 \(l_1^4(0)\)은 리팀에서 \(\tfrac12\), 지수형에서 1로 다르다.</div></div>
+      <div class="quiz-q"><p>6. 원점에서 매끄러운 고정점 방정식의 풀이가 대부분의 \(\sigma = u'(0)\)에서 겪는 일은?</p><div class="opts">
+        <button class="opt">가우스 고정점으로 돌아간다</button>
+        <button class="opt">\(\tilde\rho \to \infty\)까지 이어지되 \(A\)가 달라진다</button>
+        <button class="opt" data-correct>유한한 \(\tilde\rho\)에서 특이점에 닿아 끝난다</button>
+      </div><div class="quiz-exp">원점의 조건과 큰 장의 조건이 상수를 하나씩 써서 자유로운 상수가 남지 않는다. 특별한 \(\sigma_*\)에서만 끝없이 이어진다.</div></div>
     </div>
   </section>
 
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+    <div class="prob" id="prob-lpa-one-dimension" data-level="1"><p>(가) 식 <a class="ref" href="#eq-lpa-flow-n1"></a>에 \(d = 1\)을 넣어 <a href="../../qm-grad/chapters/ch20.html#eq-lpa-flow-litim">양자역학 20장의 LPA 흐름</a>(\(\hbar = 1\))이 됨을 보여라. (나) \(V_k = E_k + \tfrac12\omega_k^2\phi^2 + \tfrac{\lambda_k}{24}\phi^4 + \tfrac{\kappa_k}{720}\phi^6\)을 넣어 \(\partial_k\omega_k^2\)과 \(\partial_k\lambda_k\)를 구하고 <a href="../../qm-grad/chapters/ch20.html#eq-lpa-polynomial-flows">그 장의 다항식 흐름</a>과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(C_1 = \tfrac1\pi\)이므로 \(\partial_tV_k = \tfrac1\pi k^3/(k^2 + V_k'')\)이고 \(\partial_t = k\,\partial_k\)로 나누면 \(\partial_kV_k = \tfrac1\pi k^2/(k^2 + V_k'')\)이다. (나) \(D = k^2 + \omega_k^2\), \(a = \tfrac12\lambda_k\phi^2 + \tfrac1{24}\kappa_k\phi^4\)로 두면 \(\tfrac{1}{D + a} = \tfrac1D - \tfrac{a}{D^2} + \tfrac{a^2}{D^3} - \cdots\)이다. \(\phi^2\)의 계수는 \(-\tfrac{\lambda_k}{2D^2}\), \(\phi^4\)의 계수는 \(-\tfrac{\kappa_k}{24D^2} + \tfrac{\lambda_k^2}{4D^3}\)이다. 왼쪽의 \(\tfrac12\partial_k\omega_k^2\), \(\tfrac1{24}\partial_k\lambda_k\)와 견주면</p>
+        <div class="formula">\[ \begin{aligned} \partial_k\omega_k^2 &= -\frac1\pi\,\frac{k^2\lambda_k}{D^2} \\ \partial_k\lambda_k &= \frac1\pi\Big(\frac{6k^2\lambda_k^2}{D^3} - \frac{k^2\kappa_k}{D^2}\Big) \end{aligned} \]</div>
+        <p>이고 그 장의 식과 같다. \(\phi^0\)에서는 \(\partial_kE_k = \tfrac1\pi k^2/D = \tfrac1\pi - \tfrac1\pi\omega_k^2/D\)인데, 그 장은 장과 무관한 상수 \(\tfrac1\pi\)를 뺀 것을 \(E_k\)라 불렀다(<a href="ch11.html#prob-constant-shift">11장의 연습문제</a>).</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-lpa-hessian-o3" data-level="1"><p><a class="ref" href="#calc-lpa-hessian-on"></a>을 \(N = 3\)에서 되풀이한다. \(U_k = \tfrac12(\rho - 1)^2\), \(k = 1\), 배경 \(\phi = (2, 1, 2)\)에서 (가) 헤세의 고윳값을 구하고 (나) \(d = 3\)과 \(d = 4\)의 \(\partial_tU_k\)를 구하라(리팀).</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\rho = \tfrac12(4 + 1 + 4) = 4.5\), \(U' = \rho - 1 = 3.5\), \(U'' = 1\)이다. 헤세는 \(3.5\,\delta_{ab} + \phi_a\phi_b\)이고 \(\phi_a\phi_b\)의 고윳값은 \(\phi\) 방향의 \(\phi_a\phi_a = 9\)와 수직인 두 방향의 0이다. 고윳값은 \(3.5\), \(3.5\), \(12.5\)다. 골드스톤 모드 둘과 반지름 모드 하나(\(U' + 2\rho U'' = 3.5 + 9\))다. (나) 식 <a class="ref" href="#eq-lpa-flow-litim-on"></a>에서 \(\partial_tU_k = C_d\big[\tfrac{2}{4.5} + \tfrac{1}{13.5}\big] = \tfrac{14}{27}C_d\)이다. \(d = 3\)에서 \(\tfrac{7}{81\pi^2} = 0.008756\), \(d = 4\)에서 \(\tfrac{7}{432\pi^2} = 0.001642\)다. 장이 커서 두 모드가 모두 \(k\)보다 무겁고, 본문의 손 계산(\(0.011258\))보다 흐름이 작다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-lpa-sharp-cutoff" data-level="2"><p>날카로운 자르기의 극한에서 문턱 함수는 \(l_0^d(w) = -\ln(1 + w) + \text{상수}\)다(12장). (가) LPA의 흐름 방정식을 적고 \(N = 1\)에서 <a href="../../qft/chapters/ch12.html#eq-local-potential-shell-flow">양자장론 12장의 국소 퍼텐셜 흐름</a>과 같음을 보여라. (나) \(\beta_1\)과 \(\beta_2\)를 구하라. (다) \(d = 4 - \varepsilon\)의 고정점과 \(\theta_1\)을 구해 5절의 표를 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-lpa-flow-threshold"></a>에 넣고 장과 무관한 항을 버리면 \(\partial_tU_k = -2v_dk^d\big[(N - 1)\ln(k^2 + U_k') + \ln(k^2 + U_k' + 2\rho U_k'')\big]\)이다. \(2v_d = K_d/2\)이고 \(N = 1\)에서 \(U' + 2\rho U'' = V''\)이므로 \(k\,\partial_kV_k = -\tfrac{K_d}{2}k^d\ln(k^2 + V_k'')\)이다. 그 장의 식에서 \(\Lambda\)를 \(k\)로 적은 것이다. (나) \(l_1^d = \tfrac{1}{1 + w}\), \(l_2^d = \tfrac{1}{(1 + w)^2}\)이므로 3절과 같은 미분에서</p>
+        <div class="formula">\[ \begin{aligned} \beta_1 &= -2\lambda_1 - 2v_d\,\frac{(N + 2)\lambda_2}{1 + \lambda_1} \\ \beta_2 &= (d - 4)\lambda_2 + 2v_d\,\frac{(N + 8)\lambda_2^2}{(1 + \lambda_1)^2} \\ &\phantom{{}={}} - 2v_d\,\frac{(N + 4)\lambda_3}{1 + \lambda_1} \end{aligned} \]</div>
+        <p>이다. (다) \(2v_4 = \tfrac{1}{16\pi^2}\)이므로 \(\lambda_{2*} = \tfrac{16\pi^2\varepsilon}{N + 8}\)로 리팀과 같고, \(\lambda_{1*} = -v_4(N + 2)\lambda_{2*} = -\tfrac{(N + 2)\varepsilon}{2(N + 8)}\)로 리팀의 두 배다. \(N = 1\)에서 \(-\tfrac\varepsilon6\)이고 양자장론 12장의 값이다. \(l_1^4(0)\)이 리팀에서 \(\tfrac12\), 여기서 1이기 때문이다. \(\partial\beta_1/\partial\lambda_1 = -2 + 2v_4(N + 2)\lambda_{2*} = -2 + \tfrac{N + 2}{N + 8}\varepsilon\)이어서 \(\theta_1\)은 같다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-lpa-triviality" data-level="2"><p>\(d = 4\)에서 식 <a class="ref" href="#eq-lpa-one-loop-limit"></a>의 마지막 줄을 \(\partial_t\lambda_2 = b\lambda_2^2\), \(b = \tfrac{N + 8}{16\pi^2}\)로 적는다. (가) \(\lambda_2(k)\)를 구하라. (나) \(k\)를 올릴 때 결합이 발산하는 눈금을 구하고 \(N = 1\), \(\lambda_2(k_0) = 1\)에서 값을 넣어라. (다) \(\Lambda\)에서 결합을 아무리 크게 잡아도 \(k \ll \Lambda\)에서 볼 수 있는 결합에는 위쪽 한계가 있음을 보여라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\partial_t(1/\lambda_2) = -b\)이므로 \(\lambda_2(k) = \dfrac{\lambda_2(\Lambda)}{1 + b\,\lambda_2(\Lambda)\ln(\Lambda/k)}\)이다. \(k \to 0\)에서 로그로 느리게 0으로 간다. 4절의 표에서 \(\theta_2 = 0\)이던 한계 결합이 실제로는 무관한 쪽이다. (나) 같은 식을 \(k_0\)에서 위로 쓰면 분모가 \(1 - b\lambda_2(k_0)\ln(k/k_0)\)이고 \(k = k_0\,e^{1/(b\lambda_2(k_0))}\)에서 0이 된다. \(N = 1\)에서 \(b = \tfrac{9}{16\pi^2} = 0.05699\)이고 \(1/b = 17.55\)이므로 \(k \approx 4\times10^7k_0\)다. 양자장론 책의 결합으로는 \(\lambda = 3\)이고 \(1/b\lambda_2 = 16\pi^2/(3\lambda)\)로 같은 식이다. (다) \(\lambda_2(\Lambda) \to \infty\)에서 \(\lambda_2(k) \to \tfrac{1}{b\ln(\Lambda/k)}\)이다. \(\Lambda \to \infty\)로 보내면 이 한계가 0이 된다. 자외선 쪽에 가우스 고정점밖에 없는 이론은 자르는 눈금을 없애면 자유장이 된다는 것이 자명성이다. 다만 결합이 커진 곳에서는 \(\lambda_2^2\)까지의 식도 LPA도 믿을 수 없으므로 이 계산은 귀띔일 뿐이고, 다른 고정점이 없다는 것은 따로 보여야 한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-multicritical-dimensions" data-level="2"><p>(가) 가우스 고정점에서 \(\tilde\rho^n\) 방향이 한계 결합이 되는 차원 \(d_n\)을 구하고 \(n = 2, \ldots, 6\)에서 값을 적어라. (나) \(d = 2.5\)에서 상수를 뺀 관련 방향이 몇 개인지 <a class="ref" href="#code-gaussian-eigenperturbations"></a>의 출력에서 확인하라. (다) \(d\)가 \(d_n\)을 아래로 지날 때마다 고정점이 하나씩 갈라져 나온다고 하면 \(d = 2.6\)에는 가우스 고정점 말고 고정점이 몇 개 있고, 저마다 관련 방향이 몇 개인가? (→ 16장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(d - n(d - 2) = 0\)에서 \(d_n = \tfrac{2n}{n - 1}\)이다. \(4\), \(3\), \(\tfrac83 = 2.667\), \(2.5\), \(2.4\)다. (나) 출력의 \(d = 2.5\) 줄은 \(2.5, 2, 1.5, 1, 0.5, 0\)이다. 상수를 빼면 관련 방향이 넷(\(n = 1, \ldots, 4\))이고 \(n = 5\)가 한계다. (다) \(2.6\)은 \(d_4 = 2.667\)과 \(d_5 = 2.5\) 사이이므로 \(n = 2, 3, 4\)에서 갈라져 나온 셋이 있다. \(n\)번째 고정점은 \(\tilde\rho^n\) 방향이 관련에서 무관으로 바뀐 것이므로(5절에서 \(n = 2\)가 그랬다) 그 아래의 \(n - 1\)개가 관련 방향으로 남는다. 윌슨-피셔 고정점은 1개, 삼중 임계점은 2개, 그다음은 3개다. 매개변수를 \(n - 1\)개 맞추어야 닿는 다중 임계점이다. 7절의 말로는 \(\sigma\)를 훑을 때 \(\tilde\rho_c\)가 솟는 곳이 셋 더 생긴다는 뜻이고, 다항식 절단에서 이들을 가짜 고정점과 가려내는 일이 16장에 있다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-lpa-eta-zero" data-level="2"><p>(가) LPA의 두 점 함수 \(\Gamma_k^{(2)}\)의 흐름을 \(\rho = 0\)에서 생각하자. 오른쪽에 들어오는 고리는 네 점 꼭짓점 하나가 달린 것뿐이다. 그 고리가 바깥 운동량 \(p\)에 기대지 않음을 보이고 \(\eta = 0\)과 잇대어 설명하라. (나) \(\rho \ne 0\)에서는 무엇이 달라지는가? (다) \(\nu = 0.6496\), \(\eta = 0\)을 눈금 관계에 넣어 \(\gamma\), \(\beta\), \(\delta\), \(\alpha\)를 구하고 가장 정밀한 값(\(\nu = 0.62997\), \(\eta = 0.03630\))에서 얻는 값과 견주어라. (→ 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) LPA의 네 점 꼭짓점은 \(U_k\)의 미분이어서 운동량에 기대지 않는다. 고리의 운동량은 \(p\)와 무관하게 돌고, 고리는 \(p^0\)의 항, 곧 질량의 흐름만 준다. \(p^2\)의 계수 \(Z_k\)는 흐르지 않으므로 \(\eta = -\partial_t\ln Z_k = 0\)이다. \(\rho = 0\)에서는 \(Z_k\)를 풀어 주어도 꼭짓점이 운동량에 기대지 않는 한 \(\eta = 0\)이다. (나) 배경이 있으면 세 점 꼭짓점 \(\propto \sqrt{2\rho}\,U_k''\)이 생기고, 그것이 둘 달린 고리에서는 안쪽 전파 함수 하나가 \(q + p\)를 나른다. 그 고리의 \(p^2\) 계수가 \(Z_k\)를 흐르게 한다. \(\eta \propto \kappa\lambda_2^2\)의 꼴이고, LPA는 이것을 계산할 수 있는데도 되먹이지 않은 것이다. 되먹인 것이 18장의 LPA′다(<a href="ch18.html#def-anomalous-dimension-flow">18장의 이상 차원</a>). (다) \(\gamma = \nu(2 - \eta)\), \(\beta = \tfrac\nu2(d - 2 + \eta)\), \(\delta = \tfrac{d + 2 - \eta}{d - 2 + \eta}\), \(\alpha = 2 - d\nu\)에서</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th></th><th>\(\gamma\)</th><th>\(\beta\)</th><th>\(\delta\)</th><th>\(\alpha\)</th></tr></thead>
+          <tbody>
+            <tr><td>LPA, 리팀</td><td>1.2991</td><td>0.3248</td><td>5</td><td>0.0513</td></tr>
+            <tr><td>가장 정밀한 값</td><td>1.2371</td><td>0.3264</td><td>4.790</td><td>0.1101</td></tr>
+          </tbody>
+        </table></div>
+        <p>이다(\(d = 3\), \(N = 1\)). \(\beta\)는 0.5% 안에서 맞고 \(\gamma\)는 5%, \(\alpha\)는 절반쯤 틀린다. \(\alpha\)는 \(2 - 3\nu\)로 작은 수의 차이여서 \(\nu\)의 3% 오차가 크게 불어난다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-gaussian-spectrum-regulator" data-level="2"><p>조절 함수를 정하지 않고 4절을 되풀이한다. (가) 식 <a class="ref" href="#eq-lpa-flow-threshold"></a>의 무차원 꼴을 가우스 고정점 \(u_* = 2v_dN\,l_0^d(0)/d\) 둘레에서 선형화하라. (나) \(\theta_n\)이 그대로이고 고유 함수의 인수만 바뀜을 보여라. (다) \(d = 3\)에서 지수형 조절 함수는 \(l_1^3(0) = \tfrac{\sqrt\pi}{2}\)다. \(f_1\)이 0이 되는 자리를 리팀의 것과 견주어라(\(N = 1\)).</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(l_0^d(w) \approx l_0^d(0) - l_1^d(0)\,w\)이므로 \(\partial_t\delta u = -d\,\delta u + (d - 2)\tilde\rho\,\delta u' - 2v_dl_1^d(0)\big[N\delta u' + 2\tilde\rho\,\delta u''\big]\)이다. (나) 식 <a class="ref" href="#eq-lpa-gaussian-linearized"></a>에서 \(C_d\)가 \(c \equiv 2v_dl_1^d(0)\)으로 바뀐 것뿐이다(리팀에서 \(2v_d\cdot\tfrac2d = C_d\)). \(x = \tfrac{(d - 2)\tilde\rho}{2c}\)로 두면 같은 쿠머 방정식이고 \(c\)가 식에서 사라진다. \(\theta_n = d - n(d - 2)\), \(f_n = L_n^{(N/2-1)}(x)\)다. (다) \(f_1\)은 \(\tilde\rho = \tfrac{cN}{d - 2}\)에서 0이다. \(d = 3\), \(N = 1\)에서 리팀은 \(C_3 = 0.016887\), 지수형은 \(2v_3\cdot\tfrac{\sqrt\pi}{2} = \tfrac{\sqrt\pi}{8\pi^2} = 0.022448\)이고 비는 \(\tfrac{3\sqrt\pi}{4} = 1.329\)다. \(\tilde\rho\)의 눈금을 다시 잡는 것으로 흡수되는 차이이고 \(\theta\)에는 들어가지 않는다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-large-n-general-d" data-level="3"><p>(가) 식 <a class="ref" href="#eq-large-n-fixed-function"></a>을 \(W\)의 급수로 풀어 \(z_*(W) = \sum_m\tfrac{(-1)^m(m + 1)}{d - 2 - 2m}W^m\)임을 보이고, <a href="../../math-phys-grad/chapters/ch17.html#def-hypergeometric-function">대학원 수리 17장의 초기하 함수</a>로 적어라. (나) \(d = 3\)의 닫힌 꼴에서 \(W \to \infty\)의 꼴을 구해 \(\hat u_* \approx \hat A z^3\)의 \(\hat A\)와, 이 책의 변수로 옮긴 \(A\)를 구하라. (다) 다음 항이 \(z^{-2}\)에서 시작함을 보이고 식 <a class="ref" href="#eq-fixed-function-asymptotics"></a>과 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(z_* = \sum c_mW^m\)과 \(\tfrac{1}{(1 + W)^2} = \sum(-1)^m(m + 1)W^m\)을 넣으면 \(W^m\)의 계수가 \([2m - (d - 2)]c_m + (-1)^m(m + 1) = 0\)이다. \(\tfrac{(2)_m(1 - d/2)_m}{(2 - d/2)_m\,m!} = \tfrac{(m + 1)(1 - d/2)}{m + 1 - d/2}\)이므로 \(z_* = \tfrac{1}{d - 2}\,{}_2F_1\big(2, 1 - \tfrac d2; 2 - \tfrac d2; -W\big)\)다. 급수는 \(|W| \lt 1\)에서 수렴한다. (나) \(\arctan\sqrt W = \tfrac\pi2 - W^{-1/2} + \tfrac13W^{-3/2} - \cdots\), \(\tfrac{W}{2(1 + W)} = \tfrac12 - \tfrac{1}{2W} + \cdots\)를 넣으면 상수 \(1 - \tfrac32 + \tfrac12\)과 \(W^{-1}\)의 항 \(\tfrac12 - \tfrac12\)이 지워져 \(z_* = \tfrac{3\pi}{4}\sqrt W + O(W^{-2})\)이다. \(W = \hat u' \approx \big(\tfrac{4z}{3\pi}\big)^2\)을 적분하면 \(\hat A = \tfrac{16}{27\pi^2} = 0.06004\)다. \(u = NC_3\,\hat u(\tilde\rho/NC_3)\)이므로 \(A = \hat A/(NC_3)^2 = \tfrac{64\pi^2}{3N^2}\)이다. (다) \(z = \tfrac{3\pi}{4}\sqrt W\big(1 + O(W^{-5/2})\big)\)이므로 \(W = \big(\tfrac{4z}{3\pi}\big)^2 + O(z^{-3})\)이고 \(\hat u = \hat Az^3 + O(z^{-2})\)이다. 지수 \(-2 = -\tfrac{2}{d - 2}\)가 식 <a class="ref" href="#eq-fixed-function-asymptotics"></a>의 둘째 항과 같다. 큰 \(N\)에서 그 식의 괄호는 \(N\)이 되어 \(B = \tfrac{C_3N}{15A}\)다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-epsilon-limit" data-level="2"><p>[코드] <a class="ref" href="#code-gaussian-eigenperturbations"></a>의 <code>beta</code>와 <code>stability</code>로 \(d = 4 - \varepsilon\)의 윌슨-피셔 고정점을 찾아 5절의 표를 만들어라(\(\tilde\rho^6\)까지의 원점 절단). \(N = 2\), \(4\)에서도 \(\varepsilon = 0.001\)의 값이 식 <a class="ref" href="#eq-lpa-epsilon-limit"></a>에 닿는지 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>단계 ⑤와 ⑦이다. 뉴턴 방법의 출발점으로 \(\varepsilon\) 1차의 손 계산 값을 쓴다. 코드의 <code>g[n]</code>은 \(\tilde\rho^n\)의 계수이므로 \(\lambda_n = n!\,g_n\)이다. 차분의 폭은 \(10^{-7}\)이다.</p>
+<pre><code class="language-python">import numpy as np
+from math import gamma, pi
+
+def Cd(d):
+    return 1/((4*pi)**(d/2)*gamma(d/2 + 1))
+
+def inv_series(a):
+    b = np.zeros(len(a)); b[0] = 1/a[0]
+    for n in range(1, len(a)):
+        b[n] = -(a[1:n+1]@b[n-1::-1])/a[0]
+    return b
+
+def beta(g, d, N):                       # g[n] = lambda_n/n!
+    n = np.arange(len(g)); one = np.eye(len(g))[0]
+    u1 = np.append((n*g)[1:], 0.0)
+    ru2 = np.append(((n-1)*n*g)[1:], 0.0)
+    return (-d*g + (d-2)*n*g + Cd(d)*((N-1)*inv_series(one + u1)
+                                      + inv_series(one + u1 + 2*ru2)))
+
+def stability(g, d, N, h=1e-7):
+    B = np.zeros((len(g), len(g)))
+    for j in range(len(g)):
+        e = np.zeros(len(g)); e[j] = h
+        B[:, j] = (beta(g + e, d, N) - beta(g - e, d, N))/(2*h)
+    return B
+
+def wilson_fisher(eps, N, M=6):
+    d = 4 - eps
+    g = np.zeros(M + 1)                  # 출발점: eps 1차의 손 계산 값
+    g[0], g[1] = Cd(d)*N/d, -(N + 2)*eps/(4*(N + 8))
+    g[2] = 8*pi**2*eps/(N + 8)
+    for _ in range(30):                  # 뉴턴 방법
+        g = g - np.linalg.solve(stability(g, d, N), beta(g, d, N))
+    assert np.abs(beta(g, d, N)).max() &lt; 1e-13
+    th = np.sort(-np.linalg.eigvals(stability(g, d, N)).real)[::-1]
+    assert abs(th[0] - d) &lt; 1e-6 and th[2] &lt; 0    # 관련 방향은 하나
+    return 2*g[2]/(16*pi**2*eps), g[1]/eps, (2 - th[1])/eps, -th[2]/eps
+
+print(" N    eps   l2/(16pi^2 eps)  l1/eps  (2-th1)/eps  omega/eps")
+for N, eps in ((1, 0.1), (1, 0.01), (1, 0.001), (2, 0.001), (4, 0.001)):
+    r = wilson_fisher(eps, N)
+    print("%2d  %5.3f      %.5f     %.5f    %.5f     %.4f"
+          % (N, eps, *r))
+    hand = (1/(N + 8), -(N + 2)/(4*(N + 8)), (N + 2)/(N + 8), 1)
+    if eps == 0.001:                     # 검산: 표준 점검 (라)
+        assert np.allclose(r, hand, rtol=2e-3)</code></pre>
+<pre class="code-out"><code> N    eps   l2/(16pi^2 eps)  l1/eps  (2-th1)/eps  omega/eps
+ 1  0.100      0.10227     -0.09283    0.34851     0.9204
+ 1  0.010      0.11029     -0.08430    0.33498     0.9903
+ 1  0.001      0.11103     -0.08343    0.33350     0.9990
+ 2  0.001      0.09992     -0.10012    0.40020     0.9990
+ 4  0.001      0.08326     -0.12514    0.50025     0.9991</code></pre>
+        <p>\(N = 1\)의 세 줄이 5절의 표다. 손 계산 값은 \(N = 2\)에서 \(0.1\), \(-0.1\), \(0.4\), 1이고 \(N = 4\)에서 \(0.08333\), \(-0.125\), \(0.5\), 1이다. \(\varepsilon = 0.001\)에서 모두 \(10^{-3}\)의 상대 오차 안에 있고, 남은 차이는 \(\varepsilon\)에 비례해 준다. \(\varepsilon = 0.1\)에서 이미 \(\omega/\varepsilon\)이 8% 어긋나는 것은 \(\varepsilon^2\)의 항이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-large-n-flow" data-level="3"><p>[코드] \(d = 3\), 큰 \(N\)에서 식 <a class="ref" href="#eq-lpa-large-n-initial-value"></a>을 쓴다. 단위는 \(\Lambda = 1\), \(\rho\)는 \(NC_3\Lambda\)다. (가) \(U_\Lambda' = 0.4(\rho - 2)\)에서 \(k = 0.6, 0.3, 0.1, 0.02\)의 \(U_k'(0)/k^2\)과 \(U_k'(0.5)/k^2\)을 구하고 식 <a class="ref" href="#eq-lpa-flat-region-on"></a>와 견주어라. (나) \(U_\Lambda' = 0.4(\rho - 1 + \delta)\)로 대칭 상 쪽에서 출발해 \(k \to 0\)의 \(m^2 = U_0'(0)\)을 \(\delta = 10^{-1}, \ldots, 10^{-4}\)에서 구하고 \(\nu\)를 읽어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>단계 ⑥과 ⑦이다. 편미분 방정식을 풀지 않고, 주어진 \(\rho\)에서 \(\rho(x, k) = \rho\)를 \(x\)에 대해 푼다. (나)에서는 \(x \gt 0\)을 고정하고 \(k \to 0\)으로 보내면 \(k\,z_*(x/k^2) \to \tfrac{3\pi}{4}\sqrt x\)임을 쓴다.</p>
+<pre><code class="language-python">import numpy as np
+from scipy.optimize import brentq
+
+# d = 3, N -&gt; 무한대, LPA, 리팀. 단위: Lambda = 1, rho는 N C_3 Lambda
+def zstar(W):
+    s = np.sqrt(abs(W))
+    if W &gt;= 0:
+        return 1 + 1.5*s*np.arctan(s) + W/(2*(1 + W))
+    return 1 - 1.5*s*np.arctanh(s) - s*s/(2*(1 - s*s))
+
+def rho_of_x(x, k, rho1, lam):
+    """U_k'(rho) = x 인 rho. 출발점은 U' = lam (rho - rho1)"""
+    return rho1 + x/lam + k*zstar(x/k**2) - zstar(x)
+
+def uprime(rho, k, rho1, lam):
+    f = lambda x: rho_of_x(x, k, rho1, lam) - rho
+    return brentq(f, -k*k*(1 - 1e-13), 50.0, xtol=1e-16)
+
+# (가) 깨진 상: rho1 = 2, lam = 0.4. 최솟값은 rho_0(k) = 1 + k
+print("   k    U'(0)/k^2  U'(0.5)/k^2   근사    최솟값")
+for k in (1.0, 0.6, 0.3, 0.1, 0.02):
+    a, b = uprime(0, k, 2, 0.4)/k**2, uprime(0.5, k, 2, 0.4)/k**2
+    assert -1 &lt; a &lt; b &lt; 0                        # 볼록성 한계
+    assert abs(uprime(1 + k, k, 2, 0.4)) &lt; 1e-12
+    print("%5.2f   %.5f   %.5f   %.5f   %.2f"
+          % (k, a, b, -1 + k/(2*(0.5 + k)), 1 + k))
+
+# (나) 대칭 상: rho1 = 1 - delta. k -&gt; 0 에서 k z*(x/k^2) -&gt; (3 pi/4) sqrt x
+def mass2(delta, lam=0.4):
+    f = lambda x: 1 - delta + x/lam + 0.75*np.pi*np.sqrt(x) - zstar(x)
+    return brentq(f, 1e-30, 1.0, xtol=1e-30)
+
+dl = np.array([1e-1, 1e-2, 1e-3, 1e-4])
+m2 = np.array([mass2(x) for x in dl])
+slope = np.diff(np.log(m2))/np.diff(np.log(dl))
+print("delta:", " ".join("%.0e" % x for x in dl))
+print("m^2  :", " ".join("%.4e" % x for x in m2))
+print("기울기:", " ".join("%.4f" % s for s in slope), "-&gt; 2 nu = 2")
+print("m/delta = %.5f   4/(3 pi) = %.5f" % (np.sqrt(m2[-1])/dl[-1],
+                                           4/(3*np.pi)))
+assert abs(slope[-1] - 2) &lt; 1e-3                 # 검산: 표준 점검 (마)</code></pre>
+<pre class="code-out"><code>   k    U'(0)/k^2  U'(0.5)/k^2   근사    최솟값
+ 1.00   -0.80000   -0.60000   -0.66667   2.00
+ 0.60   -0.68917   -0.56421   -0.72727   1.60
+ 0.30   -0.81569   -0.68780   -0.81250   1.30
+ 0.10   -0.94058   -0.87679   -0.91667   1.10
+ 0.02   -0.98938   -0.97792   -0.98077   1.02
+delta: 1e-01 1e-02 1e-03 1e-04
+m^2  : 1.7694e-03 1.7980e-05 1.8009e-07 1.8012e-09
+기울기: 1.9930 1.9993 1.9999 -&gt; 2 nu = 2
+m/delta = 0.42441   4/(3 pi) = 0.42441</code></pre>
+        <p>(가) 두 자리 모두 \(-1\)과 0 사이에 있고 \(k\)가 줄수록 \(-1\)에 다가간다. 볼록성 한계를 지킨 채 평평해진다. 근사 열은 \(\rho = 0.5\)에서 \(-1 + \tfrac{k}{2(\rho_0(k) - 0.5)}\)이다. \(k = 0.02\)에서 \(1 + U'/k^2\)이 \(0.0221\)과 \(0.0192\)로 13% 다르다. \(z_*\)의 \(W \to -1\) 꼴에서 \(-\tfrac{1}{2(1 + W)}\) 다음 항이 \(\tfrac34\ln(1 + W)\)이어서 보정이 로그로만 작기 때문이다. (나) 기울기가 2로 가므로 \(m^2 \propto \delta^{2\nu}\)에서 \(\nu = 1\)이다. 작은 \(\delta\)에서 \(z_*(x) \approx 1\)이므로 \(\tfrac{3\pi}{4}m = \delta\)이고, 마지막 줄이 그 계수다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-fixed-function-origin-series" data-level="3"><p>(가) 식 <a class="ref" href="#eq-lpa-beta-origin"></a>의 \(\beta_2 = 0\)에서 \(u_*'''(0) = \lambda_3\)을 \(\sigma\)로 적어라. (나) \(d = 3\), \(N = 1\), \(\sigma_* = -0.18606\)에서 \(u_*(0)\), \(\lambda_2\), \(\lambda_3\)을 구하라. (다) 이 세 계수로 \(u_*'(\kappa_*)\)과 \(u_*''(\kappa_*)\)을 어림해 7절의 표와 견주어라. (라) 급수만으로는 \(\sigma_*\)를 정할 수 없는 까닭을 말하라. (→ 17장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\lambda_3 = \dfrac{(1 + \sigma)^2}{C_d(N + 4)}\Big[(d - 4)\lambda_2 + \dfrac{2C_d(N + 8)\lambda_2^2}{(1 + \sigma)^3}\Big]\)이고 \(\lambda_2\)는 식 <a class="ref" href="#eq-fixed-function-origin"></a>다. (나) \(u_*(0) = \tfrac{C_3}{3(1 + \sigma_*)} = 0.0069157\), \(\lambda_2 = -\tfrac{2\sigma_*(1 + \sigma_*)^2}{3C_3} = 4.8663\), \(\lambda_3 = \tfrac{(1 + \sigma_*)^2}{5C_3}\big[-\lambda_2 + \tfrac{18C_3\lambda_2^2}{(1 + \sigma_*)^3}\big] = 66.56\)이다. (다) \(\kappa_* = 0.030648\)에서 \(\sigma_* + \lambda_2\kappa_* + \tfrac12\lambda_3\kappa_*^2 = -0.1861 + 0.1491 + 0.0313 = -0.0057\)이고 \(\lambda_2 + \lambda_3\kappa_* = 6.91\)이다. 정확한 값은 0과 \(7.47\)이다. 세 항으로도 최솟값의 자리가 대략 맞고, 남은 차이는 \(\lambda_4\)부터의 몫이다. (라) 어느 \(\sigma\)에서든 점화식은 모든 계수를 준다. 급수는 원점 근처의 풀이일 뿐이고, 그 풀이가 무한대까지 이어지는지는 급수의 계수에 적혀 있지 않다. 다항식 절단은 \(\lambda_{M+1} = 0\)이라는 조건으로 \(\sigma\)를 고르는데, 그렇게 고른 값 가운데 어느 것이 \(M \to \infty\)에서 \(\sigma_*\)로 가는지는 16장의 문제다. 17장의 사격법은 큰 장의 조건을 직접 써서 \(\sigma_*\)를 정한다.</p>
+      </details>
     </div>
   </section>
 </main>

@@ -11,8 +11,9 @@
 ## 1. 지금 어디인가
 
 - **기획을 마쳤습니다**(2027-01-02). 만든 것은 `GUIDE.md`, `AGENTS.md`, 이 파일, 책 홈 `index.html`, `data/books.js`의 `frg` 항목(책 `status: "writing"`, 목차와 장별 `level`), 빈 장 `chapters/ch01.html`~`ch22.html`입니다.
-- **모든 장이 `"slot"`입니다.** 본문은 한 장도 없습니다.
-- 기획 파일은 커밋하지 않았습니다. 메인 세션이 사용자의 지시에 따라 커밋합니다.
+- **1·2·10·11장이 `draft`이고, 12·15장은 집필이 끝나 검토를 기다립니다**(2027-01-02). 검토 지시는 3절의 4번을 따릅니다.
+- 사용자(2027-01-02 22:44 한국 시간): Fable 주간 사용량 96%. Fable 한도에 걸리면 멈추고 사용자에게 알립니다.
+- 코드 점검은 `books/qft/codecheck.py`를 numpy·scipy·sympy·mpmath가 있는 Python으로 돌립니다.
 - 책 홈은 스크립트로 태그 짝과 링크 대상만 확인했습니다. 브라우저 렌더링(KaTeX, 375px, 다크 모드)은 메인 세션이 확인합니다.
 
 ### 사용자가 정한 것
@@ -59,14 +60,14 @@ GUIDE에는 그 자리에 "확인 필요", ☆, "문헌"으로 표시했습니�
 
 | 장 | 제목 | 묶음 | 집필 | 검토 | 상태 |
 |---|---|---|---|---|---|
-| 01 | 통계역학 속성 | 1 | opus/xhigh | fable/high | — |
-| 02 | 격자 모형과 상전이 | 1 | opus/xhigh | fable/high | — |
-| 10 | 평균 유효 작용 Γ_k | 1 | fable/high | fable/xhigh | — |
-| 11 | Wetterich 방정식 | 1 | fable/high | fable/xhigh | — |
+| 01 | 통계역학 속성 | 1 | opus/xhigh | fable/high | draft |
+| 02 | 격자 모형과 상전이 | 1 | opus/xhigh | fable/high | draft |
+| 10 | 평균 유효 작용 Γ_k | 1 | fable/high | fable/xhigh | draft |
+| 11 | Wetterich 방정식 | 1 | fable/high | fable/xhigh | draft |
 | 03 | 평균장과 란다우 이론 | 2 | opus/xhigh | fable/high | — |
 | 04 | 임계 현상과 보편성 | 2 | opus/xhigh | fable/high | — |
-| 12 | 조절 함수 | 2 | fable/high | fable/xhigh | — |
-| 15 | 국소 퍼텐셜 근사 | 2 | fable/high | fable/xhigh | — |
+| 12 | 조절 함수 | 2 | fable/high | fable/xhigh | 집필 끝 |
+| 15 | 국소 퍼텐셜 근사 | 2 | fable/high | fable/xhigh | 집필 끝 |
 | 05 | 장론으로서의 통계역학 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 06 | 윌슨의 재규격화군 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 13 | 손 계산에서 코드로 | 3 | fable/high | fable/xhigh | — |
