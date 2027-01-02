@@ -10,18 +10,20 @@
 ## 1. 지금 어디인가
 
 - **기획과 1장(기준 장)이 끝났습니다**(2027-01-01). 1장은 집필, 검토(치명 0, 중요 8, 사소 16), 반영, 화면 점검까지 마쳤고 `books.js`에서 `draft`입니다. **사용자가 확인했습니다**(2027-01-01). 사이트에 올렸습니다.
-- `data/books.js` 항목, 장 파일 15개(2~15장은 빈 틀), 책 홈을 준비했습니다. 책 `status`는 `"writing"`입니다.
+- **15개 장 모두 초안, 검토, 반영, 화면 점검까지 끝나 사이트에 올렸습니다**(2027-01-01). 사용자가 읽고 `done`으로 올리는 일이 남았습니다.
+- `data/books.js` 항목, 장 파일 15개(아직 쓰지 않은 장은 빈 틀), 책 홈을 준비했습니다. 책 `status`는 `"writing"`입니다.
 - 브라우저의 "실행" 단추(Pyodide)는 CDN이 막힌 컨테이너라 눌러 보지 못했습니다. 로컬 Python 3.13, NumPy 2.6에서는 출력이 같습니다.
 
 ### 다음에 할 일
 
-1. 묶음 1(2장)부터 차례로(GUIDE 10-3절).
+1. 사용자가 읽고 고칠 점을 알려 주면 그 장에 반영합니다.
 2. 실험 `oblique-axes`를 만듭니다(GUIDE 7절의 명세, opus/high).
+
+- **중지 기준(사용자, 2027-01-01)**: 주간 토큰 사용률이 80%가 되면 집필을 멈추고 그때까지 완성된 것까지만 커밋합니다.
 
 ### 사용자가 정할 것
 
 - **de Sitter의 한글 표기**: GUIDE는 대학원 수리 8장을 따라 "더시터르"로 정했습니다. "드 지터"를 원하면 GUIDE 5-9절과 대학원 수리 8장의 콜아웃을 함께 바꿉니다.
-- **2~6장의 묶음**: 하나씩(아홉 묶음) 또는 {03, 04}, {05, 06}을 함께(일곱 묶음).
 
 ### 기획 때 확인하지 못한 것
 
@@ -40,20 +42,20 @@ GUIDE 9절 첫머리의 "확인 필요로 남은 것" (가)~(타)입니다. 특�
 | 장 | 제목 | 묶음 | 집필 | 검토 | 상태 |
 |---|---|---|---|---|---|
 | 01 | 지수의 위와 아래 | 0 (기준) | opus/xhigh | fable/high | draft (146KB, 8절) |
-| 02 | 시공간과 로런츠 대칭 | 1 | opus/xhigh | fable/high | — |
-| 03 | 등가 원리 | 2 | opus/xhigh | fable/high | — |
-| 04 | 계량과 공변 미분 | 3 | opus/xhigh | fable/high | — |
-| 05 | 곡률 | 4 | opus/xhigh | fable/high | — |
-| 06 | 아인슈타인 방정식 | 5 | opus/xhigh | fable/high | — |
-| 07 | 아인슈타인-힐베르트 작용 | 6 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 09 | 슈바르츠실트 해 | 6 | opus/xhigh | fable/high | — |
-| 11 | 우주론 | 6 | opus/xhigh | fable/high | — |
-| 08 | 사다리꼴 형식과 스피너 | 7 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 10 | 블랙홀 입문 | 7 | opus/xhigh | fable/high | — |
-| 12 | 선형 중력 | 7 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 15 | ADM 형식 | 7 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 13 | 중력파 | 8 | opus/xhigh | fable/high | — |
-| 14 | 배경 위의 섭동 전개 | 8 | opus/xhigh | fable/xhigh (유도 중심) | — |
+| 02 | 시공간과 로런츠 대칭 | 1 | opus/xhigh | fable/high | draft (147KB, 8절) |
+| 03 | 등가 원리 | 2 | opus/xhigh | fable/high | draft (152KB) |
+| 04 | 계량과 공변 미분 | 3 | opus/xhigh | fable/high | draft (151KB) |
+| 05 | 곡률 | 4 | opus/xhigh | fable/high | draft (149KB) |
+| 06 | 아인슈타인 방정식 | 5 | opus/xhigh | fable/high | draft (158KB) |
+| 07 | 아인슈타인-힐베르트 작용 | 6 | opus/xhigh | fable/xhigh (유도 중심) | draft (156KB) |
+| 09 | 슈바르츠실트 해 | 6 | opus/xhigh | fable/high | draft (148KB) |
+| 11 | 우주론 | 6 | opus/xhigh | fable/high | draft (150KB) |
+| 08 | 사다리꼴 형식과 스피너 | 7 | opus/xhigh | fable/xhigh (유도 중심) | draft (151KB) |
+| 10 | 블랙홀 입문 | 7 | opus/xhigh | fable/high | draft (160KB) |
+| 12 | 선형 중력 | 7 | opus/xhigh | fable/xhigh (유도 중심) | draft (162KB) |
+| 15 | ADM 형식 | 7 | opus/xhigh | fable/xhigh (유도 중심) | draft (162KB) |
+| 13 | 중력파 | 8 | opus/xhigh | fable/high | draft (153KB) |
+| 14 | 배경 위의 섭동 전개 | 8 | opus/xhigh | fable/xhigh (유도 중심) | draft (168KB) |
 
 - 집필(opus)은 동시에 최대 4개, 검토(fable)는 동시에 최대 2개입니다. `max` effort는 쓰지 않습니다.
 - 묶음의 선수 관계는 GUIDE 10-3절에 있습니다. **7장이 GUIDE 5-1절과 다른 부호를 얻으면 8·12·14·15장을 시작하지 않습니다.** 14장이 5-7절과 다른 계수를 얻으면 멈추고 메인 세션이 확인합니다.

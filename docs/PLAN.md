@@ -147,11 +147,17 @@ window.ALBUMS = [
 - [ ] `relativity` (L4): 같은 절차. 장별 진행은 [books/relativity/PROGRESS.md](../books/relativity/PROGRESS.md)
   - [x] 기획: GUIDE.md, 절 목록, 참고서 판 확인 (2027-01-01)
   - [x] 1장(기준 장) → 사용자 확인 (2027-01-01)
-  - [ ] 묶음 1~8: 2~15장
-- [ ] `qft` (L4)
+  - [x] 묶음 1~8: 2~15장 초안, 검토, 반영 (2027-01-01)
+  - [ ] 사용자가 읽고 `done`으로 올리기
+- [ ] `qft` (L4): 같은 절차. 장별 진행은 [books/qft/PROGRESS.md](../books/qft/PROGRESS.md)
+  - [x] 기획: GUIDE.md, 절 목록, 부호 확인 (2027-01-01)
+  - [x] 1~21장 초안, 검토, 반영 (2027-01-02)
+  - [ ] 사용자가 읽고 `done`으로 올리기
 - [ ] `frg` (L5): 기획 fable/xhigh, 집필 fable/high(최근 연구 장은 fable/xhigh), 검토 fable/xhigh
 - [ ] `asymptotic-safety` (L5): `frg`와 같은 배정
 - [ ] 선택: `cm-grad`, `black-holes`
+  - `cm-grad`: 13장 모두 초안과 검토를 마치고 멈춤(2027-01-01, 사용자 결정). 남은 일은 [books/cm-grad/PROGRESS.md](../books/cm-grad/PROGRESS.md)
+  - `black-holes`: 기획과 3·5·8장 초안까지 끝내고 멈춤(2027-01-01, 사용자 결정). 이어 쓸 때는 [books/black-holes/PROGRESS.md](../books/black-holes/PROGRESS.md)
 - [x] 엔진(2026-12-24 완료): 계산 트랙 부품. 손 계산 상자와 코드 상자, Pyodide 실행기(CDN 버전 고정), 내려받는 `.py` 파일의 자리. 처음 쓰는 책(`qm-grad` 20장 또는 `math-phys-grad` 5부)을 쓰기 전에 만듭니다. 여러 파일에 걸친 구조 변경이면 opus/high
 - [ ] 각 책 GUIDE.md 첫머리에 "이 책이 전제하는 것" 표를 둡니다
 - [ ] 정식 기획 전에 참고서의 판과 연도를 확인합니다

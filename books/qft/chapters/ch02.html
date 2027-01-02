@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 로런츠 군의 표현과 장 · 지식따개</title>
+<meta name="description" content="로런츠 군의 표현 (A, B)로 장의 목록을 만들고, 바일·디랙·마요라나·벡터 장의 라그랑지안과 이산 대칭, 위그너 분류까지 손 계산과 코드로 확인한다.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<link rel="stylesheet" href="../../../assets/css/book.css">
+<script defer src="../../../data/site.js"></script>
+<script defer src="../../../data/books.js"></script>
+<script defer src="../../../assets/js/viz.js"></script>
+<script defer src="../../../assets/js/core.js"></script>
+<script defer src="../../../assets/js/lab.js"></script>
+<script defer src="../../../assets/sims/dl.js"></script>
+<script defer src="../../../assets/sims/ts.js"></script>
+<script defer src="../../../assets/sims/phys.js"></script>
+<script defer src="../../../assets/sims/math.js"></script>
+<script defer src="../../../assets/js/widgets.js"></script>
+<script defer src="../../../assets/js/book.js"></script>
+</head>
+<body data-root="../../../" data-book="qft" data-field="phys" data-chapter="ch02">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">02</span></div>
+    <h1 data-fill="chapter-title">로런츠 군의 표현과 장</h1>
+    <p class="lead">전자와 빛을 장으로 쓰려면 성분이 여러 개인 장이 필요한데, 그 성분을 아무렇게나 묶을 수는 없다. 이 장은 로런츠 군의 표현 \((A, B)\)로 허용되는 장의 목록을 만들고, 목록의 낮은 줄에서 바일장, 디랙장, 마요라나장, 벡터장의 라그랑지안을 하나씩 쓴다. 끝에서는 장과 입자의 스핀이 같은 말이 아님을 보이고 둘을 잇는 규칙을 계산한다.</p>
+    <ul class="objectives">
+      <li>장의 변환 규칙에서 생성자의 교환 관계를 유도하고, \((A, B)\) 표현의 차원과 스핀 함량을 셀 수 있다.</li>
+      <li>바일 스피너로 로런츠 불변량을 만들고, 부스트에서 그 값이 그대로인지 손으로 확인할 수 있다.</li>
+      <li>주어진 장으로 쓸 수 있는 질량 항과 운동 항을 모두 찾고, 부호와 에르미트성과 전하로 걸러 낼 수 있다.</li>
+      <li>디랙장의 쌍선형 16개가 로런츠 변환과 \(\mathcal C, \mathcal P, \mathcal T\)에서 어떻게 바뀌는지 행렬 계산으로 구할 수 있다.</li>
+      <li>질량이 있는 벡터장의 자유도가 셋이고 질량이 없으면 둘인 까닭을 운동 방정식과 작은 군의 두 길로 설명할 수 있다.</li>
+    </ul>
+    <p class="prereq"><b>선수 지식</b><a href="ch01.html#eq-noether-current-general">1장의 뇌터 전류</a>와 <a href="ch01.html#def-mass-dimension-counting">질량 차원</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') 5장의 <a href="../../math-phys-grad/chapters/ch05.html#thm-lorentz-irreps">로런츠 군의 기약 표현</a>과 <a href="../../math-phys-grad/chapters/ch05.html#def-clifford-algebra">감마 행렬</a>, 『양자역학 (대학원)』(줄여서 '양자역학') 17장의 <a href="../../qm-grad/chapters/ch17.html#eq-dirac-plane-wave-solutions">디랙 방정식의 평면파</a>, 『전자기학 (대학원)』(줄여서 '전자기학') 13장의 <a href="../../em-grad/chapters/ch13.html#def-maxwell-lagrangian">맥스웰 라그랑지안</a>. 『수리물리학』은 줄여서 '학부'라고 부른다. 이 장에 나오는 장은 아직 양자화하지 않는다. 스피너 지수는 \(\varepsilon^{12} = \varepsilon_{21} = +1\)로 올리고 내린다(2.3절).</p>
+  </header>
+
+  <!-- 2.1 -->
+  <section id="s1">
+    <h2>로런츠 군과 푸앵카레 군</h2>
+    <p>성분이 여러 개인 장이 처음 필요해지는 것은 빛이다. 전자기 퍼텐셜은 점마다 수가 넷이고, 관측자를 바꾸면 네 수가 서로 섞인다. 전자는 스핀이 위와 아래 둘이니 점마다 수가 적어도 둘은 있어야 하는데, 이 둘은 벡터의 성분처럼 섞이지 않는다. 그러면 몇 개의 수를 어떻게 섞어야 상대론에 맞는 장이 되는가? 이 절은 그 물음을 군의 표현에 대한 물음으로 바꾼다.</p>
+
+    <div class="box math" id="math-lorentz-generator-recap"><div class="box-h">로런츠 군의 생성자</div>
+      <p><a href="../../math-phys-grad/chapters/ch05.html#eq-lorentz-algebra">대학원 수리 5장의 로런츠 대수</a>를 이 책의 기호로 다시 적는다. \(\Lambda^{\mathsf T}\eta\Lambda = \eta\)인 실행렬 가운데 \(\det\Lambda = 1\), \(\Lambda^0{}_0 \ge 1\)인 것만 쓴다. 공간 반전과 시간 반전은 2.8절에서 따로 다룬다. 항등원 가까이에서 \(\Lambda = 1 + \omega\)이고 \(\omega_{\mu\nu} = -\omega_{\nu\mu}\)이므로 매개변수가 여섯이다. 상태 공간에서 이 변환을 나타내는 유니타리 연산자는</p>
+      <div class="formula">\[ U(\Lambda) = \exp\Big(\frac i2\,\omega_{\mu\nu}M^{\mu\nu}\Big) \]</div>
+      <p>이다. 회전의 생성자는 \(J_i = \tfrac12\varepsilon_{ijk}M^{jk}\), 부스트의 생성자는 \(K_i = M^{i0}\)이고</p>
+      <div class="formula" id="eq-jk-algebra-recap">\[ \begin{aligned} [J_i, J_j] &= i\varepsilon_{ijk}J_k \\ [J_i, K_j] &= i\varepsilon_{ijk}K_k \\ [K_i, K_j] &= -i\varepsilon_{ijk}J_k \end{aligned} \]</div>
+      <p>이다. 유한한 변환은 각 \(\boldsymbol\theta\)만큼의 회전 \(e^{-i\boldsymbol\theta\cdot\mathbf J}\)와 <span class="term">빠르기</span> <span class="en">(rapidity)</span> \(\boldsymbol\zeta\)만큼의 부스트 \(e^{+i\boldsymbol\zeta\cdot\mathbf K}\)로 적는다. 빠르기와 속도는 \(v = \tanh\zeta\)로 이어진다. 변환은 모두 <b>능동</b>이다. 부스트 \(e^{+i\zeta K_3}\)은 정지한 입자를 \(+z\) 방향으로 움직이게 만든다.</p>
+    </div>
+
+    <h3 id="s1-rule">장의 변환 규칙</h3>
+    <p>실험 장치를 통째로 \(\Lambda\)만큼 돌리거나 민다고 하자. 상태 \(\lvert\alpha\rangle\)는 \(U(\Lambda)\lvert\alpha\rangle\)가 된다. 처음 상태에서 점 \(x\)에 있던 것은 이제 점 \(\Lambda x\)에 있다. 장의 기댓값도 그래야 하는데, 성분이 여럿이면 옮겨 가면서 성분끼리 섞일 수 있다. 섞이는 방식은 상태나 점에 기대지 않는 행렬 \(S(\Lambda)\)라고 요구한다.</p>
+    <div class="formula">\[ \begin{aligned} &\langle\alpha\vert\,U^{-1}\varphi_a(\Lambda x)\,U\,\vert\alpha\rangle \\ &\quad= S_a{}^b(\Lambda)\,\langle\alpha\vert\,\varphi_b(x)\,\vert\alpha\rangle \end{aligned} \]</div>
+    <p>모든 상태에서 성립해야 하므로 기댓값 기호를 떼어 낼 수 있고, \(\Lambda x\)를 \(x\)로 고쳐 쓰면 다음이 된다.</p>
+    <div class="formula" id="eq-field-lorentz-transformation">\[ U(\Lambda)^{-1}\varphi_a(x)\,U(\Lambda) = S_a{}^b(\Lambda)\,\varphi_b(\Lambda^{-1}x) \]<div class="where">\(a, b\)는 장의 성분 번호. \(S(\Lambda)\)는 유한한 크기의 행렬이고, 왼쪽의 \(U(\Lambda)\)는 상태 공간의 유니타리 연산자다</div></div>
+    <p>한 점에서만 보면 이것은 <a href="../../qm-grad/chapters/ch05.html#eq-vector-operator">양자역학 5장에서 벡터 연산자를 정의한 식</a> \(U^\dagger V_iU = R_{ij}V_j\)와 같은 모양이다. 거기서 예고한 대로, 회전을 로런츠 변환으로 넓히고 점마다 연산자를 하나씩 둔 것이 장이다. 고전 장이라면 왼쪽을 "변환한 뒤의 장 \(\varphi'_a(x)\)"로 읽으면 된다.</p>
+    <p>\(S\)는 아무 행렬이나 될 수 없다. \(\Lambda_2\)를 하고 \(\Lambda_1\)을 하는 것은 \(\Lambda_1\Lambda_2\)를 한 번에 하는 것과 같아야 한다. 식 <a class="ref" href="#eq-field-lorentz-transformation"></a>를 두 번 쓴다.</p>
+    <div class="formula">\[ \begin{aligned} &U_2^{-1}\big(U_1^{-1}\varphi(x)\,U_1\big)U_2 \\ &\quad= S(\Lambda_1)\,U_2^{-1}\varphi(\Lambda_1^{-1}x)\,U_2 \\ &\quad= S(\Lambda_1)S(\Lambda_2)\,\varphi(\Lambda_2^{-1}\Lambda_1^{-1}x) \end{aligned} \]</div>
+    <p>왼쪽은 \(U(\Lambda_1\Lambda_2)\)로 한 번에 바꾼 것이므로</p>
+    <div class="formula" id="eq-field-representation-condition">\[ S(\Lambda_1)\,S(\Lambda_2) = S(\Lambda_1\Lambda_2) \]</div>
+    <p>이다. 곧 \(S\)는 로런츠 군의 <a href="../../math-phys-grad/chapters/ch02.html#def-representation">표현</a>이다. 스핀이 반정수인 장에서는 이 곱셈 규칙이 부호를 빼고 성립한다. 360° 회전이 항등원이 아니라 \(-1\)이 되는 일이 허용되기 때문이고, 그때는 \(\Lambda\) 대신 <a href="../../math-phys-grad/chapters/ch05.html#thm-sl2c-double-cover">이중 덮개 \(SL(2, \mathbb C)\)</a>의 표현이라고 말하는 것이 정확하다. 성분 몇 개를 어떻게 섞느냐는 물음은 이제 이 군의 유한 차원 표현을 모두 찾으라는 물음이 되었다.</p>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>\(U(\Lambda)\)</th><th>\(S(\Lambda)\)</th></tr></thead>
+      <tbody>
+        <tr><td>무엇에 작용하나</td><td>상태 공간의 벡터(무한 차원)</td><td>장의 성분 번호(유한 차원)</td></tr>
+        <tr><td>유니타리인가</td><td>예. 확률이 보존된다</td><td>아니다. 부스트에서 깨진다</td></tr>
+        <tr><td>무엇을 분류하나</td><td>입자 (2.9절)</td><td>장 (2.2절)</td></tr>
+      </tbody>
+    </table></div>
+    <p>\(S(\Lambda)\) 열의 "아니다"는 선택이 아니다. <a href="../../math-phys-grad/chapters/ch05.html#thm-no-finite-unitary-lorentz">로런츠 군의 유한 차원 유니타리 표현은 자명한 것뿐</a>이다.</p>
+
+    <h3 id="s1-infinitesimal">생성자와 장의 교환 관계</h3>
+    <p>\(\Lambda = 1 + \omega\)를 넣고 1차까지 비교한다. 행렬의 생성자를 \(S(1 + \omega) = 1 + \tfrac i2\omega_{\mu\nu}S^{\mu\nu}\)로 정의한다. 왼쪽은 \(\varphi_a + \tfrac i2\omega_{\mu\nu}[\varphi_a, M^{\mu\nu}]\)이다. 오른쪽에서는 \((\Lambda^{-1}x)^\rho = x^\rho - \omega^\rho{}_\sigma x^\sigma\)이므로</p>
+    <div class="formula">\[ \begin{aligned} \varphi(\Lambda^{-1}x) &= \varphi - \omega_{\mu\nu}\,x^\nu\partial^\mu\varphi \\ &= \varphi + \tfrac12\omega_{\mu\nu}\big(x^\mu\partial^\nu - x^\nu\partial^\mu\big)\varphi \end{aligned} \]</div>
+    <p>이다. 둘째 줄에서 \(\omega_{\mu\nu}\)가 반대칭인 것을 썼다. 여섯 개의 \(\omega_{\mu\nu}\)는 마음대로 고를 수 있으므로 계수끼리 같다.</p>
+    <div class="formula" id="eq-field-generator-commutators">\[ \begin{aligned} [\varphi_a, P^\mu] &= -i\,\partial^\mu\varphi_a \\ [\varphi_a, M^{\mu\nu}] &= -i\big(x^\mu\partial^\nu - x^\nu\partial^\mu\big)\varphi_a \\ &\quad + (S^{\mu\nu})_a{}^b\,\varphi_b \end{aligned} \]<div class="where">첫 줄은 병진 \(U(a)^{-1}\varphi(x)\,U(a) = \varphi(x - a)\), \(U(a) = e^{-ia_\mu P^\mu}\)에서 같은 방법으로 얻는다</div></div>
+    <p>둘째 식의 첫 항은 \(\mu\nu = 12\)에서 \(-i(x\partial_y - y\partial_x)\)로, 궤도 각운동량의 \(L_z\)다. 나머지 \(S^{\mu\nu}\)는 점을 옮기지 않고 성분만 섞으므로 <b>스핀</b>이다. \(M^{\mu\nu}\)를 장의 적분으로 쓴 것이 <a href="ch01.html#eq-field-angular-momentum-density">1장의 각운동량 밀도</a>이고, 그 보존은 <a href="../../relativity/chapters/ch02.html#thm-poincare-conserved-charges">『상대성이론』 2장의 푸앵카레 전하</a>에서 증명했다. 병진까지 합친 군, 곧 \(x \to \Lambda x + a\) 전체가 <a href="../../math-phys-grad/chapters/ch05.html#def-poincare-group">푸앵카레 군</a>이다. 병진은 장의 성분을 섞지 않으므로 장의 분류에는 로런츠 군만, 입자의 분류에는 푸앵카레 군 전체가 쓰인다.</p>
+
+    <div class="box ex" id="ex-plane-wave-transformation"><div class="box-h">평면파를 밀면 무엇이 바뀌는가</div>
+      <p>질량 \(m\)인 장의 정지한 평면파를 \(+z\) 방향으로 빠르기 \(\zeta = \ln 3\)만큼 민다. (가) 스칼라장 \(\varphi = ae^{ikx}\), \(k^\mu = (m, 0, 0, 0)\)은 무엇이 되는가? (나) 벡터장 \(A^\mu = \varepsilon^\mu e^{ikx}\), \(\varepsilon^\mu = (0, 0, 0, 1)\)은? (다) 성분이 둘뿐인 장 \((A^0, A^3)\)만 떼어 내 독립된 장으로 쓸 수 있는가?</p>
+      <p><b>풀이.</b> (가) 스칼라장은 \(S = 1\)이므로 \(\varphi(\Lambda^{-1}x)\)만 계산한다. \(k\cdot(\Lambda^{-1}x) = (\Lambda k)\cdot x\)이니</p>
+      <div class="formula">\[ ae^{ikx} \to ae^{i(\Lambda k)x} \]</div>
+      <p>이다. \(\cosh\zeta = \tfrac12(3 + \tfrac13) = \tfrac53\), \(\sinh\zeta = \tfrac12(3 - \tfrac13) = \tfrac43\)이므로 새 파동 벡터는 \(\Lambda k = (\tfrac53m, 0, 0, \tfrac43m)\)이다. 진폭은 그대로다.</p>
+      <p>(나) 벡터장은 \(S = \Lambda\)다. 위상은 (가)와 같이 바뀌고, 편극 벡터도 행렬을 맞는다.</p>
+      <div class="formula">\[ \varepsilon'^\mu = \Lambda^\mu{}_\nu\varepsilon^\nu = (\tfrac43, 0, 0, \tfrac53) \]</div>
+      <p>(다) 쓸 수 없다. \(z\) 방향의 부스트는 두 성분을 서로 섞을 뿐이지만, \(x\)축 둘레로 돌리면 \(A^3\)에 \(A^2\)가 섞여 들어온다. 모든 \(\Lambda\)에서 닫혀 있는 묶음이어야 표현이다.</p>
+      <p><b>확인.</b> \(k_\mu\varepsilon^\mu\)는 밀기 전에 0이다. 민 뒤에는 \(-\tfrac53\cdot\tfrac43 + \tfrac43\cdot\tfrac53 = 0\)으로 그대로다(\(m\)은 뺐다). \(\varepsilon_\mu\varepsilon^\mu = -\tfrac{16}9 + \tfrac{25}9 = 1\)도 그대로다.</p>
+      <p><b>어디에 쓰이나.</b> \(\varepsilon'\)의 시간 성분이 0이 아니게 되었다. 네 성분 가운데 하나를 그냥 지우는 일이 로런츠 불변이 아니라는 뜻이고, 2.7절이 이 벡터로 다시 시작한다.</p>
+    </div>
+
+    <div class="callout warn"><strong>\(\Lambda\)와 \(\Lambda^{-1}\)의 자리</strong><p>행렬은 \(S(\Lambda)\), 좌표는 \(\Lambda^{-1}x\)다. 새 장이 점 \(x\)에서 갖는 값은 원래 점 \(\Lambda^{-1}x\)에 있던 값이다. 관측자를 바꾸는 수동 변환으로 쓴 책에서는 \(\Lambda\)와 \(\Lambda^{-1}\)이 통째로 바뀐다. 어느 쪽인지는 정지한 입자를 밀었을 때 \(\Lambda^3{}_0\)이 양수인지를 보면 안다. 이 책에서는 양수다.</p></div>
+  </section>
+
+  <!-- 2.2 -->
+  <section id="s2">
+    <h2>(A, B) 표현과 장의 목록</h2>
+    <p>새 입자가 발견되면 이론가는 먼저 그 입자를 나타낼 장을 고르고, 그 장으로 쓸 수 있는 라그랑지안의 항을 모두 적는다. 항을 빠뜨리면 이론이 틀리고, 허용되지 않는 항을 넣으면 관측자마다 물리가 달라진다. 다행히 로런츠 군의 유한 차원 표현은 각운동량 두 벌의 합성으로 전부 셀 수 있고, 새로 배울 것은 라벨 둘을 읽는 법뿐이다.</p>
+
+    <p>식 <a class="ref" href="#eq-jk-algebra-recap"></a>에서 \(\mathbf J\)와 \(\mathbf K\)는 서로 얽혀 있다. 복소 계수로 섞으면 풀린다.</p>
+    <div class="formula" id="eq-lorentz-su2-su2-generators">\[ \begin{gathered} \mathbf N = \tfrac12(\mathbf J - i\mathbf K) \\ \mathbf N^\dagger = \tfrac12(\mathbf J + i\mathbf K) \\ [N_i, N_j] = i\varepsilon_{ijk}N_k \\ [N_i^\dagger, N_j^\dagger] = i\varepsilon_{ijk}N_k^\dagger \\ [N_i, N_j^\dagger] = 0 \end{gathered} \]<div class="where">상태 공간에서 \(\mathbf J, \mathbf K\)는 에르미트이므로 둘은 서로 켤레다. 장의 성분에 작용하는 유한한 행렬에서는 \(\mathbf K\)가 에르미트가 아니라서 두 벌이 서로 무관한 행렬이다. 그때도 같은 글자를 쓴다</div></div>
+    <p>각운동량의 대수가 두 벌 나란히 있는 셈이다. <a href="../../math-phys-grad/chapters/ch05.html#thm-lorentz-algebra-split">대학원 수리 5장</a>은 이것을 복소화한 대수의 분해 \(\mathfrak{su}(2) \oplus \mathfrak{su}(2)\)로 증명했고, 기약 표현이 라벨 둘로 모두 세어진다는 것까지 보였다. 이 책은 그 라벨을 \((A, B)\)로 적는다.</p>
+
+    <div class="box def" id="def-ab-representation"><div class="box-h"><span>\((A, B)\) 표현</span></div>
+      <p>\(A, B \in \{0, \tfrac12, 1, \tfrac32, \ldots\}\)라 하자. \(\mathbf N\)이 스핀 \(A\)의 행렬 \(\mathbf J^{(A)}\)로, \(\mathbf N^\dagger\)가 스핀 \(B\)의 행렬 \(\mathbf J^{(B)}\)로 작용하는 표현을 <b>\((A, B)\) 표현</b>이라 한다. 성분은 번호 둘 \((a, b)\)로 세고 차원은 \((2A + 1)(2B + 1)\)이다. \(\mathbf J = \mathbf N + \mathbf N^\dagger\), \(\mathbf K = i(\mathbf N - \mathbf N^\dagger)\)이므로 생성자는 다음과 같다.</p>
+      <div class="formula" id="eq-ab-generators">\[ \begin{aligned} \mathbf J &= \mathbf J^{(A)}\otimes1 + 1\otimes\mathbf J^{(B)} \\ \mathbf K &= i\big(\mathbf J^{(A)}\otimes1 - 1\otimes\mathbf J^{(B)}\big) \end{aligned} \]</div>
+    </div>
+
+    <div class="box thm" id="thm-field-representation-list"><div class="box-h">장의 목록을 읽는 네 규칙</div>
+      <ol>
+        <li><b>스핀.</b> 회전만 보면 \((A, B)\)의 장에는 스핀 \(j = |A - B|, |A - B| + 1, \ldots, A + B\)가 한 번씩 들어 있다.</li>
+        <li><b>켤레.</b> \((A, B)\)인 장의 에르미트 켤레는 \((B, A)\)다.</li>
+        <li><b>한 바퀴.</b> \(2\pi\) 회전은 \((A, B)\)에 \((-1)^{2(A + B)}\)을 곱한다.</li>
+        <li><b>불변량.</b> \((A, B)\otimes(A', B')\)은 \(A = A'\)이고 \(B = B'\)일 때만 \((0, 0)\)을 담고, 그때도 한 번만 담는다. 도함수 \(\partial_\mu\)는 \((\tfrac12, \tfrac12)\)로 센다.</li>
+      </ol>
+    </div>
+    <p><b>증명.</b> (1)과 (2)는 <a href="../../math-phys-grad/chapters/ch05.html#thm-lorentz-irreps">대학원 수리 5장의 정리</a>에서 증명했다. (1)은 \(\mathbf J = \mathbf J^{(A)} + \mathbf J^{(B)}\)가 <a href="../../qm-grad/chapters/ch06.html#eq-angular-momentum-sum">각운동량 둘의 합성</a>이라는 것이다. (2)는 켤레 장의 생성자 \(-\mathbf J^*\), \(-\mathbf K^*\)로 만든 \(\mathbf N\)이 \(-\mathbf J^{(B)*}\), 곧 스핀 \(B\)와 동치인 표현이라는 것이다.</p>
+    <p>(3) \(e^{-2\pi iJ_3}\)은 스핀 \(j\)에서 \((-1)^{2j}\)이다. (1)의 \(j\)는 모두 \(A + B\)와 정수만큼 다르므로 부호가 같다.</p>
+    <p>(4) \(\mathbf N\)에 대한 합성 \(A \otimes A'\)에 스핀 0이 나오는 것은 \(|A - A'| = 0\)일 때뿐이고 한 번이다. \(\mathbf N^\dagger\)에 대해서도 같다. \(\partial_\mu\)는 벡터의 성분이고, 벡터가 \((\tfrac12, \tfrac12)\)인 것은 <a href="../../math-phys-grad/chapters/ch05.html#eq-sl2c-to-lorentz">대학원 수리 5장의 대응 \(\Lambda(L)\)</a>과 <a class="ref" href="#code-lorentz-representations"></a>에서 확인한다. ∎</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 400" role="img" style="max-width:640px;margin:0 auto" aria-label="가로축이 A, 세로축이 B인 격자. 각 점에 스칼라, 왼손 바일, 오른손 바일, 벡터, 자기쌍대 텐서 등의 이름과 담긴 스핀이 적혀 있고, 대각선에 대해 에르미트 켤레가 거울상이다"><defs><marker id="f0201-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="78" y1="330" x2="463" y2="330" class="s-faint" style="stroke-width:1.2" marker-end="url(#f0201-a)"/><line x1="78" y1="330" x2="78" y2="17.2" class="s-faint" style="stroke-width:1.2" marker-end="url(#f0201-a)"/><line x1="78" y1="330" x2="435.5" y2="31" class="s-faint" style="stroke-width:1.4" stroke-dasharray="5 5"/><circle cx="78" cy="330" r="7" class="f-acc"/><text x="90" y="321" class="t">스칼라</text><text x="90" y="347" class="t-dim">0</text><text x="200" y="321" class="t">왼손 바일</text><text x="200" y="347" class="t-dim">1/2</text><text x="90" y="229" class="t">오른손 바일</text><text x="90" y="255" class="t-dim">1/2</text><circle cx="188" cy="238" r="7" class="f-acc"/><text x="200" y="229" class="t">벡터</text><text x="200" y="255" class="t-dim">0, 1</text><circle cx="298" cy="330" r="7" class="f-acc"/><text x="310" y="321" class="t">자기쌍대</text><text x="310" y="347" class="t-dim">1</text><circle cx="78" cy="146" r="7" class="f-acc"/><text x="90" y="137" class="t">반자기쌍대</text><text x="90" y="163" class="t-dim">1</text><text x="310" y="255" class="t-dim">1/2, 3/2</text><text x="200" y="163" class="t-dim">1/2, 3/2</text><circle cx="298" cy="146" r="7" class="f-acc"/><text x="310" y="137" class="t">대칭 텐서</text><text x="310" y="163" class="t-dim">0, 1, 2</text><text x="420" y="347" class="t-dim">3/2</text><text x="90" y="71" class="t-dim">3/2</text><text x="78" y="370" class="t-dim" text-anchor="middle">0</text><text x="188" y="370" class="t-dim" text-anchor="middle">1/2</text><text x="56" y="242" class="t-dim" text-anchor="end">1/2</text><text x="298" y="370" class="t-dim" text-anchor="middle">1</text><text x="56" y="150" class="t-dim" text-anchor="end">1</text><text x="408" y="370" class="t-dim" text-anchor="middle">3/2</text><text x="56" y="58" class="t-dim" text-anchor="end">3/2</text><text x="56" y="334" class="t-dim" text-anchor="end">0</text><text x="467" y="370" class="t-math"><tspan font-style="italic">A</tspan></text><text x="50" y="26.4" class="t-math"><tspan font-style="italic">B</tspan></text><text x="366.2" y="111.04" class="t-dim">켤레의 거울</text><g class="f-surface" style="stroke:var(--accent-2);stroke-width:2.2"><circle cx="188" cy="330" r="7"/><circle cx="78" cy="238" r="7"/><circle cx="298" cy="238" r="7"/><circle cx="188" cy="146" r="7"/><circle cx="408" cy="330" r="7"/><circle cx="78" cy="54" r="7"/></g></svg>
+      <figcaption><b>그림 2-1.</b> 장의 목록. 가로가 \(A\), 세로가 \(B\)다. 채운 원은 \(A + B\)가 정수인 장(보손), 빈 원은 반정수인 장(페르미온)이고, 원 아래의 수는 담고 있는 스핀이다. 에르미트 켤레는 점선에 대한 거울상이다. 점선 위의 장만 혼자서 실수일 수 있고, 나머지는 거울상과 짝지어야 한다.</figcaption>
+    </figure>
+
+    <p>그림에서 원 아래의 수가 여럿인 장을 눈여겨보자. 벡터장에는 스핀 1만 있는 것이 아니라 스핀 0이 섞여 있다. 장이 담을 수 있는 스핀과 그 장이 실제로 나르는 입자의 스핀은 다를 수 있고, 남는 것을 지우는 일은 라그랑지안의 몫이다.</p>
+    <p>거울상끼리 짝지은 장에도 이름이 있다. \((\tfrac12, 0)\oplus(0, \tfrac12)\)은 2.5절의 디랙장이고, \((1, 0)\oplus(0, 1)\)은 성분이 여섯인 반대칭 텐서, 곧 전자기장의 세기 \(F_{\mu\nu}\)다. \((1, 0)\)이 그 가운데 \(\mathbf E - i\mathbf B\) 묶음이라는 것은 <a href="../../math-phys-grad/chapters/ch05.html#ex-field-strength-self-dual">대학원 수리 5장</a>에서 계산했다. \({\star F}^{\mu\nu} = \tfrac12\varepsilon^{\mu\nu\rho\sigma}F_{\rho\sigma}\), \(\varepsilon^{0123} = -1\)로 적으면 \({\star F} = -iF\)인 부분이고, 이 책은 이것을 <b>자기쌍대</b> 부분, 거울상인 \((0, 1)\)을 반자기쌍대 부분이라 부른다.</p>
+    <p>목록은 장의 것이지 입자의 것이 아니다. <a href="../../math-phys-grad/chapters/ch02.html#def-irreducible-representation">대학원 수리 2장</a>에서 "장은 표현, 입자는 기약 표현"이라고 적은 말의 앞쪽이 이 목록이고, 뒤쪽은 푸앵카레 군의 유니타리 표현으로 2.9절에서 다룬다.</p>
+
+    <div class="box ex" id="ex-allowed-terms-scalar-weyl"><div class="box-h">두 장으로 쓸 수 있는 항을 모두 적기</div>
+      <p>실수 스칼라장 \(\varphi\)와 왼손 바일장 \(\psi\)가 하나씩 있다. 질량 차원이 4 이하이고 로런츠 불변인 항을 모두 찾아라. 전체 미분인 항과 부분적분으로 같아지는 항은 하나로 센다. 질량 차원은 <a href="ch01.html#eq-field-mass-dimensions">1장</a>에서 \([\varphi] = [\partial] = 1\), \([\psi] = \tfrac32\)이다.</p>
+      <p><b>풀이.</b> \(\psi\)나 \(\psi^\dagger\)가 홀수 개면 규칙 3에서 \(2\pi\) 회전이 부호를 바꾸므로 불변일 수 없다. 네 개면 차원이 6이다. 그래서 \(\psi\)가 0개인 항과 2개인 항만 본다.</p>
+      <p>\(\psi\)가 0개일 때는 \(\varphi, \varphi^2, \varphi^3, \varphi^4\)와 도함수가 둘인 \(\partial^\mu\varphi\,\partial_\mu\varphi\)다. \(\varphi\,\partial^2\varphi\)는 부분적분으로 이것과 같다.</p>
+      <p>\(\psi\)가 둘일 때는 세 조합의 라벨을 센다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>조합</th><th>담긴 표현</th><th>불변량을 만들려면</th></tr></thead>
+        <tbody>
+          <tr><td>\(\psi\psi\)</td><td>\((0, 0) \oplus (1, 0)\)</td><td>그대로. 차원 3</td></tr>
+          <tr><td>\(\psi^\dagger\psi^\dagger\)</td><td>\((0, 0) \oplus (0, 1)\)</td><td>그대로. 차원 3</td></tr>
+          <tr><td>\(\psi^\dagger\psi\)</td><td>\((\tfrac12, \tfrac12)\)</td><td>\(\partial_\mu\) 하나. 차원 4</td></tr>
+        </tbody>
+      </table></div>
+      <p>\(\psi\psi\)에는 \(\varphi\)를 하나 더 곱할 수 있다(차원 4). \(\psi\psi\)에 도함수를 하나 붙이면 \((\tfrac12, \tfrac12)\)이나 \((\tfrac32, \tfrac12)\)이 되어 불변량이 없다. 라그랑지안은 실수여야 하므로 \(\psi\psi\)와 \(\psi^\dagger\psi^\dagger\)는 켤레 계수로 함께 나온다.</p>
+      <div class="formula">\[ \begin{aligned} &\varphi,\ \varphi^2,\ \varphi^3,\ \varphi^4,\ \partial^\mu\varphi\,\partial_\mu\varphi, \\ &i\psi^\dagger\partial\psi,\ \ \psi\psi + \text{켤레},\ \ \varphi\,\psi\psi + \text{켤레} \end{aligned} \]</div>
+      <p><b>확인.</b> 모두 여덟 가지다. \(\psi^\dagger\psi\)의 도함수를 \(\psi^\dagger\) 쪽으로 옮긴 것은 부분적분으로 같은 항이다.</p>
+      <p><b>어디에 쓰이나.</b> 차원이 4 이하인 항이 왜 특별한지는 <a href="ch10.html">10장</a>과 <a href="ch12.html">12장</a>에서 밝혀진다. 그 까닭을 받아들이면 이 여덟 항이 \(\varphi\)와 \(\psi\)의 낮은 에너지 물리를 모두 적는다. 마지막 항이 <a href="ch08.html">8장</a>의 유카와 결합의 가장 작은 꼴이다.</p>
+    </div>
+    <p>라벨은 항이 있는지 없는지만 말한다. \(\psi\psi\)의 네 곱 가운데 어느 조합이 \((0, 0)\)인지, \(\psi^\dagger\partial\psi\)의 지수를 무엇으로 묶는지는 아직 모른다. 그것을 정하는 작은 행렬 셋이 다음 절의 주제다.</p>
+  </section>
+
+  <!-- 2.3 -->
+  <section id="s3">
+    <h2>왼손과 오른손 바일 스피너</h2>
+    <p>약한 상호작용의 W 보손은 전자의 네 성분 가운데 둘하고만 결합한다. 나머지 둘은 W가 있는지도 모른다. 그러니 전자를 처음부터 네 성분짜리 덩어리로 배우면 표준 모형에서 도로 쪼개야 한다. 목록에서 스칼라 바로 옆과 위에 놓인 두 장, 성분이 둘뿐인 바일장이 더 쪼갤 수 없는 벽돌이다. 이 절은 이 벽돌의 지수를 올리고 내리는 약속을 정하고, 벽돌 두 개를 곱해 스칼라와 벡터를 만든다.</p>
+
+    <p>\((\tfrac12, 0)\)에서는 \(\mathbf J^{(A)} = \tfrac12\boldsymbol\sigma\)이고 \(\mathbf J^{(B)} = 0\)이다. 식 <a class="ref" href="#eq-ab-generators"></a>에서 \(\mathbf J = \tfrac12\boldsymbol\sigma\), \(\mathbf K = \tfrac i2\boldsymbol\sigma\)이고, \((0, \tfrac12)\)에서는 \(\mathbf K = -\tfrac i2\boldsymbol\sigma\)다. 이것을 \(e^{-i\boldsymbol\theta\cdot\mathbf J}\)와 \(e^{+i\boldsymbol\zeta\cdot\mathbf K}\)에 넣으면 회전은 같고 부스트는 서로 반대인 두 행렬이 나온다.</p>
+
+    <div class="box def" id="def-weyl-spinor-fields"><div class="box-h">왼손 바일장과 오른손 바일장</div>
+      <p>\((\tfrac12, 0)\)인 장 \(\psi_a\)(\(a = 1, 2\))를 <span class="term">왼손 바일장</span> <span class="en">(left-handed Weyl field)</span>, \((0, \tfrac12)\)인 장 \(\chi^{\dagger\dot a}\)를 <span class="term">오른손 바일장</span> <span class="en">(right-handed Weyl field)</span>이라 한다.</p>
+      <div class="formula" id="eq-weyl-field-transformation">\[ \begin{aligned} U^{-1}\psi_a(x)\,U &= L_a{}^b\,\psi_b(\Lambda^{-1}x) \\ U^{-1}\chi^{\dagger\dot a}(x)\,U &= (L^{\dagger-1})^{\dot a}{}_{\dot b}\,\chi^{\dagger\dot b}(\Lambda^{-1}x) \end{aligned} \]</div>
+      <div class="formula" id="eq-weyl-matrices">\[ \begin{aligned} L &= e^{-\boldsymbol\zeta\cdot\boldsymbol\sigma/2}\,e^{-i\boldsymbol\theta\cdot\boldsymbol\sigma/2} \\ L^{\dagger-1} &= e^{+\boldsymbol\zeta\cdot\boldsymbol\sigma/2}\,e^{-i\boldsymbol\theta\cdot\boldsymbol\sigma/2} \end{aligned} \]<div class="where">\(\boldsymbol\theta\)만큼 돌린 다음 \(\boldsymbol\zeta\)만큼 민 것. 회전에서는 둘이 같고 부스트에서는 반대다</div></div>
+      <p>\(\det L = 1\)이다. 점이 붙은 지수는 \((0, \tfrac12)\)의 성분이라는 표시다.</p>
+    </div>
+    <p>\(L\)은 <a href="../../math-phys-grad/chapters/ch05.html#def-weyl-spinor">대학원 수리 5장</a>의 \(A\)다. 이 책에서는 \(A\)를 표현의 라벨과 벡터장에 쓰므로 글자를 바꾸었다. 왼손과 오른손이라는 이름의 뜻은 다음 절의 <a class="ref" href="#ex-weyl-plane-wave-helicity"></a>에서 드러난다. <a href="../../math-phys/chapters/ch22.html#s7">학부 22장</a>에서 "텐서로 적을 수 없는 것이 있다"고 한 것이 이 장들이다. 벡터의 성분은 \(\Lambda\)를 한 번씩 맞지만 스피너는 그 "제곱근"을 맞는다. \(2\pi\)를 돌리면 \(L = e^{-i\pi\sigma_3} = -1\)이다.</p>
+
+    <h3 id="s3-epsilon">지수를 올리고 내리는 약속</h3>
+    <p>\(\psi_a\)의 켤레 \((\psi_a)^\dagger\)는 \(L^*\)로 변한다. 목록의 규칙 2대로라면 오른손 장과 동치여야 하는데 \(L^*\)와 \(L^{\dagger-1}\)은 모양이 다르다. 둘을 잇는 것이 2×2 반대칭 행렬이다. 임의의 2×2 행렬에서 \(L^{\mathsf T}\varepsilon L = (\det L)\,\varepsilon\)이므로 \(\det L = 1\)이면</p>
+    <div class="formula" id="eq-spinor-metric-invariance">\[ \begin{gathered} L^{\mathsf T}\varepsilon L = \varepsilon \\ \varepsilon L\,\varepsilon^{-1} = (L^{-1})^{\mathsf T} \end{gathered} \]</div>
+    <p>이다. 계량 \(\eta\)가 벡터의 지수를 올리고 내리듯 \(\varepsilon\)이 스피너의 지수를 올리고 내린다. 반대칭이라 순서가 부호를 바꾸므로 약속을 한 번만 정하고 지킨다.</p>
+    <div class="formula" id="eq-spinor-index-convention">\[ \begin{gathered} \varepsilon^{12} = \varepsilon_{21} = +1 \\ \varepsilon^{21} = \varepsilon_{12} = -1 \\ \psi^a = \varepsilon^{ab}\psi_b \\ \psi_a = \varepsilon_{ab}\psi^b \end{gathered} \]<div class="where">성분으로 \(\psi^1 = \psi_2\), \(\psi^2 = -\psi_1\). 점이 붙은 지수에도 같은 수를 쓴다. \(\psi^\dagger_{\dot a} = (\psi_a)^\dagger\), \(\psi^{\dagger\dot a} = \varepsilon^{\dot a\dot b}\psi^\dagger_{\dot b}\)</div></div>
+    <p>이제 \(\psi^{\dagger\dot a}\)는 \(\varepsilon L^*\varepsilon^{-1} = (L^{-1})^\dagger = L^{\dagger-1}\)로 변한다. 왼손 장의 켤레가 정말 오른손 장이다. 그래서 오른손 장을 따로 두지 않고 <b>모든 바일장을 왼손으로 적은 뒤 켤레를 쓰면 된다.</b> 정의에서 오른손 장에 단검표를 붙여 둔 까닭이다.</p>
+    <p>\(\psi_a\)는 \(L\)로, \(\chi^a\)는 \((L^{-1})^{\mathsf T}\)로 변하므로 둘을 축약하면 \(L\)이 지워진다.</p>
+    <div class="formula" id="eq-spinor-invariant-product">\[ \begin{aligned} \chi\psi &\equiv \chi^a\psi_a = \chi_2\psi_1 - \chi_1\psi_2 \\ \chi^\dagger\psi^\dagger &\equiv \chi^\dagger_{\dot a}\psi^{\dagger\dot a} = (\psi\chi)^\dagger \end{aligned} \]<div class="where">점이 없는 지수는 위에서 아래로, 점이 있는 지수는 아래에서 위로 축약한다. 이 순서일 때만 지수를 생략한다</div></div>
+    <p>이것이 \(\psi\psi\)의 네 곱 가운데 \((0, 0)\)인 조합이다. 양자역학 6장의 <a href="../../qm-grad/chapters/ch06.html#eq-scalar-pair">스핀 둘로 만든 단일항</a>과 같은 반대칭 조합이다.</p>
+
+    <div class="callout warn"><strong>반교환하는 성분</strong><p>성분이 보통 수라면 \(\psi\psi = \psi_2\psi_1 - \psi_1\psi_2 = 0\)이다. 그런데 스핀 ½인 장의 성분은 서로 반교환한다. 양자장에서는 <a href="ch04.html#thm-dirac-anticommutator-necessity">4장의 결론</a>이고, 고전 장이라면 성분을 <a href="../../math-phys-grad/chapters/ch20.html#def-grassmann-algebra">그라스만 수</a>로 둔다. 이 장은 이것을 받아들이고 쓴다. 그러면 \(\psi\psi = -2\psi_1\psi_2 \ne 0\)이고 \(\chi\psi = \psi\chi\)다. 부호가 두 번(축약의 순서와 곱의 순서) 바뀌어 대칭이 된다.</p></div>
+
+    <h3 id="s3-sigma">벡터를 만드는 행렬</h3>
+    <p>\(\psi^\dagger\psi\)는 \((\tfrac12, \tfrac12)\), 곧 벡터다. 지수 \(\dot a\)와 \(a\)를 벡터의 지수 \(\mu\)로 바꾸는 행렬이 필요하다.</p>
+    <div class="formula" id="eq-sigma-matrices-index">\[ \begin{aligned} \sigma^\mu_{a\dot a} &= (1, \boldsymbol\sigma) \\ \bar\sigma^{\mu\dot aa} &= \varepsilon^{ab}\varepsilon^{\dot a\dot b}\sigma^\mu_{b\dot b} = (1, -\boldsymbol\sigma) \end{aligned} \]</div>
+    <p>이 지수 배치가 맞다는 것은 다음 식이 말해 준다.</p>
+    <div class="formula" id="eq-sigma-bar-covariance">\[ L^\dagger\,\bar\sigma^\mu L = \Lambda^\mu{}_\nu\,\bar\sigma^\nu \]</div>
+    <p>무한소 변환에서 확인하면 충분하다. \(L = 1 - \tfrac12(i\boldsymbol\theta + \boldsymbol\zeta)\cdot\boldsymbol\sigma\)이면 \(L^\dagger = 1 + \tfrac12(i\boldsymbol\theta - \boldsymbol\zeta)\cdot\boldsymbol\sigma\)이고, 1차까지</p>
+    <div class="formula">\[ \begin{aligned} L^\dagger\bar\sigma^0L &= 1 - \boldsymbol\zeta\cdot\boldsymbol\sigma = \bar\sigma^0 + \zeta_i\,\bar\sigma^i \\ L^\dagger\bar\sigma^iL &= -\sigma_i - \tfrac i2\theta_j[\sigma_j, \sigma_i] + \tfrac12\zeta_j\{\sigma_j, \sigma_i\} \\ &= \bar\sigma^i + \varepsilon_{ijk}\theta_j\bar\sigma^k + \zeta_i\,\bar\sigma^0 \end{aligned} \]</div>
+    <p>이다. 이것은 벡터가 회전에서 \(\delta\mathbf V = \boldsymbol\theta\times\mathbf V\), 부스트에서 \(\delta V^0 = \boldsymbol\zeta\cdot\mathbf V\), \(\delta\mathbf V = \boldsymbol\zeta V^0\)로 변하는 식과 같다. 따라서 \(\psi^\dagger\bar\sigma^\mu\psi\)는 4-벡터장이고, 도함수를 축약한 \(\psi^\dagger\bar\sigma^\mu\partial_\mu\psi\)는 스칼라다. 뒤에서 거듭 쓰는 곱셈표를 적어 둔다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>규칙</th><th>식</th></tr></thead>
+      <tbody>
+        <tr><td>순서</td><td>\(\chi\psi = \psi\chi\), \(\chi_a\psi^a = -\chi\psi\)</td></tr>
+        <tr><td>켤레</td><td>\((\chi\psi)^\dagger = \psi^\dagger\chi^\dagger\), \((\psi^\dagger\bar\sigma^\mu\chi)^\dagger = \chi^\dagger\bar\sigma^\mu\psi\)</td></tr>
+        <tr><td>뒤집기</td><td>\(\chi\sigma^\mu\psi^\dagger = -\psi^\dagger\bar\sigma^\mu\chi\)</td></tr>
+        <tr><td>곱</td><td>\(\sigma^\mu\bar\sigma^\nu + \sigma^\nu\bar\sigma^\mu = -2\eta^{\mu\nu}\)</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="box ex" id="ex-spinor-index-signs"><div class="box-h">지수의 부호를 한 번 끝까지</div>
+      <p>표의 뒤집기 규칙 \(\chi\sigma^\mu\psi^\dagger = -\psi^\dagger\bar\sigma^\mu\chi\)를 유도하라.</p>
+      <p><b>풀이.</b> 두 지수를 모두 \(\varepsilon\)으로 풀어 쓴다.</p>
+      <div class="formula">\[ \begin{aligned} \chi^a\sigma^\mu_{a\dot a}\psi^{\dagger\dot a} &= \varepsilon^{ab}\varepsilon^{\dot a\dot b}\sigma^\mu_{a\dot a}\,\chi_b\psi^\dagger_{\dot b} \\ &= -\psi^\dagger_{\dot b}\,\big(\varepsilon^{ba}\varepsilon^{\dot b\dot a}\sigma^\mu_{a\dot a}\big)\chi_b \\ &= -\psi^\dagger_{\dot b}\,\bar\sigma^{\mu\dot bb}\chi_b \end{aligned} \]</div>
+      <p>\(\varepsilon\) 둘의 지수를 함께 뒤집었으므로 거기서는 부호가 나오지 않는다. 남은 부호는 \(\chi_b\)와 \(\psi^\dagger_{\dot b}\)의 순서를 바꾼 것이다.</p>
+      <p><b>확인.</b> \(\mu = 0\)으로 두고 성분을 쓰면 왼쪽은 \(\chi^1\psi^{\dagger\dot1} + \chi^2\psi^{\dagger\dot2} = \chi_2\psi_2^\dagger + \chi_1\psi_1^\dagger\)이고 오른쪽은 \(-\psi_1^\dagger\chi_1 - \psi_2^\dagger\chi_2\)로, 순서를 바꾸면 같다.</p>
+      <p><b>어디에 쓰이나.</b> 2.5절은 오른손 장의 운동 항을 뒤집기 규칙으로 왼손 장의 운동 항으로 바꾼다.</p>
+    </div>
+
+    <div class="box calc" id="calc-weyl-boost"><div class="box-h">스피너를 밀고 불변량을 견주기</div>
+      <p>빠르기 \(\zeta = \ln 3\)으로 \(+z\) 방향의 부스트를 하고, 스칼라와 벡터가 이름대로 변하는지 본다. 변환 규칙은 성분에 대해 선형이므로 성분에 보통 수를 넣어 확인해도 된다. 다만 \(\chi\psi\)는 식 <a class="ref" href="#eq-spinor-invariant-product"></a>의 \(\chi_2\psi_1 - \chi_1\psi_2\)로 계산하고 순서를 바꾸지 않는다. 쓰는 식은 <a class="ref" href="#eq-weyl-matrices"></a>, <a class="ref" href="#eq-spinor-invariant-product"></a>, <a class="ref" href="#eq-sigma-bar-covariance"></a>이다.</p>
+      <p><b>계산.</b> (1) <i>행렬.</i> \(\sigma_3\)이 대각이므로 지수 함수도 대각이다. \(e^{\pm\zeta/2} = 3^{\pm1/2}\)이다.</p>
+      <div class="formula">\[ \begin{aligned} L &= \operatorname{diag}\big(\tfrac1{\sqrt3}, \sqrt3\big) \\ L^{\dagger-1} &= \operatorname{diag}\big(\sqrt3, \tfrac1{\sqrt3}\big) \end{aligned} \]</div>
+      <p>(2) <i>스칼라.</i> \(\chi_a = (1, 2)\), \(\psi_a = (3, 1)\)이면 \(\chi\psi = 2\cdot3 - 1\cdot1 = 5\)다. 민 뒤에는 \((\tfrac1{\sqrt3}, 2\sqrt3)\)과 \((\sqrt3, \sqrt3)\)이 되고 \(\chi\psi = 6 - 1 = 5\)다.</p>
+      <p>(3) <i>틀린 조합.</i> 같은 성분끼리 곱한 \(\chi^\dagger\psi = \chi_1^*\psi_1 + \chi_2^*\psi_2\)는 처음에 \(3 + 2 = 5\)지만 민 뒤에는 \(1 + 6 = 7\)이다. 회전에서는 불변이고 부스트에서는 아니다.</p>
+      <p>(4) <i>벡터.</i> \(V^\mu = \psi^\dagger\bar\sigma^\mu\psi\)의 성분은 \(V^0 = \lvert\psi_1\rvert^2 + \lvert\psi_2\rvert^2\), \(V^1 = -2\operatorname{Re}\psi_1^*\psi_2\), \(V^3 = \lvert\psi_2\rvert^2 - \lvert\psi_1\rvert^2\)이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(\psi_a\)</th><th>\(V^\mu\)</th><th>민 뒤의 \(\psi_a\)</th><th>민 뒤의 \(V^\mu\)</th></tr></thead>
+        <tbody>
+          <tr><td>\((0, 1)\)</td><td>\((1, 0, 0, 1)\)</td><td>\((0, \sqrt3)\)</td><td>\((3, 0, 0, 3)\)</td></tr>
+          <tr><td>\((1, 0)\)</td><td>\((1, 0, 0, -1)\)</td><td>\((\tfrac1{\sqrt3}, 0)\)</td><td>\((\tfrac13, 0, 0, -\tfrac13)\)</td></tr>
+          <tr><td>\((1, 1)\)</td><td>\((2, -2, 0, 0)\)</td><td>\((\tfrac1{\sqrt3}, \sqrt3)\)</td><td>\((\tfrac{10}3, -2, 0, \tfrac83)\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>(5) <i>벡터의 법칙과 견주기.</i> \(\cosh\zeta = \tfrac53\), \(\sinh\zeta = \tfrac43\)이므로 \(V'^0 = \tfrac53V^0 + \tfrac43V^3\)이다. 세 줄에서 \(3\), \(\tfrac13\), \(\tfrac{10}3\)으로 표와 같다.</p>
+      <p class="calc-result"><b>결과.</b> \(L = \operatorname{diag}(\tfrac1{\sqrt3}, \sqrt3)\), \(L^{\dagger-1} = \operatorname{diag}(\sqrt3, \tfrac1{\sqrt3})\), \(L^{-1}L^{\dagger-1} = \operatorname{diag}(3, \tfrac13)\). \(\chi\psi = 5\)는 그대로, \(\chi^\dagger\psi\)는 5에서 7로. \(V^\mu\)는 \((3, 0, 0, 3)\), \((\tfrac13, 0, 0, -\tfrac13)\), \((\tfrac{10}3, -2, 0, \tfrac83)\).</p>
+      <p><b>확인.</b> 셋째 벡터의 길이는 \(-\tfrac{100}9 + 4 + \tfrac{64}9 = 0\)이다. 바일 스피너 하나로 만든 벡터는 언제나 빛꼴이다. 둘째 줄의 성분이 줄고 첫째 줄의 성분이 느는 것은 빛의 도플러 이동과 같은 배율 \(e^{\pm\zeta}\)이다.</p>
+    </div>
+    <div class="box code" id="code-lorentz-representations" data-run="python" data-packages="numpy" data-check="calc-weyl-boost">
+      <div class="box-h"><span>\((A, B)\) 표현의 행렬을 만들어 견주기</span></div>
+      <p>각운동량 행렬만으로 모든 \((A, B)\)의 생성자를 만든다. 먼저 <a class="ref" href="#calc-weyl-boost"></a>의 값을 다시 얻고, 여섯 표현에서 교환 관계와 스핀 함량을 확인한다. 끝으로 아무렇게나 고른 회전과 부스트를 이어서 \((\tfrac12, \tfrac12)\)의 행렬이 로런츠 변환 \(\Lambda\) 자신이고, 같은 \(\Lambda\)가 식 <a class="ref" href="#eq-sigma-bar-covariance"></a>을 만족하는지 본다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 계량 (-,+,+,+), hbar = c = 1. 회전 e^{-i th.J}, 부스트 e^{+i ze.K}
+def spin(j):
+    """스핀 j의 J_1, J_2, J_3 (m이 큰 것부터)"""
+    m = np.arange(j, -j - 1, -1)
+    up = np.diag(np.sqrt(j*(j + 1) - m[1:]*(m[1:] + 1)), 1)
+    return [(up + up.T)/2, (up - up.T)/2j, np.diag(m)]
+
+def rep(A, B):
+    """(A, B)의 J_i, K_i와 N_i, N_i^dagger"""
+    N = [np.kron(x, np.eye(int(2*B + 1))) for x in spin(A)]
+    M = [np.kron(np.eye(int(2*A + 1)), x) for x in spin(B)]
+    return ([n + m for n, m in zip(N, M)],
+            [1j*(n - m) for n, m in zip(N, M)], N, M)
+
+def expm(X):
+    Y = np.eye(len(X))
+    for n in range(12, 0, -1):
+        Y = np.eye(len(X)) + X @ Y/(64*n)
+    return np.linalg.matrix_power(Y, 64)
+
+def group(ab, th, ze):       # th만큼 돌린 다음 ze만큼 민다
+    J, K = rep(*ab)[:2]
+    return (expm(1j*sum(z*k for z, k in zip(ze, K)))
+            @ expm(-1j*sum(t*j for t, j in zip(th, J))))
+
+# 1) 손 계산 2.1: z축으로 ze = ln 3
+z3 = [0, 0, np.log(3)]
+L, R = group((.5, 0), [0]*3, z3), group((0, .5), [0]*3, z3)
+for X, d in ((L, 3**-.5), (R, 3**.5), (np.linalg.inv(L) @ R, 3)):
+    assert np.allclose(X, np.diag([d, 1/d]))
+sb = np.array([np.eye(2)] + [-2*s for s in spin(.5)])  # sigma-bar^mu
+for psi, want in (([0, 1], [3, 0, 0, 3]), ([1, 0], [1/3, 0, 0, -1/3]),
+                  ([1, 1], [10/3, -2, 0, 8/3])):
+    Lp = L @ psi                                 # psi^dagger sb^mu psi
+    assert np.allclose(np.einsum('a,mab,b-&gt;m', Lp.conj(), sb, Lp), want)
+chi, psi = (L @ [1, 2]).real, (L @ [3, 1]).real
+pair, naive = chi[1]*psi[0] - chi[0]*psi[1], chi @ psi
+assert np.allclose([pair, naive], [5, 7])
+print(f"chi psi = {pair:.4f}  chi^dagger psi = {naive:.4f}")
+
+# 2) 여러 (A, B): 교환 관계, 카시미르, 회전으로 좁힌 스핀
+print("(A, B)      차원  N^2    N'^2   스핀 j")
+for A, B in ((.5, 0), (0, .5), (.5, .5), (1, 0), (1, .5), (1, 1)):
+    J, K, N, M = rep(A, B)
+    for a, b, c in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+        assert np.allclose(J[a] @ J[b] - J[b] @ J[a], 1j*J[c])
+        assert np.allclose(J[a] @ K[b] - K[b] @ J[a], 1j*K[c])
+        assert np.allclose(K[a] @ K[b] - K[b] @ K[a], -1j*J[c])
+    J2, N2, M2 = [sum(x @ x for x in X) for X in (J, N, M)]
+    j = abs((np.sqrt(abs(np.linalg.eigvalsh(J2)) + .25) - .5).round(3))
+    print(f"({A}, {B})".ljust(11), f"{len(J2):3d} {N2[0, 0].real:6.2f}",
+          f"{M2[0, 0].real:6.2f}  ", np.unique(j).tolist())
+
+# 3) 넓히기: 임의의 회전과 부스트에서 세 표현을 견준다
+th, ze = [.4, -1.1, .7], [.9, .3, -.5]
+L, R, X = [group(ab, th, ze) for ab in ((.5, 0), (0, .5), (.5, .5))]
+low, eta = np.array([[0, -1], [1, 0]]), np.diag([-1, 1, 1, 1])
+V = -np.einsum('mda,db-&gt;mab', sb, low).reshape(4, 4)/2
+Lam = V @ X @ np.linalg.inv(V)                   # (1/2, 1/2)은 벡터
+assert np.allclose([Lam.imag, Lam.T @ eta @ Lam - eta], 0)
+assert np.allclose(R @ L.conj().T, sb[0])
+assert np.allclose([L.conj().T @ s @ L for s in sb],
+                   np.einsum('mn,nab-&gt;mab', Lam, sb))
+assert np.isclose(Lam[0, 0], np.cosh(np.linalg.norm(ze)))
+print(f"Lam^0_0 = cosh|ze| = {Lam[0, 0].real:.4f}")</code></pre>
+      <pre class="code-out"><code>chi psi = 5.0000  chi^dagger psi = 7.0000
+(A, B)      차원  N^2    N'^2   스핀 j
+(0.5, 0)      2   0.75   0.00   [0.5]
+(0, 0.5)      2   0.00   0.75   [0.5]
+(0.5, 0.5)    4   0.75   0.75   [0.0, 1.0]
+(1, 0)        3   2.00   0.00   [1.0]
+(1, 0.5)      6   2.00   0.75   [0.5, 1.5]
+(1, 1)        9   2.00   2.00   [0.0, 1.0, 2.0]
+Lam^0_0 = cosh|ze| = 1.6323</code></pre>
+      <p class="code-note">표의 <code>N^2</code>와 <code>N'^2</code>은 두 벌의 각운동량의 제곱으로 \(A(A + 1)\)과 \(B(B + 1)\)이다. 마지막 줄의 \(\Lambda^0{}_0\)은 돌린 다음 밀었으므로 회전과 상관없이 \(\cosh\lvert\boldsymbol\zeta\rvert\)다. <code>low</code>는 \(\varepsilon_{ab}\), <code>V</code>는 \((\tfrac12, \tfrac12)\)의 두 지수를 벡터의 지수로 바꾸는 행렬이다.</p>
+    </div>
+  </section>
+
+  <!-- 2.4 -->
+  <section id="s4">
+    <h2>바일장의 라그랑지안과 마요라나 질량</h2>
+    <p>중성미자가 날아가면서 종류를 바꾸는 진동이 관측되었으므로 중성미자에는 질량이 있다. 그런데 오른손 중성미자를 본 실험은 없다. 왼손 바일장 하나만으로 질량 항을 쓸 수 있을까? 쓸 수 있다면 그 이론은 질량이 다른 방식으로 생긴 이론과 무엇이 다른가? 이 절은 바일장 하나의 라그랑지안을 완성하고, 이 물음의 답이 전하라는 한마디에 달려 있음을 본다.</p>
+
+    <h3 id="s4-kinetic">운동 항</h3>
+    <p><a class="ref" href="#ex-allowed-terms-scalar-weyl"></a>에서 \(\psi\) 둘과 도함수 하나로 만들 수 있는 불변량은 \(\psi^\dagger\bar\sigma^\mu\partial_\mu\psi\)뿐이었다. 계수를 정한다.</p>
+    <div class="formula" id="eq-weyl-lagrangian">\[ \mathcal L = i\psi^\dagger\bar\sigma^\mu\partial_\mu\psi \]</div>
+    <p><b>\(i\)가 붙는 까닭.</b> 라그랑지안은 에르미트여야 한다. 켤레를 취하고 표의 켤레 규칙을 쓰면</p>
+    <div class="formula">\[ \begin{aligned} \big(i\psi^\dagger\bar\sigma^\mu\partial_\mu\psi\big)^\dagger &= -i(\partial_\mu\psi^\dagger)\bar\sigma^\mu\psi \\ &= i\psi^\dagger\bar\sigma^\mu\partial_\mu\psi - i\partial_\mu\big(\psi^\dagger\bar\sigma^\mu\psi\big) \end{aligned} \]</div>
+    <p>이다. 전미분을 빼면 자기 자신이다. \(i\)가 없으면 이 항은 전미분만 남기고 작용에서 사라진다.</p>
+    <p><b>부호가 \(+\)인 까닭.</b> \(\psi\)의 정준 운동량은 \(\pi = \partial\mathcal L/\partial\dot\psi = i\psi^\dagger\)이므로 양자화하면 \(\{\psi_a, \psi_b^\dagger\} = +\delta_{ab}\,\delta^3(\mathbf x - \mathbf y)\)가 된다. 왼쪽을 아무 상태에서나 기댓값으로 계산하면 \(\lVert\psi^\dagger\alpha\rVert^2 + \lVert\psi\alpha\rVert^2\) 꼴이라 음수가 될 수 없다. 라그랑지안의 부호를 뒤집으면 오른쪽이 음수가 되어 모순이다. 자세한 것은 <a href="ch04.html#thm-dirac-anticommutator-necessity">4장</a>에서 증명한다.</p>
+    <p>\(\psi^\dagger\)로 변분하면 운동 방정식은 \(i\bar\sigma^\mu\partial_\mu\psi = 0\)이다.</p>
+
+    <div class="box ex" id="ex-weyl-plane-wave-helicity"><div class="box-h">왼손이라는 이름의 뜻</div>
+      <p>질량이 없는 왼손 바일장의 평면파 \(\psi = we^{ikx}\), \(k^\mu = (E, \mathbf k)\), \(E > 0\)을 푼다. (가) \(w\)가 만족하는 식을 구하고 스핀의 방향을 읽어라. (나) 오른손 바일장이면 어떤가? (다) 진동수가 음수인 풀이 \(w'e^{-ikx}\)는 무엇을 뜻하는가?</p>
+      <p><b>풀이.</b> (가) \(-i\partial_\mu \to k_\mu\)이므로 \(\bar\sigma^\mu k_\mu w = 0\)이다. \(k_0 = -E\)이니</p>
+      <div class="formula">\[ \begin{gathered} (-E - \boldsymbol\sigma\cdot\mathbf k)\,w = 0 \\ \tfrac12\boldsymbol\sigma\cdot\hat{\mathbf k}\,w = -\tfrac12w \end{gathered} \]</div>
+      <p>이다. \((\boldsymbol\sigma\cdot\mathbf k)^2 = \mathbf k^2\)이므로 \(E = \lvert\mathbf k\rvert\)일 때만 풀이가 있다. 운동 방향으로 잰 스핀, 곧 <span class="term">헬리시티</span> <span class="en">(helicity)</span>가 \(-\tfrac12\) 하나로 정해진다. 오른손의 엄지를 운동 방향에 두면 스핀은 손가락과 거꾸로 돈다. 왼손 나사다.</p>
+      <p>(나) 방정식이 \(\sigma^\mu\partial_\mu\chi^\dagger = 0\)으로 바뀌어 \((-E + \boldsymbol\sigma\cdot\mathbf k)w = 0\)이고 헬리시티는 \(+\tfrac12\)다.</p>
+      <p>(다) \(k\)의 부호가 모두 바뀌어도 (가)의 식은 그대로이므로 \(w'\)도 \(w\)에 비례한다. 양자화하면 \(e^{ikx}\)의 계수는 입자를 없애고 \(e^{-ikx}\)의 계수는 반입자를 만든다(<a href="ch04.html#eq-dirac-mode-expansion">4장의 모드 전개</a>). 스핀 아래가 없어진 자리는 스핀 위가 생긴 것과 같으므로 반입자의 헬리시티는 \(+\tfrac12\)다.</p>
+      <p><b>확인.</b> \(\mathbf k = E\hat{\mathbf z}\)이면 \(w = (0, 1)\)이다. 이것으로 만든 벡터는 <a class="ref" href="#calc-weyl-boost"></a>의 첫 줄에서 \((1, 0, 0, 1)\), 곧 \(k^\mu\)에 비례하는 흐름이었다.</p>
+      <p><b>어디에 쓰이나.</b> 질량을 무시하면 중성미자는 모두 헬리시티 \(-\tfrac12\), 반중성미자는 모두 \(+\tfrac12\)로 나온다. 헬리시티가 라벨 \((\tfrac12, 0)\)에서 정해진다는 사실은 2.9절에서 모든 \((A, B)\)로 넓힌다.</p>
+    </div>
+
+    <h3 id="s4-mass">질량 항</h3>
+    <p>차원이 3인 불변량은 \(\psi\psi\)와 그 켤레였다. 바일장 하나로 쓸 수 있는 질량 항은 이것이 전부다.</p>
+    <div class="formula" id="eq-majorana-mass-term">\[ \begin{aligned} \mathcal L &= i\psi^\dagger\bar\sigma^\mu\partial_\mu\psi \\ &\quad - \tfrac12m\,\psi\psi - \tfrac12m^*\,\psi^\dagger\psi^\dagger \end{aligned} \]</div>
+    <p>둘째 줄을 <span class="term">마요라나 질량</span> <span class="en">(Majorana mass)</span> 항이라 한다. \(m = \lvert m\rvert e^{i\alpha}\)이면 장을 \(\psi \to e^{-i\alpha/2}\psi\)로 다시 정의해 위상을 없앨 수 있다. 운동 항은 바뀌지 않는다. 그래서 장이 하나일 때는 \(m > 0\)으로 두어도 된다. \(\psi^\dagger\)로 변분한 식과 그 켤레는</p>
+    <div class="formula" id="eq-weyl-massive-equations">\[ \begin{aligned} -i\bar\sigma^\mu\partial_\mu\psi + m\psi^\dagger &= 0 \\ -i\sigma^\mu\partial_\mu\psi^\dagger + m\psi &= 0 \end{aligned} \]</div>
+    <p>이다. 첫 식에 \(i\sigma^\nu\partial_\nu\)를 곱하고 둘째 식을 넣으면 \(\sigma^\nu\bar\sigma^\mu\partial_\nu\partial_\mu = -\partial^2\)이므로</p>
+    <div class="formula">\[ (-\partial^2 + m^2)\,\psi = 0 \]</div>
+    <p>이다. \(m\)은 정말 질량이다. 그리고 운동 방정식이 \(\psi\)와 \(\psi^\dagger\)를 섞는다. 입자를 없애는 장과 반입자를 만드는 장이 한 방정식에 들어 있으니, 이 이론에서 입자와 반입자는 구별되지 않는다.</p>
+    <p><b>전하가 금지한다.</b> \(\psi\)가 전하 \(q\)를 가져 \(\psi \to e^{iq\lambda}\psi\)로 변한다면 \(\psi\psi\)는 \(e^{2iq\lambda}\)를 얻는다. \(q \ne 0\)이면 질량 항은 허용되지 않는다. 전자에 이런 질량을 줄 수 없는 것은 전자가 전하를 띠기 때문이고, 전하가 없는 중성미자에서만 가능성이 남는다. 그때도 경입자 수는 둘씩 어긋난다.</p>
+    <p>경입자 수가 둘 어긋나는 과정은 실험으로 찾는다. 원자핵 안의 중성자 둘이 한꺼번에 양성자로 바뀌면서 전자 둘만 내놓고 중성미자는 하나도 내놓지 않는 붕괴다. 카밀랜드-젠<span class="en">(KamLAND-Zen)</span> 실험은 \({}^{136}\)Xe에서 이 붕괴를 찾지 못했고, 반감기가 \(3.8 \times 10^{26}\)년보다 길다는 하한(90% 신뢰 수준)을 얻었다(arXiv:2406.11438v2의 초록). 이것은 전자 중성미자의 유효 마요라나 질량이 28~122 meV보다 작다는 뜻이다. 범위로 적는 것은 원자핵의 행렬 원소를 계산하는 모형마다 값이 다르기 때문이다. 중성미자의 질량이 마요라나 질량인지는 아직 모른다.</p>
+
+    <h3 id="s4-helicity">카이랄성과 헬리시티</h3>
+    <p>질량이 있으면 두 말을 가려 써야 한다. 왼손·오른손은 <b>장의 표현</b>에 붙는 라벨이고 <span class="term">카이랄성</span> <span class="en">(chirality)</span>이라 한다. 로런츠 변환으로 바뀌지 않는다. 헬리시티는 <b>입자의 상태</b>에 붙는 수이고, 질량이 있으면 관측자가 입자를 앞지르는 순간 부호가 바뀐다.</p>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="위쪽: 정지한 관측자가 본 입자는 오른쪽으로 가고 스핀은 왼쪽을 향해 헬리시티가 마이너스 이분의 일이다. 아래쪽: 입자를 앞지르는 관측자에게는 운동량이 왼쪽, 스핀도 왼쪽이라 헬리시티가 플러스 이분의 일이다"><defs><marker id="f0202a-p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0202a-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker></defs><text x="12" y="20" class="t">(가) 관측자에 따른 헬리시티</text><text x="12" y="56" class="t-dim">천천히 가는 관측자</text><circle cx="170" cy="92" r="15" class="f-elev" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="188" y1="92" x2="262" y2="92" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0202a-p)"/><line x1="186" y1="122" x2="128" y2="122" class="s-acc2" style="stroke-width:2.6" marker-end="url(#f0202a-s)"/><text x="196" y="126" class="t" style="fill:var(--accent-2);font-weight:700">스핀</text><text x="232" y="80" class="t-acc" text-anchor="middle">운동량</text><text x="368" y="96" class="t" text-anchor="end">헬리시티 −1/2</text><text x="12" y="170" class="t-dim">앞지르는 관측자</text><circle cx="170" cy="206" r="15" class="f-elev" style="stroke:var(--text-dim);stroke-width:1.6"/><line x1="152" y1="206" x2="78" y2="206" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0202a-p)"/><line x1="186" y1="236" x2="128" y2="236" class="s-acc2" style="stroke-width:2.6" marker-end="url(#f0202a-s)"/><text x="196" y="240" class="t" style="fill:var(--accent-2);font-weight:700">스핀</text><text x="108" y="194" class="t-acc" text-anchor="middle">운동량</text><text x="368" y="210" class="t" text-anchor="end">헬리시티 +1/2</text><line x1="12" y1="138" x2="368" y2="138" class="s-grid" style="stroke-width:1"/></svg><svg viewBox="0 0 380 270" role="img" aria-label="가로축은 빠르기 0에서 3, 세로축은 왼손 성분의 몫. 헬리시티 마이너스 이분의 일의 곡선은 0.5에서 1로 올라가고 플러스 이분의 일의 곡선은 0.5에서 0으로 내려간다"><text x="12" y="20" class="t">(나) 왼손 성분의 몫</text><line x1="52" y1="226" x2="352" y2="226" class="s-grid" style="stroke-width:1"/><text x="44" y="230" class="t-dim" text-anchor="end">0</text><line x1="52" y1="141" x2="352" y2="141" class="s-grid" style="stroke-width:1"/><text x="44" y="145" class="t-dim" text-anchor="end">0.5</text><line x1="52" y1="56" x2="352" y2="56" class="s-grid" style="stroke-width:1"/><text x="44" y="60" class="t-dim" text-anchor="end">1</text><text x="52" y="246" class="t-dim" text-anchor="middle">0</text><text x="152" y="246" class="t-dim" text-anchor="middle">1</text><text x="252" y="246" class="t-dim" text-anchor="middle">2</text><text x="352" y="246" class="t-dim" text-anchor="middle">3</text><text x="202" y="264" class="t-dim" text-anchor="middle">빠르기 <tspan font-style="italic">ζ</tspan></text><path d="M52,141 L72,124.2 L92,108.7 L112,95.4 L132,84.6 L152,76.3 L172,70.1 L192,65.7 L212,62.7 L232,60.5 L252,59.1 L272,58.1 L292,57.4 L312,56.9 L332,56.6 L352,56.4" class="s-acc" style="stroke-width:3"/><path d="M52,141 L72,157.8 L92,173.3 L112,186.6 L132,197.4 L152,205.7 L172,211.9 L192,216.3 L212,219.3 L232,221.5 L252,222.9 L272,223.9 L292,224.6 L312,225.1 L332,225.4 L352,225.6" class="s-acc2" style="stroke-width:1.8"/><text x="207" y="79.8" class="t-acc">헬리시티 −1/2</text><text x="172" y="192" class="t" style="fill:var(--accent-2);font-weight:700">헬리시티 +1/2</text></svg></div>
+      <figcaption><b>그림 2-2.</b> (가) 위의 관측자에게 입자는 오른쪽으로 가고 스핀은 왼쪽을 향한다. 입자보다 빠른 아래의 관측자에게는 운동량만 뒤집혀 보이므로 헬리시티의 부호가 바뀐다. (나) 질량이 있는 입자의 상태에서 왼손 성분이 차지하는 몫. 굵은 선이 헬리시티 \(-\tfrac12\), 가는 선이 \(+\tfrac12\)다. 정지하면 반반이고, 빠를수록 헬리시티와 카이랄성이 맞아떨어진다.</figcaption>
+    </figure>
+    <p>그림 (나)의 곡선은 <a class="ref" href="#calc-weyl-boost"></a>의 행렬에서 나온다. 정지한 입자의 두 카이랄 성분은 크기가 같다(식 <a class="ref" href="#eq-weyl-massive-equations"></a>에서 \(\partial_0\)만 남기면 \(m\psi^\dagger = i\partial_0\psi\)이고, 정지한 평면파에서는 \(\lvert\partial_0\psi\rvert = m\lvert\psi\rvert\)이기 때문이다). 스핀이 \(\pm z\)인 상태(헬리시티 \(\pm\tfrac12\))를 \(+z\)로 밀면 왼손 성분은 \(e^{\mp\zeta/2}\)배, 오른손 성분은 \(e^{\pm\zeta/2}\)배가 된다. 몫은</p>
+    <div class="formula" id="eq-left-component-share">\[ \frac{\lvert\text{왼손}\rvert^2}{\lvert\text{왼손}\rvert^2 + \lvert\text{오른손}\rvert^2} = \frac{1 \mp v}{2} \]<div class="where">위 부호가 헬리시티 \(+\tfrac12\), 아래 부호가 \(-\tfrac12\). \(v = \tanh\zeta\)</div></div>
+    <p>이다. 질량이 0.05 eV이고 에너지가 1 MeV인 중성미자라면 \(1 - v \approx m^2/(2E^2)\)이므로 헬리시티 \(+\tfrac12\)인 상태에 섞인 왼손 몫은 \((m/2E)^2 = 6 \times 10^{-16}\)이다. 왼손 성분만 반응하는 약한 상호작용에서는 이만큼 눌린다. 오른손 헬리시티의 중성미자를 본 적이 없는 까닭은 없어서가 아니라 보이지 않아서일 수 있다.</p>
+  </section>
+
+  <!-- 2.5 -->
+  <section id="s5">
+    <h2>디랙장과 감마 행렬</h2>
+    <p>전자에는 전하도 있고 질량도 있다. 앞 절에 따르면 바일장 하나로는 이런 입자를 쓸 수 없다. 전하가 반대인 바일장을 하나 더 들여와 둘을 짝지으면 전하가 지워진 질량 항을 쓸 수 있다. 이 짝을 네 성분으로 묶은 것이 디랙장이고, 묶는 데 쓰는 행렬이 감마 행렬이다. 다음 장부터는 이 네 성분 표기만 쓴다.</p>
+
+    <h3 id="s5-dirac">두 바일장을 묶기</h3>
+    <p>전하가 \(q\)인 왼손 바일장 \(\chi\)와 전하가 \(-q\)인 왼손 바일장 \(\xi\)를 둔다. 전하가 0인 질량 항은 \(\chi\xi\)와 그 켤레뿐이다. \(\chi\)와 \(\xi\)의 위상을 조절해 계수를 양수로 만들면</p>
+    <div class="formula" id="eq-two-weyl-lagrangian">\[ \begin{aligned} \mathcal L &= i\chi^\dagger\bar\sigma^\mu\partial_\mu\chi + i\xi^\dagger\bar\sigma^\mu\partial_\mu\xi \\ &\quad - m\big(\chi\xi + \xi^\dagger\chi^\dagger\big) \end{aligned} \]</div>
+    <p>이다. \(\xi\)의 켤레 \(\xi^\dagger\)는 전하가 \(+q\)이므로 \(\chi\)와 함께 묶을 수 있다.</p>
+    <div class="box def" id="def-dirac-field"><div class="box-h">디랙장</div>
+      <p>전하가 같은 왼손 바일장과 오른손 바일장을 쌓은 \((\tfrac12, 0)\oplus(0, \tfrac12)\)의 장 \(\Psi\)를 <span class="term">디랙장</span> <span class="en">(Dirac field)</span>이라 한다.</p>
+      <div class="formula" id="eq-dirac-field-components">\[ \begin{aligned} \Psi &= \begin{pmatrix} \chi_a \\ \xi^{\dagger\dot a} \end{pmatrix} \\ \gamma^\mu &= \begin{pmatrix} 0 & \sigma^\mu_{a\dot b} \\ \bar\sigma^{\mu\dot ab} & 0 \end{pmatrix} \end{aligned} \]</div>
+      <div class="formula" id="eq-dirac-adjoint-components">\[ \bar\Psi \equiv \Psi^\dagger\gamma^0 = \big(\xi^a,\ \chi^\dagger_{\dot a}\big) \]</div>
+      <p>로런츠 변환은 \(U^{-1}\Psi(x)\,U = D(\Lambda)\Psi(\Lambda^{-1}x)\), \(D(\Lambda) = \operatorname{diag}(L, L^{\dagger-1})\)이다.</p>
+    </div>
+    <p>\(\gamma^\mu\)는 지수의 자리를 보면 외울 것이 없다. 오른손 성분에 \(\sigma^\mu\)를 곱하면 왼손 지수가 나오고 왼손 성분에 \(\bar\sigma^\mu\)를 곱하면 오른손 지수가 나온다. 이것은 <a href="../../math-phys-grad/chapters/ch05.html#eq-gamma-weyl-representation">대학원 수리 5장의 바일 표현</a>이고, 그 장에서 예고한 대로 스피너를 장으로 고른 것이다. \(\bar\Psi\)에 \(\gamma^0\)이 들어가는 까닭도 분명하다. \(D(\Lambda)\)는 부스트에서 유니타리가 아니라서 \(\Psi^\dagger\Psi\)는 불변이 아니고, \(\gamma^0\)이 두 블록을 맞바꾸어 \(\xi\)가 \(\chi\)를, \(\chi^\dagger\)가 \(\xi^\dagger\)를 만나게 한다.</p>
+    <p>이제 블록을 곱한다. 질량 항은</p>
+    <div class="formula">\[ \bar\Psi\Psi = \xi\chi + \chi^\dagger\xi^\dagger = \chi\xi + \xi^\dagger\chi^\dagger \]</div>
+    <p>이고, 운동 항은 표의 뒤집기 규칙을 써서</p>
+    <div class="formula">\[ \begin{aligned} \bar\Psi\gamma^\mu\partial_\mu\Psi &= \chi^\dagger\bar\sigma^\mu\partial_\mu\chi + \xi\sigma^\mu\partial_\mu\xi^\dagger \\ &= \chi^\dagger\bar\sigma^\mu\partial_\mu\chi - (\partial_\mu\xi^\dagger)\bar\sigma^\mu\xi \\ &= \chi^\dagger\bar\sigma^\mu\partial_\mu\chi + \xi^\dagger\bar\sigma^\mu\partial_\mu\xi \\ &\quad - \partial_\mu\big(\xi^\dagger\bar\sigma^\mu\xi\big) \end{aligned} \]</div>
+    <p>이다. 전미분을 빼면 식 <a class="ref" href="#eq-two-weyl-lagrangian"></a>은 다음과 같다.</p>
+    <div class="formula" id="eq-dirac-lagrangian">\[ \mathcal L = i\bar\Psi\gamma^\mu\partial_\mu\Psi - m\bar\Psi\Psi \]</div>
+    <p>\(\Psi\)와 \(\bar\Psi\)를 독립으로 보고 \(\bar\Psi\)로 변분하면 <b>디랙 방정식</b>이 나온다.</p>
+    <div class="formula" id="eq-dirac-field-equation">\[ (-i\gamma^\mu\partial_\mu + m)\,\Psi = 0 \]<div class="where">평면파 \(ue^{ipx}\)에서는 \(({\mathrlap{/}p} + m)u = 0\), \({\mathrlap{/}p} = \gamma^\mu p_\mu\). \(\{\gamma^\mu, \gamma^\nu\} = -2\eta^{\mu\nu}\)이므로 \({\mathrlap{/}p}{\mathrlap{/}p} = -p^2\)이고 \(p^2 = -m^2\)이다</div></div>
+    <p>글자는 <a href="../../qm-grad/chapters/ch17.html#eq-dirac-plane-wave-solutions">양자역학 17장의 디랙 방정식</a>과 같지만 뜻이 다르다. 거기서 \(\Psi(x)\)는 전자 하나의 파동함수였고, 음의 에너지 풀이와 클라인 계단에서 그 해석이 무너졌다. 여기서 \(\Psi(x)\)는 점마다 놓인 장이고, 4장에서 연산자가 된다. 평면파 풀이 \(u\)와 \(v\)는 그때 모드의 계수로 다시 쓰이므로 이 장에서 새로 풀지 않는다.</p>
+
+    <h3 id="s5-symmetry">두 가지 위상 대칭</h3>
+    <p>위상 변환 \(\Psi \to e^{-i\alpha}\Psi\)는 라그랑지안을 바꾸지 않는다. <a href="ch01.html#eq-noether-current-general">1장의 뇌터 전류</a>에 \(\delta\Psi = -i\Psi\)를 넣으면</p>
+    <div class="formula" id="eq-dirac-number-current">\[ j^\mu = \bar\Psi\gamma^\mu\Psi \]<div class="where">\(j^0 = \Psi^\dagger\Psi\). 전하 \(q\)를 곱한 \(J^\mu = qj^\mu\)가 <a href="ch13.html">13장</a>에서 전자기장의 원천이 된다</div></div>
+    <p>가 보존된다. 질량이 없으면 대칭이 하나 더 있다. \(\gamma_5 = i\gamma^0\gamma^1\gamma^2\gamma^3 = \operatorname{diag}(-1, -1, +1, +1)\)로 두 블록을 가려낸다.</p>
+    <div class="formula" id="eq-chiral-projectors-field">\[ \begin{aligned} P_L &= \tfrac12(1 - \gamma_5) \\ P_R &= \tfrac12(1 + \gamma_5) \\ \Psi_L &= P_L\Psi = \begin{pmatrix} \chi \\ 0 \end{pmatrix} \\ \Psi_R &= P_R\Psi = \begin{pmatrix} 0 \\ \xi^\dagger \end{pmatrix} \end{aligned} \]</div>
+    <p>\(\gamma_5\)는 \(\gamma^\mu\)와 반교환하므로 \(\overline{\Psi_L} = \bar\Psi P_R\)이고, 라그랑지안은</p>
+    <div class="formula">\[ \begin{aligned} \mathcal L &= i\overline{\Psi_L}\gamma^\mu\partial_\mu\Psi_L + i\overline{\Psi_R}\gamma^\mu\partial_\mu\Psi_R \\ &\quad - m\big(\overline{\Psi_R}\Psi_L + \overline{\Psi_L}\Psi_R\big) \end{aligned} \]</div>
+    <p>로 나뉜다. 운동 항은 같은 카이랄성끼리, 질량 항은 다른 카이랄성끼리 만난다. 그래서 \(m = 0\)이면 둘의 위상을 따로 돌릴 수 있다. \(\Psi \to e^{-i\alpha\gamma_5}\Psi\)를 <span class="term">카이랄 변환</span> <span class="en">(chiral transformation)</span>이라 하고, 그 전류 \(j_5^\mu = \bar\Psi\gamma^\mu\gamma_5\Psi\)는 운동 방정식에서</p>
+    <div class="formula" id="eq-axial-current-divergence">\[ \partial_\mu j_5^\mu = 2im\,\bar\Psi\gamma_5\Psi \]</div>
+    <p>를 만족한다. 식 <a class="ref" href="#eq-dirac-field-equation"></a>에서 \(\gamma^\mu\partial_\mu\Psi = -im\Psi\), \(\partial_\mu\bar\Psi\gamma^\mu = im\bar\Psi\)를 넣고 \(\gamma^\mu\gamma_5 = -\gamma_5\gamma^\mu\)를 쓰면 두 항이 더해진다. 질량이 0이면 오른쪽이 사라진다. 이것은 고전 장의 결론이고, 양자화하면 게이지장이 있을 때 오른쪽에 새 항이 생긴다. <a href="ch21.html">21장</a>의 주제다.</p>
+
+    <h3 id="s5-bilinears">쌍선형 16개</h3>
+    <p>상호작용 항은 대개 \(\bar\Psi\,\Gamma\,\Psi\)에 다른 장을 곱한 것이다. 사이에 끼울 4×4 행렬 \(\Gamma\)의 후보를 모두 적는다.</p>
+    <div class="box thm" id="thm-dirac-bilinears"><div class="box-h">디랙 쌍선형</div>
+      <p>다음 16개의 행렬은 4×4 행렬의 기저다. 각각으로 만든 \(\bar\Psi\,\Gamma\,\Psi\)는 에르미트이고 표와 같이 변한다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(\Gamma\)</th><th>개수</th><th>변환</th><th>표현</th><th>잇는 블록</th></tr></thead>
+        <tbody>
+          <tr><td>\(1\)</td><td>1</td><td>스칼라</td><td rowspan="2">\((0, 0)\) 둘</td><td>L과 R</td></tr>
+          <tr><td>\(i\gamma_5\)</td><td>1</td><td>가짜 스칼라</td><td>L과 R</td></tr>
+          <tr><td>\(\gamma^\mu\)</td><td>4</td><td>벡터</td><td rowspan="2">\((\tfrac12, \tfrac12)\) 둘</td><td>L끼리, R끼리</td></tr>
+          <tr><td>\(\gamma^\mu\gamma_5\)</td><td>4</td><td>축벡터</td><td>L끼리, R끼리</td></tr>
+          <tr><td>\(S^{\mu\nu} = \tfrac i4[\gamma^\mu, \gamma^\nu]\)</td><td>6</td><td>반대칭 텐서</td><td>\((1, 0) \oplus (0, 1)\)</td><td>L과 R</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <p><b>증명.</b> (1) <i>기저.</i> 4×4 행렬은 2×2 블록 넷이고, 2×2 행렬은 \(1, \sigma_1, \sigma_2, \sigma_3\)의 조합이다. \(\gamma^\mu P_L\)은 왼쪽 아래 블록의 \(\bar\sigma^\mu\) 넷, \(\gamma^\mu P_R\)은 오른쪽 위 블록의 \(\sigma^\mu\) 넷이다. 대각 블록에서는 \(P_L\)이 왼쪽 위의 1이고, \(P_LS^{\mu\nu}\)는 \(S^{ij} = \tfrac12\varepsilon_{ijk}\operatorname{diag}(\sigma_k, \sigma_k)\)에서 같은 블록의 \(\sigma_k\) 셋을 준다. \(P_R\)도 같다. 모두 \(4 \times 4 = 16\)이다.</p>
+    <p>(2) <i>변환.</i> \(D^{-1}\gamma^\mu D = \Lambda^\mu{}_\nu\gamma^\nu\)와 \(\bar\Psi \to \bar\Psi D^{-1}\)은 <a href="../../math-phys-grad/chapters/ch05.html#ex-dirac-bilinears">대학원 수리 5장</a>에서 증명했다. \(\bar\Psi\,\Gamma\,\Psi \to \bar\Psi D^{-1}\Gamma D\Psi\)이므로 \(\Gamma\)에 들어 있는 \(\gamma^\mu\)마다 \(\Lambda\)가 하나씩 붙는다. \(\gamma_5\)는 \(\gamma^\mu\)를 반대칭으로 넷 곱한 것이라 \(\det\Lambda = 1\)을 얻는다.</p>
+    <p>(3) <i>에르미트.</i> \((\bar\Psi\,\Gamma\,\Psi)^\dagger = \bar\Psi\,\gamma^0\Gamma^\dagger\gamma^0\,\Psi\)이므로 \(\gamma^0\Gamma^\dagger\gamma^0 = \Gamma\)인지 본다. \(\gamma^0\gamma^{\mu\dagger}\gamma^0 = \gamma^\mu\)이고 \(\gamma_5^\dagger = \gamma_5\)다.</p>
+    <div class="formula">\[ \begin{aligned} \gamma^0(i\gamma_5)^\dagger\gamma^0 &= -i\gamma^0\gamma_5\gamma^0 = i\gamma_5 \\ \gamma^0(\gamma^\mu\gamma_5)^\dagger\gamma^0 &= \gamma^0\gamma_5\gamma^0\,\gamma^\mu = \gamma^\mu\gamma_5 \\ \gamma^0(S^{\mu\nu})^\dagger\gamma^0 &= -\tfrac i4[\gamma^\nu, \gamma^\mu] = S^{\mu\nu} \end{aligned} \]</div>
+    <p>(4) <i>블록.</i> \(\gamma\)가 짝수 개인 행렬은 대각 블록이고, \(\bar\Psi\)가 두 블록을 맞바꾸므로 L과 R을 잇는다. 홀수 개면 L끼리, R끼리 잇는다. ∎</p>
+    <p>"가짜"와 "축"이라는 말은 아직 구별이 없다. 회전과 부스트만으로는 \(1\)과 \(i\gamma_5\)를 가려낼 수 없고, 2.8절에서 공간을 뒤집어야 갈라진다. 넷째 열의 마지막 줄은 목록의 \(F_{\mu\nu}\)와 같은 표현이다. 그래서 차원 5의 항 \(F_{\mu\nu}\bar\Psi S^{\mu\nu}\Psi\)를 쓸 수 있고, 이것이 <a href="ch14.html">14장</a>에서 계산할 비정상 자기 모멘트의 꼴이다.</p>
+
+    <div class="box ex" id="ex-chiral-rotation-of-mass"><div class="box-h">복소 질량을 돌려 없애기</div>
+      <p>질량 항이 \(\mathcal L_m = -m_1\bar\Psi\Psi - m_2\bar\Psi i\gamma_5\Psi\)이고 \(m_1 = 3\), \(m_2 = 4\)라 하자. (가) 운동 방정식을 제곱해 입자의 질량을 구하라. (나) 카이랄 변환으로 둘째 항을 없애라. (다) \(m_2\)만 있고 \(m_1 = 0\)이면 입자는 무엇이 다른가?</p>
+      <p><b>풀이.</b> (가) 방정식은 \((-i\gamma^\mu\partial_\mu + m_1 + im_2\gamma_5)\Psi = 0\)이다. 왼쪽에 \((i\gamma^\mu\partial_\mu + m_1 - im_2\gamma_5)\)를 곱하면 \(\gamma_5\)가 \(\gamma^\mu\)와 반교환하므로 도함수가 하나인 항이 모두 지워지고</p>
+      <div class="formula">\[ (-\partial^2 + m_1^2 + m_2^2)\,\Psi = 0 \]</div>
+      <p>이다. 질량은 \(\sqrt{9 + 16} = 5\)다.</p>
+      <p>(나) \(\Psi \to e^{-i\alpha\gamma_5}\Psi\)에서 \(\bar\Psi \to \bar\Psi e^{-i\alpha\gamma_5}\)이고 \(e^{-2i\alpha\gamma_5} = \cos2\alpha - i\gamma_5\sin2\alpha\)이므로</p>
+      <div class="formula">\[ \begin{aligned} \bar\Psi\Psi &\to \cos2\alpha\,\bar\Psi\Psi \\ &\quad - \sin2\alpha\,\bar\Psi i\gamma_5\Psi \\ \bar\Psi i\gamma_5\Psi &\to \cos2\alpha\,\bar\Psi i\gamma_5\Psi \\ &\quad + \sin2\alpha\,\bar\Psi\Psi \end{aligned} \]</div>
+      <p>다. 둘째 항의 계수 \(m_2\cos2\alpha - m_1\sin2\alpha\)가 0이려면 \(\tan2\alpha = \tfrac43\), 곧 \(\cos2\alpha = \tfrac35\), \(\sin2\alpha = \tfrac45\)다. 첫 항의 계수는 \(3\cdot\tfrac35 + 4\cdot\tfrac45 = 5\)다.</p>
+      <p>(다) 자유 이론에서는 아무것도 다르지 않다. \(\alpha = \tfrac\pi4\)로 돌리면 보통의 질량 \(m_2\)가 된다.</p>
+      <p><b>확인.</b> 바일장으로 쓰면 질량 항은 \(-(m_1 - im_2)\,\chi\xi\)와 그 켤레이고, 크기 \(\lvert m_1 - im_2\rvert = 5\)와 위상 하나로 된 복소수다. 위상은 장의 정의에 흡수된다.</p>
+      <p><b>어디에 쓰이나.</b> 게이지장과 결합하면 (다)의 답이 달라진다. 카이랄 변환이 더는 대칭이 아니어서 위상이 물리량에 남는다(<a href="ch21.html">21장</a>).</p>
+    </div>
+
+    <h3 id="s5-peskin">\((+,-,-,-)\)로 쓴 식을 옮기는 표</h3>
+    <p>\((+,-,-,-)\) 관례의 책과 견줄 때 쓰는 표다. 바탕은 <a href="../../relativity/chapters/ch01.html#thm-signature-translation-rules">『상대성이론』 1장의 규칙</a> 하나다. 계량의 부호가 반대이므로 위 지수의 양은 그대로이고 아래로 내린 양은 부호가 바뀐다. 그 관례의 양에는 물결표나 아래 첨자 P를 붙인다. \(\tilde g^{\mu\nu} = -\eta^{\mu\nu}\), \(\tilde p_\mu = -p_\mu\)이고 위 지수의 \(p^\mu\)와 \(\gamma^\mu\)는 두 관례에서 같다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>이 책</th><th>\((+,-,-,-)\) 관례</th><th>바꾸는 법</th></tr></thead>
+      <tbody>
+        <tr><td>\(\gamma^\mu, \gamma_5, S^{\mu\nu}, \bar\Psi\)</td><td>같은 행렬</td><td>\(\eta\)가 없다. 그대로</td></tr>
+        <tr><td>\(\{\gamma^\mu, \gamma^\nu\} = -2\eta^{\mu\nu}\)</td><td>\(\{\gamma^\mu, \gamma^\nu\} = 2\tilde g^{\mu\nu}\)</td><td>\(\eta\) 하나. \(\tilde g^{\mu\nu} = -\eta^{\mu\nu}\)</td></tr>
+        <tr><td>\(i\bar\Psi\gamma^\mu\partial_\mu\Psi - m\bar\Psi\Psi\)</td><td>같은 글자</td><td>\(\eta\)가 없다(\(\partial_\mu\)는 본래 아래 지수). 그대로</td></tr>
+        <tr><td>\({\mathrlap{/}p} = \gamma^\mu p_\mu\)</td><td>\({\mathrlap{/}p}_{\mathrm P} = \gamma^\mu\tilde p_\mu\)</td><td>\(\eta\) 하나. \({\mathrlap{/}p}_{\mathrm P} = -{\mathrlap{/}p}\)</td></tr>
+        <tr><td>\(({\mathrlap{/}p} + m)u = 0\)</td><td>\(({\mathrlap{/}p}_{\mathrm P} - m)u = 0\)</td><td>위의 줄을 쓴 것. \(u\)는 같은 스피너</td></tr>
+        <tr><td>\(ue^{ipx}\)</td><td>\(ue^{-i\tilde p\cdot x}\)</td><td>\(\eta\) 하나. \(\tilde p\cdot x = -px\). 같은 함수</td></tr>
+        <tr><td>\(-\tfrac14F^2 - \tfrac12m^2A_\mu A^\mu\)</td><td>\(-\tfrac14F^2 + \tfrac12m^2\tilde A_\mu A^\mu\)</td><td>\(F^2\)은 \(\eta\) 둘이라 그대로, 질량 항은 \(\eta\) 하나라 부호가 바뀐다</td></tr>
+        <tr><td>\(\varepsilon^{0123} = -1\)</td><td>책마다 \(\pm1\)</td><td>그 책의 첫머리를 본다</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>숫자로 확인.</b> \(m = 3\), \(p^\mu = (5, 0, 0, 4)\), \(u = (1, 0, 3, 0)\)으로 본다. 이 책에서는 \(p_\mu = (-5, 0, 0, 4)\)이므로 \({\mathrlap{/}p}u = (-5\gamma^0 + 4\gamma^3)u = (-3, 0, -9, 0) = -3u\)이고 \(({\mathrlap{/}p} + 3)u = 0\)이다. \((+,-,-,-)\) 관례에서는 \(\tilde p_\mu = (5, 0, 0, -4)\)이므로 \({\mathrlap{/}p}_{\mathrm P}u = (5\gamma^0 - 4\gamma^3)u = +3u\)이고 \(({\mathrlap{/}p}_{\mathrm P} - 3)u = 0\)이다. 같은 스피너가 두 방정식을 푼다.</p>
+
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>그 책의 14장(최소 결합된 물질)은 이 장의 디랙장을 굽은 시공간에 놓는다. 스피너는 로런츠 군의 표현이지 좌표 변환의 표현이 아니므로 점마다 로런츠 틀을 세우고 <a href="../../math-phys-grad/chapters/ch08.html#eq-spinor-derivative-lorentzian">대학원 수리 8장의 스피너 접속</a>을 넣어야 한다. 이 책의 시공간은 평평해서 직교 좌표를 쓰는 한 접속이 0이고, \(\partial_\mu\)를 그대로 쓴다.</p></div>
+  </section>
+
+  <!-- 2.6 -->
+  <section id="s6">
+    <h2>마요라나장과 전하 켤레</h2>
+    <p>전자에는 양전자라는 짝이 있고 광자에는 짝이 없다. 짝이 없는 입자는 자기 자신이 자기의 반입자라고 말한다. 스핀 ½인 입자 가운데에도 그런 것이 있을 수 있는가? 중성미자의 질량을 묻는 실험이 바로 이것을 묻고 있다. 이 절은 입자와 반입자를 맞바꾸는 변환을 행렬 하나로 적고, 그 변환에서 자기 자신으로 돌아오는 장을 네 성분으로 다시 쓴다.</p>
+
+    <p>디랙장 \(\Psi = (\chi, \xi^\dagger)\)에서 전하가 반대인 두 바일장 \(\chi\)와 \(\xi\)를 맞바꾸면 전하가 뒤집힌 디랙장이 된다. 식 <a class="ref" href="#eq-dirac-adjoint-components"></a>의 \(\bar\Psi = (\xi^a, \chi^\dagger_{\dot a})\)에 필요한 재료가 이미 들어 있고 지수의 자리만 다르다. 지수를 옮기는 행렬은 \(\varepsilon\)이다.</p>
+    <div class="box def" id="def-charge-conjugation-matrix"><div class="box-h">전하 켤레 행렬</div>
+      <p>다음 행렬 \(C\)를 <span class="term">전하 켤레 행렬</span> <span class="en">(charge conjugation matrix)</span>, \(\Psi^C\)를 \(\Psi\)의 전하 켤레라 한다.</p>
+      <div class="formula" id="eq-charge-conjugate-field">\[ \begin{aligned} C &= i\gamma^0\gamma^2 = \begin{pmatrix} \varepsilon_{ab} & 0 \\ 0 & \varepsilon^{\dot a\dot b} \end{pmatrix} \\ \Psi^C &= C\bar\Psi^{\mathsf T} = \begin{pmatrix} \xi_a \\ \chi^{\dagger\dot a} \end{pmatrix} \end{aligned} \]</div>
+    </div>
+    <p>\(C\)는 실행렬이고 \(C^{\mathsf T} = C^{-1} = -C\)다. 쌍선형을 다룰 때 쓰는 성질은 감마 행렬을 전치로 바꾸는 것이다.</p>
+    <div class="formula" id="eq-c-gamma-transpose">\[ \begin{aligned} C^{-1}\gamma^\mu C &= -(\gamma^\mu)^{\mathsf T} \\ C^{-1}\gamma_5C &= +\gamma_5^{\mathsf T} \end{aligned} \]</div>
+    <p>바일 표현에서 \(\gamma^0, \gamma^2\)는 대칭이고 \(\gamma^1, \gamma^3\)은 반대칭이다. \(C = i\gamma^0\gamma^2\)는 \(\gamma^0, \gamma^2\)와 반교환하고 \(\gamma^1, \gamma^3\)과 교환하므로 첫 줄이 나온다. 둘째 줄은 첫 줄을 네 번 쓴 것이다. \(C^{-1}S^{\mu\nu}C = -(S^{\mu\nu})^{\mathsf T}\)도 첫 줄에서 나오므로 \(\Psi^C\)는 \(\Psi\)와 똑같이 \(D(\Lambda)\)로 변한다. \(\bar\Psi^{\mathsf T} = \gamma^{0\mathsf T}\Psi^*\)를 넣으면 \(\Psi^C = -i\gamma^2\Psi^*\)이고, 이것은 <a href="../../qm-grad/chapters/ch17.html#prob-dirac-charge-conjugation">양자역학 17장의 문제</a>에서 전하가 반대인 디랙 방정식의 풀이로 확인한 것이다.</p>
+
+    <div class="box def" id="def-majorana-field"><div class="box-h">마요라나장</div>
+      <p>\(\Psi^C = \Psi\)인 네 성분의 장을 <span class="term">마요라나장</span> <span class="en">(Majorana field)</span>이라 한다. 조건은 \(\xi = \chi\)와 같으므로 바일장 \(\psi\) 하나로 적힌다.</p>
+      <div class="formula" id="eq-majorana-lagrangian">\[ \begin{aligned} \Psi &= \begin{pmatrix} \psi_a \\ \psi^{\dagger\dot a} \end{pmatrix} \\ \bar\Psi &= \Psi^{\mathsf T}C \\ \mathcal L &= \tfrac i2\bar\Psi\gamma^\mu\partial_\mu\Psi - \tfrac12m\bar\Psi\Psi \end{aligned} \]</div>
+    </div>
+    <p>블록을 곱하면 \(\bar\Psi\Psi = \psi\psi + \psi^\dagger\psi^\dagger\)이고 운동 항은 전미분을 빼고 \(2i\psi^\dagger\bar\sigma^\mu\partial_\mu\psi\)이므로, 식 <a class="ref" href="#eq-majorana-mass-term"></a>와 글자까지 같다. 앞에 \(\tfrac12\)이 붙는 것은 실수 스칼라장에 \(\tfrac12\)이 붙는 것과 같은 까닭이다. \(\Psi\)와 \(\bar\Psi\)가 독립이 아니어서 변분할 때 두 번 나온다. 복소 스칼라장이 질량이 같은 실수 스칼라장 둘이듯, 디랙장은 질량이 같은 마요라나장 둘이다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>바일장</th><th>한 운동량의 상태</th><th>위상 대칭</th></tr></thead>
+      <tbody>
+        <tr><td>질량 없는 바일</td><td>1개</td><td>입자 \(-\tfrac12\), 반입자 \(+\tfrac12\)</td><td>있음</td></tr>
+        <tr><td>마요라나 질량</td><td>1개</td><td>한 입자의 \(\pm\tfrac12\)</td><td>없음</td></tr>
+        <tr><td>디랙 질량</td><td>2개</td><td>입자 \(\pm\tfrac12\), 반입자 \(\pm\tfrac12\)</td><td>있음</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="box ex" id="ex-majorana-bilinears"><div class="box-h">마요라나 입자에는 전류도 자기 모멘트도 없다</div>
+      <p>마요라나장 하나로 만든 쌍선형 \(\bar\Psi\,\Gamma\,\Psi\) 가운데 0이 아닌 것을 모두 찾아라.</p>
+      <p><b>풀이.</b> \(\bar\Psi = \Psi^{\mathsf T}C\)이므로 \(\bar\Psi\,\Gamma\,\Psi = \Psi_\alpha(C\Gamma)_{\alpha\beta}\Psi_\beta\)이다. 성분이 반교환하므로 \(C\Gamma\)의 대칭 부분은 지워지고 반대칭 부분만 남는다. 식 <a class="ref" href="#eq-c-gamma-transpose"></a>에서 \(C^{-1}\Gamma C = \eta_\Gamma\Gamma^{\mathsf T}\)라 쓰면 \(C^{\mathsf T} = -C\), \(C^2 = -1\)로</p>
+      <div class="formula">\[ (C\Gamma)^{\mathsf T} = \Gamma^{\mathsf T}C^{\mathsf T} = -\eta_\Gamma\,C\Gamma \]</div>
+      <p>이다. \(\eta_\Gamma = +1\)인 것만 살아남는다. \(\gamma^\mu\)가 하나 들어가면 \(-1\)이고, 곱의 순서가 뒤집히는 것까지 세면 다음과 같다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(\Gamma\)</th><th>\(1\)</th><th>\(i\gamma_5\)</th><th>\(\gamma^\mu\)</th><th>\(\gamma^\mu\gamma_5\)</th><th>\(S^{\mu\nu}\)</th></tr></thead>
+        <tbody>
+          <tr><td>\(\eta_\Gamma\)</td><td>\(+\)</td><td>\(+\)</td><td>\(-\)</td><td>\(+\)</td><td>\(-\)</td></tr>
+          <tr><td>마요라나</td><td>남음</td><td>남음</td><td>0</td><td>남음</td><td>0</td></tr>
+        </tbody>
+      </table></div>
+      <p>벡터 전류 \(\bar\Psi\gamma^\mu\Psi\)와 텐서 \(\bar\Psi S^{\mu\nu}\Psi\)가 0이다. 전하가 없고, 전기 쌍극자와 자기 쌍극자도 없다.</p>
+      <p><b>확인.</b> 살아남은 것은 \(1 + 1 + 4 = 6\)개이고, 4×4 반대칭 행렬의 차원도 6이다.</p>
+      <p><b>어디에 쓰이나.</b> \(\eta_\Gamma\)는 2.8절에서 디랙 쌍선형의 전하 켤레 부호로 다시 나온다. 중성미자의 자기 모멘트를 찾는 실험이 마요라나 여부를 묻는 다른 길인 까닭도 이 표에 있다. 서로 다른 중성미자 사이의 전이 모멘트는 장이 둘이라 이 논증에 걸리지 않는다.</p>
+    </div>
+    <p>바일장이 여럿이면 질량 항은 \(-\tfrac12M_{ij}\,\psi_i\psi_j\)와 켤레이고 \(\psi_i\psi_j = \psi_j\psi_i\)이므로 \(M\)은 대칭 행렬이다. 디랙 질량은 \(M\)의 대각이 0이고 비대각이 \(m\)인 특별한 경우다. 대각과 비대각이 함께 있으면 어떻게 되는지는 <a class="ref" href="#prob-seesaw-mass-matrix"></a>에서 계산한다. 이 책의 나머지는 디랙장만 쓰고 마요라나장의 파인만 규칙은 다루지 않는다.</p>
+  </section>
+
+  <!-- 2.7 -->
+  <section id="s7">
+    <h2>벡터장: 프로카와 맥스웰</h2>
+    <p>약한 상호작용을 나르는 W 보손은 스핀이 1이고 무겁다. 편극이 셋이다. 빛도 벡터장으로 적지만 편극은 둘이다. 그런데 벡터장의 성분은 넷이고, 남는 한두 성분을 내버려 두면 확률이 음수가 되거나 에너지에 바닥이 없어진다. 이 절은 남는 성분이 어디에서 지워지는지를 질량이 있을 때와 없을 때로 나누어 센다. 질량이 없을 때 쓰는 방법이 게이지 대칭이고, 13장부터의 게이지 이론이 모두 여기에서 시작한다.</p>
+
+    <div class="box ex" id="ex-naive-vector-lagrangian"><div class="box-h">벡터장을 스칼라장 넷으로 취급하면</div>
+      <p>(가) 벡터장의 라그랑지안을 스칼라장에서 본떠 \(\mathcal L = -\tfrac12\partial_\mu A_\nu\partial^\mu A^\nu - \tfrac12m^2A_\nu A^\nu\)로 두면 무엇이 잘못되는가? (나) 도함수가 둘인 불변량에는 \((\partial_\mu A^\mu)^2\)도 있다. 수 \(b\)를 넣어</p>
+      <div class="formula" id="eq-vector-lagrangian-b">\[ \begin{aligned} \mathcal L_b &= -\tfrac12\partial_\mu A_\nu\,\partial^\mu A^\nu \\ &\quad + \tfrac12(1 - b)(\partial_\mu A^\mu)^2 - \tfrac12m^2A_\nu A^\nu \end{aligned} \]</div>
+      <p>로 두었을 때 평면파 풀이의 질량을 모두 구하라. (다) 남는 모드가 없는 \(b\)는 무엇인가?</p>
+      <p><b>풀이.</b> (가) \(A_\nu A^\nu = \mathbf A^2 - (A^0)^2\)이므로 \(A^0\)은 부호가 통째로 뒤집힌 스칼라장이다. 에너지 밀도에 \(-\tfrac12(\dot A^0)^2 - \tfrac12(\nabla A^0)^2 - \tfrac12m^2(A^0)^2\)이 들어가 바닥이 없다.</p>
+      <p>(나) \(A_\nu = \varepsilon_\nu e^{ikx}\)를 운동 방정식에 넣으면</p>
+      <div class="formula" id="eq-vector-kernel">\[ \big[-(k^2 + m^2)\eta^{\mu\nu} + (1 - b)k^\mu k^\nu\big]\varepsilon_\nu = 0 \]</div>
+      <p>이다. \(k_\mu\)를 곱하면 \((bk^2 + m^2)\,(k\cdot\varepsilon) = 0\)이 남는다. \(k\cdot\varepsilon = 0\)이면 식 <a class="ref" href="#eq-vector-kernel"></a>에서 \(k^2 = -m^2\)이고, 그런 \(\varepsilon\)이 셋이다. \(k\cdot\varepsilon \ne 0\)이면 \(k^2 = -m^2/b\)이고 \(\varepsilon_\nu \propto k_\nu\) 하나다. 이 모드는 \(A_\nu = \partial_\nu\varphi\) 꼴이라 스핀이 0이고 질량이 \(m/\sqrt b\)다. \(\varepsilon\)이 시간꼴이라 노름이 음수다.</p>
+      <p>(다) \(b \to 0\)이면 스핀 0 모드의 질량이 무한대로 밀려난다. \(b = 0\)일 때만 셋이 남는다.</p>
+      <p><b>확인.</b> \(b = 1\)이 (가)다. 네 모드의 질량이 모두 \(m\)이다.</p>
+      <p><b>어디에 쓰이나.</b> \(b = 0\)인 조합은 \(-\tfrac14F_{\mu\nu}F^{\mu\nu}\)와 전미분만 다르다. 맥스웰의 꼴이 우아해서가 아니라 남는 모드를 없애는 유일한 꼴이라서 나온다. 뒤에 13장에서 게이지를 고정하며 \(-\tfrac1{2\xi}(\partial_\mu A^\mu)^2\)을 일부러 더하는데, 그때 이 스핀 0 모드가 돌아온다.</p>
+    </div>
+
+    <h3 id="s7-proca">프로카 라그랑지안</h3>
+    <div class="formula" id="eq-proca-lagrangian">\[ \mathcal L = -\tfrac14F_{\mu\nu}F^{\mu\nu} - \tfrac12m^2A_\mu A^\mu + J^\mu A_\mu \]<div class="where">\(F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu\). \(J^\mu\)는 바깥에서 준 전류이고 \(\partial_\mu J^\mu = 0\)이다</div></div>
+    <p>질량이 있는 벡터장의 이 라그랑지안에는 프로카<span class="en">(Proca)</span>의 이름이 붙어 있다. <a href="../../em-grad/chapters/ch13.html#prob-proca-action">전자기학 13장의 문제</a>에서 광자에 질량이 있다면 정전기 퍼텐셜이 유카와 꼴이 된다는 것을 이 식으로 계산했다. \(A_\nu\)로 변분하면 첫 식이, 거기에 \(\partial_\nu\)를 작용하면 둘째 식이 나온다.</p>
+    <div class="formula" id="eq-proca-equation">\[ \begin{aligned} \partial_\mu F^{\mu\nu} - m^2A^\nu &= -J^\nu \\ \partial_\nu A^\nu &= 0 \\ (-\partial^2 + m^2)A^\nu &= J^\nu \end{aligned} \]<div class="where">둘째 식은 \(\partial_\nu\partial_\mu F^{\mu\nu} = 0\)에서 \(m^2\partial_\nu A^\nu = \partial_\nu J^\nu = 0\)이다. 셋째 식은 둘째를 첫째에 넣은 것이다</div></div>
+    <p>둘째 식은 게이지를 고른 것이 아니라 운동 방정식의 결과다. 질량이 0이면 이 식은 아무 말도 하지 않는다.</p>
+
+    <div class="box thm" id="thm-vector-degrees-of-freedom"><div class="box-h">벡터장의 자유도</div>
+      <p>식 <a class="ref" href="#eq-proca-lagrangian"></a>의 장에서 초기 조건으로 마음대로 줄 수 있는 것은</p>
+      <ol>
+        <li>\(m > 0\)이면 점마다 \(\mathbf A\) 셋과 그 정준 운동량 셋이다. 자유도는 <b>3</b>이다.</li>
+        <li>\(m = 0\)이면 게이지 변환 \(A_\mu \to A_\mu + \partial_\mu\lambda\)로 이어진 것을 같다고 볼 때 자유도는 <b>2</b>다.</li>
+      </ol>
+      <p>\(J^\mu = 0\)이면 \(m > 0\)인 이론의 에너지는 음수가 아니다.</p>
+    </div>
+    <p><b>증명.</b> (1) 전기장 \(E_i = F_{i0} = -\partial_iA^0 - \dot A_i\)와 자기장으로 쓰면</p>
+    <div class="formula" id="eq-proca-lagrangian-components">\[ \begin{aligned} \mathcal L &= \tfrac12\mathbf E^2 - \tfrac12\mathbf B^2 - \tfrac12m^2\mathbf A^2 \\ &\quad + \tfrac12m^2(A^0)^2 - J^0A^0 + \mathbf J\cdot\mathbf A \end{aligned} \]</div>
+    <p>이다. \(\dot A^0\)이 없으므로 \(A^0\)에는 정준 운동량이 없다. \(\mathbf A\)의 정준 운동량은 \(\Pi_i = \partial\mathcal L/\partial\dot A_i = -E_i\)다. \(A^0\)으로 변분하면 시간 도함수가 없는 식이 나온다.</p>
+    <div class="formula" id="eq-proca-constraint">\[ \nabla\cdot\mathbf E + m^2A^0 = J^0 \]</div>
+    <p>\(m > 0\)이면 이 식은 \(A^0 = (J^0 + \nabla\cdot\boldsymbol\Pi)/m^2\)으로 \(A^0\)을 그 순간의 \(\boldsymbol\Pi\)에서 정한다. 남은 \((\mathbf A, \boldsymbol\Pi)\) 여섯에는 아무 조건이 없다.</p>
+    <p>(2) \(m = 0\)이면 같은 식이 가우스 법칙 \(\nabla\cdot\mathbf E = J^0\)이 되어 \(A^0\)을 정하는 대신 \(\boldsymbol\Pi\)에 조건을 하나 건다(<a href="../../em-grad/chapters/ch13.html#prob-gauss-law-constraint">전자기학 13장</a>). \(A^0\)은 운동 방정식으로 정해지지 않는다. 그리고 \(\mathbf A\)와 \(\mathbf A + \nabla\lambda\)는 같은 물리이므로 \(\mathbf A\)에서도 하나가 빠진다. \(6 - 1 - 1 = 4\), 자유도는 둘이다.</p>
+    <p>(3) \(J = 0\)에서 \(\mathcal H = \boldsymbol\Pi\cdot\dot{\mathbf A} - \mathcal L\)에 \(\dot{\mathbf A} = -\mathbf E - \nabla A^0\)을 넣으면 \(\mathbf E\cdot\nabla A^0\)이 나온다. 부분적분하고 식 <a class="ref" href="#eq-proca-constraint"></a>를 쓰면 이것은 \(m^2(A^0)^2\)이다.</p>
+    <div class="formula" id="eq-proca-hamiltonian">\[ \mathcal H = \tfrac12\mathbf E^2 + \tfrac12\mathbf B^2 + \tfrac12m^2\mathbf A^2 + \tfrac12m^2(A^0)^2 \]</div>
+    <p>라그랑지안에서 부호가 수상하던 \((A^0)^2\) 항이 구속을 거치며 양수로 바뀌었다. ∎</p>
+
+    <h3 id="s7-gauge">왜 질량 0에서만 게이지 대칭이 필요한가</h3>
+    <p>\(m = 0\)인 라그랑지안은 <a href="../../em-grad/chapters/ch13.html#def-maxwell-lagrangian">맥스웰 라그랑지안</a>이고 게이지 변환에서 불변이다. 질량 항은 이 대칭을 깬다. 대칭이라고 부르지만 이것은 물리의 대칭이 아니라 적는 법의 군더더기다. 그러면 군더더기가 없는 장을 쓰면 되지 않을까? 쓸 수 없다. 광자는 헬리시티가 \(\pm1\)뿐인데, <a href="../../math-phys-grad/chapters/ch05.html#ex-massless-little-group">대학원 수리 5장</a>은 편극 벡터가 로런츠 변환에서 운동량의 상수배만큼 어긋난다는 것을 보였다.</p>
+    <div class="formula" id="eq-photon-polarization-shift">\[ \varepsilon^\mu(\mathbf k) \to \Lambda^\mu{}_\nu\varepsilon^\nu(\mathbf k) + c\,k'^\mu \]<div class="where">\(k' = \Lambda k\). 전체에 붙는 위상은 뺐다</div></div>
+    <p>광자의 상태로 만든 \(A_\mu\)는 진짜 벡터가 아니고, 벡터의 법칙에서 게이지 변환 \(\partial_\mu\lambda\)만큼 벗어난다. 관측자마다 물리가 같으려면 이 어긋남이 아무 데도 나타나지 않아야 한다. \(A_\mu\)와 결합하는 전류로 보면 \(k_\mu J^\mu = 0\), 곧 <b>보존되는 전류</b>하고만 결합해야 한다는 뜻이다. 광자에 질량이 없으면 물질의 전류는 보존되어야만 한다. 장을 게이지 변환을 포함해 양자화하는 일은 <a href="ch04.html#eq-coulomb-gauge-mode-expansion">4장의 쿨롱 게이지</a>와 <a href="ch13.html">13장의 공변 게이지</a>가 맡는다.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 360" role="img" style="max-width:640px;margin:0 auto" aria-label="질량 3의 쌍곡선 위에 정지한 운동량 (3, 0)과 민 운동량 (5, 4)가 있고, 각 점에서 세로 편극 화살표가 쌍곡선에 접한다. 점선은 빛원뿔이다"><defs><marker id="f0204-k" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker><marker id="f0204-e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-acc2"/></marker><marker id="f0204-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker></defs><line x1="15.6" y1="330" x2="452.4" y2="330" class="s-faint" style="stroke-width:1.2" marker-end="url(#f0204-a)"/><line x1="150" y1="330" x2="150" y2="19.2" class="s-faint" style="stroke-width:1.2" marker-end="url(#f0204-a)"/><line x1="150" y1="330" x2="444" y2="36" class="s-line" style="stroke-width:1.2" stroke-dasharray="5 5"/><line x1="150" y1="330" x2="15.6" y2="195.6" class="s-line" style="stroke-width:1.2" stroke-dasharray="5 5"/><path d="M15.6,145.8 C41.3,164.5 63.1,178.0 83.0,187.3 C102.9,196.7 120.9,201.9 138.6,203.5 C156.2,205.1 173.5,203.0 192.1,197.2 C210.6,191.3 230.3,181.6 253.0,167.2 C275.7,152.9 301.4,133.8 332.3,108.4 C363.2,82.9 399.4,51.2 444.0,10.1" class="s-line" style="stroke-width:2.2"/><line x1="150" y1="330" x2="150" y2="206" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0204-k)"/><line x1="150" y1="330" x2="316.5" y2="122" class="s-acc" style="stroke-width:2.6" marker-end="url(#f0204-k)"/><line x1="150" y1="204" x2="192" y2="204" class="s-acc2" style="stroke-width:2.8" marker-end="url(#f0204-e)"/><line x1="318" y1="120" x2="388" y2="64" class="s-acc2" style="stroke-width:2.8" marker-end="url(#f0204-e)"/><text x="142" y="231.3" class="t-acc" text-anchor="end"><tspan font-style="italic">k</tspan> = (3, 0)</text><text x="264.9" y="233.1" class="t-acc"><tspan font-style="italic">k</tspan> = (5, 4)</text><text x="164.7" y="224" class="t" style="fill:var(--accent-2);font-weight:700"><tspan font-style="italic">ε</tspan> = (0, 1)</text><text x="397.5" y="92" class="t" style="fill:var(--accent-2);font-weight:700"><tspan font-style="italic">ε</tspan> = (4/3, 5/3)</text><text x="19.8" y="130.5" class="t-dim">질량 껍질</text><text x="19.8" y="250.2" class="t-dim">빛원뿔</text><text x="448.2" y="322" class="t-math" text-anchor="end"><tspan font-style="italic">k</tspan><tspan dy="-5" style="font-size:.75em">3</tspan></text><text x="160" y="29.7" class="t-math"><tspan font-style="italic">k</tspan><tspan dy="-5" style="font-size:.75em">0</tspan></text></svg>
+      <figcaption><b>그림 2-3.</b> 질량 껍질 위의 운동량과 세로 편극(\(m = 3\)). 가로가 \(k^3\), 세로가 \(k^0\)이다. 정지한 \(k = (3, 0)\)의 세로 편극은 수평이고, 민 뒤의 \(k = (5, 4)\)에서는 껍질에 접하는 \((\tfrac43, \tfrac53)\)이다. 더 밀수록 접선은 점선의 빛원뿔로 눕고 \(\varepsilon_L\)은 길어지면서 \(k\)와 나란해진다.</figcaption>
+    </figure>
+
+    <div class="box calc" id="calc-proca-degrees"><div class="box-h">편극 셋과 편극 둘을 세기</div>
+      <p>질량 \(m = 3\)인 벡터장의 정지한 평면파에서 편극을 세고, 빠르기 \(\zeta = \ln 3\)으로 밀어 세로 편극과 편극의 합을 구한다. 그다음 질량이 0인 경우를 센다. 쓰는 식은 \(b = 0\)인 식 <a class="ref" href="#eq-vector-kernel"></a>이다.</p>
+      <p><b>계산.</b> (1) <i>정지한 입자.</i> \(k^\mu = (3, 0, 0, 0)\)이면 \(k^2 + m^2 = 0\)이라 \(k^\mu k^\nu\varepsilon_\nu = 0\)만 남는다. \(\varepsilon^0 = 0\)이고 \(x, y, z\) 방향의 셋이 풀이다. 회전에서 벡터로 섞이므로 스핀 1이다.</p>
+      <p>(2) <i>밀기.</i> \(\cosh\zeta = \tfrac53\), \(\sinh\zeta = \tfrac43\)이므로 \(k^\mu = (5, 0, 0, 4)\)다. 가로 편극 \((0, 1, 0, 0)\), \((0, 0, 1, 0)\)은 그대로이고, 세로 편극은</p>
+      <div class="formula">\[ \varepsilon_L^\mu = (\sinh\zeta, 0, 0, \cosh\zeta) = (\tfrac43, 0, 0, \tfrac53) \]</div>
+      <p>이다.</p>
+      <p>(3) <i>조건.</i> \(k\cdot\varepsilon_L = -5\cdot\tfrac43 + 4\cdot\tfrac53 = 0\), \(\varepsilon_L^2 = -\tfrac{16}9 + \tfrac{25}9 = 1\)이다.</p>
+      <p>(4) <i>편극의 합.</i> \(P^{\mu\nu} = \sum_r\varepsilon_r^\mu\varepsilon_r^\nu\)의 0이 아닌 성분은 \(P^{11} = P^{22} = 1\)과 \(P^{00} = \tfrac{16}9\), \(P^{33} = \tfrac{25}9\), \(P^{03} = \tfrac{20}9\)이다. \(\eta^{\mu\nu} + k^\mu k^\nu/m^2\)으로 계산하면 \(-1 + \tfrac{25}9\), \(1 + \tfrac{16}9\), \(\tfrac{20}9\)로 같다.</p>
+      <p>(5) <i>질량 0.</i> \(k^\mu = (5, 0, 0, 5)\)이면 \(k^2 = 0\)이고 조건은 다시 \(k\cdot\varepsilon = 0\) 하나다. 풀이는 가로 둘과 \(\varepsilon^\mu = k^\mu\)로 셋이다. 마지막 것은 \(k_\mu k^\mu = 0\)이라서 조건을 만족한다. 그러나 \(F_{\mu\nu} \propto k_\mu k_\nu - k_\nu k_\mu = 0\)이어서 장 세기가 없다. 게이지 변환으로 지우면 둘이다.</p>
+      <p class="calc-result"><b>결과.</b> \(m = 3\)에서 편극 셋, \(\varepsilon_L^\mu = (\tfrac43, 0, 0, \tfrac53)\), \(k\cdot\varepsilon_L = 0\), \(\varepsilon_L^2 = 1\), 편극의 합 \((00, 33, 03) = (\tfrac{16}9, \tfrac{25}9, \tfrac{20}9)\). 질량 0에서 풀이 셋 가운데 하나는 \(k^\mu\) 자신이라 편극은 둘.</p>
+      <p><b>확인.</b> 편극의 합에 \(\eta_{\mu\nu}\)를 축약하면 \(1 + 1 - \tfrac{16}9 + \tfrac{25}9 = 3\)으로 개수가 나온다.</p>
+    </div>
+    <div class="box code" id="code-proca-modes" data-run="python" data-packages="numpy" data-check="calc-proca-degrees">
+      <div class="box-h">운동 연산자의 영공간으로 모드를 세기</div>
+      <p>\(b = 0\)인 식 <a class="ref" href="#eq-vector-kernel"></a>의 4×4 행렬에서 특잇값 분해로 영공간을 구하면 풀이의 수가 나오고, 영공간 안에서 \(\varepsilon\cdot\varepsilon\)의 부호를 보면 노름의 부호가 나온다. 이 방법으로 <a class="ref" href="#calc-proca-degrees"></a>를 다시 얻고, 질량 껍질 밖에도 풀이가 남는지 본다.</p>
+      <pre><code class="language-python">import numpy as np
+# 계량 (-,+,+,+). k = (omega, k1, k2, k3)는 위 지수, eps_nu는 아래 지수
+eta = np.diag([-1., 1, 1, 1])
+def kernel(k, m):
+    """b = 0인 운동 연산자 K^{mu nu}(k)"""
+    return -(k @ eta @ k + m**2)*eta + np.outer(k, k)
+def modes(k, m):
+    """K^{mu nu} eps_nu = 0의 풀이(위 지수로 올림)와 그 노름의 부호"""
+    _, s, vh = np.linalg.svd(kernel(k, m))
+    null = vh[s &lt; 1e-9*(1 + s[0])]                # eps_nu, 행마다 하나
+    gram = np.linalg.eigvalsh(null @ eta @ null.T)
+    return null @ eta, "".join("+" if g &gt; 1e-9 else "-" if g &lt; -1e-9
+                               else "0" for g in gram)
+
+# 1) 손 계산 2.2: m = 3, k = (5, 0, 0, 4)
+m, k = 3., np.array([5., 0, 0, 4])
+eps = np.array([[0, 1, 0, 0], [0, 0, 1, 0], [4/3, 0, 0, 5/3]])
+got, sign = modes(k, m)
+assert len(got) == 3 and sign == "+++"
+assert np.linalg.matrix_rank(np.vstack([got, eps]), tol=1e-9) == 3
+assert np.allclose(eps @ eta @ k, 0)
+assert np.allclose(eps @ eta @ eps.T, np.eye(3))
+psum = eps.T @ eps
+assert np.allclose(psum, eta + np.outer(k, k)/m**2)
+assert np.allclose(psum[[0, 3, 0], [0, 3, 3]], [16/9, 25/9, 20/9])
+print("m = 3, 껍질 위:  풀이", len(got), " 노름", sign)
+print(f"편극 합 00, 33, 03 = {psum[0, 0]:.4f} {psum[3, 3]:.4f} "
+      f"{psum[0, 3]:.4f}")
+
+# 2) 질량이 0일 때: k = (5, 0, 0, 5)
+k0 = np.array([5., 0, 0, 5])
+got, sign = modes(k0, 0)
+assert len(got) == 3 and sign == "0++"
+assert np.linalg.matrix_rank(np.vstack([got, k0]), tol=1e-9) == 3
+print("m = 0, 껍질 위:  풀이", len(got), " 노름", sign)
+
+# 3) 껍질 밖: 질량이 0일 때만 풀이가 남고, 그것은 k 자신이다
+k1 = np.array([7., 0, 0, 5])
+got, sign = modes(k1, 0)
+assert len(got) == 1 and len(modes(k1, m)[0]) == 0
+assert np.linalg.matrix_rank(np.vstack([got, k1]), tol=1e-9) == 1
+print("m = 0, 껍질 밖:  풀이", len(got), " 노름", sign)</code></pre>
+      <pre class="code-out"><code>m = 3, 껍질 위:  풀이 3  노름 +++
+편극 합 00, 33, 03 = 1.7778 2.7778 2.2222
+m = 0, 껍질 위:  풀이 3  노름 0++
+m = 0, 껍질 밖:  풀이 1  노름 -</code></pre>
+      <p class="code-note">노름의 부호 <code>+</code>는 공간꼴, <code>-</code>는 시간꼴, <code>0</code>은 길이가 0인 편극이다. 질량이 없으면 껍질 밖의 아무 \(k\)에서나 \(\varepsilon \propto k\)가 풀이로 남는다. 운동 방정식이 게이지 변환 \(\partial_\mu\lambda\)를 정해 주지 못한다는 뜻이다.</p>
+    </div>
+    <p>질량을 0으로 보내면 편극 셋이 어떻게 둘이 되는가? 전류가 보존되면 세로 편극의 결합이 \(m\)에 비례해 사라지고(<a class="ref" href="#prob-longitudinal-polarization-limit"></a>) 셋이 조용히 둘이 된다. 전류가 보존되지 않으면 세로 편극의 진폭이 에너지를 질량으로 나눈 비율로 커지고, 높은 에너지에서 확률이 1을 넘는다. 무거운 W 보손에 이 병이 없는 까닭은 <a href="ch18.html">18장의 힉스 기구</a>가 설명한다.</p>
+  </section>
+
+  <!-- 2.8 -->
+  <section id="s8">
+    <h2>이산 대칭 P, C, T</h2>
+    <p>지금까지의 로런츠 변환은 모두 조금씩 돌리고 밀어서 닿을 수 있는 것이었다. 거울에 비추기와 시간을 거꾸로 돌리기는 그렇게 닿을 수 없다. 전자기력과 강한 상호작용은 거울 속에서도 같은 법칙을 따르지만 약한 상호작용은 그렇지 않다. 어떤 항이 어떤 대칭을 깨는지 알려면 라그랑지안의 벽돌인 쌍선형 하나하나의 부호를 알아야 한다. 이 절은 그 부호표를 만든다.</p>
+
+    <p>좌표의 변환은 다음 두 행렬이다. 연산자와 헷갈리지 않도록 상태 공간의 연산자는 \(\mathcal P, \mathcal C, \mathcal T\)로 적는다.</p>
+    <div class="formula" id="eq-parity-time-matrices">\[ \begin{aligned} \Lambda_P &= \operatorname{diag}(+1, -1, -1, -1) \\ \Lambda_T &= \operatorname{diag}(-1, +1, +1, +1) \end{aligned} \]</div>
+    <p>\(\det = -1\)이므로 둘 다 2.1절의 군 밖에 있다. \(\mathcal P\)와 \(\mathcal C\)는 유니타리이고 \(\mathcal T\)는 <a href="../../qm-grad/chapters/ch07.html#def-antiunitary-operator">양자역학 7장의 반유니타리 연산자</a>다. \(\mathcal T\)를 지나는 수는 켤레가 되고, 행렬 \(\Gamma\)도 \(\Gamma^*\)가 된다.</p>
+    <p><b>손잡이는 어떻게 되는가.</b> 공간 반전은 \(\mathbf N\)과 \(\mathbf N^\dagger\)를 맞바꾸므로(<a href="../../math-phys-grad/chapters/ch05.html#eq-parity-swaps-n">대학원 수리 5장</a>) \(\mathcal P\)는 \((A, B)\)를 \((B, A)\)로 보낸다. 왼손 바일장 하나뿐인 이론에는 \(\mathcal P\)를 정의할 장이 없다. 시간 반전은 \(i \to -i\)까지 쳐서 \(\mathbf N \to -\mathbf N\)이고 손잡이를 바꾸지 않는다.</p>
+
+    <h3 id="s8-dirac">디랙장의 변환</h3>
+    <div class="formula" id="eq-dirac-discrete-transformations">\[ \begin{aligned} \mathcal P^{-1}\Psi(x)\,\mathcal P &= \gamma^0\,\Psi(\Lambda_Px) \\ \mathcal C^{-1}\Psi(x)\,\mathcal C &= C\bar\Psi^{\mathsf T}(x) \\ \mathcal T^{-1}\Psi(x)\,\mathcal T &= C\gamma_5\,\Psi(\Lambda_Tx) \end{aligned} \]<div class="where">\(\mathcal P\)의 오른쪽에는 위상을 하나 더 붙일 수 있다. 쌍선형에서는 지워지므로 1로 둔다(<a class="ref" href="#prob-intrinsic-parity-positronium"></a>). \(C\gamma_5 = \gamma^1\gamma^3\)이다</div></div>
+    <p>행렬은 디랙 방정식이 꼴을 지켜야 한다는 조건에서 정해진다. \(\mathcal P\)의 행렬 \(D_P\)는 \(D_P^{-1}\gamma^\mu D_P = (\Lambda_P)^\mu{}_\nu\gamma^\nu\), 곧 \(\gamma^0\)과 교환하고 \(\gamma^i\)와 반교환해야 한다. \(\gamma^0\)이 그렇다.</p>
+    <p>\(\mathcal T\)에서는 방정식의 계수에 켤레가 걸린다. \(\mathcal T^{-1}(-i\gamma^\mu\partial_\mu + m)\Psi\,\mathcal T = 0\)은</p>
+    <div class="formula">\[ \big(+i\gamma^{\mu*}\partial_\mu + m\big)D_T\Psi(\Lambda_Tx) = 0 \]</div>
+    <p>이고, 좌표를 \(\Lambda_Tx\)로 고쳐 쓰면 시간 도함수의 부호가 바뀐다. 이것이 원래의 디랙 방정식이 되려면 \(D_T^{-1}\gamma^{0*}D_T = \gamma^0\), \(D_T^{-1}\gamma^{i*}D_T = -\gamma^i\)여야 한다. 바일 표현에서는 \(\gamma^2\)만 허수이므로 \(D_T\)는 \(\gamma^0, \gamma^2\)와 교환하고 \(\gamma^1, \gamma^3\)과 반교환한다. \(\gamma^1\gamma^3\)이 그렇고, \(C\)와 \(\gamma_5\)를 곱해 보면 \(C\gamma_5\)와 같다.</p>
+
+    <div class="box thm" id="thm-discrete-bilinear-table"><div class="box-h">쌍선형의 C, P, T 부호표</div>
+      <p>쌍선형 \(\bar\Psi\,\Gamma\,\Psi\)에 들어 있는 행렬은 다음과 같이 바뀐다. \(\mathcal P\)에서는 \(x \to \Lambda_Px\), \(\mathcal T\)에서는 \(x \to \Lambda_Tx\)가 함께 일어난다.</p>
+      <div class="formula" id="eq-bilinear-matrix-maps">\[ \begin{aligned} \mathcal P:&\ \ \Gamma \to \gamma^0\,\Gamma\,\gamma^0 \\ \mathcal C:&\ \ \Gamma \to (C^{-1}\Gamma C)^{\mathsf T} \\ \mathcal T:&\ \ \Gamma \to \gamma_5C^{-1}\,\Gamma^*\,C\gamma_5 \end{aligned} \]</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(\Gamma\)</th><th>\(\mathcal C\)</th><th>\(\mathcal P\)</th><th>\(\mathcal T\)</th><th>\(\mathcal{CPT}\)</th></tr></thead>
+        <tbody>
+          <tr><td>\(1\)</td><td>\(+\)</td><td>\(+\)</td><td>\(+\)</td><td>\(+\)</td></tr>
+          <tr><td>\(i\gamma_5\)</td><td>\(+\)</td><td>\(-\)</td><td>\(-\)</td><td>\(+\)</td></tr>
+          <tr><td>\(\gamma^0\)</td><td>\(-\)</td><td>\(+\)</td><td>\(+\)</td><td>\(-\)</td></tr>
+          <tr><td>\(\gamma^i\)</td><td>\(-\)</td><td>\(-\)</td><td>\(-\)</td><td>\(-\)</td></tr>
+          <tr><td>\(\gamma^0\gamma_5\)</td><td>\(+\)</td><td>\(-\)</td><td>\(+\)</td><td>\(-\)</td></tr>
+          <tr><td>\(\gamma^i\gamma_5\)</td><td>\(+\)</td><td>\(+\)</td><td>\(-\)</td><td>\(-\)</td></tr>
+          <tr><td>\(S^{0i}\)</td><td>\(-\)</td><td>\(-\)</td><td>\(+\)</td><td>\(+\)</td></tr>
+          <tr><td>\(S^{ij}\)</td><td>\(-\)</td><td>\(+\)</td><td>\(-\)</td><td>\(+\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>\(\mathcal{CPT}\)의 부호는 벡터 지수의 수를 \(n\)이라 할 때 \((-1)^n\)이다.</p>
+    </div>
+    <p><b>증명.</b> (1) \(\mathcal P\). 식 <a class="ref" href="#eq-dirac-discrete-transformations"></a>에서 \(\bar\Psi \to \bar\Psi\gamma^0\)이므로 첫 줄이 나온다. \(\gamma^0\)은 자기 자신과 교환하고 \(\gamma^i\), \(\gamma_5\)와 반교환하므로 부호는 \(\Gamma\)에 들어 있는 \(\gamma^i\)와 \(\gamma_5\)의 수로 정해진다.</p>
+    <p>(2) \(\mathcal C\). \(\Psi^C\)의 디랙 켤레를 계산하면 \(\overline{\Psi^C} = \Psi^{\mathsf T}C\)다. 성분의 순서를 바꾸는 부호를 넣어</p>
+    <div class="formula">\[ \begin{aligned} \overline{\Psi^C}\,\Gamma\,\Psi^C &= \Psi^{\mathsf T}C\Gamma C\,\bar\Psi^{\mathsf T} \\ &= -\bar\Psi\,(C\Gamma C)^{\mathsf T}\Psi \\ &= \bar\Psi\,(C^{-1}\Gamma C)^{\mathsf T}\Psi \end{aligned} \]</div>
+    <p>이다. 마지막 줄에서 \(C = -C^{-1}\)을 썼다. 부호는 <a class="ref" href="#ex-majorana-bilinears"></a>의 \(\eta_\Gamma\)다.</p>
+    <p>(3) \(\mathcal T\). \(\bar\Psi \to \bar\Psi\gamma_5C^{-1}\)이고 사이에 낀 \(\Gamma\)는 켤레가 되므로 셋째 줄이 나온다. \(D_T\)의 조건을 그대로 쓰면 \(\gamma^0 \to \gamma^0\), \(\gamma^i \to -\gamma^i\)다. \(i\gamma_5\)에는 \(i\)가 둘(\(i\)와 \(\gamma_5\) 안의 \(i\)) 있어 켤레에서 부호가 나오지 않고, \(\gamma^i\) 셋에서 \(-1\)이 나온다. \(S^{\mu\nu}\)에는 \(i\)가 하나라 \(-1\)이 더 붙는다.</p>
+    <p>(4) 셋을 곱한다. \(\Lambda_P\Lambda_T = -1\)이므로 지수마다 \(-1\)이 하나씩 나온다. 나머지 부호는 줄마다 짝수 번 나와 지워진다. ∎</p>
+    <p>로런츠 불변인 라그랑지안에서는 지수가 모두 짝지어 축약되므로 \(n\)이 짝수이고, 에르미트이면 \(\mathcal{CPT}\)에서 저절로 불변이다. 이것이 <a href="ch04.html#thm-cpt">4장의 CPT 정리</a>를 쌍선형에서 미리 본 모습이다.</p>
+    <p>전자기장이 <a href="ch13.html">13장</a>의 결합 \(q\bar\Psi\gamma^\mu\Psi A_\mu\)를 불변으로 두려면 \(A^\mu\)가 \(\gamma^\mu\)의 줄과 똑같이 변해야 한다. 그러면 \(\mathbf E\)는 \(\mathcal P\)에서 뒤집히고 \(\mathcal T\)에서 그대로이며 \(\mathbf B\)는 반대다. 그래서 \(\mathbf E\cdot\mathbf B\)는 \(\mathcal P\)와 \(\mathcal T\)에서 모두 부호가 바뀐다. 표의 \(i\gamma_5\) 줄과 같은 성질이고, 이 둘이 <a href="ch21.html">21장</a>에서 한 식의 양변에 놓인다.</p>
+
+    <div class="box ex" id="ex-v-minus-a-cp"><div class="box-h">왼손 전류와 CP</div>
+      <p>약한 상호작용의 전류는 왼손 성분만으로 된 \(j_L^\mu = \bar\Psi\gamma^\mu P_L\Psi\)다. (가) \(\mathcal C\), \(\mathcal P\), \(\mathcal{CP}\)에서 이 전류가 무엇이 되는지 구하라. (나) \(j_L^\mu j_{L\mu}\)는 어느 대칭을 지키는가?</p>
+      <p><b>풀이.</b> (가) \(j^\mu = \bar\Psi\gamma^\mu\Psi\), \(j_5^\mu = \bar\Psi\gamma^\mu\gamma_5\Psi\)라 쓰면 \(j_L = \tfrac12(j - j_5)\)다. 표의 부호를 넣고 \(j_R = \tfrac12(j + j_5)\)로 묶는다.</p>
+      <div class="formula">\[ \begin{aligned} \mathcal C:&\ \ \tfrac12(-j - j_5)^\mu = -j_R^\mu \\ \mathcal P:&\ \ \tfrac12(\Lambda_Pj + \Lambda_Pj_5)^\mu = (\Lambda_Pj_R)^\mu \\ \mathcal{CP}:&\ \ -(\Lambda_Pj_L)^\mu \end{aligned} \]</div>
+      <p>(나) \(\mathcal C\)와 \(\mathcal P\)는 각각 \(j_Lj_L\)을 \(j_Rj_R\)로 바꾼다. \(j_Rj_R\)이 라그랑지안에 없으므로 둘 다 깨진다. 둘을 이어서 하면 전류가 자신으로 돌아오고 부호와 \(\Lambda_P\)는 제곱에서 지워지므로 \(\mathcal{CP}\)는 지켜진다.</p>
+      <p><b>확인.</b> 바일장의 말로는 \(\mathcal P\)가 \(\chi\)를 \(\xi^\dagger\)로, \(\mathcal C\)가 \(\chi\)를 \(\xi\)로 보낸다. 이어서 하면 \(\chi\)에서 \(\chi^\dagger\)로 가니 왼손 장 하나 안에서 닫힌다.</p>
+      <p><b>어디에 쓰이나.</b> 쿼크가 여러 종류이면 \(j_L\)에 복소 계수가 붙고, \(\mathcal{CP}\)는 그 계수를 켤레로 바꾼다. 장의 위상을 다시 정의해 없앨 수 없는 위상이 남으면 \(\mathcal{CP}\)가 깨진다. 쿼크가 세 세대일 때 그런 위상이 하나 남는데, 쿼크의 섞임 행렬은 이 책이 다루지 않는다.</p>
+    </div>
+
+    <div class="box calc" id="calc-moving-electron-bilinears"><div class="box-h">움직이는 전자 하나의 쌍선형</div>
+      <p>질량 \(m = 3\), \(p^\mu = (5, 0, 0, 4)\), 스핀 \(+z\)인 평면파 스피너의 쌍선형을 모두 구하고, \(\mathcal P\)와 \(\mathcal T\)로 바꾼 스피너에서 부호를 견준다. 쓰는 식은 <a class="ref" href="#eq-dirac-field-equation"></a>와 <a class="ref" href="#eq-dirac-discrete-transformations"></a>이다.</p>
+      <p><b>계산.</b> (1) <i>스피너.</i> 정지한 스피너 \(\sqrt3\,(1, 0, 1, 0)\)을 \(\zeta = \ln 3\)으로 민다. 왼손 블록에 \(\tfrac1{\sqrt3}\), 오른손 블록에 \(\sqrt3\)이 곱해져 \(u = (1, 0, 3, 0)\)이다. \(({\mathrlap{/}p} + 3)u = 0\)은 2.5절의 표 뒤에서 확인했다.</p>
+      <p>(2) <i>스칼라.</i> \(\bar u = u^\dagger\gamma^0 = (3, 0, 1, 0)\)이므로 \(\bar uu = 3 + 3 = 6\), \(\bar u\gamma_5u = -3 + 3 = 0\)이다.</p>
+      <p>(3) <i>벡터.</i> \(\gamma^0\gamma^3 = \operatorname{diag}(-\sigma_3, \sigma_3)\)이므로 \(\bar u\gamma^0u = 1 + 9 = 10\), \(\bar u\gamma^3u = -1 + 9 = 8\)이다. \(2p^\mu\)와 같다.</p>
+      <p>(4) <i>축벡터.</i> \(\bar u\gamma^0\gamma_5u = u^\dagger\gamma_5u = -1 + 9 = 8\), \(\bar u\gamma^3\gamma_5u = u^\dagger\operatorname{diag}(\sigma_3, \sigma_3)u = 1 + 9 = 10\)이다.</p>
+      <p>(5) <i>텐서.</i> \(S^{12} = \tfrac12\operatorname{diag}(\sigma_3, \sigma_3)\)에서 \(\bar uS^{12}u = \tfrac12(3 + 3) = 3\)이고, \(S^{03} = \tfrac i2\operatorname{diag}(-\sigma_3, \sigma_3)\)에서 \(\bar uS^{03}u = \tfrac i2(-3 + 3) = 0\)이다.</p>
+      <p>(6) <i>뒤집기.</i> \(u_P = \gamma^0u = (3, 0, 1, 0)\)이다. \(\gamma^1\gamma^3\)의 두 블록은 모두 \(i\sigma_2\)이므로 \(u_T = C\gamma_5u^* = (0, -1, 0, -3)\)이다. 같은 계산을 되풀이한다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>\(\bar uu\)</th><th>\(\bar u\gamma^\mu u\)</th><th>\(\bar u\gamma^\mu\gamma_5u\)</th></tr></thead>
+        <tbody>
+          <tr><td>\(u\)</td><td>6</td><td>\((10, 0, 0, 8)\)</td><td>\((8, 0, 0, 10)\)</td></tr>
+          <tr><td>\(u_P\)</td><td>6</td><td>\((10, 0, 0, -8)\)</td><td>\((-8, 0, 0, 10)\)</td></tr>
+          <tr><td>\(u_T\)</td><td>6</td><td>\((10, 0, 0, -8)\)</td><td>\((8, 0, 0, -10)\)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="calc-result"><b>결과.</b> \(\bar uu = 6\), \(\bar u\gamma_5u = 0\), \(\bar u\gamma^\mu u = (10, 0, 0, 8)\), \(\bar u\gamma^\mu\gamma_5u = (8, 0, 0, 10)\), \(\bar uS^{12}u = 3\), \(\bar uS^{03}u = 0\). \(\mathcal P\)는 벡터의 공간 성분과 축벡터의 시간 성분을, \(\mathcal T\)는 둘의 공간 성분을 뒤집는다.</p>
+      <p><b>확인.</b> 축벡터를 \(2m = 6\)으로 나누면 \((\tfrac43, 0, 0, \tfrac53)\)으로 <a class="ref" href="#calc-proca-degrees"></a>의 \(\varepsilon_L\)과 같다. 정지한 입자의 스핀 방향 \((0, 0, 0, 1)\)을 민 것이다. 그 시간 성분은 헬리시티의 부호이고, \(\mathcal P\)에서는 뒤집히고 \(\mathcal T\)에서는 그대로다.</p>
+    </div>
+    <div class="box code" id="code-bilinear-transformations" data-run="python" data-packages="numpy" data-check="calc-moving-electron-bilinears">
+      <div class="box-h">쌍선형의 변환 법칙과 C, P, T 부호를 행렬에서 얻기</div>
+      <p>감마 행렬을 만들어 <a class="ref" href="#calc-moving-electron-bilinears"></a>의 표를 다시 얻는다. 그다음 난수로 고른 로런츠 변환에서 16개의 쌍선형이 <a class="ref" href="#thm-dirac-bilinears"></a>대로 변하는지 확인하고, 식 <a class="ref" href="#eq-bilinear-matrix-maps"></a>를 행렬에 그대로 적용해 부호표 전체를 만든다.</p>
+      <pre><code class="language-python">import numpy as np
+# 계량 (-,+,+,+), {gam^mu, gam^nu} = -2 eta^{mu nu}, 바일 표현
+s0 = np.eye(2)
+sig = [np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]),
+       np.diag([1, -1])]
+Z2 = np.zeros((2, 2))
+gam = [np.block([[Z2, s0], [s0, Z2]])]            # gam[mu] = gamma^mu
+gam += [np.block([[Z2, s], [-s, Z2]]) for s in sig]
+eta = np.diag([-1, 1, 1, 1])
+gam5 = 1j * gam[0] @ gam[1] @ gam[2] @ gam[3]
+for m in range(4):
+    for n in range(4):
+        anti = gam[m] @ gam[n] + gam[n] @ gam[m]
+        assert np.allclose(anti, -2 * eta[m, n] * np.eye(4))
+assert np.allclose(gam5, np.diag([-1, -1, 1, 1]))
+np.set_printoptions(formatter={"float": "{:3.0f}".format})
+S = np.array([[.25j*(a @ b - b @ a) for b in gam] for a in gam])
+C = 1j * gam[0] @ gam[2]
+one, V, A = np.eye(4), np.array(gam), np.array([g @ gam5 for g in gam])
+def bil(M, u):                                    # u-bar M u
+    return np.einsum('a,...ab,b-&gt;...', u.conj() @ gam[0], M, u)
+
+# 1) 손 계산 2.3: m = 3, p^mu = (5, 0, 0, 4), 스핀 +z
+u = np.array([1, 0, 3, 0])
+assert np.allclose(np.tensordot(eta @ [5, 0, 0, 4], V, 1) @ u, -3*u)
+print("     ubar u   ubar gam^mu u       ubar gam^mu gam5 u")
+for name, w, p, s in (("u  ", u, 1, 1), ("P u", gam[0] @ u, -1, 1),
+                      ("T u", C @ gam5 @ u.conj(), -1, -1)):
+    v, a = bil(V, w).real + 0.0, bil(A, w).real + 0.0
+    print(name, f"{bil(one, w).real:5.0f}   ", v, "  ", a)
+    assert np.allclose([v, a], [[10, 0, 0, 8*p], [8*p*s, 0, 0, 10*s]])
+    assert np.allclose([bil(one, w), bil(gam5, w)], [6, 0])
+assert np.allclose([bil(S[1, 2], u), bil(S[0, 3], u)], [3, 0])
+
+# 2) 넓히기: 난수로 고른 로런츠 변환에서 16개의 법칙
+def expm(X):                                      # 고유값으로 계산
+    w, Q = np.linalg.eig(X)
+    return Q @ np.diag(np.exp(w)) @ np.linalg.inv(Q)
+om = np.random.default_rng(0).normal(size=(4, 4))
+om = om - om.T                                    # om_{mu nu}
+Lam, D = expm(eta @ om), expm(.5j*np.einsum('mn,mnab-&gt;ab', om, S))
+psi = np.array([1 + 2j, -1, .5j, 2])
+assert np.allclose(bil([one, gam5], D @ psi), bil([one, gam5], psi))
+for M in (V, A):
+    assert np.allclose(bil(M, D @ psi), Lam @ bil(M, psi))
+assert np.allclose(bil(S, D @ psi), Lam @ bil(S, psi) @ Lam.T)
+print(f"Lam^0_0 = {Lam[0, 0].real:.4f}  법칙 다섯 가지 통과")
+
+# 3) C, P, T의 부호: 변환한 행렬 = 부호 x 원래 행렬
+M5, Ci = C @ gam5, np.linalg.inv(C)
+maps = {"C": lambda M: (Ci @ M @ C).T,
+        "P": lambda M: gam[0] @ M @ gam[0],
+        "T": lambda M: gam5 @ Ci @ M.conj() @ M5}
+rows = (("1", [one]), ("i gam5", [1j*gam5]), ("gam^0, gam^i", V),
+        ("(gam^0, gam^i) gam5", A),
+        ("S^{0i}, S^{ij}", [S[0, 1], S[0, 2], S[1, 2], S[3, 1]]))
+for name, Ms in rows:
+    line = f"{name:20s}"
+    for k, f in maps.items():
+        e = [int(np.sign(np.vdot(M, f(M)).real)) for M in Ms]
+        assert all(np.allclose(f(M), s*M) for M, s in zip(Ms, e))
+        line += f" {k} {e[0]:+d} {e[-1]:+d} "
+    print(line.rstrip())</code></pre>
+      <pre class="code-out"><code>     ubar u   ubar gam^mu u       ubar gam^mu gam5 u
+u       6    [ 10   0   0   8]    [  8   0   0  10]
+P u     6    [ 10   0   0  -8]    [ -8   0   0  10]
+T u     6    [ 10   0   0  -8]    [  8   0   0 -10]
+Lam^0_0 = 5.7550  법칙 다섯 가지 통과
+1                    C +1 +1  P +1 +1  T +1 +1
+i gam5               C +1 +1  P -1 -1  T -1 -1
+gam^0, gam^i         C -1 -1  P +1 -1  T +1 -1
+(gam^0, gam^i) gam5  C +1 +1  P -1 +1  T +1 -1
+S^{0i}, S^{ij}       C -1 -1  P -1 +1  T +1 -1</code></pre>
+      <p class="code-note">부호가 둘씩 있는 것은 첫째가 시간 성분(\(\gamma^0\), \(S^{0i}\)), 둘째가 공간 성분(\(\gamma^i\), \(S^{ij}\))이다. <code>bil(M, u)</code>는 \(\bar u\,M\,u\)이고, 이 책의 다른 장에서도 감마 행렬은 이 코드의 첫머리처럼 만든다.</p>
+    </div>
+  </section>
+
+  <!-- 2.9 -->
+  <section id="s9">
+    <h2>위그너의 분류: 질량과 스핀</h2>
+    <p>검출기가 세는 것은 장이 아니라 입자다. 실험의 표에는 입자마다 질량과 스핀이 적혀 있을 뿐 \((A, B)\)는 없다. 그러면 스핀 1인 입자를 적는 데 벡터장을 써야 할까, 장 세기 \(F_{\mu\nu}\)를 써야 할까? 둘 다 스핀 1을 담고 있으니 라벨만 보고는 말할 수 없다. 이 절은 위그너<span class="en">(Wigner)</span>의 분류로 입자가 무엇인지를 정의하고, 어느 장이 어느 입자를 나를 수 있는지를 정리 하나로 답한다.</p>
+
+    <h3 id="s9-casimir">입자를 가려내는 두 수</h3>
+    <p>한 입자의 상태들은 회전하고 밀고 옮겨도 그 입자의 상태다. 더 작은 묶음으로 쪼개지지도 않는다. 그래서 한 입자의 상태 공간은 푸앵카레 군의 기약 유니타리 표현이다. 기약 표현에서는 모든 생성자와 교환하는 연산자가 상수이고, 그런 연산자가 둘 있다. 하나는 \(P^2 = -m^2\)이다. <a href="../../em-grad/chapters/ch11.html#eq-energy-momentum-relation">전자기학 11장</a>에서 입자를 \(p^2\)의 부호로 나누었던 것이 이것이다. 다른 하나는 스핀을 잰다.</p>
+    <div class="box def" id="def-pauli-lubanski-vector"><div class="box-h">파울리-루반스키 벡터</div>
+      <p>다음 연산자를 <span class="term">파울리-루반스키 벡터</span> <span class="en">(Pauli–Lubanski vector)</span>라 한다.</p>
+      <div class="formula" id="eq-pauli-lubanski-field">\[ \begin{aligned} W^\mu &= -\tfrac12\varepsilon^{\mu\nu\rho\sigma}P_\nu M_{\rho\sigma} \\ W^0 &= \mathbf J\cdot\mathbf P \\ \mathbf W &= H\mathbf J + \mathbf P\times\mathbf K \end{aligned} \]<div class="where">\(\varepsilon^{0123} = -1\). \(P_\mu W^\mu = 0\)이고 \([P^\mu, W^\nu] = 0\)이다</div></div>
+    </div>
+    <p>\(M_{\rho\sigma}\)에서 궤도 부분은 \(x_\rho P_\sigma - x_\sigma P_\rho\) 꼴이라 \(P_\nu\)와 함께 완전히 반대칭으로 만들면 지워진다. 남는 것은 스핀뿐이다. \(W^2\)이 \(M^{\mu\nu}\)와도 교환하는 것은 4-벡터의 제곱이기 때문이다(<a href="../../math-phys-grad/chapters/ch05.html#eq-pauli-lubanski">대학원 수리 5장</a>). 질량이 있으면 정지한 틀에서 \(W^0 = 0\), \(\mathbf W = m\mathbf J\)다. 질량이 없으면 정지한 틀이 없고, \(W^2 = 0\)이면서 \(W^\mu\)가 \(P^\mu\)와 나란하다.</p>
+    <div class="formula" id="eq-pauli-lubanski-casimir">\[ \begin{aligned} m > 0:&\ \ W^2 = m^2s(s + 1) \\ m = 0:&\ \ W^\mu = h\,P^\mu \end{aligned} \]</div>
+    <p>둘째 줄의 시간 성분은 \(\mathbf J\cdot\mathbf P = h\lvert\mathbf P\rvert\)이므로 \(h\)가 헬리시티다.</p>
+
+    <div class="box thm" id="thm-one-particle-classification"><div class="box-h">한 입자 상태의 분류</div>
+      <p>에너지가 양수인 입자의 상태는, 아래에서 말할 연속 스핀 표현을 빼면 다음 두 종류다.</p>
+      <ol>
+        <li><b>질량 \(m > 0\), 스핀 \(s = 0, \tfrac12, 1, \ldots\)</b> 운동량마다 상태가 \(2s + 1\)개다.</li>
+        <li><b>질량 0, 헬리시티 \(h = 0, \pm\tfrac12, \pm1, \ldots\)</b> 운동량마다 상태가 하나다.</li>
+      </ol>
+      <p>운동량 \(k\)의 상태는 표준 운동량 \(\bar k\)의 상태를 표준 부스트 \(B(k)\)로 민 것으로 정의하고, 로런츠 변환은 다음과 같이 작용한다.</p>
+      <div class="formula" id="eq-one-particle-transformation">\[ \begin{gathered} U(\Lambda)\lvert k, \sigma\rangle = \sum_{\sigma'}\lvert\Lambda k, \sigma'\rangle\,D_{\sigma'\sigma}(R) \\ R = B(\Lambda k)^{-1}\,\Lambda\,B(k) \end{gathered} \]<div class="where">\(R\)은 \(\bar k\)를 제자리에 두는 변환, 곧 <b>작은 군</b>의 원소다. \(m > 0\)이면 회전이고 \(D\)는 스핀 \(s\)의 회전 행렬이다</div></div>
+    </div>
+    <p>증명의 줄거리는 <a href="../../math-phys-grad/chapters/ch05.html#thm-wigner-classification">대학원 수리 5장</a>에 있다. 운동량의 궤도 하나가 입자 하나이고, \(\bar k\)를 움직이지 않는 작은 군(\(m > 0\)이면 \(SU(2)\), \(m = 0\)이면 평면의 유클리드 군)의 기약 표현이 스핀이나 헬리시티다.</p>
+    <p>\(m = 0\)에서 한 가지를 버렸다. 유클리드 군의 병진이 0이 아닌 값을 갖는 표현도 수학적으로는 있다. 이 <b>연속 스핀</b> 표현에서는 운동량 하나마다 상태가 무한히 많고 연속인 각으로 번호가 매겨진다. 그런 입자가 있다면 질량 없는 입자의 열용량이 무한대가 될 것이고, 관측된 적도 없다. 그래서 병진이 0으로 작용한다고 <b>가정</b>한다.</p>
+    <p>질량이 0이고 헬리시티가 \(h\)인 입자가 있으면 \(\mathcal{CPT}\)가 \(-h\)인 반입자를 준다. 빛은 스스로의 반입자라서 \(h = \pm1\)이 모두 광자이고, 이것이 <a href="../../em-grad/chapters/ch07.html#def-polarization-basis">전자기학 7장의 두 원편극</a>이다.</p>
+
+    <h3 id="s9-intertwiner">어느 장이 어느 입자를 나르는가</h3>
+    <div class="box thm" id="thm-field-particle-intertwiner"><div class="box-h">장과 입자를 잇는 규칙</div>
+      <p>\((A, B)\)인 장 \(\varphi_a\)가 한 입자 상태를 진공으로 보낼 수 있다면, 곧 \(u_a(k, \sigma) = \langle0\vert\,\varphi_a(0)\,\vert k, \sigma\rangle\)이 0이 아니라면</p>
+      <ol>
+        <li>\(m > 0\)일 때 \(|A - B| \le s \le A + B\)이고 정수만큼씩 떨어진 값이다.</li>
+        <li>\(m = 0\)일 때 \(h = B - A\)다.</li>
+      </ol>
+      <p>그때 \(u_a\)는 상수배를 빼고 하나로 정해진다.</p>
+    </div>
+    <p><b>증명.</b> 진공은 \(U(\Lambda)\)에서 변하지 않는다. \(\langle0\vert\,\varphi_a(0)\,U(\Lambda)\vert k, \sigma\rangle\)를 두 가지로 계산한다. \(U\)를 왼쪽으로 넘기면 식 <a class="ref" href="#eq-field-lorentz-transformation"></a>에서 \(S(\Lambda)\)가 나오고, 오른쪽에 작용시키면 식 <a class="ref" href="#eq-one-particle-transformation"></a>가 나온다.</p>
+    <div class="formula" id="eq-field-particle-intertwining">\[ \begin{aligned} &S_a{}^b(\Lambda)\,u_b(k, \sigma) \\ &\quad= \sum_{\sigma'}u_a(\Lambda k, \sigma')\,D_{\sigma'\sigma}(R) \end{aligned} \]</div>
+    <p>(1) \(m > 0\). \(k = \bar k\)와 회전 \(\Lambda = R\)를 넣으면 \(S(R)\,u(\sigma) = \sum u(\sigma')D_{\sigma'\sigma}(R)\)이다. \(u\)는 스핀 \(s\)의 표현에서 \((A, B)\)를 회전으로 좁힌 표현으로 가는, 군의 작용과 교환하는 사상이다. <a href="../../math-phys-grad/chapters/ch02.html#thm-schur-lemma">슈어 보조정리</a>에 따라 \(s\)가 거기에 들어 있을 때만 0이 아니고, 한 번 들어 있으므로 상수배를 빼고 하나다. 들어 있는 스핀은 <a class="ref" href="#thm-field-representation-list"></a>의 규칙 1이다. 다른 운동량의 \(u\)는 \(S(B(k))\)를 곱해 얻는다.</p>
+    <p>(2) \(m = 0\). \(\bar k\)가 \(+z\) 방향이면 작은 군의 생성자 가운데 \(K_1 + J_2\)와 \(K_2 - J_1\)은 0으로 작용하고 \(J_3\)의 값이 \(h\)다. 식 <a class="ref" href="#eq-ab-generators"></a>을 넣으면 앞의 두 조건은 \(u\)가 첫째 각운동량 \(\mathbf N\)의 가장 낮은 상태이면서 둘째 각운동량 \(\mathbf N^\dagger\)의 가장 높은 상태라는 것이 된다(계산은 <a href="../../math-phys-grad/chapters/ch05.html#prob-massless-field-helicity">대학원 수리 5장의 문제</a>에 있다). 그런 \(u\)는 상수배를 빼고 하나이고 \(h = -A + B\)다. ∎</p>
+
+    <figure class="diagram">
+      <div class="fig-narrow"><svg viewBox="0 0 380 285" role="img" aria-label="A와 B의 격자에 헬리시티 B 빼기 A가 같은 대각선들. 마이너스 1은 (1, 0)을, 0은 (0, 0), (1/2, 1/2), (1, 1)을, 플러스 1은 (0, 1)을 지난다"><text x="12" y="20" class="t">질량 0: 장이 없애는 헬리시티</text><line x1="234" y1="228" x2="279.1" y2="193.9" class="s-faint" style="stroke-width:1.5"/><text x="285.1" y="195.9" class="t-dim"><tspan font-style="italic">h</tspan> = −1</text><line x1="152" y1="228" x2="279.1" y2="131.9" class="s-faint" style="stroke-width:1.5"/><text x="285.1" y="133.9" class="t-dim"><tspan font-style="italic">h</tspan> = −1/2</text><line x1="70" y1="228" x2="279.1" y2="69.9" class="s-acc" style="stroke-width:2.2"/><text x="285.1" y="71.9" class="t-acc"><tspan font-style="italic">h</tspan> = 0</text><line x1="70" y1="166" x2="197.1" y2="69.9" class="s-faint" style="stroke-width:1.5"/><text x="203.1" y="65.9" class="t-dim"><tspan font-style="italic">h</tspan> = +1/2</text><line x1="70" y1="104" x2="115.1" y2="69.9" class="s-faint" style="stroke-width:1.5"/><text x="121.1" y="65.9" class="t-dim"><tspan font-style="italic">h</tspan> = +1</text><circle cx="70" cy="228" r="6" class="f-acc"/><circle cx="70" cy="104" r="6" class="f-acc"/><circle cx="152" cy="166" r="6" class="f-acc"/><circle cx="234" cy="228" r="6" class="f-acc"/><circle cx="234" cy="104" r="6" class="f-acc"/><text x="70" y="254" class="t-dim" text-anchor="middle">0</text><text x="50" y="232" class="t-dim" text-anchor="end">0</text><text x="152" y="254" class="t-dim" text-anchor="middle">1/2</text><text x="50" y="170" class="t-dim" text-anchor="end">1/2</text><text x="234" y="254" class="t-dim" text-anchor="middle">1</text><text x="50" y="108" class="t-dim" text-anchor="end">1</text><text x="270.9" y="254" class="t-math"><tspan font-style="italic">A</tspan></text><text x="38" y="73" class="t-math"><tspan font-style="italic">B</tspan></text><g class="f-surface" style="stroke:var(--accent-2);stroke-width:2.2"><circle cx="70" cy="166" r="6"/><circle cx="152" cy="228" r="6"/><circle cx="152" cy="104" r="6"/><circle cx="234" cy="166" r="6"/></g></svg></div>
+      <figcaption><b>그림 2-4.</b> 질량 없는 입자와 장의 라벨. 장 \((A, B)\)가 없애는 입자의 헬리시티는 대각선마다 같다. \((\tfrac12, \tfrac12)\)은 \(h = 0\)의 선 위에 있어 광자에 닿지 않는다. 운동량의 궤도와 작은 군의 그림은 <a href="../../math-phys-grad/chapters/ch05.html#s6-little-group">대학원 수리 5장</a>에 있다.</figcaption>
+    </figure>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th>장</th><th>\(m > 0\)의 스핀</th><th>\(m = 0\)의 헬리시티</th></tr></thead>
+      <tbody>
+        <tr><td>스칼라 \((0, 0)\)</td><td>0</td><td>0</td></tr>
+        <tr><td>왼손 바일 \((\tfrac12, 0)\)</td><td>\(\tfrac12\)</td><td>\(-\tfrac12\)</td></tr>
+        <tr><td>벡터 \((\tfrac12, \tfrac12)\)</td><td>0, 1</td><td>0</td></tr>
+        <tr><td>장 세기 \((1, 0)\), \((0, 1)\)</td><td>1</td><td>\(-1\), \(+1\)</td></tr>
+        <tr><td>대칭 텐서 \((1, 1)\)</td><td>0, 1, 2</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <p>셋째 줄이 이 장의 결론이다. 벡터로 정직하게 변하는 \(A_\mu\)는 헬리시티 0인 입자만 나를 수 있고, 그때 \(A_\mu = \partial_\mu\varphi\)라서 스칼라장을 미분한 것에 지나지 않는다. 광자를 \(A_\mu\)로 적으려면 벡터의 법칙을 포기하고 식 <a class="ref" href="#eq-photon-polarization-shift"></a>의 어긋남을 받아들여야 한다. \(F_{\mu\nu}\)로 적으면 어긋남이 없지만, \(F_{\mu\nu}\)만으로 쓸 수 있는 결합은 쌍극자 꼴이라 먼 거리의 쿨롱 힘이 나오지 않는다. 그래서 게이지 대칭은 고를 수 있는 것이 아니라 질량 없는 스핀 1 입자가 먼 거리의 힘을 전하려면 치러야 하는 값이다. 마지막 줄도 같은 말을 한다. 헬리시티 \(\pm2\)인 중력자를 \(h_{\mu\nu}\)로 적으면 좌표 변환만큼의 군더더기가 따라온다.</p>
+
+    <div class="box ex" id="ex-casimir-dirac-proca"><div class="box-h">두 장에서 스핀의 카시미르를 계산하기</div>
+      <p>\(W^\mu\)의 \(M_{\rho\sigma}\)를 장의 행렬 \(S_{\rho\sigma}\)로, \(P_\nu\)를 평면파의 \(p_\nu\)로 바꾸어 (가) 디랙장과 (나) 벡터장에서 \(W^2\)의 고유값을 구하라. (다) 벡터장의 결과를 프로카 방정식과 견주어라.</p>
+      <p><b>풀이.</b> \(W^\mu\)는 벡터로 변하므로 \(W^2\)의 고유값은 정지한 틀 \(p^\mu = (m, \mathbf 0)\)에서 구하면 된다. 거기서 \(W^2 = m^2\mathbf J^2\)이고 \(\mathbf J\)는 그 장의 회전 행렬이다.</p>
+      <p>(가) \(\mathbf J = \tfrac12\operatorname{diag}(\boldsymbol\sigma, \boldsymbol\sigma)\)이므로 네 성분 모두에서 \(W^2 = \tfrac34m^2\)이다. 디랙장에는 스핀 \(\tfrac12\)만 있다.</p>
+      <p>(나) 회전은 시간 성분을 건드리지 않고 공간 성분 셋을 벡터로 돌린다. \(W^2/m^2\)의 고유값은 0이 한 번, 2가 세 번이다. 0인 방향은 \(\varepsilon^\mu \propto p^\mu\)이고 스핀 0이다. 나머지 셋은 \(p\cdot\varepsilon = 0\)이고 \(s = 1\)이다.</p>
+      <p>(다) 프로카 방정식의 둘째 줄 \(\partial_\nu A^\nu = 0\)은 평면파에서 \(p\cdot\varepsilon = 0\)이다. 곧 \(W^2 = 0\)인 부분을 지우는 사영이다. 편극의 합 \(\eta^{\mu\nu} + p^\mu p^\nu/m^2\)이 바로 그 사영 행렬이다.</p>
+      <p><b>확인.</b> \(1 + 3 = 4\)로 성분의 수와 맞고, 스핀 0과 1은 목록의 것과 같다.</p>
+      <p><b>어디에 쓰이나.</b> 장에는 스핀이 여럿 들어 있고, 운동 항의 꼴이 원하는 스핀만 남긴다. 중력의 \(h_{\mu\nu}\)에서도 같은 일을 사영 연산자로 한다.</p>
+    </div>
+
+    <div class="callout deep"><strong>콜먼-맨둘라<span class="en">(Coleman–Mandula)</span> 정리: 스핀과 내부 대칭은 섞이지 않는다</strong><p>푸앵카레 군을 아이소스핀 같은 내부 대칭과 섞어 더 큰 군으로 만들 수 있을까? 정리는 안 된다고 말한다. 조건은 (1) 어떤 질량보다 가벼운 입자의 종류가 유한하고, (2) 질량이 없는 입자만 있는 이론이 아니며, (3) 두 입자의 산란 진폭이 에너지와 각의 해석 함수이고 거의 모든 에너지에서 0이 아니라는 것이다. 그러면 산란을 보존하는 대칭의 리 대수는 푸앵카레 대수와 내부 대칭의 직합이다. 에너지와 운동량 말고도 텐서인 보존량이 더 있으면 산란각까지 정해져 버리기 때문이다. 이 책에서는 진술만 한다.</p></div>
+    <p>이 장의 장들은 아직 고전 장이다. 입자를 없애고 만드는 연산자가 되려면 \(u_a(k, \sigma)e^{ikx}\)에 생성·소멸 연산자를 곱해 더해야 한다. 스칼라장에서 그 일을 하는 것이 <a href="ch03.html">3장</a>이고, 이 장의 스피너와 벡터에서 하는 것이 <a href="ch04.html">4장</a>이다.</p>
+  </section>
+
+  <!-- 핵심 정리 -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>장은 \(U^{-1}\varphi_a(x)\,U = S_a{}^b(\Lambda)\,\varphi_b(\Lambda^{-1}x)\)로 변하고, \(S\)는 로런츠 군의 <b>유한 차원 표현</b>이다. 부스트에서 유니타리가 아니다. 유니타리인 것은 상태에 작용하는 \(U\)다.</li>
+      <li>\(\mathbf N = \tfrac12(\mathbf J - i\mathbf K)\)와 \(\mathbf N^\dagger\)는 서로 교환하는 각운동량 두 벌이다. 표현은 \((A, B)\)로 모두 세어지고, 스핀은 \(|A - B|\)에서 \(A + B\)까지, 켤레는 \((B, A)\), 라그랑지안의 항은 \((0, 0)\)을 담은 곱이다.</li>
+      <li>바일장은 가장 작은 벽돌이다. \(\chi\psi = \chi_2\psi_1 - \chi_1\psi_2\)가 스칼라, \(\psi^\dagger\bar\sigma^\mu\psi\)가 벡터이고, 왼손 장의 켤레가 오른손 장이다.</li>
+      <li>바일장 하나로 쓸 수 있는 질량은 <b>마요라나 질량</b> \(-\tfrac12m(\psi\psi + \psi^\dagger\psi^\dagger)\)이고 전하가 있으면 금지된다. 전하가 반대인 바일장 둘을 짝지은 것이 <b>디랙장</b>이고 \(\mathcal L = i\bar\Psi\gamma^\mu\partial_\mu\Psi - m\bar\Psi\Psi\)다.</li>
+      <li>카이랄성은 장의 라벨이고 헬리시티는 상태의 수다. 질량이 0일 때만 둘이 맞물린다. 속력 \(v\)인 입자에서 어긋난 몫은 \(\tfrac12(1 - v)\)다.</li>
+      <li>쌍선형은 \(1, i\gamma_5, \gamma^\mu, \gamma^\mu\gamma_5, S^{\mu\nu}\)의 16개이고, \(\mathcal C, \mathcal P, \mathcal T\)의 부호는 행렬 계산으로 나온다. \(\mathcal{CPT}\)는 지수의 수로만 정해진다.</li>
+      <li>벡터장의 네 성분 가운데 질량이 있으면 \(\partial_\mu A^\mu = 0\)이 하나를 지워 3개, 질량이 없으면 구속과 게이지 대칭이 둘을 지워 2개가 남는다. 이렇게 되는 운동 항은 \(-\tfrac14F^2\)뿐이다.</li>
+      <li>입자는 푸앵카레 군의 기약 유니타리 표현이고 \((m, s)\)나 헬리시티 \(h\)로 정해진다. 장 \((A, B)\)가 질량 없는 입자를 나르려면 \(h = B - A\)여야 한다. 벡터장은 \(h = 0\)만 나르므로 광자에는 게이지 대칭이 필요하다.</li>
+    </ol>
+    <div class="callout deep" data-later="frg"><strong>다음에 쓰이는 곳: 『함수적 재규격화군』</strong><p>그 책의 21장(페르미온과 유카와 계)은 이 장의 쌍선형과 카이랄 대칭에서 시작한다. 흐름 방정식의 유효 작용에 어떤 항을 넣을지는 <a class="ref" href="#ex-allowed-terms-scalar-weyl"></a>처럼 대칭으로 허용되는 항을 모두 적는 일이고, 카이랄 대칭이 있으면 질량 항이 흐름에서 저절로 생기지 않는다.</p></div>
+  </section>
+
+  <section class="quiz-sec" id="quiz">
+    <h2>확인 퀴즈</h2>
+    <p class="quiz-score"></p>
+    <div class="quiz">
+      <div class="quiz-q"><p>1. \((1, \tfrac12)\) 표현의 장에 들어 있는 스핀과 성분의 수는?</p><div class="opts">
+        <button class="opt">스핀 \(\tfrac32\), 성분 4개</button>
+        <button class="opt" data-correct>스핀 \(\tfrac12\)과 \(\tfrac32\), 성분 6개</button>
+        <button class="opt">스핀 1과 \(\tfrac12\), 성분 5개</button>
+        <button class="opt">스핀 0, \(\tfrac12\), 1, \(\tfrac32\), 성분 10개</button>
+      </div><div class="quiz-exp">성분은 \((2\cdot1 + 1)(2\cdot\tfrac12 + 1) = 6\)이고 회전으로는 \(1 \otimes \tfrac12 = \tfrac12 \oplus \tfrac32\), 곧 \(2 + 4\)다. 셋째 답은 라벨 \(A\)와 \(B\)를 스핀으로 읽은 것이다. \(A\)와 \(B\)는 \(\mathbf N\)과 \(\mathbf N^\dagger\)의 크기이고 스핀은 둘을 합성한 것이다.</div></div>
+      <div class="quiz-q"><p>2. 질량이 있는 전자를 전자보다 빠르게 앞질러 가며 본다. 바뀌는 것은?</p><div class="opts">
+        <button class="opt" data-correct>헬리시티의 부호</button>
+        <button class="opt">장 \(P_L\Psi\)의 카이랄성</button>
+        <button class="opt">둘 다</button>
+        <button class="opt">둘 다 바뀌지 않는다</button>
+      </div><div class="quiz-exp">운동량은 뒤집히고 스핀은 그대로이므로 헬리시티가 바뀐다. 카이랄성은 표현의 라벨이라 어떤 로런츠 변환에서도 그대로다. 질량이 0이면 앞지를 수 없고, 그때 둘은 하나로 묶인다.</div></div>
+      <div class="quiz-q"><p>3. 프로카 이론의 \(\partial_\mu A^\mu = 0\)과 전자기학의 로렌츠 게이지 조건은 어떻게 다른가?</p><div class="opts">
+        <button class="opt">같다. 둘 다 게이지를 고른 것이다</button>
+        <button class="opt">같다. 둘 다 운동 방정식에서 나온다</button>
+        <button class="opt" data-correct>앞의 것은 운동 방정식의 결과이고, 뒤의 것은 사람이 고른 것이다</button>
+        <button class="opt">앞의 것은 사람이 고른 것이고, 뒤의 것은 운동 방정식의 결과다</button>
+      </div><div class="quiz-exp">질량 항은 게이지 대칭을 깨므로 프로카 이론에는 고를 게이지가 없다. 방정식의 발산에서 \(m^2\partial_\mu A^\mu = 0\)이 나온다. \(m = 0\)이면 이 식은 \(0 = 0\)이 되어 조건을 사람이 정해 주어야 한다.</div></div>
+      <div class="quiz-q"><p>4. 라그랑지안에 \(\bar\Psi i\gamma_5\Psi\)에 비례하는 항을 \(\mathcal C, \mathcal P, \mathcal T\)가 모두 대칭인 상호작용과 함께 넣었다. 깨질 수 있는 것은?</p><div class="opts">
+        <button class="opt">\(\mathcal P\)만</button>
+        <button class="opt">\(\mathcal C\)와 \(\mathcal P\)</button>
+        <button class="opt" data-correct>\(\mathcal P\)와 \(\mathcal T\)</button>
+        <button class="opt">\(\mathcal C, \mathcal P, \mathcal T\) 모두</button>
+      </div><div class="quiz-exp">표의 둘째 줄이 \(+, -, -\)다. \(\mathcal P\)가 깨지고 \(\mathcal C\)가 남으면 \(\mathcal{CPT}\) 때문에 \(\mathcal T\)도 깨져야 한다. "깨질 수 있다"고 한 것은 <a class="ref" href="#ex-chiral-rotation-of-mass"></a>처럼 장을 다시 정의해 없앨 수 있는 경우가 있어서다.</div></div>
+      <div class="quiz-q"><p>5. 벡터로 정직하게 변하는 장 \(A_\mu\)가 질량 없는 입자를 나른다. 그 입자의 헬리시티는?</p><div class="opts">
+        <button class="opt">\(\pm1\)</button>
+        <button class="opt">\(-1, 0, +1\)</button>
+        <button class="opt" data-correct>0</button>
+        <button class="opt">그런 입자는 없다</button>
+      </div><div class="quiz-exp">\((\tfrac12, \tfrac12)\)이므로 \(h = B - A = 0\)이고 \(A_\mu = \partial_\mu\varphi\)다. 벡터장이 곧 스핀 1이라는 말은 질량이 있을 때도 절반만 맞다. 장에는 스핀 0과 1이 함께 있다.</div></div>
+    </div>
+  </section>
+
+  <section class="exercises" id="exercises">
+    <h2>연습문제</h2>
+    <div class="prob" id="prob-tensor-product-labels" data-level="1"><p>(가) \(\sigma^\mu\bar\sigma^\nu + \sigma^\nu\bar\sigma^\mu = -2\eta^{\mu\nu}\)를 성분으로 확인하고, 이것이 클리퍼드 대수 \(\{\gamma^\mu, \gamma^\nu\} = -2\eta^{\mu\nu}\)와 어떤 관계인지 말하라. (나) \(i\bar\Psi\gamma^\mu\partial_\mu\Psi\)가 전미분을 빼고 에르미트임을 보여라. (다) <a href="../../math-phys-grad/chapters/ch05.html#eq-two-tensor-decomposition">벡터 둘의 곱을 기약 표현으로 나눈 식</a>에서 조각마다 들어 있는 스핀을 읽고, 같은 스핀이 몇 번씩 나오는지 세어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(00\)은 \(1 + 1 = 2 = -2\eta^{00}\), \(0i\)는 \(-\sigma_i + \sigma_i = 0\), \(ij\)는 \(-\{\sigma_i, \sigma_j\} = -2\delta_{ij}\)다. \(\gamma^\mu\gamma^\nu\)의 왼쪽 위 블록이 \(\sigma^\mu\bar\sigma^\nu\), 오른쪽 아래 블록이 \(\bar\sigma^\mu\sigma^\nu\)이므로, 이 식과 막대의 자리를 바꾼 같은 식을 쌓은 것이 클리퍼드 대수다.</p>
+        <p>(나) \(\gamma^0\gamma^{\mu\dagger}\gamma^0 = \gamma^\mu\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \big(i\bar\Psi\gamma^\mu\partial_\mu\Psi\big)^\dagger &= -i(\partial_\mu\bar\Psi)\gamma^\mu\Psi \\ &= i\bar\Psi\gamma^\mu\partial_\mu\Psi - i\partial_\mu\big(\bar\Psi\gamma^\mu\Psi\big) \end{aligned} \]</div>
+        <p>이다. 전미분은 작용에 들어오지 않는다.</p>
+        <p>(다) \((1, 1)\)에 0, 1, 2, \((0, 0)\)에 0, \((1, 0)\)과 \((0, 1)\)에 1이 하나씩 있다. 스핀 0이 두 번, 1이 세 번, 2가 한 번이고 성분은 \(2\cdot1 + 3\cdot3 + 5 = 16\)이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-translate-peskin-lagrangian" data-level="1"><p>\((+,-,-,-)\) 관례의 책에 다음과 같이 적혀 있다.</p>
+      <div class="formula">\[ \begin{aligned} \mathcal L &= \bar\psi(i\gamma^\mu\partial_\mu - m)\psi - \tfrac14F_{\mu\nu}F^{\mu\nu} \\ &\quad + \tfrac12M^2A_\mu A^\mu - g\bar\psi\gamma^\mu\psi A_\mu \end{aligned} \]</div>
+      <p>그리고 \(({\mathrlap{/}p}_{\mathrm P} - m)u = 0\), \(\sum_su\bar u = {\mathrlap{/}p}_{\mathrm P} + m\)이다. 셋을 이 책의 부호로 옮겨라. \(A^\mu = (A^0, \mathbf A)\)는 두 책이 같다.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>위 지수의 \(\gamma^\mu\), \(A^\mu\), \(p^\mu\)와 아래 지수의 \(\partial_\mu\)는 그대로다. \(A_\mu\)와 \(p_\mu\)는 지수를 내리며 부호가 바뀐다. \(F_{\mu\nu}F^{\mu\nu}\)에서는 두 번 바뀌어 그대로다.</p>
+        <div class="formula">\[ \begin{aligned} \mathcal L &= i\bar\Psi\gamma^\mu\partial_\mu\Psi - m\bar\Psi\Psi - \tfrac14F_{\mu\nu}F^{\mu\nu} \\ &\quad - \tfrac12M^2A_\mu A^\mu + g\bar\Psi\gamma^\mu\Psi A_\mu \end{aligned} \]</div>
+        <p>\(({\mathrlap{/}p} + m)u = 0\), \(\sum_su\bar u = -{\mathrlap{/}p} + m\)이다. 정지한 틀에서 확인하면 \(-{\mathrlap{/}p} = m\gamma^0\)이므로 \(\sum u\bar u = m(\gamma^0 + 1)\)로 두 관례가 같은 행렬이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-beta-electron-polarization" data-level="1"><p>원자핵의 베타 붕괴에서 전자는 왼손 카이랄 성분으로 만들어진다. 운동 에너지가 300 keV인 전자의 편극 \((N_+ - N_-)/(N_+ + N_-)\)를 구하라. \(N_\pm\)는 헬리시티 \(\pm\tfrac12\)인 수이고 \(m_e = 511\) keV다. 전자와 함께 나오는 반중성미자의 헬리시티는 무엇인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>식 <a class="ref" href="#eq-left-component-share"></a>에서 왼손 성분이 차지하는 몫은 헬리시티 \(\pm\tfrac12\)에 대해 \(\tfrac12(1 \mp v)\)이고, 만들어질 확률이 이에 비례한다. 편극은 \(\tfrac12(1 - v) - \tfrac12(1 + v) = -v\)다.</p>
+        <p>\(\gamma = 1 + \tfrac{300}{511} = 1.587\)이므로 \(v = \sqrt{1 - \gamma^{-2}} = 0.777\)이고 편극은 \(-0.777\)이다.</p>
+        <p>반중성미자는 왼손 장이 만드는 반입자이고 질량을 무시할 수 있으므로 헬리시티가 \(+\tfrac12\)다(<a class="ref" href="#ex-weyl-plane-wave-helicity"></a>). 편극이 0이 아니라는 것 자체가 \(\mathcal P\)가 깨졌다는 증거다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-chiral-tensor-self-dual" data-level="2"><p>(가) \(S^{0i}P_L\)과 \(S^{ij}P_L\)이 서로 비례함을 보이고, \(P_LS^{\mu\nu}\)에 독립인 것이 셋뿐임을 확인하라. (나) \(F_{\mu\nu}S^{\mu\nu}\)를 블록으로 계산해 왼손 성분이 \(\mathbf E\)와 \(\mathbf B\)의 어느 조합과 결합하는지 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 바일 표현에서 \(S^{0i} = \tfrac i2\operatorname{diag}(-\sigma_i, \sigma_i)\), \(S^{ij} = \tfrac12\varepsilon_{ijk}\operatorname{diag}(\sigma_k, \sigma_k)\)다. 왼손 블록에서 \(S^{0i} = -\tfrac i2\sigma_i\)이고 \(S^{jk} = \tfrac12\sigma_i\)(\(ijk\) 순환)이므로</p>
+        <div class="formula">\[ S^{0i}P_L = -i\,S^{jk}P_L \]</div>
+        <p>이다. 독립인 것은 \(\sigma_i\) 셋이고 \((1, 0)\)의 차원이다. 오른손 블록에서는 \(+i\)다.</p>
+        <p>(나) \(F_{0i} = -E_i\), \(F_{ij} = \varepsilon_{ijk}B_k\)를 넣는다. \(0i\)와 \(i0\)이 같은 값을 두 번 준다.</p>
+        <div class="formula">\[ \begin{aligned} \text{왼손:}\ \ & 2\cdot\big(-\tfrac i2\sigma_i\big)(-E_i) + \sigma_kB_k \\ &= \boldsymbol\sigma\cdot(\mathbf B + i\mathbf E) \\ \text{오른손:}\ \ & \boldsymbol\sigma\cdot(\mathbf B - i\mathbf E) \end{aligned} \]</div>
+        <p>\(F_{\mu\nu}\)의 여섯 성분이 \((1, 0)\)과 \((0, 1)\)로 갈라져 각각 한 손잡이와만 만난다. \(\bar\Psi\)를 곱하면 정지한 전자에서 \(\mathbf E\)가 지워지고 \(\boldsymbol\sigma\cdot\mathbf B\)만 남는다. 자기 모멘트다. 14장의 \(F_2\)가 이 항의 계수다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-seesaw-mass-matrix" data-level="2"><p>중성미자의 왼손 장 \(\nu\)와, 전하가 전혀 없는 왼손 장 \(N\)이 있다. 질량 항은 \(-\tfrac12M_{ij}\psi_i\psi_j\)와 켤레이고</p>
+      <div class="formula">\[ M = \begin{pmatrix} 0 & m_D \\ m_D & M_N \end{pmatrix} \]</div>
+      <p>이다(\(M_N \gg m_D > 0\)). (가) \(\nu\nu\) 항이 0이고 \(NN\) 항은 아무 값이나 가져도 되는 까닭은? (나) 두 질량을 구하라. (다) \(m_D = 100\) GeV일 때 가벼운 쪽이 0.05 eV가 되는 \(M_N\)과 섞임각을 구하라. (라) \(M_N = 0\)이면 무엇이 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\nu\)는 약한 상호작용의 게이지 변환에서 전하를 띠므로 \(\nu\nu\)가 금지된다. \(N\)은 어떤 게이지 변환에서도 변하지 않으므로 \(NN\)이 허용되고, 그 크기를 정해 주는 대칭이 없다.</p>
+        <p>(나) 고유값은 \(\lambda^2 - M_N\lambda - m_D^2 = 0\)에서</p>
+        <div class="formula">\[ \lambda_\pm = \tfrac12\Big(M_N \pm \sqrt{M_N^2 + 4m_D^2}\Big) \]</div>
+        <p>이다. \(M_N \gg m_D\)이면 \(\lambda_+ \approx M_N\), \(\lambda_- \approx -m_D^2/M_N\)이다. 음의 부호는 그 장에 \(i\)를 곱해 없앤다(\(\psi\psi \to -\psi\psi\)). 질량은 \(m_D^2/M_N\)이다. 한쪽이 무거울수록 다른 쪽이 가벼워져서 <b>시소</b>라 부른다.</p>
+        <p>(다) \(M_N = m_D^2/m_\nu = 10^4\ \mathrm{GeV}^2/(5 \times 10^{-11}\ \mathrm{GeV}) = 2 \times 10^{14}\) GeV이고 섞임각은 \(m_D/M_N = 5 \times 10^{-13}\)이다.</p>
+        <p>(라) 고유값이 \(\pm m_D\)로 크기가 같다. 질량이 같은 마요라나장 둘, 곧 디랙장 하나다. 이때만 위상 대칭(경입자 수)이 살아난다.</p>
+        <p>이 구조는 가정이지 확인된 사실이 아니다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-longitudinal-polarization-limit" data-level="2"><p>질량 \(m\), 운동량 \(\mathbf k\)인 벡터장의 세로 편극은 \(\varepsilon_L^\mu = (\lvert\mathbf k\rvert, \omega\hat{\mathbf k})/m\)이다. (가) 세 편극의 합이 \(\eta^{\mu\nu} + k^\mu k^\nu/m^2\)임을 임의의 \(\mathbf k\)에서 보여라. (나) \(\varepsilon_L^\mu - k^\mu/m\)을 계산하라. (다) 보존되는 전류 \(k_\mu J^\mu = 0\)과의 결합이 \(m \to 0\)에서 어떻게 되는가? \(m = 3\), \(\lvert\mathbf k\rvert = 4\), \(J^\mu = (1, 0, 0, \tfrac54)\)에서 값을 확인하라. (→ 4장, 18장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\varepsilon_1, \varepsilon_2, \varepsilon_L\)과 \(k/m\)은 서로 직교하고 길이의 제곱이 \(1, 1, 1, -1\)이다. 그런 네 벡터로 단위 행렬을 쓰면</p>
+        <div class="formula">\[ \eta^{\mu\nu} = \sum_{r=1}^3\varepsilon_r^\mu\varepsilon_r^\nu - \frac{k^\mu k^\nu}{m^2} \]</div>
+        <p>이고, 옮기면 답이다.</p>
+        <p>(나) 시간 성분은 \((\lvert\mathbf k\rvert - \omega)/m\), 공간 성분은 \((\omega - \lvert\mathbf k\rvert)/m\)이고 \(\omega^2 - \mathbf k^2 = m^2\)이므로</p>
+        <div class="formula">\[ \varepsilon_L^\mu - \frac{k^\mu}m = \frac m{\omega + \lvert\mathbf k\rvert}\,(-1, \hat{\mathbf k}) \]</div>
+        <p>이다.</p>
+        <p>(다) \(k\cdot J = 0\)이므로 커지는 부분 \(k^\mu/m\)은 아무 일도 하지 않고 (나)의 나머지만 남는다. \(\varepsilon_L\cdot J = \tfrac m{\omega + \lvert\mathbf k\rvert}(J^0 + \hat{\mathbf k}\cdot\mathbf J)\)로 \(m\)에 비례해 사라진다. 수를 넣으면 \(\tfrac3{5 + 4}(1 + \tfrac54) = \tfrac34\)이고, 직접 축약한 \(-\tfrac43 + \tfrac53\cdot\tfrac54 = \tfrac34\)와 같다. 보존되지 않는 \((1, 0, 0, 0)\)이라면 결합이 \(-\lvert\mathbf k\rvert/m\)이라 거꾸로 커진다. (가)는 <a href="ch04.html#eq-proca-polarization-sum">4장</a>에서 전파 함수의 분자가 된다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-intrinsic-parity-positronium" data-level="2"><p>\(\mathcal P^{-1}\Psi\,\mathcal P = \eta_P\gamma^0\Psi\)에 위상 \(\eta_P\)를 남겨 둔다. (가) \(\Psi^C\)는 어떤 위상으로 변하는가? 입자와 반입자의 고유 패리티를 곱하면 얼마인가? (나) 마요라나장이면 \(\eta_P\)는 무엇이어야 하는가? (다) 전자와 양전자가 궤도 각운동량 \(L\)로 묶인 포지트로늄의 패리티는 얼마인가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(\Psi^C = -i\gamma^2\Psi^*\)에 넣는다. \(\gamma^0\)은 실행렬이고 \(\gamma^2\)와 반교환한다.</p>
+        <div class="formula">\[ \begin{aligned} -i\gamma^2(\eta_P\gamma^0\Psi)^* &= -i\eta_P^*\,\gamma^2\gamma^0\Psi^* \\ &= -\eta_P^*\,\gamma^0\,\Psi^C \end{aligned} \]</div>
+        <p>두 위상의 곱은 \(\eta_P\cdot(-\eta_P^*) = -1\)이다. 위상을 어떻게 고르든 같으므로 이것은 잴 수 있는 양이다.</p>
+        <p>(나) \(\Psi^C = \Psi\)이면 \(-\eta_P^* = \eta_P\), 곧 \(\eta_P = \pm i\)다.</p>
+        <p>(다) (가)의 \(-1\)에 궤도의 \((-1)^L\)을 곱한 \((-1)^{L+1}\)이다. 바닥 상태의 패리티는 음이다. 전하 켤레의 부호와 광자로 붕괴하는 규칙은 <a href="ch04.html#ex-positronium-decay-photons">4장의 예제</a>에서 구한다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-code-spin-casimir" data-level="2"><p>[코드] \(W^\mu = -\tfrac12\varepsilon^{\mu\nu\rho\sigma}p_\nu S_{\rho\sigma}\)를 행렬로 만들어 \(p^\mu = (5, 0, 0, 4)\)에서 \(W^2/m^2\)의 고유값을 구하라. 장은 2계 텐서장(벡터 둘의 곱)이다. 나온 중복도를 <a class="ref" href="#prob-tensor-product-labels"></a>의 (다)로 설명하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>벡터의 생성자는 \(\Lambda = 1 + \omega\)에서 \((S^{\mu\nu})^\rho{}_\sigma = -i(\eta^{\mu\rho}\delta^\nu_\sigma - \eta^{\nu\rho}\delta^\mu_\sigma)\)다. 곱의 생성자는 \(S\otimes1 + 1\otimes S\)다.</p>
+        <pre><code class="language-python">import numpy as np
+# 계량 (-,+,+,+), e^{0123} = -1. 생성자 S[mu, nu]는 위 지수
+eta, d = np.diag([-1, 1, 1, 1]), np.eye(4)
+S_V = -1j*(np.einsum('mr,ns-&gt;mnrs', eta, d)
+           - np.einsum('nr,ms-&gt;mnrs', eta, d))
+S = np.array([[np.kron(S_V[m, n], d) + np.kron(d, S_V[m, n])
+               for n in range(4)] for m in range(4)])
+e_up = -np.array([np.linalg.det(d[list(p)])        # 자리바꿈의 부호
+                  for p in np.ndindex(4, 4, 4, 4)]).reshape(4, 4, 4, 4)
+assert e_up[0, 1, 2, 3] == -1
+p_dn = eta @ [5, 0, 0, 4]                          # m = 3
+S_dn = np.einsum('ma,nb,mn...-&gt;ab...', eta, eta, S)
+W = -.5*np.einsum('mnrs,n,rsab-&gt;mab', e_up, p_dn, S_dn)
+W2 = sum(eta[m, m]*W[m] @ W[m] for m in range(4))/9
+val, num = np.unique(abs(np.linalg.eigvals(W2).real).round(6),
+                     return_counts=True)
+for v, n in zip(val, num):
+    print(f"W^2/m^2 = {v:.1f}   {n}개")</code></pre>
+        <pre class="code-out"><code>W^2/m^2 = 0.0   2개
+W^2/m^2 = 2.0   9개
+W^2/m^2 = 6.0   5개</code></pre>
+        <p>\(s(s + 1) = 0, 2, 6\)이므로 스핀 0이 두 번, 스핀 1이 세 번(성분 9개), 스핀 2가 한 번(성분 5개)이고 \(2 + 9 + 5 = 16\)이다.</p>
+      </details>
+    </div>
+    <div class="prob" id="prob-symmetric-tensor-degrees" data-level="3"><p>대칭 텐서장 \(h_{\mu\nu}\)로 스핀 2 입자를 적는다. (가) 질량이 있을 때 남겨야 할 편극의 수와, 그러기 위해 \(h_{\mu\nu}\)에 걸 조건을 적어라. (나) 질량이 없을 때 \((1, 1)\)이 나를 수 있는 헬리시티는? (다) 헬리시티 \(\pm2\)인 편극을 \(\varepsilon^{\mu\nu} = \varepsilon_\pm^\mu\varepsilon_\pm^\nu\)로 쓰면 로런츠 변환에서 무엇만큼 어긋나는가? 이것이 어떤 게이지 변환인가? (라) 이 게이지 변환으로 자유도를 세고, \(d\)차원으로 넓혀라. (→ 『점근적 안전성과 양자 중력』 4장)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 스핀 2는 다섯이다. \(h_{\mu\nu}\)의 10개는 \((1, 1)\oplus(0, 0)\)이고 스핀으로는 \(0, 1, 2\)와 \(0\)이다. \(k^\mu h_{\mu\nu} = 0\)의 네 조건이 \(0\)과 \(1\)을, 대각합 \(h^\mu{}_\mu = 0\)이 나머지 \(0\)을 지운다. \(10 - 4 - 1 = 5\)다.</p>
+        <p>(나) \(h = B - A = 0\)뿐이다. 중력자는 이 장을 텐서로 정직하게 변하게 두고는 적을 수 없다.</p>
+        <p>(다) 식 <a class="ref" href="#eq-photon-polarization-shift"></a>에서 \(\varepsilon \to \varepsilon + ck\)이므로</p>
+        <div class="formula">\[ \begin{aligned} \varepsilon^{\mu\nu} \to \varepsilon^{\mu\nu} &+ c\,(k^\mu\varepsilon^\nu + \varepsilon^\mu k^\nu) \\ &+ c^2\,k^\mu k^\nu \end{aligned} \]</div>
+        <p>이다. 어긋남은 모두 \(k^\mu\xi^\nu + k^\nu\xi^\mu\) 꼴(\(\xi = c\varepsilon + \tfrac12c^2k\))이고, \(h_{\mu\nu} \to h_{\mu\nu} + \partial_\mu\xi_\nu + \partial_\nu\xi_\mu\), 곧 무한소 좌표 변환이다.</p>
+        <p>(라) 맥스웰 장처럼 게이지 함수 하나마다 자유도가 둘씩 빠진다. 한 번은 구속으로, 한 번은 게이지로다. \(10 - 2\cdot4 = 2\)다. \(d\)차원에서는</p>
+        <div class="formula">\[ \begin{aligned} m > 0:&\ \ \tfrac12d(d + 1) - d - 1 \\ &= \tfrac12(d + 1)(d - 2) \\ m = 0:&\ \ \tfrac12d(d + 1) - 2d \\ &= \tfrac12d(d - 3) \end{aligned} \]</div>
+        <p>이다. \(d = 4\)에서 5와 2다. \(d = 3\)에서는 중력파가 없다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>
