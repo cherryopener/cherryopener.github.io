@@ -70,8 +70,8 @@ GUIDE에는 그 자리에 "확인 필요", ☆, "문헌"으로 표시했습니�
 | 15 | 국소 퍼텐셜 근사 | 2 | fable/high | fable/xhigh | draft |
 | 05 | 장론으로서의 통계역학 | 3 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
 | 06 | 윌슨의 재규격화군 | 3 | opus/xhigh | fable/xhigh (유도 중심) | 집필 끝 |
-| 13 | 손 계산에서 코드로 | 3 | fable/high | fable/xhigh | 검토 끝 |
-| 16 | 다항식 근사와 고정점 | 3 | fable/high | fable/xhigh | 검토 끝 |
+| 13 | 손 계산에서 코드로 | 3 | fable/high | fable/xhigh | draft |
+| 16 | 다항식 근사와 고정점 | 3 | fable/high | fable/xhigh | draft |
 | 07 | ε 전개와 윌슨-피셔 고정점 | 4 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 14 | Claude와 함께 계산하기 | 4 | opus/xhigh | fable/high | — |
 | 17 | 퍼텐셜 전체의 수치 흐름 | 4 | fable/high | fable/xhigh | — |
