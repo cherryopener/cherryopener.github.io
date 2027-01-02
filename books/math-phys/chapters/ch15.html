@@ -314,6 +314,68 @@
       <p><b>다음 항은 몇 차인가.</b> \(\Delta\lambda = \lambda^2\Delta\nu/c\)는 \(\lambda = c/\nu\)를 1차까지 전개한 것이다. 반치점이 \(\nu \pm \tfrac12\Delta\nu\)로 대칭이라 2차 항은 지워지고, 정확한 값은 \((\lambda^2\Delta\nu/c)/[1 - (\Delta\nu/2\nu)^2]\)이다. \(\Delta\nu/2\nu = 0.059\)이므로 보정은 0.35%이다.</p>
     </div>
     <p>양자역학에서는 \(p = \hbar k\)이므로 이 부등식이 \(\sigma_x\sigma_p \ge \hbar/2\)가 된다. 이 식을 측정의 한계로 읽는 일은 <a href="../../qm-grad/chapters/ch02.html#thm-position-momentum-uncertainty">『양자역학 (대학원)』 2장</a>의 몫이다.</p>
+
+    <p>가우스 함수가 아닌 모양에서는 폭의 곱이 하한 \(\tfrac12\)보다 얼마나 커질까? 적분이 쉬운 삼각형으로 손으로 셈해 보고, 적분이 번거로운 모양들은 컴퓨터로 잰다.</p>
+    <div class="box calc" id="calc-triangle-width"><div class="box-h">삼각형 펄스의 두 실효 폭과 그 곱</div>
+      <p>\(f(x) = 1 - \lvert x\rvert\) (\(\lvert x\rvert &lt; 1\), 밖에서 0)의 \(\sigma_x\)와 \(\sigma_k\)를 <a class="ref" href="#def-rms-width"></a>에 따라 구한다. 좌우가 대칭인 실함수라 \(\bar x = \bar k = 0\)이다.</p>
+      <p><b>계산.</b> (1) <i>규격화.</i> 짝함수이므로 오른쪽 반의 두 배를 쓴다.</p>
+      <div class="formula">\[ N = 2\int_0^1(1 - x)^2dx = \frac23 \]</div>
+      <p>(2) <i>\(x\) 쪽 폭.</i></p>
+      <div class="formula">\[ \begin{aligned} \int x^2f^2\,dx &= 2\int_0^1\big(x^2 - 2x^3 + x^4\big)dx \\ &= 2\Big(\frac13 - \frac12 + \frac15\Big) = \frac1{15} \\ \sigma_x^2 &= \frac{1/15}{2/3} = \frac1{10} \end{aligned} \]</div>
+      <p>(3) <i>\(k\) 쪽 폭.</i> 식 <a class="ref" href="#eq-width-k-derivative"></a>을 쓰면 변환을 구하지 않아도 된다. 기울기는 \(\pm1\)이므로 \(\int f'^2dx = 2\)이고</p>
+      <div class="formula">\[ \sigma_k^2 = \frac{2}{2/3} = 3 \]</div>
+      <p class="calc-result"><b>결과.</b> \(\sigma_x^2 = \tfrac1{10}\), \(\sigma_k^2 = 3\)이고 \(\sigma_x\sigma_k = \sqrt{0.3} = 0.5477\)이다. 하한 \(\tfrac12\)보다 10%쯤 크다.</p>
+      <p><b>확인.</b> \(k\) 쪽에서 직접 구해도 같다. 이 삼각형의 변환은 폭 1인 사각 함수의 변환을 제곱한 \(\tilde f = \big[\sin(k/2)/(k/2)\big]^2\)이다(<a class="ref" href="#prob-triangle-plancherel"></a>). \(u = k/2\)로 바꾸면 \(\sigma_k^2 = \tfrac{1}{N}\int\tfrac{dk}{2\pi}k^2\tilde f^2 = \tfrac{6}{\pi}\int_{-\infty}^{\infty}\tfrac{\sin^4u}{u^2}du\)이다. \(\sin^4u = \sin^2u - \tfrac14\sin^22u\)와 \(\int\tfrac{\sin^2u}{u^2}du = \pi\)에서 마지막 적분은 \(\pi - \tfrac\pi2 = \tfrac\pi2\)이고, \(\sigma_k^2 = 3\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-packet-width" data-run="python" data-packages="numpy" data-check="calc-triangle-width">
+      <div class="box-h">여러 모양의 폭의 곱</div>
+      <p>함수값을 격자에 늘어놓고 <a class="ref" href="#calc-triangle-width"></a>의 적분을 합으로 바꾼다. 삼각형으로 확인한 뒤 \(e^{-\lvert x\rvert^p}\)의 \(p\)를 바꾸어 모양에 따라 곱이 어떻게 달라지는지 본다. 끝으로 가우스 함수의 크기는 그대로 두고 위상만 \(e^{ibx^2}\)으로 비튼다.</p>
+      <pre><code class="language-python">import numpy as np
+
+x = np.arange(-12, 12, 1 / 256)          # 위치의 격자
+dx = x[1] - x[0]
+
+def widths(f):
+    """두 실효 폭. f가 x = 0에 대칭이라 두 평균은 0이다."""
+    norm = np.sum(abs(f)**2) * dx        # 정의 15.3의 N
+    sx2 = np.sum(x**2 * abs(f)**2) * dx / norm
+    df = np.diff(f) / dx                 # 이웃한 점의 차분 = f'
+    sk2 = np.sum(abs(df)**2) * dx / norm
+    return np.sqrt(sx2), np.sqrt(sk2)
+
+# 1) 손 계산과 같은 경우: 삼각형
+sx, sk = widths(np.maximum(1 - abs(x), 0))
+assert abs(sx**2 - 1 / 10) &lt; 1e-4 and abs(sk**2 - 3) &lt; 1e-4
+print(f"삼각형 {sx:.3f} {sk:.3f} 곱 {sx * sk:.4f}")
+
+# 2) 뾰족한 모양에서 상자에 가까운 모양까지: exp(-|x|^p)
+for p in [1, 1.5, 2, 3, 4, 8]:
+    sx, sk = widths(np.exp(-abs(x)**p))
+    print(f"p={p:&lt;4} {sx:.3f} {sk:.3f} 곱 {sx * sk:.4f}")
+
+# 3) 크기는 가우스 그대로, 위상만 x^2으로 비튼다: exp(-x^2 + i b x^2)
+for b in [1, 3]:
+    sx, sk = widths(np.exp(-(1 - 1j * b) * x**2))
+    print(f"b={b:&lt;4} {sx:.3f} {sk:.3f} 곱 {sx * sk:.4f}")
+
+# 4) sigma_k를 변환에서 직접 구해 비교한다 (p = 4)
+f = np.exp(-x**4)
+k = np.linspace(-30, 30, 1201)
+ft = np.array([np.sum(f * np.exp(-1j * q * x)) * dx for q in k])
+sk = np.sqrt(np.sum(k**2 * abs(ft)**2) / np.sum(abs(ft)**2))
+assert abs(sk - widths(f)[1]) &lt; 1e-4</code></pre>
+      <pre class="code-out"><code>삼각형 0.316 1.732 곱 0.5477
+p=1    0.707 1.000 곱 0.7071
+p=1.5  0.541 0.967 곱 0.5234
+p=2    0.500 1.000 곱 0.5000
+p=3    0.485 1.097 곱 0.5320
+p=4    0.489 1.197 곱 0.5854
+p=8    0.514 1.552 곱 0.7982
+b=1    0.500 1.414 곱 0.7071
+b=3    0.500 3.162 곱 1.5811</code></pre>
+      <p class="code-note">각 줄은 \(\sigma_x\), \(\sigma_k\)와 그 곱이다. \(p\)를 바꾸어도 곱은 \(\tfrac12\) 아래로 내려가지 않고, 꼭 \(\tfrac12\)이 되는 것은 가우스 함수(\(p = 2\))뿐이다(<a class="ref" href="#thm-width-bandwidth"></a>). \(p\)가 작으면 뾰족한 꼭대기와 긴 꼬리가, \(p\)가 크면 가파른 옆면이 곱을 키운다. 위상을 비틀면 \(\lvert f\rvert\)과 \(\sigma_x\)는 그대로인데 \(\sigma_k\)만 커진다. 스펙트럼의 폭에 견주어 펄스가 더 길다는 말이고, 변환 한계에 이르지 못한 펄스가 이런 것이다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 15.6 -->
@@ -414,6 +476,72 @@ for m in range(0, 9, 2):
 # 2.36  0.156158  0.156158
 # 3.14  0.018027  0.018027</code></pre>
     <p>가운데 열이 DFT로 구한 \(\Delta t\,\lvert X_m\rvert\), 오른쪽 열이 식 <a class="ref" href="#eq-gaussian-ft"></a>의 정확한 값이다. 여섯 자리까지 맞는다. 가우스 함수가 기록 안에서 충분히 0에 가깝고 매끄러워서, 리만 합이 아주 정확하기 때문이다. \(\lvert X_m\rvert\)만 비교한 것은 표본이 \(t = -8\)부터 시작해 이동 규칙의 위상 \(e^{i\omega_m\cdot 8}\)이 곱해지기 때문이다. DFT를 정의대로 계산하면 곱셈이 \(N^2\)번 필요하다. <span class="term">고속 푸리에 변환</span> <span class="en">(fast Fourier transform, FFT)</span>은 \(N\)이 2의 거듭제곱일 때 합을 짝수 번째와 홀수 번째로 되풀이해 나누어 \(N\log_2N\)번으로 줄인다(J. W. Cooley, J. W. Tukey, Math. Comput. 19, 297 (1965)). \(N = 10^6\)이면 5만 배다.</p>
+
+    <p>짝수 번째와 홀수 번째로 나눈다는 말은 숫자 네 개로 해 보면 바로 보인다. 정의대로 한 번, 나누어서 한 번 손으로 계산하고, 같은 방법을 코드로 옮겨 숫자 1024개에 쓴다.</p>
+    <div class="box calc" id="calc-dft-four"><div class="box-h">네 수 \((1, 2, 3, 4)\)의 이산 푸리에 변환</div>
+      <p>전압을 네 번 읽어 \(x_0 = 1\), \(x_1 = 2\), \(x_2 = 3\), \(x_3 = 4\)를 얻었다고 하자. 식 <a class="ref" href="#eq-dft"></a>로 \(X_0, \ldots, X_3\)을 구한다.</p>
+      <p><b>계산.</b> (1) <i>정의대로.</i> \(N = 4\)이면 \(e^{-2\pi i/4} = -i\)이므로 \(x_n\)에 곱할 수는 \((-i)^{mn}\)이다. \((-i)^n\)은 \(1, -i, -1, i\)를 되풀이한다.</p>
+      <div class="formula">\[ \begin{aligned} X_0 &= 1 + 2 + 3 + 4 = 10 \\ X_1 &= 1 + 2(-i) + 3(-1) + 4(i) = -2 + 2i \\ X_2 &= 1 + 2(-1) + 3(1) + 4(-1) = -2 \\ X_3 &= 1 + 2(i) + 3(-1) + 4(-i) = -2 - 2i \end{aligned} \]</div>
+      <p>(2) <i>나누어서.</i> 합을 짝수 번째 \((x_0, x_2) = (1, 3)\)과 홀수 번째 \((x_1, x_3) = (2, 4)\)로 나눈다. 두 수의 변환은 합과 차이므로</p>
+      <div class="formula">\[ \begin{aligned} E_0 &= 1 + 3 = 4, & E_1 &= 1 - 3 = -2 \\ O_0 &= 2 + 4 = 6, & O_1 &= 2 - 4 = -2 \end{aligned} \]</div>
+      <p>이다. 홀수 번째 수에는 공통으로 \((-i)^m\)이 더 곱해지므로 \(X_m = E_m + (-i)^mO_m\)이다. \(m\)이 2 커지면 \(E\)와 \(O\)는 그대로이고 \((-i)^2 = -1\)만 더 붙어 \(X_{m+2} = E_m - (-i)^mO_m\)이다.</p>
+      <div class="formula">\[ \begin{aligned} X_0 &= 4 + 6 = 10, & X_2 &= 4 - 6 = -2 \\ X_1 &= -2 + 2i, & X_3 &= -2 - 2i \end{aligned} \]</div>
+      <p>곱셈 결과를 더하기와 빼기에 두 번 쓰므로 일이 반으로 준다.</p>
+      <p class="calc-result"><b>결과.</b> \((X_0, X_1, X_2, X_3) = (10,\ -2 + 2i,\ -2,\ -2 - 2i)\)이고, 두 계산이 같다.</p>
+      <p><b>확인.</b> 입력이 실수이므로 \(X_3 = X_{-1} = X_1^*\)이어야 하고, 그렇다. 크기의 제곱의 합도 맞는다. \(\sum\lvert x_n\rvert^2 = 1 + 4 + 9 + 16 = 30\)이고 \(\tfrac14\sum\lvert X_m\rvert^2 = \tfrac14(100 + 8 + 4 + 8) = 30\)이다. <a class="ref" href="#thm-plancherel"></a>의 이산판이다.</p>
+    </div>
+
+    <div class="box code" id="code-fft" data-run="python" data-packages="numpy" data-check="calc-dft-four">
+      <div class="box-h">직접 짠 고속 푸리에 변환으로 잡음 속의 진동수 찾기</div>
+      <p><a class="ref" href="#calc-dft-four"></a>의 두 방법을 그대로 함수 <code>dft</code>와 <code>fft</code>로 짠다. <code>fft</code>는 반으로 나누는 일을 수가 하나 남을 때까지 되풀이한다. 네 점에서 손 계산과 맞춰 본 뒤, 60 Hz와 87.5 Hz의 약한 진동이 그보다 큰 잡음에 묻힌 기록 1024개를 변환해 가장 높은 봉우리 네 개를 찍는다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def dft(x):                     # 정의 그대로: 곱셈 N*N번
+    N = len(x)
+    n = np.arange(N)
+    return np.array([np.sum(x * np.exp(-2j * np.pi * m * n / N))
+                     for m in range(N)])
+
+def fft(x):                     # 짝수 번째와 홀수 번째로 나눈다
+    N = len(x)
+    if N == 1:                  # 숫자 하나의 변환은 자기 자신
+        return np.array(x, dtype=complex)
+    E = fft(x[0::2])            # 짝수 번째 숫자들의 변환
+    O = fft(x[1::2])            # 홀수 번째 숫자들의 변환
+    W = np.exp(-2j * np.pi * np.arange(N // 2) / N)
+    return np.concatenate([E + W * O, E - W * O])
+
+# 1) 손 계산과 같은 경우: 네 점
+x = np.array([1, 2, 3, 4])
+hand = np.array([10, -2 + 2j, -2, -2 - 2j])
+assert np.allclose(dft(x), hand) and np.allclose(fft(x), hand)
+
+# 2) 곱셈 횟수: 정의대로 N^2, 나누면 (N/2) log2 N
+for N in [4, 1024, 2**20]:
+    print(N, N**2, N // 2 * int(np.log2(N)))
+
+# 3) 잡음에 묻힌 두 진동수 찾기 (초당 512번, 2초 기록)
+fs, N = 512, 1024
+t = np.arange(N) / fs
+noise = np.random.default_rng(0).normal(0, 1, N)
+signal = (0.4 * np.sin(2 * np.pi * 60 * t)
+          + 0.3 * np.cos(2 * np.pi * 87.5 * t))
+X = fft(signal + noise)
+assert np.allclose(X, np.fft.fft(signal + noise))       # 검산
+amp = 2 * np.abs(X[:N // 2]) / N         # 배음 m의 진폭
+amp[0] = 0                               # 평균값은 뺀다
+order = np.argsort(amp)[::-1]            # 큰 것부터 늘어놓는다
+for m in order[:4]:
+    print(f"{m * fs / N:6.1f} Hz  진폭 {amp[m]:.2f}")</code></pre>
+      <pre class="code-out"><code>4 16 4
+1024 1048576 5120
+1048576 1099511627776 10485760
+  60.0 Hz  진폭 0.41
+  87.5 Hz  진폭 0.28
+  66.5 Hz  진폭 0.17
+ 155.0 Hz  진폭 0.16</code></pre>
+      <p class="code-note">처음 세 줄은 \(N\), 정의대로 할 때의 곱셈 횟수 \(N^2\), 나눌 때의 횟수 \(\tfrac N2\log_2N\)이다. 단계마다 회전 인자를 \(N/2\)번만 곱하면 되므로 앞에서 어림한 \(N\log_2N\)의 절반이다. 아래 네 줄에서 두 봉우리가 60 Hz와 87.5 Hz에 정확히 있고, 진폭은 넣어 준 0.4와 0.3에 가깝다. 잡음의 표준편차는 1이라 시간 그래프에서는 진동이 보이지 않는다. 그러나 잡음은 512개의 진동수에 고루 나뉘고 진동은 한 칸에 모인다. 셋째와 넷째는 잡음이 만든 봉우리로, 이 기록에서 진폭 0.2보다 약한 신호는 믿을 수 없다는 것을 알려 준다.</p>
+    </div>
 
     <h3 id="s7-sampling">표본화와 겹침</h3>
     <p>표본만으로는 구별할 수 없는 진동수가 있다. \(t_n = n\Delta t\)에서 \(e^{-i\omega t_n}\)과 \(e^{-i(\omega + 2\pi/\Delta t)t_n}\)은 \(e^{-2\pi in} = 1\)만큼 다르므로 같은 값이다. 표본화 진동수 \(f_s = 1/\Delta t\)의 정수배만큼 다른 진동수들은 표본에서 똑같아 보인다. 이것을 <span class="term">겹침</span> <span class="en">(aliasing)</span>이라 한다. 실수 신호에서는 \(\nu\)와 \(-\nu\)도 구별되지 않으므로, 표본으로 알아볼 수 있는 가장 높은 진동수는 다음과 같다.</p>

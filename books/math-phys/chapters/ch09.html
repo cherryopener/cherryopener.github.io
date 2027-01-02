@@ -246,6 +246,82 @@
       <p>이다. 두 오비탈은 \(\langle\phi_A + \phi_B|\phi_A - \phi_B\rangle = 1 - S + S - 1 = 0\)으로 서로 직교하고, A와 B를 똑같이 다룬다. 그람-슈미트와 다른 방식으로 얻은 대칭적인 정규직교 기저다.</p>
       <p><b>숫자로 보기.</b> \(R = 2.00\,a_0 = 0.106\ \text{nm}\)에서 \(2(1 + S) = 3.17\), \(2(1 - S) = 0.827\)이므로 규격화 상수는 \(0.561\)과 \(1.100\)이다. 겹침을 무시하고 \(1/\sqrt2 = 0.707\)을 쓰면 결합 오비탈의 \(\lVert\psi_+\rVert^2\)가 \(3.17/2 = 1.59\)가 되어, 전자를 하나가 아니라 1.59개로 세는 셈이다. 핵이 멀어지면 겹침은 빠르게 준다. \(R = 6\,a_0\)에서 \(S = 19e^{-6} = 0.047\)이다. 확인: \(\phi\)는 \(a_0^{-3/2}\)의 차원을 갖고, \(\lvert\phi\rvert^2\)를 부피로 적분한 \(S\)는 차원이 없다. 세 기저 \(\{\phi_A, \phi_B\}\), \(\{e_1, e_2\}\), \(\{\psi_+, \psi_-\}\)는 같은 2차원 공간을 생성하므로, 이 공간에서 계산한 물리량은 어느 기저로 계산해도 같다.</p>
     </div>
+
+    <p>두 예제의 벡터는 모두 실수 함수였다. 복소 벡터에서는 계수 \(\langle e_j|v_k\rangle\)의 켤레를 빠뜨리기 쉽다. 성분이 세 개인 경우를 손으로 끝까지 계산해 보고, 같은 과정을 코드로 옮겨 벡터의 수와 내적의 종류를 늘려 보자.</p>
+    <div class="box calc" id="calc-gram-schmidt-c3"><div class="box-h">\(\mathbb C^3\)의 세 벡터에서 만든 정규직교 기저</div>
+      <p>\(|v_1\rangle = (1, i, 0)\), \(|v_2\rangle = (1, 0, i)\), \(|v_3\rangle = (0, 0, 1)\)에 식 <a class="ref" href="#eq-gram-schmidt"></a>를 차례로 적용한다. 내적은 \(\langle u|v\rangle = \sum_iu_i^*v_i\)이다.</p>
+      <p><b>계산.</b> (1) <i>첫째 벡터.</i> \(\langle v_1|v_1\rangle = 1\cdot1 + (-i)(i) = 2\)이므로 \(|e_1\rangle = (1, i, 0)/\sqrt2\)이다.</p>
+      <p>(2) <i>둘째 벡터.</i> \(\langle e_1|v_2\rangle = \tfrac{1}{\sqrt2}\big[1\cdot1 + (-i)\cdot0 + 0\cdot i\big] = \tfrac{1}{\sqrt2}\)이다. 이 성분을 빼면</p>
+      <div class="formula">\[ \begin{aligned} |w_2\rangle &= (1, 0, i) - \tfrac12(1, i, 0) \\ &= \big(\tfrac12,\ -\tfrac i2,\ i\big) = \tfrac12(1, -i, 2i) \end{aligned} \]</div>
+      <p>이고 \(\lVert w_2\rVert^2 = \tfrac14(1 + 1 + 4) = \tfrac32\)이다. 길이를 맞추면 \(|e_2\rangle = (1, -i, 2i)/\sqrt6\)이다.</p>
+      <p>(3) <i>셋째 벡터.</i> \(\langle e_1|v_3\rangle = 0\)이다. \(\langle e_2|v_3\rangle\)에는 셋째 성분만 남고, 왼쪽 자리이므로 켤레를 씌워 \((2i)^*/\sqrt6 = -2i/\sqrt6\)이다. 따라서</p>
+      <div class="formula">\[ \begin{aligned} |w_3\rangle &= (0, 0, 1) + \frac{2i}{6}(1, -i, 2i) \\ &= \Big(\frac i3,\ \frac13,\ 1 - \frac23\Big) = \frac13(i, 1, 1) \end{aligned} \]</div>
+      <p>이고 \(\lVert w_3\rVert^2 = \tfrac19(1 + 1 + 1) = \tfrac13\)이므로 \(|e_3\rangle = (i, 1, 1)/\sqrt3\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(|e_1\rangle = \tfrac{1}{\sqrt2}(1, i, 0)\), \(|e_2\rangle = \tfrac{1}{\sqrt6}(1, -i, 2i)\), \(|e_3\rangle = \tfrac{1}{\sqrt3}(i, 1, 1)\)이다.</p>
+      <p><b>확인.</b> \(\langle e_1|e_3\rangle \propto 1\cdot i + (-i)\cdot1 = 0\), \(\langle e_2|e_3\rangle \propto 1\cdot i + i\cdot1 + (-2i)\cdot1 = 0\)이다. (3)에서 켤레를 빠뜨려 \(+2i/\sqrt6\)를 썼다면 \((-\tfrac i3, -\tfrac13, \tfrac53)\)이 나오고, 이것과 \(|e_2\rangle\)의 내적은 \(-4i/\sqrt6 \ne 0\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-gram-schmidt" data-run="python" data-packages="numpy" data-check="calc-gram-schmidt-c3">
+      <div class="box-h">내적을 바꿔 끼우는 그람-슈미트 과정</div>
+      <p><code>gram_schmidt</code>는 벡터의 목록과 내적을 함께 받는다. 내적이 무엇이든 과정은 같기 때문이다. 먼저 <a class="ref" href="#calc-gram-schmidt-c3"></a>의 세 벡터를 넣어 확인한다. 다음으로 다항식을 계수의 배열로 적고 함수의 내적을 넣어 <a class="ref" href="#ex-legendre-gram-schmidt"></a>를 6차까지 잇는다. 마지막으로 구간과 가중 함수를 바꾸어 이름난 공식이 없는 직교 다항식을 만든다.</p>
+      <pre><code class="language-python">import numpy as np
+from numpy.polynomial import legendre
+from math import gamma
+
+def gram_schmidt(vectors, inner):
+    """inner(u, v)는 왼쪽 자리에 켤레가 붙은 내적 &lt;u|v&gt;다."""
+    basis = []
+    for v in vectors:
+        w = np.array(v, dtype=complex)
+        for e in basis:
+            w = w - inner(e, v) * e        # 앞의 방향 성분을 뺀다
+        norm = np.sqrt(inner(w, w).real)
+        basis.append(w / norm)             # 길이를 1로 맞춘다
+    return basis
+
+# 1) 손 계산 9.1: C^3의 세 벡터. np.vdot은 왼쪽에 켤레를 씌운다
+vs = [[1, 1j, 0], [1, 0, 1j], [0, 0, 1]]
+e = gram_schmidt(vs, np.vdot)
+hand = [np.array([1, 1j, 0]) / np.sqrt(2),
+        np.array([1, -1j, 2j]) / np.sqrt(6),
+        np.array([1j, 1, 1]) / np.sqrt(3)]
+for a, b in zip(e, hand):
+    assert np.allclose(a, b)
+print("C^3: 손 계산과 같다")
+
+# 2) 함수: 다항식을 계수 배열 [c0, c1, c2, ...]로 적는다
+def make_inner(moment, n):
+    """moment(k) = ∫ x^k w(x) dx 로 &lt;f|g&gt; = ∫ f* g w dx 를 만든다."""
+    M = np.array([[moment(i + j) for j in range(n)] for i in range(n)])
+    return lambda f, g: np.conj(f) @ M @ g
+
+n = 7
+powers = np.eye(n)                         # 1, x, x^2, ..., x^6
+
+# 가중 함수 1, 구간 [-1, 1]: 르장드르 다항식이 나와야 한다
+inner = make_inner(lambda k: 2 / (k + 1) if k % 2 == 0 else 0, n)
+p6 = gram_schmidt(powers, inner)[6].real
+p6 = p6 / p6.sum()                         # x = 1에서 1이 되게
+print("16 P_6 =", np.round(16 * p6).astype(int))
+library = legendre.leg2poly([0] * 6 + [1])          # 검산
+assert np.allclose(p6, library)
+
+# 가중 함수 e^{-x^2}, 구간 [0, ∞): 이름난 공식이 없는 경우
+inner = make_inner(lambda k: gamma((k + 1) / 2) / 2, n)
+q = gram_schmidt(powers, inner)
+G = np.array([[inner(a, b) for b in q] for a in q])
+assert np.allclose(G, np.eye(n), atol=1e-6)         # 정규직교
+for k in range(1, 4):
+    monic = q[k].real / q[k].real[k]       # 최고차항의 계수를 1로
+    roots = np.sort(np.roots(monic[::-1]).real)
+    print(k, "차 다항식의 영점:", np.round(roots, 4))</code></pre>
+      <pre class="code-out"><code>C^3: 손 계산과 같다
+16 P_6 = [  -5    0  105    0 -315    0  231]
+1 차 다항식의 영점: [0.5642]
+2 차 다항식의 영점: [0.3002 1.2524]
+3 차 다항식의 영점: [0.1906 0.8483 1.7998]</code></pre>
+      <p class="code-note">둘째 줄은 \(1, x, \ldots, x^6\)에서 나온 \(16P_6 = 231x^6 - 315x^4 + 105x^2 - 5\)의 계수를 낮은 차수부터 적은 것이고, 라이브러리의 르장드르 다항식과 같다. 나머지 세 줄은 반직선 \([0, \infty)\)에서 가중 함수가 \(e^{-x^2}\)인 경우다. 이 다항식은 닫힌 공식이 없어서 이렇게 수치로 만들어 쓴다. \(n\)차 다항식의 영점은 모두 구간 안에 \(n\)개 있는데, 까닭은 <a href="ch13.html#thm-three-term-recurrence">13장의 정리 13.11</a>에서 밝힌다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 9.4 -->
@@ -380,6 +456,85 @@
       <div class="fig-row"><svg viewBox="0 0 380 250" role="img" aria-label="두 모드의 곱은 왼쪽 절반에서 양수, 오른쪽 절반에서 음수이고 두 넓이가 같아 적분이 0이다"><line x1="40" y1="200.5" x2="365" y2="200.5" class="s-grid"/><text x="34" y="205.5" class="t-dim" style="font-size:14px" text-anchor="end">−1</text><line x1="40" y1="124.0" x2="365" y2="124.0" class="s-grid"/><text x="34" y="129.0" class="t-dim" style="font-size:14px" text-anchor="end">0</text><line x1="40" y1="47.5" x2="365" y2="47.5" class="s-grid"/><text x="34" y="52.5" class="t-dim" style="font-size:14px" text-anchor="end">1</text><text x="40.0" y="232" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><text x="202.5" y="232" class="t-dim" style="font-size:14px" text-anchor="middle">L/2</text><text x="365.0" y="232" class="t-dim" style="font-size:14px" text-anchor="middle">L</text><line x1="40" y1="124.0" x2="365" y2="124.0" class="s-line"/><path d="M40.0,124.0 L40.0,124.0 L50.2,122.5 L60.3,118.3 L70.5,111.7 L80.6,103.3 L90.8,94.0 L100.9,84.7 L111.1,76.4 L121.2,69.9 L131.4,66.0 L141.6,65.2 L151.7,67.9 L161.9,74.0 L172.0,83.3 L182.2,95.3 L192.3,109.1 L202.5,124.0 L202.5,124.0 Z" class="f-acc-soft" style="stroke-width:1"/><path d="M202.5,124.0 L202.5,124.0 L212.7,138.9 L222.8,152.7 L233.0,164.7 L243.1,174.0 L253.3,180.1 L263.4,182.8 L273.6,182.0 L283.8,178.1 L293.9,171.6 L304.1,163.3 L314.2,154.0 L324.4,144.7 L334.5,136.3 L344.7,129.7 L354.8,125.5 L365.0,124.0 L365.0,124.0 Z" class="f-acc2-soft" style="stroke-width:1"/><path d="M40.0,124.0 L50.2,116.5 L60.3,109.1 L70.5,101.8 L80.6,94.7 L90.8,87.9 L100.9,81.5 L111.1,75.5 L121.2,69.9 L131.4,64.8 L141.6,60.4 L151.7,56.5 L161.9,53.3 L172.0,50.8 L182.2,48.9 L192.3,47.8 L202.5,47.5 L212.7,47.8 L222.8,48.9 L233.0,50.8 L243.1,53.3 L253.3,56.5 L263.4,60.4 L273.6,64.8 L283.8,69.9 L293.9,75.5 L304.1,81.5 L314.2,87.9 L324.4,94.7 L334.5,101.8 L344.7,109.1 L354.8,116.5 L365.0,124.0" class="s-line" stroke-dasharray="6 4" style="stroke-width:1.8"/><path d="M40.0,124.0 L50.2,109.1 L60.3,94.7 L70.5,81.5 L80.6,69.9 L90.8,60.4 L100.9,53.3 L111.1,48.9 L121.2,47.5 L131.4,48.9 L141.6,53.3 L151.7,60.4 L161.9,69.9 L172.0,81.5 L182.2,94.7 L192.3,109.1 L202.5,124.0 L212.7,138.9 L222.8,153.3 L233.0,166.5 L243.1,178.1 L253.3,187.6 L263.4,194.7 L273.6,199.1 L283.8,200.5 L293.9,199.1 L304.1,194.7 L314.2,187.6 L324.4,178.1 L334.5,166.5 L344.7,153.3 L354.8,138.9 L365.0,124.0" class="s-line" stroke-dasharray="2 3" style="stroke-width:1.8"/><text x="131.0" y="101.0" class="t-acc" style="font-size:16px" text-anchor="middle">+</text><text x="274.0" y="140.8" class="t" style="font-size:18px;fill:var(--accent-2);font-weight:700" text-anchor="middle">−</text><text x="10" y="20" class="t" style="font-size:14px">(가) 곱 u₁u₂의 넓이: + 와 − 가 상쇄</text><text x="202.5" y="41.5" class="t-dim" style="font-size:13px" text-anchor="middle">u₁</text><text x="121.2" y="41.5" class="t-dim" style="font-size:13px" text-anchor="middle">u₂</text></svg><svg viewBox="0 0 380 250" role="img" aria-label="포물선 모양과 그 기본 모드 성분은 거의 겹치고, 차이를 10배 키워도 진폭의 절반이 안 된다"><line x1="40" y1="212.0" x2="365" y2="212.0" class="s-grid"/><text x="34" y="217.0" class="t-dim" style="font-size:14px" text-anchor="end">−0.5</text><line x1="40" y1="158.7" x2="365" y2="158.7" class="s-grid"/><text x="34" y="163.7" class="t-dim" style="font-size:14px" text-anchor="end">0</text><line x1="40" y1="105.3" x2="365" y2="105.3" class="s-grid"/><text x="34" y="110.3" class="t-dim" style="font-size:14px" text-anchor="end">0.5</text><line x1="40" y1="52.0" x2="365" y2="52.0" class="s-grid"/><text x="34" y="57.0" class="t-dim" style="font-size:14px" text-anchor="end">1</text><text x="40.0" y="232" class="t-dim" style="font-size:14px" text-anchor="middle">0</text><text x="202.5" y="232" class="t-dim" style="font-size:14px" text-anchor="middle">L/2</text><text x="365.0" y="232" class="t-dim" style="font-size:14px" text-anchor="middle">L</text><line x1="40" y1="158.7" x2="365" y2="158.7" class="s-line"/><path d="M40.0,158.7 L50.2,145.8 L60.3,133.7 L70.5,122.4 L80.6,112.0 L90.8,102.4 L100.9,93.7 L111.1,85.7 L121.2,78.7 L131.4,72.4 L141.6,67.0 L151.7,62.4 L161.9,58.7 L172.0,55.8 L182.2,53.7 L192.3,52.4 L202.5,52.0 L212.7,52.4 L222.8,53.7 L233.0,55.8 L243.1,58.7 L253.3,62.4 L263.4,67.0 L273.6,72.4 L283.8,78.7 L293.9,85.7 L304.1,93.7 L314.2,102.4 L324.4,112.0 L334.5,122.4 L344.7,133.7 L354.8,145.8 L365.0,158.7" class="s-line" style="stroke-width:2.6;stroke:var(--text)"/><path d="M40.0,158.7 L50.2,147.9 L60.3,137.2 L70.5,126.7 L80.6,116.5 L90.8,106.8 L100.9,97.5 L111.1,88.8 L121.2,80.8 L131.4,73.6 L141.6,67.1 L151.7,61.6 L161.9,57.0 L172.0,53.3 L182.2,50.7 L192.3,49.1 L202.5,48.6 L212.7,49.1 L222.8,50.7 L233.0,53.3 L243.1,57.0 L253.3,61.6 L263.4,67.1 L273.6,73.6 L283.8,80.8 L293.9,88.8 L304.1,97.5 L314.2,106.8 L324.4,116.5 L334.5,126.7 L344.7,137.2 L354.8,147.9 L365.0,158.7" class="s-acc" stroke-dasharray="6 4" style="stroke-width:2.4"/><path d="M40.0,158.7 L50.2,137.4 L60.3,123.4 L70.5,115.7 L80.6,113.3 L90.8,115.1 L100.9,120.3 L111.1,127.9 L121.2,137.1 L131.4,147.1 L141.6,157.3 L151.7,167.0 L161.9,175.7 L172.0,183.0 L182.2,188.4 L192.3,191.7 L202.5,192.9 L212.7,191.7 L222.8,188.4 L233.0,183.0 L243.1,175.7 L253.3,167.0 L263.4,157.3 L273.6,147.1 L283.8,137.1 L293.9,127.9 L304.1,120.3 L314.2,115.1 L324.4,113.3 L334.5,115.7 L344.7,123.4 L354.8,137.4 L365.0,158.7" class="s-acc2" stroke-dasharray="2 3" style="stroke-width:2.2"/><text x="10" y="20" class="t" style="font-size:14px">(나) 포물선과 기본 모드 성분</text><text x="202.5" y="70.0" class="t" style="font-size:13px" text-anchor="middle">y₀</text><text x="235.0" y="43.7" class="t-acc" style="font-size:13px" text-anchor="start">b₁ sin(πx/L)</text><text x="202.5" y="212.8" class="t" style="font-size:13px;fill:var(--accent-2)" text-anchor="middle">10 × 차이</text></svg></div>
       <figcaption><b>그림 9-4.</b> (가) 줄의 두 모드 \(u_1 \propto \sin(\pi x/L)\)(긴 파선)과 \(u_2 \propto \sin(2\pi x/L)\)(짧은 파선), 그리고 그 곱. 곱은 왼쪽 절반에서 양수, 오른쪽 절반에서 음수이고 두 넓이가 같아 내적이 0이다. (나) 포물선 처음 모양 \(y_0\)(실선, \(h = 1\))과 그 기본 모드 성분 \(b_1\sin(\pi x/L)\) (\(b_1 = 32/\pi^3 = 1.032\), 파선)은 거의 겹친다. 점선은 둘의 차이를 10배 키운 것으로, 가장 큰 곳에서도 \(0.43\)(차이 \(0.043h\))이다.</figcaption>
     </figure>
+
+    <p><a class="ref" href="#thm-best-approximation"></a>은 함수에서도 성립하고, 기저가 꼭 사인 함수일 필요도 없다. 다항식을 기저로 쓰면 "주어진 곡선에 가장 가까운 직선은 무엇인가"라는 최소제곱 문제가 된다. 직선은 손으로 구하고, 높은 차수는 컴퓨터로 구해 오차가 얼마나 빨리 주는지 보자.</p>
+    <div class="box calc" id="calc-best-approximation"><div class="box-h">\(\sqrt x\)에 가장 가까운 직선</div>
+      <p>구간 \([0, 1]\)에서 \(\langle f|g\rangle = \int_0^1f\,g\,dx\)를 쓰고, \(f(x) = \sqrt x\)를 1차 이하 다항식의 공간 \(W\)에 투영한다(식 <a class="ref" href="#eq-projection-sum"></a>).</p>
+      <p><b>계산.</b> (1) <i>\(W\)의 정규직교 기저.</i> \(e_0 = 1\)은 노름이 1이다. 구간의 가운데를 0으로 옮긴 \(2x - 1\)은 \(\int_0^1(2x - 1)\,dx = 0\)이라 \(e_0\)과 직교하고, \(\int_0^1(2x - 1)^2dx = \tfrac43 - 2 + 1 = \tfrac13\)이므로 \(e_1 = \sqrt3\,(2x - 1)\)이다.</p>
+      <p>(2) <i>계수.</i> 내적 두 개를 계산한다.</p>
+      <div class="formula">\[ \begin{aligned} c_0 &= \int_0^1\sqrt x\,dx = \frac23 \\ c_1 &= \sqrt3\int_0^1\big(2x^{3/2} - x^{1/2}\big)dx \\ &= \sqrt3\Big(\frac45 - \frac23\Big) = \frac{2\sqrt3}{15} \end{aligned} \]</div>
+      <p>(3) <i>투영.</i> \(f_W = c_0e_0 + c_1e_1 = \tfrac23 + \tfrac25(2x - 1) = \tfrac{4}{15} + \tfrac45x\)이다.</p>
+      <p>(4) <i>남은 오차.</i> \(f - f_W\)는 \(f_W\)와 직교하므로 노름의 제곱은 \(\lVert f\rVert^2\)에서 계수의 제곱을 뺀 것이다.</p>
+      <div class="formula">\[ \begin{aligned} \lVert f - f_W\rVert^2 &= \int_0^1x\,dx - c_0^2 - c_1^2 \\ &= \frac12 - \frac49 - \frac{12}{225} \\ &= \frac{225 - 200 - 24}{450} = \frac{1}{450} \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> \(c_0 = \tfrac23\), \(c_1 = \tfrac{2\sqrt3}{15} = 0.2309\)이고, 가장 가까운 직선은 \(\tfrac{4}{15} + \tfrac45x\)이다. 오차의 노름은 \(1/\sqrt{450} = 0.0471\)이다.</p>
+      <p><b>확인.</b> 투영을 쓰지 않고 \(\int_0^1(\sqrt x - a - bx)^2dx\)를 \(a\)와 \(b\)로 미분해 0으로 놓으면 \(a + \tfrac b2 = \tfrac23\), \(\tfrac a2 + \tfrac b3 = \tfrac25\)이다. \(a = \tfrac4{15}\), \(b = \tfrac45\)를 넣으면 \(\tfrac4{15} + \tfrac6{15} = \tfrac23\), \(\tfrac2{15} + \tfrac4{15} = \tfrac25\)로 두 식이 모두 맞는다.</p>
+    </div>
+
+    <div class="box code" id="code-projection-approximation" data-run="python" data-packages="numpy" data-check="calc-best-approximation">
+      <div class="box-h">차수를 올릴 때 투영의 오차</div>
+      <p><a class="ref" href="#calc-best-approximation"></a>의 계수와 오차를 수치 적분으로 다시 얻고, 직선을 조금 바꾸면 오차가 커지는지 본다. 그다음 차수를 32까지 올리며 \(\sqrt x\)와 \(e^x\)의 오차를 비교한다. 정규직교 다항식은 \(2x - 1\)의 르장드르 다항식을 \(\sqrt{2l + 1}\)배 한 것이고, 그 값은 <a href="ch12.html#eq-legendre-recurrence">12장의 점화식 (12.25)</a>로 만든다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 구간 [0, 1]의 적분을 가중치를 곱한 합으로 바꾼다.
+# x = t^2으로 치환하면 sqrt(x)도 매끄러워져 몇백 점이면 충분하다.
+t, weight = np.polynomial.legendre.leggauss(200)
+t = (t + 1) / 2
+x = t**2
+dx = weight / 2 * 2 * t                    # dx = 2t dt
+
+def inner(f, g):
+    return np.sum(f * g * dx)              # &lt;f|g&gt; = ∫ f g dx
+
+def orthonormal(nmax):
+    """[0, 1]의 정규직교 다항식 e_0, ..., e_nmax의 값.
+    s = 2x - 1의 르장드르 다항식을 점화식으로 만든다."""
+    s = 2 * x - 1
+    P = [np.ones_like(s), s]
+    for l in range(1, nmax):
+        P.append(((2 * l + 1) * s * P[l] - l * P[l - 1]) / (l + 1))
+    return [np.sqrt(2 * l + 1) * P[l] for l in range(nmax + 1)]
+
+e = orthonormal(32)
+
+def error(f, n):
+    """f를 n차 이하의 다항식에 투영한 나머지의 노름."""
+    f_W = sum(inner(e[l], f) * e[l] for l in range(n + 1))
+    return np.sqrt(inner(f - f_W, f - f_W))
+
+# 1) 손 계산 9.2: sqrt(x)의 가장 가까운 직선
+f = np.sqrt(x)
+c0, c1 = inner(e[0], f), inner(e[1], f)
+assert abs(c0 - 2 / 3) &lt; 1e-12
+assert abs(c1 - 2 * np.sqrt(3) / 15) &lt; 1e-12
+assert abs(error(f, 1)**2 - 1 / 450) &lt; 1e-12
+print(f"c0 = {c0:.6f}, c1 = {c1:.6f}, 오차 = {error(f, 1):.6f}")
+
+# 직선을 조금만 바꿔도 오차는 커진다
+best = 4 / 15 + 4 * x / 5
+for da, db in [(0.02, 0), (0, 0.02)]:
+    d = f - (best + da + db * x)
+    worse = np.sqrt(inner(d, d))
+    assert worse &gt; error(f, 1)
+    print(f"  ({da:+.2f}, {db:+.2f})만큼 바꾸면 {worse:.6f}")
+
+# 2) 넓히기: 차수를 올린다
+print(" n  sqrt(x)   e^x")
+for n in [1, 2, 4, 8]:
+    print(f"{n:2d}  {error(f, n):.2e}  {error(np.exp(x), n):.2e}")
+for n in [16, 32]:
+    print(f"{n:2d}  {error(f, n):.2e}")</code></pre>
+      <pre class="code-out"><code>c0 = 0.666667, c1 = 0.230940, 오차 = 0.047140
+  (+0.02, +0.00)만큼 바꾸면 0.051208
+  (+0.00, +0.02)만큼 바꾸면 0.048534
+ n  sqrt(x)   e^x
+ 1  4.71e-02  6.28e-02
+ 2  2.02e-02  5.28e-03
+ 4  7.14e-03  1.66e-05
+ 8  2.19e-03  2.16e-11
+16  6.12e-04
+32  1.62e-04</code></pre>
+      <p class="code-note">표의 숫자는 \(\lVert f - f_W\rVert\)다. \(e^x\)는 차수를 1에서 8로 올리는 동안 오차가 10억분의 1 아래로 줄지만, \(\sqrt x\)는 차수를 두 배로 할 때마다 4분의 1쯤으로 줄 뿐이다. \(\sqrt x\)의 기울기가 \(x = 0\)에서 무한대라서, 어디서나 매끄러운 다항식으로는 그 근처를 따라가기 어렵기 때문이다. 함수가 매끄러울수록 계수가 빨리 준다는 것은 <a href="ch14.html#thm-coefficient-decay">14장</a>의 푸리에 급수에서 다시 나온다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 9.6 -->

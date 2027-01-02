@@ -282,6 +282,70 @@
       <p><b>숫자로 보기.</b> \(\rho = 1.0 \times 10^{-6}\ \text{C}/(\tfrac43\pi(0.10\ \text{m})^3) = 2.39 \times 10^{-4}\ \text{C/m}^3\)이고, \(\nabla\cdot\mathbf E = \rho/\varepsilon_0 = 2.70 \times 10^7\ \text{V/m}^2\)이다. 단위는 전기장(V/m)을 길이로 미분한 것이다. 겉면의 전기장은 안쪽 식으로 \((2.70 \times 10^7\ \text{V/m}^2)(0.10\ \text{m})/3 = 8.99 \times 10^5\ \text{V/m}\), 바깥 식으로 \((8.99 \times 10^9)(1.0 \times 10^{-6})/(0.10)^2\ \text{V/m} = 8.99 \times 10^5\ \text{V/m}\)로 이어진다.</p>
     </div>
 
+    <p>예제에서는 대칭 덕분에 겉면의 플럭스가 곱셈 하나로 끝났다. 대칭이 없는 장에서도 <a class="ref" href="#thm-divergence"></a>의 두 쪽이 같은지, 면이 여섯 개뿐인 정육면체에서 끝까지 세어 보자.</p>
+    <div class="box calc" id="calc-flux-cube"><div class="box-h">정육면체의 여섯 면을 지나는 플럭스</div>
+      <p>\(\mathbf F = (x^2 + y,\ xy,\ yz)\)가 단위 정육면체 \(0 \le x, y, z \le 1\)의 겉면을 지나 나가는 플럭스를 면마다 구하고, 발산의 부피 적분과 비교한다. 길이와 장은 적당한 단위로 재어 숫자만 쓴다.</p>
+      <p><b>계산.</b> (1) <i>\(x\)축에 수직인 두 면.</i> \(x = 1\)에서 바깥 법선은 \(+\hat{\mathbf x}\)이므로 \(F_x = 1 + y\)를, \(x = 0\)에서는 \(-\hat{\mathbf x}\)이므로 \(-F_x = -y\)를 적분한다.</p>
+      <div class="formula">\[ \begin{aligned} x = 1:&\quad \int_0^1\!\!\int_0^1(1 + y)\,dy\,dz = \tfrac32 \\ x = 0:&\quad \int_0^1\!\!\int_0^1(-y)\,dy\,dz = -\tfrac12 \end{aligned} \]</div>
+      <p>(2) <i>\(y\)축에 수직인 두 면.</i> \(y = 1\)에서 \(F_y = x\)이므로 \(\int_0^1x\,dx = \tfrac12\)이고, \(y = 0\)에서는 \(F_y = 0\)이라 0이다.</p>
+      <p>(3) <i>\(z\)축에 수직인 두 면.</i> \(z = 1\)에서 \(F_z = y\)이므로 \(\tfrac12\), \(z = 0\)에서는 0이다.</p>
+      <p>(4) <i>속.</i> \(\nabla\cdot\mathbf F = 2x + x + y = 3x + y\)이므로 \(\iiint(3x + y)\,d^3r = \tfrac32 + \tfrac12 = 2\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 겉면의 플럭스는 \(\tfrac32 - \tfrac12 + \tfrac12 + 0 + \tfrac12 + 0 = 2\)이고, 속의 발산을 모두 더한 값도 2다.</p>
+      <p><b>확인.</b> 방향별로 쪼개도 맞는다. \(x\)방향 두 면의 합 1은 \(\partial_xF_x = 2x\)의 부피 적분 1과 같고, \(y\)방향의 \(\tfrac12\)은 \(\partial_yF_y = x\)의 적분, \(z\)방향의 \(\tfrac12\)은 \(\partial_zF_z = y\)의 적분과 같다. 마주 보는 두 면의 차이가 그 사이의 도함수를 적분한 값이라는 것이 정리의 증명 첫 단계였다.</p>
+    </div>
+
+    <div class="box code" id="code-divergence-theorem" data-run="python" data-packages="numpy" data-check="calc-flux-cube">
+      <div class="box-h">중심에서 벗어난 전하와 구면</div>
+      <p>면을 잘게 나누어 \(\mathbf F\cdot\hat{\mathbf n}\,\Delta a\)를 더하는 프로그램이다. 먼저 <a class="ref" href="#calc-flux-cube"></a>의 2를 확인한다. 그다음 반지름 1인 구면의 중심에서 거리 \(d\)만큼 벗어난 곳에 점전하를 두고, 세기가 \(1/r^2\)인 장과 \(1/r^{2.5}\)인 장의 플럭스를 \(4\pi\)로 나누어 비교한다. 전하가 중심에 없으면 구면 위에서 세기도 각도도 달라져 손으로 적분하기 어렵다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def centers(n):
+    """[0, 1]을 n등분한 조각들의 가운데 점."""
+    return (np.arange(n) + 0.5) / n
+
+# 1) 손 계산과 같은 정육면체: 플럭스 = 적분값들의 평균 × 넓이(1)
+def F(x, y, z):
+    return x**2 + y, x * y, y * z
+
+u, v = np.meshgrid(centers(100), centers(100))
+flux_x = np.mean(F(1, u, v)[0]) - np.mean(F(0, u, v)[0])
+flux_y = np.mean(F(u, 1, v)[1]) - np.mean(F(u, 0, v)[1])
+flux_z = np.mean(F(u, v, 1)[2]) - np.mean(F(u, v, 0)[2])
+volume = np.mean(3 * u + v)            # 발산 3x + y는 z에 기대지 않는다
+assert abs(flux_x - 1) &lt; 1e-10 and abs(flux_y - 0.5) &lt; 1e-10
+assert abs(flux_x + flux_y + flux_z - 2) &lt; 1e-10
+assert abs(volume - 2) &lt; 1e-10
+print(f"정육면체: 겉면 {flux_x + flux_y + flux_z:.4f}"
+      f"  속 {volume:.4f}")
+
+# 2) 넓히기: 중심에서 d만큼 치우친 점전하, 반지름 1인 구면
+def sphere_flux(d, p, n=400):
+    """세기가 1/거리^p인 장의 플럭스를 4π로 나눈 값."""
+    theta, phi = np.meshgrid(np.pi * centers(n), 2 * np.pi * centers(n))
+    # 구면 위의 점 = 바깥 법선 (반지름이 1이므로)
+    normal = np.array([np.sin(theta) * np.cos(phi),
+                       np.sin(theta) * np.sin(phi), np.cos(theta)])
+    charge = d * np.array([2, 1, 2]) / 3        # 전하의 위치
+    R = normal - charge[:, None, None]          # 전하에서 구면까지
+    dist = np.sqrt((R**2).sum(axis=0))
+    E_n = (R * normal).sum(axis=0) / dist**(p + 1)     # 법선 성분
+    da = np.sin(theta) * (np.pi / n) * (2 * np.pi / n)
+    return (E_n * da).sum() / (4 * np.pi)
+
+print("  d    1/r^2    1/r^2.5")     # 부호를 뗀 크기만 적는다
+for d in [0, 0.5, 0.9, 1.1, 2]:
+    print(f"{d:4.1f} {abs(sphere_flux(d, 2)):8.4f}"
+          f" {abs(sphere_flux(d, 2.5)):9.4f}")</code></pre>
+      <pre class="code-out"><code>정육면체: 겉면 2.0000  속 2.0000
+  d    1/r^2    1/r^2.5
+ 0.0   1.0000    1.0000
+ 0.5   1.0000    1.0887
+ 0.9   1.0000    1.6893
+ 1.1   0.0000    0.4808
+ 2.0   0.0000    0.0189</code></pre>
+      <p class="code-note">\(1/r^2\)이면 전하가 안에 있는 한(\(d &lt; 1\)) 어디에 있어도 1이고, 밖으로 나가면(\(d > 1\)) 0이다. <a class="ref" href="#ex-coulomb-to-gauss"></a>에서 증명한 그대로다. \(1/r^{2.5}\)이면 같은 전하인데도 값이 위치에 따라 달라지고, 밖에 있어도 0이 아니다(표는 절댓값이고, 밖에 있을 때의 실제 부호는 음수다). 가우스 법칙은 거듭제곱이 정확히 2일 때만 성립한다.</p>
+    </div>
+
     <h3 id="s4-green-identities">그린 항등식</h3>
     <p>발산 정리에 곱의 꼴로 된 장을 넣으면 스칼라장에 대한 유용한 항등식이 나온다. 4장 <a href="ch04.html#eq-product-rules">식 (4.45)</a>의 (2)에서 \(\nabla\cdot(\phi\nabla\psi) = \phi\nabla^2\psi + \nabla\phi\cdot\nabla\psi\)이다.</p>
     <div class="box thm" id="thm-green-identities"><div class="box-h">그린의 제1 항등식</div>
@@ -349,6 +413,83 @@
       <p>(다) \(S_2\)와 \(S_1\)을 합치면 반구를 둘러싼 닫힌 곡면이 된다. 이 닫힌 곡면의 바깥 법선은 \(S_2\)에서 \(\hat{\mathbf n}\)과 같고 \(S_1\)에서는 \(-\hat{\mathbf z}\)이다. 발산 정리와 4장 <a href="ch04.html#thm-div-curl">정리 4.6</a>(\(\nabla\cdot(\nabla\times\mathbf F) = 0\))에서</p>
       <div class="formula">\[ \begin{aligned} &\iint_{S_2}(\nabla\times\mathbf F)\cdot d\mathbf a \\ &\quad - \iint_{S_1}(\nabla\times\mathbf F)\cdot d\mathbf a = 0 \end{aligned} \]</div>
       <p>이다. 회전의 장은 원천이 없는 장이라, 같은 고리에 걸린 어떤 곡면을 지나든 같은 양이 지나간다. 계산이 쉬운 곡면을 골라도 된다는 뜻이고, 물리에서 매우 자주 쓰는 요령이다.</p>
+    </div>
+
+    <p>스토크스 정리의 핵심은 이웃한 고리가 공유하는 변에서 순환이 지워진다는 것이었다(그림 5-4 (나)). 고리 네 개로 나누어 이 상쇄를 숫자로 보자.</p>
+    <div class="box calc" id="calc-circulation-square"><div class="box-h">정사각형의 순환을 작은 고리 넷으로</div>
+      <p>평면의 장 \(\mathbf F = (-y^2,\ xy)\)가 단위 정사각형 \(0 \le x, y \le 1\)의 둘레를 시계 반대 방향으로 돌 때의 순환을 구하고, 한 변이 \(\tfrac12\)인 작은 정사각형 넷의 순환의 합과 비교한다.</p>
+      <p><b>계산.</b> (1) <i>큰 고리.</i> 가로 변에서는 \(F_x = -y^2\)만, 세로 변에서는 \(F_y = xy\)만 일을 한다.</p>
+      <div class="formula">\[ \begin{aligned} \text{아래}\ (y = 0):&\quad 0 \\ \text{오른쪽}\ (x = 1):&\quad \int_0^1y\,dy = \tfrac12 \\ \text{위}\ (y = 1):&\quad \int_1^0(-1)\,dx = 1 \\ \text{왼쪽}\ (x = 0):&\quad 0 \end{aligned} \]</div>
+      <p>합은 \(\tfrac32\)이다.</p>
+      <p>(2) <i>왼쪽 아래 고리.</i> 오른쪽 변 \(x = \tfrac12\)에서 \(\int_0^{1/2}\tfrac12y\,dy = \tfrac1{16}\), 위쪽 변 \(y = \tfrac12\)에서 \(\tfrac14 \cdot \tfrac12 = \tfrac18\), 나머지 두 변은 0이다. 합은 \(\tfrac3{16}\)이다.</p>
+      <p>(3) <i>오른쪽 아래 고리.</i> 오른쪽 변 \(x = 1\)에서 \(\tfrac18\), 위쪽 변에서 \(\tfrac18\)이고, 왼쪽 변은 \(x = \tfrac12\)을 아래로 내려가므로 \(-\tfrac1{16}\)이다. 합은 \(\tfrac3{16}\)이다. (2)의 \(+\tfrac1{16}\)과 여기의 \(-\tfrac1{16}\)이 공유하는 변에서 지워지는 두 값이다.</p>
+      <p>(4) <i>위쪽 두 고리.</i> 같은 방법으로 왼쪽은 \(-\tfrac18 + \tfrac3{16} + \tfrac12 + 0 = \tfrac9{16}\), 오른쪽은 \(-\tfrac18 + \tfrac38 + \tfrac12 - \tfrac3{16} = \tfrac9{16}\)이다(아래, 오른쪽, 위, 왼쪽 변의 순서).</p>
+      <p class="calc-result"><b>결과.</b> \(\tfrac3{16} + \tfrac3{16} + \tfrac9{16} + \tfrac9{16} = \tfrac{24}{16} = \tfrac32\). 작은 고리 넷의 합이 큰 고리의 순환과 같다.</p>
+      <p><b>확인.</b> \((\nabla\times\mathbf F)_z = \partial_x(xy) - \partial_y(-y^2) = 3y\)이고, 정사각형 위에서 적분하면 \(3 \cdot \tfrac12 = \tfrac32\)이다. 아래쪽 작은 정사각형에서는 \(y\)의 평균이 \(\tfrac14\)이므로 \(3 \cdot \tfrac14 \cdot \tfrac14 = \tfrac3{16}\)으로 (2), (3)과 맞다.</p>
+    </div>
+
+    <div class="box code" id="code-stokes-loop" data-run="python" data-packages="numpy" data-check="calc-circulation-square">
+      <div class="box-h">휜 고리 하나에 걸친 곡면 셋</div>
+      <p>고리를 짧은 선분으로 나누어 순환을 더한다. <a class="ref" href="#calc-circulation-square"></a>의 다섯 값을 확인한 뒤, 위아래로 물결치는 고리 \((\cos t,\ \sin t,\ 0.4\cos3t)\)와 삼각 함수, 지수 함수가 섞인 장 \(\mathbf G\)로 넓힌다. 고리에 걸친 곡면은 가운데를 높이 \(H\)만큼 들어 올린 세 가지를 쓴다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def circulation(F, points):
+    """점들을 차례로 이은 꺾은선을 따라 F·Δl을 더한다."""
+    step = np.diff(points, axis=1)                 # 조각 Δl
+    middle = (points[:, 1:] + points[:, :-1]) / 2  # 조각의 가운데
+    return (F(middle) * step).sum()
+
+def square(x, y, a):
+    """왼쪽 아래가 (x, y), 한 변이 a인 정사각형(시계 반대 방향)."""
+    return np.array([[x, x + a, x + a, x, x],
+                     [y, y, y + a, y + a, y]])
+
+# 1) 손 계산: F = (-y^2, xy), 큰 정사각형과 작은 정사각형 넷
+F = lambda r: np.array([-r[1]**2, r[0] * r[1]])
+big = circulation(F, square(0, 0, 1))
+small = [circulation(F, square(x, y, 0.5))
+         for y in (0, 0.5) for x in (0, 0.5)]
+assert abs(big - 3/2) &lt; 1e-12
+assert np.allclose(small, [3/16, 3/16, 9/16, 9/16])
+print("정사각형:", big, " 작은 고리의 합:", sum(small))
+
+# 2) 넓히기: 공간에서 휜 고리와, 거기에 걸친 여러 곡면
+def G(r):
+    x, y, z = r
+    return np.array([np.sin(y * z) - y, x * np.exp(z), 2 + z + x * y])
+
+def curl(F, r, h=1e-4):
+    """가운데 차분으로 구한 회전."""
+    d = []                                         # d[i][k] = ∂_i F_k
+    for i in range(3):
+        e = np.zeros((3, 1, 1))
+        e[i] = h
+        d.append((F(r + e) - F(r - e)) / (2 * h))
+    return np.array([d[1][2] - d[2][1], d[2][0] - d[0][2],
+                     d[0][1] - d[1][0]])
+
+def loop(t):
+    return np.array([np.cos(t), np.sin(t), 0.4 * np.cos(3 * t)])
+
+points = loop(np.linspace(0, 2 * np.pi, 20001))
+print(f"고리의 순환 {circulation(G, points):.3f}")
+n = 500
+s, t = np.meshgrid((np.arange(n) + 0.5) / n,
+                   (np.arange(n) + 0.5) / n * 2 * np.pi)
+for H in [0, 1, -2]:                    # H: 가운데를 들어 올린 높이
+    def S(s, t):                        # s = 1에서 고리와 만난다
+        return s * loop(t) + np.array([0*s, 0*s, H * (1 - s**2)])
+    a, b = 0.5 / n, np.pi / n           # 조각의 반쪽 크기
+    da = np.cross(S(s + a, t) - S(s - a, t),
+                  S(s, t + b) - S(s, t - b), axis=0)
+    print(f"H = {H:2d}: 회전의 플럭스 {(curl(G, S(s, t)) * da).sum():.3f}"
+          f"  G의 플럭스 {(G(S(s, t)) * da).sum():.3f}")</code></pre>
+      <pre class="code-out"><code>정사각형: 1.5  작은 고리의 합: 1.5
+고리의 순환 6.410
+H =  0: 회전의 플럭스 6.410  G의 플럭스 6.283
+H =  1: 회전의 플럭스 6.410  G의 플럭스 7.854
+H = -2: 회전의 플럭스 6.410  G의 플럭스 3.142</code></pre>
+      <p class="code-note">회전의 플럭스는 세 곡면에서 같고 고리의 순환과도 같다. <a class="ref" href="#ex-stokes-two-surfaces"></a>의 (다)에서 본 대로다. 마지막 열은 \(\mathbf G\) 자신의 플럭스인데 곡면마다 다르다. \(\nabla\cdot\mathbf G\)가 0이 아니어서, 두 곡면 사이에 낀 부피에서 생긴 양만큼 차이가 나기 때문이다. 경계만으로 플럭스가 정해지는 것은 회전처럼 발산이 0인 장의 성질이다.</p>
     </div>
 
     <h3 id="s5-curl-definition">회전의 적분 정의</h3>

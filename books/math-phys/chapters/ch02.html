@@ -224,6 +224,80 @@
       <figcaption><b>그림 2-3.</b> 삼상 교류의 세 상전압을 복소수 \(V_a = V_0\), \(V_b = V_0e^{2\pi i/3}\), \(V_c = V_0e^{4\pi i/3}\)로 나타낸 것(강조색 화살표). 세 화살표는 1의 세제곱근에 \(V_0\)을 곱한 것이라 정삼각형의 꼭짓점을 가리키고, 합이 0이다. 점선 화살표 \(V_a - V_b\)는 선간 전압으로, 길이가 \(\sqrt3\,V_0\)이다. 이 책의 관례(2.4절)에서는 편각이 클수록 위상이 늦다.</figcaption>
     </figure>
 
+    <p>지금까지 구한 것은 모두 1의 거듭제곱근이었다. 같은 공식을 다른 수에 한 번 써 보자. 아울러 공식이 없는 방정식의 복소수 근은 어떻게 찾는지, 답을 아는 이 문제에서 방법을 시험해 본 뒤 컴퓨터로 구해 보자.</p>
+    <div class="box calc" id="calc-cube-roots"><div class="box-h">허수의 세제곱근과 뉴턴 방법 한 걸음</div>
+      <p>식 <a class="ref" href="#eq-nth-roots"></a>로 세 근을 구하고, 어림값 \(z_0 = 2\)를 한 걸음 고쳐 본다.</p>
+      <p><b>계산.</b> (1) <i>극형식.</i> \(8i = 8e^{i\pi/2}\)이므로 \(\rho = 8\), \(\phi = 90°\)이다. 근의 절댓값은 \(8^{1/3} = 2\), 편각은 \(30°,\ 150°,\ 270°\)이다.</p>
+      <div class="formula">\[ \begin{aligned} 2e^{i\,30°} &= \sqrt3 + i \\ 2e^{i\,150°} &= -\sqrt3 + i \\ 2e^{i\,270°} &= -2i \end{aligned} \]</div>
+      <p>(2) <i>어림값을 고치는 법.</i> \(p(z) = z^3 - 8i\)라 하고, 어림값 \(z\)에 작은 수 \(h\)를 더해 근이 되게 하자. 전개하면 \((z + h)^3 = z^3 + 3z^2h + 3zh^2 + h^3\)이다. 작은 \(h\)의 제곱과 세제곱을 버리면 \(p(z) + 3z^2h = 0\)이므로</p>
+      <div class="formula">\[ h = -\frac{z^3 - 8i}{3z^2} \]</div>
+      <p>이다. 실수 방정식에 쓰는 뉴턴 방법과 같은 식이고, 전개만 썼으므로 복소수에서도 그대로 성립한다.</p>
+      <p>(3) <i>한 걸음.</i> \(z_0 = 2\)이면 \(h = -\tfrac{8 - 8i}{12} = \tfrac{-2 + 2i}{3}\)이므로 \(z_1 = 2 + h = \tfrac{4 + 2i}{3}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> 세 근은 \(\sqrt3 + i,\ -\sqrt3 + i,\ -2i\)이다. \(z_0 = 2\)에서 뉴턴 방법 한 걸음은 \(z_1 = \tfrac{4 + 2i}{3}\)이다.</p>
+      <p><b>확인.</b> 세 근의 합은 \(0\)이다. 식 <a class="ref" href="#eq-roots-sum"></a>에 공통 인수 \(2e^{i\,30°}\)을 곱한 것이니 그래야 한다. 직접 세제곱해도 \((\sqrt3 + i)^2 = 2 + 2\sqrt3\,i\)이고 \((2 + 2\sqrt3\,i)(\sqrt3 + i) = 2\sqrt3 - 2\sqrt3 + (2 + 6)i = 8i\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-newton-roots" data-run="python" data-check="calc-cube-roots">
+      <div class="box-h">뉴턴 방법으로 다항식의 복소수 근을 모두 찾기</div>
+      <p><a class="ref" href="#calc-cube-roots"></a>의 세 근과 첫 걸음을 확인하고, 걸음을 이어 \(\sqrt3 + i\)로 다가가는 모습을 본다. 그다음 근의 공식이 없는 \(z^5 - z - 1 = 0\)으로 넓힌다. 큰 원 위의 여러 점에서 출발하면 서로 다른 근에 이르므로, 모아서 중복을 없애면 된다. 함수 <code>newton_step</code>은 계수를 차례로 곱하고 더해 \(p(z)\)를 만들면서, 같은 순서로 미분한 \(p'(z)\)도 함께 만든다.</p>
+      <pre><code class="language-python">import cmath, math
+
+def newton_step(c, z):
+    """다항식 c[0] z^n + ... + c[n]에 뉴턴 방법을 한 걸음 쓴다."""
+    p, dp = 0, 0
+    for a in c:                 # p와 p'을 함께 만든다
+        dp = dp * z + p
+        p = p * z + a
+    return z - p / dp
+
+def all_roots(c):
+    """원 위의 여러 점에서 출발해 서로 다른 근을 모은다."""
+    n, roots = len(c) - 1, []
+    R = 1 + max(abs(a) for a in c)      # 근은 모두 |z| &lt; R에 있다
+    for j in range(8 * n):
+        z = R * cmath.exp(2j * math.pi * (j + 0.3) / (8 * n))
+        for _ in range(100):
+            z = newton_step(c, z)
+        if abs(newton_step(c, z) - z) &gt; 1e-10:
+            continue                    # 근에 이르지 못한 출발점은 버린다
+        if all(abs(z - r) &gt; 1e-6 for r in roots):
+            roots.append(z)
+    return roots
+
+# 1) 손 계산 2.1: z^3 = 8i의 근과 뉴턴 방법 한 걸음
+cube = [1, 0, 0, -8j]
+hand = [math.sqrt(3) + 1j, -math.sqrt(3) + 1j, -2j]
+found = all_roots(cube)
+assert len(found) == 3
+assert all(min(abs(h - z) for z in found) &lt; 1e-10 for h in hand)
+assert abs(newton_step(cube, 2) - (4 + 2j) / 3) &lt; 1e-12
+
+z = 2                           # 손 계산의 걸음을 이어 간다
+for n in range(1, 6):
+    z = newton_step(cube, z)
+    print(f"{n}  {z.real:.6f} {z.imag:+.6f}i"
+          f"  오차 {abs(z - hand[0]):.1e}")
+
+# 2) 넓히기: 근의 공식이 없는 오차방정식 z^5 - z - 1 = 0
+quintic = [1, 0, 0, 0, -1, -1]
+roots = all_roots(quintic)
+assert len(roots) == 5 and abs(sum(roots)) &lt; 1e-10
+pairs = [(round(z.real, 6) + 0, round(z.imag, 6) + 0) for z in roots]
+for x, y in sorted(pairs):
+    print(f"{x:+.6f} {y:+.6f}i   |z| = {math.hypot(x, y):.6f}")</code></pre>
+      <pre class="code-out"><code>1  1.333333 +0.666667i  오차 5.2e-01
+2  1.848889 +1.164444i  오차 2.0e-01
+3  1.736331 +1.017582i  오차 1.8e-02
+4  1.731964 +1.000137i  오차 1.6e-04
+5  1.732051 +1.000000i  오차 1.3e-08
+-0.764884 -0.352472i   |z| = 0.842190
+-0.764884 +0.352472i   |z| = 0.842190
++0.181232 -1.083954i   |z| = 1.099000
++0.181232 +1.083954i   |z| = 1.099000
++1.167304 +0.000000i   |z| = 1.167304</code></pre>
+      <p class="code-note">위의 다섯 줄은 \(z_1, \ldots, z_5\)이다. \(z_1 = 1.3333 + 0.6667i\)는 손으로 구한 값이고, 근에 가까워진 뒤에는 오차가 걸음마다 거의 제곱으로 줄어든다(\(10^{-2},\ 10^{-4},\ 10^{-8}\)). 아래 다섯 줄이 오차방정식의 근이다. 실근은 \(1.167\,304\) 하나이고, 나머지 넷은 계수가 실수인 다항식답게 서로 켤레인 두 쌍을 이룬다. \(z^3 = 8i\)의 근과 달리 절댓값이 모두 같지는 않지만, 합은 여전히 0이다.</p>
+    </div>
+
     <h3 id="s3-log">복소 로그</h3>
     <p>실수에서 \(\ln x\)는 \(e^y = x\)인 \(y\)이다. 복소수에서도 같은 질문을 던지자. \(e^w = z\)를 만족하는 \(w = u + iv\)는 무엇인가? \(z = re^{i\theta}\)로 쓰면 \(e^ue^{iv} = re^{i\theta}\)이므로 절댓값에서 \(e^u = r\), 곧 \(u = \ln r\)이고, 편각에서 \(v = \theta + 2\pi k\)이다. \(v\)는 하나로 정해지지 않는다. \(e^w\)의 주기가 \(2\pi i\)이므로 당연한 일이다.</p>
     <div class="box def" id="def-complex-log"><div class="box-h">복소 로그와 주값</div>
@@ -384,6 +458,81 @@
         </tbody>
       </table></div>
       <p>두 관례는 모든 복소수를 켤레로 바꾼 관계다. 공학 교재의 식을 옮길 때는 \(j\)를 \(-i\)로 바꾸면 된다. <a class="ref" href="#ex-rlc-impedance"></a>의 \(Z = 30 - 40i\ \Omega\)는 공학 교재에서 \(30 + 40j\ \Omega\)로 적힌다. \(\lvert Z\rvert\), 평균 전력, 실제 전압과 전류의 시간 변화처럼 측정되는 양은 두 관례에서 똑같다. 물리학이 \(e^{-i\omega t}\)를 쓰는 것은 평면파 \(e^{i(kx - \omega t)}\)에서 공간 부분을 \(e^{+ikx}\)로 쓰기 위해서이고, 양자역학의 \(e^{-iEt/\hbar}\)도 같은 관례다.</p></div>
+
+    <p><a class="ref" href="#ex-rlc-impedance"></a>에서는 소자를 한 줄로 이었다. 회로가 가지를 치면 임피던스의 직렬과 병렬을 번갈아 써야 한다. 저항과 축전기를 사다리처럼 두 단 이은 회로를 손으로 풀고, 단이 더 많은 회로는 같은 절차를 컴퓨터에 맡기자.</p>
+    <div class="box calc" id="calc-rc-ladder"><div class="box-h">두 단 RC 사다리의 전압비와 위상 지연</div>
+      <p>한 단은 직렬로 놓인 저항 \(R\)과, 그 끝과 접지 사이에 놓인 축전기 \(C\)로 되어 있다. 첫 단의 축전기 전압 \(\tilde V_1\)이 둘째 단의 입력이고, 둘째 단의 축전기 전압이 출력 \(\tilde V_{\text{out}}\)이다. \(\omega RC = 1\)인 진동수에서 \(H = \tilde V_{\text{out}}/\tilde V_{\text{in}}\)을 구한다.</p>
+      <p><b>계산.</b> (1) <i>한 단만 있을 때.</i> 식 <a class="ref" href="#eq-impedance"></a>에서 \(Z_C = i/\omega C = iR\)이다. 직렬이면 전류가 같아 전압이 임피던스에 비례하여 나뉘므로</p>
+      <div class="formula">\[ H_1 = \frac{Z_C}{R + Z_C} = \frac{i}{1 + i} = \frac{1 + i}{2} \]</div>
+      <p>이다. 크기는 \(1/\sqrt2\)이고 편각은 \(45°\)이다. 시간 인자가 \(e^{-i\omega t}\)이므로 편각이 큰 만큼 출력이 늦다.</p>
+      <p>(2) <i>마디에서 본 임피던스.</i> 두 단이면 첫 마디와 접지 사이에 첫 축전기 \(iR\)과 둘째 단 전체 \(R + iR\)이 병렬로 놓인다. 식 <a class="ref" href="#eq-impedance-combination"></a>를 쓰면</p>
+      <div class="formula">\[ \begin{aligned} Z_p &= \frac{iR\,(1 + i)R}{iR + (1 + i)R} = \frac{-1 + i}{1 + 2i}\,R \\ &= \frac{(-1 + i)(1 - 2i)}{5}\,R = \frac{1 + 3i}{5}\,R \end{aligned} \]</div>
+      <p>이다.</p>
+      <p>(3) <i>전압 분배 두 번.</i> 첫 단은 \(R\)과 \(Z_p\)의 직렬이다.</p>
+      <div class="formula">\[ \begin{aligned} \frac{\tilde V_1}{\tilde V_{\text{in}}} &= \frac{Z_p}{R + Z_p} = \frac{1 + 3i}{6 + 3i} \\ &= \frac{(1 + 3i)(6 - 3i)}{45} = \frac{1 + i}{3} \end{aligned} \]</div>
+      <p>둘째 단은 (1)과 같아 \(\tilde V_{\text{out}}/\tilde V_1 = \tfrac{1 + i}{2}\)이다. 곱하면 \(H = \tfrac{(1 + i)^2}{6} = \tfrac{i}{3}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\omega RC = 1\)에서 한 단은 \(H_1 = \tfrac{1 + i}{2}\), 두 단은 \(H = \tfrac{i}{3}\)이다. 두 단을 지나면 진폭이 \(\tfrac13\)이 되고 위상이 꼭 \(90°\) 늦는다.</p>
+      <p><b>확인.</b> 출력에서 거꾸로 풀어 본다. \(\tilde V_{\text{out}} = 1\)이면 둘째 축전기의 전류는 \(1/iR = -i/R\)이고, 이 전류가 둘째 저항을 지나므로 \(\tilde V_1 = 1 - i\)이다. 첫 축전기의 전류는 \((1 - i)/iR = (-1 - i)/R\)이다. 첫 저항에는 두 전류의 합 \((-1 - 2i)/R\)이 흐르므로 \(\tilde V_{\text{in}} = (1 - i) + (-1 - 2i) = -3i\)이고, \(H = 1/(-3i) = i/3\)이다. 한 단의 값을 제곱한 \(H_1^2 = i/2\)와 다른 것은 둘째 단이 첫 단에서 전류를 끌어 쓰기 때문이다.</p>
+    </div>
+
+    <div class="box code" id="code-ac-network" data-run="python" data-check="calc-rc-ladder">
+      <div class="box-h">여러 단 RC 사다리의 감쇠와 위상 지연</div>
+      <p>출력 쪽 끝에서 시작해 직렬과 병렬을 번갈아 합치며 입력 쪽으로 온다. <a class="ref" href="#calc-rc-ladder"></a>의 (2)와 (3)을 단의 수만큼 되풀이하는 것이다. 한 단과 두 단의 값을 <code>assert</code>로 확인한 뒤, 단의 수 \(N\)과 \(u = \omega RC\)를 바꾸고, 지연이 꼭 \(180°\)가 되는 \(u\)도 찾는다. 단마다 늦어진 각을 차례로 더하므로 지연이 \(360°\)를 넘어도 그대로 나온다.</p>
+      <pre><code class="language-python">import cmath, math
+
+def ladder(N, u):
+    """N단 RC 사다리의 전달비 H와 위상 지연(도).  u = omega R C"""
+    R, ZC = 1, 1j / u           # 임피던스를 R의 배수로 잰다
+    H, lag = 1, 0.0
+    Zp = ZC                     # 마지막 마디와 접지 사이
+    for _ in range(N):          # 출력 쪽 끝에서 입력 쪽으로 간다
+        Zin = R + Zp                    # 저항과 직렬
+        H *= Zp / Zin                   # 이 단의 전압 분배
+        lag += math.degrees(cmath.phase(Zp / Zin))
+        Zp = ZC * Zin / (ZC + Zin)      # 앞 단의 축전기와 병렬
+    return H, lag
+
+# 1) 손 계산 2.2: u = 1에서 한 단과 두 단
+assert abs(ladder(1, 1)[0] - (1 + 1j) / 2) &lt; 1e-12
+assert abs(ladder(2, 1)[0] - 1j / 3) &lt; 1e-12
+assert abs(ladder(2, 1)[1] - 90) &lt; 1e-10
+
+# 2) 넓히기: 여러 단, 여러 진동수
+print("N    u       |H|     지연(도)")
+for N in [1, 2, 3, 10]:
+    for u in [0.01, 0.1, 1]:
+        H, lag = ladder(N, u)
+        print(f"{N:2d}  {u:&lt;5} {abs(H):9.6f} {lag:8.1f}")
+
+# 3) 지연이 꼭 180도가 되는 u를 이분법으로 찾는다
+for N in [3, 4, 10]:
+    low, high = 0.001, 100.0
+    for _ in range(60):
+        mid = (low + high) / 2
+        if ladder(N, mid)[1] &lt; 180:
+            low = mid
+        else:
+            high = mid
+    loss = 1 / abs(ladder(N, low)[0])
+    print(f"N={N}: u = {low:.6f}, 1/|H| = {loss:.4f}")</code></pre>
+      <pre class="code-out"><code>N    u       |H|     지연(도)
+ 1  0.01   0.999950      0.6
+ 1  0.1    0.995037      5.7
+ 1  1      0.707107     45.0
+ 2  0.01   0.999650      1.7
+ 2  0.1    0.966691     16.9
+ 2  1      0.333333     90.0
+ 3  0.01   0.998702      3.4
+ 3  0.1    0.890411     32.2
+ 3  1      0.156174    128.7
+10  0.01   0.911307     30.0
+10  0.1    0.189389    133.8
+10  1      0.000924    399.0
+N=3: u = 2.449490, 1/|H| = 29.0000
+N=4: u = 1.195229, 1/|H| = 18.3878
+N=10: u = 0.184571, 1/|H| = 12.4496</code></pre>
+      <p class="code-note">\(N = 2\), \(u = 1\)의 줄이 손 계산의 \(\tfrac13\)과 \(90°\)이다. 단이 늘수록 낮은 진동수만 지나가고 위상은 더 늦어져, 열 단에서 \(u = 1\)이면 진폭이 천분의 1 아래로 줄고 한 바퀴가 넘게(\(399°\)) 늦는다. 마지막 세 줄은 출력의 부호가 입력과 꼭 반대가 되는 진동수와 그때의 감쇠다. 세 단이면 \(u = \sqrt6\)에서 \(\tfrac{1}{29}\)로 준다. 출력을 뒤집어 29배로 키우는 증폭기를 달아 입력에 되돌리면 신호가 스스로 이어지는데, 이것이 위상 이동 발진기의 원리다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 2.6 -->

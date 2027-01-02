@@ -287,6 +287,91 @@
     <p>비에서 1을 뺀 값이 \(1/12n\)(0.083, 0.017, 0.0083, 0.0042)과 거의 같다. 비는 1로 가지만 차이 \(n! - \sqrt{2\pi n}(n/e)^n\)은 \(n = 20\)에서 \(10^{16}\)을 넘으며 한없이 커진다. <a class="ref" href="#def-asymptotic"></a>이 말하는 것이 바로 이것이다.</p>
     <div class="callout warn"><strong>\(\ln N! \approx N\ln N - N\)은 언제 써도 되는가</strong><p>통계역학 책에서 흔히 쓰는 이 꼴은 \(\tfrac12\ln(2\pi N)\)을 버린 것이다. \(\ln N!\)에 대한 상대 오차는 \(N = 10\)에서 14%, \(N = 100\)에서 0.9%, \(N = 1000\)에서 0.07%이고, \(N = 6 \times 10^{23}\)이면 버린 항(약 28)이 \(N\ln N - N = 3.2 \times 10^{25}\)에 견줘 보이지 않는다. 그래서 입자 하나당 엔트로피처럼 \(\ln N!/N\)만 필요할 때는 충분하다. 그러나 \(N!\) 자체나 두 계승의 비(확률)를 구할 때는 \(\sqrt{2\pi N}\)이 그대로 답에 남으므로 버리면 안 된다(<a class="ref" href="#prob-stirling-binomial"></a>).</p></div>
 
+    <p>위의 표는 \(1/12n\) 하나만 보정한 결과였다. 식 <a class="ref" href="#eq-stirling-log"></a>의 다음 항까지 쓰면 얼마나 더 맞는지 \(10!\)에서 손으로 계산해 보자. 이 급수에 점화식을 더하면 정수가 아닌 수의 감마 함수도 직접 계산할 수 있다.</p>
+    <div class="box calc" id="calc-stirling-ten"><div class="box-h">스털링 급수의 세 항으로 구한 \(10!\)</div>
+      <p>식 <a class="ref" href="#eq-stirling-log"></a>에 \(n = 10\)을 넣고 항을 하나씩 더한다. \(\ln10 = 2.302\,585\,09\)를 쓴다.</p>
+      <p><b>계산.</b> (1) <i>스털링 공식.</i> \(10\ln10 - 10 = 13.025\,850\,9\)이고, \(\tfrac12\ln(20\pi) = \tfrac12\ln62.831\,853 = 2.070\,231\,1\)이다. 더하면 \(15.096\,082\,0\)이다.</p>
+      <p>(2) <i>첫째 보정.</i> \(\tfrac{1}{12\cdot10} = 0.008\,333\,3\)을 더하면 \(15.104\,415\,3\)이다.</p>
+      <p>(3) <i>둘째 보정.</i> \(\tfrac{1}{360\cdot10^3} = 0.000\,002\,8\)을 빼면 \(15.104\,412\,6\)이다.</p>
+      <p>각각에 지수 함수를 씌우면 \(10!\)의 근삿값이 나온다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>쓴 항</th><th>\(\ln10!\)</th><th>\(10!\)</th></tr></thead>
+        <tbody>
+          <tr><td>스털링 공식</td><td>15.096 082 0</td><td>3 598 696</td></tr>
+          <tr><td>\(+1/12n\)</td><td>15.104 415 3</td><td>3 628 810</td></tr>
+          <tr><td>\(-1/360n^3\)</td><td>15.104 412 6</td><td>3 628 800.0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="calc-result"><b>결과.</b> \(\ln10!\)은 보정 없이 \(15.096\,082\,0\), 두 번 보정하면 \(15.104\,412\,6\)이다. \(10!\)의 오차는 30 104에서 10으로, 다시 0.03으로 준다.</p>
+      <p><b>확인.</b> \(10! = 3\,628\,800 = 2^8\cdot3^4\cdot5^2\cdot7\)이므로 \(\ln10! = 8\ln2 + 4\ln3 + 2\ln5 + \ln7\)이다. 네 항은 \(5.545\,177\,44\), \(4.394\,449\,15\), \(3.218\,875\,82\), \(1.945\,910\,15\)이고, 더하면 \(15.104\,412\,56\)으로 결과와 맞는다.</p>
+    </div>
+
+    <div class="box code" id="code-gamma-stirling" data-run="python" data-check="calc-stirling-ten">
+      <div class="box-h">스털링 급수와 점화식으로 계산하는 감마 함수</div>
+      <p>베르누이 수를 점화식으로 만들어 스털링 급수의 항을 원하는 만큼 쓴다. 먼저 <a class="ref" href="#calc-stirling-ten"></a>의 값을 확인한다. \(z\)가 작으면 급수가 잘 맞지 않으므로, 식 <a class="ref" href="#eq-gamma-recursion"></a>로 \(z\)를 10보다 크게 밀어 올려 계산하고 다시 내려온다. 그러면 \(\Gamma(\tfrac14)\)이나 음수에서의 값도 나온다.</p>
+      <pre><code class="language-python">import math
+from fractions import Fraction
+
+def bernoulli(nmax):
+    """점화식 sum_j C(m+1, j) B_j = 0으로 만든 B_0, ..., B_nmax."""
+    B = [Fraction(1)]
+    for m in range(1, nmax + 1):
+        s = sum(math.comb(m + 1, j) * B[j] for j in range(m))
+        B.append(-s / (m + 1))
+    return B
+
+B = bernoulli(40)
+
+def ln_factorial(x, K):
+    """스털링 급수의 ln Γ(x+1). 보정항을 K개 쓴다."""
+    s = x * math.log(x) - x + math.log(2 * math.pi * x) / 2
+    for k in range(1, K + 1):
+        s += float(B[2 * k]) / (2 * k * (2 * k - 1) * x**(2 * k - 1))
+    return s
+
+# 1) 손 계산 11.1: 10!
+assert B[2] == Fraction(1, 6) and B[4] == Fraction(-1, 30)
+assert abs(ln_factorial(10, 0) - 15.0960820) &lt; 1e-6
+assert abs(ln_factorial(10, 2) - 15.1044126) &lt; 1e-6
+for K in range(3):
+    print(f"보정항 {K}개: 10! = {math.exp(ln_factorial(10, K)):.2f}")
+
+# 2) 넓히기: 모든 실수에서 Γ(z)
+def gamma(z):
+    """z를 10 위로 밀어 올려 스털링 급수를 쓰고,
+    Γ(z) = Γ(z+1)/z를 되풀이해 제자리로 내려온다."""
+    product = 1.0
+    while z &lt; 10:
+        product *= z
+        z += 1
+    return math.exp(ln_factorial(z, 6)) / (z * product)
+
+for z in [0.5, 0.25, -2.5]:
+    print(f"Γ({z}) = {gamma(z):.10f}")
+    assert abs(gamma(z) / math.gamma(z) - 1) &lt; 1e-12      # 검산
+assert abs(gamma(0.5)**2 - math.pi) &lt; 1e-11
+
+# 3) 급수는 발산한다: ln Γ(2) = ln 1! = 0을 x = 1에서
+print("보정항의 수와 ln 1!의 오차")
+for K in [1, 2, 3, 4, 6, 8, 10]:
+    print(f"{K:2d}  {abs(ln_factorial(1, K)):.1e}")</code></pre>
+      <pre class="code-out"><code>보정항 0개: 10! = 3598695.62
+보정항 1개: 10! = 3628810.05
+보정항 2개: 10! = 3628799.97
+Γ(0.5) = 1.7724538509
+Γ(0.25) = 3.6256099082
+Γ(-2.5) = -0.9453087205
+보정항의 수와 ln 1!의 오차
+ 1  2.3e-03
+ 2  5.1e-04
+ 3  2.9e-04
+ 4  3.1e-04
+ 6  1.4e-03
+ 8  2.5e-02
+10  1.2e+00</code></pre>
+      <p class="code-note">\(\Gamma(\tfrac12)\)은 \(\sqrt\pi = 1.772\,453\,85\ldots\)이고, \(\Gamma(-\tfrac52)\)는 <a class="ref" href="#ex-gamma-integrals"></a>의 \(-0.9453\)이다. 마지막 표는 \(x = 1\)이라는 작은 수에서 급수를 억지로 쓴 것이다. 오차는 보정항 서너 개까지 줄다가 다시 커진다. 베르누이 수가 계승처럼 자라서 급수가 발산하기 때문이다. \(x = 10\)에서는 처음 몇 항이 아주 빨리 작아지므로, 여섯 항에서 멈추면 열두 자리가 맞는다. 점근급수는 많이 더하는 것이 아니라 알맞은 곳에서 멈추는 것이다.</p>
+    </div>
+
     <div class="box ex" id="ex-ideal-gas-phase-volume"><div class="box-h">이상 기체의 위상 공간 부피와 엔트로피</div>
       <p>부피 \(V\)인 상자에 질량 \(m\)인 단원자 이상 기체 입자 \(N\)개가 있다. 에너지가 \(E\) 이하인 미시 상태의 수를 위상 공간 부피 \(\Phi(E)\)로 \(\Omega(E) = \Phi(E)/(N!\,h^{3N})\)이라 하자. (가) \(\Phi(E)\)를 구하라. (나) 스털링 공식으로 \(S = k_B\ln\Omega\)를 구하고, 3장의 자쿠르-테트로데 식 <a href="ch03.html#eq-sackur-tetrode">(3.22)</a>를 얻어라. (다) 아르곤(\(m = 39.948\ \text{u}\)), 298.15 K, 1 bar에서 몰 엔트로피를 계산하라.</p>
       <p><b>풀이.</b> (가) 위치 \(3N\)개와 운동량 \(3N\)개로 된 \(6N\)차원 공간에서, 위치 적분은 입자마다 \(V\)이므로 \(V^N\)이다. 에너지 조건 \(\sum_{i=1}^{3N}p_i^2/2m \le E\)는 운동량 공간에서 반지름 \(\sqrt{2mE}\)인 \(3N\)차원 공이다. 식 <a class="ref" href="#eq-sphere-volume"></a>에서</p>
@@ -453,6 +538,70 @@ for deg in (90, 150, 179):
     k = math.sin(math.radians(deg) / 2)
     print(deg, 2 / math.pi * ellipk(k))   # 1.180341, 1.762204, 3.901065
 print(math.gamma(0.25)**2 / (4 * math.sqrt(math.pi)), ellipk(2**-0.5))</code></pre></div>
+
+    <p>이 방법은 덧셈, 나눗셈, 제곱근만 쓰므로 손으로도 할 수 있다. 진폭 \(120^\circ\)에서는 두 시작값이 \(1\)과 \(\tfrac12\)이라 계산이 깔끔하다. 세 번만 되풀이해 보고, 급수로 할 때와 일의 양을 견주어 보자.</p>
+    <div class="box calc" id="calc-agm-elliptic"><div class="box-h">산술-기하 평균 세 단계로 구한 \(120^\circ\) 진자의 주기</div>
+      <p>식 <a class="ref" href="#eq-pendulum-period"></a>에 \(K(k) = \pi/[2M(1, k')]\)을 넣으면 \(\pi\)와 2가 지워져 \(T/T_0 = 1/M(1, k')\)이다. \(k' = \cos(\theta_0/2)\)이므로 \(\theta_0 = 120^\circ\)이면 \(k' = \cos60^\circ = \tfrac12\)이다.</p>
+      <p><b>계산.</b> \(a_0 = 1\), \(b_0 = \tfrac12\)에서 시작해 산술 평균과 기하 평균을 번갈아 구한다.</p>
+      <div class="formula">\[ \begin{aligned} a_1 &= \tfrac12(1 + 0.5) = 0.75 \\ b_1 &= \sqrt{1 \times 0.5} = 0.707\,107 \\ a_2 &= \tfrac12(0.75 + 0.707\,107) = 0.728\,553 \\ b_2 &= \sqrt{0.75 \times 0.707\,107} = 0.728\,238 \\ a_3 &= \tfrac12(0.728\,553 + 0.728\,238) \\ &= 0.728\,396 \\ b_3 &= \sqrt{0.728\,553 \times 0.728\,238} \\ &= 0.728\,396 \end{aligned} \]</div>
+      <p>세 단계 만에 여섯 자리가 같아졌으므로 \(M(1, \tfrac12) = 0.728\,396\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(T/T_0 = 1/0.728\,396 = 1.372\,88\)이다. 길이 \(1.00\ \text{m}\)인 진자(\(T_0 = 2.006\ \text{s}\))라면 \(T = 2.754\ \text{s}\)이다.</p>
+      <p><b>확인.</b> 위의 표에 있는 \(120^\circ\)의 값 \(1.3729\)와 같다. 로그 점근 꼴로도 어림할 수 있다. <a class="ref" href="#thm-elliptic-k-log"></a>의 두 항에 \(k' = \tfrac12\)을 넣으면 \(K \approx \ln8 + \tfrac1{16}(\ln8 - 1) = 2.147\)이고 \(\tfrac2\pi K = 1.367\)로, 0.4% 다르다.</p>
+    </div>
+
+    <div class="box code" id="code-agm-elliptic" data-run="python" data-check="calc-agm-elliptic">
+      <div class="box-h">산술-기하 평균과 급수의 빠르기 비교</div>
+      <p><a class="ref" href="#calc-agm-elliptic"></a>의 단계를 여덟 자리까지 다시 계산한다. 그다음 진폭을 \(179^\circ\)까지 키우며, 산술-기하 평균을 몇 번 되풀이하면 되는지와 급수 식 <a class="ref" href="#eq-elliptic-k-series"></a>의 항을 몇 개 더해야 \(T/T_0\)이 \(10^{-6}\)까지 맞는지를 나란히 센다. 마지막 줄은 \(90^\circ\)의 정확한 값 식 <a class="ref" href="#eq-elliptic-k-lemniscate"></a>와 맞춰 본 것이다.</p>
+      <pre><code class="language-python">import math
+
+def agm(a, b):
+    """산술-기하 평균. 되풀이한 값을 모두 돌려준다."""
+    steps = [(a, b)]
+    while abs(a - b) &gt; 1e-14:
+        a, b = (a + b) / 2, math.sqrt(a * b)
+        steps.append((a, b))
+    return steps
+
+def ratio(theta0):
+    """진폭 theta0인 진자의 T/T_0 = 1/M(1, cos(theta0/2))."""
+    steps = agm(1.0, math.cos(theta0 / 2))
+    return 1 / steps[-1][0], len(steps) - 1
+
+def series_terms(theta0, tol=1e-6):
+    """K(k)의 급수로 T/T_0을 tol까지 맞추는 데 드는 항의 수."""
+    k2, exact = math.sin(theta0 / 2)**2, ratio(theta0)[0]
+    s, term, n = 1.0, 1.0, 1
+    while exact - s &gt; tol:
+        term *= ((2 * n - 1) / (2 * n))**2 * k2
+        s, n = s + term, n + 1
+    return n
+
+# 1) 손 계산 11.2: θ_0 = 120°이면 b_0 = cos 60° = 1/2
+steps = agm(1.0, 0.5)
+for n in range(4):
+    a, b = steps[n]
+    print(f"n={n}  a={a:.8f}  b={b:.8f}  a-b={a - b:.1e}")
+assert abs(1 / steps[3][0] - 1.37288) &lt; 1e-5
+
+# 2) 넓히기: 꼭대기에 가까운 진폭까지
+print(" 진폭    T/T_0      평균   급수")
+for deg in [60, 120, 170, 179]:
+    theta0 = math.radians(deg)
+    r, n = ratio(theta0)
+    print(f"{deg:4d}°  {r:.6f}  {n:3d}번  {series_terms(theta0):6d}항")
+K90 = math.pi / 2 * ratio(math.pi / 2)[0]
+assert abs(K90 - math.gamma(0.25)**2 / (4 * math.sqrt(math.pi))) &lt; 1e-12</code></pre>
+      <pre class="code-out"><code>n=0  a=1.00000000  b=0.50000000  a-b=5.0e-01
+n=1  a=0.75000000  b=0.70710678  a-b=4.3e-02
+n=2  a=0.72855339  b=0.72823766  a-b=3.2e-04
+n=3  a=0.72839552  b=0.72839551  a-b=1.7e-08
+ 진폭    T/T_0      평균   급수
+  60°  1.073182    4번       8항
+ 120°  1.372881    4번      37항
+ 170°  2.439363    5번    1346항
+ 179°  3.901065    6번  134682항</code></pre>
+      <p class="code-note">첫 네 줄의 마지막 열에서 차이 \(a_n - b_n\)이 \(10^{-2}\), \(10^{-4}\), \(10^{-8}\)으로 준다. 맞는 자릿수가 단계마다 두 배가 된다는 말이 이것이다. 아래 표에서 급수는 \(60^\circ\)에서는 쓸 만하지만 \(179^\circ\)에서는 13만 항이 넘게 필요하다. 산술-기하 평균은 여섯 번이면 끝난다. 두 방법은 서로 다른 식에서 나왔으므로, 같은 값으로 간다는 것 자체가 좋은 검산이다.</p>
+    </div>
     <p>진자의 각도 \(\theta(t)\) 자체도 타원 적분을 뒤집은 함수, 곧 <span class="term">야코비 타원 함수</span> <span class="en">(Jacobi elliptic functions)</span> \(\operatorname{sn}\), \(\operatorname{cn}\)으로 닫힌 꼴로 쓸 수 있다. 이 책에서는 이름만 적어 둔다.</p>
   </section>
 

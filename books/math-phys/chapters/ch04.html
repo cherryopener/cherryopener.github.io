@@ -183,6 +183,81 @@ ok = all(
 )
 print(ok)                     # True</code></pre>
 
+    <p>이 코드는 맞다는 것만 알려 줄 뿐 왜 그런지는 보여 주지 않는다. 성분 몇 개를 손으로 따라가 부호가 어떻게 정해지는지 본 다음, 손으로 쓰기에는 너무 많은 성분을 컴퓨터로 다루어 보자.</p>
+    <div class="box calc" id="calc-epsilon-delta"><div class="box-h">엡실론-델타 항등식의 네 성분과 반대칭 표</div>
+      <p>식 <a class="ref" href="#eq-epsilon-delta"></a>의 양변을 지수를 정해 놓고 따로 계산하고, 벡터 \(\mathbf A = (1, 2, 0)\), \(\mathbf B = (0, 1, 1)\)에 써 본다.</p>
+      <p><b>계산.</b> (1) <i>네 성분.</i> 왼쪽은 \(i\)에 대한 합이지만, \(j, k\)와 다른 \(i\)에서만 0이 아니므로 살아남는 항은 많아야 하나다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(j\,k\,m\,n\)</th><th>왼쪽</th><th>오른쪽</th></tr></thead>
+        <tbody>
+          <tr><td>1 2 1 2</td><td>\(\varepsilon_{312}\varepsilon_{312} = 1\)</td><td>\(1\cdot1 - 0\cdot0 = 1\)</td></tr>
+          <tr><td>1 2 2 1</td><td>\(\varepsilon_{312}\varepsilon_{321} = -1\)</td><td>\(0\cdot0 - 1\cdot1 = -1\)</td></tr>
+          <tr><td>1 2 1 3</td><td>\(i = 3\)과 \(i = 2\)로 어긋나 0</td><td>\(1\cdot0 - 0\cdot0 = 0\)</td></tr>
+          <tr><td>1 1 1 2</td><td>\(\varepsilon_{i11} = 0\)이라 0</td><td>\(1\cdot0 - 0\cdot1 = 0\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>(2) <i>개수.</i> 0이 아니려면 \(j \ne k\)이고 \((m, n)\)이 \((j, k)\)이거나 \((k, j)\)여야 한다. \(j \ne k\)인 쌍은 6개이므로 \(+1\)이 6개, \(-1\)이 6개, 나머지 \(81 - 12 = 69\)개가 0이다.</p>
+      <p>(3) <i>벡터에 쓰기.</i> \(\mathbf w = \mathbf A\times\mathbf B = (2, -1, 1)\)이다. 여기에 \(\varepsilon_{ijk}\)를 한 번 더 축약하면 식 <a class="ref" href="#eq-cross-index"></a>와 <a class="ref" href="#eq-epsilon-delta"></a>에 따라</p>
+      <div class="formula">\[ \begin{aligned} T_{jk} = \varepsilon_{ijk}w_i &= \varepsilon_{ijk}\varepsilon_{imn}A_mB_n \\ &= A_jB_k - A_kB_j \end{aligned} \]</div>
+      <p>이다. 왼쪽으로 읽으면 \(T_{12} = w_3 = 1\), \(T_{23} = w_1 = 2\), \(T_{31} = w_2 = -1\)이다. 오른쪽으로 읽으면 \(1\cdot1 - 2\cdot0 = 1\), \(2\cdot1 - 0\cdot1 = 2\), \(0\cdot0 - 1\cdot1 = -1\)로 같다.</p>
+      <p class="calc-result"><b>결과.</b> 네 성분은 차례로 \(1, -1, 0, 0\)이다. 81개 가운데 \(+1\)이 6개, \(-1\)이 6개, 0이 69개다. \(\mathbf w = (2, -1, 1)\), \(T_{12} = 1\), \(T_{23} = 2\), \(T_{31} = -1\)이다.</p>
+      <p><b>확인.</b> \(T_{jk}T_{jk}\)를 두 길로 구한다. 표에서는 세 값과 부호가 반대인 세 값이 있어 \(2(1 + 4 + 1) = 12\)이다. 축약 공식(식 <a class="ref" href="#eq-epsilon-contractions"></a>)으로는 \(\varepsilon_{ijk}\varepsilon_{ljk}w_iw_l = 2\lvert\mathbf w\rvert^2 = 2\cdot6 = 12\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-epsilon-tensor" data-run="python" data-packages="numpy" data-check="calc-epsilon-delta">
+      <div class="box-h">레비치비타 기호를 배열로 만들어 축약하기</div>
+      <p>\(\varepsilon_{ijk}\)를 \(3\times3\times3\) 배열에 담고, 합 규약을 글자 그대로 적는 <code>np.einsum</code>으로 축약한다. <code>"ijk,imn-&gt;jkmn"</code>은 두 번 나온 \(i\)를 더하고 \(j, k, m, n\)을 남기라는 뜻이다. <a class="ref" href="#calc-epsilon-delta"></a>의 값을 확인한 뒤, 아무 지수도 더하지 않은 곱의 성분 \(3^6 = 729\)개로 넓힌다. 이때는 다음 식이 성립하는지 본다.</p>
+      <div class="formula">\[ \varepsilon_{ijk}\,\varepsilon_{lmn} = \begin{vmatrix} \delta_{il} & \delta_{im} & \delta_{in} \\ \delta_{jl} & \delta_{jm} & \delta_{jn} \\ \delta_{kl} & \delta_{km} & \delta_{kn} \end{vmatrix} \]</div>
+      <p>끝으로 좌표축을 돌려도 \(\varepsilon_{ijk}\)의 성분이 그대로인지 확인한다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 코드의 지수는 0, 1, 2이다. 본문의 1, 2, 3에서 1을 뺀 것이다.
+eps = np.zeros((3, 3, 3))
+for i, j, k in [(0, 1, 2), (1, 2, 0), (2, 0, 1)]:
+    eps[i, j, k] = 1            # 짝순열
+    eps[i, k, j] = -1           # 뒤의 두 지수를 맞바꾼 홀순열
+delta = np.eye(3)
+
+# np.einsum은 합 규약을 글자로 적는 함수다. 두 번 나온 글자를 더한다.
+left = np.einsum("ijk,imn-&gt;jkmn", eps, eps)
+
+# 1) 손 계산 4.1: 네 성분과 표 T_jk
+assert left[0, 1, 0, 1] == 1 and left[0, 1, 1, 0] == -1
+assert left[0, 1, 0, 2] == 0 and left[0, 0, 0, 1] == 0
+A, B = np.array([1, 2, 0]), np.array([0, 1, 1])
+w = np.einsum("ijk,j,k-&gt;i", eps, A, B)
+T = np.einsum("ijk,i-&gt;jk", eps, w)
+assert list(w) == [2, -1, 1]
+assert (T == np.outer(A, B) - np.outer(B, A)).all()
+assert (T[0, 1], T[1, 2], T[2, 0]) == (1, 2, -1)
+print("81개 성분:", *[(left == s).sum() for s in (1, -1, 0)])
+
+# 2) 넓히기: 축약하지 않은 곱 eps_ijk eps_lmn, 729개 성분
+pairs = np.einsum("ijk,lmn-&gt;ijklmn", eps, eps)
+det = np.zeros((3,) * 6)
+for order, sign in [("lmn", 1), ("mnl", 1), ("nlm", 1),
+                    ("lnm", -1), ("nml", -1), ("mln", -1)]:
+    a, b, c = order             # i, j, k를 l, m, n과 짝짓는 순서
+    det += sign * np.einsum(f"i{a},j{b},k{c}-&gt;ijklmn",
+                            delta, delta, delta)
+print("729개 성분:", (pairs == det).all(), (pairs != 0).sum())
+
+# 3) 넓히기: 좌표축을 아무렇게나 돌린 뒤의 성분 R_ia R_jb R_kc eps_abc
+def rotate(M):
+    return np.einsum("ia,jb,kc,abc-&gt;ijk", M, M, M, eps)
+
+c1, s1, c2, s2 = np.cos(0.7), np.sin(0.7), np.cos(1.1), np.sin(1.1)
+Rz = np.array([[c1, s1, 0], [-s1, c1, 0], [0, 0, 1]])
+Rx = np.array([[1, 0, 0], [0, c2, s2], [0, -s2, c2]])
+print("축을 돌려도 같다:", np.allclose(rotate(Rx @ Rz), eps, atol=1e-14))
+print("세 축을 뒤집으면 반대:", np.allclose(rotate(-delta), -eps))</code></pre>
+      <pre class="code-out"><code>81개 성분: 6 6 69
+729개 성분: True 36
+축을 돌려도 같다: True
+세 축을 뒤집으면 반대: True</code></pre>
+      <p class="code-note">첫 줄은 손으로 센 \(6, 6, 69\)이다. 둘째 줄은 729개 성분이 모두 행렬식과 같고, 그중 0이 아닌 것이 \(6\times6 = 36\)개라는 뜻이다. 셋째 줄은 비스듬히 돌린 축에서도 \(\varepsilon_{ijk}\)의 성분이 같은 \(0, \pm1\)이라는 것이다. 그래서 외적의 성분 공식은 어느 직교축에서나 같은 꼴이다. 세 축을 모두 뒤집으면 부호가 바뀐다. 식 <a class="ref" href="#eq-det3-epsilon"></a>로 보면 바뀐 성분은 원래 성분에 변환 행렬의 행렬식을 곱한 것인데, 회전의 행렬식은 \(1\)이고 뒤집기의 행렬식은 \(-1\)이다.</p>
+    </div>
+
     <div class="box ex" id="ex-rotational-kinetic-energy"><div class="box-h">회전하는 질점의 운동 에너지와 관성 텐서</div>
       <p>질량 \(m\)인 질점이 원점을 지나는 축 둘레로 각속도 \(\boldsymbol\omega\)로 돈다. 속도는 \(\mathbf v = \boldsymbol\omega\times\mathbf r\)이다. (가) 운동 에너지를 \(\boldsymbol\omega\)와 \(\mathbf r\)의 내적만으로 나타내라. (나) 결과를 \(T = \tfrac12\,\omega_jI_{jm}\omega_m\) 꼴로 쓰고 \(I_{jm}\)을 구하라. (다) \(m = 0.20\ \text{kg}\), \(\mathbf r = (0.30, 0, 0.40)\ \text{m}\), \(\boldsymbol\omega = 5.0\ \text{rad/s}\ \hat{\mathbf z}\)일 때 \(T\)를 구하라.</p>
       <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-cross-index"></a>로 \(v_i = \varepsilon_{ijk}\omega_jx_k\)이다. \(v^2 = v_iv_i\)를 쓸 때 두 번째 \(v_i\)의 가짜 지수를 \(m, n\)으로 바꿔야 한다.</p>
@@ -406,6 +481,75 @@ print(ok)                     # True</code></pre>
     <div class="formula" id="eq-curl-grad-div-curl-proof">\[ \begin{aligned} \big[\nabla\times(\nabla f)\big]_i &= \varepsilon_{ijk}\,\partial_j\partial_k f = 0 \\ \nabla\cdot(\nabla\times\mathbf A) &= \partial_i\,\varepsilon_{ijk}\partial_jA_k \\ &= \varepsilon_{ijk}\,\partial_i\partial_jA_k = 0 \end{aligned} \]</div>
     <p>첫 줄은 \(\varepsilon_{ijk}\)가 대칭인 \(\partial_j\partial_k f\)와 축약되어, 둘째 줄은 \(\varepsilon_{ijk}\)가 \(i, j\)에 대해 대칭인 \(\partial_i\partial_jA_k\)와 축약되어 0이다. 외적으로 말하면 "\(\nabla\times\nabla = 0\)은 \(\mathbf A\times\mathbf A = 0\)과 같고, \(\nabla\cdot(\nabla\times\mathbf A) = 0\)은 \(\mathbf A\cdot(\mathbf A\times\mathbf B) = 0\)과 같다". 같은 벡터가 두 번 들어간 외적이나 삼중곱이 0이라는 것이다.</p>
     <p>물리에서 두 정리는 퍼텐셜을 쓸 수 있는 근거가 된다. 정전기장이 \(\mathbf E = -\nabla V\)로 쓰이면 <a class="ref" href="#thm-curl-grad"></a>에 따라 \(\nabla\times\mathbf E = 0\)이 저절로 성립한다. 자기장을 <span class="term">벡터 퍼텐셜</span> <span class="en">(vector potential)</span> \(\mathbf A\)로 \(\mathbf B = \nabla\times\mathbf A\)라 쓰면 <a class="ref" href="#thm-div-curl"></a>에 따라 \(\nabla\cdot\mathbf B = 0\)이 저절로 성립한다. 거꾸로 회전이 0인 장은 언제나 어떤 스칼라의 기울기인가? 이것은 장이 정의된 영역의 모양에 달려 있다. <a class="ref" href="#ex-rigid-rotation-curl"></a> (다)의 소용돌이는 회전이 0인데도 원점 둘레의 순환이 0이 아니어서, 이 질문이 간단하지 않음을 보여 준다. 5장의 <a href="ch05.html#thm-conservative-equiv">보존장의 동치 조건</a>은 영역이 단순 연결이어야 한다는 조건을 붙여 이 질문에 답하고, <a href="ch05.html#thm-helmholtz">헬름홀츠 정리</a>는 발산과 회전이 벡터장을 정한다는 것을 보인다.</p>
+
+    <p>컴퓨터는 도함수의 식 대신 가까운 점의 값들의 차로 발산과 회전을 구한다. 그래도 방금 본 \(\nabla\cdot(\nabla\times\mathbf A) = 0\)이 지켜질까? 한 점에서 손으로 해 보고, 공간을 채운 격자점 전체로 넓혀 보자.</p>
+    <div class="box calc" id="calc-curl-finite-difference"><div class="box-h">한 점의 발산과 회전: 미분한 값과 차분한 값</div>
+      <p>\(\mathbf A = (x^3y,\ yz,\ xz^2)\)의 발산과 회전을 점 \((1, 2, 1)\)에서 구한다. 먼저 식 <a class="ref" href="#eq-div-components"></a>과 <a class="ref" href="#eq-curl-components"></a>으로 정확히 구하고, 다음에 간격 \(h = 0.1\)만큼 떨어진 점의 값만 써서 어림한다.</p>
+      <p><b>계산.</b> (1) <i>미분.</i></p>
+      <div class="formula">\[ \begin{aligned} \nabla\cdot\mathbf A &= 3x^2y + z + 2xz \\ &= 6 + 1 + 2 = 9 \\ \nabla\times\mathbf A &= (0 - y,\ 0 - z^2,\ 0 - x^3) \\ &= (-2, -1, -1) \end{aligned} \]</div>
+      <p>(2) <i>중앙 차분.</i> 도함수 \(f'(x)\)를 앞뒤 두 점의 값으로 \(\tfrac{f(x+h) - f(x-h)}{2h}\)라 어림한다. 발산의 세 항은</p>
+      <div class="formula">\[ \begin{aligned} \partial_x(x^3y) &\to \frac{2(1.331 - 0.729)}{0.2} = 6.02 \\ \partial_y(yz) &\to \frac{2.1 - 1.9}{0.2} = 1 \\ \partial_z(xz^2) &\to \frac{1.21 - 0.81}{0.2} = 2 \end{aligned} \]</div>
+      <p>이어서 합은 \(9.02\)이다. 회전에 들어가는 편미분은 모두 일차식이나 이차식을 미분하는 것이라, 중앙 차분이 정확한 값 \((-2, -1, -1)\)을 준다.</p>
+      <p>(3) <i>앞 차분.</i> \(\tfrac{f(x+h) - f(x)}{h}\)를 쓰면 \(6.62 + 1 + 2.1 = 9.72\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\nabla\cdot\mathbf A = 9\), \(\nabla\times\mathbf A = (-2, -1, -1)\)이다. \(h = 0.1\)에서 발산은 중앙 차분으로 \(9.02\), 앞 차분으로 \(9.72\)이고, 회전은 중앙 차분으로도 \((-2, -1, -1)\)이다.</p>
+      <p><b>확인.</b> \((x \pm h)^3 = x^3 \pm 3x^2h + 3xh^2 \pm h^3\)이므로 중앙 차분은 \(3x^2 + h^2\)이다. 짝수 차수의 항이 지워져 오차는 \(y h^2 = 2(0.01) = 0.02\)뿐이고, 위의 값과 맞는다. 앞 차분에는 \(3xh\)가 남아 오차가 \(h\)에 비례한다. 또 \(\nabla\times\mathbf A = (-y, -z^2, -x^3)\)의 발산은 \(0 + 0 + 0 = 0\)으로 <a class="ref" href="#thm-div-curl"></a>과 맞는다.</p>
+    </div>
+
+    <div class="box code" id="code-grid-derivatives" data-run="python" data-packages="numpy" data-check="calc-curl-finite-difference">
+      <div class="box-h">격자 위의 발산과 회전, 그리고 회전의 발산</div>
+      <p><a class="ref" href="#calc-curl-finite-difference"></a>의 값을 확인한 뒤, 한 변이 \(2\pi\)인 상자를 \(n^3\)개의 격자점으로 채우고 모든 점에서 한꺼번에 차분한다. 장은 \(\mathbf A = (\sin x\,e^{\cos y},\ \sin y\,e^{\cos z},\ \sin z\,e^{\cos x})\)로, 상자의 한쪽 끝과 반대쪽 끝이 매끄럽게 이어진다. 표에는 발산과 회전의 \(x\)성분이 정확한 값에서 가장 크게 벗어난 정도를 적고, 차분으로 구한 회전을 다시 차분해 그 발산도 본다.</p>
+      <pre><code class="language-python">import numpy as np
+from numpy import sin, cos, exp
+
+def curl_div(D, A):
+    """편미분 D(f, 축)으로 벡터장의 회전과 발산을 만든다."""
+    curl = [D(A[2], 1) - D(A[1], 2),        # 축 0, 1, 2 = x, y, z
+            D(A[0], 2) - D(A[2], 0),
+            D(A[1], 0) - D(A[0], 1)]
+    return curl, D(A[0], 0) + D(A[1], 1) + D(A[2], 2)
+
+# 1) 손 계산 4.2: 점 (1, 2, 1)에서 간격 h = 0.1
+def at_point(h, back):          # back = 0이면 앞 차분, 1이면 중앙 차분
+    def D(f, axis):
+        step = h * np.eye(3)[axis]
+        r = np.array([1.0, 2.0, 1.0])
+        return (f(*(r + step)) - f(*(r - back * step))) / (h + back * h)
+    return D
+
+A = [lambda x, y, z: x**3 * y, lambda x, y, z: y * z,
+     lambda x, y, z: x * z**2]
+curl, div = curl_div(at_point(0.1, 1), A)
+assert np.allclose(curl, [-2, -1, -1]) and abs(div - 9.02) &lt; 1e-10
+assert abs(curl_div(at_point(0.1, 0), A)[1] - 9.72) &lt; 1e-10
+
+# 2) 넓히기: 한 변이 2 pi인 상자의 격자점 n^3개 모두에서
+def grid_error(n):
+    h = 2 * np.pi / n
+    s = np.arange(n) * h
+    x, y, z = np.meshgrid(s, s, s, indexing="ij")
+    def D(f, axis):             # 상자의 양 끝은 이어져 있다(주기 함수)
+        return (np.roll(f, -1, axis) - np.roll(f, 1, axis)) / (2 * h)
+    A = [sin(x) * exp(cos(y)), sin(y) * exp(cos(z)),
+         sin(z) * exp(cos(x))]
+    curl, div = curl_div(D, A)
+    div_exact = (cos(x) * exp(cos(y)) + cos(y) * exp(cos(z))
+                 + cos(z) * exp(cos(x)))
+    curl_x = sin(y) * sin(z) * exp(cos(z))
+    div_curl = curl_div(D, curl)[1]
+    return [np.max(np.abs(e)) for e in
+            (div - div_exact, curl[0] - curl_x, div_curl)]
+
+print(" n   발산의 오차  회전의 오차  div curl &lt; 1e-11")
+for n in [8, 16, 32, 64]:
+    e1, e2, e3 = grid_error(n)
+    print(f"{n:2d}   {e1:.6f}     {e2:.6f}     {e3 &lt; 1e-11}")</code></pre>
+      <pre class="code-out"><code> n   발산의 오차  회전의 오차  div curl &lt; 1e-11
+ 8   0.812905     0.340202     True
+16   0.207986     0.093589     True
+32   0.052298     0.025833     True
+64   0.013093     0.006512     True</code></pre>
+      <p class="code-note">격자점의 간격을 반으로 줄일 때마다 두 오차가 거의 4분의 1이 된다. 오차가 \(h^2\)에 비례하는 것으로, 손 계산의 \(yh^2\)과 같은 이유다. 반면 회전의 발산은 거친 격자에서도 반올림 오차(\(10^{-11}\) 미만) 안에서 0이다. 차분도 \(x\)방향과 \(y\)방향의 순서를 바꿀 수 있어서, 식 <a class="ref" href="#eq-curl-grad-div-curl-proof"></a>의 증명이 \(\partial_i\partial_j\)를 차분으로 바꾸어도 그대로 성립하기 때문이다. 자기장을 \(\mathbf B = \nabla\times\mathbf A\)로 계산하는 프로그램이 \(\nabla\cdot\mathbf B = 0\)을 저절로 지키는 것도 이 덕분이다.</p>
+    </div>
 
     <h3 id="s6-product-rules">곱의 미분 법칙</h3>
     <p>일변수의 \((fg)' = f'g + fg'\)처럼, 곱의 꼴로 된 장을 \(\nabla\)로 미분하는 규칙이 있다. \(\nabla\)는 미분이면서 벡터이므로, 규칙은 "곱의 미분"과 "벡터 대수"를 함께 따른다. 아래에서 \((\mathbf A\cdot\nabla) = A_j\partial_j\)는 \(\mathbf A\) 방향의 방향 도함수에 \(A\)를 곱한 연산자다.</p>

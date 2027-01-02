@@ -178,6 +178,74 @@
       <div class="formula">\[ U = -\frac{1.440\ \text{eV}\cdot\text{nm}}{0.282\ \text{nm}} \times 1.386 = -7.08\ \text{eV} \]</div>
       <p>이다. 이웃 두 이온과의 에너지만 세면 \(-2 \times 5.11 = -10.2\ \text{eV}\)이므로, 먼 이온들이 이 값을 약 30% 줄인다. 수렴이 느리다는 것도 눈여겨보자. 식 <a class="ref" href="#eq-alternating-error"></a>에 따라 \(\alpha\)를 소수 셋째 자리까지 맞히려면 \(2/(N+1) &lt; 0.0005\), 곧 4000개 정도의 항이 필요하다.</p>
     </div>
+
+    <p>4000개는 손으로 더할 수 없는 수다. 그런데 이 급수의 이웃한 부분합은 참값의 양쪽에 번갈아 놓인다. 여섯 항만 손으로 더해 이 성질을 이용하면 얼마나 가까이 갈 수 있는지 보고, 같은 방법을 컴퓨터로 밀고 나가 보자.</p>
+    <div class="box calc" id="calc-log2-partial-sums"><div class="box-h">교대 조화급수의 처음 여섯 항과 이웃한 부분합의 평균</div>
+      <p>\(1 - \tfrac12 + \tfrac13 - \cdots = \ln 2\)의 부분합을 \(S_6\)까지 구하고, <a class="ref" href="#thm-alternating-series"></a>가 말하는 구간을 확인한 뒤, 이웃한 부분합을 평균한다.</p>
+      <p><b>계산.</b> (1) <i>부분합.</i> \(S_N\)은 \(S_{N-1}\)에 \(\pm\tfrac1N\)을 더한 것이다.</p>
+      <div class="formula">\[ \begin{aligned} S_1 &= 1, & S_2 &= \tfrac12, & S_3 &= \tfrac56, \\ S_4 &= \tfrac{7}{12}, & S_5 &= \tfrac{47}{60}, & S_6 &= \tfrac{37}{60} \end{aligned} \]</div>
+      <p>(2) <i>구간.</i> 홀수 번째 부분합은 내려오고(\(1,\ 0.833,\ 0.783\)), 짝수 번째는 올라간다(\(0.5,\ 0.583,\ 0.617\)). 합은 그 사이에 있으므로 \(S_6 &lt; \ln 2 &lt; S_5\), 곧 \(0.617 &lt; \ln 2 &lt; 0.783\)이다. 구간의 폭은 \(\tfrac16\)이나 된다.</p>
+      <p>(3) <i>평균 한 번.</i> 이웃한 두 부분합은 참값의 반대쪽에 비슷한 거리로 떨어져 있으니, 평균하면 오차가 대부분 지워질 것이다. \(M_N = \tfrac12(S_N + S_{N+1})\)로 두면</p>
+      <div class="formula">\[ \begin{aligned} M_1 &= \tfrac34, & M_2 &= \tfrac23, & M_3 &= \tfrac{17}{24}, \\ M_4 &= \tfrac{41}{60}, & M_5 &= \tfrac{7}{10} \end{aligned} \]</div>
+      <p>이다. 소수로 \(0.750,\ 0.667,\ 0.708,\ 0.683,\ 0.700\)이니, 평균한 값들도 다시 위아래로 번갈아 놓인다.</p>
+      <p>(4) <i>평균 두 번.</i> 그러면 한 번 더 평균할 수 있다. \(\tfrac12(M_4 + M_5) = \tfrac12\big(\tfrac{41}{60} + \tfrac{42}{60}\big) = \tfrac{83}{120}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(S_6 = \tfrac{37}{60} = 0.6167\), \(M_5 = \tfrac{7}{10}\), 두 번 평균한 값은 \(\tfrac{83}{120} = 0.6917\)이고, \(S_6 &lt; \ln 2 &lt; S_5\)이다.</p>
+      <p><b>확인.</b> 참값 \(\ln 2 = 0.6931\)과 견주면 오차의 크기는 \(S_6\)이 \(0.0765\), \(M_5\)가 \(0.0069\), 두 번 평균한 값이 \(0.0015\)이다. \(S_6\)의 오차는 식 <a class="ref" href="#eq-alternating-error"></a>의 한계 \(a_7 = \tfrac17 = 0.143\)보다 작고, 그 절반에 가깝다. 새 항을 하나도 더하지 않고 오차가 50분의 1로 줄었다.</p>
+    </div>
+
+    <div class="box code" id="code-series-acceleration" data-run="python" data-check="calc-log2-partial-sums">
+      <div class="box-h">평균을 되풀이해 교대급수의 합을 빨리 구하기</div>
+      <p><a class="ref" href="#calc-log2-partial-sums"></a>의 분수를 <code>assert</code>로 확인하고, 평균을 값이 하나 남을 때까지 되풀이한다. 그다음 \(1 - \tfrac{1}{\sqrt2} + \tfrac{1}{\sqrt3} - \cdots\)로 넓힌다. 이 급수는 수렴하지만 \(\ln 2\) 같은 간단한 답이 없고, 항이 더 천천히 줄어 그대로 더하기가 더 어렵다.</p>
+      <pre><code class="language-python">import math
+
+def partial_sums(a, N):
+    """a(1) - a(2) + a(3) - ... 의 부분합 목록 [S_1, ..., S_N]"""
+    S, out = 0.0, []
+    for n in range(1, N + 1):
+        S += a(n) if n % 2 == 1 else -a(n)
+        out.append(S)               # out[0]이 S_1이다
+    return out
+
+def average(S):
+    """이웃한 두 값의 평균. 목록의 길이가 하나 줄어든다."""
+    return [(p + q) / 2 for p, q in zip(S, S[1:])]
+
+def average_all(S):
+    """값이 하나 남을 때까지 평균을 되풀이한다."""
+    while len(S) &gt; 1:
+        S = average(S)
+    return S[0]
+
+# 1) 손 계산 1.1: 교대 조화급수의 처음 여섯 항
+S = partial_sums(lambda n: 1 / n, 6)
+M = average(S)
+assert abs(S[5] - 37 / 60) &lt; 1e-12 and abs(M[4] - 7 / 10) &lt; 1e-12
+assert abs(average(M)[3] - 83 / 120) &lt; 1e-12
+assert S[5] &lt; math.log(2) &lt; S[4]    # 이웃한 두 부분합 사이에 있다
+
+# 2) 항의 수를 늘리며 세 방법의 오차를 비교한다
+print(" N   부분합    평균 한 번  평균 끝까지")
+for N in [5, 10, 20, 30]:
+    S = partial_sums(lambda n: 1 / n, N)
+    values = [S[-1], average(S)[-1], average_all(S)]
+    print(f"{N:2d}", *[f"{abs(v - math.log(2)):10.1e}" for v in values])
+
+# 3) 넓히기: 1 - 1/√2 + 1/√3 - ... (간단한 닫힌 꼴이 없다)
+b = lambda n: 1 / math.sqrt(n)
+print(f"부분합, 10000항: {partial_sums(b, 10000)[-1]:.10f}")
+for N in [10, 20, 30]:
+    print(f"평균 끝까지, {N}항: {average_all(partial_sums(b, N)):.10f}")</code></pre>
+      <pre class="code-out"><code> N   부분합    평균 한 번  평균 끝까지
+ 5    9.0e-02    9.8e-03    1.6e-03
+10    4.8e-02    2.5e-03    1.5e-05
+20    2.4e-02    6.2e-04    4.2e-09
+30    1.6e-02    2.8e-04    1.9e-12
+부분합, 10000항: 0.5998987684
+평균 끝까지, 10항: 0.6049049456
+평균 끝까지, 20항: 0.6048986449
+평균 끝까지, 30항: 0.6048986434</code></pre>
+      <p class="code-note">표의 숫자는 \(\ln 2\)와의 차다. 부분합의 오차는 대략 \(1/2N\), 한 번 평균한 값의 오차는 대략 \(1/4N^2\)로 줄고, 끝까지 평균하면 30항만으로 소수 열한째 자리까지 맞는다. 아래 네 줄을 보면 \(1/\sqrt n\)의 교대급수는 10000항을 그대로 더해도 소수 둘째 자리에서 틀리지만(\(0.5999\)), 30항을 평균하면 \(0.604\,898\,64\)까지 정해진다. 이 방법은 이웃한 부분합의 오차가 서로 반대이고 크기가 비슷한 덕분에 되는 것이라, 항의 부호가 모두 같은 급수에는 쓸 수 없다.</p>
+    </div>
     <div class="callout warn"><strong>조건 수렴하는 급수는 더하는 순서가 합을 바꾼다</strong><p>교대 조화급수의 항을 "양수 하나, 음수 둘"의 순서로 다시 늘어놓으면</p>
       <div class="formula">\[ \begin{aligned} &1 - \frac12 - \frac14 + \frac13 - \frac16 - \frac18 + \frac15 - \cdots \\ &\quad = \frac12\Big(1 - \frac12 + \frac13 - \frac14 + \cdots\Big) = \frac12\ln 2 \end{aligned} \]</div>
       <p>가 된다(괄호로 \((1 - \tfrac12) - \tfrac14 + (\tfrac13 - \tfrac16) - \tfrac18 + \cdots\)처럼 묶어 보라). 같은 항을 더했는데 합이 절반이 되었다. <span class="term">리만의 재배열 정리</span> <span class="en">(Riemann rearrangement theorem)</span>에 따르면, 조건 수렴하는 급수는 순서를 바꿔 어떤 값으로든 수렴하게 하거나 발산하게 할 수 있다. 물리에서도 같은 일이 생긴다. 3차원 NaCl 결정의 마델룽 상수 \(1.7476\)을 주는 격자 합은 절대 수렴하지 않아서 더하는 순서가 결과를 좌우한다. 원점을 중심으로 공 모양으로 넓혀 가며 더하면 수렴하지 않고(1951년 에머슬레벤이 보였다), 정육면체 모양으로 넓혀 가며 더하면 매우 느리게 올바른 값으로 수렴한다(D. Borwein, J. M. Borwein, K. F. Taylor, J. Math. Phys. 26, 2999 (1985)). 조건 수렴하는 급수를 만나면 "어떤 순서로 더하는 것이 물리적으로 옳은가"를 먼저 물어야 한다.</p></div>
@@ -480,6 +548,72 @@ for deg in (10, 30, 60, 90):
     t = math.radians(deg)
     series = 1 + t**2 / 16 + 11 * t**4 / 3072
     print(f"{deg:3d}°  수치 적분 {period_ratio(t):.6f}   급수 {series:.6f}")</code></pre>
+    </div>
+
+    <p><a class="ref" href="#ex-pendulum-period-series"></a>의 표에서 90°의 어긋남은 \(\theta_0^6\)부터 버린 탓이다. \(k\)의 급수는 항을 만드는 규칙이 간단해서, \(\theta_0\)으로 바꾸지 않고 그대로 두면 뒤의 항까지 얼마든지 더할 수 있다. 90°에서 네 항을 손으로 더해 보고, 진폭이 더 커지면 항이 몇 개나 필요한지는 컴퓨터로 세어 보자.</p>
+    <div class="box calc" id="calc-pendulum-series-terms"><div class="box-h">진폭 90°인 진자의 주기: 급수의 네 항</div>
+      <p>식 <a class="ref" href="#eq-pendulum-k-series"></a>의 \(T/T_0\)을 \(k^6\)항까지 \(\theta_0 = 90°\)에서 계산하고, 버린 나머지의 크기를 어림한다. 이때 \(k^2 = \sin^2 45° = \tfrac12\)이다.</p>
+      <p><b>계산.</b> (1) <i>일반항.</i> 식 <a class="ref" href="#eq-pendulum-integral"></a>의 피적분 함수를 펼친 \(n\)번째 항은 \(\tfrac{1\cdot3\cdots(2n-1)}{2\cdot4\cdots(2n)}\,k^{2n}\sin^{2n}\phi\)이다. \(I_n = \int_0^{\pi/2}\sin^{2n}\phi\,d\phi\)는 부분적분으로</p>
+      <div class="formula">\[ \begin{aligned} I_n &= (2n-1)\int_0^{\pi/2}\sin^{2n-2}\phi\,\cos^2\phi\,d\phi \\ &= (2n-1)(I_{n-1} - I_n) \\ \Rightarrow\ I_n &= \frac{2n-1}{2n}\,I_{n-1} \end{aligned} \]</div>
+      <p>이 된다. \(I_0 = \tfrac{\pi}{2}\)에서 시작하면 \(\tfrac{\pi}{4},\ \tfrac{3\pi}{16},\ \tfrac{5\pi}{32}\)이다. 항의 계수와 적분에 같은 분수가 한 번씩 나오므로, \(T/T_0\)의 항 \(a_n\)은 앞의 항에서 다음과 같이 얻는다.</p>
+      <div class="formula">\[ a_0 = 1, \qquad a_n = \Big(\frac{2n-1}{2n}\Big)^2 k^2\,a_{n-1} \]</div>
+      <p>(2) <i>네 항.</i> \(k^2 = \tfrac12\)을 넣는다.</p>
+      <div class="formula">\[ \begin{aligned} a_1 &= \tfrac14\cdot\tfrac12 = \tfrac18 \\ a_2 &= \tfrac{9}{16}\cdot\tfrac12\cdot\tfrac18 = \tfrac{9}{256} \\ a_3 &= \tfrac{25}{36}\cdot\tfrac12\cdot\tfrac{9}{256} = \tfrac{25}{2048} \end{aligned} \]</div>
+      <p>합은 \(\tfrac{2048 + 256 + 72 + 25}{2048} = \tfrac{2401}{2048}\)이다.</p>
+      <p>(3) <i>나머지.</i> 항의 비는 언제나 \(k^2 = \tfrac12\)보다 작다. 그래서 버린 항을 모두 더해도 \(a_3\big(\tfrac12 + \tfrac14 + \cdots\big) = a_3\)보다 작다. 항은 모두 양수이므로 참값은 \(\tfrac{2401}{2048}\)과 \(\tfrac{2426}{2048}\) 사이에 있다.</p>
+      <p class="calc-result"><b>결과.</b> 네 항은 \(1,\ \tfrac18,\ \tfrac{9}{256},\ \tfrac{25}{2048}\)이고 합은 \(\tfrac{2401}{2048} = 1.1724\)이다. \(1.1724 &lt; T/T_0 &lt; 1.1846\)이다.</p>
+      <p><b>확인.</b> 수치 적분으로 얻은 표의 값 \(1.180\,341\)이 이 구간 안에 있다. 첫 두 계수 \(\tfrac14\), \(\tfrac{9}{64}\)도 식 <a class="ref" href="#eq-pendulum-k-series"></a>과 같다.</p>
+    </div>
+
+    <div class="box code" id="code-pendulum-series" data-run="python" data-check="calc-pendulum-series-terms">
+      <div class="box-h">진폭이 커지면 급수의 항이 몇 개나 필요한가</div>
+      <p><a class="ref" href="#calc-pendulum-series-terms"></a>의 네 항을 확인한 뒤, 오차가 \(10^{-6}\) 아래로 갈 때까지 항을 더해 그 수를 센다. 비교할 정확한 값은 가우스가 찾은 방법으로 구한다. \(1\)과 \(\cos(\theta_0/2)\)에서 시작해 두 수를 산술 평균과 기하 평균으로 바꾸는 일을 되풀이하면 두 수가 한 값으로 모이고, 그 역수가 \(T/T_0\)이다. 왜 그런지는 <a href="ch11.html#eq-pendulum-period">11장</a>에서 타원 적분과 함께 다룬다.</p>
+      <pre><code class="language-python">import math
+
+def series_terms(theta0, count):
+    """T/T0 급수의 처음 count개 항. 앞의 항에 비를 곱해 만든다."""
+    k2 = math.sin(theta0 / 2) ** 2
+    terms = [1.0]
+    for n in range(1, count):
+        terms.append(terms[-1] * ((2*n - 1) / (2*n)) ** 2 * k2)
+    return terms
+
+def ratio_agm(theta0):
+    """산술-기하 평균으로 T/T0를 구한다. 되풀이한 횟수도 돌려준다."""
+    a, b, steps = 1.0, math.cos(theta0 / 2), 0
+    while a - b &gt; 1e-12:
+        a, b = (a + b) / 2, math.sqrt(a * b)
+        steps += 1
+    return 1 / a, steps
+
+# 1) 손 계산 1.2: 진폭 90도, 네 항
+t = series_terms(math.pi / 2, 4)
+exact, steps = ratio_agm(math.pi / 2)
+assert abs(t[1] - 1/8) &lt; 1e-12 and abs(t[3] - 25/2048) &lt; 1e-12
+assert abs(sum(t) - 2401 / 2048) &lt; 1e-12
+assert 2401 / 2048 &lt; exact &lt; 2426 / 2048
+
+# 2) 넓히기: 오차가 0.000001 아래로 가는 데 필요한 항의 수
+print("진폭   T/T0       항의 수  평균 횟수  각의 4차식")
+for deg in [30, 90, 150, 170, 175]:
+    theta0 = math.radians(deg)
+    exact, steps = ratio_agm(theta0)
+    total, count = 0.0, 0
+    for term in series_terms(theta0, 100000):
+        total += term
+        count += 1
+        if exact - total &lt; 1e-6:
+            break
+    quartic = 1 + theta0**2 / 16 + 11 * theta0**4 / 3072
+    print(f"{deg:3d}  {exact:.6f} {count:8d} {steps:8d}"
+          f"      {quartic:.6f}")</code></pre>
+      <pre class="code-out"><code>진폭   T/T0       항의 수  평균 횟수  각의 4차식
+ 30  1.017409        5        3      1.017404
+ 90  1.180341       16        4      1.176012
+150  1.762204      149        5      1.596576
+170  2.439363     1346        5      1.827724
+175  2.877664     5387        5      1.894682</code></pre>
+      <p class="code-note">둘째 칸이 정확한 값이고, 30°와 90°는 본문의 표와 같다. 급수에 필요한 항은 30°에서 5개, 90°에서 16개이지만 175°에서는 5387개다. 진폭이 180°에 다가가면 \(k \to 1\)이 되어 항의 비가 1에 가까워지기 때문이다. 산술-기하 평균은 어느 진폭에서나 많아야 다섯 번이면 된다. 마지막 칸의 \(\theta_0\)의 4차식은 90°까지는 쓸 만해도 150°부터는 크게 모자란다.</p>
     </div>
 
     <div class="callout deep" data-later="qft"><strong>발산하는데도 쓸모 있는 급수</strong><p>1.3절의 \(\sum n!\,x^n\)처럼 수렴 반경이 0인 급수도 물리에 나온다. 예를 들어 적분 \(\int_0^\infty e^{-t}/(1 + xt)\,dt\)에서 \(1/(1 + xt)\)를 기하급수로 펼쳐 항별로 적분하면 \(\sum (-1)^n n!\,x^n\)을 얻는다. 이 급수는 \(x \ne 0\)이면 언제나 발산하지만, \(x\)가 작으면 처음 몇 항이 적분의 값을 아주 잘 맞히고 어느 차수부터 나빠진다. 이런 급수를 <span class="term">점근급수</span> <span class="en">(asymptotic series)</span>라 한다. 스털링 공식 \(n! \approx \sqrt{2\pi n}\,(n/e)^n\)도 점근급수의 첫 항이다. 11장에서 <a href="ch11.html#def-asymptotic">점근적으로 같음</a>을 정의하고 <a href="ch11.html#thm-stirling">스털링 공식</a>을 라플라스 방법으로 유도한다. 양자전기역학의 섭동급수도 점근급수라고 여겨진다.</p></div>
