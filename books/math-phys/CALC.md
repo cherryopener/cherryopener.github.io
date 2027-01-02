@@ -34,7 +34,7 @@
 | 04 | `calc-epsilon-delta` \(\varepsilon\)-\(\delta\) 항등식을 몇 성분에서 → `code-epsilon-tensor` 81개 성분 전부와 벡터 항등식 · `calc-curl-finite-difference` 다항식 벡터장의 회전·발산 → `code-grid-derivatives` 격자 차분과 오차의 차수 |
 | 05 | `calc-flux-cube` 정육면체에서 플럭스와 발산의 적분 비교 → `code-divergence-theorem` 치우친 점전하의 구면 플럭스를 수치 적분으로 · `calc-circulation-square` 정사각형 순환과 회전 → `code-stokes-loop` 일반 곡선으로 |
 | 06 | `calc-spherical-scale-factors` 척도 인자와 간단한 함수의 라플라시안 → `code-curvilinear-laplacian` SymPy로 척도 인자에서 라플라시안을 만들어 다른 좌표계로 · `calc-delta-sequence` 상자 함수열의 델타 → `code-delta-sequences` 가우스·로런츠 함수열의 수렴 빠르기 |
-| 07 | `calc-gauss-elimination` 3×3 소거와 행렬식 → `code-gauss-elimination` 부분 피벗 소거를 직접 짜서 큰 저항 회로망으로 · `calc-rotation-composition` 90도 회전 둘의 합성에서 축과 각 → `code-rotation-axis` 임의의 회전의 축과 각, 작은 회전의 교환자 |
+| 07 | `calc-gauss-elimination` 3×3 소거와 행렬식 → `code-gauss-elimination` 부분 피벗 소거를 직접 짜서 큰 저항 회로망으로 · `calc-rotation-composition` 90도와 180도 회전의 합성에서 축과 각 → `code-rotation-axis` 임의의 회전의 축과 각, 작은 회전의 교환자 |
 | 08 | `calc-power-iteration` 2×2 대칭 행렬의 고유값과 거듭제곱법 몇 단계 → `code-power-iteration` 큰 행렬로, 수렴 비 · `calc-three-mass-chain` 벽에 매인 질량 셋의 정규 모드 → `code-mass-chain` \(N\)개 사슬의 모드와 분산 관계 |
 | 09 | `calc-gram-schmidt-c3` 복소 벡터의 그람-슈미트 → `code-gram-schmidt` 함수 내적으로 직교 다항식, 라이브러리와 대조 · `calc-best-approximation` 직선으로 하는 최소제곱 근사 → `code-projection-approximation` 차수를 올린 투영의 오차 |
 | 10 | `calc-euler-two-steps` 오일러법과 룽게-쿠타 한두 걸음 → `code-runge-kutta` 오차의 차수, 감쇠 강제 진자 · `calc-rk-pendulum`은 만들지 않아도 됩니다 |
@@ -42,14 +42,14 @@
 | 12 | `calc-legendre-recurrence` 점화식으로 \(P_2, P_3\)과 한 점의 값 → `code-legendre-gauss` 점화식, 영점, 가우스 구적 · `calc-dipole-expansion` 두 점전하의 다중극 전개 몇 항 → `code-multipole-expansion` 수렴 비 |
 | 13 | `calc-bessel-zero` 급수로 \(J_0\)의 첫 영점을 대략 → `code-bessel-zeros` 급수와 이분법으로 \(J_m\)의 영점 · `calc-hermite-recurrence` 에르미트 점화식과 규격화 → `code-oscillator-matrix` 사다리 행렬로 비조화 진동자 |
 | 14 | `calc-triangle-wave` 네 표본 또는 삼각파의 계수 몇 개 → `code-fourier-series` 임의 파형의 계수를 수치로, 깁스 튐과 계수 감소 |
-| 15 | `calc-dft-four` 네 점 이산 푸리에 변환 → `code-fft` DFT와 FFT를 직접 짜고 잡음 속 신호의 진동수 찾기 · `calc-gaussian-width` 폭의 곱 → `code-packet-width`는 선택 |
-| 16 | `calc-fd-eigenvalues` 구간을 셋 또는 넷으로 나눈 차분 행렬의 고유값 → `code-sturm-liouville-fd` 비균일 현, 가중 직교성 · `calc-shooting`은 선택 |
+| 15 | `calc-dft-four` 네 점 이산 푸리에 변환 → `code-fft` DFT와 FFT를 직접 짜고 잡음 속 신호의 진동수 찾기 · `calc-triangle-width` 삼각형 펄스의 폭의 곱 → `code-packet-width` |
+| 16 | `calc-fd-eigenvalues` 불균일한 줄을 세 토막으로 나눈 차분 행렬의 고유값 → `code-sturm-liouville-fd` 비균일 현, 가중 직교성 · `calc-shooting` 튀는 중성자를 걸음 1로 쏘기 → `code-shooting` |
 | 17 | `calc-laplace-relaxation` 내부 점 네 개의 라플라스 방정식 → `code-laplace-relaxation` 이완법을 급수 해와 비교 · `calc-heat-step` 확산 방정식의 차분 한두 걸음과 안정 조건 → `code-heat-equation` |
 | 18 | `calc-cr-check` 간단한 함수의 코시-리만과 도함수 → `code-complex-derivative` 방향마다 다른 차분, 해석 함수와 아닌 함수 · `calc-joukowski-points` 원의 몇 점을 주코프스키 사상으로 → `code-conformal-map` 각의 보존 |
-| 19 | `calc-residue-quartic` 유수로 실적분 하나 → `code-contour-integral` 윤곽 적분을 수치로 하고 유수를 읽기, 손으로 어려운 적분 · `calc-argument-count` 영점 세기 → `code-zero-counting`은 선택 |
-| 20 | `calc-green-two-loads` 줄의 그린 함수로 하중 두 개 → `code-green-matrix` 차분 행렬의 역행렬이 그린 함수임을 보고 임의 하중으로 · `calc-kk-lorentzian` 선택 |
+| 19 | `calc-residue-quartic` 유수로 실적분 하나 → `code-contour-integral` 윤곽 적분을 수치로 하고 유수를 읽기, 손으로 어려운 적분 · `calc-argument-count` 영점 세기 → `code-zero-counting` |
+| 20 | `calc-green-two-loads` 줄의 그린 함수로 하중 두 개 → `code-green-matrix` 차분 행렬의 역행렬이 그린 함수임을 보고 임의 하중으로 · `calc-kk-band` 네모난 흡수 띠의 주값 적분 → `code-kk-refraction` 유리와 색소의 굴절률 |
 | 21 | `calc-two-segment-path` 꺾인 경로 하나의 작용 또는 시간을 매개변수로 최소화 → `code-discrete-variation` 여러 마디로 최속 강하선이나 최소 작용 경로 |
-| 22 | `calc-inertia-rotation` 2계 텐서의 회전과 주축 → `code-tensor-transform` 불변량, 등방 텐서 · `calc-christoffel-sphere` 구면의 크리스토펠 기호 → `code-christoffel-geodesic` SymPy로 계량에서, 측지선 수치 적분 |
+| 22 | `calc-rotated-grains` 방향이 다른 세 결정의 평균 전도도 → `code-tensor-transform` 불변량, 등방 텐서 · `calc-christoffel-paraboloid` 그릇 면의 크리스토펠 기호 → `code-christoffel-geodesic` SymPy로 계량에서, 측지선 수치 적분 |
 
 ## 3. 확인
 
@@ -58,7 +58,11 @@
 - `/tmp/v/bin/python /tmp/calc/check.py NN`이 오류 없이 끝나야 합니다(태그, `id`, 참조, 코드 재실행, 지운 줄 0).
 - 손 계산의 모든 중간 숫자를 따로 검산합니다.
 
+- 여러 장을 한꺼번에 돌릴 때는 `OPENBLAS_NUM_THREADS=1`을 둡니다. 없으면 작은 행렬 계산이 몇 배 느려질 수 있습니다.
+
 ## 4. 상태
 
-`—` 아직 · `집필` · `검토` · `완료`
-
+- 22개 장 모두 집필(opus/high), 검토(opus/xhigh), 반영을 마쳤습니다(2027-01-02). 손 계산 41개, 코드 41개입니다. 10·14·21장은 한 쌍, 나머지는 두 쌍입니다.
+- 기존 본문에서 고친 곳은 하나입니다. 16.5절 "고유함수의 마디"에서 사격법의 영점이 들어오는 방향을 "왼쪽"에서 "오른쪽 끝"으로 바로잡았습니다.
+- 1.6절, 4.2절 등의 예전 코드(`pre`)는 번호 없는 본문 코드로 그대로 둡니다.
+- 점검 스크립트 `/tmp/calc/check.py`는 세션의 임시 파일이라 저장소에 없습니다.
