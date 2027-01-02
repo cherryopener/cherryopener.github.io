@@ -11,8 +11,9 @@
 ## 1. 지금 어디인가
 
 - **기획을 마쳤습니다**(2027-01-02). 만든 것은 `GUIDE.md`, `AGENTS.md`, 이 파일, 책 홈 `index.html`, `data/books.js`의 `frg` 항목(책 `status: "writing"`, 목차와 장별 `level`), 빈 장 `chapters/ch01.html`~`ch22.html`입니다.
-- **1·2·10·11장이 `draft`이고, 12·15장은 집필이 끝나 검토를 기다립니다**(2027-01-02). 검토 지시는 3절의 4번을 따릅니다.
-- 사용자(2027-01-02 22:44 한국 시간): Fable 주간 사용량 96%. Fable 한도에 걸리면 멈추고 사용자에게 알립니다.
+- **1·2·10·11장이 `draft`이고 main에 공개했습니다. 3·4장은 초고까지, 12·15장은 검토까지 끝났습니다**(2027-01-02). 네 장의 초고는 작업 브랜치에만 있습니다.
+- **Fable 한도에 걸려 멈췄습니다**(2027-01-02. 한국 시간 1월 9일 0시에 초기화). 사용자가 다시 시작하라고 하거나 모델을 바꾸라고 할 때까지 새 작업을 하지 않습니다.
+- **이어서 할 일**: (1) 12·15장 검토 반영. 보고서는 프로젝트 파일 `frg-reviews/ch12-report.md`, `ch15-report.md`이고, 치명 0, 중요 5와 6입니다. 정한 것은 GUIDE 11-1절에 있습니다. (2) 11장의 \(U_k(\phi)\)를 \(V_k(\phi)\)로 통일. (3) 3·4장 검토(fable/high)와 반영. 두 장의 지수 값과 정의가 맞는지도 봅니다. (4) 화면 점검(`frg-reviews/render.js`) 뒤 main에 공개. (5) 묶음 3.
 - 코드 점검은 `books/qft/codecheck.py`를 numpy·scipy·sympy·mpmath가 있는 Python으로 돌립니다.
 - 책 홈은 스크립트로 태그 짝과 링크 대상만 확인했습니다. 브라우저 렌더링(KaTeX, 375px, 다크 모드)은 메인 세션이 확인합니다.
 
@@ -64,10 +65,10 @@ GUIDE에는 그 자리에 "확인 필요", ☆, "문헌"으로 표시했습니�
 | 02 | 격자 모형과 상전이 | 1 | opus/xhigh | fable/high | draft |
 | 10 | 평균 유효 작용 Γ_k | 1 | fable/high | fable/xhigh | draft |
 | 11 | Wetterich 방정식 | 1 | fable/high | fable/xhigh | draft |
-| 03 | 평균장과 란다우 이론 | 2 | opus/xhigh | fable/high | — |
-| 04 | 임계 현상과 보편성 | 2 | opus/xhigh | fable/high | — |
-| 12 | 조절 함수 | 2 | fable/high | fable/xhigh | 집필 끝 |
-| 15 | 국소 퍼텐셜 근사 | 2 | fable/high | fable/xhigh | 집필 끝 |
+| 03 | 평균장과 란다우 이론 | 2 | opus/xhigh | fable/high | 집필 끝 |
+| 04 | 임계 현상과 보편성 | 2 | opus/xhigh | fable/high | 집필 끝 |
+| 12 | 조절 함수 | 2 | fable/high | fable/xhigh | 검토 끝 |
+| 15 | 국소 퍼텐셜 근사 | 2 | fable/high | fable/xhigh | 검토 끝 |
 | 05 | 장론으로서의 통계역학 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 06 | 윌슨의 재규격화군 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 13 | 손 계산에서 코드로 | 3 | fable/high | fable/xhigh | — |
