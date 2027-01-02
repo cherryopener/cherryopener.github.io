@@ -24,7 +24,7 @@
 ### 다음에 할 일
 
 1. 사용자가 읽고 지적하는 것을 고칩니다.
-2. 실험(`assets/sims/`) 자리: 7장(둘)과 17·19장에 `<!-- sim: … -->`가 남아 있습니다(GUIDE 7절).
+2. 실험 4개(`qft-effective-potential`, `qft-mexican-hat`, `qft-beta-shares`, `ising-correlation-length`)를 만들어 7·17·19장에 넣었습니다(2027-01-03). 남은 후보는 GUIDE 7절에 있습니다.
 3. 브라우저에서 코드 실행 단추를 한 번 눌러 봅니다(특히 2·14·19장).
 
 ### 사용자가 정할 것

@@ -4,6 +4,7 @@
    oscillator · coupled · orbit · lagrange · coriolis · waves · double-slit · efield · random-walk
    heat · ising · double-pendulum · lorenz3d · qm-packet · qm-spin
    partial-waves · euclidean-paths · lpa-flow
+   qft-effective-potential · qft-mexican-hat · qft-beta-shares · ising-correlation-length
    ========================================================================== */
 (function () {
   "use strict";
@@ -3562,4 +3563,385 @@
       const lp = S.loop((dt) => { st.t = Math.min(1, st.t + dt / 8); cK.set(st.t, false); if (st.t >= 1) stop(); move(); });
     },
   });
+
+  /* ######################################################################
+     양자장론 (대학원) 실험 — 시작
+     qft-effective-potential · qft-mexican-hat · qft-beta-shares · ising-correlation-length
+     식과 기호는 books/qft/chapters/ch07, ch17, ch19의 본문과 같다.
+     ###################################################################### */
+  const QFT = (() => {
+    const PI2 = Math.PI * Math.PI;
+    const num = (x, d) => { if (!isFinite(x)) return "—"; const s = x.toFixed(d); return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−"); };
+    const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+    const pow10 = (n) => "10" + String(Math.round(n)).replace(/./g, (c) => SUP[c]);
+    const sci = (x, d = 2) => { // 화면용 과학 표기
+      if (x === 0) return "0";
+      const a = Math.abs(x); if (a >= 1e-3 && a < 1e5) return num(x, a < 0.1 ? 5 : a < 10 ? 4 : 2);
+      let e = Math.floor(Math.log10(a)), m = x / Math.pow(10, e); if (Math.abs(Number(m.toFixed(d))) >= 10) { m /= 10; e++; }
+      return num(m, d) + "&nbsp;×&nbsp;10<sup>" + (e < 0 ? "−" : "") + Math.abs(e) + "</sup>";
+    };
+    // ---- 7장: 1루프 유효 퍼텐셜. ln φ = L로 받는다(φ가 e^(−500)이어도 셈할 수 있게) ----
+    // 질량 없는 이론 (eq-coleman-weinberg-massless): 1루프 항 / 트리. 눈금 M = 1
+    const ratio0 = (lam, L) => ((3 * lam) / (32 * PI2)) * (2 * L - 25 / 6);
+    const lnMin0 = (lam) => 0.5 * ((-32 * PI2) / (3 * lam) + 11 / 3); // eq-fake-minimum-location
+    // 질량이 있는 이론 (eq-one-loop-potential-massive): x = λφ²/2m², 대괄호 (1 + x)² ln(1 + x) − x − (3/2)x²
+    const brak = (x) => (x < 1e-2 ? (x * x * x) / 3 - x ** 4 / 12 + x ** 5 / 30 : (1 + x) ** 2 * Math.log1p(x) - x - 1.5 * x * x);
+    const ratioM = (lam, m2, L) => { // 트리 = (m⁴/λ)(x + x²/6)
+      const lx = Math.log(lam / (2 * m2)) + 2 * L, c = lam / (64 * PI2);
+      if (lx > 30) return 6 * c * (lx - 1.5); // x가 아주 크면 1/x를 버린다
+      if (lx < -30) return 0; // 비는 λx²/192π²쯤이라 0이다. x가 0이 되어 0/0이 나오지 않게 한다
+      const x = Math.exp(lx); return (c * brak(x)) / (x + (x * x) / 6);
+    };
+    // ---- 7장: O(N) 모형 (v = 1). eq-on-background-masses, eq-on-effective-potential-one-loop, eq-on-potential-slope ----
+    // mu2는 로그의 눈금의 제곱. 로그는 실수부만 쓴다
+    const masses = (lam, f) => [(lam * (3 * f * f - 1)) / 6, (lam * (f * f - 1)) / 6];
+    const t4 = (M2, mu2) => (M2 ? M2 * M2 * (Math.log(Math.abs(M2) / mu2) - 1.5) : 0);
+    const t2 = (M2, mu2) => (M2 ? M2 * (Math.log(Math.abs(M2) / mu2) - 1) : 0);
+    const potON = (lam, mu2, loop, f, N = 2) => { const [h, g] = masses(lam, f); return (lam * (f * f - 1) ** 2) / 24 + (loop ? (t4(h, mu2) + (N - 1) * t4(g, mu2)) / (64 * PI2) : 0); };
+    const slopeON = (lam, mu2, loop, f, N = 2) => { const [h, g] = masses(lam, f), one = loop ? (lam / (32 * PI2)) * (t2(h, mu2) + ((N - 1) / 3) * t2(g, mu2)) : 0; return { tree: g, one, sum: g + one }; }; // V′/φ
+    function vacON(lam, mu2, loop, N = 2) {
+      if (!loop) return 1;
+      let a = 0.9, b = 1.6; // V′/φ가 음수에서 양수로 바뀌는 자리
+      for (let i = 0; i < 80; i++) { const c = (a + b) / 2; slopeON(lam, mu2, true, c, N).sum < 0 ? (a = c) : (b = c); }
+      return (a + b) / 2;
+    }
+    // 두 성분의 함수 V(√(φ₁² + φ₂²))를 (f, 0)에서 그대로 두 번 수치 미분한다. dir 0: 지름, 1: 접선
+    function curvON(lam, mu2, loop, f, dir, N = 2) {
+      const h = 2e-4, V = (s) => potON(lam, mu2, loop, dir ? Math.hypot(f, s) : f + s, N);
+      return (-V(2 * h) + 16 * V(h) - 30 * V(0) + 16 * V(-h) - V(-2 * h)) / (12 * h * h);
+    }
+    // ---- 17장: eq-beta-share-vector-ghost, eq-matter-beta-contributions. 물질은 기본 표현(T = ½)의 디랙장과 복소 스칼라 ----
+    const shares = (N, nf, ns) => ({ vec: (10 / 3) * N, gh: N / 3, dir: (4 / 3) * nf * 0.5, sc: (1 / 3) * ns * 0.5, b0: (22 * N - 4 * nf - ns) / 6, six: 22 * N - 4 * nf - ns });
+    // ---- 19장: 2차원 이징 모형 (𝒥 = 1, a = 1) ----
+    const TC = 2 / Math.log(1 + Math.SQRT2);
+    const xiExact = (T) => (T > TC + 1e-9 ? 1 / (Math.log(1 / Math.tanh(1 / T)) - 2 / T) : Infinity); // ln coth K − 2K
+    // 스벤센-왕 덩어리 갱신. 나란한 이웃을 확률 1 − e^(−2K)로 잇고 덩어리마다 ½로 뒤집는다.
+    // 덩어리를 쓰면 ⟨s_x s_y⟩ = (x와 y가 같은 덩어리일 확률)이므로 스핀의 곱 대신 이것을 평균한다(흩어짐이 훨씬 작다)
+    function ising(L, T, seed) {
+      const n = L * L, s = new Int8Array(n).fill(1), par = new Int32Array(n), lab = new Int32Array(n), sg = new Int8Array(n), r = VZ.rng(seed), p = 1 - Math.exp(-2 / T), H = L >> 1;
+      const head = new Int32Array(n), next = new Int32Array(n), row = new Int32Array(n), cnt = new Int32Array(n);
+      const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+      const join = (i, j) => { const a = find(i), b = find(j); if (a !== b) a < b ? (par[b] = a) : (par[a] = b); };
+      let nc = 0;
+      function sweep() {
+        for (let i = 0; i < n; i++) par[i] = i;
+        for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) {
+          const i = y * L + x, a = y * L + ((x + 1) % L), b = ((y + 1) % L) * L + x;
+          if (s[i] === s[a] && r() < p) join(i, a);
+          if (s[i] === s[b] && r() < p) join(i, b);
+        }
+        nc = 0;
+        for (let i = 0; i < n; i++) { const q = find(i); if (q === i) { lab[i] = nc; sg[nc++] = r() < 0.5 ? 1 : -1; } else lab[i] = lab[q]; } // 뿌리는 덩어리의 가장 작은 번호라 먼저 나온다
+        for (let i = 0; i < n; i++) s[i] *= sg[lab[i]];
+      }
+      // G[r]: 축을 따라 r칸 떨어진 두 점의 상관, C[r]: 한 줄에 걸쳐 더한 상관. 가로와 세로를 평균해 더한다
+      function measure(G, C) {
+        const w = 1 / (2 * n);
+        if (G) for (let d = 0; d <= H; d++) {
+          let c = 0;
+          for (let y = 0; y < L; y++) { const o = y * L, o2 = ((y + d) % L) * L; for (let x = 0; x < L; x++) { const q = lab[o + x], x2 = x + d; if (q === lab[o + (x2 < L ? x2 : x2 - L)]) c++; if (q === lab[o2 + x]) c++; } }
+          G[d] += c * w;
+        }
+        for (let dir = 0; dir < 2; dir++) {
+          head.fill(-1, 0, nc); let e = 0;
+          for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) {
+            const q = lab[dir ? x * L + y : y * L + x], h = head[q];
+            if (h >= 0 && row[h] === y) cnt[h]++; else { row[e] = y; cnt[e] = 1; next[e] = h; head[q] = e++; }
+          }
+          for (let q = 0; q < nc; q++) for (let a = head[q]; a >= 0; a = next[a]) {
+            C[0] += cnt[a] * cnt[a] * w;
+            for (let b = next[a]; b >= 0; b = next[b]) { let d = row[a] - row[b]; if (d > H) d = L - d; C[d] += (2 * d === L ? 2 : 1) * cnt[a] * cnt[b] * w; } // 줄 쌍 (i, i ± d)의 평균
+          }
+        }
+      }
+      return { s, sweep, measure, H };
+    }
+    // C(r) ∝ cosh((L/2 − r)/ξ)이면 [C(r − 1) + C(r + 1)]/2C(r) = cosh(1/ξ)이다. r ≥ 2를 모아 비를 잡는다. 묶음마다 [분자, 분모]
+    const pair = (C, H) => { let a = 0, b = 0; for (let d = 2; d <= H; d++) { a += C[d - 1] + C[d < H ? d + 1 : H - 1]; b += 2 * C[d]; } return [a, b]; };
+    const xiOf = (a, b) => (a > b && b > 0 ? 1 / Math.acosh(a / b) : Infinity);
+    return { num, pow10, sci, ratio0, lnMin0, brak, ratioM, masses, potON, slopeON, vacON, curvON, shares, TC, xiExact, ising, pair, xiOf };
+  })();
+
+  /* ======================================================================
+     28. 1루프 유효 퍼텐셜과 믿을 수 없는 최소점 (양자장론 7장)
+     ====================================================================== */
+  Lab.register({
+    id: "qft-effective-potential", field: "phys", thumb: "curve", layout: "stack",
+    title: "1루프 유효 퍼텐셜 — 새 최소점은 믿을 수 있는가",
+    desc: "φ⁴ 이론의 1루프 퍼텐셜을 트리와 견줍니다. 보정이 트리의 절반을 넘어 1루프를 믿을 수 없는 구간을 띠로 칠하고, 질량 없는 이론의 새 최소점이 언제나 그 안에 있음을 봅니다.",
+    tags: ["양자장론", "유효 퍼텐셜", "콜먼-와인버그", "1루프"],
+    note: "해볼 것: 질량 없는 이론에서 λ를 0.1까지 줄여 봅니다. 새 최소점은 φ = e<sup>−524.5</sup>M까지 밀려나지만 (가)의 그림은 눈금의 숫자만 바뀔 뿐 그대로이고, 최소점은 여전히 띠 안에 있습니다. 질량이 있는 이론에는 새 최소점이 없고, m²을 아주 작게 하면 φ = 0에서 정한 λ로는 로그가 커져 띠가 가까이 다가옵니다. 띠는 1루프 항의 크기가 트리의 절반을 넘는 곳입니다(그림 7-5는 반대로 믿을 수 있는 쪽을 칠했습니다). 질량 없는 이론은 V″(0) = 0, V⁗(M) = λ로, 질량이 있는 이론은 V″(0) = m², V⁗(0) = λ로 정했으므로 두 λ는 같은 수가 아닙니다. φ의 단위는 앞의 이론에서 M이고, 뒤의 이론에서는 m² = 1일 때의 m입니다. m² &lt; 0이면 트리가 최소점에서 0이라 이 비를 쓸 수 없습니다. 그 경우는 다음 절의 실험이 다룹니다.",
+    mount(S) {
+      const LAM = [0.1, 0.2, 0.3, 0.6, 1, 2, 3, 5, 7, 10, 12, 15], LN10 = Math.LN10, { num, sci, pow10 } = QFT;
+      const st = { m: S.el.dataset.preset === "massive" ? "pos" : "zero", lam: S.el.dataset.preset === "massive" ? 0.6 : 10, lm: 0, phi: 2 };
+      const zero = () => st.m === "zero", m2 = () => Math.pow(10, st.lm);
+      const rat = (L) => (zero() ? QFT.ratio0(st.lam, L) : QFT.ratioM(st.lam, m2(), L));
+      // 비가 q가 되는 ln φ (둘 다 φ와 함께 커지는 함수)
+      const at = (q) => { let a = -2000, b = 2000; for (let i = 0; i < 70; i++) { const c = (a + b) / 2; rat(c) < q ? (a = c) : (b = c); } return (a + b) / 2; };
+      const tree = (p) => (zero() ? 0 : 0.5 * m2() * p * p) + (st.lam * p ** 4) / 24;
+      const [left, right] = S.split(2), O = { aspect: 0.8, minHeight: 260, maxHeight: 330 };
+      const c1 = S.canvas({ ...O, parent: left }, (ctx) => {
+        const P = VZ.palette(), hi = at(0.7) / LN10, hb = at(0.5) / LN10, band = VZ.alpha(P.warn, 0.16);
+        const base = zero() ? 0 : Math.log10(Math.sqrt((2 * m2()) / st.lam)), lo = zero() ? at(-1.3) / LN10 : base - 0.22 * (hi - base), lb = zero() ? at(-0.5) / LN10 : null;
+        const step = [1, 2, 5, 10, 20, 50, 100, 200].find((s) => (hi - lo) / s <= (S.view.clientWidth < 520 ? 4.5 : 6)) || 500, tk = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) tk.push(v);
+        const d = []; for (let i = 0; i <= 200; i++) { const x = lo + ((hi - lo) * i) / 200; d.push([x, 1 + rat(x * LN10)]); }
+        const px = Math.log10(st.phi), C = VZ.chart(ctx, null, { x: [lo, hi], y: [-0.45, 1.85], xLabel: "φ (로그 눈금)", title: "(가) 1루프까지의 퍼텐셜 ÷ 트리", margin: { r: 18 }, xTicks: tk, xFmt: pow10, yTicks: [0, 0.5, 1, 1.5],
+          bands: [{ x0: hb, x1: hi, color: band }].concat(zero() ? [{ x0: lo, x1: lb, color: band }] : []), hlines: [{ y: 0, color: P.axis, dash: [] }],
+          series: [{ data: [[lo, 1], [hi, 1]], color: P.dim, width: 1.8, dash: [7, 5] }, { data: d, color: P.accent, width: 2.6 }],
+          points: px >= lo && px <= hi ? [{ x: px, y: 1 + rat(Math.log(st.phi)), color: P.text, r: 4.5 }] : [] });
+        ctx.font = VZ.font(11.5, false, 600); ctx.textBaseline = "bottom";
+        if (zero()) {
+          const L = QFT.lnMin0(st.lam), x = C.X(L / LN10), y = C.Y(1 + rat(L)); ctx.fillStyle = P.accent2; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+          ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("새 최소점", x + 7, y + 5);
+        }
+        ctx.fillStyle = P.dim; ctx.font = VZ.font(11, false); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(zero() ? "못 믿는 띠" : "", C.box.x + 5, C.box.y + 4);
+        ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("못 믿는 띠", C.box.x + C.box.w - 4, C.box.y + C.box.h - 5);
+      });
+      const c2 = S.canvas({ ...O, parent: right }, (ctx) => {
+        const P = VZ.palette(), band = VZ.alpha(P.warn, 0.16), T = [], V = [];
+        if (zero()) { // u = φ/φ_*, 세로의 단위는 λ²φ_*⁴/256π²: V_eff = u⁴(ln u² − ½)
+          const u1 = 1.55, k = (32 * Math.PI ** 2) / (3 * st.lam), L = QFT.lnMin0(st.lam);
+          for (let i = 0; i <= 240; i++) { const u = (i * u1) / 240, t = k * u ** 4; T.push([u, t]); V.push([u, i ? t * (1 + rat(L + Math.log(u))) : 0]); }
+          const C = VZ.chart(ctx, null, { x: [0, u1], y: [-0.75, 1.25], xLabel: "φ ÷ 새 최소점의 φ", title: "(나) 새 최소점 둘레의 퍼텐셜", margin: { r: 18 }, bands: [{ x0: 0, x1: u1, color: band }], hlines: [{ y: 0, color: P.axis, dash: [] }], series: [{ data: T, color: P.dim, width: 1.8, dash: [7, 5] }, { data: V, color: P.accent, width: 2.6 }], points: [{ x: 1, y: -0.5, color: P.accent2, r: 5 }] });
+          ctx.fillStyle = P.dim; ctx.font = VZ.font(11, false); ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("모두 못 믿는 띠 안", C.box.x + C.box.w - 5, C.box.y + C.box.h - 5);
+        } else {
+          const p1 = 5, hb = Math.exp(Math.min(50, at(0.5)));
+          for (let i = 0; i <= 200; i++) { const p = (i * p1) / 200, t = tree(p); T.push([p, t]); V.push([p, i ? t * (1 + rat(Math.log(p))) : 0]); }
+          const C = VZ.chart(ctx, null, { x: [0, p1], y: [0, 1.12 * Math.max(T[200][1], Math.min(V[200][1], 1.6 * T[200][1]))], xLabel: "φ", title: "(나) 퍼텐셜", margin: { l: 50, r: 18 }, bands: hb < p1 ? [{ x0: hb, x1: p1, color: band }] : [], series: [{ data: V, color: P.accent, width: 3.4 }, { data: T, color: P.dim, width: 1.8, dash: [7, 5] }], points: [{ x: st.phi, y: tree(st.phi) * (1 + rat(Math.log(st.phi))), color: P.text, r: 4.5 }] });
+          if (hb < p1) { ctx.fillStyle = P.dim; ctx.font = VZ.font(11, false); ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("못 믿는 띠", C.box.x + C.box.w - 4, C.box.y + C.box.h - 5); }
+        }
+      });
+      S.legend([{ label: "1루프까지의 V<sub>eff</sub>", color: (P) => P.accent }, { label: "트리", color: (P) => P.dim, dash: true }, { label: "새 최소점", color: (P) => P.accent2, dot: true }, { label: "고른 φ", color: (P) => P.text, dot: true }, { label: "1루프를 믿을 수 없는 구간", color: (P) => VZ.alpha(P.warn, 0.5) }]);
+      const set = S.stats([{ k: "t", label: "고른 φ의 트리 값" }, { k: "v", label: "고른 φ의 V<sub>eff</sub>" }, { k: "r", label: "보정 ÷ 트리" }, { k: "s", label: "새 최소점 φ<sub>*</sub>" }, { k: "sr", label: "φ<sub>*</sub>에서 보정 ÷ 트리" }, { k: "ll", label: "φ<sub>*</sub>에서 λ ln(φ²/M²)" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(140px, 30%), 1fr))";
+      function draw() {
+        c1.redraw(); c2.redraw();
+        const t = tree(st.phi), r = rat(Math.log(st.phi));
+        set("t", sci(t)); set("v", Math.abs(t * (1 + r)) < 1e5 && Math.abs(t) >= 1e-3 ? num(t * (1 + r), 8 - Math.max(0, Math.ceil(Math.log10(t)))) : sci(t * (1 + r)));
+        set("r", num(100 * r, Math.abs(r) < 0.01 ? 3 : 1) + "%" + (Math.abs(r) > 0.5 ? " <small>띠&nbsp;안</small>" : "") + " <small>보정&nbsp;" + sci(t * r) + "</small>");
+        if (zero()) {
+          const L = QFT.lnMin0(st.lam);
+          set("s", L > -7 ? num(Math.exp(L), 4) + " M" : "e<sup>" + num(L, 1) + "</sup> M <small>=&nbsp;10<sup>" + num(L / LN10, 1) + "</sup>&nbsp;M</small>"); set("sr", num(rat(L), 4) + " <small>띠&nbsp;안</small>"); set("ll", num(2 * L * st.lam, 1));
+        } else { set("s", "없음 <small>φ&nbsp;=&nbsp;0뿐</small>"); set("sr", "—"); set("ll", "—"); }
+      }
+      S.seg({ label: "질량 항", options: [["zero", "m² = 0 (눈금 M)"], ["pos", "m² > 0"]], value: st.m, onChange: (v) => { st.m = v; vis(); draw(); } });
+      const cM = S.range({ label: "m²", min: -3, max: 1, step: 0.1, value: st.lm, fmt: (v) => { const x = Math.pow(10, v); return x.toFixed(x < 0.01 ? 4 : x < 0.1 ? 3 : 2); }, onInput: (v) => { st.lm = v; draw(); } });
+      S.range({ label: "결합 λ", min: 0, max: LAM.length - 1, step: 1, value: LAM.indexOf(st.lam), fmt: (i) => String(LAM[i]), onInput: (i) => { st.lam = LAM[i]; draw(); } });
+      S.range({ label: "고른 φ", min: 0.1, max: 5, step: 0.1, value: st.phi, fmt: (v) => v.toFixed(1), onInput: (v) => { st.phi = v; draw(); } });
+      const vis = () => { cM.el.closest(".ctrl").style.display = zero() ? "none" : ""; };
+      vis(); draw();
+    },
+  });
+
+  /* ======================================================================
+     29. O(2) 퍼텐셜과 골드스톤 방향 (양자장론 7장)
+     ====================================================================== */
+  Lab.register({
+    id: "qft-mexican-hat", field: "phys", thumb: "orbit", layout: "stack",
+    title: "O(2) 퍼텐셜 — 바닥의 원과 골드스톤 방향",
+    desc: "바닥의 원에 앉은 장을 지름 방향과 접선 방향으로 조금 밀어 두 진동수가 어디서 오는지 봅니다. 1루프 보정을 켜면 원의 반지름은 바뀌지만 접선 방향의 곡률은 최소점에서 0입니다.",
+    tags: ["양자장론", "자발적 대칭 깨짐", "골드스톤 정리", "유효 퍼텐셜"],
+    note: "해볼 것: k = 0에서 접선 방향은 밀어 놓은 자리에 그대로 있습니다. 바닥의 원을 따라가면 퍼텐셜이 늘지 않아 되돌리는 힘이 없기 때문입니다. 1루프를 켜고 λ를 12로 올리면 바닥의 원이 커지는데, 접선 곡률의 트리 몫과 1루프 몫이 정확히 지워져 합은 0입니다. 자리 f를 최소점에서 옮기면 지워지지 않습니다. 진동수는 ω² = k² + 곡률이고, 1루프에서는 곡률이 질량의 어림이므로(정확한 질량은 Γ<sup>(2)</sup>의 영점) 지름 방향의 ω도 어림입니다. 곡률은 두 성분의 함수 V<sub>eff</sub>(φ₁, φ₂)를 그대로 수치 미분한 것이라 0을 미리 넣지 않았습니다. 단위는 v = 1이고, 로그의 실수부만 씁니다. (가)의 점은 공간의 한 곳에서 본 장이며 미는 크기는 보이도록 키웠습니다.",
+    mount(S) {
+      const { num } = QFT, st = { loop: S.el.dataset.preset === "loop", lam: 0.6, mu: 1, k: 0, f: 1, t: 0 }, AMP = 0.2;
+      let q = {};
+      function compute() {
+        const mh2 = st.lam / 3, mu2 = st.mu * st.mu * mh2, a = [st.lam, mu2, st.loop], vac = QFT.vacON(...a), f = st.f * vac;
+        q = { mh2, a, vac, f, V0: QFT.potON(...a, vac), Vf: QFT.potON(...a, f), s: QFT.slopeON(...a, f), cr: QFT.curvON(...a, f, 0) / mh2, ct: QFT.curvON(...a, f, 1) / mh2 };
+        q.r0 = st.f === 1 ? q.cr : QFT.curvON(...a, vac, 0) / mh2; q.g0 = st.f === 1 ? q.ct : QFT.curvON(...a, vac, 1) / mh2;
+        q.wh = Math.sqrt(st.k ** 2 + q.r0); q.wg = Math.sqrt(Math.max(0, st.k ** 2 + (Math.abs(q.g0) < 1e-6 ? 0 : q.g0)));
+      }
+      const unit = () => st.lam / 24, pot = (x) => QFT.potON(...q.a, x); // 세로 단위 λv⁴/24
+      const [left, right] = S.split(2), O = { aspect: 0.82, minHeight: 270, maxHeight: 340 };
+      const c1 = S.canvas({ ...O, parent: left }, (ctx, w, h) => {
+        const P = VZ.palette(), cx = w / 2, cy = h / 2 + 10, R = Math.min(w / 2 - 14, h / 2 - 24), X = 1.62, k = R / X, bg = VZ.parse(P.bg), hi = VZ.parse(P.accent);
+        // 회전 대칭이므로 바깥부터 원을 겹쳐 칠한다. 낮을수록 진하다
+        for (let i = 64; i > 0; i--) { const r = (i * X) / 64, z = VZ.clamp((pot(r) - q.V0) / unit(), 0, 2.2), t = 0.5 * Math.exp(-2.2 * z); ctx.fillStyle = `rgb(${bg.map((v, j) => Math.round(v + (hi[j] - v) * t)).join(",")})`; ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = P.axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+        const ring = (r, col, lw, dash) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, 7); ctx.stroke(); ctx.setLineDash([]); };
+        if (st.loop) ring(1, P.dim, 1.6, [6, 5]);
+        ring(q.vac, P.text, 2, []);
+        ctx.lineWidth = 2.4; ctx.strokeStyle = ctx.fillStyle = P.accent; const y0 = cy; VZ.arrow(ctx, cx + q.vac * k, y0, cx + (q.vac + 0.42) * k, y0, 8);
+        ctx.strokeStyle = ctx.fillStyle = P.accent2; VZ.arrow(ctx, cx + q.vac * k, y0, cx + q.vac * k, y0 - 0.5 * k, 8);
+        if (st.f !== 1) { ctx.strokeStyle = P.warn; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(cx + q.f * k, cy, 6, 0, 7); ctx.stroke(); }
+        // 공간의 한 곳에서 본 장: 지름 방향 a cos ω_h t, 접선 방향 a cos ω_G t
+        const r = q.vac + AMP * Math.cos(q.wh * st.t), th = (AMP * Math.cos(q.wg * st.t)) / q.vac; ctx.fillStyle = P.text; ctx.strokeStyle = P.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + r * k * Math.cos(th), cy - r * k * Math.sin(th), 6, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = P.text; ctx.font = VZ.font(12.5, false, 700); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("(가) 위에서 본 퍼텐셜", 10, 4);
+        ctx.fillStyle = P.dim; ctx.font = VZ.font(12, false); ctx.textAlign = "right"; ctx.fillText("φ₁", cx + R - 2, cy + 5); ctx.textAlign = "left"; ctx.fillText("φ₂", cx + 6, cy - R + 2);
+      });
+      const c2 = S.canvas({ ...O, parent: right }, (ctx) => {
+        const P = VZ.palette(), u = unit(), a = [], b = [];
+        for (let i = -80; i <= 80; i++) { const s = (i * 0.6) / 80; a.push([s, (pot(q.f + s) - q.Vf) / u]); b.push([s, (pot(Math.hypot(q.f, s)) - q.Vf) / u]); }
+        VZ.chart(ctx, null, { x: [-0.6, 0.6], y: [-0.5, 1.5], xLabel: "벗어난 거리 (단위 v)", title: "(나) 늘어난 퍼텐셜 (단위 λv⁴/24)", margin: { r: 16 }, xTicks: [-0.4, 0, 0.4], yTicks: [-0.5, 0, 0.5, 1, 1.5], hlines: [{ y: 0, color: P.axis, dash: [] }], series: [{ data: a, color: P.accent, width: 2.4 }, { data: b, color: P.accent2, width: 2.6 }], points: [{ x: 0, y: 0, color: st.f === 1 ? P.text : P.warn, r: 4.5 }] });
+      });
+      const TW = 20;
+      const c3 = S.canvas({ aspect: 0.26, minHeight: 180, maxHeight: 220 }, (ctx) => {
+        const P = VZ.palette(), A = [], B = [], t1 = Math.max(TW, st.t), t0 = t1 - TW;
+        for (let i = 0; i <= 300; i++) { const t = t0 + (i * (Math.min(t1, Math.max(st.t, 0.01)) - t0)) / 300; A.push([t, Math.cos(q.wh * t)]); B.push([t, Math.cos(q.wg * t)]); }
+        VZ.chart(ctx, null, { x: [t0, t1], y: [-1.25, 1.25], xLabel: "시간 (단위: h의 질량의 역수)", title: "(다) 최소점 둘레의 작은 진동", margin: { r: 16 }, yTicks: [-1, 0, 1], hlines: [{ y: 0, color: P.axis, dash: [] }], series: [{ data: A, color: P.accent, width: 2.2 }, { data: B, color: P.accent2, width: 2.6 }], points: [{ x: st.t, y: Math.cos(q.wh * st.t), color: P.accent, r: 4 }, { x: st.t, y: Math.cos(q.wg * st.t), color: P.accent2, r: 4 }] });
+      });
+      S.legend([{ label: "지름 방향 h", color: (P) => P.accent }, { label: "접선 방향 π (골드스톤)", color: (P) => P.accent2 }, { label: "바닥의 원", color: (P) => P.text }, { label: "트리의 원 φ = v", color: (P) => P.dim, dash: true }, { label: "옮긴 자리 f", color: (P) => P.warn, dot: true }]);
+      const set = S.stats([{ k: "v", label: "바닥의 반지름 φ<sub>*</sub>/v" }, { k: "m", label: "m<sub>h</sub>² = λv²/3" }, { k: "cr", label: "f에서 지름 곡률 ÷ m<sub>h</sub>²" }, { k: "ct", label: "f에서 접선 곡률 ÷ m<sub>h</sub>²" }, { k: "g", label: "접선: 트리의 몫 M<sub>G</sub>² ÷ m<sub>h</sub>²" }, { k: "o", label: "접선: 1루프의 몫 ÷ m<sub>h</sub>²" }, { k: "wh", label: "지름 방향의 ω ÷ m<sub>h</sub>" }, { k: "wg", label: "접선 방향의 ω ÷ m<sub>h</sub>" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(140px, 22%), 1fr))";
+      function draw() { c1.redraw(); c2.redraw(); c3.redraw(); }
+      function all() {
+        compute(); draw();
+        set("v", num(q.vac, 6)); set("m", num(q.mh2, 3) + " v²"); set("cr", num(q.cr, 5)); set("ct", num(q.ct, 7)); set("g", num(q.s.tree / q.mh2, 7)); set("o", num(q.s.one / q.mh2, 7));
+        set("wh", num(q.wh, 4) + " <small>√(k²&nbsp;+&nbsp;지름&nbsp;곡률)</small>"); set("wg", num(q.wg, 4) + (st.k ? " <small>=&nbsp;k</small>" : " <small>되돌리는&nbsp;힘&nbsp;없음</small>"));
+      }
+      S.seg({ label: "퍼텐셜", options: [["0", "트리"], ["1", "1루프까지"]], value: st.loop ? "1" : "0", onChange: (v) => { st.loop = v === "1"; vis(); all(); } });
+      S.range({ label: "결합 λ", min: 0.2, max: 12, step: 0.2, value: st.lam, fmt: (v) => v.toFixed(1), onInput: (v) => { st.lam = v; all(); } });
+      const cMu = S.range({ label: "<i style=\"font-style:normal\">로그의 눈금 μ/m<sub>h</sub></i>", min: 0.7, max: 2, step: 0.05, value: st.mu, fmt: (v) => v.toFixed(2), onInput: (v) => { st.mu = v; all(); } });
+      S.range({ label: "<i style=\"font-style:normal\">파수 k/m<sub>h</sub> (진동의 모양)</i>", min: 0, max: 2, step: 0.1, value: st.k, fmt: (v) => v.toFixed(1), onInput: (v) => { st.k = v; st.t = 0; all(); } });
+      const cF = S.range({ label: "<i style=\"font-style:normal\">곡률을 재는 자리 f/φ<sub>*</sub></i>", min: 0.7, max: 1.3, step: 0.01, value: 1, fmt: (v) => v.toFixed(2), onInput: (v) => { st.f = v; all(); } });
+      const play = S.button("멈춤", () => { play.textContent = lp.toggle() ? "멈춤" : "재생"; }, { primary: true });
+      S.button("f를 최소점으로", () => cF.set(1)); S.button("다시 밀기", () => { st.t = 0; draw(); });
+      const vis = () => { cMu.el.closest(".ctrl").style.display = st.loop ? "" : "none"; };
+      vis(); all();
+      const lp = S.loop((dt) => { st.t += 2.2 * dt; c1.redraw(); c3.redraw(); });
+    },
+  });
+
+  /* ======================================================================
+     30. 양-밀스 β 함수의 몫 (양자장론 17장)
+     ====================================================================== */
+  Lab.register({
+    id: "qft-beta-shares", field: "phys", thumb: "bars", layout: "stack",
+    title: "β 함수의 몫 — 누가 결합을 줄이고 누가 키우는가",
+    desc: "SU(N) 게이지 이론의 b₀를 벡터, 유령, 페르미온, 스칼라의 몫으로 쌓고, b₀의 부호에 따라 결합이 어느 쪽으로 흐르는지 봅니다.",
+    tags: ["양자장론", "게이지 이론", "점근적 자유", "β 함수"],
+    note: "해볼 것: SU(3)에서 n<sub>f</sub>를 16에서 17로 올리면 b₀의 부호가 바뀌고, (다)의 곡선이 오른쪽으로 갈수록 커지는 쪽으로 뒤집힙니다. 물질은 모두 기본 표현(T = ½)에 있고, n<sub>f</sub>는 디랙장, n<sub>s</sub>는 복소 스칼라의 수입니다. 디랙장 하나는 바일장 둘과 같으므로 약한 SU(2)의 바일 이중항 12개는 n<sub>f</sub> = 6으로 적었습니다. β = −b₀g³/16π²이고, 결합은 α = g²/4π로 그립니다. (다)는 μ = m<sub>Z</sub> = 91.19 GeV의 값에서 출발한 1루프 식이며 모든 눈금에서 장의 수가 같다고 놓았습니다. 실제로는 무거운 입자의 질량을 지날 때 장의 수가 바뀝니다. α가 1에 가까워지면 1루프를 믿을 수 없고, 곡선이 끝나는 자리의 극은 그 경고로 읽습니다.",
+    mount(S) {
+      const { num, pow10 } = QFT, MZ = 91.19, PRE = { qcd: [3, 6, 0, 0.118], weak: [2, 6, 1, 1 / 29.589] }, p0 = PRE[S.el.dataset.preset] || PRE.qcd, st = { N: p0[0], nf: p0[1], ns: p0[2], a0: p0[3], lmu: 3 };
+      const frac = (six) => { let a = Math.abs(six), b = 6; for (const d of [2, 3]) if (a % d === 0 && b % d === 0) { a /= d; b /= d; } return (six < 0 ? "−" : "") + (b === 1 ? a : a + "/" + b); };
+      const inv = (b0, lm) => 1 / st.a0 + (b0 / (2 * Math.PI)) * (lm * Math.LN10 - Math.log(MZ)); // 1/α는 ln μ의 일차식
+      const COL = (P) => ({ vec: P.accent, gh: VZ.mix(P.accent, P.bg, 0.45), dir: P.accent2, sc: P.warn });
+      let q = {};
+      const c1 = S.canvas({ height: 150 }, (ctx, w) => {
+        const P = VZ.palette(), C = COL(P), R = q.vec + q.gh, L = q.dir + q.sc, x0 = 14, x1 = w - 14, lo = -Math.max(L, 0.3 * R) * 1.06, hi = R * 1.1, X = (v) => x0 + ((v - lo) / (hi - lo)) * (x1 - x0);
+        ctx.fillStyle = P.text; ctx.font = VZ.font(12.5, false, 700); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("(가) b₀의 몫", x0, 5);
+        const y = 52, bh = 34, y2 = 108, seg = (a, b, col, s) => { const l = X(Math.min(a, b)), r = X(Math.max(a, b)); if (r - l < 0.3) return; ctx.fillStyle = col; ctx.fillRect(l, y, Math.max(1, r - l - 1), bh); ctx.font = VZ.font(12, true, 600); if (ctx.measureText(s).width + 8 < r - l) { const [cr, cg, cb] = VZ.parse(col); ctx.fillStyle = 0.3 * cr + 0.59 * cg + 0.11 * cb > 140 ? "#111" : "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s, (l + r) / 2, y + bh / 2 + 1); } };
+        seg(0, q.vec, C.vec, frac(20 * st.N)); seg(q.vec, R, C.gh, frac(2 * st.N)); seg(0, -q.dir, C.dir, frac(4 * st.nf)); seg(-q.dir, -L, C.sc, frac(st.ns));
+        ctx.fillStyle = P.dim; ctx.font = VZ.font(11.5, false); ctx.textBaseline = "bottom"; ctx.textAlign = "left"; ctx.fillText(w - X(0) > 110 ? "결합을 줄인다 →" : "줄인다 →", X(0) + 6, y - 6); ctx.textAlign = "right"; if (X(0) - x0 > 90) ctx.fillText("← 키운다", X(0) - 6, y - 6);
+        // 합
+        const c = q.b0 > 0 ? P.ok : q.b0 < 0 ? P.bad : P.dim, xe = X(q.b0); ctx.fillStyle = c; ctx.fillRect(Math.min(X(0), xe), y2, Math.max(1.5, Math.abs(xe - X(0))), 14);
+        ctx.fillStyle = P.text; ctx.font = VZ.font(13, false, 700); ctx.textAlign = xe > w * 0.6 ? "right" : "left"; ctx.textBaseline = "top"; ctx.fillText("합 b₀ = " + frac(q.six), ctx.textAlign === "right" ? xe : Math.max(x0, Math.min(X(0), xe)), y2 + 20);
+        ctx.strokeStyle = P.text; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(X(0), y - 18); ctx.lineTo(X(0), y2 + 16); ctx.stroke();
+      });
+      const [left, right] = S.split(2), O = { aspect: 0.72, minHeight: 240, maxHeight: 300 };
+      const c2 = S.canvas({ ...O, parent: left }, (ctx) => {
+        const P = VZ.palette(), f = (n) => (22 * st.N - 4 * n - st.ns) / 6, z = q.nc, y1 = f(0) * 1.12, y0 = Math.min(-3, f(36) * 1.1);
+        const C = VZ.chart(ctx, null, { x: [0, 37], y: [y0, y1], xLabel: "디랙장의 수", title: "(나) 디랙장의 수와 b₀", margin: { r: 16 }, xTicks: [0, 6, 12, 18, 24, 30, 36], hbands: [{ y0, y1: 0, color: VZ.alpha(P.bad, 0.1) }], hlines: [{ y: 0, color: P.axis, dash: [] }], series: [{ data: [[0, f(0)], [36, f(36)]], color: P.accent, width: 2.4 }], points: [{ x: st.nf, y: q.b0, color: P.text, r: 5 }] });
+        ctx.fillStyle = P.dim; ctx.font = VZ.font(11.5, false); ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText("점근적 자유가 없다", C.box.x + 6, C.box.y + C.box.h - 5);
+        if (z > 0 && z < 36) { ctx.strokeStyle = P.bad; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(C.X(z), C.Y(0), 5.5, 0, 7); ctx.stroke(); ctx.fillStyle = P.text; ctx.font = VZ.font(12, false, 600); const rt = C.X(z) > C.box.x + C.box.w - 80; ctx.textAlign = rt ? "right" : "left"; ctx.fillText(num(z, z % 1 ? (z * 2) % 1 ? 2 : 1 : 0) + "개에서 0", rt ? C.box.x + C.box.w : C.X(z) + 6, C.Y(0) - (rt ? 36 : 9)); }
+      });
+      const c3 = S.canvas({ ...O, parent: right }, (ctx) => {
+        const P = VZ.palette(), d = [], top = Math.max(0.4, 1.6 * st.a0), i0 = inv(q.b0, st.lmu);
+        for (let i = 0; i <= 500; i++) { const l = (i * 6) / 500, v = inv(q.b0, l); d.push([l, v > 0 ? 1 / v : NaN]); }
+        const lp = Math.log10(MZ) - (2 * Math.PI) / (q.b0 * st.a0 * Math.LN10), inside = isFinite(lp) && lp > 0 && lp < 6;
+        const C = VZ.chart(ctx, null, { x: [-0.08, 6.08], y: [0, top], xLabel: "눈금 μ (GeV, 로그 눈금)", title: "(다) 결합의 흐름 α(μ)", margin: { r: 18 }, xTicks: [0, 1, 2, 3, 4, 5, 6], xFmt: pow10, bands: inside ? [q.b0 > 0 ? { x0: 0, x1: lp, color: VZ.alpha(P.bad, 0.12) } : { x0: lp, x1: 6, color: VZ.alpha(P.bad, 0.12) }] : [], vlines: inside ? [{ x: lp, color: P.bad }] : [], series: [{ data: [[0, st.a0], [6, st.a0]], color: P.dim, width: 1.4, dash: [5, 5] }, { data: d, color: P.accent, width: 2.6 }], points: [{ x: Math.log10(MZ), y: st.a0, color: P.accent2, r: 4.5 }].concat(i0 > 0 && 1 / i0 < top ? [{ x: st.lmu, y: 1 / i0, color: P.text, r: 5 }] : []) });
+        ctx.fillStyle = P.accent2; ctx.font = VZ.font(11.5, false, 600); ctx.textAlign = "left"; ctx.textBaseline = q.b0 < 0 ? "top" : "bottom"; ctx.fillText("Z의 질량", C.X(Math.log10(MZ)) + 7, C.Y(st.a0) + (q.b0 < 0 ? 6 : -5));
+      });
+      S.legend([{ label: "벡터 10N/3", color: (P) => COL(P).vec }, { label: "유령 N/3", color: (P) => COL(P).gh }, { label: "디랙장 −2n<sub>f</sub>/3", color: (P) => COL(P).dir }, { label: "복소 스칼라 −n<sub>s</sub>/6", color: (P) => COL(P).sc }]);
+      const set = S.stats([{ k: "b", label: "b₀ = −16π²β/g³" }, { k: "g", label: "벡터 + 유령 = 11N/3" }, { k: "m", label: "물질의 몫" }, { k: "c", label: "점근적 자유의 한계" }, { k: "a", label: "α(μ)" }, { k: "i", label: "1/α(μ)" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(140px, 30%), 1fr))";
+      function all() {
+        q = QFT.shares(st.N, st.nf, st.ns); q.nc = (22 * st.N - st.ns) / 4;
+        c1.redraw(); c2.redraw(); c3.redraw();
+        const v = inv(q.b0, st.lmu);
+        set("b", frac(q.six) + (q.six % 6 ? " <small>=&nbsp;" + num(q.b0, 3) + "</small>" : "")); set("g", frac(22 * st.N)); set("m", frac(-4 * st.nf - st.ns) + (st.ns ? " <small>=&nbsp;−" + frac(4 * st.nf) + "&nbsp;−&nbsp;" + frac(st.ns) + "</small>" : ""));
+        set("c", "n<sub>f</sub> ≤ " + (Math.ceil(q.nc) - 1) + " <small>" + (q.b0 > 0 ? "자유롭다" : q.b0 < 0 ? "잃었다" : "b₀&nbsp;=&nbsp;0,&nbsp;흐르지&nbsp;않음") + "</small>");
+        set("a", v > 0 ? num(1 / v, 4) : "극 너머"); set("i", v > 0 ? num(v, 3) : "—");
+      }
+      const cN = S.range({ label: "색의 수 N", min: 2, max: 6, step: 1, value: st.N, fmt: (v) => "SU(" + v + ")", onInput: (v) => { st.N = v; all(); } });
+      const cf = S.range({ label: "<i style=\"font-style:normal\">디랙장의 수 n<sub>f</sub></i>", min: 0, max: 36, step: 1, value: st.nf, onInput: (v) => { st.nf = v; all(); } });
+      const cs = S.range({ label: "<i style=\"font-style:normal\">복소 스칼라의 수 n<sub>s</sub></i>", min: 0, max: 24, step: 1, value: st.ns, onInput: (v) => { st.ns = v; all(); } });
+      const ca = S.range({ label: "<i style=\"font-style:normal\">출발 값 α(m<sub>Z</sub>)</i>", min: 0.01, max: 0.3, step: 0.001, value: st.a0, fmt: (v) => (Math.abs(v - st.a0) < 6e-4 ? st.a0 : v).toFixed(4), onInput: (v) => { st.a0 = v; all(); } });
+      S.range({ label: "눈금 μ", min: 0, max: 6, step: 0.1, value: st.lmu, fmt: (v) => { const m = Math.pow(10, v); return m < 1000 ? m.toFixed(m < 10 ? 1 : 0) + " GeV" : (m / 1000).toFixed(m < 1e4 ? 1 : 0) + " TeV"; }, onInput: (v) => { st.lmu = v; all(); } });
+      const go = (n) => () => { [st.N, st.nf, st.ns, st.a0] = PRE[n]; cN.set(st.N, false); cf.set(st.nf, false); cs.set(st.ns, false); ca.set(st.a0, false); all(); };
+      S.button("강한 SU(3)", go("qcd")); S.button("약한 SU(2)", go("weak"));
+      all();
+    },
+  });
+
+  /* ======================================================================
+     31. 이징 모형의 상관 길이 (양자장론 19장)
+     ====================================================================== */
+  Lab.register({
+    id: "ising-correlation-length", field: "phys", thumb: "grid", layout: "stack",
+    title: "이징 모형의 상관 길이 — 임계점에 다가가기",
+    desc: "2차원 이징 모형의 배치를 온도에 맞추어 뽑고, 거기서 잰 상관 길이를 정확한 식과 견줍니다. 임계점에 가까워지면 상관 길이가 상자보다 길어집니다.",
+    tags: ["양자장론", "통계역학", "몬테카를로", "상관 길이", "임계 현상"],
+    note: "해볼 것: T를 4, 3, 2.5, 2.3으로 내리면 정확한 ξ가 1.10, 2.14, 5.96, 42.2칸으로 길어지고 (나)의 직선이 눕습니다. T = 2.3에서 상자의 크기를 바꾸어 봅니다. 상자가 ξ의 몇 배가 되지 않으면 잰 값은 정확한 값보다 짧습니다. 계산이 틀린 것이 아니라, 둘레를 이은 작은 상자가 정말로 다른 값을 가지기 때문입니다. (나)의 채운 점은 한 줄에 걸쳐 더한 상관으로, 질량을 읽을 때 쓰는 공간으로 적분한 상관과 같은 것입니다. 빈 점은 축을 따라 떨어진 두 점의 상관이고, 지수 앞의 인자 때문에 가까이서 더 빨리 줄어듭니다. 둘레를 이었으므로 양쪽에서 오는 지수 둘을 더한 꼴 cosh((L/2 − r)/ξ)로 ξ를 읽었습니다. 배치는 나란한 이웃을 확률 1 − e<sup>−2K</sup>로 이은 덩어리를 통째로 뒤집는 방법(스벤센-왕)으로 바꾸므로 임계점 근처에서도 금방 평형에 이릅니다. 처음 200번은 버립니다. 난수의 씨앗이 정해져 있어 같은 온도와 크기에서는 늘 같은 결과로 끝납니다. ±는 표준 오차 하나입니다.",
+    mount(S) {
+      const { num, TC, xiExact } = QFT, BURN = 200, GOAL = 2000, NB = 25, st = { T: 2.5, L: 64, seed: 19 };
+      let sm, burn, n, G, C, cur, bins, shown, since = 0, res = { xi: NaN, err: NaN }, timer = 0;
+      function restart() {
+        sm = QFT.ising(st.L, st.T, st.seed); burn = BURN; n = 0; G = new Float64Array(sm.H + 1); C = new Float64Array(sm.H + 1); cur = new Float64Array(sm.H + 1); bins = []; since = 0; res = { xi: NaN, err: NaN };
+        for (let i = 0; i < 5; i++) { sm.sweep(); burn--; }
+        shown = Int8Array.from(sm.s); refresh();
+      }
+      function one() {
+        sm.sweep();
+        if (burn > 0) { burn--; return; }
+        sm.measure(n % 4 ? null : G, cur); n++; // 두 점의 상관은 셈이 길어 네 번에 한 번만 잰다
+        if (n % NB === 0) { bins.push(QFT.pair(cur, sm.H)); for (let i = 0; i <= sm.H; i++) { C[i] += cur[i]; cur[i] = 0; } }
+      }
+      function estimate() { // 묶음 하나씩 빼며 오차를 잰다
+        if (bins.length < 4 || st.T <= TC) return { xi: NaN, err: NaN };
+        let a = 0, b = 0; bins.forEach((q) => { a += q[0]; b += q[1]; });
+        const m = bins.length, v = bins.map((q) => QFT.xiOf(a - q[0], b - q[1])), av = VZ.mean(v);
+        return { xi: QFT.xiOf(a, b), err: Math.sqrt(((m - 1) / m) * v.reduce((s, x) => s + (x - av) ** 2, 0)) };
+      }
+      const [left, right] = S.split(2), O = { aspect: 0.95, minHeight: 300, maxHeight: 380 };
+      const c1 = S.canvas({ ...O, parent: left }, (ctx, w, h) => {
+        const P = VZ.palette(), L = st.L, px = Math.floor((Math.min(w - 20, h - 64) * 2) / L) / 2, sz = px * L, x0 = Math.round((w - sz) / 2), y0 = 26, xi = xiExact(st.T);
+        ctx.fillStyle = P.text; ctx.font = VZ.font(12.5, false, 700); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("(가) 지금의 배치", x0, 5);
+        VZ.field(ctx, x0, y0, sz, sz, L, L, (i, j) => shown[j * L + i], ((up, dn) => (v) => (v > 0 ? up : dn))(VZ.parse(P.accent), VZ.parse(P.elev)), false);
+        ctx.strokeStyle = P.border; ctx.lineWidth = 1; ctx.strokeRect(x0 - 0.5, y0 - 0.5, sz + 1, sz + 1);
+        const by = y0 + sz + 12, len = Math.min(sz, xi * px), over = xi > L; ctx.strokeStyle = ctx.fillStyle = P.accent2; ctx.lineWidth = 3;
+        if (isFinite(xi)) { ctx.beginPath(); ctx.moveTo(x0, by); ctx.lineTo(x0 + len, by); ctx.stroke(); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, by - 5); ctx.lineTo(x0, by + 5); if (!over) { ctx.moveTo(x0 + len, by - 5); ctx.lineTo(x0 + len, by + 5); } ctx.stroke(); }
+        ctx.fillStyle = P.text; ctx.font = VZ.font(12, false); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(isFinite(xi) ? "정확한 ξ = " + num(xi, xi < 10 ? 2 : 1) + "칸" + (over ? " (상자보다 길다)" : "") : "임계점 아래: 한쪽으로 쏠린다", x0, by + 7);
+      });
+      const c2 = S.canvas({ ...O, parent: right }, (ctx) => {
+        const P = VZ.palette(), H = sm.H, xi = xiExact(st.T), has = n >= NB, xm = Math.max(6, Math.min(H, isFinite(xi) ? Math.ceil(8 * xi) : H));
+        const ex = []; if (isFinite(xi)) for (let i = 0; i <= 120; i++) { const r = (i * xm) / 120, e = (x) => Math.exp(-x / xi); ex.push([r, (e(r) + e(st.L - r)) / (1 + e(st.L))]); } // cosh((L/2 − r)/ξ)/cosh(L/2ξ)
+        const a = has ? Array.from(C, (v, r) => [r, v / C[0]]).slice(0, xm + 1) : [], b = has ? Array.from(G, (v, r) => [r, v / G[0]]).slice(0, xm + 1) : [], lows = ex.concat(a, b).map((v) => v[1]).filter((v) => v > 0);
+        const y0 = VZ.clamp(Math.pow(10, Math.floor(Math.log10(Math.min(0.2, ...lows) * 1.02))), 1e-4, 0.1);
+        const Ch = VZ.chart(ctx, null, { x: [0, xm], y: [y0, 1.3], logY: true, xLabel: "떨어진 거리 r (칸)", title: "(나) 상관 함수 (로그 눈금, r = 0에서 1)", margin: { l: 50, r: 16 }, xTicks: xm <= 10 ? [0, 2, 4, 6, 8, 10].filter((v) => v <= xm) : null, yFmt: (v) => (v === 1 ? "1" : QFT.pow10(Math.log10(v))), series: [{ data: ex, color: P.accent2, width: 2.2 }] });
+        ctx.save(); ctx.beginPath(); ctx.rect(Ch.box.x - 5, Ch.box.y - 4, Ch.box.w + 10, Ch.box.h + 4); ctx.clip();
+        const rad = xm > 40 ? 2.4 : 3.6; b.forEach(([r, v]) => { if (v > y0) { ctx.strokeStyle = P.dim; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(Ch.X(r), Ch.Y(v), rad, 0, 7); ctx.stroke(); } });
+        a.forEach(([r, v]) => { if (v > y0) { ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(Ch.X(r), Ch.Y(v), rad, 0, 7); ctx.fill(); } });
+        ctx.restore();
+        if (!has) { ctx.fillStyle = P.dim; ctx.font = VZ.font(12, false); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("평형에 이를 때까지 버리는 중…", Ch.box.x + Ch.box.w / 2, Ch.box.y + Ch.box.h / 2); }
+      });
+      S.legend([{ label: "위를 향한 스핀", color: (P) => P.accent }, { label: "한 줄에 걸쳐 더한 상관", color: (P) => P.accent, dot: true }, { label: "축을 따라 잰 두 점의 상관", color: (P) => P.dim, dot: true }, { label: "정확한 ξ로 그은 선", color: (P) => P.accent2 }]);
+      const set = S.stats([{ k: "t", label: "T/T<sub>c</sub>" }, { k: "x", label: "정확한 ξ/a" }, { k: "m", label: "재어 얻은 ξ/a" }, { k: "am", label: "질량 am = a/ξ" }, { k: "l", label: "상자 ÷ 상관 길이" }, { k: "n", label: "잰 배치의 수" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(140px, 30%), 1fr))";
+      function refresh() {
+        const xi = xiExact(st.T), q = st.L / xi; res = estimate();
+        set("t", num(st.T / TC, 3)); set("x", isFinite(xi) ? num(xi, xi < 10 ? 2 : 1) : "— <small>식은&nbsp;T&nbsp;&gt;&nbsp;T<sub>c</sub>에서만</small>");
+        set("m", isFinite(res.xi) ? num(res.xi, res.xi < 10 ? 3 : 2) + " <small>±&nbsp;" + num(res.err, res.xi < 10 ? 3 : 2) + "</small>" : st.T <= TC ? "— <small>줄지&nbsp;않는다</small>" : "…");
+        set("am", isFinite(xi) ? num(1 / xi, 4) : "—");
+        set("l", isFinite(xi) ? num(q, 1) + " <small>" + (q >= 6 ? "넉넉하다" : q >= 1 ? "좁다:&nbsp;ξ가&nbsp;짧게&nbsp;나온다" : "상자가&nbsp;ξ보다&nbsp;작다") + "</small>" : "—");
+        set("n", n.toLocaleString("en-US") + (burn > 0 ? " <small>버리는&nbsp;중</small>" : n >= GOAL ? " <small>끝</small>" : ""));
+        c1.redraw(); c2.redraw();
+      }
+      const label = () => { play.textContent = n >= GOAL ? "처음부터" : lp.running ? "멈춤" : "이어서 뽑기"; };
+      const reset = () => { restart(); lp.start(); label(); };
+      S.range({ label: "온도 T (단위 𝒥)", min: 2.1, max: 5, step: 0.01, value: st.T, fmt: (v) => v.toFixed(2), onInput: (v) => { st.T = v; clearTimeout(timer); timer = setTimeout(reset, 50); } });
+      S.seg({ label: "상자의 한 변 L (칸)", options: [["16", "16"], ["36", "36"], ["64", "64"], ["128", "128"]], value: String(st.L), onChange: (v) => { st.L = Number(v); reset(); } });
+      const play = S.button("멈춤", () => { if (n >= GOAL) return reset(); lp.toggle(); label(); }, { primary: true });
+      S.button("다른 씨앗", () => { st.seed++; reset(); });
+      restart();
+      const lp = S.loop((dt) => {
+        const t0 = performance.now();
+        while (n < GOAL && performance.now() - t0 < 7) one();
+        since += dt;
+        if (n >= GOAL) { lp.stop(); shown = Int8Array.from(sm.s); refresh(); label(); return; }
+        if (since > 0.35) { since = 0; shown = Int8Array.from(sm.s); refresh(); }
+      });
+    },
+  });
+  /* ################### 양자장론 (대학원) 실험 — 끝 ################### */
 })();
