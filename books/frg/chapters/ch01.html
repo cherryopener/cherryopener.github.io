@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>01 통계역학 속성 · 지식따개</title>
-<meta name="description" content="장 설명">
+<meta name="description" content="미시 상태를 세는 일에서 분배 함수와 자유 에너지, 요동-응답 정리, 르장드르 변환까지 통계역학을 처음부터 세우고, 유효 작용 Γ가 깁스 자유 에너지임을 상자성체로 확인한다.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem("ls-theme"); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -25,82 +25,928 @@
 <script defer src="../../../assets/js/book.js"></script>
 </head>
 <body data-root="../../../" data-book="frg" data-field="phys" data-chapter="ch01">
-<!--
-  ✎ 교과서형 장 틀 (이론서용). 집필 규칙은 책마다 books/<책-id>/GUIDE.md에 있습니다.
-  순서: 머리(리드 · 학습 목표 · 선수 지식) → 절 n.1 … n.k → 핵심 정리 → 확인 퀴즈 → 연습문제
-  - 절 하나 = <section id="s1"><h2>절 제목</h2> … </section>. 절 번호(1.1, 1.2 …)는 자동으로 붙는다
-  - 소제목: <h3 id="…">. id가 있으면 오른쪽 목차에 들여 표시된다
-  - 정의·정리·예제·수학 상자: <div class="box def|thm|ex|math" id="def-…"><div class="box-h">이름</div> … </div>
-      → "정의 1.2"처럼 종류별 번호가 자동으로 붙는다
-  - 공준:        <div class="box post" id="post-…"> → "공준 1"처럼 장 번호 없이 붙는다 (책 전체에서 한 벌. 이어지는 장은 data-n="5"로 시작 번호를 준다)
-  - 손 계산:     <div class="box calc" id="calc-…"><div class="box-h">대상</div> … <p class="calc-result"><b>결과.</b> …</p> … </div> → "손 계산 1.1"
-  - 코드:        <div class="box code" id="code-…" data-run="python|local" data-packages="numpy sympy" data-check="calc-…">
-                   <div class="box-h">코드가 만드는 것</div><p>…</p><pre><code class="language-python">…</code></pre>
-                   <pre class="code-out"><code>기대 출력</code></pre><p class="code-note">…</p></div> → "코드 1.1"
-                 python이면 [실행] 버튼과 실행 결과가, local이면 [.py 받기] 버튼이 자동으로 붙는다 (assets/js/pyrun.js)
-                 (계산 트랙 규칙은 books/math-phys-grad/GUIDE.md 4-2절)
-  - 증명 접기:   <details class="proof"><summary>증명</summary> … </details>
-  - 번호 식:     <div class="formula" id="eq-…">\[ … \]</div> → (1.3). 번호가 필요 없으면 id를 뺀다
-  - 참조:        <a class="ref" href="#eq-…"></a> → "(1.3)" · "정의 1.2" · "문제 1.4"로 채워진다
-                 다른 장은 <a href="ch02.html#thm-…">정리 2.1</a>처럼 직접 쓴다
-  - 연습문제:    <div class="prob" id="prob-…" data-level="1|2|3"><p>…</p><details class="sol"><summary>풀이</summary>…</details></div>
-  - 콜아웃:      <div class="callout tip|warn|deep|ml"><strong>제목</strong><p>…</p></div>  (tip 직관 · warn 흔한 실수 · deep 심화 · ml 머신러닝 연결)
-  - 그림:        <figure class="diagram"><svg viewBox="0 0 800 300">…</svg><figcaption><b>그림 1-1.</b> …</figcaption></figure>
-  - 실험:        <div data-sim="실험-id"></div>  (이해에 꼭 필요한 곳에만)
-  - 수식(KaTeX): 인라인 \( … \), 블록 \[ … \]
--->
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter <span data-fill="chapter-num">00</span></div>
-    <h1 data-fill="chapter-title">새 장 제목</h1>
-    <p class="lead slot" data-slot="리드 문단">이 장이 답하려는 질문을 두세 문장으로 적습니다. 앞 장과 어떻게 이어지는지도 한 문장.</p>
+    <div class="eyebrow">Chapter <span data-fill="chapter-num">01</span></div>
+    <h1 data-fill="chapter-title">통계역학 속성</h1>
+    <p class="lead">이 책의 주인공 \(\Gamma_k\)는 통계역학의 말로 하면 자유 에너지이고, 그것을 움직이는 Wetterich 방정식의 오른쪽은 요동의 평균이다. 이 장은 통계역학을 처음 만나는 독자를 위해 그 두 낱말을 상태를 세는 일에서부터 세운다. 끝에 이르면 자석 하나의 자유 에너지를 손으로 구하고, 그것을 뒤집어 유효 작용 \(\Gamma\)와 똑같은 꼴의 함수를 얻는다.</p>
     <ul class="objectives">
-      <li class="slot" data-slot="학습 목표">"…을 유도할 수 있다", "…을 계산할 수 있다" 꼴로 적습니다.</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 2</li>
-      <li class="slot" data-slot="학습 목표">학습 목표 3</li>
+      <li>미시 상태를 세어 엔트로피와 온도를 구하고, 온도가 정해진 계의 배위마다 볼츠만 무게를 줄 수 있다.</li>
+      <li>분배 함수를 미분해 에너지, 엔트로피, 자기화, 비열을 얻고, 자유 에너지가 에너지와 엔트로피의 다툼을 푸는 최솟값임을 보일 수 있다.</li>
+      <li>요동-응답 정리를 유도하고, 상자성체의 자기화와 감수율을 손과 전수 합으로 확인할 수 있다.</li>
+      <li>\(F(T, h)\)를 르장드르 변환해 \(G(T, M)\)을 얻고, 이 관계를 \(W[J]\)와 \(\Gamma[\phi]\)의 관계와 항마다 짝지을 수 있다.</li>
+      <li>유한한 계에는 상전이가 없고 열역학적 극한에서만 특이점이 생기는 까닭을 설명할 수 있다.</li>
+      <li>보스·페르미 분포를 앙상블에서 얻고, 양자 계에서 요동-응답 정리가 어떻게 바뀌는지 말할 수 있다.</li>
     </ul>
-    <p class="prereq"><b>선수 지식</b><span class="slot" data-slot="선수 지식">예: 1장 (내적), 2장 (에르미트 연산자)</span></p>
+    <p class="prereq"><b>선수 지식</b>통계역학은 몰라도 된다. 처음부터 세운다. 이어받는 것은 『양자장론』 <a href="../../qft/chapters/ch20.html#def-temperature-from-counting">20장의 온도와 엔트로피</a>, 『양자역학 (대학원)』(줄여서 '양자역학') <a href="../../qm-grad/chapters/ch18.html#def-partition-function">18장의 분배 함수</a>, 『수리물리학 (대학원)』(줄여서 '대학원 수리') <a href="../../math-phys-grad/chapters/ch18.html#def-generating-functionals">18장의 생성 범함수</a>와 <a href="../../math-phys-grad/chapters/ch18.html#def-effective-action">유효 작용</a>이고, 쓸 때마다 다시 적는다. 르장드르 변환은 『수리물리학』(줄여서 '학부 수리') <a href="../../math-phys/chapters/ch03.html#def-legendre-transform">3장</a>에서 배운 것이면 충분하다.</p>
   </header>
 
+  <p>이 책은 \(\hbar = 1\)에 더해 볼츠만 상수도 \(k_{\mathrm B} = 1\)로 둔다. 그러면 온도는 에너지의 단위로 재고 엔트로피는 단위가 없는 수가 된다. 켈빈으로 읽고 싶으면 에너지를 \(k_{\mathrm B} = 1.380649\times10^{-23}\) J/K로 나눈다. 통계역학 교재들이 흔히 온도의 역수에 글자 하나를 따로 주는 자리에는 언제나 \(1/T\)를 쓴다. 그 글자 \(\beta\)는 이 책에서 \(\beta\) 함수와 임계 지수의 것이다.</p>
+
+  <!-- ============================================================ 1.1 -->
   <section id="s1">
-    <h2>절 제목</h2>
-    <p class="slot" data-slot="동기">이 절이 왜 필요한지, 무엇을 얻게 되는지로 시작합니다.</p>
-    <div class="box def" id="def-example"><div class="box-h">정의할 대상</div><p class="slot" data-slot="정의">정의 문장. 새 용어는 <span class="term">용어</span> <span class="en">(English term)</span>처럼 적습니다.</p></div>
-    <div class="formula" id="eq-example">\[ \langle \phi|\psi\rangle = \sum_i \phi_i^{*}\,\psi_i \]<div class="where">번호가 붙은 식의 예시입니다. 기호 설명은 이 줄에 적습니다.</div></div>
-    <p>번호가 붙은 식은 식 <a class="ref" href="#eq-example"></a>처럼, 정의는 <a class="ref" href="#def-example"></a>처럼 참조합니다.</p>
-    <div class="box thm" id="thm-example"><div class="box-h">정리 이름</div><p class="slot" data-slot="정리">정리의 내용.</p>
-      <details class="proof"><summary>증명</summary><p class="slot" data-slot="증명">곁가지 증명은 접어 둡니다. 장의 중심 유도는 접지 않고 본문에 씁니다.</p></details>
+    <h2>미시 상태를 세는 일</h2>
+
+    <p>함수적 재규격화군의 패키지를 돌려 본 사람은 \(\beta\) 함수와 고정점, 임계 지수라는 숫자를 얻는다. 그 숫자가 무엇의 답인지는 패키지가 말해 주지 않는다. 물음은 통계역학에서 왔다. 물 한 컵에는 분자가 \(10^{25}\)개쯤 들어 있고 아무도 그 궤도를 적을 수 없다. 적을 수 있다 해도 쓸모가 적다. <a href="../../cm-grad/chapters/ch11.html#ex-prediction-horizon">대학원 고전역학 11장의 예측의 한계</a>에서 보듯 궤도의 좌표는 금방 믿을 수 없게 되지만, 오래 평균한 값은 처음 조건을 조금 바꾸어도 그대로다. 그래서 통계역학은 궤도를 버리고 상태를 센다. 눈에 보이는 모습 하나가 몇 가지 방법으로 만들어지는가, 그것이 이 절의 물음이다.</p>
+
+    <h3 id="s1-states">자세한 상태와 거친 상태</h3>
+
+    <p>가장 단순한 자석을 하나 정해 이 장 내내 쓰자. 격자의 자리마다 작은 자석이 하나씩 있고 위(\(s_x = +1\)) 또는 아래(\(s_x = -1\))만 가리킨다. 이 작은 자석을 <span class="term">스핀</span> <span class="en">(spin)</span>이라 부른다. 자리는 \(N_{\mathrm s}\)개다. 실제 자석의 원자를 본뜬 모형이고, 방향이 둘뿐인 것은 결정의 한 축으로만 서는 자석에 해당한다.</p>
+
+    <div class="box def" id="def-microstate-macrostate"><div class="box-h">미시 상태와 거시 상태</div>
+      <p>계의 자유도를 하나도 빠짐없이 정한 것을 <span class="term">미시 상태</span> <span class="en">(microstate)</span>라 한다. 스핀이나 장처럼 자리마다 값을 정한 미시 상태는 <span class="term">배위</span> <span class="en">(configuration)</span>라 부르고 \(\{s_x\}\)나 \(\varphi(x)\)로 적는다.</p>
+      <p>에너지, 부피, 자기화처럼 몇 개의 수만 정한 것을 <span class="term">거시 상태</span> <span class="en">(macrostate)</span>라 한다. 거시 상태 하나에 드는 미시 상태의 수를 \(\Omega\)로 적는다.</p>
+      <p><b>양자장론의 말로.</b> 배위는 경로적분이 더하는 장 \(\varphi(x)\) 하나하나이고, 거시 상태는 평균 장 \(\phi\)를 정하는 일이다.</p>
     </div>
-    <div class="box ex" id="ex-example"><div class="box-h">예제 제목</div><p class="slot" data-slot="예제">문제를 적고, 바로 아래에 풀이를 펼쳐 둡니다.</p></div>
-    <div class="box math" id="math-example"><div class="box-h">수학 도구 이름</div><p class="slot" data-slot="수학 상자">이 장에서 처음 쓰는 수학 도구를 설명합니다. 아는 독자는 건너뛸 수 있게 본문 흐름과 독립적으로 씁니다.</p></div>
-    <div class="callout warn"><strong>흔한 실수</strong><p class="slot" data-slot="콜아웃">자주 틀리는 부호, 관례 차이 등을 적습니다.</p></div>
+
+    <p>스핀의 거시 상태는 평균으로 정한다. 배위 하나에서 잰 자리당 자기화를</p>
+    <div class="formula" id="eq-configuration-magnetization">\[ \hat M = \frac1{N_{\mathrm s}}\sum_xs_x \]</div>
+    <p>로 적자. 모자를 씌운 것은 배위마다 값이 다른 양이라는 표시다. 앞으로 이 값을 확률로 평균한 것을 모자 없이 \(M = \langle\hat M\rangle\)이라 쓰고 <span class="term">자기화</span> <span class="en">(magnetization)</span>라 부른다. 위를 향한 스핀이 \(N_+\)개이면 \(\hat M = 2N_+/N_{\mathrm s} - 1\)이고, 그런 배위는 자리를 고르는 방법만큼 있다.</p>
+    <div class="formula" id="eq-spin-multiplicity">\[ \begin{aligned} \Omega(\hat M) &= \binom{N_{\mathrm s}}{N_+} \\[10pt] N_+ &= \frac{1 + \hat M}2\,N_{\mathrm s} \end{aligned} \]</div>
+
+    <div class="box ex" id="ex-spin-counting"><div class="box-h">스핀 열 개, 백 개, 천 개를 세기</div>
+      <p>(가) 스핀이 10개일 때 \(\hat M = 0\)과 \(\hat M = 0.4\), \(\hat M = 1\)인 배위는 몇 개인가? (나) 모든 배위를 같은 비율로 뽑으면 \(\lvert\hat M\rvert \le 0.1\)일 확률은 \(N_{\mathrm s} = 10, 100, 1000\)에서 얼마인가?</p>
+      <p><b>풀이.</b> (가) 전체는 \(2^{10} = 1024\)개다. \(\binom{10}5 = 252\), \(\binom{10}7 = 120\), \(\binom{10}{10} = 1\)개다. (나) 이항 계수를 더해 전체로 나눈다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>\(N_{\mathrm s}\)</th><th>\(\lvert\hat M\rvert \le 0.1\)의 비율</th><th>\(\hat M\)의 표준편차</th></tr></thead>
+        <tbody>
+          <tr><td>10</td><td>24.6%</td><td>0.316</td></tr>
+          <tr><td>100</td><td>72.9%</td><td>0.100</td></tr>
+          <tr><td>1000</td><td>99.86%</td><td>0.032</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>확인.</b> 서로 독립인 \(\pm1\)을 평균한 것의 분산은 \(1/N_{\mathrm s}\)이므로 표준편차는 \(1/\sqrt{N_{\mathrm s}}\)이다. 셋째 칸과 맞는다.</p>
+      <p><b>어디에 쓰이나.</b> 통계역학이 작동하는 까닭이 이 표다. 배위 하나하나는 모두 똑같이 드물지만, 스핀이 많아지면 거의 모든 배위가 한 가지 거시 상태에 모인다(그림 1-1).</p>
+    </div>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 480 262" role="img" style="max-width:620px;margin:0 auto" aria-label="스핀 10개, 100개, 1000개의 배위를 자기화로 나누어 센 비율. 가로축은 자기화 −1에서 1, 세로축은 꼭대기를 1로 맞춘 배위의 수. 스핀이 많을수록 0 둘레의 봉우리가 좁아진다"><defs><marker id="f0101-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0101-c"><rect x="52" y="24" width="398" height="190"/></clipPath></defs><line x1="52" y1="214" x2="52" y2="218" class="s-line"/><text x="52" y="232" class="t-dim" text-anchor="middle">−1</text><line x1="151.5" y1="214" x2="151.5" y2="218" class="s-line"/><text x="151.5" y="232" class="t-dim" text-anchor="middle">−0.5</text><line x1="251" y1="214" x2="251" y2="218" class="s-line"/><text x="251" y="232" class="t-dim" text-anchor="middle">0</text><line x1="350.5" y1="214" x2="350.5" y2="218" class="s-line"/><text x="350.5" y="232" class="t-dim" text-anchor="middle">0.5</text><line x1="450" y1="214" x2="450" y2="218" class="s-line"/><text x="450" y="232" class="t-dim" text-anchor="middle">1</text><line x1="48" y1="214" x2="52" y2="214" class="s-line"/><text x="44" y="218" class="t-dim" text-anchor="end">0</text><line x1="52" y1="126" x2="450" y2="126" class="s-grid"/><line x1="48" y1="126" x2="52" y2="126" class="s-line"/><text x="44" y="130" class="t-dim" text-anchor="end">0.5</text><line x1="52" y1="38.1" x2="450" y2="38.1" class="s-grid"/><line x1="48" y1="38.1" x2="52" y2="38.1" class="s-line"/><text x="44" y="42.1" class="t-dim" text-anchor="end">1</text><line x1="52" y1="214" x2="462" y2="214" class="s-line" marker-end="url(#f0101-a)"/><line x1="52" y1="214" x2="52" y2="14" class="s-line" marker-end="url(#f0101-a)"/><path d="M52,213.3 L91.8,207 L131.6,182.6 L171.4,130.2 L211.2,67.4 L251,38.1 L290.8,67.4 L330.6,130.2 L370.4,182.6 L410.2,207 L450,213.3" class="s-line" style="stroke-width:1.6;stroke-dasharray:6 4" clip-path="url(#f0101-c)"/><circle cx="52" cy="213.3" r="3.2" class="f-dim"/><circle cx="91.8" cy="207" r="3.2" class="f-dim"/><circle cx="131.6" cy="182.6" r="3.2" class="f-dim"/><circle cx="171.4" cy="130.2" r="3.2" class="f-dim"/><circle cx="211.2" cy="67.4" r="3.2" class="f-dim"/><circle cx="251" cy="38.1" r="3.2" class="f-dim"/><circle cx="290.8" cy="67.4" r="3.2" class="f-dim"/><circle cx="330.6" cy="130.2" r="3.2" class="f-dim"/><circle cx="370.4" cy="182.6" r="3.2" class="f-dim"/><circle cx="410.2" cy="207" r="3.2" class="f-dim"/><circle cx="450" cy="213.3" r="3.2" class="f-dim"/><path d="M131.6,214 L135.6,214 L139.6,214 L143.5,214 L147.5,214 L151.5,214 L155.5,214 L159.5,214 L163.4,214 L167.4,214 L171.4,213.9 L175.4,213.9 L179.4,213.8 L183.3,213.5 L187.3,213 L191.3,212.1 L195.3,210.6 L199.3,208 L203.2,204.1 L207.2,198.3 L211.2,190 L215.2,178.9 L219.2,164.7 L223.1,147.5 L227.1,127.9 L231.1,106.9 L235.1,85.9 L239.1,66.8 L243,51.5 L247,41.5 L251,38.1 L255,41.5 L259,51.5 L262.9,66.8 L266.9,85.9 L270.9,106.9 L274.9,127.9 L278.9,147.5 L282.8,164.7 L286.8,178.9 L290.8,190 L294.8,198.3 L298.8,204.1 L302.7,208 L306.7,210.6 L310.7,212.1 L314.7,213 L318.7,213.5 L322.6,213.8 L326.6,213.9 L330.6,213.9 L334.6,214 L338.6,214 L342.5,214 L346.5,214 L350.5,214 L354.5,214 L358.5,214 L362.4,214 L366.4,214 L370.4,214" class="s-acc2" style="stroke-width:2.2" clip-path="url(#f0101-c)"/><path d="M52,214 L219.2,214 L220.8,214 L222.3,214 L223.9,214 L225.5,214 L227.1,213.9 L228.7,213.7 L230.3,213.2 L231.9,212.3 L233.5,210.3 L235.1,206.8 L236.7,200.8 L238.3,191.3 L239.9,177.3 L241.4,158.4 L243,134.9 L244.6,108.5 L246.2,82.1 L247.8,59.2 L249.4,43.6 L251,38.1 L252.6,43.6 L254.2,59.2 L255.8,82.1 L257.4,108.5 L259,134.9 L260.6,158.4 L262.1,177.3 L263.7,191.3 L265.3,200.8 L266.9,206.8 L268.5,210.3 L270.1,212.3 L271.7,213.2 L273.3,213.7 L274.9,213.9 L276.5,214 L278.1,214 L279.7,214 L281.2,214 L282.8,214 L450,214" class="s-acc" style="stroke-width:2.8" clip-path="url(#f0101-c)"/><text x="344.5" y="104.9" class="t-dim" text-anchor="start">10개</text><text x="282.8" y="140.1" class="t-math acc2" text-anchor="start" style="font-size:14px">100개</text><text x="300.8" y="46.9" class="t-math acc" text-anchor="start" style="font-size:14px">1000개</text><text x="251" y="252" class="t" text-anchor="middle">자기화 <tspan font-style="italic">M̂</tspan></text><text x="58" y="14" class="t-dim" text-anchor="start">배위의 수(꼭대기를 1로)</text></svg>
+      <figcaption><b>그림 1-1.</b> 스핀 배위를 자기화로 나누어 센 것. 꼭대기의 높이를 1로 맞추었다. 스핀이 10개(점과 파선), 100개, 1000개로 늘면 봉우리의 폭이 \(1/\sqrt{N_{\mathrm s}}\)로 좁아진다.</figcaption>
+    </figure>
+
+    <p>세기가 확률이 되려면 가정이 하나 필요하다. <b>바깥과 에너지를 주고받지 않는 고립된 계가 오래 지나 더 변하지 않게 되면(평형), 에너지가 허용하는 미시 상태는 모두 같은 확률을 갖는다.</b> 『양자장론』 20장도 이 가정에서 출발했다. 이 책은 이것을 증명하지 않고 받아들인다. 어느 상태를 더 좋아할 까닭을 댈 수 없다는 것, 그리고 여기서 나온 결론이 실험과 맞는다는 것이 근거다.</p>
+
+    <h3 id="s1-phase-space">연속인 상태는 무엇으로 세나</h3>
+    <p>스핀은 하나씩 셀 수 있지만 입자의 위치 \(q\)와 운동량 \(p\)는 연속이다. 이때는 부피를 잰다. 자유도가 \(n\)개이면 상태의 수는</p>
+    <div class="formula" id="eq-phase-space-counting">\[ \Omega = \int_{\text{허용된 영역}}\frac{d^nq\,d^np}{(2\pi)^n} \]<div class="where">\(\hbar\)를 되살리면 분모는 \((2\pi\hbar)^n\)이다.</div></div>
+    <p>으로 센다. 왜 하필 \(q\)와 \(p\)의 부피인가? 속도나 에너지로 잰 부피는 시간이 지나면 달라진다. \(q\)와 \(p\)로 잰 부피는 <a href="../../cm-grad/chapters/ch06.html#thm-liouville-phase-volume">대학원 고전역학 6장의 리우빌 정리</a>에 따라 해밀턴 방정식을 따라 흘러도 그대로다. 고르게 뿌린 상태가 시간이 지나도 고르게 남으려면 이 자로 재야 한다. 분모의 \(2\pi\)는 고전역학이 정해 주지 않는 단위인데, <a href="../../qm-grad/chapters/ch18.html#eq-classical-partition-function">양자역학 18장의 고전 극한</a>이 넓이 \(2\pi\hbar\)마다 양자 상태가 하나라고 정해 준다.</p>
+
+    <h3 id="s1-temperature">온도는 세어서 나온다</h3>
+    <p>상태를 셀 수 있으면 온도를 정의할 수 있다. 『양자장론』 20장의 결과를 다시 적고, 그것을 스핀에 써 보자.</p>
+
+    <div class="box math" id="math-temperature-recap"><div class="box-h">엔트로피와 온도</div>
+      <p><a href="../../qft/chapters/ch20.html#def-temperature-from-counting">『양자장론』 20장의 온도와 엔트로피</a>에서, 에너지가 \(E\)인 미시 상태가 \(\Omega(E)\)개인 고립된 물체의 엔트로피와 온도는 다음과 같다.</p>
+      <div class="formula">\[ \begin{aligned} \mathcal S &= \ln\Omega(E) \\ \frac1T &= \frac{d\mathcal S}{dE} \end{aligned} \]</div>
+      <p>두 물체를 붙여 에너지를 나누게 하면 상태의 수 \(\Omega_1\Omega_2\)가 가장 많은 나눔이 거의 언제나 나타나고, 그때 두 물체의 \(1/T\)이 같다. 에너지는 \(T\)가 큰 쪽에서 작은 쪽으로 흐른다.</p>
+      <p>엔트로피에 로그를 쓰는 까닭은 더하기에 있다. 두 물체의 상태 수는 곱해지고, 그 로그는 더해진다.</p>
+    </div>
+
+    <p>스핀에 에너지를 주려면 자석을 <span class="term">바깥 장</span> <span class="en">(external field)</span> 속에 넣는다. 장과 나란한 스핀의 에너지를 \(-h\), 반대인 스핀의 에너지를 \(+h\)라 하자. 자기 모멘트와 자기장의 곱을 한 글자 \(h\)로 적은 것이라 단위는 에너지다.</p>
+    <div class="formula" id="eq-paramagnet-energy">\[ E[s] = -h\sum_xs_x = -N_{\mathrm s}h\hat M \]</div>
+    <p>스핀끼리는 아직 서로를 모른다. 이런 자석을 <span class="term">상자성체</span> <span class="en">(paramagnet)</span>라 한다. 장이 없으면 자기화도 없는 자석이다.</p>
+
+    <div class="box ex" id="ex-microcanonical-magnet"><div class="box-h">세기만으로 얻는 자기화 곡선</div>
+      <p>에너지가 정해진 고립된 상자성체를 생각한다. (가) 스핀이 많을 때 자리당 엔트로피를 \(M\)의 함수로 구하라. (나) 온도를 구해 \(M\)을 \(h/T\)로 나타내라.</p>
+      <p><b>풀이.</b> (가) 큰 \(n\)에서 \(\ln n! = n\ln n - n + O(\ln n)\)이다(<a href="../../math-phys/chapters/ch11.html#eq-stirling-log">학부 수리 11장의 스털링 공식</a>). 식 <a class="ref" href="#eq-spin-multiplicity"></a>의 로그를 취하면 \(n\)에 비례하는 항은 지워지고, \(N_\pm = \tfrac12(1 \pm M)N_{\mathrm s}\)를 넣으면 다음이 남는다.</p>
+      <div class="formula" id="eq-spin-entropy">\[ \begin{aligned} \frac{\mathcal S}{N_{\mathrm s}} = {}&-\frac{1 + M}2\ln\frac{1 + M}2 \\[10pt] &- \frac{1 - M}2\ln\frac{1 - M}2 \end{aligned} \]</div>
+      <p>(나) 식 <a class="ref" href="#eq-spin-entropy"></a>를 \(M\)으로 미분하면 \(-\tfrac12\ln\tfrac{1 + M}{1 - M}\)이고, \(E = -N_{\mathrm s}hM\)이므로 \(dE = -N_{\mathrm s}h\,dM\)이다. 둘의 비가 \(1/T\)이다.</p>
+      <div class="formula" id="eq-counting-magnetization">\[ \begin{aligned} \frac1T &= \frac1{2h}\ln\frac{1 + M}{1 - M} \\[10pt] M &= \tanh\frac hT \end{aligned} \]</div>
+      <p><b>확인.</b> \(M = 0.4\)이면 식 <a class="ref" href="#eq-spin-entropy"></a>는 0.6109이다. 이항 계수를 그대로 쓴 \(\ln\Omega/N_{\mathrm s}\)는 스핀 100개에서 0.5864, 1000개에서 0.6073이다. 차이는 버린 \(O(\ln N_{\mathrm s})/N_{\mathrm s}\)이다. 이 자석의 온도는 \(h/T = 0.424\)에서 읽는다.</p>
+      <p><b>어디에 쓰이나.</b> 자석 안에 온도계를 꽂지 않았는데 온도가 나왔다. 다음 절은 반대로 온도를 먼저 정하고 같은 곡선을 세 줄 만에 얻는다.</p>
+    </div>
+
+    <p>\(M \lt 0\)이면 이 식은 음의 온도를 준다. 거꾸로 선 스핀이 더 많은 상태에서는 에너지를 더 넣을수록 상태의 수가 줄기 때문이다. 보통 물체는 운동 에너지가 위로 끝이 없어 에너지를 넣으면 상태가 언제나 늘고, 그런 물체와 맞닿아 평형을 이룬 자석의 온도는 양수다. 이 책의 온도는 모두 양수다.</p>
+
+    <div class="callout warn"><strong>흔한 실수: 엔트로피를 상태 하나의 성질로 여기기</strong><p>위아래가 어지럽게 섞인 배위 하나와 모두 위를 향한 배위 하나는 세는 눈으로 보면 똑같이 하나다. "무질서한 배위의 엔트로피가 크다"는 말은 틀렸다. 엔트로피는 배위의 것이 아니라 <b>거시 상태</b>의 것, 곧 그 모습을 만드는 배위가 몇이나 되느냐이다. 무엇을 거시 상태로 정하느냐에 따라 값도 달라진다.</p></div>
   </section>
 
+  <!-- ============================================================ 1.2 -->
+  <section id="s2">
+    <h2>정준 앙상블과 분배 함수</h2>
+
+    <p>실험실의 자석은 고립되어 있지 않다. 액체 헬륨 통에 잠겨 있거나 방 안의 공기와 맞닿아 있어서 에너지가 쉬지 않고 드나든다. 실험하는 사람이 정하는 것은 에너지가 아니라 온도다. 그러면 에너지가 정해진 상태들을 세던 앞 절의 셈은 쓸 수 없고, 에너지가 서로 다른 배위들을 함께 놓고 저마다 몇 번이나 나타나는지 물어야 한다. 답은 배위마다 붙는 무게 \(e^{-E/T}\)이고, 그 무게를 모두 더한 수가 이 책이 끝까지 쫓아다닐 대상이다. 경로적분의 \(e^{-S}\)와 \(Z\)가 같은 것의 다른 이름이다.</p>
+
+    <h3 id="s2-ensemble">열원에 담근 계</h3>
+    <div class="box def" id="def-canonical-ensemble"><div class="box-h">앙상블</div>
+      <p>같은 조건으로 준비한 계의 복사본을 머릿속에 수없이 늘어놓은 것을 <span class="term">앙상블</span> <span class="en">(ensemble)</span>이라 한다. 복사본마다 미시 상태는 다를 수 있고, 미시 상태 \(n\)인 복사본의 비율이 확률 \(p_n\)이다. 그러므로 앙상블을 정하는 일은 미시 상태의 확률 분포 \(\{p_n\}\)을 정하는 일과 같다.</p>
+      <p>1. 고립되어 에너지가 \(E\)로 정해진 계에서 \(p_n = 1/\Omega(E)\)로 둔 것을 <span class="term">미시 정준 앙상블</span> <span class="en">(microcanonical ensemble)</span>이라 한다.</p>
+      <p>2. 온도 \(T\)인 아주 큰 물체, 곧 <span class="term">열원</span> <span class="en">(heat bath)</span>과 에너지만 주고받으며 평형에 있는 계의 분포</p>
+      <div class="formula" id="eq-canonical-probability">\[ p_n = \frac{e^{-E_n/T}}{\mathcal Z} \]</div>
+      <p>를 <span class="term">정준 앙상블</span> <span class="en">(canonical ensemble)</span>이라 한다. \(e^{-E_n/T}\)는 볼츠만 무게이고 \(\mathcal Z\)는 확률의 합을 1로 맞추는 수다.</p>
+      <p><b>양자장론의 말로.</b> 정준 앙상블의 \(p_n\)은 유클리드 경로적분의 무게 \(e^{-S}/Z\)다. 양자 계라면 <a href="../../qm-grad/chapters/ch01.html#def-density-operator">양자역학 1장의 밀도 연산자</a>가 앙상블이다.</p>
+    </div>
+
+    <div class="box math" id="math-boltzmann-weight-recap"><div class="box-h">볼츠만 무게가 나오는 까닭</div>
+      <p><a href="../../qft/chapters/ch20.html#thm-boltzmann-weight">『양자장론』 20장의 볼츠만 무게</a>의 논법은 이렇다. 계와 열원을 합치면 고립되어 있고 전체 에너지는 \(E_0\)이다. 계를 상태 \(n\) 하나로 못 박으면 남는 방법의 수는 열원의 상태 수이고, \(E_n\)은 \(E_0\)에 견주어 작다.</p>
+      <div class="formula">\[ \begin{aligned} p_n &\propto \Omega_{\mathrm R}(E_0 - E_n) \\ &= e^{\mathcal S_{\mathrm R}(E_0) - E_n/T + \cdots} \end{aligned} \]</div>
+      <p>버린 항은 열원이 클수록 0으로 간다. 계가 에너지를 \(E_n\)만큼 가져오면 열원의 엔트로피가 \(E_n/T\)만큼 준다는 것, 무게의 뜻은 그것뿐이다. 계가 작을 필요는 없다. 열원보다만 작으면 된다.</p>
+    </div>
+
+    <div class="box def" id="def-partition-function-classical"><div class="box-h">분배 함수와 평균</div>
+      <p>배위 \(\{s_x\}\)의 에너지가 \(E[s]\)인 고전 계의 <span class="term">분배 함수</span> <span class="en">(partition function)</span>와, 배위의 함수 \(O[s]\)의 평균은 다음과 같다.</p>
+      <div class="formula" id="eq-partition-function-classical">\[ \begin{aligned} \mathcal Z &= \sum_{\{s\}}e^{-E[s]/T} \\[10pt] \langle O\rangle &= \frac1{\mathcal Z}\sum_{\{s\}}O[s]\,e^{-E[s]/T} \end{aligned} \]</div>
+      <p>합은 모든 배위에 걸친다. 배위가 연속이면 합을 적분으로 바꾼다. 위치와 운동량이면 식 <a class="ref" href="#eq-phase-space-counting"></a>의 \(\tfrac{d^nq\,d^np}{(2\pi)^n}\)로, 장이면 \(\int\mathcal D\varphi\)로.</p>
+      <p><b>양자장론의 말로.</b> \(E[\varphi]/T\)가 유클리드 작용 \(S[\varphi]\)이고 \(\mathcal Z\)는 원천 없는 생성 범함수 \(Z[0]\)이다.</p>
+    </div>
+
+    <p>\(\mathcal Z\)는 상태 수의 너그러운 사촌이다. \(T \to \infty\)이면 모든 배위의 무게가 1이 되어 \(\mathcal Z\)는 배위의 수가 되고, \(T \to 0\)이면 가장 낮은 에너지의 배위만 남는다. 어림으로 말해 \(\mathcal Z\)는 그 온도에서 드나들 수 있는 배위의 수다. 에너지의 원점을 \(c\)만큼 옮기면 \(\mathcal Z\)에는 \(e^{-c/T}\)가 곱해지지만 확률은 그대로다. 그래서 \(\mathcal Z\)의 값 자체는 재는 양이 아니고, 다음 절에서 볼 그 로그의 미분이 재는 양이다.</p>
+
+    <h3 id="s2-factorize">나뉘는 계와 얽힌 계</h3>
+    <p>에너지가 서로 다른 자유도의 몫으로 나뉘어 \(E = E_1 + E_2\)이면 무게는 곱이 되고, 두 합을 따로 할 수 있다.</p>
+    <div class="formula" id="eq-partition-factorization">\[ \begin{aligned} \mathcal Z &= \sum_{n_1,\,n_2}e^{-(E_1 + E_2)/T} \\ &= \mathcal Z_1\,\mathcal Z_2 \end{aligned} \]</div>
+    <p>스핀 \(N_{\mathrm s}\)개의 상자성체에서 배위 \(2^{N_{\mathrm s}}\)개의 합은 두 항짜리 합을 \(N_{\mathrm s}\)번 곱한 것이 된다. 자유장의 경로적분이 모드마다 가우스 적분으로 갈라지는 것도 같은 까닭이다. 어려움은 스핀이 서로를 볼 때 시작된다. 가장 작은 경우를 보자.</p>
+
+    <div class="box ex" id="ex-two-coupled-spins"><div class="box-h">서로를 보는 스핀 둘</div>
+      <p>스핀 두 개가 나란하면 에너지가 \(-\mathcal J\), 엇갈리면 \(+\mathcal J\)인 계 \(E = -\mathcal Js_1s_2\)(\(\mathcal J \gt 0\))의 분배 함수와 \(\langle s_1s_2\rangle\)을 구하고, 온도를 바꾸며 읽어라. \(K = \mathcal J/T\)로 줄인다.</p>
+      <p><b>풀이.</b> 배위는 넷뿐이다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>배위</th><th>\(E\)</th><th>무게</th><th>\(K = 1\)의 확률</th></tr></thead>
+        <tbody>
+          <tr><td>\((+,+)\)</td><td>\(-\mathcal J\)</td><td>\(e^K\)</td><td>0.440</td></tr>
+          <tr><td>\((-,-)\)</td><td>\(-\mathcal J\)</td><td>\(e^K\)</td><td>0.440</td></tr>
+          <tr><td>\((+,-)\)</td><td>\(+\mathcal J\)</td><td>\(e^{-K}\)</td><td>0.060</td></tr>
+          <tr><td>\((-,+)\)</td><td>\(+\mathcal J\)</td><td>\(e^{-K}\)</td><td>0.060</td></tr>
+        </tbody>
+      </table></div>
+      <div class="formula" id="eq-two-spin-partition">\[ \begin{aligned} \mathcal Z &= 2e^K + 2e^{-K} = 4\cosh K \\[10pt] \langle s_1s_2\rangle &= \frac{2e^K - 2e^{-K}}{\mathcal Z} = \tanh K \end{aligned} \]</div>
+      <p>\(T \gg \mathcal J\)이면 \(\langle s_1s_2\rangle \approx \mathcal J/T\)로 거의 남남이고, \(T \ll \mathcal J\)이면 1로 간다. \(K = 1\)에서는 0.762다. 어느 온도에서나 \(\langle s_1\rangle = 0\)이다. 위와 아래가 대칭이기 때문이다.</p>
+      <p><b>확인.</b> \(\mathcal J = 0\)이면 \(\mathcal Z = 4 = 2 \times 2\)로 나뉜다. \(\mathcal J \ne 0\)이면 \(\mathcal Z\)는 한 스핀의 함수 둘의 곱이 아니다.</p>
+      <p><b>어디에 쓰이나.</b> 이런 스핀을 격자에 늘어놓은 것이 <a href="ch02.html#def-ising-model-lattice">2장의 이징 모형</a>이다. 한 스핀의 평균은 0인데 둘의 곱의 평균은 0이 아니라는 것, 곧 평균이 놓치는 것을 상관이 잡는다는 것이 4절의 주제다.</p>
+    </div>
+
+    <h3 id="s2-entropy">왜 가장 모르는 상태인가</h3>
+    <p>같은 분포에 이르는 다른 길이 있었다. <a href="../../qm-grad/chapters/ch18.html#thm-maximum-entropy-gibbs">양자역학 18장의 엔트로피가 가장 큰 상태</a>는 평균 에너지만 안다고 하고, 그 조건에서 <span class="term">분포의 엔트로피</span></p>
+    <div class="formula" id="eq-gibbs-entropy-distribution">\[ \mathcal S[p] = -\sum_np_n\ln p_n \]</div>
+    <p>가 가장 큰 \(\{p_n\}\)을 골랐다. 거기서는 그 원리를 가정으로 두고, 큰 환경에 붙은 작은 계의 실제 상태가 왜 그것과 같은지를 이 책으로 미루었다. 이제 답할 수 있다.</p>
+    <p>먼저 이 엔트로피가 앞 절의 것과 같은지 본다. 상태 \(\Omega\)개의 확률이 모두 \(1/\Omega\)이면 \(\mathcal S[p] = \ln\Omega\)다. 식 <a class="ref" href="#eq-gibbs-entropy-distribution"></a>은 확률이 고르지 않을 때까지 넓힌 정의이고, <a href="../../qm-grad/chapters/ch01.html#def-von-neumann-entropy">양자역학 1장의 폰 노이만 엔트로피</a>를 에너지 고유 상태로 적은 것이다.</p>
+    <p>계의 분포를 아무렇게나 \(\{q_n\}\)이라 하자. 계가 \(n\)일 때 열원은 \(\Omega_{\mathrm R}(E_0 - E_n)\)개의 상태에 고르게 퍼져 있으므로, 둘을 합친 미시 상태 하나의 확률은 \(q_n/\Omega_{\mathrm R}(E_0 - E_n)\)이다. 이것을 식 <a class="ref" href="#eq-gibbs-entropy-distribution"></a>에 넣고 열원의 상태마다 더한다.</p>
+    <div class="formula" id="eq-total-entropy-bath">\[ \begin{aligned} \mathcal S_{\text{전체}} &= -\sum_nq_n\ln\frac{q_n}{\Omega_{\mathrm R}(E_0 - E_n)} \\[10pt] &= \mathcal S[q] + \sum_nq_n\,\mathcal S_{\mathrm R}(E_0 - E_n) \\[10pt] &= \mathcal S_{\mathrm R}(E_0) + \mathcal S[q] - \frac{\langle E\rangle_q}T \end{aligned} \]</div>
+    <p>첫 항은 상수다. 전체는 고립되어 있으니 평형은 전체의 상태가 가장 고르게 퍼진 것, 곧 \(\mathcal S_{\text{전체}}\)가 가장 큰 것이다. 그러므로 계는 \(\mathcal S[q] - \langle E\rangle_q/T\)를 가장 크게 하는 분포에 있다. 평균 에너지가 같은 분포끼리 견주면 \(\mathcal S[q]\)가 가장 큰 것이 이긴다. 이것이 최대 엔트로피의 원리다. 우리가 얼마나 모르는지와는 상관이 없다. 계가 에너지를 가져오면 열원이 상태를 잃기 때문에 생기는 셈이고, 라그랑주 승수로 들어왔던 수는 열원의 \(1/T\)이다.</p>
+
+    <div class="callout warn"><strong>흔한 실수: 확률이 가장 큰 배위가 실제로 보인다고 생각하기</strong><p>\(h/T = 0.5\)인 상자성체에서 확률이 가장 큰 배위는 모두 위를 향한 것이다. 그러나 스핀이 100개이면 그 확률은 \((e^{0.5}/2\cosh0.5)^{100} = 2.5\times10^{-14}\)이다. 실제로는 97.5%의 확률로 \(\hat M\)이 \(0.46 \pm 0.20\) 안에 있다. 그런 배위 하나하나는 더 드물지만 가짓수가 압도적으로 많다. 배위의 확률과 거시 상태의 확률은 다른 물음이고, 그 사이에 \(\Omega\)가 있다. 유클리드 장론에서도 작용이 가장 작은 배위가 적분을 대표하려면 요동이 작아야 한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 1.3 -->
+  <section id="s3">
+    <h2>자유 에너지와 열역학</h2>
+
+    <p>100개의 스핀이 모두 위를 향하지 않는 까닭은 그런 배위가 하나뿐이기 때문이었다. 에너지는 스핀을 모두 나란히 세우려 하고, 가짓수는 스핀을 흩어 놓으려 한다. 어느 쪽이 이기는가? 둘을 한 저울에 올리려면 에너지와 가짓수를 같은 단위로 재야 하고, 그 환율이 온도다. 저울의 눈금이 자유 에너지다. 장론에서 \(\ln Z\)를 쓰는 것도, 이 책의 뒤에서 흐르는 \(\Gamma_k\)도 이 눈금의 다른 모습이다.</p>
+
+    <h3 id="s3-free-energy">저울의 눈금</h3>
+    <p>식 <a class="ref" href="#eq-partition-function-classical"></a>의 합을 에너지가 같은 배위끼리 묶자. 에너지 \(E\)인 배위가 \(\Omega(E) = e^{\mathcal S(E)}\)개이므로</p>
+    <div class="formula" id="eq-partition-by-energy">\[ \begin{aligned} \mathcal Z &= \sum_E\Omega(E)\,e^{-E/T} \\ &= \sum_Ee^{-[E - T\mathcal S(E)]/T} \end{aligned} \]</div>
+    <p>이다. 배위 하나의 무게는 \(E\)가 정하지만 거시 상태의 무게는 \(E - T\mathcal S\)가 정한다.</p>
+
+    <div class="box def" id="def-free-energy-helmholtz"><div class="box-h">자유 에너지</div>
+      <p>온도 \(T\)와 바깥 장 \(h\)에서 분배 함수가 \(\mathcal Z(T, h)\)인 계의</p>
+      <div class="formula" id="eq-free-energy-helmholtz">\[ \begin{aligned} F(T, h) &= -T\ln\mathcal Z \\ f(T, h) &= \frac F{N_{\mathrm s}} \end{aligned} \]</div>
+      <p>를 (헬름홀츠) <span class="term">자유 에너지</span> <span class="en">(free energy)</span>와 자리 하나당 자유 에너지라 한다. \(\mathcal Z = e^{-F/T}\)이므로 \(F\)는 계 전체를 상태 하나로 뭉뚱그렸을 때의 에너지다.</p>
+      <p><b>양자장론의 말로.</b> \(-F/T = \ln Z = W\)이다. \(W[J]\)의 부호만 바꾸어 \(T\)를 곱한 것이 자유 에너지다.</p>
+    </div>
+
+    <p>\(F\)는 \(T\), \(h\), 그리고 에너지에 든 결합 상수의 함수다. 에너지가 매개변수 \(g\)에 기대면</p>
+    <div class="formula" id="eq-free-energy-parameter">\[ \begin{aligned} \frac{\partial F}{\partial g} &= -\frac T{\mathcal Z}\sum_{\{s\}}\Big(-\frac1T\frac{\partial E}{\partial g}\Big)e^{-E/T} \\[10pt] &= \Big\langle\frac{\partial E}{\partial g}\Big\rangle \end{aligned} \]<div class="where">온도는 고정한다.</div></div>
+    <p>이다. <b>매개변수를 조금 바꿀 때 자유 에너지가 변하는 양은 그 매개변수에 곱해진 것의 평균이다.</b> 이 한 줄을 기억해 두자. 11장은 작용에 더한 조절 항을 \(k\)로 미분하는데, 거기서 나오는 것이 바로 이 식이고 평균되는 것은 장의 제곱이다.</p>
+    <p>\(g\)를 \(h\)로 놓으면 \(\partial E/\partial h = -\sum_xs_x\)이므로 자기화가 나온다. \(T\)로 미분하는 것과 부피로 미분하는 것은 <a href="../../qft/chapters/ch20.html#eq-free-energy-definition">『양자장론』 20장의 자유 에너지의 미분</a>이 했다. 모으면 다음과 같다.</p>
+    <div class="formula" id="eq-free-energy-derivatives">\[ \begin{aligned} \mathcal S &= -\frac{\partial F}{\partial T} \\[10pt] N_{\mathrm s}M &= -\frac{\partial F}{\partial h} \\[10pt] P &= -\frac{\partial F}{\partial\mathcal V} \\[10pt] \langle E\rangle &= F + T\mathcal S = T^2\,\frac{\partial\ln\mathcal Z}{\partial T} \end{aligned} \]<div class="where">\(\mathcal S\)는 정준 앙상블의 \(\mathcal S[p]\), \(P\)는 압력, \(\mathcal V\)는 부피. 미분할 때 나머지 변수는 고정한다.</div></div>
+
+    <h3 id="s3-variational">최솟값으로서의 자유 에너지</h3>
+    <div class="box thm" id="thm-free-energy-variational"><div class="box-h">자유 에너지의 변분 원리</div>
+      <p>온도 \(T\)에서 미시 상태의 확률 분포 \(\{q_n\}\)마다 수 하나를 정하자.</p>
+      <div class="formula" id="eq-free-energy-functional">\[ \mathcal F[q] = \sum_nq_nE_n + T\sum_nq_n\ln q_n \]</div>
+      <p>그러면 모든 \(\{q_n\}\)에서</p>
+      <div class="formula" id="eq-free-energy-variational">\[ \mathcal F[q] \ge F = -T\ln\mathcal Z \]</div>
+      <p>이고, 등호는 \(q_n = e^{-E_n/T}/\mathcal Z\)일 때만 성립한다.</p>
+    </div>
+    <p><b>증명.</b> 정준 분포 \(p_n\)은 \(E_n = -T\ln p_n - T\ln\mathcal Z\)를 만족한다. 이것을 \(\mathcal F[q]\)에 넣으면</p>
+    <div class="formula">\[ \begin{aligned} \mathcal F[q] - F &= T\sum_nq_n\ln\frac{q_n}{p_n} \\ &\ge T\sum_n(q_n - p_n) = 0 \end{aligned} \]</div>
+    <p>이다. 부등식은 \(u\ln\tfrac uv \ge u - v\)(\(u \ge 0\), \(v \gt 0\))이고 등호는 \(u = v\)일 때만이다. ∎</p>
+    <p>식 <a class="ref" href="#eq-total-entropy-bath"></a>의 \(\mathcal S_{\text{전체}}\)가 상수를 빼고 \(-\mathcal F[q]/T\)였으니, 이 정리는 전체 엔트로피가 가장 커진다는 말을 계의 말로 옮긴 것이다. 아직 평형에 이르지 못한 계의 \(\mathcal F\)는 \(F\)보다 크고, 열원과 에너지를 주고받으며 내려와 \(F\)에서 멈춘다. 쓸모도 크다. 정확한 \(\mathcal Z\)를 몰라도 다룰 수 있는 분포를 넣으면 \(F\)의 위쪽 한계를 얻는다. <a href="ch03.html#thm-gibbs-bogoliubov-inequality">3장의 평균장 근사</a>가 이 일을 한다.</p>
+
+    <div class="box ex" id="ex-energy-entropy-balance"><div class="box-h">상자성체의 저울</div>
+      <p>자기화가 \(M\)인 배위들에 고르게 퍼진 분포를 \(q\)로 놓고 \(\mathcal F[q]/N_{\mathrm s}\)를 \(M\)의 함수로 적어라. 최솟값의 자리를 \(T/h = 0.5, 1, 2\)에서 구하라.</p>
+      <p><b>풀이.</b> 에너지는 식 <a class="ref" href="#eq-paramagnet-energy"></a>, 엔트로피는 식 <a class="ref" href="#eq-spin-entropy"></a>다. 자리당 엔트로피를 \(\mathsf s(M)\)으로 적으면</p>
+      <div class="formula" id="eq-paramagnet-balance">\[ \frac{\mathcal F}{N_{\mathrm s}} = -hM - T\,\mathsf s(M) \]</div>
+      <p>이다. \(\mathsf s'(M) = -\tfrac12\ln\tfrac{1 + M}{1 - M}\)이므로 미분이 0인 곳은 \(M = \tanh(h/T)\)이고, 차례로 0.964, 0.762, 0.462다.</p>
+      <p><b>확인.</b> \(T \to 0\)이면 \(M \to 1\)로 에너지가 이기고, \(T \to \infty\)이면 \(M \to 0\)으로 가짓수가 이긴다. 세어서 얻은 식 <a class="ref" href="#eq-counting-magnetization"></a>과 같다.</p>
+      <p><b>어디에 쓰이나.</b> 그림 1-2의 곡선은 평균 장의 함수로 그린 퍼텐셜이다. 이 책의 나머지 절반은 이런 곡선 \(U_k\)가 \(k\)에 따라 어떻게 변하는지를 쫓는다.</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 300" role="img" style="max-width:620px;margin:0 auto" aria-label="에너지에서 온도 곱하기 엔트로피를 뺀 값을 자기화에 대해 그린 세 곡선. 온도가 0.5, 1, 2로 오르면 최솟값의 자리가 0.964, 0.762, 0.462로 옮겨 간다"><defs><marker id="f0102-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0102-c"><rect x="52" y="22" width="398" height="230"/></clipPath></defs><line x1="52" y1="252" x2="52" y2="256" class="s-line"/><text x="52" y="270" class="t-dim" text-anchor="middle">−1</text><line x1="151.5" y1="252" x2="151.5" y2="256" class="s-line"/><text x="151.5" y="270" class="t-dim" text-anchor="middle">−0.5</text><line x1="251" y1="252" x2="251" y2="256" class="s-line"/><text x="251" y="270" class="t-dim" text-anchor="middle">0</text><line x1="350.5" y1="252" x2="350.5" y2="256" class="s-line"/><text x="350.5" y="270" class="t-dim" text-anchor="middle">0.5</text><line x1="450" y1="252" x2="450" y2="256" class="s-line"/><text x="450" y="270" class="t-dim" text-anchor="middle">1</text><line x1="52" y1="188.6" x2="450" y2="188.6" class="s-grid"/><line x1="48" y1="188.6" x2="52" y2="188.6" class="s-line"/><text x="44" y="192.6" class="t-dim" text-anchor="end">−1</text><line x1="52" y1="109.2" x2="450" y2="109.2" class="s-grid"/><line x1="48" y1="109.2" x2="52" y2="109.2" class="s-line"/><text x="44" y="113.2" class="t-dim" text-anchor="end">0</text><line x1="52" y1="29.9" x2="450" y2="29.9" class="s-grid"/><line x1="48" y1="29.9" x2="52" y2="29.9" class="s-line"/><text x="44" y="33.9" class="t-dim" text-anchor="end">1</text><line x1="52" y1="252" x2="462" y2="252" class="s-line" marker-end="url(#f0102-a)"/><line x1="52" y1="252" x2="52" y2="12" class="s-line" marker-end="url(#f0102-a)"/><path d="M52,29.9 L450,188.6" class="s-line" style="stroke-width:1.4;stroke-dasharray:3 4" clip-path="url(#f0102-c)"/><path d="M52,29.9 L52,30 L52.6,30.6 L53.7,31.7 L55.4,33.3 L57.8,35.2 L60.7,37.6 L64.2,40.2 L68.3,43.2 L73,46.5 L78.2,50 L83.9,53.7 L90.1,57.6 L96.8,61.8 L104,66.1 L111.7,70.5 L119.8,75 L128.3,79.7 L137.1,84.4 L146.3,89.2 L155.9,94.1 L165.7,99 L175.8,103.8 L186.1,108.7 L196.6,113.5 L207.3,118.3 L218.1,123.1 L229,127.7 L240,132.3 L251,136.7 L262,141.1 L273,145.3 L283.9,149.3 L294.7,153.2 L305.4,156.9 L315.9,160.5 L326.2,163.8 L336.3,167 L346.1,169.9 L355.7,172.7 L364.9,175.2 L373.7,177.5 L382.2,179.6 L390.3,181.5 L398,183.2 L405.2,184.6 L411.9,185.9 L418.1,186.9 L423.8,187.7 L429,188.4 L433.7,188.8 L437.8,189.1 L441.3,189.3 L444.2,189.3 L446.6,189.2 L448.3,189 L449.4,188.8 L450,188.6 L450,188.6" class="s-acc2" style="stroke-width:2.2" clip-path="url(#f0102-c)"/><circle cx="442.8" cy="189.3" r="4" class="f-acc2"/><path d="M52,29.9 L52,30 L52.6,31 L53.7,32.8 L55.4,35.2 L57.8,38.2 L60.7,41.8 L64.2,45.7 L68.3,50 L73,54.6 L78.2,59.6 L83.9,64.8 L90.1,70.2 L96.8,75.7 L104,81.4 L111.7,87.2 L119.8,93.1 L128.3,99.1 L137.1,105 L146.3,111 L155.9,116.9 L165.7,122.7 L175.8,128.4 L186.1,134 L196.6,139.5 L207.3,144.9 L218.1,150 L229,155 L240,159.7 L251,164.2 L262,168.5 L273,172.5 L283.9,176.2 L294.7,179.7 L305.4,182.9 L315.9,185.8 L326.2,188.4 L336.3,190.7 L346.1,192.7 L355.7,194.4 L364.9,195.8 L373.7,196.9 L382.2,197.7 L390.3,198.3 L398,198.6 L405.2,198.6 L411.9,198.4 L418.1,198 L423.8,197.4 L429,196.6 L433.7,195.6 L437.8,194.6 L441.3,193.4 L444.2,192.3 L446.6,191.1 L448.3,190.1 L449.4,189.2 L450,188.6 L450,188.6" class="s-line" style="stroke-width:2.2;stroke-dasharray:8 4" clip-path="url(#f0102-c)"/><circle cx="402.6" cy="198.6" r="4" class="f-dim"/><path d="M52,29.9 L52,30.1 L52.6,31.9 L53.7,35 L55.4,39.2 L57.8,44.3 L60.7,50.1 L64.2,56.6 L68.3,63.6 L73,71 L78.2,78.8 L83.9,86.9 L90.1,95.2 L96.8,103.6 L104,112.2 L111.7,120.8 L119.8,129.3 L128.3,137.8 L137.1,146.2 L146.3,154.4 L155.9,162.4 L165.7,170.1 L175.8,177.6 L186.1,184.7 L196.6,191.5 L207.3,197.9 L218.1,203.9 L229,209.5 L240,214.6 L251,219.2 L262,223.3 L273,227 L283.9,230.1 L294.7,232.8 L305.4,234.9 L315.9,236.5 L326.2,237.6 L336.3,238.1 L346.1,238.2 L355.7,237.8 L364.9,237 L373.7,235.7 L382.2,233.9 L390.3,231.8 L398,229.3 L405.2,226.5 L411.9,223.4 L418.1,220.1 L423.8,216.6 L429,212.9 L433.7,209.2 L437.8,205.4 L441.3,201.8 L444.2,198.3 L446.6,195.1 L448.3,192.2 L449.4,190 L450,188.7 L450,188.6" class="s-acc" style="stroke-width:2.8" clip-path="url(#f0102-c)"/><circle cx="343" cy="238.2" r="4" class="f-acc"/><text x="131.6" y="56.9" class="t-dim" text-anchor="start">에너지만</text><text x="257" y="135.8" class="t-math acc2" text-anchor="start" style="font-size:14px"><tspan font-style="italic">T</tspan> = 0.5</text><text x="177.4" y="148.9" class="t-math" text-anchor="end" style="font-size:14px"><tspan font-style="italic">T</tspan> = 1</text><text x="167.4" y="208.4" class="t-math acc" text-anchor="end" style="font-size:14px"><tspan font-style="italic">T</tspan> = 2</text><text x="251" y="290" class="t" text-anchor="middle">자기화 <tspan font-style="italic">M</tspan></text><text x="58" y="13" class="t" text-anchor="start" style="font-size:12px">(에너지 − 온도 × 엔트로피)/(<tspan font-style="italic">N</tspan><tspan dy="4" style="font-size:11px">s</tspan><tspan dy="-4">&#8203;</tspan><tspan font-style="italic">h</tspan>)</text></svg>
+      <figcaption><b>그림 1-2.</b> 식 <a class="ref" href="#eq-paramagnet-balance"></a>. 온도는 \(h\)의 단위다. 점선은 에너지만 셈한 것으로 오른쪽 끝이 가장 낮다. 온도가 오를수록 엔트로피가 가운데를 더 끌어내려 최솟값(점)이 왼쪽으로 옮겨 간다.</figcaption>
+    </figure>
+
+    <h3 id="s3-laws">열역학의 법칙은 어디에 있나</h3>
+    <p>평균 에너지 \(\langle E\rangle = \sum_np_nE_n\)을 조금 바꾸는 길은 둘이다. 확률을 바꾸거나 준위를 바꾼다.</p>
+    <div class="formula" id="eq-heat-and-work">\[ d\langle E\rangle = \sum_nE_n\,dp_n + \sum_np_n\,dE_n \]</div>
+    <p>첫 항은 상태를 옮겨 다니게 하는 <span class="term">열</span>이고, 둘째 항은 바깥의 손잡이(\(h\)나 부피)를 돌려 준위를 움직이는 <span class="term">일</span>이다. 첫 항은 엔트로피로 적을 수 있다. \(\ln p_n = -E_n/T - \ln\mathcal Z\)와 \(\sum_ndp_n = 0\)에서 \(d\mathcal S = -\sum_n\ln p_n\,dp_n = \tfrac1T\sum_nE_n\,dp_n\)이다. 둘째 항은 식 <a class="ref" href="#eq-free-energy-parameter"></a>에 따라 \(-P\,d\mathcal V - N_{\mathrm s}M\,dh\)다.</p>
+    <div class="formula" id="eq-first-law">\[ d\langle E\rangle = T\,d\mathcal S - P\,d\mathcal V - N_{\mathrm s}M\,dh \]</div>
+    <p>열역학의 제1법칙이다. \(F = \langle E\rangle - T\mathcal S\)를 미분해 빼면 이 책이 가장 자주 쓸 꼴이 된다.</p>
+    <div class="formula" id="eq-free-energy-differential">\[ dF = -\mathcal S\,dT - P\,d\mathcal V - N_{\mathrm s}M\,dh \]</div>
+    <p>온도를 고정하면 \(dF\)가 곧 일이다. 이름의 "자유"가 여기서 왔다. 온도를 고정한 채 계에서 꺼내 쓸 수 있는 일은 \(\langle E\rangle\)가 준 만큼이 아니라 많아야 \(F\)가 준 만큼이다. 나머지 법칙도 이미 나왔다. 맞닿은 물체의 온도가 같아진다는 것, 전체 엔트로피는 저절로 줄지 않는다는 것(식 <a class="ref" href="#eq-total-entropy-bath"></a>와 1절의 가정), \(T \to 0\)에서 엔트로피가 바닥 상태의 수의 로그로 간다는 것이다. 통계역학에서 보면 열역학의 법칙은 따로 받아들일 가정이 아니라 세기의 결론이다.</p>
+
+    <h3 id="s3-specific-heat">비열</h3>
+    <p>온도를 조금 올리는 데 드는 열을 <span class="term">비열</span> <span class="en">(specific heat)</span>이라 한다. \(h\)와 부피를 고정하면</p>
+    <div class="formula" id="eq-specific-heat">\[ C = \frac{\partial\langle E\rangle}{\partial T} = T\,\frac{\partial\mathcal S}{\partial T} \]</div>
+    <p>이다. 이 책의 \(C\)는 계 전체의 것이고 \(k_{\mathrm B} = 1\)이라 단위가 없는 수다. 비열은 상태가 어느 에너지에 몰려 있는지를 밖에서 읽는 창이다. 준위가 둘뿐인 계에서 끝까지 계산해 보자.</p>
+
+    <div class="box calc" id="calc-two-level-specific-heat"><div class="box-h">두 준위 계: 에너지, 엔트로피, 비열의 꼭대기</div>
+      <p>에너지가 0과 \(\Delta\)인 두 상태만 있는 계다. 결정 속 불순물의 가장 낮은 두 준위가 이렇게 생겼다. \(x = \Delta/T\)로 줄인다.</p>
+      <p><b>계산.</b> (1) <i>분배 함수.</i> \(\mathcal Z = 1 + e^{-x}\).</p>
+      <p>(2) <i>에너지와 엔트로피.</i> 위 준위의 확률이 \(1/(e^x + 1)\)이므로</p>
+      <div class="formula" id="eq-two-level-energy-entropy">\[ \begin{aligned} \langle E\rangle &= \frac\Delta{e^x + 1} \\[10pt] \mathcal S &= \ln(1 + e^{-x}) + \frac x{e^x + 1} \end{aligned} \]</div>
+      <p>이다. 둘째 줄은 \(\mathcal S = (\langle E\rangle - F)/T\)다.</p>
+      <p>(3) <i>비열.</i> \(dx/dT = -x/T\)로 미분하고 \((e^x + 1)^2 = 4e^x\cosh^2\tfrac x2\)로 정리한다.</p>
+      <div class="formula" id="eq-two-level-specific-heat">\[ C = \frac{x^2e^x}{(e^x + 1)^2} = \frac{x^2}{4\cosh^2(x/2)} \]</div>
+      <p>(4) <i>꼭대기.</i> \(\ln C\)를 미분하면 \(\tfrac2x = \tanh\tfrac x2\)다. \(x \leftarrow 2/\tanh(x/2)\)를 \(x = 2.4\)에서 되풀이하면 \(2.3991\), \(2.3995\)를 거쳐 \(x_* = 2.3994\)에 선다. \(\cosh^{-2} = 1 - \tanh^2\)이고 \(x_*^2\tanh^2(x_*/2) = 4\)이므로 꼭대기의 높이는 \(x_*^2/4 - 1\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(x_* = 2.3994\), 곧 \(T_* = 0.4168\,\Delta\)에서 \(C\)가 가장 크고 그 값은 0.4392다. \(T = \Delta\)에서는 \(\langle E\rangle = 0.2689\,\Delta\), \(\mathcal S = 0.5822\), \(C = 0.1966\)이다.</p>
+      <p><b>확인.</b> \(\int_0^\infty\tfrac CT\,dT\)는 엔트로피의 늘어난 양이다. \(T = \Delta/x\)로 바꾸면 \(\int_0^\infty\tfrac{x\,dx}{4\cosh^2(x/2)}\)이고, \(\tfrac12x\tanh\tfrac x2 - \ln\cosh\tfrac x2\)를 미분하면 피적분 함수가 된다. 위 끝에서 \(\ln2\), 아래 끝에서 0이다. 상태가 하나에서 둘로 늘었다는 말과 맞는다.</p>
+    </div>
+
+    <p>차가우면 위 준위로 올릴 에너지가 모자라 \(C\)가 \(e^{-\Delta/T}\)로 얼어붙고, 뜨거우면 두 준위가 이미 반반이라 더 받아들일 것이 없어 \(C \approx \Delta^2/(4T^2)\)으로 준다. 그 사이에 봉우리가 하나 선다(그림 1-3). 이 봉우리를 <span class="term">쇼트키 봉우리</span> <span class="en">(Schottky anomaly)</span>라 한다. 실험하는 사람은 봉우리의 자리에서 \(\Delta\)를 읽는다. 그러나 이것은 상전이가 아니다. 곡선은 어디서나 매끄럽다.</p>
+
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 250" role="img" aria-label="두 준위 계의 평균 에너지와 엔트로피. 온도가 오르면 에너지는 0.5로, 엔트로피는 ln 2 = 0.693으로 다가간다"><defs><marker id="f0103-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0103-c"><rect x="46" y="22" width="306" height="180"/></clipPath></defs><line x1="46" y1="202" x2="46" y2="206" class="s-line"/><text x="46" y="220" class="t-dim" text-anchor="middle">0</text><line x1="107.2" y1="202" x2="107.2" y2="206" class="s-line"/><text x="107.2" y="220" class="t-dim" text-anchor="middle">0.5</text><line x1="168.4" y1="202" x2="168.4" y2="206" class="s-line"/><text x="168.4" y="220" class="t-dim" text-anchor="middle">1</text><line x1="229.6" y1="202" x2="229.6" y2="206" class="s-line"/><text x="229.6" y="220" class="t-dim" text-anchor="middle">1.5</text><line x1="290.8" y1="202" x2="290.8" y2="206" class="s-line"/><text x="290.8" y="220" class="t-dim" text-anchor="middle">2</text><line x1="352" y1="202" x2="352" y2="206" class="s-line"/><text x="352" y="220" class="t-dim" text-anchor="middle">2.5</text><line x1="42" y1="202" x2="46" y2="202" class="s-line"/><text x="38" y="206" class="t-dim" text-anchor="end">0</text><line x1="46" y1="142.8" x2="352" y2="142.8" class="s-grid"/><line x1="42" y1="142.8" x2="46" y2="142.8" class="s-line"/><text x="38" y="146.8" class="t-dim" text-anchor="end">0.25</text><line x1="46" y1="83.6" x2="352" y2="83.6" class="s-grid"/><line x1="42" y1="83.6" x2="46" y2="83.6" class="s-line"/><text x="38" y="87.6" class="t-dim" text-anchor="end">0.5</text><line x1="46" y1="37.8" x2="352" y2="37.8" class="s-line" style="stroke-width:1.2;stroke-dasharray:3 4"/><text x="52" y="32.8" class="t-dim" text-anchor="start">ln 2</text><line x1="46" y1="202" x2="364" y2="202" class="s-line" marker-end="url(#f0103-a)"/><line x1="46" y1="202" x2="46" y2="12" class="s-line" marker-end="url(#f0103-a)"/><path d="M48.4,202 L50.9,202 L53.3,202 L55.8,202 L58.2,201.9 L60.7,201.5 L63.1,200.5 L65.6,198.7 L68,196 L70.5,192.5 L72.9,188.2 L75.4,183.3 L77.8,177.9 L80.3,172.3 L82.7,166.5 L85.2,160.7 L87.6,154.9 L90.1,149.2 L92.5,143.7 L95,138.4 L97.4,133.3 L99.9,128.5 L102.3,123.9 L104.8,119.6 L107.2,115.5 L109.6,111.6 L112.1,108 L114.5,104.6 L117,101.3 L119.4,98.3 L125.6,91.5 L134.6,83.2 L143.7,76.6 L152.7,71.2 L161.8,66.8 L170.8,63.2 L179.9,60.2 L189,57.7 L198,55.6 L207.1,53.8 L216.1,52.2 L225.2,50.9 L234.3,49.7 L243.3,48.7 L252.4,47.8 L261.4,47 L270.5,46.3 L279.5,45.7 L288.6,45.1 L297.7,44.6 L306.7,44.2 L315.8,43.8 L324.8,43.4 L333.9,43.1 L342.9,42.8 L352,42.5" class="s-acc2" style="stroke-width:2.4" clip-path="url(#f0103-c)"/><path d="M48.4,202 L50.9,202 L53.3,202 L55.8,202 L58.2,202 L60.7,201.9 L63.1,201.8 L65.6,201.5 L68,201.1 L70.5,200.4 L72.9,199.5 L75.4,198.4 L77.8,197 L80.3,195.5 L82.7,193.8 L85.2,192 L87.6,190.1 L90.1,188.1 L92.5,186.1 L95,184 L97.4,182 L99.9,179.9 L102.3,177.8 L104.8,175.8 L107.2,173.8 L109.6,171.8 L112.1,169.9 L114.5,168 L117,166.2 L119.4,164.4 L125.6,160.1 L134.6,154.4 L143.7,149.4 L152.7,144.9 L161.8,140.9 L170.8,137.4 L179.9,134.2 L189,131.4 L198,128.8 L207.1,126.5 L216.1,124.4 L225.2,122.5 L234.3,120.8 L243.3,119.2 L252.4,117.7 L261.4,116.3 L270.5,115.1 L279.5,113.9 L288.6,112.8 L297.7,111.8 L306.7,110.9 L315.8,110 L324.8,109.2 L333.9,108.4 L342.9,107.6 L352,107" class="s-acc" style="stroke-width:2.6" clip-path="url(#f0103-c)"/><text x="186.8" y="71.7" class="t-math acc2" text-anchor="start" style="font-size:14px">엔트로피</text><text x="205.1" y="145.2" class="t-math acc" text-anchor="start" style="font-size:14px">⟨<tspan font-style="italic">E</tspan>⟩/Δ</text><text x="199" y="240" class="t" text-anchor="middle">온도 <tspan font-style="italic">T</tspan>/Δ</text></svg>
+      <svg viewBox="0 0 380 250" role="img" aria-label="두 준위 계의 비열. 온도 0.417에서 최댓값 0.439를 갖고 높은 온도에서 온도의 제곱에 반비례해 줄어든다"><defs><marker id="f0104-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0104-c"><rect x="46" y="22" width="306" height="180"/></clipPath></defs><line x1="46" y1="202" x2="46" y2="206" class="s-line"/><text x="46" y="220" class="t-dim" text-anchor="middle">0</text><line x1="107.2" y1="202" x2="107.2" y2="206" class="s-line"/><text x="107.2" y="220" class="t-dim" text-anchor="middle">0.5</text><line x1="168.4" y1="202" x2="168.4" y2="206" class="s-line"/><text x="168.4" y="220" class="t-dim" text-anchor="middle">1</text><line x1="229.6" y1="202" x2="229.6" y2="206" class="s-line"/><text x="229.6" y="220" class="t-dim" text-anchor="middle">1.5</text><line x1="290.8" y1="202" x2="290.8" y2="206" class="s-line"/><text x="290.8" y="220" class="t-dim" text-anchor="middle">2</text><line x1="352" y1="202" x2="352" y2="206" class="s-line"/><text x="352" y="220" class="t-dim" text-anchor="middle">2.5</text><line x1="42" y1="202" x2="46" y2="202" class="s-line"/><text x="38" y="206" class="t-dim" text-anchor="end">0</text><line x1="46" y1="130" x2="352" y2="130" class="s-grid"/><line x1="42" y1="130" x2="46" y2="130" class="s-line"/><text x="38" y="134" class="t-dim" text-anchor="end">0.2</text><line x1="46" y1="58" x2="352" y2="58" class="s-grid"/><line x1="42" y1="58" x2="46" y2="58" class="s-line"/><text x="38" y="62" class="t-dim" text-anchor="end">0.4</text><line x1="46" y1="202" x2="364" y2="202" class="s-line" marker-end="url(#f0104-a)"/><line x1="46" y1="202" x2="46" y2="12" class="s-line" marker-end="url(#f0104-a)"/><path d="M143.9,61.4 L151.1,79.9 L158.3,95 L165.4,107.5 L172.6,117.9 L179.8,126.7 L187,134.2 L194.1,140.6 L201.3,146.1 L208.5,150.9 L215.7,155.2 L222.8,158.9 L230,162.2 L237.2,165.1 L244.4,167.7 L251.5,170.1 L258.7,172.2 L265.9,174.1 L273.1,175.8 L280.2,177.4 L287.4,178.9 L294.6,180.2 L301.8,181.4 L308.9,182.5 L316.1,183.5 L323.3,184.5 L330.5,185.3 L337.6,186.1 L344.8,186.9 L352,187.6" class="s-line" style="stroke-width:1.6;stroke-dasharray:6 4" clip-path="url(#f0104-c)"/><path d="M48.4,202 L50.9,202 L53.3,202 L55.8,201.8 L58.2,200.4 L60.7,196 L63.1,187.5 L65.6,175 L68,159.4 L70.5,142.2 L72.9,124.7 L75.4,108 L77.8,92.9 L80.3,79.9 L82.7,69 L85.2,60.3 L87.6,53.6 L90.1,48.9 L92.5,45.9 L95,44.3 L97.4,43.9 L99.9,44.5 L102.3,46 L104.8,48.1 L107.2,50.8 L109.6,53.9 L112.1,57.2 L114.5,60.8 L117,64.6 L119.4,68.4 L125.6,78 L134.6,91.8 L143.7,104.3 L152.7,115.4 L161.8,125 L170.8,133.4 L179.9,140.6 L189,146.8 L198,152.2 L207.1,156.9 L216.1,161 L225.2,164.5 L234.3,167.7 L243.3,170.5 L252.4,173 L261.4,175.2 L270.5,177.1 L279.5,178.9 L288.6,180.5 L297.7,181.9 L306.7,183.2 L315.8,184.4 L324.8,185.5 L333.9,186.4 L342.9,187.3 L352,188.2" class="s-acc" style="stroke-width:2.6" clip-path="url(#f0104-c)"/><circle cx="97" cy="43.9" r="4" class="f-acc"/><text x="109.6" y="39.3" class="t" text-anchor="start">(0.417, 0.439)</text><text x="166" y="99.4" class="t-dim" text-anchor="start">1/(4<tspan font-style="italic">T</tspan><tspan dy="-5" style="font-size:11px">2</tspan><tspan dy="5">&#8203;</tspan>)</text><text x="199" y="240" class="t" text-anchor="middle">온도 <tspan font-style="italic">T</tspan>/Δ</text><text x="52" y="12" class="t-dim" text-anchor="start">비열 <tspan font-style="italic">C</tspan></text></svg></div>
+      <figcaption><b>그림 1-3.</b> 두 준위 계. 왼쪽은 평균 에너지와 엔트로피, 오른쪽은 비열이다. 파선은 높은 온도의 꼴 \(\Delta^2/(4T^2)\)이다. 오른쪽 곡선을 \(T\)로 나누어 적분한 넓이가 왼쪽의 \(\ln2\)다.</figcaption>
+    </figure>
+
+    <div class="box code" id="code-two-level-specific-heat" data-run="python" data-packages="numpy" data-check="calc-two-level-specific-heat"><div class="box-h">준위의 목록에서 열역학으로</div>
+      <p>준위의 목록만 받아 무게를 더하는 함수 하나로 손 계산의 값을 모두 다시 얻는다. 비열은 에너지를 온도로 미분하지 않고 에너지의 분산으로 계산한다. 다음 절의 정리를 미리 쓰는 것인데, 손으로 미분한 값과 맞으면 그 정리의 첫 확인이 된다. 그다음 간격이 고른 준위를 2개에서 400개까지 늘려 조화 진동자로 다가간다.</p>
+      <pre><code class="language-python"># k_B = 1. 에너지와 온도의 단위는 두 준위의 간격 Delta = 1
+import numpy as np
+
+def thermo(E, T):
+    """준위의 배열 E와 온도 T에서 &lt;E&gt;, 엔트로피, 비열"""
+    w = np.exp(-(E - E.min())/T)
+    p = w/w.sum()
+    mean = (p*E).sum()
+    S = -(p[p &gt; 0]*np.log(p[p &gt; 0])).sum()
+    return mean, S, ((p*E*E).sum() - mean**2)/T**2
+
+two = np.array([0., 1.])
+# 1) 손 계산 1.1: 최댓값의 조건 x tanh(x/2) = 2를 이분법으로
+a, b = 1., 4.
+for _ in range(60):
+    c = (a + b)/2
+    a, b = (c, b) if c*np.tanh(c/2) &lt; 2 else (a, c)
+Tpeak, Cpeak = 1/a, thermo(two, 1/a)[2]
+assert abs(a - 2.3994) &lt; 1e-4 and abs(Tpeak - 0.4168) &lt; 1e-4
+assert abs(Cpeak - 0.4392) &lt; 1e-4
+assert abs(Cpeak - (a*a/4 - 1)) &lt; 1e-12
+E1, S1, C1 = thermo(two, 1.)
+assert abs(E1 - 0.2689) &lt; 1e-4 and abs(S1 - 0.5822) &lt; 1e-4
+assert abs(C1 - 0.1966) &lt; 1e-4
+print(f"최댓값: T = {Tpeak:.4f}, C = {Cpeak:.4f}")
+T = np.linspace(0.05, 3, 5901)           # 검산: 곡선을 훑어 본다
+C = np.array([thermo(two, t)[2] for t in T])
+assert abs(T[C.argmax()] - Tpeak) &lt; 1e-3
+
+# 2) 엔트로피와 F의 미분: S = -dF/dT, S(T) = int C/T dT
+F = lambda E, t: -t*np.log(np.exp(-E/t).sum())
+S_num = -(F(two, 1.0001) - F(two, 0.9999))/0.0002
+assert abs(S_num - S1) &lt; 1e-7
+area = np.sum((C/T)[1:] + (C/T)[:-1])*(T[1] - T[0])/2
+print(f"C/T의 넓이(T &lt; 3) = {area:.4f}, S(3) = {thermo(two, 3.)[1]:.4f}")
+assert abs(area - thermo(two, 3.)[1]) &lt; 1e-5
+
+# 3) 넓히기: 간격이 1로 고른 준위를 늘린다
+print("  T   준위 2개  3개    10개   400개  진동자")
+for t in [0.2, 0.4, 1, 3, 10]:
+    row = [thermo(np.arange(n)*1., t)[2] for n in (2, 3, 10, 400)]
+    osc = (0.5/t/np.sinh(0.5/t))**2      # 검산: 조화 진동자의 닫힌 꼴
+    assert abs(row[-1] - osc) &lt; 1e-10
+    print(f"{t:4.1f}" + "".join(f"  {c:.4f}" for c in row + [osc]))</code></pre>
+      <pre class="code-out"><code>최댓값: T = 0.4168, C = 0.4392
+C/T의 넓이(T &lt; 3) = 0.6794, S(3) = 0.6794
+  T   준위 2개  3개    10개   400개  진동자
+ 0.2  0.1662  0.1707  0.1707  0.1707  0.1707
+ 0.4  0.4381  0.5777  0.6089  0.6089  0.6089
+ 1.0  0.1966  0.4244  0.9161  0.9207  0.9207
+ 3.0  0.0270  0.0701  0.5645  0.9908  0.9908
+10.0  0.0025  0.0066  0.0785  0.9992  0.9992</code></pre>
+      <p class="code-note">첫 줄이 손 계산의 꼭대기다. 둘째 줄은 \(C/T\)를 \(T = 3\)까지 적분한 넓이와 그 온도의 엔트로피이고, 끝까지 적분하면 \(\ln2 = 0.6931\)이다. 표에서 \(T = 0.2\)의 값은 준위 셋이면 이미 진동자와 같다. 차가울 때는 높은 준위가 있는지 없는지 비열이 알지 못한다. 뜨거울 때는 다르다. 준위의 수가 유한하면 \(C\)는 결국 0으로 가고, 끝이 없으면 고전역학의 값 1로 간다.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 1.4 -->
+  <section id="s4">
+    <h2>요동과 응답</h2>
+
+    <p>패키지가 푸는 Wetterich 방정식의 오른쪽에는 \((\Gamma_k^{(2)} + R_k)^{-1}\)이 있다. 이것은 장이 평균 둘레에서 얼마나 흔들리는지를 재는 양이다. 그런데 왼쪽은 자유 에너지의 변화다. 흔들림의 크기가 어째서 자유 에너지의 변화를 정하는가? 답은 통계역학에서 가장 쓸모 있는 정리 하나다. 계를 바깥에서 밀었을 때 얼마나 밀리는지는, 밀지 않았을 때 얼마나 흔들리는지와 같다. 실험실에서는 미는 쪽이 쉽고 종이 위에서는 흔들림이 쉽다. 이 정리가 둘을 잇는다.</p>
+
+    <h3 id="s4-theorem">미는 것과 흔들리는 것</h3>
+    <p>미는 것에 대한 반응부터 이름을 붙이자. 바깥 장을 조금 올렸을 때 자리당 자기화가 느는 비율</p>
+    <div class="formula" id="eq-susceptibility-definition">\[ \chi = \frac{\partial M}{\partial h} = -\frac1{N_{\mathrm s}}\,\frac{\partial^2F}{\partial h^2} \]</div>
+    <p>을 <span class="term">감수율</span> <span class="en">(susceptibility)</span>이라 한다. 흔들림은 분산으로 잰다. \(\operatorname{var}(O) = \langle O^2\rangle - \langle O\rangle^2\)으로 적는다.</p>
+
+    <div class="box thm" id="thm-fluctuation-response"><div class="box-h">요동-응답 정리</div>
+      <p>온도 \(T\)의 정준 앙상블에 있는 고전 계의 에너지가 \(E[s] = E_0[s] - h\sum_xs_x\)이고, \(E_0\)과 \(h\)는 온도에 기대지 않는다고 하자. \(h\)를 고정한 비열 \(C\)와 온도를 고정한 감수율 \(\chi\)는</p>
+      <div class="formula" id="eq-fluctuation-response">\[ \begin{aligned} C &= \frac{\operatorname{var}(E)}{T^2} \\[10pt] \chi &= \frac{N_{\mathrm s}\operatorname{var}(\hat M)}T \end{aligned} \]</div>
+      <p>이다. 더 일반으로, 에너지가 \(-\lambda_AA[s]\)를 품고 있으면 \(\lambda_A\)와 무관한 임의의 \(O[s]\)에 대해</p>
+      <div class="formula" id="eq-general-linear-response">\[ T\,\frac{\partial\langle O\rangle}{\partial\lambda_A} = \langle OA\rangle - \langle O\rangle\langle A\rangle \]</div>
+      <p>이다. \(E_0\)이 어떤 상호작용을 담고 있는지는 상관없다.</p>
+    </div>
+    <p><b>증명.</b> (1) <i>일반 식.</i> \(\mathcal Z\langle O\rangle = \sum O\,e^{-E/T}\)를 \(\lambda_A\)로 미분하면 지수에서 \(A/T\)가 내려온다.</p>
+    <div class="formula">\[ \begin{aligned} T\,\partial_{\lambda_A}\mathcal Z &= \mathcal Z\langle A\rangle \\ T\,\partial_{\lambda_A}\big(\mathcal Z\langle O\rangle\big) &= \mathcal Z\langle OA\rangle \end{aligned} \]</div>
+    <p>둘째 줄의 왼쪽을 곱의 미분으로 풀고 첫째 줄을 넣으면 \(\mathcal Z\langle A\rangle\langle O\rangle + \mathcal Z\,T\partial_{\lambda_A}\langle O\rangle\)이다. 정리하면 식 <a class="ref" href="#eq-general-linear-response"></a>이 된다. 빼는 항은 \(\mathcal Z\)가 함께 변하기 때문에 생긴다.</p>
+    <p>(2) <i>감수율.</i> \(\lambda_A = h\), \(A = \sum_xs_x = N_{\mathrm s}\hat M\), \(O = \hat M\)으로 둔다. \(T\chi = N_{\mathrm s}(\langle\hat M^2\rangle - \langle\hat M\rangle^2)\)이다.</p>
+    <p>(3) <i>비열.</i> 온도는 \(E\) 전체에 \(1/T\)로 곱해져 있다. \(1/T\)로 미분하면 \(\langle E\rangle = -\partial\ln\mathcal Z/\partial(1/T)\)이고, 한 번 더 미분하면 (1)과 같은 셈으로 \(\partial\langle E\rangle/\partial(1/T) = -\operatorname{var}(E)\)다. \(d(1/T) = -dT/T^2\)이므로 \(\partial\langle E\rangle/\partial T = \operatorname{var}(E)/T^2\)이다. ∎</p>
+
+    <p>분산은 음수가 될 수 없으므로 \(C \ge 0\)이고 \(\chi \ge 0\)이다. 온도를 올리면 에너지는 늘고, 장을 걸면 자기화는 그쪽으로 는다. 바깥에서 잰 두 부등식이 확률의 성질에서 나왔다. 자유 에너지의 모양도 정해진다. \(\partial^2F/\partial h^2 = -N_{\mathrm s}\chi\)와 \(\partial^2F/\partial T^2 = -C/T\)가 모두 0 이하이므로 \(F\)는 \(h\)와 \(T\) 어느 쪽으로 보아도 위로 볼록하다(오목 함수다). 5절이 이것을 쓴다.</p>
+
+    <p>감수율의 분산을 자리마다 풀어 적으면 통계역학과 장론이 만나는 식이 나온다.</p>
+    <div class="formula" id="eq-susceptibility-correlation">\[ T\chi = \frac1{N_{\mathrm s}}\sum_{x,\,y}\big[\langle s_xs_y\rangle - \langle s_x\rangle\langle s_y\rangle\big] \]</div>
+    <p>대괄호 안은 두 자리의 스핀이 평균을 빼고도 얼마나 함께 움직이는지를 잰다. 장론에서는 이것을 연결된 두 점 함수 또는 전파 함수라 부른다. 모든 자리가 같은 처지이면 \(x\)에 대한 합이 \(N_{\mathrm s}\)를 지우고, \(T\chi\)는 <b>운동량 0의 전파 함수</b> \(\sum_rG(r) = \tilde G(p = 0)\)이다. 상관이 멀리 미칠수록 감수율이 크다는 이 식이 <a href="ch04.html#eq-susceptibility-sum-rule">4장의 감수율의 합 규칙</a>이고, 임계점에서 \(\chi\)가 무한대가 되는 까닭이 여기에 있다.</p>
+
+    <h3 id="s4-langevin">돌아설 수 있는 쌍극자</h3>
+    <p>정리의 힘은 적분을 하지 않아도 된다는 데 있다. 『전자기학 (대학원)』 4장은 물처럼 쌍극자를 타고난 분자의 편극률을 <a href="../../em-grad/chapters/ch04.html#prob-water-clausius-mossotti">물의 유전율 문제</a>에서 빌려 쓰고 근거를 이 책으로 미루었다.</p>
+    <div class="box ex" id="ex-langevin-dipole"><div class="box-h">랑주뱅의 식</div>
+      <p>크기 \(p_0\)인 전기 쌍극자가 어느 방향으로나 자유롭게 돌 수 있다. 세기 \(\mathcal E\)인 전기장을 \(z\)축으로 걸면 에너지는 \(-p_0\mathcal E\cos\theta\)다. (가) 약한 장에서 평균 쌍극자 모멘트를 적분 없이 구하라. (나) 임의의 세기에서 구하라. (다) 물 분자(\(p_0 = 6.19\times10^{-30}\) C·m)가 300 K에서 \(10^6\) V/m의 장을 받으면 얼마나 정렬하는가?</p>
+      <p><b>풀이.</b> (가) 식 <a class="ref" href="#eq-general-linear-response"></a>에서 \(\lambda_A = \mathcal E\), \(O = A = p_0\cos\theta\)로 두고 \(\mathcal E = 0\)에서 읽는다. 장이 없으면 모든 방향이 같으므로 평균은 0이고, \(\cos^2\theta\)의 평균은 세 축이 나누어 가져 \(\tfrac13\)이다.</p>
+      <div class="formula" id="eq-langevin-weak-field">\[ \langle p_z\rangle = \frac{p_0^2}{3T}\,\mathcal E + O(\mathcal E^3) \]</div>
+      <p>단위를 되살리면 편극률이 \(p_0^2/(3k_{\mathrm B}T)\)만큼 는다. (나) \(u = \cos\theta\), \(x = p_0\mathcal E/T\)라 하면 방향의 적분은 \(\int_{-1}^1e^{xu}\,du = \tfrac{2\sinh x}x\)에 비례한다. 로그를 \(x\)로 미분한다.</p>
+      <div class="formula" id="eq-langevin-function">\[ \langle\cos\theta\rangle = \coth x - \frac1x \]</div>
+      <p>(다) \(x = \tfrac{6.19\times10^{-30} \times 10^6}{1.38\times10^{-23} \times 300} = 1.49\times10^{-3}\)이고 \(\langle\cos\theta\rangle = x/3 = 5.0\times10^{-4}\)이다.</p>
+      <p><b>확인.</b> \(x \to 0\)에서 \(\coth x = \tfrac1x + \tfrac x3 - \cdots\)이므로 (나)가 (가)로 간다. \(x \to \infty\)이면 1로, 완전히 정렬한다. 절반을 정렬하는 데는 \(x = 1.80\), 곧 \(1.2\times10^9\) V/m가 필요하다.</p>
+      <p><b>어디에 쓰이나.</b> 방향이 둘뿐인 스핀에서는 \(\tfrac13\) 대신 1이 나온다. 방향이 \(N\)차원의 구면을 도는 O(N) 스핀에서는 \(\tfrac1N\)이다(<a class="ref" href="#prob-on-spin-cumulants"></a>).</p>
+    </div>
+
+    <h3 id="s4-paramagnet">상자성체를 끝까지</h3>
+    <div class="box calc" id="calc-paramagnet"><div class="box-h"><span>스핀 \(N_{\mathrm s}\)개의 상자성체: \(\mathcal Z\), \(M\), \(\chi\)</span></div>
+      <p>에너지는 식 <a class="ref" href="#eq-paramagnet-energy"></a>의 \(E = -h\sum_xs_x\)이다. 감수율은 미분으로 한 번, 요동으로 한 번 구한다.</p>
+      <p><b>계산.</b> (1) <i>분배 함수.</i> 무게가 스핀마다 \(e^{hs_x/T}\)의 곱이므로 합이 나뉜다. 스핀 하나의 합은 \(e^{h/T} + e^{-h/T}\)다.</p>
+      <div class="formula" id="eq-paramagnet-partition">\[ \mathcal Z = \Big(2\cosh\frac hT\Big)^{N_{\mathrm s}} \]</div>
+      <p>(2) <i>자기화.</i> \(f = -T\ln(2\cosh\tfrac hT)\)를 \(h\)로 미분한다.</p>
+      <div class="formula" id="eq-paramagnet-magnetization">\[ M = -\frac{\partial f}{\partial h} = \tanh\frac hT \]</div>
+      <p>(3) <i>감수율, 미분으로.</i></p>
+      <div class="formula" id="eq-paramagnet-susceptibility">\[ T\chi = \frac1{\cosh^2(h/T)} = 1 - M^2 \]</div>
+      <p>(4) <i>감수율, 요동으로.</i> \(s_x^2 = 1\)이므로 스핀 하나의 분산은 \(1 - M^2\)이다. 스핀들이 독립이라 식 <a class="ref" href="#eq-susceptibility-correlation"></a>에서 \(x = y\)인 항 \(N_{\mathrm s}\)개만 남고, \(T\chi = 1 - M^2\)이다.</p>
+      <p>(5) <i>엔트로피.</i> \(\langle E\rangle/N_{\mathrm s} = -hM\)이므로 \(\mathcal S/N_{\mathrm s} = \ln(2\cosh\tfrac hT) - \tfrac hTM\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(h/T = 0.5\)에서 스핀 하나의 분배 함수는 2.255252, \(f/T = -0.813262\), \(M = 0.462117\), \(T\chi = 0.786448\), \(\mathcal S/N_{\mathrm s} = 0.582203\)이다.</p>
+      <p><b>확인.</b> 세어서 얻은 식 <a class="ref" href="#eq-spin-entropy"></a>에 \(M = 0.462117\)을 넣어도 0.582203이다. 앞 절의 두 준위 계에서 \(T = \Delta\)일 때의 값 0.5822와도 같다. 스핀 하나는 간격이 \(\Delta = 2h\)인 두 준위 계이고, 에너지의 원점만 \(h\)만큼 다르다.</p>
+    </div>
+    <p>장이 약하면 \(M \approx h/T\)이고 \(\chi = 1/T\)이다. 이 꼴을 <span class="term">퀴리 법칙</span> <span class="en">(Curie law)</span>이라 한다. 뜨거울수록 밀기 어렵다. 스핀끼리 나란해지려는 힘이 생기면 \(\chi\)가 이보다 커지고, 얼마나 커지는지가 상관의 길이를 알려 준다. 코드에서 미리 보자.</p>
+
+    <div class="box code" id="code-paramagnet-enumeration" data-run="python" data-packages="numpy" data-check="calc-paramagnet"><div class="box-h">배위 1024개를 모두 더하기</div>
+      <p>스핀 10개의 배위를 하나도 빠뜨리지 않고 늘어놓아 더한다. 공식 \(2\cosh\)나 \(\tanh\)는 쓰지 않고, 에너지와 식 <a class="ref" href="#eq-partition-function-classical"></a>만 쓴다. 손 계산의 다섯 값을 확인하고, 응답을 \(h\)의 차분으로, 요동을 분산으로 따로 구해 견준다. 끝으로 스핀을 고리로 이어 이웃끼리 나란해지게 해도 정리가 그대로인지 본다.</p>
+      <pre><code class="language-python"># k_B = 1. 스핀 10개의 배위 1024개를 모두 더한다
+import numpy as np
+from itertools import product
+
+Ns = 10
+conf = np.array(list(product([1, -1], repeat=Ns)))   # (1024, 10)
+Mhat = conf.mean(axis=1)                             # 배위마다의 자기화
+bond = (conf*np.roll(conf, 1, axis=1)).sum(axis=1)   # 고리의 이웃 곱의 합
+
+def lnZ(x, K=0.):
+    """x = h/T, K = J/T. E/T = -K bond - x Ns Mhat"""
+    return np.log(np.exp(K*bond + x*Ns*Mhat).sum())
+
+def average(f, x, K=0.):
+    p = np.exp(K*bond + x*Ns*Mhat - lnZ(x, K))
+    return (p*f).sum()
+
+# 1) 손 계산 1.2: h/T = 0.5
+x, e = 0.5, 1e-4
+M = average(Mhat, x)
+fluct = Ns*(average(Mhat**2, x) - M**2)              # 요동
+resp = (average(Mhat, x + e) - average(Mhat, x - e))/(2*e)   # 응답
+assert len(conf) == 1024
+assert abs(np.exp(lnZ(x)/Ns) - 2.255252) &lt; 1e-6
+assert abs(-lnZ(x)/Ns + 0.813262) &lt; 1e-6             # f/T
+assert abs(M - 0.462117) &lt; 1e-6 and abs(M - np.tanh(x)) &lt; 1e-12
+assert abs(fluct - 0.786448) &lt; 1e-6
+assert abs(resp - fluct) &lt; 1e-7                      # 요동-응답 정리
+assert abs((lnZ(x)/Ns - x*M) - 0.582203) &lt; 1e-6      # S/Ns
+print(f"M = {M:.6f}, 요동 = {fluct:.6f}, 응답 = {resp:.6f}")
+
+# 2) 거시 상태로 묶기: 에너지는 같고 가짓수가 다르다
+p = np.exp(x*Ns*Mhat - lnZ(x))
+print(" 위로 향한 수  배위의 수  배위 하나의 확률  모두 합친 확률")
+for up in [5, 7, 8, 10]:
+    sel = np.isclose(Mhat, (2*up - Ns)/Ns)
+    print(f"     {up:2d}        {sel.sum():4d}        {p[sel][0]:.6f}"
+          f"        {p[sel].sum():.4f}")
+
+# 3) 넓히기: 이웃끼리 나란해지려는 고리. 정리는 그대로 성립한다
+print("  K     Ns var   T dM/dh   사슬의 정확한 값")
+for K in [0, 0.25, 0.5, 1.0]:
+    fl = Ns*average(Mhat**2, 0, K)
+    rs = (average(Mhat, e, K) - average(Mhat, -e, K))/(2*e)
+    t = np.tanh(K)**Ns                               # 검산: 닫힌 꼴
+    exact = np.exp(2*K)*(1 - t)/(1 + t)
+    assert abs(fl - rs) &lt; 1e-5 and abs(fl - exact) &lt; 1e-10
+    print(f"{K:4.2f}  {fl:8.4f}  {rs:8.4f}   {exact:8.4f}")</code></pre>
+      <pre class="code-out"><code>M = 0.462117, 요동 = 0.786448, 응답 = 0.786448
+ 위로 향한 수  배위의 수  배위 하나의 확률  모두 합친 확률
+      5         252        0.000294        0.0740
+      7         120        0.002171        0.2605
+      8          45        0.005901        0.2655
+     10           1        0.043604        0.0436
+  K     Ns var   T dM/dh   사슬의 정확한 값
+0.00    1.0000    1.0000     1.0000
+0.25    1.6487    1.6487     1.6487
+0.50    2.7159    2.7159     2.7159
+1.00    6.4786    6.4786     6.4786</code></pre>
+      <p class="code-note">첫 표가 2절의 콜아웃이 말한 것이다. 배위 하나의 확률은 모두 위를 향한 것이 가장 크지만, 거시 상태로 모으면 위로 향한 수가 7이나 8인 쪽이 여섯 배쯤 흔하다. 둘째 표의 첫 줄은 퀴리 법칙 \(T\chi = 1\)이고, 결합 \(K = \mathcal J/T\)가 커지면 같은 스핀 10개가 여섯 배 넘게 크게 흔들리고 그만큼 크게 밀린다. 마지막 열은 <a href="../../qft/chapters/ch19.html#eq-ising-chain-transfer">『양자장론』 19장의 이징 사슬의 전달 행렬</a>에서 얻는 닫힌 꼴 \(e^{2K}\tfrac{1 - \tanh^{10}K}{1 + \tanh^{10}K}\)이고, <a href="ch02.html#thm-ising-chain-solution">2장의 이징 사슬의 풀이</a>가 유도한다.</p>
+    </div>
+
+    <div class="callout deep"><strong>Wetterich 방정식의 오른쪽</strong><p>\(s_x\)가 \(\pm1\)이 아니라 연속인 값을 가지는 모형을 생각하자. 에너지에 \(\tfrac12R\sum_xs_x^2\)을 더하고 \(R\)을 바꾸면 자유 에너지는 식 <a class="ref" href="#eq-free-energy-parameter"></a>에 따라 \(\tfrac12\sum_x\langle s_x^2\rangle\)의 비율로 변한다. 제곱의 평균은 요동과 평균의 제곱을 더한 것이다. 11장이 하는 일은 \(R\)을 운동량마다 다른 \(R_k(p^2)\)으로 바꾸고, 평균의 몫을 르장드르 변환으로 덜어 내 요동만 남기는 것이다. 그 요동이 \((\Gamma_k^{(2)} + R_k)^{-1}\)이다. <a class="ref" href="#prob-zero-dim-regulator-response"></a>에서 자유도 하나로 해 본다.</p></div>
+  </section>
+
+  <!-- ============================================================ 1.5 -->
+  <section id="s5">
+    <h2>바깥 장과 르장드르 변환</h2>
+
+    <p>\(F(T, h)\)는 손잡이 \(h\)를 얼마로 돌려 놓았는지를 아는 사람의 함수다. 그런데 자석을 들여다보는 사람이 먼저 아는 것은 자기화 \(M\)이다. 지금 \(M\)인 이 자석의 자유 에너지는 얼마이고, \(M\)을 조금 바꾸는 데 일이 얼마나 드는가? 장론에서도 같은 물음이 있었다. \(W[J]\)는 원천의 함수이고, 진공과 입자의 질량은 평균 장의 함수 \(\Gamma[\phi]\)에서 읽는다. 손잡이의 함수를 결과의 함수로 바꾸는 도구가 르장드르 변환이다. 이 절은 두 변환이 글자만 다른 하나임을 보인다.</p>
+
+    <h3 id="s5-gibbs">손잡이에서 결과로</h3>
+    <p>식 <a class="ref" href="#eq-free-energy-derivatives"></a>에서 \(M = -\tfrac1{N_{\mathrm s}}\partial F/\partial h\)는 \(h\)의 증가 함수다(\(\chi \gt 0\)). 그러니 \(M\)을 알면 그것을 내는 \(h\)를 거꾸로 찾을 수 있다. 문제는 \(h\)를 \(M\)으로 바꿔 넣은 \(F(T, h(M))\)가 쓸모없다는 것이다. 그것을 \(M\)으로 미분해도 \(h\)가 나오지 않고, \(h\)의 원점만 옮긴 다른 자석과 구별되지도 않는다. 정보를 잃지 않으려면 접선의 절편을 써야 한다.</p>
+
+    <div class="box def" id="def-gibbs-free-energy-magnet"><div class="box-h">깁스 자유 에너지</div>
+      <p>온도 \(T\)에서 자리당 자기화가 \(M\)(\(\lvert M\rvert \lt 1\))인 자석의 <span class="term">깁스 자유 에너지</span> <span class="en">(Gibbs free energy)</span>는 \(F\)의 \(h\)에 대한 르장드르 변환이다.</p>
+      <div class="formula" id="eq-legendre-free-energies">\[ G(T, M) = \sup_h\big[F(T, h) + N_{\mathrm s}hM\big] \]</div>
+      <p><b>양자장론의 말로.</b> \(G/T\)가 유효 작용 \(\Gamma\)이고 \(M\)이 평균 장 \(\phi\)다(<a class="ref" href="#thm-gamma-is-gibbs"></a>).</p>
+    </div>
+
+    <p>\(F\)가 \(h\)에 대해 오목하므로 대괄호 안도 오목하고, 상한은 미분이 0인 곳, 곧 \(-\partial F/\partial h = N_{\mathrm s}M\)인 \(h\)에서 얻는다. 우리가 찾던 \(h(M)\)이다. 거기서 \(G = F + N_{\mathrm s}hM\)을 미분하고 식 <a class="ref" href="#eq-free-energy-differential"></a>를 넣으면 \(dh\)의 항이 지워진다(부피는 고정한다).</p>
+    <div class="formula" id="eq-gibbs-differential">\[ \begin{aligned} dG &= -\mathcal S\,dT + N_{\mathrm s}h\,dM \\[10pt] \frac{\partial G}{\partial M} &= N_{\mathrm s}h \end{aligned} \]</div>
+    <p>한 번 더 미분하면 \(\partial^2G/\partial M^2 = N_{\mathrm s}\,\partial h/\partial M\)이고, \(\partial h/\partial M\)은 \(\chi\)의 역수다.</p>
+    <div class="formula" id="eq-gibbs-curvature">\[ \frac1{N_{\mathrm s}}\,\frac{\partial^2G}{\partial M^2} = \frac1\chi \gt 0 \]</div>
+    <p><b>자유 에너지의 곡률은 응답의 역수다.</b> 밀기 쉬운 자석의 \(G\)는 바닥이 평평하고, 밀기 어려운 자석의 \(G\)는 가파르다. \(\chi\)가 무한대가 되는 임계점에서는 \(M = 0\)의 곡률이 0이 된다. 곡률이 양수이므로 \(G\)는 \(M\)에 대해 볼록하고, 르장드르 변환을 한 번 더 하면 \(F\)로 돌아온다.</p>
+    <div class="formula" id="eq-inverse-legendre-magnet">\[ F(T, h) = \inf_M\big[G(T, M) - N_{\mathrm s}hM\big] \]</div>
+    <p>읽는 법이 있다. 장 \(h\) 속의 자석은 \(G - N_{\mathrm s}hM\)을 가장 작게 하는 \(M\)을 고른다. 장이 없으면 \(G\)의 바닥이 그 자석의 자기화다. 양자장론에서 \(\Gamma\)의 최솟값이 진공을 주는 것과 같은 말이다.</p>
+
+    <h3 id="s5-dictionary">Γ는 깁스 자유 에너지다</h3>
+    <p><a href="../../math-phys-grad/chapters/ch18.html#def-effective-action">대학원 수리 18장의 유효 작용</a>의 정의를 나란히 놓자. 격자에서 \(W[J] = \ln\sum e^{-E_0/T + \sum_xJ_xs_x}\)이고, \(\Gamma[\phi] = \sup_J(J\cdot\phi - W[J])\)이다.</p>
+    <div class="box thm" id="thm-gamma-is-gibbs"><div class="box-h">두 르장드르 변환은 같다</div>
+      <p>에너지가 \(E_0[s] - h\sum_xs_x\)인 격자 계에서 모든 자리의 원천을 \(J_x = h/T\)로, 평균 장을 \(\phi_x = M\)으로 고르게 놓는다. \(E_0\)이 격자의 모든 자리를 똑같이 대하면</p>
+      <div class="formula" id="eq-gamma-is-gibbs">\[ \begin{aligned} W[J] &= -\frac{F(T, h)}T \\[10pt] \Gamma[\phi] &= \frac{G(T, M)}T \end{aligned} \]</div>
+      <p>이다.</p>
+    </div>
+    <p><b>증명.</b> 첫 줄은 \(e^{-E/T}\)에서 \(h\)가 \(\tfrac hT\sum_xs_x = \sum_xJ_xs_x\)로 들어오는 것을 그대로 읽은 것이다. 둘째 줄에서 원천을 고른 것으로 한정하면 \(J\cdot\phi = N_{\mathrm s}hM/T\)이므로</p>
+    <div class="formula">\[ \begin{aligned} \sup_h\Big[\frac{N_{\mathrm s}hM}T + \frac FT\Big] = \frac GT \end{aligned} \]</div>
+    <p>이다. 고르지 않은 \(J_x\)까지 허용해도 상한이 커지지 않는다. \(W\)는 볼록하고 자리를 옮겨도 그대로이므로, \(J_x\)를 모든 자리로 옮긴 것을 평균하면 고른 원천이 되면서 \(W\)는 커지지 않고 \(J\cdot\phi\)는 그대로이기 때문이다. ∎</p>
+    <p>이 정리로 통계역학의 낱말과 장론의 낱말이 한 줄씩 짝을 이룬다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>통계역학</th><th>유클리드 장론</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td>\(h/T\)</td><td>\(J\)</td><td>손잡이</td></tr>
+        <tr><td>\(M = \langle s_x\rangle\)</td><td>\(\phi = \langle\varphi\rangle\)</td><td>평균</td></tr>
+        <tr><td>\(-F/T\)</td><td>\(W[J]\)</td><td>\(\ln\mathcal Z\)</td></tr>
+        <tr><td>\(G/T\)</td><td>\(\Gamma[\phi]\)</td><td>르장드르 변환</td></tr>
+        <tr><td>\(N_{\mathrm s}M = -\partial F/\partial h\)</td><td>\(\phi = \delta W/\delta J\)</td><td>손잡이로 미분하면 평균</td></tr>
+        <tr><td>\(N_{\mathrm s}h = \partial G/\partial M\)</td><td>\(J = \delta\Gamma/\delta\phi\)</td><td>평균으로 미분하면 손잡이</td></tr>
+        <tr><td>\(\langle s_xs_y\rangle - \langle s_x\rangle\langle s_y\rangle\)</td><td>\(W^{(2)}_{xy}\), 전파 함수</td><td>요동 = 응답</td></tr>
+        <tr><td>\(1/(T\chi)\)</td><td>\(\Gamma^{(2)}(p = 0)\)</td><td>요동의 역수</td></tr>
+      </tbody>
+    </table></div>
+    <p>글자 \(G\)가 깁스 자유 에너지와 전파 함수에 겹친다. 깁스 자유 에너지에는 언제나 인수 \((T, M)\)이 있고, 이 장을 벗어나면 \(\Gamma\)로만 적는다. 자리마다 다른 장을 걸어 이 표를 온전한 범함수의 관계로 올리는 일은 <a href="ch05.html#thm-gamma-gibbs-free-energy">5장의 \(\Gamma\)와 깁스 자유 에너지</a>가 한다.</p>
+
+    <div class="box calc" id="calc-paramagnet-gibbs"><div class="box-h"><span>상자성체의 \(\Gamma\): 닫힌 꼴과 처음 세 계수</span></div>
+      <p>상자성체에서 자리 하나당 \(\Gamma = G/(N_{\mathrm s}T)\)를 \(\phi = M\)의 함수로 구하고, \(\phi = 0\) 둘레에서 전개한다.</p>
+      <p><b>계산.</b> (1) <i>거꾸로 풀기.</i> \(M = \tanh J\)에서 \(J = \tfrac12\ln\tfrac{1 + M}{1 - M}\)이다.</p>
+      <p>(2) <i>절편.</i> \(\cosh J = (1 - M^2)^{-1/2}\)이므로 \(W = \ln2 - \tfrac12\ln(1 - M^2)\)이다. \(JM - W\)에 넣고 \(\ln(1 - M^2)\)을 두 로그로 나누어 모은다.</p>
+      <div class="formula" id="eq-paramagnet-gamma">\[ \begin{aligned} \Gamma(M) = {}&\frac{1 + M}2\ln\frac{1 + M}2 \\[10pt] &+ \frac{1 - M}2\ln\frac{1 - M}2 \end{aligned} \]</div>
+      <p>(3) <i>전개.</i> \(\Gamma' = J = M + \tfrac{M^3}3 + \tfrac{M^5}5 + \cdots\)을 적분한다.</p>
+      <div class="formula" id="eq-paramagnet-gamma-expansion">\[ \Gamma = -\ln2 + \frac{M^2}2 + \frac{M^4}{12} + \frac{M^6}{30} + \cdots \]</div>
+      <p>(4) <i>곡률.</i> \(\Gamma'' = \tfrac1{1 - M^2}\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(M = \tanh0.5 = 0.462117\)에서 \(\Gamma = -0.582203\), \(\Gamma' = 0.5\), \(\Gamma'' = 1.271540\)이다. \(M^6\)까지의 전개는 \(-0.582246\)이다. \(\Gamma'' \cdot T\chi = 1.271540 \times 0.786448 = 1\)이다.</p>
+      <p><b>확인.</b> 식 <a class="ref" href="#eq-paramagnet-gamma"></a>은 식 <a class="ref" href="#eq-spin-entropy"></a>에 음의 부호를 붙인 것이다. 상호작용이 없고 장의 에너지를 떼어 냈으니 \(G = -T\mathcal S\)만 남아야 한다.</p>
+    </div>
+
+    <p>식 <a class="ref" href="#eq-paramagnet-gamma-expansion"></a>을 장론의 퍼텐셜 \(\tfrac12m^2\phi^2 + \tfrac\lambda{24}\phi^4\)과 견주면 \(m^2 = 1\), \(\lambda = 2\)다. 에너지에는 \(s^2\)도 \(s^4\)도 없었다. 스핀이 \(\pm1\)밖에 가지 못한다는 제한, 곧 가짓수가 \(\phi\)에 따라 줄어드는 것이 네제곱 항을 만들었다. 엔트로피가 만든 상호작용이다. 이 항이 이징 모형을 \(\varphi^4\) 이론으로 데려간다(5장).</p>
+
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="자유 에너지를 바깥 장에 대해 그린 오목한 곡선과 0.5에서의 접선. 접선이 세로축과 만나는 높이 −0.582가 깁스 자유 에너지다"><defs><marker id="f0105-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0105-c"><rect x="46" y="22" width="306" height="200"/></clipPath></defs><line x1="46" y1="222" x2="46" y2="226" class="s-line"/><text x="46" y="240" class="t-dim" text-anchor="middle">−2</text><line x1="122.5" y1="222" x2="122.5" y2="226" class="s-line"/><text x="122.5" y="240" class="t-dim" text-anchor="middle">−1</text><line x1="199" y1="222" x2="199" y2="226" class="s-line"/><text x="199" y="240" class="t-dim" text-anchor="middle">0</text><line x1="275.5" y1="222" x2="275.5" y2="226" class="s-line"/><text x="275.5" y="240" class="t-dim" text-anchor="middle">1</text><line x1="352" y1="222" x2="352" y2="226" class="s-line"/><text x="352" y="240" class="t-dim" text-anchor="middle">2</text><line x1="46" y1="172" x2="352" y2="172" class="s-grid"/><line x1="42" y1="172" x2="46" y2="172" class="s-line"/><text x="38" y="176" class="t-dim" text-anchor="end">−1.5</text><line x1="46" y1="109.5" x2="352" y2="109.5" class="s-grid"/><line x1="42" y1="109.5" x2="46" y2="109.5" class="s-line"/><text x="38" y="113.5" class="t-dim" text-anchor="end">−1</text><line x1="46" y1="47" x2="352" y2="47" class="s-grid"/><line x1="42" y1="47" x2="46" y2="47" class="s-line"/><text x="38" y="51" class="t-dim" text-anchor="end">−0.5</text><line x1="46" y1="222" x2="364" y2="222" class="s-line" marker-end="url(#f0105-a)"/><line x1="46" y1="222" x2="46" y2="12" class="s-line" marker-end="url(#f0105-a)"/><line x1="199" y1="22" x2="199" y2="222" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><path d="M122.5,-0.5 L352,172.8" class="s-acc2" style="stroke-width:2" clip-path="url(#f0105-c)"/><path d="M46,236.8 L53,225.9 L59.9,215 L66.9,204.3 L73.8,193.7 L80.8,183.2 L87.7,173 L94.7,162.9 L101.6,153 L108.6,143.5 L115.5,134.2 L122.5,125.4 L129.5,116.9 L136.4,109 L143.4,101.6 L150.3,94.9 L157.3,88.9 L164.2,83.6 L171.2,79.2 L178.1,75.7 L185.1,73.2 L192,71.7 L199,71.1 L206,71.7 L212.9,73.2 L219.9,75.7 L226.8,79.2 L233.8,83.6 L240.7,88.9 L247.7,94.9 L254.6,101.6 L261.6,109 L268.5,116.9 L275.5,125.4 L282.5,134.2 L289.4,143.5 L296.4,153 L303.3,162.9 L310.3,173 L317.2,183.2 L324.2,193.7 L331.1,204.3 L338.1,215 L345,225.9 L352,236.8" class="s-acc" style="stroke-width:2.6" clip-path="url(#f0105-c)"/><circle cx="237.2" cy="86.2" r="4" class="f-acc"/><circle cx="199" cy="57.3" r="4.4" class="f-elev" style="stroke:var(--accent-2);stroke-width:2"/><text x="207" y="51.3" class="t" text-anchor="start">−0.582</text><text x="205.1" y="118.3" class="t" text-anchor="start">−0.813</text><text x="350.5" y="97" class="t-math acc2" text-anchor="end" style="font-size:14px">기울기 −<tspan font-style="italic">M</tspan></text><text x="199" y="260" class="t" text-anchor="middle">바깥 장 <tspan font-style="italic">h</tspan>/<tspan font-style="italic">T</tspan></text><text x="52" y="12" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">F</tspan>/(<tspan font-style="italic">N</tspan><tspan dy="4" style="font-size:11px">s</tspan><tspan dy="-4">&#8203;</tspan><tspan font-style="italic">T</tspan>)</text></svg>
+      <svg viewBox="0 0 380 270" role="img" aria-label="깁스 자유 에너지를 자기화에 대해 그린 볼록한 곡선과 0.462에서의 접선. 접선이 세로축과 만나는 높이 −0.813이 원래의 자유 에너지다"><defs><marker id="f0106-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0106-c"><rect x="46" y="22" width="306" height="200"/></clipPath></defs><line x1="46" y1="222" x2="46" y2="226" class="s-line"/><text x="46" y="240" class="t-dim" text-anchor="middle">−1</text><line x1="122.5" y1="222" x2="122.5" y2="226" class="s-line"/><text x="122.5" y="240" class="t-dim" text-anchor="middle">−0.5</text><line x1="199" y1="222" x2="199" y2="226" class="s-line"/><text x="199" y="240" class="t-dim" text-anchor="middle">0</text><line x1="275.5" y1="222" x2="275.5" y2="226" class="s-line"/><text x="275.5" y="240" class="t-dim" text-anchor="middle">0.5</text><line x1="352" y1="222" x2="352" y2="226" class="s-line"/><text x="352" y="240" class="t-dim" text-anchor="middle">1</text><line x1="46" y1="188.7" x2="352" y2="188.7" class="s-grid"/><line x1="42" y1="188.7" x2="46" y2="188.7" class="s-line"/><text x="38" y="192.7" class="t-dim" text-anchor="end">−0.8</text><line x1="46" y1="122" x2="352" y2="122" class="s-grid"/><line x1="42" y1="122" x2="46" y2="122" class="s-line"/><text x="38" y="126" class="t-dim" text-anchor="end">−0.4</text><line x1="46" y1="55.3" x2="352" y2="55.3" class="s-grid"/><line x1="42" y1="55.3" x2="46" y2="55.3" class="s-line"/><text x="38" y="59.3" class="t-dim" text-anchor="end">0</text><line x1="46" y1="222" x2="364" y2="222" class="s-line" marker-end="url(#f0106-a)"/><line x1="46" y1="222" x2="46" y2="12" class="s-line" marker-end="url(#f0106-a)"/><line x1="199" y1="22" x2="199" y2="222" class="s-line" style="stroke-width:1;stroke-dasharray:3 4"/><path d="M145.4,220 L352,107.5" class="s-acc2" style="stroke-width:2" clip-path="url(#f0106-c)"/><path d="M46,55.3 L46,55.4 L46.4,57 L47.3,59.9 L48.7,63.7 L50.6,68.3 L53,73.5 L55.8,79 L59.2,85 L63,91.1 L67.3,97.4 L72,103.8 L77.1,110.1 L82.6,116.4 L88.5,122.5 L94.8,128.5 L101.4,134.2 L108.4,139.6 L115.6,144.7 L123.2,149.5 L130.9,153.8 L138.9,157.7 L147.2,161.1 L155.5,164 L164,166.5 L172.7,168.4 L181.4,169.8 L190.2,170.6 L199,170.9 L207.8,170.6 L216.6,169.8 L225.3,168.4 L234,166.5 L242.5,164 L250.8,161.1 L259.1,157.7 L267.1,153.8 L274.8,149.5 L282.4,144.7 L289.6,139.6 L296.6,134.2 L303.2,128.5 L309.5,122.5 L315.4,116.4 L320.9,110.1 L326,103.8 L330.7,97.4 L335,91.1 L338.8,85 L342.2,79 L345,73.5 L347.4,68.3 L349.3,63.7 L350.7,59.9 L351.6,57 L352,55.4 L352,55.3" class="s-acc" style="stroke-width:2.6" clip-path="url(#f0106-c)"/><circle cx="269.7" cy="152.4" r="4" class="f-acc"/><circle cx="199" cy="190.9" r="4.4" class="f-elev" style="stroke:var(--accent-2);stroke-width:2"/><text x="190" y="186.9" class="t" text-anchor="end">−0.813</text><text x="261.7" y="144.4" class="t" text-anchor="end">−0.582</text><text x="348.9" y="175.3" class="t-math acc2" text-anchor="end" style="font-size:14px">기울기 <tspan font-style="italic">h</tspan>/<tspan font-style="italic">T</tspan></text><text x="199" y="260" class="t" text-anchor="middle">자기화 <tspan font-style="italic">M</tspan></text><text x="52" y="12" class="t-math" text-anchor="start" style="font-size:14px"><tspan font-style="italic">G</tspan>/(<tspan font-style="italic">N</tspan><tspan dy="4" style="font-size:11px">s</tspan><tspan dy="-4">&#8203;</tspan><tspan font-style="italic">T</tspan>)</text></svg></div>
+      <figcaption><b>그림 1-4.</b> 상자성체의 두 자유 에너지와 \(h/T = 0.5\)에서의 접선. 왼쪽 곡선의 접선이 세로축과 만나는 높이(빈 점)가 오른쪽 곡선의 값이고, 오른쪽 접선의 절편이 왼쪽 곡선의 값이다. 한쪽은 오목하고 한쪽은 볼록하다.</figcaption>
+    </figure>
+
+    <div class="box code" id="code-legendre-magnet" data-run="python" data-packages="numpy" data-check="calc-paramagnet-gibbs"><div class="box-h"><span>전수 합에서 \(\Gamma\)로</span></div>
+      <p>배위 1024개로 \(W(J)\)를 만들고, \(W'(J) = \phi\)를 뉴턴법으로 풀어 \(\Gamma(\phi) = J\phi - W\)를 얻는다. 닫힌 꼴은 견줄 때만 쓴다. 손 계산의 값과 맞추고 상한을 훑어 확인한 다음, 스핀을 고리로 이어 \(\Gamma\)가 어떻게 변하는지 본다.</p>
+      <pre><code class="language-python"># k_B = 1. W(J) = ln Z/Ns, J = h/T. Gamma(phi) = sup_J [J phi - W(J)]
+import numpy as np
+from itertools import product
+
+Ns = 10
+conf = np.array(list(product([1, -1], repeat=Ns)))
+total = conf.sum(axis=1)                              # Ns Mhat
+bond = (conf*np.roll(conf, 1, axis=1)).sum(axis=1)
+
+def W(J, K):
+    """자리 하나당 W와 그 1, 2차 미분(평균과 요동)"""
+    w = np.exp(K*bond + J*total)
+    Z = w.sum()
+    m, m2 = (w*total).sum()/Z, (w*total**2).sum()/Z
+    return np.log(Z)/Ns, m/Ns, (m2 - m*m)/Ns
+
+def gamma(phi, K):
+    """W'(J) = phi를 뉴턴법으로 풀고 Gamma와 그때의 J, W''을 준다"""
+    J = 0.
+    for _ in range(60):
+        w, w1, w2 = W(J, K)
+        J -= np.clip((w1 - phi)/w2, -0.5, 0.5)
+    w, w1, w2 = W(J, K)
+    return J*phi - w, J, w2
+
+# 1) 손 계산 1.3: 상자성체(K = 0), phi = 0.462117
+phi, e = np.tanh(0.5), 1e-3
+G0, J0, W2 = gamma(phi, 0.)
+G2 = (gamma(phi + e, 0.)[0] - 2*G0 + gamma(phi - e, 0.)[0])/e**2
+assert abs(G0 + 0.582203) &lt; 1e-6 and abs(J0 - 0.5) &lt; 1e-9
+assert abs(G2 - 1.271540) &lt; 1e-5 and abs(W2 - 0.786448) &lt; 1e-6
+s = lambda m: -sum(q*np.log(q) for q in ((1 + m)/2, (1 - m)/2))
+assert abs(G0 + s(phi)) &lt; 1e-12                       # Gamma = -s(M)
+series = -np.log(2) + phi**2/2 + phi**4/12 + phi**6/30
+assert abs(series - G0) &lt; 1e-4
+Js = np.linspace(-3, 3, 60001)                        # 검산: 상한을 훑기
+assert abs(np.max(Js*phi - np.log(2*np.cosh(Js))) - G0) &lt; 1e-8
+print(f"Gamma = {G0:.6f}, dGamma = {J0:.6f}, d2Gamma = {G2:.5f}")
+
+# 2) 넓히기: 이웃끼리 결합한 고리의 Gamma와 곡률
+print("  K   Gamma(0)  Gamma(0.5)  J(0.5)  Gamma''(0)  곱  [J=0]")
+for K in [0, 0.25, 0.5, 1.0]:
+    g = [gamma(f, K) for f in (-e, 0., e)]
+    curv = (g[0][0] - 2*g[1][0] + g[2][0])/e**2
+    gh, Jh, _ = gamma(0.5, K)
+    prod = curv*g[1][2]
+    assert abs(prod - 1) &lt; 1e-4                       # Gamma'' W'' = 1
+    print(f"{K:4.2f}  {g[1][0]:.4f}    {gh:.4f}    {Jh:.4f}"
+          f"     {curv:.4f}   {prod:.4f}")</code></pre>
+      <pre class="code-out"><code>Gamma = -0.582203, dGamma = 0.500000, d2Gamma = 1.27154
+  K   Gamma(0)  Gamma(0.5)  J(0.5)  Gamma''(0)  곱  [J=0]
+0.00  -0.6931    -0.5623    0.5493     1.0000   1.0000
+0.25  -0.7241    -0.6436    0.3434     0.6065   1.0000
+0.50  -0.8133    -0.7642    0.2109     0.3682   1.0000
+1.00  -1.1333    -1.1129    0.0869     0.1544   1.0000</code></pre>
+      <p class="code-note">첫 줄은 \(\Gamma\), \(\Gamma'\), \(\Gamma''\)이다. 표에서 결합 \(K\)가 커지면 \(\phi = 0\)의 곡률이 \(1\)에서 \(0.154\)로 준다. 같은 \(\phi = 0.5\)를 만드는 데 필요한 \(J\)도 0.549에서 0.087로 준다. 마지막 열은 \(\Gamma''\)과 앞 절에서 본 요동 \(T\chi\)의 곱이고 늘 1이다. 스핀이 10개뿐이라 곡률은 작아질 뿐 0이 되지는 않는다. 그 까닭이 다음 절이다.</p>
+    </div>
+
+    <div class="callout warn"><strong>이름이 뒤바뀐 책이 많다</strong><p>\(h\)의 함수를 깁스, \(M\)의 함수를 헬름홀츠 자유 에너지라 부르는 통계역학 교재도 흔하다. 기체의 부피와 압력을 \(M\)과 \(h\) 가운데 어느 쪽에 짝짓느냐의 차이다. 이름을 외우지 말고 <b>무엇의 함수인지</b>를 보라. 손잡이의 함수이면 \(W\) 쪽이고 평균의 함수이면 \(\Gamma\) 쪽이다. 부호도 조심한다. \(F\)는 \(W\)에 \(-T\)를 곱한 것이라 오목하고, \(G\)는 \(\Gamma\)에 \(+T\)를 곱한 것이라 볼록하다.</p></div>
+
+    <div class="callout deep"><strong>우물이 둘인 자유 에너지</strong><p>자석의 그림에서 흔히 보는 바닥이 둘인 곡선은 식 <a class="ref" href="#eq-legendre-free-energies"></a>의 \(G\)가 아니다. 상한으로 정의한 \(G\)는 언제나 볼록하다(1차 함수들의 상한이므로). 바닥이 둘인 곡선은 어림으로 얻은 자유 에너지이거나, 긴 파장의 요동을 아직 더하지 않은 자유 에너지다. <a href="ch03.html#def-landau-free-energy">3장의 란다우 자유 에너지</a>가 앞의 것이고, \(k \gt 0\)의 \(\Gamma_k\)가 뒤의 것이다. \(k\)를 0으로 보내면 \(\Gamma_k\)도 볼록해진다. 17장이 그 모습을 수치로 좇는다.</p></div>
+  </section>
+
+  <!-- ============================================================ 1.6 -->
+  <section id="s6">
+    <h2>열역학적 극한</h2>
+
+    <p>얼음은 0 ℃에서 녹는다. 0.01도 모자라면 단단하고 0.01도 넘으면 물이다. 온도를 그렇게 조금 바꾸었는데 성질이 뚝 바뀌는 것을 지금까지의 식에서 찾을 수 있는가? 분배 함수는 매끄러운 지수 함수를 유한 번 더한 것이라 어디에서도 꺾이지 않는다. 배위 1024개를 더한 앞의 코드에서도 곡률은 작아질 뿐 0이 되지 않았다. 꺾임은 입자가 무한히 많아지는 극한에서만 생긴다. 고정점과 임계 지수를 다루는 이 책의 모든 물음이 이 극한을 전제한다.</p>
+
+    <h3 id="s6-definition">크기를 지우는 법</h3>
+    <div class="box def" id="def-thermodynamic-limit"><div class="box-h">열역학적 극한</div>
+      <p>온도, 바깥 장, 결합 상수와 밀도를 고정하고 자리의 수(또는 부피)를 무한대로 보내는 것을 <span class="term">열역학적 극한</span> <span class="en">(thermodynamic limit)</span>이라 한다. 자리 하나당 자유 에너지의 극한</p>
+      <div class="formula" id="eq-thermodynamic-limit">\[ f(T, h) = \lim_{N_{\mathrm s}\to\infty}\frac{F(T, h)}{N_{\mathrm s}} \]</div>
+      <p>를 이 계의 열역학이라 부른다. \(F\), \(\langle E\rangle\), \(\mathcal S\), \(C\)처럼 크기에 비례해 느는 양을 <span class="term">크기 변수</span> <span class="en">(extensive quantity)</span>, \(T\), \(h\), \(M\), \(\chi\)처럼 비례하지 않는 양을 <span class="term">세기 변수</span> <span class="en">(intensive quantity)</span>라 한다.</p>
+      <p><b>양자장론의 말로.</b> 유클리드 부피를 무한대로 보내고 \(\Gamma = \mathrm{Vol}\cdot V_{\mathrm{eff}}\)에서 밀도 \(V_{\mathrm{eff}}\)만 남기는 일이다.</p>
+    </div>
+    <p>극한이 있으려면 계를 둘로 갈랐을 때 잘린 면의 에너지가 부피의 에너지에 견주어 작아야 한다. 이웃끼리만 영향을 주면 그렇다. 이 책의 모형은 모두 여기에 든다. 극한이 있다는 것의 증명은 하지 않는다.</p>
+
+    <h3 id="s6-sharp">요동이 사라지고 온도가 날카로워진다</h3>
+    <p>열원에 담근 계의 에너지는 흔들린다. 얼마나 흔들리는가? 요동-응답 정리에서 \(\operatorname{var}(E) = T^2C\)이고, \(C\)와 \(\langle E\rangle\)는 모두 크기 변수다. 자리당 값을 \(c = C/N_{\mathrm s}\), \(e = \langle E\rangle/N_{\mathrm s}\)라 하면</p>
+    <div class="formula" id="eq-relative-fluctuation">\[ \frac{\sqrt{\operatorname{var}(E)}}{\lvert\langle E\rangle\rvert} = \frac{T\sqrt c}{\lvert e\rvert}\,\frac1{\sqrt{N_{\mathrm s}}} \]</div>
+    <p>이다. 그림 1-1의 폭과 같은 \(1/\sqrt{N_{\mathrm s}}\)다.</p>
+    <div class="box ex" id="ex-gas-energy-fluctuation"><div class="box-h">단원자 기체 1몰의 에너지</div>
+      <p>온도 \(T\)인 단원자 기체의 에너지는 원자마다 \(\tfrac32T\)다(<a href="../../math-phys/chapters/ch03.html#ex-equipartition">학부 수리 3장의 에너지 등분배</a>를 세 방향에 쓴 것). 원자가 100개, 100만 개, 1몰일 때 에너지의 상대적인 요동을 구하라.</p>
+      <p><b>풀이.</b> 원자가 \(\mathcal N\)개이면 \(\langle E\rangle = \tfrac32\mathcal NT\), \(C = \tfrac32\mathcal N\)이다.</p>
+      <div class="formula">\[ \frac{\sqrt{T^2C}}{\langle E\rangle} = \sqrt{\frac2{3\mathcal N}} \]</div>
+      <p>100개에서 8.2%, 100만 개에서 0.082%, 1몰(\(6.02\times10^{23}\)개)에서 \(1.05\times10^{-12}\)이다.</p>
+      <p><b>확인.</b> 독립인 원자의 에너지를 더한 것이므로 분산은 \(\mathcal N\)에, 표준편차는 \(\sqrt{\mathcal N}\)에 비례한다.</p>
+      <p><b>어디에 쓰이나.</b> 1몰의 기체를 열원에서 떼어 내 에너지를 못 박아도 열두 자리까지는 차이를 알 수 없다. 온도를 정하는 것과 에너지를 정하는 것이 같아진다는 말이다.</p>
+    </div>
+    <p>이 말을 부등식으로 만들 수 있다. 식 <a class="ref" href="#eq-partition-by-energy"></a>의 합에서 가장 큰 항 하나만 남기면 무엇을 잃는가?</p>
+    <div class="box thm" id="thm-maximum-term"><div class="box-h">가장 큰 항이 합을 대신한다</div>
+      <p>에너지의 값이 \(D\)가지인 계에서 \(\mathcal S(E) = \ln\Omega(E)\)라 하면</p>
+      <div class="formula" id="eq-maximum-term-bound">\[ 0 \le \min_E\big[E - T\mathcal S(E)\big] - F \le T\ln D \]</div>
+      <p>이다. \(\tfrac1{N_{\mathrm s}}\ln D \to 0\)이면 열역학적 극한에서 \(f = \min_e[e - T\,\mathsf s(e)]\)이다. \(e\)와 \(\mathsf s\)는 자리당 에너지와 엔트로피다.</p>
+    </div>
+    <p><b>증명.</b> 양수 \(D\)개의 합은 가장 큰 항보다 크거나 같고, 가장 큰 항의 \(D\)배보다 작거나 같다. 가장 큰 항은 \(e^{-\min[E - T\mathcal S]/T}\)이다. 로그를 취해 \(-T\)를 곱한다. ∎</p>
+    <p>상자성체에서는 \(D = N_{\mathrm s} + 1\)이다. \(h/T = 0.5\)에서 정확한 \(f/T\)는 \(-0.813262\)이고, 가장 큰 항만 쓴 값은 다음과 같다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>\(N_{\mathrm s}\)</th><th>가장 큰 항의 \(\hat M\)</th><th>그 항만 쓴 \(f/T\)</th><th>오차</th><th>한계 \(\tfrac{\ln D}{N_{\mathrm s}}\)</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>0.6</td><td>−0.6807</td><td>0.1326</td><td>0.2398</td></tr>
+        <tr><td>100</td><td>0.46</td><td>−0.7891</td><td>0.0241</td><td>0.0462</td></tr>
+        <tr><td>1000</td><td>0.462</td><td>−0.8097</td><td>0.0036</td><td>0.0069</td></tr>
+        <tr><td>10000</td><td>0.4622</td><td>−0.8128</td><td>0.0005</td><td>0.0009</td></tr>
+      </tbody>
+    </table></div>
+    <p>에너지를 정하고 세어서 얻은 1절의 결과와 온도를 정하고 무게를 더해 얻은 4절의 결과가 같았던 까닭이 이것이다. 큰 계에서는 미시 정준 앙상블과 정준 앙상블이 같은 열역학을 준다. 그리고 \(f = \min_e[e - T\,\mathsf s(e)]\)는 엔트로피를 에너지에 대해 르장드르 변환한 것이다. 5절에서 \(h\)와 \(M\)에 대해 한 일을 \(1/T\)와 \(E\)에 대해 한 셈이다.</p>
+
+    <h3 id="s6-singularity">특이점은 극한에서만 생긴다</h3>
+    <div class="box thm" id="thm-no-finite-transition"><div class="box-h">유한한 계에는 상전이가 없다</div>
+      <p>배위의 수가 유한하고 모든 배위의 에너지가 유한하며 \(h\)와 결합의 1차식이면, \(F(T, h)\)는 \(T \gt 0\)인 모든 실수점에서 \(T\), \(h\), 결합의 해석 함수다.</p>
+    </div>
+    <p><b>증명.</b> \(\mathcal Z\)는 \(e^{-E[s]/T}\)를 유한 번 더한 것이라 해석적이고, 실수 점에서는 모든 항이 양수라 0이 되지 않는다. 0이 아닌 해석 함수의 로그는 해석적이다. ∎</p>
+    <p>그러므로 <span class="term">상전이</span> <span class="en">(phase transition)</span>를 "매개변수를 조금 움직일 때 성질이 급히 바뀌는 것"이라 정의하면 모자란다. 이 책은 <b>열역학적 극한의 \(f\)가 해석적이지 않은 점</b>을 상전이점이라 부른다. 현실의 얼음은 유한하지만 \(10^{25}\)개의 분자에서 뭉개진 폭은 어떤 온도계로도 보이지 않는다. 극한이 어떻게 꺾임을 만드는지 가장 작은 예로 보자.</p>
+    <div class="box ex" id="ex-all-or-nothing-transition"><div class="box-h">함께 풀리는 알갱이</div>
+      <p>알갱이 \(N_{\mathrm s}\)개가 모두 묶여 있거나(에너지 0, 상태 하나) 모두 풀려 있는(에너지 \(N_{\mathrm s}\Delta\), 알갱이마다 \(q\)가지, 모두 \(q^{N_{\mathrm s}}\)가지) 장난감 모형이다. 일부만 풀리는 일은 금지한다. 모두가 모두와 얽혀 함께 움직이는 계를 극단으로 몰아간 것이지 이웃끼리만 영향을 주는 물질의 모형은 아니다. (가) 알갱이당 에너지를 구하라. (나) 열역학적 극한의 \(f\)를 구하고 꺾이는 점을 찾아라. (다) 분배 함수가 0이 되는 복소 온도를 구하라.</p>
+      <p><b>풀이.</b> (가) 두 준위 계와 꼴이 같고 위 준위에 가짓수가 붙어 있다.</p>
+      <div class="formula" id="eq-collective-energy">\[ \begin{aligned} \mathcal Z &= 1 + q^{N_{\mathrm s}}e^{-N_{\mathrm s}\Delta/T} \\[10pt] \frac{\langle E\rangle}{N_{\mathrm s}\Delta} &= \frac1{e^{N_{\mathrm s}(\Delta/T - \ln q)} + 1} \end{aligned} \]</div>
+      <p>(나) \(\mathcal Z\)의 두 항 가운데 큰 쪽만 남으므로</p>
+      <div class="formula" id="eq-collective-free-energy">\[ \begin{aligned} f &= \min(0,\ \Delta - T\ln q) \\[10pt] T_c &= \frac\Delta{\ln q} \end{aligned} \]</div>
+      <p>이다. \(T_c\)에서 \(f\)의 기울기가 0에서 \(-\ln q\)로 뛴다. 엔트로피가 알갱이마다 \(\ln q\)만큼 뛰고, 그만큼의 열 \(T_c\ln q = \Delta\)를 온도를 바꾸지 않고 받아들인다. (다) \(\mathcal Z = 0\)은 \(e^{N_{\mathrm s}(\ln q - \Delta/T)} = -1\)이므로</p>
+      <div class="formula" id="eq-collective-zeros">\[ \frac\Delta T = \ln q + \frac{i\pi(2j + 1)}{N_{\mathrm s}} \;\; (j \in \mathbb Z) \]</div>
+      <p>이다.</p>
+      <p><b>확인.</b> \(q = 10\)이면 \(T_c = 0.4343\,\Delta\)다. 실수축에 가장 가까운 영점은 \(N_{\mathrm s} = 20\)에서 \((0.4323 \pm 0.0295i)\Delta\), 100에서 \((0.4342 \pm 0.0059i)\Delta\)로 \(1/N_{\mathrm s}\)에 비례해 다가온다. 유한한 \(N_{\mathrm s}\)에서는 실수축에 닿지 않는다.</p>
+      <p><b>어디에 쓰이나.</b> 영점이 실수축을 집는 것이 극한에서 해석성이 깨지는 방식이다(그림 1-5). 엔트로피가 뛰는 이런 전이를 1차 상전이라 하고 8장이 다룬다. 이 책의 중심인 연속 상전이에서는 엔트로피가 뛰지 않고 그 미분이 특이해진다.</p>
+    </div>
+    <figure class="diagram">
+      <div class="fig-row"><svg viewBox="0 0 380 270" role="img" aria-label="알갱이 하나당 에너지를 온도에 대해 그린 곡선. 알갱이가 5개, 20개, 100개로 늘수록 0.434에서 0에서 1로 오르는 계단이 가팔라진다"><defs><marker id="f0107-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0107-c"><rect x="46" y="22" width="306" height="200"/></clipPath></defs><line x1="46" y1="222" x2="46" y2="226" class="s-line"/><text x="46" y="240" class="t-dim" text-anchor="middle">0.2</text><line x1="107.2" y1="222" x2="107.2" y2="226" class="s-line"/><text x="107.2" y="240" class="t-dim" text-anchor="middle">0.3</text><line x1="168.4" y1="222" x2="168.4" y2="226" class="s-line"/><text x="168.4" y="240" class="t-dim" text-anchor="middle">0.4</text><line x1="229.6" y1="222" x2="229.6" y2="226" class="s-line"/><text x="229.6" y="240" class="t-dim" text-anchor="middle">0.5</text><line x1="290.8" y1="222" x2="290.8" y2="226" class="s-line"/><text x="290.8" y="240" class="t-dim" text-anchor="middle">0.6</text><line x1="352" y1="222" x2="352" y2="226" class="s-line"/><text x="352" y="240" class="t-dim" text-anchor="middle">0.7</text><line x1="42" y1="222" x2="46" y2="222" class="s-line"/><text x="38" y="226" class="t-dim" text-anchor="end">0</text><line x1="46" y1="129.4" x2="352" y2="129.4" class="s-grid"/><line x1="42" y1="129.4" x2="46" y2="129.4" class="s-line"/><text x="38" y="133.4" class="t-dim" text-anchor="end">0.5</text><line x1="46" y1="36.8" x2="352" y2="36.8" class="s-grid"/><line x1="42" y1="36.8" x2="46" y2="36.8" class="s-line"/><text x="38" y="40.8" class="t-dim" text-anchor="end">1</text><line x1="46" y1="222" x2="364" y2="222" class="s-line" marker-end="url(#f0107-a)"/><line x1="46" y1="222" x2="46" y2="12" class="s-line" marker-end="url(#f0107-a)"/><path d="M46,222 L52.1,222 L58.2,222 L64.4,222 L70.5,222 L76.6,222 L82.7,221.9 L88.8,221.8 L95,221.7 L101.1,221.4 L107.2,220.9 L113.3,220.2 L119.4,219 L125.6,217.3 L131.7,214.7 L137.8,211.1 L143.9,206.3 L150,199.9 L156.2,192 L162.3,182.6 L168.4,171.7 L174.5,159.8 L180.6,147.3 L186.8,134.7 L192.9,122.5 L199,111.1 L205.1,100.6 L211.2,91.3 L217.4,83.2 L223.5,76.2 L229.6,70.2 L235.7,65.2 L241.8,61 L248,57.4 L254.1,54.4 L260.2,51.9 L266.3,49.8 L272.4,48 L278.6,46.5 L284.7,45.3 L290.8,44.2 L296.9,43.3 L303,42.5 L309.2,41.9 L315.3,41.3 L321.4,40.8 L327.5,40.4 L333.6,40 L339.8,39.7 L345.9,39.4 L352,39.1" class="s-line" style="stroke-width:1.8;stroke-dasharray:6 4" clip-path="url(#f0107-c)"/><path d="M46,222 L52.1,222 L58.2,222 L64.4,222 L70.5,222 L76.6,222 L82.7,222 L88.8,222 L95,222 L101.1,222 L107.2,222 L113.3,222 L119.4,222 L125.6,222 L131.7,222 L137.8,222 L143.9,222 L150,221.9 L156.2,221.7 L162.3,221 L168.4,218.5 L174.5,210.6 L180.6,190 L186.8,150.3 L192.9,102.6 L199,67.7 L205.1,49.9 L211.2,42.3 L217.4,39.1 L223.5,37.8 L229.6,37.2 L235.7,37 L241.8,36.9 L248,36.9 L254.1,36.8 L260.2,36.8 L266.3,36.8 L272.4,36.8 L278.6,36.8 L284.7,36.8 L290.8,36.8 L296.9,36.8 L303,36.8 L309.2,36.8 L315.3,36.8 L321.4,36.8 L327.5,36.8 L333.6,36.8 L339.8,36.8 L345.9,36.8 L352,36.8" class="s-acc2" style="stroke-width:2.2" clip-path="url(#f0107-c)"/><path d="M46,222 L162.3,222 L163.7,222 L165.1,222 L166.5,222 L167.8,222 L169.2,222 L170.6,222 L172,222 L173.4,222 L174.8,222 L176.2,222 L177.6,222 L179,222 L180.4,221.9 L181.8,221.8 L183.1,221.3 L184.5,219.5 L185.9,213.5 L187.3,195.9 L188.7,156 L190.1,101.9 L191.5,63 L192.9,45.7 L194.3,39.7 L195.7,37.7 L197.1,37.1 L198.4,36.9 L199.8,36.8 L201.2,36.8 L202.6,36.8 L204,36.8 L205.4,36.8 L206.8,36.8 L208.2,36.8 L209.6,36.8 L211,36.8 L212.4,36.8 L213.7,36.8 L215.1,36.8 L216.5,36.8 L217.9,36.8 L219.3,36.8 L220.7,36.8 L222.1,36.8 L223.5,36.8 L352,36.8" class="s-acc" style="stroke-width:2.8" clip-path="url(#f0107-c)"/><text x="266.3" y="70.1" class="t-dim" text-anchor="start">5개</text><text x="174.5" y="199.8" class="t-math acc2" text-anchor="end" style="font-size:14px">20</text><text x="151.3" y="99.8" class="t-math acc" text-anchor="start" style="font-size:14px">100개</text><text x="199" y="260" class="t" text-anchor="middle">온도 <tspan font-style="italic">T</tspan>/Δ</text><text x="52" y="12" class="t-math" text-anchor="start" style="font-size:14px">⟨<tspan font-style="italic">E</tspan>⟩/(<tspan font-style="italic">N</tspan><tspan dy="4" style="font-size:11px">s</tspan><tspan dy="-4">&#8203;</tspan>Δ)</text></svg>
+      <svg viewBox="0 0 380 270" role="img" aria-label="복소 온도 평면에서 분배 함수의 영점. 모두 0과 0.434를 지름의 양 끝으로 하는 원 위에 있고, 알갱이가 20개이면 5개일 때보다 실수축의 0.434에 가까이 온다"><defs><marker id="f0108-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0108-c"><rect x="46" y="22" width="306" height="200"/></clipPath></defs><line x1="46" y1="122" x2="364" y2="122" class="s-line" marker-end="url(#f0108-a)"/><line x1="120.1" y1="222" x2="120.1" y2="12" class="s-line" marker-end="url(#f0108-a)"/><line x1="194.2" y1="122" x2="194.2" y2="126" class="s-line"/><text x="194.2" y="140" class="t-dim" text-anchor="middle">0.2</text><line x1="342.4" y1="122" x2="342.4" y2="126" class="s-line"/><text x="342.4" y="140" class="t-dim" text-anchor="middle">0.6</text><line x1="116.1" y1="196.1" x2="120.1" y2="196.1" class="s-line"/><text x="112.1" y="200.1" class="t-dim" text-anchor="end">−0.2</text><line x1="116.1" y1="47.9" x2="120.1" y2="47.9" class="s-line"/><text x="112.1" y="51.9" class="t-dim" text-anchor="end">0.2</text><path d="M281,122 L280.5,113.6 L279.2,105.3 L277,97.1 L274,89.3 L270.2,81.8 L265.6,74.7 L260.3,68.2 L254.4,62.2 L247.8,56.9 L240.8,52.3 L233.3,48.5 L225.4,45.5 L217.3,43.3 L208.9,42 L200.5,41.6 L192.1,42 L183.8,43.3 L175.7,45.5 L167.8,48.5 L160.3,52.3 L153.3,56.9 L146.7,62.2 L140.8,68.2 L135.5,74.7 L130.9,81.8 L127,89.3 L124,97.1 L121.8,105.3 L120.5,113.6 L120.1,122 L120.5,130.4 L121.8,138.7 L124,146.9 L127,154.7 L130.9,162.2 L135.5,169.3 L140.8,175.8 L146.7,181.8 L153.3,187.1 L160.3,191.7 L167.8,195.5 L175.7,198.5 L183.8,200.7 L192.1,202 L200.5,202.4 L208.9,202 L217.3,200.7 L225.4,198.5 L233.3,195.5 L240.8,191.7 L247.8,187.1 L254.4,181.8 L260.3,175.8 L265.6,169.3 L270.2,162.2 L274,154.7 L277,146.9 L279.2,138.7 L280.5,130.4 L281,122" class="s-line" style="stroke-width:1.1;stroke-dasharray:3 4" clip-path="url(#f0108-c)"/><circle cx="144.1" cy="64.7" r="3.2" class="f-acc"/><circle cx="146.6" cy="62.3" r="3.2" class="f-acc"/><circle cx="149.5" cy="59.8" r="3.2" class="f-acc"/><circle cx="152.8" cy="57.2" r="3.2" class="f-acc"/><circle cx="156.7" cy="54.6" r="3.2" class="f-acc"/><circle cx="161.3" cy="51.8" r="3.2" class="f-acc"/><circle cx="166.6" cy="49.1" r="3.2" class="f-acc"/><circle cx="172.8" cy="46.5" r="3.2" class="f-acc"/><circle cx="180.1" cy="44.2" r="3.2" class="f-acc"/><circle cx="188.7" cy="42.5" r="3.2" class="f-acc"/><circle cx="198.7" cy="41.6" r="3.2" class="f-acc"/><circle cx="210.2" cy="42.2" r="3.2" class="f-acc"/><circle cx="223" cy="44.8" r="3.2" class="f-acc"/><circle cx="236.9" cy="50.3" r="3.2" class="f-acc"/><circle cx="251.1" cy="59.5" r="3.2" class="f-acc"/><circle cx="264.2" cy="72.9" r="3.2" class="f-acc"/><circle cx="274.5" cy="90.4" r="3.2" class="f-acc"/><circle cx="280.2" cy="111.1" r="3.2" class="f-acc"/><circle cx="280.2" cy="132.9" r="3.2" class="f-acc"/><circle cx="274.5" cy="153.6" r="3.2" class="f-acc"/><circle cx="264.2" cy="171.1" r="3.2" class="f-acc"/><circle cx="251.1" cy="184.5" r="3.2" class="f-acc"/><circle cx="236.9" cy="193.7" r="3.2" class="f-acc"/><circle cx="223" cy="199.2" r="3.2" class="f-acc"/><circle cx="210.2" cy="201.8" r="3.2" class="f-acc"/><circle cx="198.7" cy="202.4" r="3.2" class="f-acc"/><circle cx="188.7" cy="201.5" r="3.2" class="f-acc"/><circle cx="180.1" cy="199.8" r="3.2" class="f-acc"/><circle cx="172.8" cy="197.5" r="3.2" class="f-acc"/><circle cx="166.6" cy="194.9" r="3.2" class="f-acc"/><circle cx="161.3" cy="192.2" r="3.2" class="f-acc"/><circle cx="156.7" cy="189.4" r="3.2" class="f-acc"/><circle cx="152.8" cy="186.8" r="3.2" class="f-acc"/><circle cx="149.5" cy="184.2" r="3.2" class="f-acc"/><circle cx="146.6" cy="181.7" r="3.2" class="f-acc"/><circle cx="144.1" cy="179.3" r="3.2" class="f-acc"/><circle cx="143" cy="65.8" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="154.7" cy="55.9" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="176.3" cy="45.3" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="216.4" cy="43.2" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="269.8" cy="81.1" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="269.8" cy="162.9" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="216.4" cy="200.8" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="176.3" cy="198.7" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="154.7" cy="188.1" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="143" cy="178.2" r="5" class="f-elev" style="fill:none;stroke:var(--text-dim);stroke-width:1.8"/><circle cx="281" cy="122" r="4.5" class="f-acc2"/><text x="289" y="113" class="t-math acc2" text-anchor="start"><tspan font-style="italic">T</tspan><tspan dy="4" style="font-size:11px">c</tspan><tspan dy="-4">&#8203;</tspan></text><text x="362" y="156" class="t-math" text-anchor="end" style="font-size:14px">Re <tspan font-style="italic">T</tspan>/Δ</text><text x="128.1" y="24" class="t-math" text-anchor="start" style="font-size:14px">Im <tspan font-style="italic">T</tspan>/Δ</text></svg></div>
+      <figcaption><b>그림 1-5.</b> 함께 풀리는 알갱이(\(q = 10\)). 왼쪽: 알갱이당 에너지의 계단이 \(N_{\mathrm s}\)와 함께 가팔라진다. 오른쪽: 복소 온도 평면에서 \(\mathcal Z\)의 영점. 빈 점은 5개, 채운 점은 20개일 때다. 모두 한 원 위에 있고, 알갱이가 많아지면 실수축 위의 \(T_c\)에 다가간다. 0 가까이에는 영점이 무한히 모여 있어 그리지 않았다.</figcaption>
+    </figure>
+    <div class="callout deep"><strong>흐름의 눈금 \(k\)와 계의 크기</strong><p>긴 파장의 요동을 빼 둔 \(\Gamma_k\)는 크기가 \(1/k\)쯤인 계의 자유 에너지와 닮았다. 그래서 \(k \gt 0\)에서는 매끄럽고, 임계점의 특이점은 \(k \to 0\)에서야 나타난다. 패키지가 \(k\)를 0까지 내리지 못하고 작은 값에서 멈추었다면, 그 결과는 유한한 계의 뭉개진 상전이를 본 것과 같다. 뭉개진 정도에서 거꾸로 지수를 읽는 방법이 <a href="ch04.html#def-finite-size-scaling">4장의 유한 크기 스케일링</a>이다. 닮았다는 말은 눈금을 견준 것이지 등식이 아니다. \(\Gamma_k\)의 정확한 뜻은 10장이 정한다.</p></div>
+  </section>
+
+  <!-- ============================================================ 1.7 -->
+  <section id="s7">
+    <h2>고전 통계역학과 양자 통계역학</h2>
+
+    <p>지금까지 배위는 스핀의 목록이었고 에너지는 그 함수였다. 실제 물질은 양자역학을 따르고, 거기서는 에너지가 정해진 상태와 스핀의 방향이 정해진 상태가 다를 수 있다. 세는 일은 어떻게 바뀌는가? 이 책의 1부는 거의 모두 고전 통계역학으로 쓴다. 그래도 되는 까닭이 있고, 안 되는 곳이 있다. 이 절은 양자 계로 옮길 때 그대로 남는 것과 고쳐야 할 것을 가른다. 앞 책들이 이 책으로 미룬 보스와 페르미의 분포도 여기서 얻는다.</p>
+
+    <h3 id="s7-trace">합이 대각합이 된다</h3>
+    <p>양자 계의 미시 상태로는 해밀토니안 \(H\)의 고유 상태를 쓴다. 분배 함수는 \(\sum_ne^{-E_n/T}\)이고, 이것은 기저를 고르지 않는 대각합이다.</p>
+    <div class="formula" id="eq-quantum-canonical">\[ \begin{aligned} \hat\rho &= \frac{e^{-H/T}}{\mathcal Z} \\[10pt] \mathcal Z &= \operatorname{Tr}e^{-H/T} \\[10pt] \langle O\rangle &= \operatorname{Tr}(\hat\rho\,O) \end{aligned} \]<div class="where">\(\hat\rho\)는 밀도 연산자. 모자는 뒤에서 쓸 불변량 \(\rho = \tfrac12\phi_a\phi_a\)와 가르려고 씌웠다.</div></div>
+    <p>정준 앙상블은 밀도 연산자가 되고, 엔트로피 \(\mathcal S[p]\)는 폰 노이만 엔트로피가 된다. \(F = -T\ln\mathcal Z\)와 그 미분, 변분 원리, 열역학적 극한의 이야기는 글자를 바꾸지 않고 통한다. 비열의 정리 \(C = \operatorname{var}(H)/T^2\)도 그대로다. \(H\)는 자기 자신과 교환하기 때문이다. 바뀌는 것은 감수율이다.</p>
+
+    <div class="box ex" id="ex-transverse-spin-response"><div class="box-h">요동만큼 밀리지 않는 스핀</div>
+      <p>스핀 하나가 \(x\)축의 센 장 \(b\)와 \(z\)축의 약한 장 \(h\)를 받는다. \(H = -b\,\sigma_x - h\,\sigma_z\)이고 \(\sigma_x\), \(\sigma_z\)는 파울리 행렬이다. \(h = 0\)에서 감수율 \(\chi = \partial\langle\sigma_z\rangle/\partial h\)를 구해 \(\operatorname{var}(\sigma_z)/T\)와 견주어라.</p>
+      <p><b>풀이.</b> \(H\)의 고윳값은 \(\mp\varDelta\), \(\varDelta = \sqrt{b^2 + h^2}\)이므로 \(F = -T\ln(2\cosh\tfrac\varDelta T)\)다. \(h\)로 미분하면 \(\langle\sigma_z\rangle = \tfrac h\varDelta\tanh\tfrac\varDelta T\)이고, \(h \to 0\)에서</p>
+      <div class="formula" id="eq-transverse-susceptibility">\[ \chi = \frac1b\tanh\frac bT \]</div>
+      <p>이다. 한편 \(h = 0\)에서 \(\langle\sigma_z\rangle = 0\)이고 \(\sigma_z^2 = 1\)이므로 \(\operatorname{var}(\sigma_z)/T = 1/T\)이다. 둘의 비는 \(\tfrac Tb\tanh\tfrac bT\)로 \(T = 2b\)에서 0.92, \(T = b\)에서 0.76, \(T = b/5\)에서 0.20이다.</p>
+      <p><b>확인.</b> \(T \gg b\)이면 비가 1로 가서 고전 정리가 돌아온다. \(T \to 0\)이면 요동의 식은 무한대라고 하지만 실제 응답은 \(1/b\)에서 멈춘다.</p>
+      <p><b>어디에 쓰이나.</b> \(\sigma_z\)가 \(H\)와 교환하지 않아 허수 시간을 따라 움직이기 때문에 생긴 차이다. 고치는 법은 한 시각의 분산 대신 허수 시간 전체의 상관을 더하는 것이다.</p>
+    </div>
+    <p>무게 \(e^{-H/T}\)는 길이 \(1/T\)의 허수 시간 동안의 시간 변화 연산자다(<a href="../../qft/chapters/ch20.html#eq-thermal-trace">『양자장론』 20장의 열적 대각합</a>). 그 길이를 얇게 잘라 \(h\)로 미분하면 \(\sigma_z\)가 어느 시각에나 끼어들 수 있다. \(O(\tau_{\mathrm E}) = e^{\tau_{\mathrm E}H}Oe^{-\tau_{\mathrm E}H}\)로 적으면</p>
+    <div class="formula" id="eq-quantum-response">\[ \chi = \int_0^{1/T}\!d\tau_{\mathrm E}\,\big[\langle O(\tau_{\mathrm E})\,O(0)\rangle - \langle O\rangle^2\big] \]<div class="where">\(H = H_0 - hO\)이고 \(\tau_{\mathrm E}\)는 허수 시간(유클리드 시간)이다. 글자 \(\tau\)는 뒤에서 환산 온도에 쓴다.</div></div>
+    <p>이다. 위 예제에서는 \(\langle\sigma_z(\tau_{\mathrm E})\sigma_z(0)\rangle = \cosh(\tfrac bT - 2b\tau_{\mathrm E})/\cosh\tfrac bT\)이고 적분하면 식 <a class="ref" href="#eq-transverse-susceptibility"></a>가 나온다. \(O\)가 \(H_0\)과 교환하면 피적분 함수가 상수라 \(\operatorname{var}(O)/T\)로 돌아간다. 허수 시간을 공간의 한 방향으로 읽으면 이것은 식 <a class="ref" href="#eq-susceptibility-correlation"></a>와 같은 "상관의 합"이다. <b>양자 계의 응답은 차원이 하나 더 있는 고전 계의 상관을 더한 것이다.</b> 유클리드 장론에서 \(W^{(2)}\)가 응답이라는 말에는 이 고침이 이미 들어 있다.</p>
+
+    <h3 id="s7-particles">입자도 드나들 때</h3>
+    <p>금속 조각의 전자나 그릇의 헬륨 원자는 바깥의 저장소와 입자까지 주고받는다. 열원의 논법을 한 번 더 쓴다. 계가 입자 \(\mathcal N_n\)개를 가져오면 저장소의 상태 수가 줄고, 그 비율에 이름을 붙인다.</p>
+    <div class="box def" id="def-grand-canonical-ensemble"><div class="box-h">큰 정준 앙상블</div>
+      <p>에너지와 입자를 모두 주고받는 큰 저장소의 엔트로피를 \(\mathcal S_{\mathrm R}(E, \mathcal N)\)이라 할 때</p>
+      <div class="formula" id="eq-chemical-potential">\[ \mu = -T\,\frac{\partial\mathcal S_{\mathrm R}}{\partial\mathcal N} \]</div>
+      <p>를 <span class="term">화학 퍼텐셜</span> <span class="en">(chemical potential)</span>이라 한다. 저장소와 평형에 있는 계가 에너지 \(E_n\), 입자 수 \(\mathcal N_n\)인 상태에 있을 확률은</p>
+      <div class="formula" id="eq-grand-canonical-probability">\[ p_n = \frac{e^{-(E_n - \mu\mathcal N_n)/T}}{\mathcal Z_\mu} \]</div>
+      <p>이고, 이 분포를 <span class="term">큰 정준 앙상블</span> <span class="en">(grand canonical ensemble)</span>이라 한다. \(\mathcal Z_\mu\)는 확률의 합을 1로 맞춘다.</p>
+    </div>
+    <p>무게의 꼴은 자석의 \(e^{-(E_0 - h\sum s_x)/T}\)와 같다. 화학 퍼텐셜은 입자 수에 거는 바깥 장이다. \(\langle\mathcal N\rangle = T\,\partial\ln\mathcal Z_\mu/\partial\mu\)이고, 요동-응답 정리도 글자만 바꾸어 통한다.</p>
+
+    <div class="box thm" id="thm-bose-fermi-occupation"><div class="box-h">보스-아인슈타인 분포와 페르미-디랙 분포</div>
+      <p>서로 힘을 미치지 않는 같은 종류의 입자가 온도 \(T\), 화학 퍼텐셜 \(\mu\)의 큰 정준 앙상블에 있다. 에너지 \(E_{\mathbf p}\)인 1입자 상태에 든 입자 수의 평균은</p>
+      <div class="formula" id="eq-occupation-with-mu">\[ \langle n_{\mathbf p}\rangle = \frac1{e^{(E_{\mathbf p} - \mu)/T} \mp 1} \]</div>
+      <p>이다. 위의 부호는 보손(모든 \(E_{\mathbf p} \gt \mu\)일 때), 아래의 부호는 페르미온이다.</p>
+    </div>
+    <p><b>증명.</b> 같은 종류의 입자는 구별되지 않으므로 전체의 상태는 1입자 상태마다 몇 개가 들었는지로 정해진다. 에너지와 입자 수가 상태마다의 합이라 \(\mathcal Z_\mu\)는 식 <a class="ref" href="#eq-partition-factorization"></a>처럼 곱으로 나뉜다. \(w = e^{-(E_{\mathbf p} - \mu)/T}\)라 하면 상태 하나의 몫은 보손이 \(\sum_{n\ge0}w^n = 1/(1 - w)\), 한 상태에 둘이 들지 못하는 페르미온이 \(1 + w\)다. \(\langle n_{\mathbf p}\rangle = w\,\partial_w\ln(\cdots)\)는 차례로 \(w/(1 - w)\)와 \(w/(1 + w)\)이다. ∎</p>
+    <p><a href="../../qft/chapters/ch20.html#eq-bose-fermi-distributions">『양자장론』 20장의 두 분포</a>는 \(\mu = 0\)인 경우다. 빛처럼 수가 보존되지 않는 입자는 저장소가 수를 거들 까닭이 없어 \(\mu = 0\)이다.</p>
+
+    <div class="box ex" id="ex-fermi-smearing"><div class="box-h">온도가 있는 페르미 바다</div>
+      <p>(가) \(T \to 0\)에서 페르미온의 분포가 무엇이 되는지 보이고, 3차원 자유 전자의 전자당 에너지를 구하라. (나) 300 K의 구리(\(E_F = 7.03\) eV)에서 가장자리가 흐려진 폭을 구하라.</p>
+      <p><b>풀이.</b> (가) \(T \to 0\)이면 \(E_{\mathbf p} \lt \mu\)에서 지수가 0으로 가 \(\langle n_{\mathbf p}\rangle = 1\)이고, \(E_{\mathbf p} \gt \mu\)에서는 0이다. 바닥부터 \(\mu\)까지 꽉 찬 계단이고, 이 끝이 페르미 에너지 \(E_F\)다. 상태의 수는 \(p^2dp \propto \sqrt E\,dE\)에 비례하므로</p>
+      <div class="formula" id="eq-fermi-energy-average">\[ \frac{\langle E\rangle}{\mathcal N} = \frac{\int_0^{E_F}E^{3/2}\,dE}{\int_0^{E_F}E^{1/2}\,dE} = \frac35\,E_F \]</div>
+      <p>이다. <a href="../../qm-grad/chapters/ch15.html#eq-fermi-gas-energy">양자역학 15장의 페르미 기체의 에너지</a>가 바닥 상태를 직접 채워 얻은 값이다. (나) 300 K는 \(0.02585\) eV이고 \(T/E_F = 0.0037\)이다. \(E_F\)보다 0.1 eV 위의 상태에는 평균 \(1/(e^{3.87} + 1) = 0.020\)개만 있다.</p>
+      <p><b>확인.</b> \(E_{\mathbf p} = \mu\)에서는 온도와 상관없이 \(\tfrac12\)이다. 계단이 흐려지는 폭은 \(T\)의 몇 배이고(그림 1-6), 페르미 에너지의 1%쯤이다.</p>
+      <p><b>어디에 쓰이나.</b> 열에 반응하는 것은 이 가장자리의 전자뿐이다. 그래서 금속의 전자 비열은 고전 기체의 \(\tfrac32\)보다 훨씬 작다(<a class="ref" href="#prob-electron-specific-heat"></a>).</p>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 480 262" role="img" style="max-width:620px;margin:0 auto" aria-label="에너지에 따른 페르미온의 평균 점유수. 온도 0에서는 페르미 에너지까지 1이고 그 위는 0인 계단, 온도가 페르미 온도의 5%와 20%이면 가장자리가 흐려진다"><defs><marker id="f0109-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-dim"/></marker><clipPath id="f0109-c"><rect x="52" y="22" width="398" height="190"/></clipPath></defs><line x1="52" y1="212" x2="52" y2="216" class="s-line"/><text x="52" y="230" class="t-dim" text-anchor="middle">0</text><line x1="162.6" y1="212" x2="162.6" y2="216" class="s-line"/><text x="162.6" y="230" class="t-dim" text-anchor="middle">0.5</text><line x1="273.1" y1="212" x2="273.1" y2="216" class="s-line"/><text x="273.1" y="230" class="t-dim" text-anchor="middle">1</text><line x1="383.7" y1="212" x2="383.7" y2="216" class="s-line"/><text x="383.7" y="230" class="t-dim" text-anchor="middle">1.5</text><line x1="48" y1="212" x2="52" y2="212" class="s-line"/><text x="44" y="216" class="t-dim" text-anchor="end">0</text><line x1="52" y1="124" x2="450" y2="124" class="s-grid"/><line x1="48" y1="124" x2="52" y2="124" class="s-line"/><text x="44" y="128" class="t-dim" text-anchor="end">0.5</text><line x1="52" y1="36.1" x2="450" y2="36.1" class="s-grid"/><line x1="48" y1="36.1" x2="52" y2="36.1" class="s-line"/><text x="44" y="40.1" class="t-dim" text-anchor="end">1</text><line x1="52" y1="212" x2="462" y2="212" class="s-line" marker-end="url(#f0109-a)"/><line x1="52" y1="212" x2="52" y2="12" class="s-line" marker-end="url(#f0109-a)"/><path d="M52,36.1 L273.1,36.1 L273.1,212 L450,212" class="s-line" style="stroke-width:1.8;stroke-dasharray:6 4" clip-path="url(#f0109-c)"/><path d="M52,36.1 L59,36.1 L66,36.1 L72.9,36.1 L79.9,36.1 L86.9,36.1 L93.9,36.1 L100.9,36.1 L107.9,36.1 L114.8,36.1 L121.8,36.1 L128.8,36.1 L135.8,36.1 L142.8,36.1 L149.8,36.1 L156.7,36.1 L163.7,36.1 L170.7,36.1 L177.7,36.1 L184.7,36.1 L191.6,36.2 L198.6,36.3 L205.6,36.5 L212.6,36.8 L219.6,37.5 L226.6,38.8 L233.5,41 L240.5,45.2 L247.5,52.5 L254.5,64.6 L261.5,83 L268.5,107.5 L275.4,135.1 L282.4,160.5 L289.4,180.3 L296.4,193.6 L303.4,201.7 L310.4,206.4 L317.3,209 L324.3,210.4 L331.3,211.1 L338.3,211.5 L345.3,211.8 L352.2,211.9 L359.2,211.9 L366.2,212 L373.2,212 L380.2,212 L387.2,212 L394.1,212 L401.1,212 L408.1,212 L415.1,212 L422.1,212 L429.1,212 L436,212 L443,212 L450,212" class="s-acc2" style="stroke-width:2.2" clip-path="url(#f0109-c)"/><path d="M52,37.5 L59,37.7 L66,38 L72.9,38.3 L79.9,38.7 L86.9,39.1 L93.9,39.6 L100.9,40.2 L107.9,40.9 L114.8,41.7 L121.8,42.7 L128.8,43.8 L135.8,45 L142.8,46.4 L149.8,48.1 L156.7,50 L163.7,52.2 L170.7,54.6 L177.7,57.4 L184.7,60.5 L191.6,64.1 L198.6,68 L205.6,72.3 L212.6,77.1 L219.6,82.2 L226.6,87.8 L233.5,93.8 L240.5,100 L247.5,106.6 L254.5,113.4 L261.5,120.3 L268.5,127.2 L275.4,134.1 L282.4,140.9 L289.4,147.5 L296.4,153.8 L303.4,159.7 L310.4,165.3 L317.3,170.6 L324.3,175.3 L331.3,179.7 L338.3,183.7 L345.3,187.2 L352.2,190.4 L359.2,193.2 L366.2,195.7 L373.2,197.9 L380.2,199.8 L387.2,201.5 L394.1,202.9 L401.1,204.2 L408.1,205.3 L415.1,206.3 L422.1,207.1 L429.1,207.8 L436,208.4 L443,208.9 L450,209.3" class="s-acc" style="stroke-width:2.8" clip-path="url(#f0109-c)"/><text x="175.8" y="30.1" class="t-dim" text-anchor="start"><tspan font-style="italic">T</tspan> = 0</text><text x="277.5" y="106.4" class="t-math acc2" text-anchor="start" style="font-size:14px">0.05</text><text x="162.6" y="76.5" class="t-math acc" text-anchor="end" style="font-size:14px">0.2</text><text x="251" y="252" class="t-math" text-anchor="middle" style="font-size:14px"><tspan font-style="italic">E</tspan><tspan dy="4" style="font-size:11px">p</tspan><tspan dy="-4">&#8203;</tspan>/<tspan font-style="italic">E</tspan><tspan dy="4" style="font-size:11px">F</tspan><tspan dy="-4">&#8203;</tspan></text><text x="58" y="13" class="t-dim" text-anchor="start">평균 점유수</text></svg>
+      <figcaption><b>그림 1-6.</b> 3차원 자유 페르미온의 평균 점유수. 곡선 옆의 수는 \(T/E_F\)다. 입자의 수를 고정했으므로 \(\mu\)는 온도와 함께 조금 내려가, \(T/E_F = 0.2\)에서는 \(0.965\,E_F\)다.</figcaption>
+    </figure>
+
+    <h3 id="s7-classical">언제 고전으로 충분한가</h3>
+    <p>\(1/T\)가 짧으면 허수 시간 방향으로 움직일 틈이 없다. 입자에서는 <a href="../../qm-grad/chapters/ch18.html#ex-thermal-path-width">양자역학 18장의 주기 경로의 폭</a>이 입자 사이의 거리보다 작을 때 \(\mathcal Z\)가 식 <a class="ref" href="#eq-phase-space-counting"></a>의 자로 잰 고전 적분이 되었다. 장에서는 <a href="../../qft/chapters/ch20.html#def-dimensional-reduction">『양자장론』 20장의 차원 축소</a>가 같은 일을 한다. 들여다보는 길이가 \(1/(2\pi T)\)보다 길면 허수 시간을 따라 변하지 않는 모드만 남고, 무게는 \(d - 1\)차원 공간의 고전적인 장의 볼츠만 무게가 된다.</p>
+    <p>이 책의 1부가 고전 통계역학으로 충분한 까닭이 여기에 있다. 온도가 0이 아닌 임계점에 다가가면 상관 길이 \(\xi\)가 끝없이 길어져 언젠가는 \(1/(2\pi T)\)를 넘는다. 그 뒤로 양자역학은 결합 상수의 값을 정할 뿐 임계점의 성질에는 들어오지 않는다. \(T = 0\)에서 일어나는 <a href="ch08.html#def-quantum-phase-transition">8장의 양자 상전이</a>에서는 허수 시간의 길이도 무한대라 이 논법이 통하지 않고, 차원이 하나 더 있는 고전 계가 된다.</p>
+
+    <div class="callout warn"><strong>온도가 두 곳에 나온다</strong><p>고전 통계역학을 장론으로 읽을 때 \(T\)는 에너지를 나누는 수, 곧 \(e^{-S/\hbar}\)의 \(\hbar\) 자리에 있다. 양자장론에서 \(T\)는 허수 시간의 둘레 \(1/T\)다. 3차원 자석의 온도는 앞의 것이고 작용 \(E/T\)의 결합 상수에 녹아 들어가, 이론에 온도라는 이름으로는 남지 않는다. fRG 논문에서 "유한 온도의 흐름"이라고 하면 뒤의 것이고 마쓰바라 진동수의 합이 나온다. 이 책의 유클리드 차원 \(d\)는 앞의 뜻으로 공간의 차원이고, 뒤의 뜻으로는 시간까지 센 차원이다.</p></div>
+  </section>
+
+  <!-- ============================================================ 핵심 정리 -->
   <section class="keypoints" id="summary">
     <h2>핵심 정리</h2>
     <ol>
-      <li class="slot" data-slot="요점">요점 1</li>
-      <li class="slot" data-slot="요점">요점 2</li>
-      <li class="slot" data-slot="요점">요점 3</li>
+      <li><b>세는 일이 먼저다.</b> 거시 상태마다 미시 상태의 수 \(\Omega\)가 있고 \(\mathcal S = \ln\Omega\)다. 온도는 그 기울기 \(1/T = \partial\mathcal S/\partial E\)이고, 큰 열원과 닿은 계의 배위는 볼츠만 무게 \(e^{-E/T}\)를 받는다(<a class="ref" href="#def-canonical-ensemble"></a>).</li>
+      <li><b>분배 함수가 모든 것을 낳는다.</b> \(F = -T\ln\mathcal Z\)를 \(T\)로 미분하면 엔트로피, \(h\)로 미분하면 자기화다(식 <a class="ref" href="#eq-free-energy-derivatives"></a>). 에너지에 든 매개변수로 미분하면 그 짝의 평균이 나온다.</li>
+      <li><b>자유 에너지는 다툼의 결과다.</b> \(F\)는 \(\langle E\rangle_p - T\mathcal S[p]\)의 최솟값이고 최솟값을 주는 분포는 정준 앙상블뿐이다(<a class="ref" href="#thm-free-energy-variational"></a>). 차가우면 에너지가, 뜨거우면 상태의 수가 이긴다.</li>
+      <li><b>밀리는 만큼 흔들린다.</b> \(C = \operatorname{var}(E)/T^2\), \(\chi = N_{\mathrm s}\operatorname{var}(\hat M)/T\)(<a class="ref" href="#thm-fluctuation-response"></a>). 감수율은 두 점 상관의 합, 곧 운동량 0의 전파 함수다. 상자성체는 \(M = \tanh\tfrac hT\), \(T\chi = 1 - M^2\)이다.</li>
+      <li><b>\(\Gamma\)는 깁스 자유 에너지다.</b> \(G(T, M) = F + N_{\mathrm s}hM\)은 장 대신 평균을 변수로 쓴다. \(W = -F/T\), \(\Gamma = G/T\)로 읽으면 장론의 르장드르 변환과 항마다 같다(<a class="ref" href="#thm-gamma-is-gibbs"></a>). 기울기는 바깥 장, 휜 정도의 역수는 요동이다.</li>
+      <li><b>큰 계는 날카롭다.</b> 상대 요동은 \(1/\sqrt{N_{\mathrm s}}\)로 줄어 에너지를 정한 계와 온도를 정한 계가 같은 답을 준다. 특이점은 \(N_{\mathrm s} \to \infty\)에서만 생긴다(<a class="ref" href="#thm-no-finite-transition"></a>).</li>
+      <li><b>양자 계에서는 합이 대각합이 된다.</b> \(F\)와 \(C\)의 식은 그대로이고, 감수율은 허수 시간 전체의 상관을 더한 것으로 바뀐다(식 <a class="ref" href="#eq-quantum-response"></a>). 입자까지 주고받으면 \(-\mu\mathcal N\)이 붙고 보스·페르미 분포가 나온다.</li>
+      <li><b>유한 온도의 임계점은 고전이다.</b> 상관 길이가 \(1/(2\pi T)\)를 넘으면 허수 시간이 사라진다. 1부를 고전 통계역학으로 쓰는 까닭이다.</li>
     </ol>
+    <div class="callout deep"><strong>이 책의 어디에서 다시 나오나</strong><p>2장은 스핀을 이어 에너지와 엔트로피의 다툼을 진짜 상전이로 만든다. 3장은 변분 원리를 가장 좋은 독립 스핀 근사로 쓰고, \(\Gamma\)의 \(M^2\)과 \(M^4\)의 계수를 란다우 자유 에너지의 계수로 읽는다. 4장은 상관의 합이 무한대가 되는 비율을 잰다. 5장은 \(\Gamma = G/T\)를 연속 공간의 장으로 옮긴다. 10장은 에너지에 조절 항을 더한 \(\Gamma_k\)를 정의하고, 11장은 <a class="ref" href="#prob-zero-dim-regulator-response"></a>의 계산을 모든 운동량에 대해 한다.</p></div>
+    <div class="callout deep" data-later="asymptotic-safety"><strong>다음에 쓰이는 곳: 『점근적 안전성과 양자 중력』</strong><p>그 책의 7장 '중력의 평균 유효 작용'은 계량에도 원천을 걸고 르장드르 변환해 평균 계량의 함수 \(\Gamma_k\)를 만든다. 생각은 5절의 것과 같다. 바깥 장 대신 평균을 변수로 쓰고, 기울기가 0인 곳에서 실제로 나타나는 평균을 찾는다. 자석과 다른 점은 무게 \(e^{-S}\)가 좋은 확률인지가 그곳에서는 따로 물어야 할 문제라는 것이다.</p></div>
   </section>
 
+  <!-- ============================================================ 퀴즈 -->
   <section class="quiz-sec" id="quiz">
     <h2>확인 퀴즈</h2>
     <p class="quiz-score"></p>
     <div class="quiz">
-      <div class="quiz-q"><p>1. (퀴즈 슬롯) 질문을 적으세요. 정답 보기에는 <code>data-correct</code> 속성을 붙입니다.</p><div class="opts">
-        <button class="opt">보기 A</button>
-        <button class="opt" data-correct>보기 B (정답 예시)</button>
-        <button class="opt">보기 C</button>
-      </div><div class="quiz-exp">해설 슬롯 — 왜 이것이 정답인지 설명하세요.</div></div>
+      <div class="quiz-q"><p>1. 큰 계에 아주 작은 에너지 \(E_1\)을 주었더니 미시 상태의 수가 \(e^2\)배가 되었다. 이 계의 온도는?</p>
+        <div class="opts">
+          <button class="opt">\(2E_1\)</button>
+          <button class="opt" data-correct>\(E_1/2\)</button>
+          <button class="opt">\(e^2E_1\)</button>
+          <button class="opt">처음의 에너지를 알아야 한다</button>
+        </div>
+        <div class="quiz-exp">\(\mathcal S = \ln\Omega\)가 2만큼 늘었으므로 \(1/T = 2/E_1\)이다. 온도는 상태 수의 로그의 기울기이고, 에너지의 값 자체와는 상관없다.</div></div>
+      <div class="quiz-q"><p>2. 에너지 0의 배위가 하나, 에너지 \(\Delta\)의 배위가 \(e^5\)개 있다. \(T = \Delta/4\)에서 어느 쪽이 흔한가?</p>
+        <div class="opts">
+          <button class="opt">에너지 0. 무게가 더 크기 때문이다</button>
+          <button class="opt" data-correct>에너지 \(\Delta\). \(\Delta - 5T\)가 음수이기 때문이다</button>
+          <button class="opt">에너지 0. \(T \lt \Delta\)이기 때문이다</button>
+          <button class="opt">두 쪽이 같다</button>
+        </div>
+        <div class="quiz-exp">배위 하나의 무게는 \(e^{-4}\)이지만 \(e^5\)개가 있어 합이 \(e\)다. 거시 상태를 견줄 때는 에너지가 아니라 \(E - T\mathcal S\)를 본다. 바뀌는 온도는 \(\Delta\)가 아니라 \(\Delta/5\)이다.</div></div>
+      <div class="quiz-q"><p>3. 스핀 100개의 자석을 \(T = 2\), \(h = 0\)에서 오래 지켜보니 \(\hat M\)의 분산이 \(0.04\)였다. 약한 장 \(h = 0.01\)을 걸면 자리당 자기화는?</p>
+        <div class="opts">
+          <button class="opt">\(0.0002\)</button>
+          <button class="opt">\(0.005\)</button>
+          <button class="opt" data-correct>\(0.02\)</button>
+          <button class="opt">스핀끼리의 상호작용을 알아야 한다</button>
+        </div>
+        <div class="quiz-exp">\(\chi = N_{\mathrm s}\operatorname{var}(\hat M)/T = 100 \times 0.04/2 = 2\)이므로 \(M = \chi h = 0.02\)다. 독립 스핀이라면 \(\chi = 1/T = 0.5\)여서 \(0.005\)였을 것이다. 상호작용은 분산에 이미 들어 있다.</div></div>
+      <div class="quiz-q"><p>4. 자리당 깁스 자유 에너지가 \(\tfrac12aM^2 + \tfrac14bM^4\)이다(\(a, b > 0\)). \(h = 0\)에서 감수율 \(\chi\)는?</p>
+        <div class="opts">
+          <button class="opt">\(a\)</button>
+          <button class="opt" data-correct>\(1/a\)</button>
+          <button class="opt">\(-1/a\)</button>
+          <button class="opt">\(1/(a + 3b)\)</button>
+        </div>
+        <div class="quiz-exp">기울기가 바깥 장이므로 \(h = aM + bM^3\)이고, \(h = 0\)에서 \(M = 0\)이다. \(\partial h/\partial M = a\)의 역수가 \(\chi\)다. 장론의 말로는 \(\Gamma^{(2)}W^{(2)} = 1\)이고, \(a\)가 질량의 제곱 노릇을 한다.</div></div>
+      <div class="quiz-q"><p>5. 스핀 1000개를 컴퓨터로 흉내 내어 비열이 어떤 온도에서 아주 뾰족한 것을 보았다. 옳은 말은?</p>
+        <div class="opts">
+          <button class="opt">그 온도에서 자유 에너지가 미분되지 않는다</button>
+          <button class="opt">유한한 계이므로 상전이와는 아무 상관이 없다</button>
+          <button class="opt" data-correct>자유 에너지는 매끄럽다. 크기를 키워 봉우리가 어떻게 변하는지 보아야 상전이인지 안다</button>
+          <button class="opt">봉우리의 높이가 곧 무한히 큰 계의 비열이다</button>
+        </div>
+        <div class="quiz-exp">\(\mathcal Z\)는 양수인 지수 함수를 유한한 수만큼 더한 것이라 \(\ln\mathcal Z\)는 매끄럽다. 극한의 특이점은 크기와 함께 좁아지고 높아지는 봉우리로 미리 모습을 보인다. 4장의 유한 크기 스케일링이 그 변화를 읽는다.</div></div>
+      <div class="quiz-q"><p>6. 해밀토니안이 \(\sigma_z\)와 교환하지 않는 스핀 하나를 아주 낮은 온도로 식혔다. \(z\)축 감수율 \(\chi\)와 \(\operatorname{var}(\sigma_z)/T\)를 견주면?</p>
+        <div class="opts">
+          <button class="opt">언제나 같다</button>
+          <button class="opt" data-correct>\(\chi\)는 유한한 값에서 멈추고, 뒤의 것은 끝없이 커진다</button>
+          <button class="opt">뒤의 것은 0으로 가고 \(\chi\)는 커진다</button>
+          <button class="opt">둘 다 0으로 간다</button>
+        </div>
+        <div class="quiz-exp">바닥 상태에서도 \(\sigma_z\)는 흔들리므로 분산은 0이 되지 않는다. 그러나 응답은 허수 시간 \(1/T\) 동안의 상관을 더한 것이고, 상관은 에너지 간격의 역수쯤에서 끊긴다. <a class="ref" href="#ex-transverse-spin-response"></a>에서는 \(1/b\)였다.</div></div>
     </div>
   </section>
 
+  <!-- ============================================================ 연습문제 -->
   <section class="exercises" id="exercises">
     <h2>연습문제</h2>
-    <div class="prob" id="prob-example" data-level="1"><p class="slot" data-slot="문제">문제. 난이도는 data-level 1~3 (★)으로 표시합니다.</p>
-      <details class="sol"><summary>풀이</summary><p class="slot" data-slot="풀이">풀이는 접어 둡니다.</p></details>
+
+    <div class="prob" id="prob-oscillator-thermodynamics" data-level="1"><p>진동수 \(\omega\)인 조화 진동자의 분배 함수는 \(\mathcal Z = 1/(2\sinh\tfrac\omega{2T})\)이다(<a href="../../qm-grad/chapters/ch18.html#eq-oscillator-partition-function">양자역학 18장의 진동자의 분배 함수</a>). \(\langle E\rangle\), \(\mathcal S\), \(C\)를 구하고, \(T = \omega\)와 \(T = \omega/5\)에서 \(C\)의 값을 적어라. 높은 온도의 극한은 무엇과 맞아야 하는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>\(x = \omega/T\), \(n = 1/(e^x - 1)\)이라 하자. \(F = \tfrac\omega2 + T\ln(1 - e^{-x})\)를 미분하면</p>
+        <div class="formula">\[ \begin{aligned} \langle E\rangle &= \omega\big(n + \tfrac12\big) \\[10pt] \mathcal S &= nx - \ln(1 - e^{-x}) \\[10pt] C &= \frac{x^2e^x}{(e^x - 1)^2} \end{aligned} \]</div>
+        <p>이다. \(T = \omega\)에서 \(C = 0.921\), \(T = \omega/5\)에서 \(0.171\)이다. \(x \to 0\)이면 \(C \to 1\)로, 위치와 운동량의 제곱 항이 \(\tfrac12\)씩 내는 고전의 등분배(<a href="../../math-phys/chapters/ch03.html#ex-equipartition">학부 수리 3장</a>)와 맞는다. 낮은 온도에서는 간격 \(\omega\)를 넘지 못해 \(e^{-x}\)로 죽는다. 두 준위 계와 달리 봉우리가 없는 것은 준위가 끝없이 많아서다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-two-entropies" data-level="1"><p>상자성체의 엔트로피를 두 가지로 셀 수 있다. 위로 향한 수를 \(N_+ = \tfrac{1 + M}2N_{\mathrm s}\)로 못 박은 \(\ln\Omega\)와, 평균이 \(M\)이 되게 장을 건 정준 앙상블의 \(\mathcal S[p]\)다. 둘의 차이를 \(N_{\mathrm s}\)가 클 때 구하고 \(N_{\mathrm s} = 100\), \(M = 0.4\)에서 확인하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>정준 쪽은 독립 스핀이므로 정확히 \(N_{\mathrm s}\mathsf s(M)\)이다. \(\mathsf s(M)\)은 식 <a class="ref" href="#eq-spin-entropy"></a>의 스핀 하나의 엔트로피다. 스털링의 공식을 \(\tfrac12\ln(2\pi N)\)까지 쓰면 \(\ln\Omega = N_{\mathrm s}\mathsf s(M) - \tfrac12\ln\tfrac{\pi N_{\mathrm s}(1 - M^2)}2\)이다. 차이는 \(\tfrac12\ln\tfrac{\pi \times 100 \times 0.84}2 = 2.44\)이고, 1절의 표의 \(100 \times (0.6109 - 0.5864) = 2.45\)와 맞는다. 정준 쪽이 큰 것은 \(N_+\)가 흔들리는 몫까지 세기 때문이다. \(\ln N_{\mathrm s}\)로밖에 늘지 않으므로 자리당 엔트로피에서는 사라진다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-kelvin-units" data-level="1"><p>상자성 소금의 전자 스핀은 자기장 \(B\)에서 \(h = \mu_{\mathrm B}B\)를 받는다. 보어 마그네톤은 \(\mu_{\mathrm B} = 9.274\times10^{-24}\) J/T이다. (가) 1 T에서 \(h\)와 두 준위의 간격을 켈빈으로 적고, 비열이 가장 큰 온도를 구하라. (나) 300 K와 4.2 K에서 \(M\)을 구하라. (다) 1 K에서 5 T를 걸어 열을 빼낸 뒤, 단열하고 장을 천천히 0.05 T로 낮추면 온도는 얼마가 되는가?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(h = 9.274\times10^{-24}/1.381\times10^{-23} = 0.672\) K, 간격은 \(2h = 1.343\) K이다. <a class="ref" href="#calc-two-level-specific-heat"></a>에서 꼭대기는 간격의 0.4168배, 곧 0.560 K이다. (나) \(\tanh(0.672/300) = 0.0022\), \(\tanh(0.672/4.2) = 0.159\). 방 온도의 자석은 거의 제멋대로다.</p>
+        <p>(다) 엔트로피는 \(h/T\)만의 함수다. 단열하고 천천히 바꾸면 \(\mathcal S\)가 그대로이므로 \(h/T\)도 그대로이고, 장이 100분의 1이 되면 온도도 0.01 K가 된다. 이것이 단열 소자 냉각이다. 스핀끼리의 힘이 \(h\)와 견줄 만해지면 \(\mathcal S\)가 \(h/T\)만의 함수가 아니게 되어 멈춘다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-ideal-gas-partition" data-level="2"><p>부피 \(\mathcal V\)에 질량 \(m\)인 원자 \(\mathcal N\)개가 서로 힘을 미치지 않고 들어 있다. (가) 식 <a class="ref" href="#eq-phase-space-counting"></a>으로 \(\mathcal Z\)를 구하라. 같은 종류의 원자를 맞바꾼 것은 같은 상태다. (나) 압력 \(P = -\partial F/\partial\mathcal V\)와 원자당 엔트로피를 구하라. (다) 298.15 K, 1 bar의 아르곤(\(m = 39.95\) u)에서 1몰의 엔트로피를 구하라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 원자 하나의 적분은 \(\mathcal V\int\tfrac{d^3p}{(2\pi)^3}e^{-p^2/(2mT)} = \mathcal V/\lambda_T^3\), \(\lambda_T = \sqrt{2\pi/(mT)}\)이다. 맞바꾼 것을 한 번만 세려고 \(\mathcal N!\)로 나눈다(한 상태에 둘이 들 일이 드물 때 옳다).</p>
+        <div class="formula">\[ \mathcal Z = \frac1{\mathcal N!}\Big(\frac{\mathcal V}{\lambda_T^3}\Big)^{\mathcal N} \]</div>
+        <p>(나) \(P\mathcal V = \mathcal NT\)이다. 스털링의 공식으로 \(F = -\mathcal NT\big[\ln\tfrac{\mathcal V}{\mathcal N\lambda_T^3} + 1\big]\)이고, \(-\partial_TF\)에서</p>
+        <div class="formula">\[ \frac{\mathcal S}{\mathcal N} = \ln\frac{\mathcal V}{\mathcal N\lambda_T^3} + \frac52 \]</div>
+        <p>이다. \(\mathcal N!\)을 빠뜨리면 로그 안이 \(\mathcal V/\lambda_T^3\)이 되어, 계를 두 배로 키울 때 엔트로피가 두 배보다 더 는다. (다) 단위를 되살리면 \(\lambda_T = 2\pi\hbar/\sqrt{2\pi mk_{\mathrm B}T} = 1.600\times10^{-11}\) m, \(\mathcal N/\mathcal V = 2.429\times10^{25}\) m⁻³이다. \(\mathcal N\lambda_T^3/\mathcal V = 9.94\times10^{-8}\)이라 드물다는 가정이 맞고, \(\mathcal S/\mathcal N = 18.624\)다. 기체 상수 8.3145 J/(K·mol)을 곱하면 154.85 J/(K·mol)이다. CODATA의 열역학 자료(1989)에 실린 값은 \(154.846 \pm 0.003\)이다. 단원자 기체의 표 값은 이 식으로 계산하기도 하므로 측정과의 독립된 비교로 읽지는 않는다. 엔트로피의 절댓값에 \(2\pi\hbar\)가 들어 있다는 것이 볼 점이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-legendre-flat-part" data-level="2"><p>(가) \(G(T, M)\)이 \(M\)에 대해 아래로 볼록함을 요동-응답 정리에서 보여라. (나) 스핀 \(N_{\mathrm s}\)개가 단단히 묶여 모두 위이거나 모두 아래인 자석이 있다. \(F(T, h)\)와 \(G(T, M)\)을 구하고, \(N_{\mathrm s} \to \infty\)에서 자리당 값 \(f(h)\)와 \(G/N_{\mathrm s}\)의 모양을 그려라. (→ 2장의 자발적 자기화, 8장의 1차 상전이)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-gibbs-curvature"></a>에서 \(\partial^2G/\partial M^2 = N_{\mathrm s}/\chi\)이고 \(\chi = N_{\mathrm s}\operatorname{var}(\hat M)/T > 0\)이다.</p>
+        <p>(나) 자석 전체가 장 \(N_{\mathrm s}h\)를 받는 스핀 하나다. \(F = -T\ln\big(2\cosh\tfrac{N_{\mathrm s}h}T\big)\), \(M = \tanh\tfrac{N_{\mathrm s}h}T\)이고, 상자성체의 계산을 그대로 쓰면 \(G = -T\,\mathsf s(M)\)이다. \(N_{\mathrm s}\)가 곱해지지 않은 것을 보라.</p>
+        <div class="formula">\[ \begin{aligned} f(h) &\to -\lvert h\rvert \\[10pt] \frac{G}{N_{\mathrm s}} &\to 0 \end{aligned} \]</div>
+        <p>둘째 줄은 \(\lvert M\rvert \le 1\)에서다. \(f\)는 \(h = 0\)에서 꺾이고, \(G\)에는 평평한 바닥이 생긴다. 꺾인 곳의 두 기울기가 \(M = \pm1\)이고 바닥은 그 사이를 잇는다. 두 우물로 그린 그림과 달리 \(G\)에는 혹이 없다. 유효 작용 \(\Gamma\)가 볼록하다는 것과 같은 말이고, 10장과 17장에서 \(k \to 0\)의 퍼텐셜이 평평해지는 까닭이다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-on-spin-cumulants" data-level="2"><p>손 계산의 상자성체를 O(N) 스핀으로 되풀이하자. 스핀은 \(N\)차원의 단위 벡터이고 모든 방향이 같은 값으로 허락된다. 장 \(h\)가 첫째 축을 향한다. (가) \(h = 0\)에서 \(\langle s_1^2\rangle = \tfrac1N\), \(\langle s_1^4\rangle = \tfrac3{N(N + 2)}\)을 보여라. (나) 스핀 하나의 \(\ln\mathcal Z\)를 \(h^4\)까지, \(\Gamma(M)\)을 \(M^4\)까지 구하라. (다) \(N = 1\)과 \(N = 3\)에서 아는 것과 견주어라. (→ 2장의 O(N) 모형, 3장의 란다우 계수)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 길이 1에서 \(\langle\sum_as_a^2\rangle = 1\)이므로 첫째가 나온다. 회전 대칭이 네 점 평균을 \(\langle s_as_bs_cs_d\rangle = A(\delta_{ab}\delta_{cd} + \delta_{ac}\delta_{bd} + \delta_{ad}\delta_{bc})\)로 정한다. \(a = b\), \(c = d\)로 줄여 더하면 \(1 = A(N^2 + 2N)\)이고 \(\langle s_1^4\rangle = 3A\)다.</p>
+        <p>(나) \(x = h/T\)라 하자. 로그를 펴면 \(x^4\)의 계수는 \(\tfrac1{24}\big(\langle s_1^4\rangle - 3\langle s_1^2\rangle^2\big)\)이다.</p>
+        <div class="formula">\[ \begin{aligned} \ln\frac{\mathcal Z(x)}{\mathcal Z(0)} &= \frac{x^2}{2N} \\ &\;\;- \frac{x^4}{4N^2(N + 2)} + \cdots \end{aligned} \]</div>
+        <p>\(M = \tfrac xN - \tfrac{x^3}{N^2(N + 2)}\)을 뒤집으면 \(x = NM + \tfrac{N^2}{N + 2}M^3\)이고, \(\Gamma'(M) = x\)를 적분한다.</p>
+        <div class="formula">\[ \begin{aligned} \Gamma(M) &= \Gamma(0) + \frac N2M^2 \\ &\;\;+ \frac{N^2}{4(N + 2)}M^4 + \cdots \end{aligned} \]</div>
+        <p>(다) \(N = 1\)이면 \(\tfrac12M^2 + \tfrac1{12}M^4\)로 식 <a class="ref" href="#eq-paramagnet-gamma-expansion"></a>과 같다. \(N = 3\)이면 \(M = \tfrac x3 - \tfrac{x^3}{45}\)으로 랑주뱅 함수의 전개다. \(x = 0.5\)에서 이 식은 0.16389, 정확한 값은 0.16395다. 감수율은 \(T\chi = 1/N\)이다. 성분이 많을수록 한 축에 나누어 주는 몫이 적다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-zero-dim-regulator-response" data-level="2"><p>자유도가 \(\varphi\) 하나이고 무게가 \(e^{-S(\varphi) - \frac12R\varphi^2 + J\varphi}\)이다. \(W_R(J) = \ln\int d\varphi\,(\cdots)\)라 하자. (가) \(\partial_RW_R\)을 평균으로 적어라. (나) \(\Gamma_R(\phi) = \sup_J[J\phi - W_R(J)] - \tfrac12R\phi^2\)이 만족하는 식을 구하라. (다) \(S = \tfrac12\varphi^2 + \tfrac14\varphi^4\), \(J = 0\)에서 \(\tfrac12\langle\varphi^2\rangle\)은 \(R = 0, 1, 2\)에서 0.23396, 0.17256, 0.13411이다. \(-\ln\mathcal Z\)가 \(R = 0\)에서 2까지 얼마나 느는지 어림하라. (→ 11장의 Wetterich 방정식)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(R\)은 \(-\tfrac12\varphi^2\)에 걸린 바깥 장이다. \(\partial_RW_R = -\tfrac12\langle\varphi^2\rangle\)이다.</p>
+        <p>(나) \(\phi\)를 고정하고 미분한다. 상한을 주는 \(J\)에서는 \(J\)에 대한 기울기가 0이므로 \(J\)가 움직이는 몫은 없고, \(\partial_R\sup = -\partial_RW_R = \tfrac12\langle\varphi^2\rangle = \tfrac12(W_R'' + \phi^2)\)이다. 뺀 항이 \(\tfrac12\phi^2\)을 지운다. \(W_R''\)는 \(\Gamma_R + \tfrac12R\phi^2\)의 둘째 미분의 역수이므로</p>
+        <div class="formula">\[ \partial_R\Gamma_R(\phi) = \frac12\,\frac1{\Gamma_R''(\phi) + R} \]</div>
+        <p>이다. \(R\)이 \(k\)에 기대면 양변에 \(\partial_kR\)을 곱한 것이 <a href="../../math-phys-grad/chapters/ch18.html#thm-zero-dim-flow">대학원 수리 18장의 0차원의 정확한 흐름 방정식</a>이다. 왼쪽은 자유 에너지의 변화, 오른쪽은 요동의 절반이다.</p>
+        <p>(다) 심프슨 공식으로 \(\tfrac13(0.23396 + 4 \times 0.17256 + 0.13411) = 0.35277\)이다. 적분으로 바로 구한 \(-\ln\mathcal Z\)의 차이는 \(-0.30756 + 0.66024 = 0.35268\)이다. 적분을 한 번도 하지 않고 요동만 더해 자유 에너지를 얻었다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-random-couplings" data-level="2"><p>[코드] 스핀 8개의 모든 쌍에 제멋대로인 결합 \(J_{xy}\)를, 자리마다 다른 장 \(h_x\)를 주자. \(T = 1\)로 둔다. (가) \(\chi_{xy} = \partial\langle s_x\rangle/\partial h_y\)가 연결된 상관 \(G_{xy}\)와 같고, 대칭이며 양의 정부호임을 보여라. (나) 배위 256개를 모두 더해 확인하라. (→ 5장의 \(W^{(2)}\), 10장의 전파 함수 \(G_k\))</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 식 <a class="ref" href="#eq-general-linear-response"></a>에서 \(O = s_x\), \(A = s_y\)로 둔다. 오른쪽이 \(x\)와 \(y\)에 대칭이므로 "\(y\)를 밀 때 \(x\)가 밀리는 정도"와 그 반대가 같다. 임의의 \(v\)에 대해 \(\sum v_xG_{xy}v_y = \operatorname{var}(\sum_xv_xs_x) \ge 0\)이고, 0이 되려면 \(\sum v_xs_x\)가 모든 배위에서 같아야 하므로 \(v = 0\)뿐이다.</p>
+        <pre><code class="language-python"># k_B = 1, T = 1. 스핀 8개, 모든 쌍에 제멋대로인 결합 J_xy
+import numpy as np
+from itertools import product
+
+n = 8
+rng = np.random.default_rng(1)
+Jxy = np.triu(rng.normal(0, 0.4, (n, n)), 1)
+h = rng.normal(0, 0.3, n)
+conf = np.array(list(product([1, -1], repeat=n)))
+pair = np.einsum('ca,ab,cb-&gt;c', conf, Jxy, conf)
+
+def mean(h):
+    w = np.exp(pair + conf @ h)
+    p = w/w.sum()
+    return p @ conf, p
+
+M, p = mean(h)
+G = (conf*p[:, None]).T @ conf - np.outer(M, M)   # 요동
+e = 1e-5
+chi = np.array([(mean(h + e*u)[0] - mean(h - e*u)[0])/(2*e)
+                for u in np.eye(n)])              # 응답
+assert np.abs(G - chi).max() &lt; 1e-8
+ev = np.linalg.eigvalsh(G)
+assert ev.min() &gt; 0
+print(f"응답과 요동의 가장 큰 차이 &lt; 1e-8: {np.abs(G - chi).max() &lt; 1e-8}")
+print(f"G의 고윳값: {ev.min():.4f} ~ {ev.max():.4f}")
+print(f"G_12 = {G[0, 1]:.4f}, chi_12 = {chi[0, 1]:.4f}, "
+      f"chi_21 = {chi[1, 0]:.4f}")</code></pre>
+        <pre class="code-out"><code>응답과 요동의 가장 큰 차이 &lt; 1e-8: True
+G의 고윳값: 0.1739 ~ 2.2583
+G_12 = 0.2698, chi_12 = 0.2698, chi_21 = 0.2698</code></pre>
+        <p>응답은 장을 흔든 차분으로, 요동은 곱의 평균으로 따로 구했다. 결합의 부호가 섞여 있어도 정리는 그대로다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-code-collective-transition" data-level="2"><p>[코드] <a class="ref" href="#ex-all-or-nothing-transition"></a>의 계에서 알갱이가 풀려 있을 확률이 0.1에서 0.9로 오르는 온도 구간의 폭을 생각하자. (가) 폭과 \(T_c\)의 비, 비열의 꼭대기가 \(N_{\mathrm s}\)에 어떻게 기대는지 구하라. (나) \(q = 10\), \(N_{\mathrm s} = 5, 20, 100, 400\)에서 확인하라. (→ 4장의 유한 크기 스케일링, 8장의 1차 상전이)</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 확률은 \(w = 1/(1 + e^{N_{\mathrm s}(\Delta/T - \ln q)})\)이므로 \(w = 0.1\)과 \(0.9\)는 \(N_{\mathrm s}(\tfrac\Delta T - \ln q) = \pm\ln9\)에서 온다. \(T_c = \Delta/\ln q\) 가까이에서 폭은 \(\tfrac{2\ln9}{N_{\mathrm s}\ln q}\,T_c\)이다. 비열은 \(\operatorname{var}(E)/T^2 = N_{\mathrm s}^2\Delta^2w(1 - w)/T^2\)이고 꼭대기는 \(\tfrac14(\ln q)^2N_{\mathrm s}^2\)이다. 알갱이마다의 비열이 \(N_{\mathrm s}\)로 커지고 폭은 \(1/N_{\mathrm s}\)로 줄어 넓이가 남는다. 이것이 숨은열이다.</p>
+        <pre><code class="language-python"># k_B = 1, Delta = 1. Z = 1 + q^N e^(-N/T)
+import numpy as np
+
+q = 10
+Tc = 1/np.log(q)
+
+def w(N, T):
+    """풀려 있을 확률"""
+    return 1/(1 + np.exp(N*(1/T - np.log(q))))
+
+print("  N    폭/Tc     N x 폭/Tc  C_max/N^2")
+for N in [5, 20, 100, 400]:
+    T = np.linspace(0.8*Tc, 1.2*Tc, 400001)
+    p = w(N, T)
+    C = N**2*p*(1 - p)/T**2              # C = var(E)/T^2
+    # w가 0.1에서 0.9로 오르는 구간의 폭
+    T1, T9 = [1/(np.log(q) + np.log(1/a - 1)/N) for a in (.1, .9)]
+    width = (T9 - T1)/Tc
+    print(f"{N:3d}  {width:8.5f}   {N*width:7.4f}   {C.max()/N**2:.5f}")
+assert abs(C.max()/N**2 - np.log(q)**2/4) &lt; 1e-3
+print(f"극한값: N x 폭/Tc = {2*np.log(9)/np.log(q):.4f}, "
+      f"C_max/N^2 = {np.log(q)**2/4:.5f}")</code></pre>
+        <pre class="code-out"><code>  N    폭/Tc     N x 폭/Tc  C_max/N^2
+  5   0.39613    1.9806   1.36509
+ 20   0.09564    1.9128   1.32797
+100   0.01909    1.9087   1.32557
+400   0.00477    1.9085   1.32548
+극한값: N x 폭/Tc = 1.9085, C_max/N^2 = 1.32547</code></pre>
+        <p>2장의 이징 모형에서는 봉우리가 이보다 훨씬 느리게 자란다. 얼마나 빨리 자라는지가 상전이의 종류를 가른다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-particle-number-fluctuation" data-level="2"><p>(가) 큰 정준 앙상블에서 \(\operatorname{var}(\mathcal N) = T\,\partial\langle\mathcal N\rangle/\partial\mu\)를 보여라. (나) 1입자 상태 하나에 든 수의 분산을 평균 \(n\)으로 적고, 보손, 페르미온, 드문 기체를 견주어라. (다) 공기 1 μm³에 분자가 \(2.4\times10^7\)개 있다. 수의 상대 요동은?</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) \(-\mu\mathcal N\)은 \(-\lambda_AA\)의 꼴이다. 식 <a class="ref" href="#eq-general-linear-response"></a>에서 \(O = A = \mathcal N\)으로 둔다. (나) 식 <a class="ref" href="#eq-occupation-with-mu"></a>을 \(\mu\)로 미분하면 \(\operatorname{var}(n_{\mathbf p}) = n(1 \pm n)\)이고 위가 보손이다. 페르미온은 \(n\)이 0이나 1이면 흔들리지 않는다. 보손은 독립된 알갱이의 \(n\)보다 더 흔들린다. \(n \ll 1\)이면 둘 다 \(n\)이 되어, 드문 기체에서는 \(\operatorname{var}(\mathcal N) = \langle\mathcal N\rangle\)이다.</p>
+        <p>(다) \(1/\sqrt{2.4\times10^7} = 2.0\times10^{-4}\)이다. 이 작은 밀도의 얼룩이 햇빛을 흩뜨린다. 밀도의 감수율, 곧 압축률이 커지는 액체-기체 임계점에서는 얼룩이 커져 유체가 뿌옇게 된다.</p>
+      </details>
+    </div>
+
+    <div class="prob" id="prob-electron-specific-heat" data-level="3"><p>3차원 자유 전자의 비열을 \(T \ll E_F\)에서 구하자. 전자당 상태 밀도는 \(D(E) = \tfrac{3\sqrt E}{2E_F^{3/2}}\)이다. (가) 입자 수가 고정되어 있음을 써서 \(C/\mathcal N = \int dE\,D(E)(E - E_F)\,\partial_T\langle n\rangle\)임을 보여라. (나) \(T\)의 1차까지 구하라. (다) 300 K의 구리에서 고전 값 \(\tfrac32\)와 견주어라.</p>
+      <details class="sol"><summary>풀이</summary>
+        <p>(가) 에너지는 \(\int D E\langle n\rangle\)이고, \(\int D\,\partial_T\langle n\rangle = 0\)에 \(E_F\)를 곱해 뺀다. (나) \(x = (E - \mu)/T\)라 하면 \(\partial_T\langle n\rangle\)은 \(\tfrac xT\tfrac{e^x}{(e^x + 1)^2}\)에 \(\mu\)가 변하는 몫을 더한 것이다. \(e^x/(e^x + 1)^2\)은 짝함수이고 \(\lvert x\rvert\)가 몇쯤 되면 끝나므로 \(D(E)\)를 \(D(E_F)\)로 둔다. \(\mu\)가 변하는 몫은 \(E - E_F\)와 곱해 홀함수가 되어 이 차수에서 사라진다.</p>
+        <div class="formula">\[ \begin{aligned} \frac C{\mathcal N} &\approx D(E_F)\,T\!\int_{-\infty}^\infty\!\frac{x^2e^x\,dx}{(e^x + 1)^2} \\[10pt] &= \frac3{2E_F}\cdot\frac{\pi^2}3\,T = \frac{\pi^2}2\,\frac T{E_F} \end{aligned} \]</div>
+        <p>\(T/E_F = 0.05\)에서 이 식은 0.2467이고, \(\mu\)까지 수치로 풀면 0.2449다. (다) \(T/E_F = 0.00368\)이므로 0.0181로, \(\tfrac32\)의 1.2%다. 가장자리에서 \(T\)쯤의 폭 안에 있는 전자만 \(T\)쯤의 에너지를 얻는다고 어림해도 \(T^2\)의 에너지, \(T\)에 비례하는 비열이 나온다.</p>
+      </details>
     </div>
   </section>
 </main>
