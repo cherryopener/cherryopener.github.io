@@ -2,7 +2,8 @@
    물리 실험 모음 (field: "phys")
    projectile · incline · atwood · banked-curve · loop · collision · rolling · damped-spring · pendulum
    oscillator · coupled · orbit · lagrange · coriolis · waves · double-slit · efield · random-walk
-   heat · ising · double-pendulum · lorenz3d · qm-packet · qm-spin
+   heat · ising · double-pendulum · lorenz3d · standard-map · henon-heiles-section · symmetric-top
+   qm-packet · qm-spin
    partial-waves · euclidean-paths · lpa-flow
    ========================================================================== */
 (function () {
@@ -2561,7 +2562,7 @@
     title: "로렌츠 끌개 — 나비 모양의 카오스",
     desc: "로렌츠 방정식을 적분해 두 궤적을 3D로 그립니다. 아주 작은 차이에서 출발한 두 궤적이 끌개 위에서 결국 갈라집니다.",
     tags: ["카오스", "3D", "미분방정식", "예측 가능성"],
-    note: "dx/dt = σ(y − x), dy/dt = x(ρ − z) − y, dz/dt = xy − βz (σ = 10, β = 8/3). ρ가 약 24.74보다 작으면 궤적이 한 점으로 수렴하고, 크면 나비 모양의 이상한 끌개가 나타납니다. 시계열 모형의 '예측 가능 구간'을 생각할 때 좋은 예입니다.",
+    note: "dx/dt = σ(y − x), dy/dt = x(ρ − z) − y, dz/dt = xy − βz (σ = 10, β = 8/3). 원점이 아닌 두 고정점은 1 < ρ < 24.74에서 안정합니다. 24.74보다 크면 모두 불안정해져 궤적이 나비 모양의 이상한 끌개 위를 돕니다. 24.74 바로 아래의 좁은 구간(약 24.1부터)에서는 안정한 고정점과 끌개가 함께 있어, 어디서 출발하느냐에 따라 한 점으로 가기도 하고 계속 헤매기도 합니다. 그보다 작은 ρ에서도 한 점으로 가기 전에 오래 헤맬 수 있습니다. 시계열 모형의 '예측 가능 구간'을 생각할 때 좋은 예입니다.",
     mount(S) {
       const st = { rho: 28, eps: -5, speed: 1 };
       const sig = 10, beta = 8 / 3, MAXP = 12000;
@@ -2614,9 +2615,638 @@
           hist.push([t, A[0], B[0]]); while (hist.length && hist[0][0] < t - 30) hist.shift();
           cvP.redraw();
           set("t", t.toFixed(1)); set("d", VZ.fmt(Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]), 3));
-          set("fp", st.rho < 1 ? "원점 안정" : st.rho < 24.74 ? "두 고정점 안정" : '<span style="color:var(--bad)">모두 불안정 → 카오스</span>');
+          set("fp", st.rho < 1 ? "원점 안정" : st.rho < 24.06 ? "두 고정점 안정" : st.rho < 24.74 ? "두 고정점 안정, 끌개도 있음" : '<span style="color:var(--bad)">모두 불안정 → 카오스</span>');
         });
       }).catch(() => {});
+    },
+  });
+
+  /* ======================================================================
+     22-1. 표준 사상
+     ====================================================================== */
+  /* ======================================================================
+     표준 사상: 차기 회전자의 단면. p' = p + K sin θ, θ' = θ + p'
+     data-preset: scene(기본, K = 0.5) · overlap(0.9716 + 분리선) · pendulum(0.25 + 분리선) · six(1 + 걸음 번호)
+     ====================================================================== */
+  Lab.register({
+    id: "standard-map", field: "phys", thumb: "scatter",
+    title: "표준 사상 — 규칙에서 혼돈으로",
+    desc: "차기를 받는 회전자의 사상을 되풀이해 위상 평면을 그립니다. 누른 자리에서 궤도가 시작되고, 리아푸노프 지수와 넓이 보존을 함께 계산합니다.",
+    tags: ["혼돈", "표준 사상", "KAM", "리아푸노프 지수", "위상 공간"],
+    note: "해볼 것: K = 0.5에서 평면의 여러 곳을 눌러 보고, 단추로 K를 0.9716, 2로 올려 곡선이 어디부터 흩어지는지 보세요. 처음 놓인 궤도의 지수는 1만 걸음에서 0.0009인데, 규칙 궤도라도 유한한 걸음에서는 0이 아닙니다. '마지막 궤도 10배 더'를 눌렀을 때 지수가 열 배 가까이 줄면 규칙, 거의 그대로면 혼돈입니다. K = 1 단추는 (π, 0) 둘레를 여섯 걸음에 한 바퀴 도는 궤도를, K = 6.2832 단추는 걸음마다 운동량이 2π씩 쌓이는 궤도를 놓습니다.",
+    mount(S) {
+      const PI = Math.PI, KC = 0.971635, N1 = 10000, NGRID = 2000, NMAX = 1000000, MAXORB = 120;
+      const G = 2.5451817533; // K = 0.9716에서 회전수가 1 − 0.618034인 곡선이 θ = π를 지나는 p
+      // 장면: [θ₀, p₀, 황금비 곡선인가]. 마지막 것이 판독되는 궤도
+      const SCENES = {
+        "0.25": [[PI, 0.3], [PI, 0.62], [PI, 1.15], [PI, -1.3], [PI, 1.65], [PI, -1.8], [PI, 2.2], [PI, -2.4], [PI, 2.75], [0.02, 0.02], [1.5 * PI, 0]],
+        "0.5": [[PI, 0.3], [PI, 0.65], [PI, -1.53], [PI, 1.75], [PI, -1.85], [PI, 2.15], [PI, -2.25], [PI, 2.55], [PI, -2.6], [0, 2.95], [0, 2.7], [0.02, 0.02], [0.5, 0.3]],
+        "0.9716": [[PI, 0.35], [PI, 0.8], [PI, 1.2], [0, 2.95], [PI, 2.25], [PI, -2.25], [PI, G, 1], [PI, -G, 1], [0.02, 0.02]],
+        "1": [[PI, 0.9], [PI, 1.25], [0, 2.95], [0, 2.7], [0.02, 0.02], [PI + 0.4, 0]],
+        "2": [[PI, 0.25], [PI, 0.55], [PI, 0.8], [0.02, 0.02]],
+        "4": [[PI + 0.12, 0], [PI + 0.3, 0], [0.02, 0.02]],
+        "6.2832": [[0.02, 0.02], [1.573, 0]],
+      };
+      const START = { scene: ["0.5", false], overlap: ["0.9716", true], pendulum: ["0.25", true], six: ["1", false] };
+      const first = START[S.el.dataset.preset] || START.scene;
+      const st = { K: Number(first[0]), sep: first[1], num: first[0] === "1" };
+      let orbs = [], made = 0, lp = null, geo = null, buf = null, bctx = null;
+
+      const neg = (s) => (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
+      const num = (x, d) => neg(x.toFixed(d)), big = (n) => n.toLocaleString("en-US");
+      const lamF = (x) => num(x, x !== 0 && Math.abs(x) < 5e-4 ? 6 : 4); // 규칙 궤도의 지수가 0.0000으로 찍혀 0으로 읽히지 않게
+
+      /* ---------------- 궤도 */
+      const reset = (o) => {
+        // (x, y): 길이를 1로 되돌리는 접벡터. 처음은 (1, 0)
+        Object.assign(o, { th: o.th0, p: o.p0, x: 1, y: 0, s: 0, det: 1, pu: o.p0, mx: Math.abs(o.p0), n: 0, painted: 0, isl: true, w: 0, hist: [], goal: o.base });
+        o.a = Math.hypot(o.p0, o.th0 - PI) > 1e-9 ? Math.atan2(o.p0, o.th0 - PI) : NaN;
+        if (!o.pts || o.pts.length !== 2 * o.base + 2) o.pts = new Uint16Array(2 * o.base + 2);
+        store(o);
+      };
+      const store = (o) => { o.pts[2 * o.n] = Math.min(65535, (o.th / TAU) * 65536); o.pts[2 * o.n + 1] = Math.min(65535, ((o.p + PI) / TAU) * 65536); };
+      function add(th0, p0, base, o = {}) {
+        const q = { th0, p0, base, ci: made++, gold: o.gold, slow: o.slow };
+        reset(q);
+        if (orbs.length >= MAXORB) { orbs.shift(); repaint(); }
+        orbs.push(q);
+      }
+      function run(o, m) {
+        const K = st.K;
+        for (; m > 0; m--) {
+          const c = K * Math.cos(o.th), x = o.x, y = o.y;
+          // 접선 사상 [[1 + c, 1], [c, 1]]을 (x, y)와 그에 수직인 (−y, x)에 곱한다. 두 상이 만드는 넓이가 행렬식이다
+          const ax = (1 + c) * x + y, ay = c * x + y, bx = -(1 + c) * y + x, by = -c * y + x, r = Math.sqrt(ax * ax + ay * ay);
+          o.det *= ax * by - ay * bx;
+          o.s += Math.log(r); o.x = ax / r; o.y = ay / r;
+          const d = K * Math.sin(o.th);
+          let p = o.p + d, th = o.th + p;
+          o.pu += d;
+          const u = Math.abs(o.pu); if (u > o.mx) o.mx = u;
+          // (π, 0)을 가운데 둔 칸을 한 번이라도 나가면 섬 안의 궤도가 아니다
+          if (o.isl) {
+            if (p >= PI || p < -PI || th <= 0 || th >= TAU) o.isl = false;
+            else { const a = Math.atan2(p, th - PI); let da = a - o.a; if (da > PI / 2) da -= TAU; if (da <= -1.5 * PI) da += TAU; o.w -= da; o.a = a; }
+          }
+          p -= TAU * Math.floor((p + PI) / TAU); th -= TAU * Math.floor(th / TAU);
+          o.p = p; o.th = th; o.n++;
+          store(o);
+          if (o.n === 100 || o.n === 1000 || o.n === 10000 || o.n === 100000) o.hist.push([o.n, o.s / o.n]);
+        }
+      }
+      const busy = () => orbs.some((o) => o.n < o.goal || o.painted <= o.n);
+      const wake = () => { if (lp) lp.start(); };
+      const last = () => orbs[orbs.length - 1];
+
+      /* ---------------- 그리기: 점은 따로 둔 그림에 쌓고, 화면에는 그 그림을 옮긴다 */
+      const colors = (P) => { const s = P.series; return [s[0], s[1], s[2], s[3], s[4], VZ.mix(s[0], s[4], 0.5), VZ.mix(s[3], s[0], 0.5), VZ.mix(s[2], s[4], 0.5), VZ.mix(s[1], P.text, 0.4)]; };
+      const colorOf = (o, P, C) => (o.gold && st.K === 0.9716 ? P.text : C[o.ci % C.length]);
+      function repaint() { if (bctx) bctx.clearRect(0, 0, buf.width, buf.height); orbs.forEach((o) => (o.painted = 0)); wake(); }
+      function paint(o, m, C, P) {
+        const B = buf.width, r = Math.max(1, Math.round((o.gold && st.K === 0.9716 ? 2.4 : 1.5) * cv.dpr)), h = r >> 1, e = Math.min(o.n + 1, o.painted + m), q = o.pts;
+        bctx.fillStyle = colorOf(o, P, C);
+        for (let i = o.painted; i < e; i++) bctx.fillRect(((q[2 * i] * B) >> 16) - h, B - 1 - ((q[2 * i + 1] * B) >> 16) - h, r, r);
+        o.painted = e;
+      }
+      const cv = S.canvas({ aspect: 1, maxHeight: 620 }, (ctx, w, h) => {
+        const P = VZ.palette(), C = colors(P), side = Math.min(w, h) - 56, x0 = Math.round((w - side - 56) / 2), nb = Math.round(side * cv.dpr);
+        if (!buf) { buf = document.createElement("canvas"); bctx = buf.getContext("2d"); }
+        if (buf.width !== nb) { buf.width = buf.height = nb; repaint(); }
+        const piF = (v) => ({ "-2": "−π", "-1": "−π/2", 0: "0", 1: "π/2", 2: "π", 3: "3π/2", 4: "2π" })[Math.round(v / (PI / 2))];
+        const Q = VZ.chart(ctx, { x: x0, y: 0, w: side + 56, h: side + 56 }, { x: [0, TAU], y: [-PI, PI], xLabel: "각 θ", yLabel: "운동량 p", xTicks: [0, PI / 2, PI, 1.5 * PI, TAU], yTicks: [-PI, -PI / 2, 0, PI / 2, PI], xFmt: piF, yFmt: piF, margin: { l: 46, r: 10, t: 24, b: 32 } });
+        const b = Q.box; geo = Q;
+        ctx.drawImage(buf, b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = P.axis; ctx.strokeRect(b.x, b.y, b.w, b.h);
+        if (st.sep && st.K > 0) {
+          ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
+          ctx.beginPath();
+          for (let m = -1; m <= 1; m++) [1, -1].forEach((g) => { for (let i = 0; i <= 80; i++) { const t = (TAU * i) / 80, y = Q.Y(TAU * m + g * 2 * Math.sqrt(st.K) * Math.sin(t / 2)); if (i) ctx.lineTo(Q.X(t), y); else ctx.moveTo(Q.X(t), y); } });
+          ctx.strokeStyle = P.bg; ctx.lineWidth = 5; ctx.stroke(); // 점이 빽빽해도 점선이 보이게 바탕을 비운다
+          ctx.strokeStyle = P.text; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]); ctx.stroke();
+          ctx.restore();
+        }
+        const o = last();
+        ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = VZ.font(12, false);
+        if (!o) { ctx.fillStyle = P.dim; ctx.fillText("평면을 누르면 그 자리에서 궤도가 시작됩니다", b.x, 12); return; }
+        const col = colorOf(o, P, C), at = (i) => [b.x + (o.pts[2 * i] / 65536) * b.w, b.y + b.h - (o.pts[2 * i + 1] / 65536) * b.h];
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(b.x + 4, 12, 4, 0, 7); ctx.fill();
+        ctx.fillStyle = P.text; ctx.fillText(`마지막 궤도 (${num(o.th0, 3)}, ${num(o.p0, 3)})` + (o.n ? `, 지수 ${lamF(o.s / o.n)}` : ""), b.x + 13, 12);
+        const disc = ([x, y], r, fill, line) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke(); };
+        if (o.slow && o.n < o.goal) disc(at(o.n), 4.5, col, P.text);
+        disc(at(0), 5.5, P.bg, col);
+        if (st.num) {
+          const m = Math.min(6, o.n), pts = Array.from({ length: m + 1 }, (_, i) => at(i)), same = m === 6 && Math.hypot(pts[6][0] - pts[0][0], pts[6][1] - pts[0][1]) < 15;
+          const cx = pts.reduce((s, q) => s + q[0], 0) / (m + 1), cy = pts.reduce((s, q) => s + q[1], 0) / (m + 1);
+          ctx.font = VZ.font(12, false, 700); ctx.textAlign = "center"; ctx.lineJoin = "round";
+          pts.forEach((q, i) => {
+            if (i) disc(q, 3.5, col, P.bg);
+            if (i === 6 && same) return;
+            const t = Math.hypot(q[0] - cx, q[1] - cy) || 1, tx = q[0] + (14 * (q[0] - cx)) / t, ty = q[1] + (14 * (q[1] - cy)) / t, s = i === 0 && same ? "0, 6" : String(i), dx = s.length > 1 ? 8 : 0;
+            ctx.strokeStyle = P.bg; ctx.lineWidth = 4; ctx.strokeText(s, tx + dx, ty); ctx.fillStyle = P.text; ctx.fillText(s, tx + dx, ty);
+          });
+        }
+      });
+      cv.canvas.style.touchAction = "pan-y"; cv.canvas.style.cursor = "crosshair"; // 손가락으로 쓸면 쪽이 넘어가고, 톡 누르면 궤도가 시작된다
+      cv.canvas.setAttribute("role", "img"); cv.canvas.setAttribute("aria-label", "표준 사상의 위상 평면. 누른 점에서 궤도를 시작한다");
+
+      /* ---------------- 판독 */
+      const set = S.stats([{ k: "K", label: "차기의 세기 K" }, { k: "tr", label: "(π, 0)의 대각합 2 − K" }, { k: "R", label: "(π, 0)의 잔류 K/4" }, { k: "det", label: "행렬식 (접선 사상의 곱)" }, { k: "n", label: "마지막 궤도의 걸음 수 n" }, { k: "lam", label: "리아푸노프 지수 λ(n)" }, { k: "mx", label: "접지 않은 |p|의 최댓값" }, { k: "nu", label: "잰 둘레 회전수" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(140px, 22%), 1fr))";
+      S.el.querySelectorAll(".stat").forEach((d) => (d.style.alignContent = "start"));
+      const line = (s) => `<small style="display:block;margin:0;font-family:var(--font)">${s}</small>`;
+      function stats() {
+        const K = st.K, o = last();
+        set("K", String(K) + line(K >= 4 ? "ln(K/2) = " + num(Math.log(K / 2), 3) : (K === 0.9716 ? "마지막 곡선이 깨지는 값 K<sub>c</sub> 언저리" : (K < KC ? "&lt;" : "&gt;") + " K<sub>c</sub> ≈ 0.9716")));
+        set("tr", num(2 - K, 4) + line(K > 0 && K < 4 ? "타원 고정점" : K > 4 ? "쌍곡 고정점" : "경계"));
+        set("R", num(K / 4, 4) + line(K > 0 && K < 4 ? "이론 둘레 회전수 " + (Math.asin(Math.sqrt(K) / 2) / PI).toFixed(4) : "둘레 회전수 없음"));
+        if (!o || !o.n) { ["det", "n", "lam", "mx", "nu"].forEach((k) => set(k, "—" + line("&nbsp;"))); return; }
+        const h = o.hist.filter((q) => q[0] * 10 <= o.n).pop();
+        set("det", o.det.toFixed(9) + line("넓이를 지키면 1"));
+        set("n", big(o.n) + line(`처음 점 (${num(o.th0, 3)}, ${num(o.p0, 3)})`));
+        set("lam", lamF(o.s / o.n) + line(h ? `n = ${big(h[0])}에서 ${lamF(h[1])}` : "&nbsp;"));
+        set("mx", (o.mx < 1000 ? o.mx.toFixed(2) : big(Math.round(o.mx))) + line("2π의 " + (o.mx / TAU < 100 ? (o.mx / TAU).toFixed(2) : big(Math.round(o.mx / TAU))) + "배"));
+        set("nu", o.isl && o.n >= 100 && K > 0 && isFinite(o.w) ? (o.w / TAU / o.n).toFixed(4) + line("(π, 0) 둘레, 걸음마다") : "—" + line(o.n >= 100 ? "(π, 0)의 섬 밖" : "&nbsp;"));
+      }
+      const refresh = () => { stats(); cv.redraw(); };
+
+      /* ---------------- 조절 */
+      function scene(k) {
+        orbs = []; made = 0; st.K = Number(k);
+        (SCENES[k] || []).forEach(([t, p, g]) => add(t, p, N1, { gold: !!g }));
+        repaint();
+      }
+      function setK(K) { st.K = K; orbs.forEach((o) => { o.slow = false; reset(o); }); repaint(); refresh(); upBtn(); }
+      const cK = S.range({ label: "차기의 세기 K", min: 0, max: 7, step: 0.01, value: st.K, fmt: (v) => (Math.abs(v - st.K) < 0.005 ? String(st.K) : v.toFixed(2)), onInput: (v) => { seg.set("", false); setK(v); } });
+      const seg = S.seg({ label: "미리 놓인 K와 궤도", options: [["0.5", "0.5"], ["0.9716", "0.9716"], ["1", "1"], ["2", "2"], ["4", "4"], ["6.2832", "6.2832"]], value: first[0], onChange: (v) => { scene(v); cK.set(st.K, false); cN.set(v === "1", false); st.num = v === "1"; refresh(); upBtn(); } });
+      const sg = S.controls.querySelector(".seg");
+      sg.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr)"; sg.querySelectorAll("button").forEach((b) => (b.style.minHeight = "38px"));
+      S.check({ label: "공명의 분리선(진자 어림) 겹쳐 보기", value: st.sep, onChange: (v) => { st.sep = v; cv.redraw(); } });
+      const cN = S.check({ label: "마지막 궤도의 처음 여섯 걸음에 번호", value: st.num, onChange: (v) => { st.num = v; cv.redraw(); } });
+      const more = S.button("마지막 궤도 10배 더", () => {
+        const o = last(); if (!o) return;
+        o.goal = Math.min(NMAX, o.goal * 10); o.slow = false;
+        const q = new Uint16Array(2 * o.goal + 2); q.set(o.pts.subarray(0, 2 * o.n + 2)); o.pts = q;
+        upBtn(); wake();
+      }, { primary: true });
+      S.button("격자로 뿌리기", () => {
+        orbs = []; made = 0;
+        for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) add((TAU * (i + 0.37)) / 6, -PI + (TAU * (j + 0.43)) / 8, NGRID);
+        repaint(); refresh(); upBtn();
+      });
+      S.button("지우기", () => { orbs = []; made = 0; repaint(); refresh(); upBtn(); });
+      const upBtn = () => { const o = last(); more.disabled = !o || o.goal >= NMAX; };
+      S.controls.querySelectorAll(".ctrl-row .btn").forEach((b) => (b.style.minHeight = "40px"));
+      cv.canvas.addEventListener("click", (e) => {
+        if (!geo) return;
+        const r = cv.canvas.getBoundingClientRect(), b = geo.box, x = e.clientX - r.left, y = e.clientY - r.top;
+        if (x < b.x || x >= b.x + b.w || y <= b.y || y > b.y + b.h) return;
+        const o = last(); if (o) o.slow = false;
+        add(geo.iX(x), geo.iY(y), N1, { slow: true });
+        wake(); refresh(); upBtn();
+      });
+
+      VZ.onTheme(repaint);
+      scene(first[0]); upBtn(); stats();
+      // 계산과 점 찍기를 프레임마다 8 ms씩 나눈다. 할 일이 없으면 멈춘다. 방금 누른 궤도만 처음에 천천히 보인다
+      lp = S.loop(() => {
+        if (!busy()) { lp.stop(); return; }
+        const P = VZ.palette(), C = colors(P), t0 = performance.now();
+        orbs.forEach((o) => (o.quota = o.slow ? 1 + Math.floor(o.n * 0.06) : Infinity));
+        for (let any = true; any && performance.now() - t0 < 8; ) {
+          any = false;
+          for (const o of orbs) {
+            const m = Math.min(500, o.goal - o.n, o.quota);
+            if (m > 0) { run(o, m); o.quota -= m; any = true; }
+            if (bctx && o.painted <= o.n) { paint(o, 1000, C, P); any = true; }
+            if (performance.now() - t0 >= 8) break;
+          }
+        }
+        refresh();
+      });
+    },
+  });
+
+  /* ======================================================================
+     22-2. 헤논-하일스 계의 단면
+     ====================================================================== */
+  /* ------------------------------------------------------------ 헤논-하일스 계의 푸앵카레 단면 */
+  // 4차 심플렉틱(요시다) 걸음. 상태 s = [x, y, px, py, 접벡터(δx, δy, δpx, δpy)]
+  const HH = (() => {
+    const H = 0.025, PER = 40, c1 = 1 / (2 - Math.cbrt(2)), c0 = 1 - 2 * c1; // PER걸음 = 시간 1
+    const D = [c1, c0, c1], K = [c1 / 2, (c1 + c0) / 2, (c1 + c0) / 2, c1 / 2];
+    const energy = (x, y, px, py) => (px * px + py * py + x * x + y * y) / 2 + x * x * y - (y * y * y) / 3;
+    const px2 = (E, y, py) => 2 * E - py * py - y * y + (2 * y * y * y) / 3;
+    const make = (E, y, py) => ({ E, y0: y, py0: py, s: Float64Array.of(0, y, Math.sqrt(Math.max(0, px2(E, y, py))), py, 1, 0, 0, 0), k: 0, log: 0, err: 0, pts: [y, py], dead: false });
+    // 걸음 [0, H] 안에서 x = 0이 되는 때를 찾는다. 헛디디면 이분한다. 직선 보간을 쓰지 않고 같은 적분기를 s만큼 돌린다
+    function cross(x0, y0, p0, q0, guess) {
+      let lo = 0, hi = H, s = guess, x, y, p, q;
+      for (let it = 0; it < 40; it++) {
+        x = x0; y = y0; p = p0; q = q0;
+        for (let i = 0; i < 4; i++) {
+          const k = K[i] * s; p -= k * (x + 2 * x * y); q -= k * (y + x * x - y * y);
+          if (i < 3) { x += D[i] * s * p; y += D[i] * s * q; }
+        }
+        if (Math.abs(x) < 1e-14) break;
+        if (x < 0) lo = s; else hi = s;
+        s -= x / p;
+        if (!(s > lo && s < hi)) s = (lo + hi) / 2;
+      }
+      return [y, q];
+    }
+    /** n걸음 나아간다. 단면을 지나면 o.pts에 (y, py)를 붙인다 */
+    function run(o, n) {
+      let [x, y, p, q, a, b, c, d] = o.s;
+      for (let j = 0; j < n && !o.dead; j++) {
+        const x0 = x, y0 = y, p0 = p, q0 = q;
+        for (let i = 0; i < 4; i++) {
+          const k = K[i] * H;
+          c -= k * (a + 2 * (y * a + x * b)); d -= k * (b + 2 * (x * a - y * b));
+          p -= k * (x + 2 * x * y); q -= k * (y + x * x - y * y);
+          if (i < 3) { const h = D[i] * H; x += h * p; y += h * q; a += h * c; b += h * d; }
+        }
+        if (x0 < 0 && x >= 0) { const z = cross(x0, y0, p0, q0, (H * -x0) / (x - x0)); o.pts.push(z[0], z[1]); }
+        if (++o.k % PER === 0) { // 시간 1마다 접벡터를 길이 1로
+          const g = Math.sqrt(a * a + b * b + c * c + d * d); o.log += Math.log(g); a /= g; b /= g; c /= g; d /= g;
+          o.err = Math.max(o.err, Math.abs(energy(x, y, p, q) / o.E - 1));
+          if (!(x * x + y * y < 1.02)) o.dead = true; // E = 1/6에서 반올림만큼 열린 안장점으로 새어 나간 궤도
+        }
+      }
+      o.s[0] = x; o.s[1] = y; o.s[2] = p; o.s[3] = q; o.s[4] = a; o.s[5] = b; o.s[6] = c; o.s[7] = d;
+    }
+    /** ½r² + ⅓σr³ = E의 가장 작은 양의 근. E ≤ 1/6, |σ| ≤ 1이면 [0, 1] 안에 있고 그 안에서 단조롭다 */
+    const radius = (sg, E) => { let lo = 0, hi = 1; for (let i = 0; i < 50; i++) { const r = (lo + hi) / 2; if (r * r * (0.5 + (sg * r) / 3) < E) lo = r; else hi = r; } return (lo + hi) / 2; };
+    // 그림 11-2의 시작점. sel은 왼쪽에 그릴 궤도
+    const SEED = [
+      { E: 1 / 12, sel: 2, at: [[-0.33, 0], [-0.25, 0], [-0.13, 0], [0, 0], [0.08, 0], [0.17, 0], [0, 0.33], [0, 0.23], [0, -0.33], [0, -0.23]] },
+      { E: 1 / 8, sel: 9, at: [[-0.36, 0], [-0.34, 0], [0, 0.44], [0, 0.385], [0.02, 0], [0.12, 0], [0.22, 0], [0.06, 0.24], [0.06, -0.24], [-0.25, 0.1]] },
+      { E: 1 / 6, sel: 0, at: [[-0.3, 0], [0.1, 0], [0.2, 0], [0.13, 0]] },
+    ];
+    const ok = (E, y, py) => y < 1 && px2(E, y, py) >= 0;
+    /** 다른 에너지에서는 가까운 것을 √E에 비례해 줄이거나 늘린다 */
+    const seeds = (E) => {
+      const S = SEED.reduce((a, b) => (Math.abs(Math.log(b.E / E)) < Math.abs(Math.log(a.E / E)) ? b : a)), f = Math.abs(S.E / E - 1) < 1e-9 ? 1 : Math.sqrt(E / S.E);
+      return { sel: S.sel, at: S.at.map((q) => q.map((v) => Math.round(v * f * 1000) / 1000)).filter((q) => ok(E, q[0], q[1])) };
+    };
+    return { H, PER, run, make, radius, seeds, ok };
+  })();
+
+  Lab.register({
+    id: "henon-heiles-section", field: "phys", thumb: "scatter", layout: "stack",
+    title: "헤논-하일스 계의 푸앵카레 단면",
+    desc: "궤도를 한 면으로 썰어, 에너지가 커질 때 곡선이 점의 바다로 바뀌는 모습을 봅니다.",
+    tags: ["고전역학", "혼돈", "푸앵카레 단면", "리아푸노프 지수"],
+    note: "해볼 것: 에너지를 1/12, 1/8, 1/6로 바꾸며 오른쪽 단면을 견주어 봅니다. 1/12에서는 시작점 열 개가 모두 곡선을 그리고, 1/8에서는 곡선들 사이를 궤도 10 하나가 메우며, 1/6에서는 작은 섬 둘만 남습니다. 1/6에서 왼쪽에 그릴 궤도를 1에서 2로 바꾸면 리아푸노프 지수가 0.13 안팎에서 0으로 떨어집니다. 단면의 빈 곳을 누르면 그 점에서 새 궤도가 출발하니, 섬의 안과 밖을 눌러 봅니다. 점이 흩어지는 동안에도 에너지의 상대 오차는 10⁻⁷보다 작으므로 번짐은 계산 오차가 아닙니다.",
+    mount(S) {
+      const NMAX = 2500, CAP = 24, TRAIL = 1200, RATE = 600, SLOW = 5; // 궤도당 점, 궤도 수, 꼬리의 점(2걸음마다, 시간 60), 시간/초(오른쪽, 왼쪽)
+      const PRE = { "1/12": 50, "1/8": 75, "1/6": 100 }; // E = n/600
+      const num = (x, d) => { const s = x.toFixed(d); return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−"); };
+      const sup = (v) => String(v).replace("-", "⁻").replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]);
+      const sci = (x) => { if (!(x > 0)) return "0"; let e = Math.floor(Math.log10(x)), m = (x / 10 ** e).toFixed(1); if (m === "10.0") { m = "1.0"; e++; } return m + "×10" + sup(e); };
+      const st = { n: PRE[S.el.dataset.preset] || 50, orb: [], sel: null, serial: 0, slow: 0 };
+      const E = () => st.n / 600;
+      const colors = () => { const P = VZ.palette(); return VZ.cat.map((c) => VZ.mix(c, P.text, 0.22)); };
+
+      /* ---- 그림. 바뀌지 않는 것과 쌓인 점은 따로 둔 판에 그려 두고, 매 장면에는 판을 옮긴 뒤 움직이는 것만 그린다 */
+      const layer = () => { const c = document.createElement("canvas"); return { c, ctx: c.getContext("2d"), dirty: true, C: null }; };
+      const L1 = layer(), L2 = layer();
+      const paint = (L, v, fn) => {
+        if (L.dirty || L.c.width !== v.canvas.width || L.c.height !== v.canvas.height) {
+          L.c.width = v.canvas.width; L.c.height = v.canvas.height; L.dirty = false;
+          L.ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0); L.ctx.fillStyle = VZ.color("canvas-bg"); L.ctx.fillRect(0, 0, v.w, v.h);
+          L.C = fn(L.ctx, v.w, v.h); L.col = colors(); L.text = VZ.color("text"); L.bg = VZ.color("canvas-bg");
+          st.orb.forEach((o) => { o.drawn = 0; });
+        }
+        v.ctx.drawImage(L.c, 0, 0, v.w, v.h);
+      };
+      const loopPath = (ctx, C, f) => { ctx.beginPath(); for (let i = 0; i <= 360; i++) { const q = f((i / 360) * TAU); ctx.lineTo(C.X(q[0]), C.Y(q[1])); } ctx.closePath(); ctx.stroke(); };
+      const ital = (ctx, s, sub, x, y, col) => { ctx.fillStyle = col; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "italic " + VZ.font(14, false); ctx.fillText(s, x, y); if (sub) { const w = ctx.measureText(s).width; ctx.font = "italic " + VZ.font(10, false); ctx.fillText(sub, x + w, y + 5); } };
+      const [left, right] = S.split(2), O = { aspect: 0.88, minHeight: 270, maxHeight: 430 }, M = { l: 42, r: 12, t: 28, b: 38 };
+      const tick = (v) => String(v).replace("-", "−");
+      const v1 = S.canvas({ ...O, parent: left }, (ctx, w, h) => {
+        paint(L1, v1, (g) => {
+          const P = VZ.palette(), bw = w - M.l - M.r, bh = h - M.t - M.b, u = Math.max(2.1 / bw, 1.72 / bh); // 가로세로 눈금이 같게
+          const C = VZ.chart(g, null, { x: [(-u * bw) / 2, (u * bw) / 2], y: [0.25 - (u * bh) / 2, 0.25 + (u * bh) / 2], margin: M, title: "(가) 궤도 — 최근 구간", xLabel: " ", xTicks: [-1, -0.5, 0, 0.5, 1], yTicks: [-0.5, 0, 0.5, 1], xFmt: tick, yFmt: tick, vlines: [{ x: 0, color: P.dim, dash: [2, 3], width: 1.4 }] });
+          ital(g, "x", "", C.box.x + C.box.w / 2 - 4, h - 10, P.text); ital(g, "y", "", 8, C.Y(0.25), P.text);
+          const pol = (e) => (t) => { const r = HH.radius(Math.sin(3 * t), e); return [r * Math.cos(t), r * Math.sin(t)]; };
+          g.lineWidth = 1.3; g.strokeStyle = P.faint; g.setLineDash([5, 4]); loopPath(g, C, pol(1 / 6)); g.setLineDash([]);
+          g.lineWidth = 1.8; g.strokeStyle = P.text; loopPath(g, C, pol(E()));
+          return C;
+        });
+        const o = st.sel, T = o && o.tr;
+        if (!T) return;
+        const C = L1.C, col = L1.col[o.ci], m = Math.min(T.n, TRAIL), B = 8, per = Math.ceil(m / B);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.lineJoin = "round";
+        for (let b = 0; b < B; b++) { // 오래된 쪽부터 옅게
+          const i0 = T.n - m + b * per, i1 = Math.min(T.n - 1, i0 + per);
+          ctx.globalAlpha = 0.2 + (0.8 * (b + 1)) / B; ctx.beginPath();
+          for (let i = i0; i <= i1; i++) { const k = (i % TRAIL) * 2; ctx.lineTo(C.X(T.buf[k]), C.Y(T.buf[k + 1])); }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        // 단면을 지난 자리
+        ctx.fillStyle = L1.text;
+        T.mark.forEach((q) => { ctx.beginPath(); ctx.arc(C.X(0), C.Y(q[0]), 2.6, 0, TAU); ctx.fill(); });
+        ctx.fillStyle = col; ctx.strokeStyle = L1.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(C.X(T.o.s[0]), C.Y(T.o.s[1]), 5.5, 0, TAU); ctx.fill(); ctx.stroke();
+      });
+      const v2 = S.canvas({ ...O, parent: right }, (ctx, w, h) => {
+        paint(L2, v2, (g) => {
+          const P = VZ.palette();
+          const C = VZ.chart(g, null, { x: [-0.61, 1.07], y: [-0.635, 0.635], margin: M, title: "(나) 단면 x = 0, pₓ > 0", xLabel: " ", xTicks: [-0.5, 0, 0.5, 1], yTicks: [-0.5, 0, 0.5], xFmt: tick, yFmt: tick });
+          ital(g, "y", "", C.box.x + C.box.w / 2 - 4, h - 10, P.text); ital(g, "p", "y", 8, C.Y(0.25), P.text);
+          g.lineWidth = 1.8; g.strokeStyle = P.text;
+          loopPath(g, C, (t) => { const r = HH.radius(-(Math.cos(t) ** 3), E()); return [r * Math.cos(t), r * Math.sin(t)]; });
+          return C;
+        });
+        addPts(); ctx.drawImage(L2.c, 0, 0, w, h);
+        const o = st.sel, T = o && o.tr;
+        if (!T) return;
+        // 왼쪽 궤도가 방금 찍은 점에 고리를 두른다
+        const C = L2.C, q = T.o.pts, k = q.length - 2;
+        ctx.fillStyle = L2.col[o.ci]; ctx.strokeStyle = L2.text; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(C.X(q[k]), C.Y(q[k + 1]), 5.5, 0, TAU); ctx.fill(); ctx.stroke();
+      });
+      // 새로 생긴 점만 판에 보탠다
+      function addPts() {
+        const g = L2.ctx, C = L2.C;
+        st.orb.forEach((o) => {
+          const r = o === st.sel ? 2.1 : 1.6, p = o.pts; g.fillStyle = L2.col[o.ci];
+          for (let i = o.drawn; i < p.length; i += 2) g.fillRect(C.X(p[i]) - r / 2, C.Y(p[i + 1]) - r / 2, r, r);
+          o.drawn = p.length;
+        });
+      }
+      const draw = () => { v1.redraw(); v2.redraw(); read(); };
+      [v1, v2].forEach((v) => { v.canvas.style.touchAction = "pan-y"; }); // 손가락으로 쓸면 화면이 넘어가고, 누를 때만 궤도가 생긴다
+      v2.canvas.style.cursor = "crosshair";
+      S.onTheme(() => { L1.dirty = L2.dirty = true; draw(); });
+
+      /* ---- 안내 글 */
+      right.style.position = "relative";
+      const hint = document.createElement("span"); hint.className = "hint"; hint.setAttribute("aria-live", "polite");
+      Object.assign(hint.style, { top: "30px", right: "14px", bottom: "auto" }); right.appendChild(hint);
+      let hintT = 0;
+      const say = (s) => { clearTimeout(hintT); hint.textContent = s || "누른 점에서 궤도 시작"; hint.style.color = s ? "var(--bad)" : ""; if (s) hintT = setTimeout(() => say(""), 2200); };
+      say("");
+
+      /* ---- 궤도 */
+      const tracer = (o) => { // 왼쪽에 천천히 그리는 짝. 같은 걸음이라 오른쪽의 점과 똑같은 점을 차례로 찍는다
+        const T = { o: HH.make(o.E, o.y0, o.py0), buf: new Float32Array(TRAIL * 2), n: 1, mark: [[o.y0, 1]] };
+        T.buf[1] = o.y0;
+        return T;
+      };
+      const trace = (T, t) => {
+        for (let j = Math.round((t * HH.PER) / 2); j > 0 && !T.o.dead; j--) {
+          const c = T.o.pts.length; HH.run(T.o, 2);
+          const k = (T.n++ % TRAIL) * 2; T.buf[k] = T.o.s[0]; T.buf[k + 1] = T.o.s[1];
+          if (T.o.pts.length > c) T.mark.push([T.o.pts[c], T.n]);
+        }
+        T.mark = T.mark.filter((q) => q[1] > T.n - TRAIL);
+      };
+      const live = (o) => !o.dead && o.pts.length < 2 * NMAX;
+      const add = (y, py, auto) => { const o = HH.make(E(), y, py); Object.assign(o, { auto, ci: st.serial++ % VZ.cat.length, drawn: 0 }); st.orb.push(o); return o; };
+      const choose = (o, warm) => { st.sel = o || null; st.orb.forEach((q) => { if (q !== o) q.tr = null; }); if (o && !o.tr) { o.tr = tracer(o); if (warm) trace(o.tr, 45); } L2.dirty = true; st.slow = 0; list(); };
+      // 궤도마다 시간 t만큼. 한 장면에 ms밀리초를 넘기지 않고, 넘기면 남은 몫은 버린다
+      function grow(t, ms) {
+        const t0 = performance.now();
+        for (let left = Math.round(t * HH.PER); left > 0; left -= 400) for (const o of st.orb) if (live(o)) { HH.run(o, Math.min(400, left)); if (performance.now() - t0 > ms) return; }
+      }
+      const pos = (o) => "(" + num(o.y0, 3) + ", " + num(o.py0, 3) + ")";
+      function list() {
+        cSel.el.innerHTML = st.orb.length ? st.orb.map((o, i) => `<option value="${i}">궤도 ${i + 1}: ${pos(o)}</option>`).join("") : "<option>없음</option>";
+        cSel.el.disabled = !st.orb.length; if (st.sel) cSel.el.value = st.orb.indexOf(st.sel);
+      }
+      function many() { st.orb = []; st.serial = 0; const s = HH.seeds(E()); s.at.forEach((q) => add(q[0], q[1], true)); go(st.orb[Math.min(s.sel, st.orb.length - 1)]); }
+      function go(sel) { grow(500, 14); choose(sel, true); play(true); draw(); }
+      // 에너지가 바뀌면 처음부터. 직접 누른 시작점은 허용 영역 안에 있으면 남긴다
+      function energy(n) {
+        st.n = n; L1.dirty = L2.dirty = true; cPre.set(Object.keys(PRE).find((k) => PRE[k] === n) || "", false);
+        const auto = st.orb.some((o) => o.auto), mine = st.orb.filter((o) => !o.auto), keep = mine.filter((o) => HH.ok(E(), o.y0, o.py0));
+        st.orb = []; st.serial = 0;
+        const s = HH.seeds(E()); if (auto) s.at.forEach((q) => add(q[0], q[1], true));
+        keep.forEach((o) => add(o.y0, o.py0, false));
+        if (keep.length < mine.length) say("영역 밖이 된 시작점 " + (mine.length - keep.length) + "개를 뺐습니다");
+        go(st.orb[auto ? Math.min(s.sel, st.orb.length - 1) : st.orb.length - 1]);
+      }
+      v2.canvas.addEventListener("click", (e) => {
+        const b = v2.canvas.getBoundingClientRect(), C = L2.C; if (!C) return;
+        const r3 = (v) => Math.round(v * 1000) / 1000, y = r3(C.iX(e.clientX - b.left)), py = r3(C.iY(e.clientY - b.top));
+        if (!HH.ok(E(), y, py)) return say("허용 영역 밖입니다");
+        if (st.orb.length >= CAP) return say("궤도는 " + CAP + "개까지입니다. 지우고 다시 누르세요");
+        say(""); choose(add(y, py, false), false); play(true); draw();
+      });
+
+      /* ---- 조절과 판독 */
+      S.legend([{ label: "경계 (가) V = E, (나) p<sub>x</sub> = 0", color: (P) => P.text }, { label: "(가) 탈출 에너지 1/6의 등고선", color: (P) => P.faint, dash: true }, { label: "(가) 단면을 지난 자리 · (나) 고리는 그 마지막 점", color: (P) => P.text, dot: true }]);
+      const cPre = S.seg({ label: "에너지 프리셋", options: [["1/12", "E = 1/12"], ["1/8", "E = 1/8"], ["1/6", "E = 1/6"]], value: "", onChange: (v) => { cE.set(PRE[v], false); energy(PRE[v]); } });
+      const cE = S.range({ label: "에너지 E (탈출 에너지 1/6까지)", min: 12, max: 100, step: 1, value: st.n, fmt: (v) => (v / 600).toFixed(4), onInput: energy });
+      const cSel = S.select({ label: "<span>왼쪽에 그릴 궤도와 시작점 (y, p<sub>y</sub>)</span>", options: [], onChange: (v) => { choose(st.orb[+v], true); draw(); } });
+      S.button("여러 점에서 시작", many, { primary: true });
+      S.button("지우기", () => { st.orb = []; st.serial = 0; choose(null); draw(); });
+      const bPlay = S.button("멈춤", () => { play(!lp.running); });
+      bPlay.parentElement.style.gridColumn = "1 / -1";
+      S.controls.querySelectorAll(".seg button").forEach((b) => { b.style.minHeight = "36px"; });
+      const play = (on) => { bPlay.textContent = on ? "멈춤" : "재생"; if (on) lp.start(); else lp.stop(); };
+      const set = S.stats([{ k: "E", label: "에너지 E" }, { k: "n", label: "단면의 점 (모든 궤도)" }, { k: "err", label: "에너지의 상대 오차 (최대)" }, { k: "lam", label: "리아푸노프 지수 (고른 궤도)" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(22%, min(48%, (640px - 100%) * 999)), 1fr))";
+      function read() {
+        const o = st.sel, t = o ? o.k / HH.PER : 0;
+        set("E", E().toFixed(4)); set("n", st.orb.reduce((a, q) => a + q.pts.length / 2, 0) + (st.orb.length ? " <small>궤도 " + st.orb.length + "개</small>" : ""));
+        set("err", st.orb.length && t >= 1 ? sci(Math.max(...st.orb.map((q) => q.err))) : "—");
+        set("lam", t >= 50 ? num(o.log / t, 3) + " <small>t = " + Math.round(t) + "</small>" : "—");
+      }
+      const lp = S.loop((dt) => {
+        if (!st.orb.length) return;
+        grow(RATE * dt, 7);
+        if (st.sel) { st.slow += SLOW * dt; const t = Math.floor(st.slow * 20) / 20; st.slow -= t; trace(st.sel.tr, t); }
+        draw();
+      });
+      cPre.set(Object.keys(PRE).find((k) => PRE[k] === st.n) || "", false);
+      many();
+    },
+  });
+
+  /* ======================================================================
+     22-3. 무거운 대칭 팽이
+     ====================================================================== */
+  /* ------------------------------------------------------------ 무거운 대칭 팽이 (symmetric-top)
+     단위 I₁ = Mgl = 1. 자취는 sinθ로 나누지 않도록 축의 단위 벡터 n과 각운동량 L로 적분한다.
+       ṅ = L × n,  L̇ = ẑ × n   (L_z = p_φ, L·n = p_ψ. 본문의 θ 방정식과 φ̇ 식을 벡터로 쓴 것)
+     장동의 범위·주기·평균 세차는 적분하지 않고 3차식의 근과 완전 타원 적분에서 얻는다. */
+  const TOP = (() => {
+    const RAD = Math.PI / 180;
+    const f = (y) => [y[4] * y[2] - y[5] * y[1], y[5] * y[0] - y[3] * y[2], y[3] * y[1] - y[4] * y[0], -y[1], y[0], 0];
+    const start = (p, th0, w0) => { const s = Math.sin(th0 * RAD), c = Math.cos(th0 * RAD); return [s, 0, c, p * s - w0 * c * s, 0, w0 * s * s + p * c]; };
+    const energy = (y) => { const d = f(y); return 0.5 * (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) + y[2]; };
+    /** 불리르슈의 완전 타원 적분 ∫₀^{π/2} (a cos² + b sin²) / [(cos² + p sin²)√(cos² + kc² sin²)] dβ (p > 0) */
+    function cel(kc, p, a, b) {
+      let k = Math.abs(kc), e = k, em = 1, g;
+      p = Math.sqrt(p); b /= p;
+      for (let i = 0; i < 40; i++) {
+        const a0 = a; a += b / p; g = e / p; b = 2 * (b + a0 * g); p += g;
+        g = em; em += k;
+        if (Math.abs(g - k) <= g * 1e-9) break;
+        k = 2 * Math.sqrt(e); e = k * em;
+      }
+      return ((Math.PI / 2) * (b + a * em)) / (em * (em + p));
+    }
+    /** θ̇ = 0으로 출발한 운동. p: p_ψ, th0: 도, w0: 처음의 φ̇ */
+    function solve(p, th0, w0) {
+      const s0 = Math.sin(th0 * RAD), u0 = Math.cos(th0 * RAD), pf = w0 * s0 * s0 + p * u0, E = 0.5 * w0 * w0 * s0 * s0 + u0;
+      // u̇² = 2(E′ − u)(1 − u²) − (p_φ − p_ψu)²은 u₀을 근으로 가진다. 나머지 2차식 2u² + bu + c의 근
+      const b = 2 * u0 - 2 * E - p * p, c = b * u0 + 2 * pf * p - 2;
+      const u3 = Math.max(1, (-b + Math.sqrt(Math.max(0, b * b - 8 * c))) / 4), ub = VZ.clamp(c / (2 * u3), -1, 1);
+      const u1 = Math.min(u0, ub), u2 = Math.max(u0, ub), r = { p, th0, w0, pf, E, u1, u2, u3 };
+      r.lo = Math.acos(u2) / RAD; r.hi = Math.acos(u1) / RAD; // 위쪽 끝(작은 각), 아래쪽 끝
+      const disc = p * p - 4 * u0, q = Math.sqrt(Math.max(0, disc));
+      r.slow = disc >= 0 && p + q > 0 ? 2 / (p + q) : NaN;                       // u₀φ̇² − p_ψφ̇ + 1 = 0
+      r.fast = disc >= 0 && Math.abs(u0) > 1e-12 && Math.abs(p + q) > 0 ? (p + q) / (2 * u0) : NaN;
+      if (r.hi - r.lo < 1e-6) return Object.assign(r, { kind: "steady", T: NaN, W: w0 });
+      const kc2 = (u3 - u2) / (u3 - u1), A = 4 / Math.sqrt(2 * (u3 - u1)), top = 1 - u2 < 1e-12, bottom = 1 + u1 < 1e-12;
+      if (kc2 < 1e-11) return Object.assign(r, { kind: "asym", T: Infinity, W: NaN });
+      const kc = Math.sqrt(kc2);
+      r.T = A * cel(kc, 1, 1, 1);
+      if (top || bottom) return Object.assign(r, { kind: top ? "top" : "bottom", W: NaN });
+      // φ̇ = (p_φ − p_ψ)/[2(1 − u)] + (p_φ + p_ψ)/[2(1 + u)], u = u₁cos²β + u₂sin²β
+      r.W = (A * (((pf - p) / (2 * (1 - u1))) * cel(kc, (1 - u2) / (1 - u1), 1, 1) + ((pf + p) / (2 * (1 + u1))) * cel(kc, (1 + u2) / (1 + u1), 1, 1))) / r.T;
+      const wb = (pf - p * ub) / (1 - ub * ub), z = (x) => Math.abs(x) < 1e-9;    // 다른 쪽 끝의 φ̇
+      r.kind = z(w0) || z(wb) ? "cusp" : w0 * wb < 0 ? "loop" : "wave";
+      return r;
+    }
+    /** V_eff(θ), θ는 도. p_φ − p_ψcosθ를 (p_φ − p_ψ) + 2p_ψsin²(θ/2)로 써서 0° 근처의 자릿수를 지킨다 */
+    const V = (r, d) => { const s = Math.sin(d * RAD), h = Math.sin((d * RAD) / 2), a = r.pf - r.p + 2 * r.p * h * h; return (a * a) / (2 * s * s) + Math.cos(d * RAD); };
+    return { RAD, f, start, energy, cel, solve, V };
+  })();
+  Lab.register({
+    id: "symmetric-top", field: "phys", thumb: "orbit", layout: "stack",
+    title: "무거운 대칭 팽이 — 물결, 첨점, 고리",
+    desc: "팽이 축의 끝이 구면에 그리는 자취와 유효 퍼텐셜 위의 점을 나란히 봅니다. 처음의 세차 속도 하나가 자취의 모양을 바꿉니다.",
+    tags: ["고전역학", "강체", "세차와 장동", "유효 퍼텐셜"],
+    note: "해볼 것: 첨점에서 시작해 처음 세차 속도를 0의 양쪽으로 조금씩 옮겨 보세요. 양수이면 물결, 음수이면 고리가 됩니다. '손 계산'을 고르면 장동이 60°와 90° 사이를 오가고 주기는 3.371501, 평균 세차 속도는 0.500000입니다. 거기서 '정상 세차로'를 누르면 처음 세차 속도가 0.585786으로 바뀌고 까딱거림이 사라집니다. 단위는 I₁ = Mgl = 1이고, 구면 위의 회색 점은 수직 방향이며, 장동의 폭이 10°보다 좁으면 오른쪽 그림은 그 둘레만 확대합니다.",
+    mount(S) {
+      const R2 = Math.SQRT2, PRE = {
+        cusp: [4, 60, 0, "첨점: pψ = 4, 가만히 놓기"], wave: [4, 60, 0.12, "물결: pψ = 4, 처음 세차 0.12"], loop: [4, 60, -0.35, "고리: pψ = 4, 처음 세차 −0.35"],
+        hand: [2, 60, 0, "손 계산: pψ = 2, 가만히 놓기"], steady: [2, 60, 2 - R2, "정상 세차(느린 쪽): pψ = 2"], steadyfast: [2, 60, 2 + R2, "정상 세차(빠른 쪽): pψ = 2"],
+        fast: [10, 60, 0, "빠른 팽이: pψ = 10, 가만히 놓기"], awake: [1.4, 3, 0, "쓰러지는 팽이: pψ = 1.4, θ₀ = 3°"], sleep: [2.6, 3, 0, "잠자는 팽이 언저리: pψ = 2.6, 3°"],
+      };
+      const key0 = PRE[S.el.dataset.preset] ? S.el.dataset.preset : "cusp", st = { p: PRE[key0][0], th: PRE[key0][1], w: PRE[key0][2] };
+      // φ 위의 점. 결합 문자는 글꼴에 따라 옆으로 밀리므로 직접 얹는다
+      const DOT = '<span style="position:relative;display:inline-block">φ<span style="position:absolute;left:0;right:0;top:-.5em;text-align:center">·</span></span>';
+      const SPEED = 1.5, TMAX = 30, num = (x, d) => { const s = x.toFixed(d); return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−"); };
+      const sup = (n) => String(n).replace(/./g, (c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
+      const KIND = { wave: "물결", cusp: "첨점", loop: "고리", steady: "정상 세차", top: "꼭대기를 지남", bottom: "바닥을 지남", asym: "꼭대기로 다가가기만 함" };
+      let r, y, t, h, span, tr, err, rest, curve, view, queued = false;
+
+      /* ---------------------------------------- 운동 */
+      const put = () => { tr.push([y[0], y[1], y[2], t]); err = Math.max(err, Math.abs(TOP.energy(y) - r.E)); };
+      function reset() { y = TOP.start(st.p, st.th, st.w); t = 0; tr = []; err = 0; rest = 0; put(); }
+      function advance(d) {
+        rest += d;
+        while (rest >= h) { y = rk4(TOP.f, y, h); t += h; rest -= h; if (Math.round(t / h) % (h < 0.008 ? 2 : 1) === 0) put(); }
+        let k = 0; while (k < tr.length && tr[k][3] < t - span) k++;
+        if (k > 400) tr.splice(0, k);
+      }
+      /** 조절이 바뀌면 자취를 한 바퀴쯤(길어야 TMAX) 미리 그려 모양이 바로 보이게 한다 */
+      function rebuild() {
+        queued = false;
+        r = TOP.solve(st.p, st.th, st.w);
+        h = Math.min(0.015, 0.05 / Math.max(st.p, 2 * Math.abs(st.w), 1));
+        const turn = (0.97 * TAU) / Math.abs(r.W);
+        span = Math.min(TMAX, isFinite(turn) ? Math.max(turn, isFinite(r.T) ? 2 * r.T : 0) : 20);
+        reset(); potential(); advance(span); stats(); draw();
+      }
+      const later = () => { if (!queued) { queued = true; requestAnimationFrame(rebuild); } };
+
+      /* ---------------------------------------- 유효 퍼텐셜의 곡선과 축의 범위 */
+      function potential() {
+        let a = r.lo, b = r.hi;
+        if (r.kind !== "steady") for (let i = 0; i < 60; i++) { const m = (b - a) / 3; if (TOP.V(r, a + m || 1e-4) < TOP.V(r, b - m)) b -= m; else a += m; }
+        const vmin = Math.min(r.E, TOP.V(r, VZ.clamp((a + b) / 2, 1e-4, 179.9999))), D = r.E - vmin, wid = r.hi - r.lo, zoom = r.kind !== "steady" && wid < 10, mid = (r.lo + r.hi) / 2;
+        const x = zoom ? [Math.max(0, mid - 4 * wid), Math.min(180, mid + 4 * wid)] : [0, 180], H = zoom ? 4 * D : Math.max(0.9, 1.1 * D);
+        view = { x, y: [vmin - (zoom ? D : 0.35 * H), r.E + H], zoom };
+        curve = [];
+        for (let i = 0; i <= 720; i++) { const d = VZ.clamp(x[0] + ((x[1] - x[0]) * i) / 720, 0.02, 179.98); curve.push([d, Math.min(TOP.V(r, d), view.y[1] + 20 * (view.y[1] - view.y[0]))]); }
+      }
+
+      /* ---------------------------------------- 그림 */
+      // 그림 4-5와 같은 방향: 수평에서 58° 위에서 내려다보고, 출발점(φ = 0)이 왼쪽에 온다
+      const EL = 58 * TOP.RAD, AZ = 172.6 * TOP.RAD, ce = Math.cos(EL), se = Math.sin(EL), ca = Math.cos(AZ), sa = Math.sin(AZ);
+      const proj = (x, yy, z) => { const X = x * ca - yy * sa, B = x * sa + yy * ca; return [X, z * ce + B * se, z * se - B * ce]; }; // 오른쪽, 위, 보는 이 쪽
+      const split = S.split(2), O = { aspect: 0.86, minHeight: 260, maxHeight: 350 };
+      const c1 = S.canvas({ ...O, parent: split[0] }, (ctx, w, hh) => {
+        if (!tr) return;
+        const P = VZ.palette(), R = Math.min(w / 2 - 16, (hh - 46) / 2), cx = w / 2, cy = 34 + R, XY = (q) => [cx + R * q[0], cy - R * q[1]];
+        /** 구면 위의 곡선. 뒤쪽(보는 이에게서 먼 쪽)은 흐리게 */
+        const path = (pts, col, lw, back, dash) => [false, true].forEach((front) => {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = front ? 1 : back; ctx.setLineDash(dash || []); ctx.beginPath();
+          let on = false, prev = null;
+          for (const v of pts) { const q = proj(v[0], v[1], v[2]), s = XY(q), ok = q[2] >= 0 === front; if (ok) { if (!on) ctx.moveTo(...(prev || s)); ctx.lineTo(...s); } on = ok; prev = s; }
+          ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+        });
+        const ring = (d) => { const s = Math.sin(d * TOP.RAD), z = Math.cos(d * TOP.RAD); return Array.from({ length: 121 }, (_, i) => [s * Math.cos((TAU * i) / 120), s * Math.sin((TAU * i) / 120), z]); };
+        ctx.lineJoin = "round"; ctx.lineCap = "butt";
+        ctx.fillStyle = P.surface; ctx.strokeStyle = P.border; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); ctx.stroke();
+        path(ring(90), P.border, 1, 0.5);
+        path(ring(r.lo), P.dim, 1.2, 0.4, [5, 4]);
+        if (r.kind !== "steady") path(ring(r.hi), P.dim, 1.2, 0.4, [5, 4]);
+        path(tr.filter((q) => q[3] >= t - span), P.accent, 1.9, 0.3);
+        const pole = XY(proj(0, 0, 1)); ctx.fillStyle = P.dim; ctx.beginPath(); ctx.arc(pole[0], pole[1], 3.2, 0, TAU); ctx.fill();
+        // 팽이: 고정점(구의 중심)에서 축 끝까지의 선과, 축에 수직인 원판
+        const n = [y[0], y[1], y[2]], m = Math.abs(n[2]) < 0.9 ? [-n[1], n[0], 0] : [0, -n[2], n[1]], L = Math.hypot(...m), e = m.map((v) => v / L), g = [n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]];
+        const at = (k) => XY(proj(n[0] * k, n[1] * k, n[2] * k)), tip = at(1), up = proj(...n)[2] >= 0, DC = 0.55, DR = 0.24;
+        const stick = (a, b) => { ctx.strokeStyle = P.accent2; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(...at(a)); ctx.lineTo(...at(b)); ctx.stroke(); };
+        const disk = () => { ctx.beginPath(); for (let i = 0; i <= 48; i++) { const c = DR * Math.cos((TAU * i) / 48), s = DR * Math.sin((TAU * i) / 48); ctx.lineTo(...XY(proj(DC * n[0] + c * e[0] + s * g[0], DC * n[1] + c * e[1] + s * g[1], DC * n[2] + c * e[2] + s * g[2]))); } ctx.fillStyle = VZ.mix(P.surface, P.accent2, 0.35); ctx.strokeStyle = P.accent2; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.9; ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; };
+        if (up) { stick(0, DC); disk(); stick(DC, 1); } else { stick(DC, 1); disk(); stick(0, DC); }
+        ctx.fillStyle = P.text; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, TAU); ctx.fill();
+        ctx.fillStyle = P.accent2; ctx.strokeStyle = P.bg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(tip[0], tip[1], 5, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.textBaseline = "top"; ctx.textAlign = "left"; ctx.fillStyle = P.text; ctx.font = VZ.font(12.5, false, 700); ctx.fillText("축 끝의 자취", 12, 6);
+        ctx.textAlign = "right"; ctx.fillStyle = P.dim; ctx.font = VZ.font(11); ctx.fillText("t = " + t.toFixed(1), w - 12, 7);
+      });
+      const c2 = S.canvas({ ...O, parent: split[1] }, (ctx) => {
+        if (!curve) return;
+        const P = VZ.palette(), dy = view.y[1] - view.y[0], dec = Math.max(0, Math.ceil(-Math.log10(dy)) + 2), th = Math.atan2(Math.hypot(y[0], y[1]), y[2]) / TOP.RAD, v = Math.min(r.E, TOP.V(r, VZ.clamp(th, 1e-4, 179.9999)));
+        const C = VZ.chart(ctx, null, { x: view.x, y: view.y, xLabel: "기운 각 θ", title: "유효 퍼텐셜과 에너지" + (view.zoom ? " (확대)" : ""), margin: { l: 20 + 7 * Math.max(3, dec + 1), r: 16, t: 28 },
+          xTicks: view.zoom ? null : [0, 60, 90, 120, 180], xFmt: (q) => Number(q.toPrecision(6)) + "°", yFmt: (q) => num(q, dec).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""),
+          hlines: [{ y: r.E, color: P.faint }], series: [{ data: curve, color: P.accent, width: 2.2 }, { data: [[r.lo, r.E], [r.hi, r.E]], color: P.accent2, width: 3 }] });
+        const X = C.X(th), Y = C.Y(r.E), Yv = C.Y(v);
+        ctx.fillStyle = P.accent2; [r.lo, r.hi].forEach((q) => ctx.fillRect(C.X(q) - 1.25, Y - 6, 2.5, 12));
+        ctx.strokeStyle = P.text; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X, Yv); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(X, Yv, 3.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = P.accent2; ctx.strokeStyle = P.bg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X, Y, 5, 0, TAU); ctx.fill(); ctx.stroke();
+      });
+      const draw = () => { c1.redraw(); c2.redraw(); showErr(); };
+      S.legend([{ label: "축 끝의 자취 · V<sub>eff</sub>(θ)", color: (P) => P.accent }, { label: "팽이의 축 · 에너지 E′와 장동의 범위", color: (P) => P.accent2 }, { label: "장동의 위아래 끝", color: (P) => P.dim, dash: true }]);
+
+      /* ---------------------------------------- 판독 */
+      const set = S.stats([{ k: "pf", label: "p<sub>φ</sub>" }, { k: "E", label: "에너지 E′" }, { k: "kind", label: "자취의 종류" }, { k: "rng", label: "장동의 범위" }, { k: "T", label: "장동 주기 T<sub>θ</sub>" }, { k: "W", label: "평균 세차 ⟨" + DOT + "⟩" }, { k: "st", label: "이 θ₀의 정상 세차 " + DOT }, { k: "err", label: "적분의 에너지 오차" }]);
+      S.el.querySelector(".sim-readout").style.gridTemplateColumns = "repeat(auto-fit, minmax(max(140px, 22%), 1fr))";
+      function stats() {
+        const deg = (x) => Number(x.toFixed(3)) + "°", s = (x) => "<small>" + x + "</small>";
+        set("pf", num(r.pf, 6)); set("E", num(r.E, 6)); set("kind", KIND[r.kind]);
+        set("rng", r.kind === "steady" ? deg(r.th0) + " " + s("일정") : deg(r.lo) + "~<wbr>" + deg(r.hi));
+        set("T", r.kind === "steady" ? "— " + s("장동 없음") : r.T === Infinity ? "∞" : num(r.T, 6));
+        set("W", isFinite(r.W) ? num(r.W, 6) : "— " + s(r.kind === "asym" ? "주기 없음" : "φ가 건너뜀"));
+        const ok = [r.slow, r.fast].filter((x) => isFinite(x) && Math.abs(x) < 1e4);
+        set("st", ok.length ? ok.map((x) => num(x, Math.abs(x) < 100 ? 4 : 1)).join(", ") : "없음");
+        bSteady.disabled = !(Math.abs(r.slow) <= 4); bSteady.style.opacity = bSteady.disabled ? 0.45 : 1;
+      }
+      const showErr = () => { const k = err > 0 ? Math.floor(Math.log10(err)) : -99; set("err", k < -14 ? "&lt; 10" + sup(-14) : (err / 10 ** k).toFixed(1) + "×10" + sup(k)); };
+
+      /* ---------------------------------------- 조절 */
+      let exact = null; // 눈금 사이의 정확한 φ̇₀(정상 세차). 슬라이더를 움직이면 버린다
+      const pre = S.select({ label: "고르기", options: [["", "직접 조절"]].concat(Object.keys(PRE).map((k) => [k, PRE[k][3]])), value: key0, onChange: (k) => { if (PRE[k]) { [st.p, st.th, st.w] = PRE[k]; sync(); later(); } } });
+      const hand = () => { pre.set("", false); later(); };
+      const cP = S.range({ label: "<span>각운동량 p<sub>ψ</sub></span>", min: 0, max: 10, step: 0.1, value: st.p, fmt: (v) => v.toFixed(1), onInput: (v) => { st.p = v; hand(); } });
+      const cT = S.range({ label: "처음 기울기 θ₀", min: 2, max: 175, step: 1, value: st.th, fmt: (v) => v.toFixed(0) + "°", onInput: (v) => { st.th = v; hand(); } });
+      const cW = S.range({ label: "<span>처음 세차 속도 " + DOT + "₀</span>", min: -2, max: 4, step: 0.01, value: st.w, fmt: (v) => (exact !== null ? num(exact, 6) : num(v, 2)), onInput: (v) => { exact = null; st.w = v; cW.set(v, false); hand(); } });
+      Object.assign(pre.el.style, { width: "100%", minWidth: 0 });
+      [cP, cT, cW].forEach((c) => { c.el.style.height = "32px"; });
+      const sync = () => { exact = Math.abs(st.w * 100 - Math.round(st.w * 100)) > 1e-7 ? st.w : null; cP.set(st.p, false); cT.set(st.th, false); cW.set(st.w, false); };
+      const label = () => { play.textContent = lp.running ? "멈춤" : "재생"; };
+      const play = S.button("멈춤", () => { lp.toggle(); label(); }, { primary: true });
+      S.button("처음부터", () => { reset(); lp.start(); label(); draw(); });
+      const bSteady = S.button("정상 세차로", () => { st.w = r.slow; pre.set("", false); sync(); rebuild(); });
+      sync(); rebuild();
+      const lp = S.loop((dt) => { if (queued) return; advance(dt * SPEED); draw(); });
     },
   });
 
