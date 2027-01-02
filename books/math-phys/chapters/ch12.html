@@ -256,6 +256,81 @@
       <p>이다. 네 전하의 쿨롱 퍼텐셜을 정확히 더하면 \(1.440 \times (\tfrac{1}{0.85} - \tfrac{3}{0.95} + \tfrac{3}{1.05} - \tfrac{1}{1.15})\ \text{mV} = 8.86\ \text{mV}\)이다. 단위 확인: \(\text{V}\cdot\text{nm}\times\text{nm}^3/\text{nm}^4 = \text{V}\)이다.</p>
       <p><b>다음 항은 몇 차인가.</b> 다음 항은 \(l = 5\)이고 축 위에서 팔중극 항에 대한 비는 \(Q_5/(Q_3r^2) = \tfrac{15}{6}(d/r)^2 = 2.5\%\)이다. 근사와 정확한 값의 차 \(8.86/8.64 - 1 = 2.6\%\)를 거의 다 설명한다. 나머지 약 0.06%는 주로 \(l = 7\) 항이다.</p>
     </div>
+
+    <p>예제의 관측점은 전하에서 멀어서 한 항으로 충분했다. 가까이 다가가면 몇 항이 필요할까? 전하가 둘뿐이면 정확한 값을 바로 계산할 수 있으므로 전개와 견주어 볼 수 있다. 처음 두 항을 손으로 더해 보고, 항의 수는 컴퓨터로 세자.</p>
+    <div class="box calc" id="calc-dipole-expansion"><div class="box-h">가까운 곳에서 본 두 점전하의 다중극 전개</div>
+      <p>\(z = a\)에 \(+q\), \(z = -a\)에 \(-q\)가 있다. \(r = 2a\), \(\cos\theta = \tfrac35\)인 점의 퍼텐셜을 \(V_a = q/(4\pi\varepsilon_0a)\)를 단위로 구한다. 식 <a class="ref" href="#eq-axial-multipole"></a>를 쓴다.</p>
+      <p><b>계산.</b> (1) <i>모멘트.</i> \(Q_l = qa^l - q(-a)^l\)이므로 짝수 \(l\)에서 0, 홀수 \(l\)에서 \(2qa^l\)이다. 따라서 \(t = a/r = \tfrac12\)로 쓰면</p>
+      <div class="formula">\[ \frac{V}{V_a} = 2\,\big[t^2P_1 + t^4P_3 + t^6P_5 + \cdots\big] \]</div>
+      <p>이다. \(P_l\)은 모두 \(\cos\theta = \tfrac35\)에서의 값이다.</p>
+      <p>(2) <i>두 항.</i> \(P_1 = 0.6\)이고 \(P_3 = \tfrac12(5 \times 0.216 - 3 \times 0.6) = -0.36\)이다. 쌍극자 항은 \(2 \times \tfrac14 \times 0.6 = 0.300\), 팔중극 항은 \(2 \times \tfrac1{16} \times (-0.36) = -0.045\)이다.</p>
+      <p>(3) <i>정확한 값.</i> 코사인 법칙(식 <a class="ref" href="#eq-distance-law-of-cosines"></a>)에서 두 전하까지의 거리의 제곱은 \(a^2\)을 단위로 \(4 + 1 \mp 4 \times 0.6\), 곧 \(2.6\)과 \(7.4\)이다.</p>
+      <div class="formula">\[ \begin{aligned} \frac{V}{V_a} &= \frac{1}{\sqrt{2.6}} - \frac{1}{\sqrt{7.4}} \\ &= 0.6202 - 0.3676 = 0.2526 \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> 쌍극자 항만 쓰면 \(0.300\), 팔중극 항까지 쓰면 \(0.255\), 정확한 값은 \(0.2526\)이다(단위 \(V_a\)). 오차가 19%에서 1%로 준다.</p>
+      <p><b>확인.</b> 같은 거리의 축 위(\(\theta = 0\))에서는 \(P_l(1) = 1\)이라 급수 전체를 더할 수 있다. \(2(t^2 + t^4 + \cdots) = 2t^2/(1 - t^2) = \tfrac23\)이고, 직접 계산한 \(\tfrac{1}{2 - 1} - \tfrac{1}{2 + 1} = \tfrac23\)과 같다. 이웃한 항의 비는 \(t^2 = \tfrac14\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-multipole-expansion" data-run="python" data-check="calc-dipole-expansion">
+      <div class="box-h">거리에 따라 필요한 다중극 항의 수</div>
+      <p>\(P_l\)을 보네 점화식 <a class="ref" href="#eq-legendre-recurrence"></a>로 만들어 부분합을 구하고, <a class="ref" href="#calc-dipole-expansion"></a>의 세 값을 확인한다. 그다음 \(r\)을 \(a\)에 가깝게, 또 \(a\)보다 작게 옮기며 \(10^{-6}\)까지 맞추려면 \(l\)을 어디까지 더해야 하는지 센다. 안쪽에서는 식 <a class="ref" href="#eq-multipole-expansion"></a>의 \(r_&lt;\)가 \(r\), \(r_>\)가 \(a\)가 된다.</p>
+      <pre><code class="language-python">import math
+
+def legendre(lmax, x):
+    """보네 점화식으로 P_0(x), ..., P_lmax(x)."""
+    P = [1.0, x]
+    for l in range(1, lmax):
+        P.append(((2 * l + 1) * x * P[l] - l * P[l - 1]) / (l + 1))
+    return P
+
+# 전하 목록 (q, z). 길이는 a, 퍼텐셜은 q/(4πε0 a)를 단위로 쓴다
+charges = [(+1, +1.0), (-1, -1.0)]
+
+def exact(r, c):
+    """쿨롱 퍼텐셜을 그대로 더한다. c = cos θ."""
+    return sum(q / math.sqrt(r * r + z * z - 2 * r * z * c)
+               for q, z in charges)
+
+def partial_sums(r, c, lmax):
+    """다중극 전개의 부분합. r이 a보다 작아도 쓸 수 있다."""
+    P, s, out = legendre(lmax, c), 0.0, []
+    for l in range(lmax + 1):
+        for q, z in charges:
+            small, big = min(r, abs(z)), max(r, abs(z))
+            sign = 1 if z &gt; 0 else (-1)**l     # P_l(-c) = (-1)^l P_l(c)
+            s += q * sign * (small / big)**l / big * P[l]
+        out.append(s)
+    return out
+
+# 1) 손 계산 12.1: r = 2, cos θ = 3/5
+S, V = partial_sums(2, 0.6, 7), exact(2, 0.6)
+assert abs(S[1] - 0.3) &lt; 1e-12 and abs(S[3] - 0.255) &lt; 1e-12
+assert abs(V - 0.25257) &lt; 1e-5
+print(f"정확한 값 {V:.6f}")
+for l in [1, 3, 5, 7]:
+    print(f"l = {l}까지 {S[l]:.6f}  오차 {S[l] - V:+.6f}")
+
+# 2) 넓히기: 여섯 자리를 맞추려면 l을 어디까지 더해야 하나
+print("r/a     t      필요한 l   어림 ln(1e-6)/ln t")
+for r in [10, 2, 1.2, 1.05, 0.8, 0.2]:
+    V, S = exact(r, 0.6), partial_sums(r, 0.6, 400)
+    bad = [l for l in range(401) if abs(S[l] - V) &gt; 1e-6]
+    t = min(r, 1) / max(r, 1)
+    guess = math.log(1e-6) / math.log(t)
+    print(f"{r:&lt;5} {t:6.3f} {bad[-1] + 1:8d} {guess:12.0f}")</code></pre>
+      <pre class="code-out"><code>정확한 값 0.252566
+l = 1까지 0.300000  오차 +0.047434
+l = 3까지 0.255000  오차 +0.002434
+l = 5까지 0.250230  오차 -0.002336
+l = 7까지 0.252750  오차 +0.000184
+r/a     t      필요한 l   어림 ln(1e-6)/ln t
+10     0.100        3            6
+2      0.500       17           20
+1.2    0.833       61           76
+1.05   0.952      227          283
+0.8    0.800       51           62
+0.2    0.200        7            9</code></pre>
+      <p class="code-note">둘째 표의 \(t\)는 \(r_&lt;/r_>\)다. 항의 크기가 대략 \(t^l\)이므로 필요한 \(l\)은 \(\ln10^{-6}/\ln t\)쯤이고, 실제 수는 이보다 조금 작다. \(t\)가 1에 가까우면 항이 수백 개 필요하다. 다중극 전개는 먼 곳이나 깊은 안쪽에서 쓰는 도구다. \(r\)이 \(a\)에 가까우면 전하에서 떨어진 점이라도 항이 많이 들므로(\(r = 1.05a\)인 점은 \(+q\)에서 \(0.92a\)나 떨어져 있다) 쿨롱 퍼텐셜을 그대로 더하는 편이 낫다. 전하의 목록 <code>charges</code>에 점을 더하면 축 위의 어떤 배치에도 쓸 수 있다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 12.4 -->
@@ -285,6 +360,89 @@
       <details class="proof"><summary>증명</summary>
         <p>\(l \ge 1\)이라 하자. \(P_l\)이 \((-1, 1)\)에서 부호를 바꾸는 점이 \(x_1, \ldots, x_k\)뿐이고 \(k &lt; l\)이라 가정하자. \(q(x) = (x - x_1)\cdots(x - x_k)\)는 같은 점들에서 부호를 바꾸므로 \(qP_l\)은 구간에서 부호가 바뀌지 않고, 0이 아닌 다항식이므로 \(\int_{-1}^1 qP_l\,dx \ne 0\)이다. 그런데 \(q\)의 차수 \(k\)가 \(l\)보다 낮으므로 <a class="ref" href="#thm-legendre-orthogonality"></a>에 따라 이 적분은 0이다. 모순이므로 \(k \ge l\)이다. \(l\)차 다항식은 영점이 많아야 \(l\)개이므로 부호를 바꾸는 점은 정확히 \(l\)개이고, 각각 단순 영점이다.</p>
       </details>
+    </div>
+
+    <p>영점이 모두 구간 안에 있다는 사실은 계산에 바로 쓰인다. \(P_n\)의 영점 \(n\)개에서만 함수의 값을 재어 적분을 구하는 <span class="term">가우스 구적</span> <span class="en">(Gaussian quadrature)</span>이 그 예다. 영점을 찾으려면 \(P_n\)의 값을 계산할 수 있어야 하므로 점화식부터 써 보고, 세 점짜리 구적을 손으로 만든 뒤, 점을 늘리는 일은 컴퓨터에 맡기자.</p>
+    <div class="box calc" id="calc-legendre-recurrence"><div class="box-h">점화식으로 구한 \(P_l(\tfrac35)\)과 세 점 구적</div>
+      <p>보네 점화식 <a class="ref" href="#eq-legendre-recurrence"></a>로 \(P_l\)의 값을 차례로 구한 뒤, \(P_3\)의 영점에서 잰 값만으로 \(\int_{-1}^1f\,dx\)를 구하는 가중치를 정한다.</p>
+      <p><b>계산.</b> (1) <i>한 점의 값.</i> \(x = 0.6\)에서 \(P_0 = 1\), \(P_1 = 0.6\)으로 시작한다.</p>
+      <div class="formula">\[ \begin{aligned} P_2 &= \frac{3(0.6)(0.6) - 1}{2} = 0.04 \\ P_3 &= \frac{5(0.6)(0.04) - 2(0.6)}{3} = -0.36 \\ P_4 &= \frac{7(0.6)(-0.36) - 3(0.04)}{4} \\ &= -0.408 \end{aligned} \]</div>
+      <p>(2) <i>\(P_3\)의 영점.</i> \(P_3 = \tfrac12x(5x^2 - 3)\)이므로 \(x = 0\)과 \(x = \pm\sqrt{3/5}\)이다.</p>
+      <p>(3) <i>가중치.</i> 적분을 \(w_1f(-\sqrt{3/5}) + w_0f(0) + w_1f(\sqrt{3/5})\)로 바꾸려 한다. \(f = 1\)과 \(f = x^2\)에서 정확하려면 \(2w_1 + w_0 = 2\), \(2w_1\cdot\tfrac35 = \tfrac23\)이어야 한다. 따라서 \(w_1 = \tfrac59\), \(w_0 = \tfrac89\)이다. 홀수 거듭제곱에서는 양쪽 모두 0이다.</p>
+      <p>(4) <i>몇 차까지 정확한가.</i> \(f\)가 5차 이하의 다항식이면 \(f = qP_3 + r\)로 나눌 수 있고 \(q\), \(r\)은 2차 이하다. <a class="ref" href="#thm-legendre-orthogonality"></a>에 따라 \(\int qP_3\,dx = 0\)이고, 영점에서는 \(qP_3 = 0\)이다. 적분에도 합에도 \(r\)만 남으므로 둘은 같다.</p>
+      <p class="calc-result"><b>결과.</b> \(P_2, P_3, P_4\)의 \(x = 0.6\)에서의 값은 \(0.04\), \(-0.36\), \(-0.408\)이다. 구적의 점은 \(0\)과 \(\pm\sqrt{3/5}\), 가중치는 \(\tfrac89\)와 \(\tfrac59\)이고, 세 점만으로 5차 다항식까지 정확하다.</p>
+      <p><b>확인.</b> 표 <a class="ref" href="#eq-legendre-table"></a>의 식으로도 \(P_4(0.6) = \tfrac18(4.536 - 10.8 + 3) = -0.408\)이다. \(f = x^4\)이면 구적은 \(2\cdot\tfrac59\cdot\tfrac9{25} = \tfrac25\)로 참값과 같다. \(f = x^6\)이면 \(2\cdot\tfrac59\cdot\tfrac{27}{125} = 0.24\)로 참값 \(\tfrac27 = 0.286\)과 다르다.</p>
+    </div>
+
+    <div class="box code" id="code-legendre-gauss" data-run="python" data-packages="numpy" data-check="calc-legendre-recurrence">
+      <div class="box-h">르장드르 다항식의 영점과 가우스 구적</div>
+      <p>점화식으로 \(P_n\)의 값을 만들고, 부호가 바뀌는 칸을 이분법으로 좁혀 영점을 찾는다. 가중치는 <a class="ref" href="#calc-legendre-recurrence"></a>에서처럼 \(n\)차보다 낮은 다항식에서 정확하다는 조건으로 정하는데, \(x^k\) 대신 \(P_l\)을 쓰면 오른쪽이 \(2, 0, 0, \ldots\)로 간단해진다. 그다음 원시 함수를 초등 함수로 쓸 수 없는 \(\int_{-1}^1e^{-x^2}dx\)를 등간격 점의 사다리꼴 공식과 비교한다.</p>
+      <pre><code class="language-python">import math
+import numpy as np
+
+def legendre(lmax, x):
+    """보네 점화식으로 P_0(x), ..., P_lmax(x)를 차례로 만든다."""
+    P = [np.ones_like(x), x]
+    for l in range(1, lmax):
+        P.append(((2 * l + 1) * x * P[l] - l * P[l - 1]) / (l + 1))
+    return P
+
+def zeros(n):
+    """P_n의 영점. 부호가 바뀌는 칸을 찾아 이분법으로 좁힌다."""
+    grid = np.cos(np.linspace(np.pi, 0, 20 * n))
+    p = legendre(n, grid)[n]
+    k = np.where(p[:-1] * p[1:] &lt; 0)[0]
+    a, b = grid[k], grid[k + 1]
+    for step in range(60):
+        m = (a + b) / 2
+        left = legendre(n, a)[n] * legendre(n, m)[n] &lt;= 0
+        a, b = np.where(left, a, m), np.where(left, m, b)
+    return (a + b) / 2
+
+def gauss(n):
+    """영점 x_i와 가중치 w_i. 가중치는 P_0, ..., P_{n-1}의 적분
+    (P_0만 2이고 나머지는 0)이 맞도록 연립 방정식으로 정한다."""
+    x = zeros(n)
+    A = np.array(legendre(n, x)[:n])       # A[l, i] = P_l(x_i)
+    rhs = np.zeros(n)
+    rhs[0] = 2
+    return x, np.linalg.solve(A, rhs)
+
+# 1) 손 계산 12.2
+P = legendre(4, np.array([0.6]))
+assert np.allclose([p[0] for p in P], [1, 0.6, 0.04, -0.36, -0.408])
+x, w = gauss(3)
+assert np.allclose(x, [-np.sqrt(0.6), 0, np.sqrt(0.6)])
+assert np.allclose(w, [5 / 9, 8 / 9, 5 / 9])
+print("x^4의 적분:", round(np.sum(w * x**4), 10))
+print("x^6의 적분:", round(np.sum(w * x**6), 10), "(참값 2/7)")
+
+# 2) 넓히기: 원시 함수가 초등 함수가 아닌 e^{-x^2}의 적분
+def f(x):
+    return np.exp(-x**2)
+
+exact = math.sqrt(math.pi) * math.erf(1)   # 11장의 오차 함수
+print(" n   사다리꼴   가우스")
+for n in [3, 5, 7, 9]:
+    s = np.linspace(-1, 1, n)              # 같은 수의 등간격 점
+    trap = (f(s).sum() - (f(s[0]) + f(s[-1])) / 2) * 2 / (n - 1)
+    x, w = gauss(n)
+    print(f"{n:2d}   {abs(trap - exact):.1e}   "
+          f"{abs(np.sum(w * f(x)) - exact):.1e}")
+
+x, w = gauss(40)                           # 검산: 라이브러리와 비교
+X, W = np.polynomial.legendre.leggauss(40)
+assert np.allclose(x, X) and np.allclose(w, W)
+print("P_40의 가장 큰 영점:", round(x[-1], 8))</code></pre>
+      <pre class="code-out"><code>x^4의 적분: 0.4
+x^6의 적분: 0.24 (참값 2/7)
+ n   사다리꼴   가우스
+ 3   1.3e-01   5.0e-03
+ 5   3.1e-02   1.6e-05
+ 7   1.4e-02   2.3e-08
+ 9   7.7e-03   2.0e-11
+P_40의 가장 큰 영점: 0.99823771</code></pre>
+      <p class="code-note">표의 숫자는 오차다. 함수의 값을 아홉 번 쓸 때 사다리꼴 공식은 두 자리, 가우스 구적은 열 자리가 맞는다. 매끄러운 함수는 낮은 차수의 다항식으로 아주 잘 근사되고, \(n\)점 구적은 \(2n - 1\)차까지 정확하기 때문이다. 대신 점의 위치를 마음대로 고를 수 있어야 하므로, 등간격으로 잰 측정 자료에는 쓸 수 없다.</p>
     </div>
 
     <h3 id="s4-norm">규격화</h3>

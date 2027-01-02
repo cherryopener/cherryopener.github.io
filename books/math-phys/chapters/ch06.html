@@ -305,6 +305,76 @@
       <p>이다. 보어 반지름과 수소의 이온화 에너지다. 단위 확인: \((\text{eV}\cdot\text{nm})^2/(\text{eV}\cdot\text{eV}\cdot\text{nm}) = \text{nm}\). \(\psi = e^{-r/a}\)은 원점에서 뾰족하다(\(\partial_r\psi \ne 0\)). 이 꼭지가 \(\nabla^2\)에 \(-\frac{2}{ar}\psi\)를 만들어 쿨롱 항을 정확히 지운다. 일반적인 \(l\)과 들뜬 상태는 13장의 <a href="ch13.html#ex-hydrogen-laguerre">연관 라게르 방정식</a>으로 푼다.</p>
     </div>
 
+    <p>수소의 바닥 상태는 \(r\)만의 함수라 지름 항 하나로 계산이 끝났다. 앞에서는 \(f = x\)로 세 항을 문자로 시험했다. 이번에는 \(f = x^2\)을 골라, 척도 인자부터 라플라시안까지 한 점의 숫자로 따라가 보자.</p>
+    <div class="box calc" id="calc-spherical-scale-factors"><div class="box-h">한 점에서 구한 척도 인자와 라플라시안의 세 항</div>
+      <p>구면 좌표로 \(r = 2\), \(\theta = 45^\circ\), \(\phi = 60^\circ\)인 점에서 위치 벡터의 도함수로 척도 인자를 구하고, \(f = x^2 = r^2\sin^2\theta\cos^2\phi\)의 라플라시안을 항마다 계산한다. 직교 좌표에서 \(\nabla^2(x^2) = 2\)이므로 답을 미리 안다.</p>
+      <p><b>계산.</b> (1) <i>척도 인자.</i> \(\mathbf r = (r\sin\theta\cos\phi,\ r\sin\theta\sin\phi,\ r\cos\theta)\)를 미분하고 숫자를 넣는다.</p>
+      <div class="formula">\[ \begin{aligned} \frac{\partial\mathbf r}{\partial r} &= \Big(\tfrac{\sqrt2}{4},\ \tfrac{\sqrt6}{4},\ \tfrac{\sqrt2}{2}\Big) \\ \frac{\partial\mathbf r}{\partial\theta} &= \Big(\tfrac{\sqrt2}{2},\ \tfrac{\sqrt6}{2},\ -\sqrt2\Big) \\ \frac{\partial\mathbf r}{\partial\phi} &= \Big(-\tfrac{\sqrt6}{2},\ \tfrac{\sqrt2}{2},\ 0\Big) \end{aligned} \]</div>
+      <p>길이의 제곱은 \(\tfrac18 + \tfrac38 + \tfrac12 = 1\), \(\tfrac12 + \tfrac32 + 2 = 4\), \(\tfrac32 + \tfrac12 = 2\)이므로 \(h_r = 1\), \(h_\theta = 2\), \(h_\phi = \sqrt2\)이다. 식 <a class="ref" href="#eq-scale-factors-table"></a>의 \(1,\ r,\ r\sin\theta\)와 맞다.</p>
+      <p>(2) <i>\(r\)항.</i> \(\frac1{r^2}\partial_r(r^2 \cdot 2r) = 6\)이므로 \(6\sin^2\theta\cos^2\phi = 6 \cdot \tfrac12 \cdot \tfrac14 = \tfrac34\)이다.</p>
+      <p>(3) <i>\(\theta\)항.</i> \(\partial_\theta\sin^2\theta = 2\sin\theta\cos\theta\)이므로</p>
+      <div class="formula">\[ \begin{aligned} &\frac{\cos^2\phi}{\sin\theta}\,\frac{\partial}{\partial\theta}\big(2\sin^2\theta\cos\theta\big) \\ &\quad = 2\cos^2\phi\,(2\cos^2\theta - \sin^2\theta) \\ &\quad = 2 \cdot \tfrac14 \cdot \big(1 - \tfrac12\big) = \tfrac14 \end{aligned} \]</div>
+      <p>(4) <i>\(\phi\)항.</i> \(\partial_\phi^2\cos^2\phi = -2\cos2\phi\)이고 앞의 \(r^2\sin^2\theta\)는 약분되므로 \(-2\cos120^\circ = 1\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(h_r = 1\), \(h_\theta = 2\), \(h_\phi = \sqrt2\)이고 \(\nabla^2f = \tfrac34 + \tfrac14 + 1 = 2\)이다.</p>
+      <p><b>확인.</b> 직교 좌표의 답 2와 같다. 세 항은 점마다 다르지만 합은 모든 점에서 2다. 도함수 세 개가 서로 수직인 것도 보인다. \(\partial_r\mathbf r\cdot\partial_\theta\mathbf r = \tfrac14 + \tfrac34 - 1 = 0\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-curvilinear-laplacian" data-run="python" data-packages="sympy" data-check="calc-spherical-scale-factors">
+      <div class="box-h">위치 벡터만 넣으면 나오는 라플라시안</div>
+      <p>위의 순서를 그대로 기호 계산으로 옮겼다. 위치 벡터를 넣으면 도함수의 길이로 \(h_i^2\)을, 세 도함수의 삼중곱으로 \(h_1h_2h_3\)을 구하고(<a class="ref" href="#thm-volume-element-jacobian"></a>), 식 <a class="ref" href="#eq-laplacian-curvilinear"></a>에 넣는다. 손 계산의 값을 확인한 다음, 손으로 하기에는 긴 회전 타원면 좌표로 넓힌다. \(z\)축 위 \(\pm a\)에 초점이 둘 있는 좌표다.</p>
+      <pre><code class="language-python">import sympy as sp
+
+def metric(r, u):
+    """위치 벡터 r(u1, u2, u3)에서 h_i의 제곱과 h1 h2 h3을 구한다."""
+    d = [r.diff(q) for q in u]                  # ∂r/∂u_i
+    for i, j in [(0, 1), (1, 2), (2, 0)]:       # 직교 좌표인지 확인
+        assert sp.simplify(d[i].dot(d[j])) == 0
+    h2 = [sp.simplify(v.dot(v)) for v in d]
+    return h2, sp.simplify(d[0].dot(d[1].cross(d[2])))
+
+def laplacian_terms(f, h2, J, u):
+    """라플라시안의 세 항 (1/J) ∂_i[(J/h_i^2) ∂_i f]."""
+    return [sp.diff(J / h2[i] * sp.diff(f, u[i]), u[i]) / J
+            for i in range(3)]
+
+# 1) 손 계산: 구면 좌표에서 f = x^2
+r, theta, phi = u = sp.symbols("r theta phi", positive=True)
+X = sp.Matrix([r * sp.sin(theta) * sp.cos(phi),
+               r * sp.sin(theta) * sp.sin(phi), r * sp.cos(theta)])
+h2, J = metric(X, u)
+terms = laplacian_terms(X[0]**2, h2, J, u)
+P = {r: 2, theta: sp.pi / 4, phi: sp.pi / 3}
+assert [q.subs(P) for q in h2] == [1, 4, 2]     # h = 1, 2, √2
+values = [sp.simplify(q.subs(P)) for q in terms]
+assert values == [sp.Rational(3, 4), sp.Rational(1, 4), 1]
+assert sp.simplify(sum(terms) - 2) == 0         # 모든 점에서 2
+print("구면 좌표의 세 항:", *values, " 합:", sum(values))
+
+# 2) 넓히기: 초점이 (0, 0, ±a)인 회전 타원면 좌표 (mu, nu, phi)
+a, mu, nu = sp.symbols("a mu nu", positive=True)
+u = (mu, nu, phi)
+Y = a * sp.Matrix([sp.sinh(mu) * sp.sin(nu) * sp.cos(phi),
+                   sp.sinh(mu) * sp.sin(nu) * sp.sin(phi),
+                   sp.cosh(mu) * sp.cos(nu)])
+r1 = a * (sp.cosh(mu) - sp.cos(nu))             # 초점 (0, 0, a)까지
+r2 = a * (sp.cosh(mu) + sp.cos(nu))             # 초점 (0, 0, -a)까지
+h2, J = metric(Y, u)
+assert sp.simplify(h2[0] - r1 * r2) == 0        # h_mu^2 = r1 r2
+assert sp.simplify(h2[1] - r1 * r2) == 0
+lap = lambda f: sum(laplacian_terms(f, h2, J, u))
+print("∇²(x²+y²+z²) =", sp.simplify(lap(Y.dot(Y))))
+print("∇²(1/r1) =", sp.simplify(lap(1 / r1)))
+print("∇²(1/r2) =", sp.simplify(lap(1 / r2)))
+print("∇²(r1+r2) - (2/r1 + 2/r2) =",
+      sp.simplify(lap(r1 + r2) - 2 / r1 - 2 / r2))</code></pre>
+      <pre class="code-out"><code>구면 좌표의 세 항: 3/4 1/4 1  합: 2
+∇²(x²+y²+z²) = 6
+∇²(1/r1) = 0
+∇²(1/r2) = 0
+∇²(r1+r2) - (2/r1 + 2/r2) = 0</code></pre>
+      <p class="code-note">새 좌표에서도 \(x^2 + y^2 + z^2\)의 라플라시안은 6이고, 두 초점에서 잰 거리의 역수 \(1/r_1\), \(1/r_2\)은 모두 초점 밖에서 라플라시안이 0이다. 마지막 줄은 점에서 잰 거리의 라플라시안이 \(2/r\)라는 것을 두 초점에서 한꺼번에 확인한 것이다. 이 좌표는 두 점에 중심이 있는 문제에 맞춘 것이다. 예를 들어 양성자 둘과 전자 하나로 된 수소 분자 이온(H₂⁺)에서 양성자를 고정해 두면, 전자의 슈뢰딩거 방정식은 이 좌표에서 변수가 분리된다.</p>
+    </div>
+
     <h3 id="s4-vector">벡터 라플라시안</h3>
     <p>직교 좌표에서는 벡터장의 라플라시안을 성분마다 \((\nabla^2\mathbf A)_i = \nabla^2A_i\)로 정했다. 곡선 좌표에서는 단위 벡터도 미분되므로 이 정의를 그대로 옮길 수 없다. 대신 4장 <a href="ch04.html#eq-curl-curl">식 (4.50)</a>을 거꾸로 써서, 좌표와 상관없는 연산으로 정의한다.</p>
     <div class="formula" id="eq-vector-laplacian">\[ \nabla^2\mathbf A = \nabla(\nabla\cdot\mathbf A) - \nabla\times(\nabla\times\mathbf A) \]</div>
@@ -342,6 +412,69 @@
     </div>
     <p>그래서 흔히 쓰는 "\(x \ne 0\)에서 \(\delta(x) = 0\)이고 \(\int\delta(x)\,dx = 1\)"은 직관을 주는 그림이지 정의가 아니다. 단위도 보자. \(\int\delta(x)\,dx = 1\)이 차원이 없으므로 \(\delta(x)\)의 단위는 \(1/[x]\)이다. 시간의 델타 \(\delta(t)\)는 \(\text{s}^{-1}\)이고, 3차원 델타 \(\delta^3(\mathbf r)\)는 \(\text{m}^{-3}\)이다. 그래서 \(q\,\delta^3(\mathbf r)\)이 전하 밀도의 단위를 갖는다.</p>
     <div class="callout deep"><strong>엄밀하게는 분포 이론</strong><p>이 장은 델타를 함수열의 극한으로 다루는 물리학자의 방식을 쓴다. 수학에서는 델타를 함수가 아니라 <span class="term">분포</span> <span class="en">(distribution)</span>, 곧 매끄럽고 빨리 0으로 가는 시험 함수 \(f\)에 수 \(f(0)\)을 대응시키는 연속 선형 범함수로 정의한다(L. Schwartz, <i>Théorie des distributions</i>, Hermann 1950–51). 분포의 도함수는 부분 적분을 흉내 내어 \(T'[f] = -T[f']\)로 정하므로, 모든 분포는 몇 번이든 미분할 수 있다. 델타를 이 장처럼 좋은 함수열로 정의하는 방식을 엄밀하게 세운 책으로는 라이트힐의 것이 있다(M. J. Lighthill, <i>An Introduction to Fourier Analysis and Generalised Functions</i>, Cambridge 1958). 엄밀성을 줄인 곳은 두 군데다. (1) 시험 함수의 조건(얼마나 매끄럽고 얼마나 빨리 줄어야 하는가)을 따지지 않고 "충분히 매끄러운 \(f\)"라고만 한다. (2) 델타끼리의 곱 \(\delta(x)^2\)이나 \(\delta(x)\Theta(x)\)는 분포 이론에서 정의되지 않는데, 이 책은 이런 곱이 나오지 않는 식만 쓴다. 계산 중에 이런 곱이 나오면 식을 다시 세워야 한다는 신호다.</p></div>
+    <p>앞에서 가우스와 로런츠 함수열은 극한이 같아도 다가가는 빠르기가 달랐다. 이것을 손으로 확인하기에 가장 쉬운 것은 상자 함수열이다. 적분이 다항식 적분으로 끝난다.</p>
+    <div class="box calc" id="calc-delta-sequence"><div class="box-h">상자 함수열이 \(f(0)\)을 걸러 내는 과정</div>
+      <p>\(\lvert x\rvert &lt; \varepsilon/2\)에서 \(1/\varepsilon\)이고 밖에서 0인 상자 함수 \(\delta_\varepsilon(x)\)로 \(f(x) = 5 + 2x - 12x^2\)을 거른다. \(\varepsilon = 1, \tfrac12, \tfrac14\)에서 값을 구해 \(f(0) = 5\)와 비교한다. \(f\)는 유계가 아니지만 상자 밖의 값은 쓰이지 않으므로 괜찮다.</p>
+      <p><b>계산.</b> (1) <i>적분은 평균이다.</i> 높이가 \(1/\varepsilon\), 폭이 \(\varepsilon\)이므로 적분은 구간 \((-\varepsilon/2, \varepsilon/2)\)에서 \(f\)의 평균이다.</p>
+      <p>(2) <i>항마다 평균을 낸다.</i> 상수 5의 평균은 5이고, \(2x\)는 홀함수라 평균이 0이다. \(x^2\)의 평균은</p>
+      <div class="formula">\[ \frac1\varepsilon\int_{-\varepsilon/2}^{\varepsilon/2}x^2\,dx = \frac1\varepsilon \cdot \frac{2}{3}\Big(\frac\varepsilon2\Big)^3 = \frac{\varepsilon^2}{12} \]</div>
+      <p>(3) <i>더한다.</i> \(\int\delta_\varepsilon f\,dx = 5 - 12 \cdot \frac{\varepsilon^2}{12} = 5 - \varepsilon^2\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\varepsilon = 1, \tfrac12, \tfrac14\)에서 \(4,\ 4.75,\ 4.9375\)이다. 5에서 벗어난 정도는 \(1,\ \tfrac14,\ \tfrac1{16}\)로, 폭을 절반으로 줄일 때마다 4분의 1이 된다.</p>
+      <p><b>확인.</b> <a class="ref" href="#thm-delta-sequence"></a>의 오차 공식에 \(f''(0) = -24\)와 \(\int t^2g\,dt = \int_{-1/2}^{1/2}t^2\,dt = \tfrac1{12}\)을 넣으면 \(\tfrac12\varepsilon^2(-24) \cdot \tfrac1{12} = -\varepsilon^2\)이다. 2차식이라 어림이 아니라 정확히 맞는다.</p>
+    </div>
+
+    <div class="box code" id="code-delta-sequences" data-run="python" data-packages="numpy" data-check="calc-delta-sequence">
+      <div class="box-h">세 함수열이 다가가는 빠르기</div>
+      <p>\(t = x/\varepsilon\)로 치환한 적분 \(\int g(t)f(\varepsilon t)\,dt\)를 점 20만 개의 합으로 바꾼다. 손 계산의 세 값을 확인한 뒤, \(f = \cos x/(1 + x^2)\)을 상자, 가우스, 로런츠 함수열로 걸러 \(f(0) = 1\)에서 벗어난 오차를 나란히 놓는다.</p>
+      <pre><code class="language-python">import numpy as np
+
+# 적분 변수를 t = x/ε으로 바꾸면 ∫δ_ε(x) f(x) dx = ∫ g(t) f(εt) dt.
+# 함수열마다 점 t와 무게 w = g(t)Δt를 한 번만 만들어 둔다.
+n = 200_000
+c = (np.arange(n) + 0.5) / n              # [0, 1]을 나눈 가운데 점
+t_box = c - 0.5                           # 상자: |t| &lt; 1/2에서 g = 1
+t_gauss = 20 * c - 10                     # 가우스: |t| &gt; 10은 무시
+t_lorentz = np.tan(np.pi * (c - 0.5))     # 로런츠: t = tan(θ)로 치환
+points = {
+    "상자": (t_box, np.full(n, 1 / n)),
+    "가우스": (t_gauss,
+            np.exp(-t_gauss**2 / 2) / np.sqrt(2 * np.pi) * 20 / n),
+    "로런츠": (t_lorentz, np.full(n, 1 / n)),   # g dt = dθ/π
+}
+
+def sift(name, f, eps):
+    t, w = points[name]
+    return np.sum(w * f(eps * t))
+
+# 1) 손 계산: 상자 함수열과 f = 5 + 2x - 12x^2
+poly = lambda x: 5 + 2 * x - 12 * x**2
+for eps, value in [(1, 4), (1/2, 4.75), (1/4, 4.9375)]:
+    assert abs(sift("상자", poly, eps) - value) &lt; 1e-8
+
+# 2) 넓히기: f = cos x / (1 + x^2), f(0) = 1, f''(0) = -3
+f = lambda x: np.cos(x) / (1 + x**2)
+widths = [0.4, 0.2, 0.1, 0.05, 0.025]
+print("오차 f(0) - ∫δ_ε f dx")
+print("   ε       상자       가우스     로런츠")
+errors = {k: [1 - sift(k, f, e) for e in widths] for k in points}
+for i, e in enumerate(widths):
+    print(f"{e:5.3f}", *(f"{errors[k][i]:10.6f}" for k in points))
+print("ε을 절반으로 줄일 때 오차가 몇 분의 1이 되는가")
+for k in points:
+    print(f"{k}: {errors[k][-2] / errors[k][-1]:.2f}")</code></pre>
+      <pre class="code-out"><code>오차 f(0) - ∫δ_ε f dx
+   ε       상자       가우스     로런츠
+0.400   0.019520   0.169646   0.377181
+0.200   0.004969   0.053772   0.223797
+0.100   0.001248   0.014559   0.123182
+0.050   0.000312   0.003721   0.064827
+0.025   0.000078   0.000936   0.033283
+ε을 절반으로 줄일 때 오차가 몇 분의 1이 되는가
+상자: 4.00
+가우스: 3.98
+로런츠: 1.95</code></pre>
+      <p class="code-note">상자와 가우스는 \(\varepsilon\)을 절반으로 줄이면 오차가 4분의 1이 되고(\(\varepsilon^2\)에 비례), 로런츠는 절반이 될 뿐이다(\(\varepsilon\)에 비례). \(f''(0) = -3\)이므로 정리의 공식은 상자에서 \(\varepsilon^2/8\), 가우스에서 \(3\varepsilon^2/2\)를 예측한다. \(\varepsilon = 0.025\)이면 \(0.000078\)과 \(0.000938\)이고, 표의 맨 아랫줄과 거의 같다. 세 함수열의 극한은 같으므로 델타의 정의로는 무엇을 써도 되지만, 수치 계산에 쓸 때는 꼬리가 짧은 것이 유리하다.</p>
+    </div>
 
     <h3 id="s5-properties">델타의 성질</h3>
     <p>델타가 든 등식은 "적분 안에서 같다"는 뜻이므로, 성질도 적분의 치환으로 증명한다.</p>

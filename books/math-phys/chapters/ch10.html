@@ -376,6 +376,101 @@
     </figure>
 
     <div class="callout deep" data-later="cm-grad"><strong>선형화로 보이지 않는 것: 극한 순환과 혼돈</strong><p>평형점의 분류는 국소적인 그림일 뿐이다. 비선형계에는 고립된 닫힌 궤적인 <span class="term">극한 순환</span> <span class="en">(limit cycle)</span>이 있을 수 있다(판데르폴 진동자). 2차원 자율계에서는 궤적이 엇갈릴 수 없어서 운동이 평형점이나 닫힌 궤적으로 가는 것 말고는 별로 할 일이 없지만(푸앵카레-벤딕손 정리), 3차원 이상이면 초기 조건의 작은 차이가 지수적으로 커지는 <span class="term">혼돈</span> <span class="en">(chaos)</span>이 가능하다. 대기 대류의 세 변수 모형에서 이것을 보인 로렌츠의 논문(E. N. Lorenz, J. Atmos. Sci. 20, 130 (1963))이 대표적이고, 주기적으로 흔드는 감쇠 진자도 \((\theta, \Omega, \omega t)\)의 3차원계라 혼돈을 보일 수 있다. 이 주제는 고전역학 대학원 책에서 다룬다.</p></div>
+
+    <p>비선형 방정식은 대개 해를 식으로 쓸 수 없지만, 숫자로 따라갈 수는 있다. 지금 상태에서 변화율 \(\mathbf f\)를 계산해 짧은 시간 \(h\)만큼 나아가기를 되풀이하면 된다. 그림 10-4의 궤적도 이렇게 그렸다. 답을 아는 단진동에서 두 가지 방법을 손으로 한두 걸음 해 본 뒤, 컴퓨터로 감쇠 강제 진자까지 가 보자.</p>
+    <div class="box calc" id="calc-euler-two-steps"><div class="box-h">단진동을 오일러 방법과 룽게-쿠타 방법으로 한두 걸음</div>
+      <p>방정식 \(\dot{\mathbf y} = \mathbf f(t, \mathbf y)\)를 시간 간격 \(h\)로 나누어 푼다. <span class="term">오일러 방법</span> <span class="en">(Euler's method)</span>은 걸음이 시작되는 곳의 변화율을 걸음 내내 그대로 쓴다. 곧 \(\mathbf y_{n+1} = \mathbf y_n + h\,\mathbf f(t_n, \mathbf y_n)\)이다. 4차 <span class="term">룽게-쿠타 방법</span> <span class="en">(Runge–Kutta method, RK4)</span>은 걸음의 처음, 가운데(두 번), 끝에서 변화율을 재어 평균한다.</p>
+      <div class="formula">\[ \begin{aligned} \mathbf k_1 &= \mathbf f(t, \mathbf y) \\ \mathbf k_2 &= \mathbf f\big(t + \tfrac h2,\ \mathbf y + \tfrac h2\mathbf k_1\big) \\ \mathbf k_3 &= \mathbf f\big(t + \tfrac h2,\ \mathbf y + \tfrac h2\mathbf k_2\big) \\ \mathbf k_4 &= \mathbf f\big(t + h,\ \mathbf y + h\,\mathbf k_3\big) \\ \mathbf y_{\text{새}} &= \mathbf y + \tfrac h6\big(\mathbf k_1 + 2\mathbf k_2 + 2\mathbf k_3 + \mathbf k_4\big) \end{aligned} \]</div>
+      <p>단진동 \(\ddot x = -x\)를 상태 \((x, v)\)로 쓰면 \(\mathbf f = (v, -x)\)이다. \((1, 0)\)에서 출발하면 정확한 해는 \((\cos t, -\sin t)\)이다. \(h = \tfrac12\)로 계산하자.</p>
+      <p><b>계산.</b> (1) <i>오일러 방법 두 걸음.</i> \((1, 0)\)에서 \(\mathbf f = (0, -1)\)이므로 첫 걸음 뒤는 \((1, -\tfrac12)\)이다. 거기서 \(\mathbf f = (-\tfrac12, -1)\)이므로 둘째 걸음 뒤는 \((1 - \tfrac14, -\tfrac12 - \tfrac12) = (\tfrac34, -1)\)이다.</p>
+      <p>(2) <i>룽게-쿠타 방법 한 걸음.</i> 변화율을 네 번 계산한다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>변화율을 재는 상태</th><th>\(\mathbf f = (v, -x)\)</th></tr></thead>
+        <tbody>
+          <tr><td>\(\mathbf k_1\)</td><td>\((1,\ 0)\)</td><td>\((0,\ -1)\)</td></tr>
+          <tr><td>\(\mathbf k_2\)</td><td>\((1,\ -0.25)\)</td><td>\((-0.25,\ -1)\)</td></tr>
+          <tr><td>\(\mathbf k_3\)</td><td>\((0.9375,\ -0.25)\)</td><td>\((-0.25,\ -0.9375)\)</td></tr>
+          <tr><td>\(\mathbf k_4\)</td><td>\((0.875,\ -0.46875)\)</td><td>\((-0.46875,\ -0.875)\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>\(\mathbf k_1 + 2\mathbf k_2 + 2\mathbf k_3 + \mathbf k_4 = (-1.46875,\ -5.75)\)이고 여기에 \(\tfrac h6 = \tfrac1{12}\)을 곱해 \((1, 0)\)에 더한다.</p>
+      <p class="calc-result"><b>결과.</b> 오일러 방법은 \(t = 1\)에서 \((0.75, -1)\)이다. 정확한 값은 \((0.5403, -0.8415)\)이다. 룽게-쿠타 방법은 \(t = 0.5\)에서 \((0.877\,604, -0.479\,167)\)이다. 정확한 값은 \((0.877\,583, -0.479\,426)\)이다.</p>
+      <p><b>확인.</b> 단진동에서는 \(x^2 + v^2\)이 1로 일정해야 한다. 오일러 방법은 \((x + hv)^2 + (v - hx)^2 = (1 + h^2)(x^2 + v^2)\)이라 걸음마다 \(1.25\)배로 키우고, 두 걸음 뒤는 \(0.75^2 + 1^2 = 1.5625 = 1.25^2\)이다. 중심이어야 할 평형점이 불안정 나선으로 바뀐 셈이다. 룽게-쿠타 방법의 값은 \(0.877\,604^2 + 0.479\,167^2 = 0.9998\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-runge-kutta" data-run="python" data-packages="numpy" data-check="calc-euler-two-steps">
+      <div class="box-h">룽게-쿠타 방법의 오차와 감쇠 강제 진자</div>
+      <p>두 방법을 함수로 만들어 <a class="ref" href="#calc-euler-two-steps"></a>의 값을 다시 얻고, 걸음 수를 두 배씩 늘리며 \(t = 1\)에서의 오차를 잰다. 그다음 같은 함수로 \(\ddot\theta = -\sin\theta - \tfrac12\dot\theta + F\cos\tfrac{2t}{3}\)를 푼다(시간의 단위는 \(1/\omega_0\)). 처음 각만 \(0.001\ \text{rad}\) 다른 두 진자를 나란히 움직여 차이가 어떻게 되는지 본다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def euler_step(f, t, y, h):
+    return y + h * f(t, y)
+
+def rk4_step(f, t, y, h):
+    k1 = f(t, y)
+    k2 = f(t + h / 2, y + h / 2 * k1)
+    k3 = f(t + h / 2, y + h / 2 * k2)
+    k4 = f(t + h, y + h * k3)
+    return y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+
+def solve(step, f, y0, t_end, n):
+    """0부터 t_end까지 n걸음으로 나아간 마지막 상태."""
+    h, y = t_end / n, np.array(y0, dtype=float)
+    for i in range(n):
+        y = step(f, i * h, y, h)
+    return y
+
+# 1) 손 계산 10.1: x'' = -x를 상태 (x, v)로 쓴다
+def oscillator(t, y):
+    return np.array([y[1], -y[0]])
+
+y = solve(euler_step, oscillator, [1, 0], 1.0, 2)
+assert np.allclose(y, [0.75, -1.0])
+y = solve(rk4_step, oscillator, [1, 0], 0.5, 1)
+assert np.allclose(y, [0.8776042, -0.4791667], atol=1e-7)
+
+# 2) 오차의 차수: t = 1에서 정확한 해 (cos 1, -sin 1)과 비교
+exact = np.array([np.cos(1), -np.sin(1)])
+print("걸음 수   오일러     RK4")
+for n in [10, 20, 40, 80]:
+    e1 = np.linalg.norm(solve(euler_step, oscillator, [1, 0], 1, n)
+                        - exact)
+    e4 = np.linalg.norm(solve(rk4_step, oscillator, [1, 0], 1, n)
+                        - exact)
+    print(f"{n:5d}    {e1:.2e}   {e4:.2e}")
+
+# 3) 넓히기: 감쇠 강제 진자
+#    θ'' = -sin θ - 0.5 θ' + F cos(2t/3)
+def pendulum(F):
+    def f(t, y):
+        theta, omega = y
+        return np.array([omega, -np.sin(theta) - 0.5 * omega
+                         + F * np.cos(2 * t / 3)])
+    return f
+
+print("처음 각이 0.001 rad 다른 두 진자의 각의 차이")
+print("t          20       40       60")
+h = 1 / 25
+for F in [0.9, 1.15]:
+    a, b = np.array([0.2, 0.0]), np.array([0.201, 0.0])
+    line = f"F = {F:&lt;4} "
+    for i in range(60 * 25):
+        a = rk4_step(pendulum(F), i * h, a, h)
+        b = rk4_step(pendulum(F), i * h, b, h)
+        if (i + 1) % (20 * 25) == 0:       # t = 20, 40, 60
+            line += f"  {abs(a[0] - b[0]):.1e}"
+    print(line)</code></pre>
+      <pre class="code-out"><code>걸음 수   오일러     RK4
+   10    5.11e-02   8.33e-07
+   20    2.53e-02   5.21e-08
+   40    1.26e-02   3.26e-09
+   80    6.27e-03   2.03e-10
+처음 각이 0.001 rad 다른 두 진자의 각의 차이
+t          20       40       60
+F = 0.9    4.7e-05  2.8e-07  6.5e-10
+F = 1.15   3.6e-03  2.3e-02  1.2e+00</code></pre>
+      <p class="code-note">걸음을 반으로 줄이면 오일러 방법의 오차는 2분의 1, 룽게-쿠타 방법의 오차는 16분의 1로 준다. 오차가 각각 \(h\)와 \(h^4\)에 비례한다는 뜻이다. 진자는 힘의 세기에 따라 전혀 다르게 행동한다. \(F = 0.9\)이면 과도 응답이 사라져 두 진자가 같은 운동으로 모인다. \(F = 1.15\)이면 차이가 지수적으로 커져 \(t = 60\)에는 \(1\ \text{rad}\)을 넘는다. 이 상자들 앞의 콜아웃에서 말한 혼돈이다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 10.6 -->

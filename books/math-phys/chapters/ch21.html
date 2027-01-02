@@ -372,6 +372,100 @@ print(f"이산화 최소 {best:.4f} s,  사이클로이드 0.8056 s")</code></pr
     <p>라그랑주 방정식의 힘은 좌표를 마음대로 고를 수 있다는 데 있다. 예를 들어 길이 \(l\)인 진자는 각 \(\theta\) 하나로 정해지고, \(T = \tfrac12 ml^2\dot\theta^2\), \(V = -mgl\cos\theta\)이다. \(L = \tfrac12 ml^2\dot\theta^2 + mgl\cos\theta\)에 식 <a class="ref" href="#eq-lagrange-equations"></a>을 쓰면 \(ml^2\ddot\theta + mgl\sin\theta = 0\)이 바로 나온다. 줄의 장력은 계산에 들어오지도 않는다. 극좌표에서 가속도를 단위 벡터의 도함수로 구하는 6장의 계산(<a href="ch06.html#ex-polar-acceleration">극좌표의 가속도</a>)도, 아래 예제처럼 라그랑지안에서는 저절로 나온다.</p>
     <div class="callout warn"><strong>\(T + V\)가 아니라 \(T - V\), 초기 조건이 아니라 두 끝</strong><p>라그랑지안은 에너지가 아니다. \(L = T + V\)로 쓰면 \(m\ddot x = +V'\)이 되어 힘의 부호가 뒤집힌다. 또 해밀턴 원리에서 고정하는 것은 출발 시각과 도착 시각의 <b>위치 둘</b>이다. 운동 방정식을 풀 때 주는 처음 위치와 처음 속도와는 다른 조건이다. 둘 다 2계 방정식의 상수 두 개를 정하는 방법일 뿐이고, 변분을 할 때는 끝점 고정이 부분 적분의 경계 항을 없애 준다.</p></div>
 
+    <p>21.4절에서는 곡선을 꺾은선으로 바꾸어 강하 시간을 줄였다. 작용에도 같은 일을 할 수 있다. 꼭짓점이 하나뿐인 경로에서는 작용이 숫자 하나의 함수가 되므로 손으로 정지점을 찾을 수 있다. 꼭짓점을 늘리는 일은 컴퓨터에 맡긴다.</p>
+    <div class="box calc" id="calc-two-segment-path"><div class="box-h">한 번 꺾인 경로로 어림한 공의 운동</div>
+      <p>질량 \(m = 1\ \text{kg}\)인 공을 위로 던졌더니 2 s 뒤에 같은 높이로 돌아왔다. 높이 \(y(t)\)를 \((0\ \text{s}, 0)\), \((1\ \text{s}, y_1)\), \((2\ \text{s}, 0)\)을 잇는 꺾은선으로 바꾸고, 작용(식 <a class="ref" href="#eq-action-1d"></a>)을 정지시키는 \(y_1\)을 찾는다. \(V = mgy\)이고 \(g = 9.81\ \text{m/s}^2\)이다.</p>
+      <p><b>계산.</b> (1) <i>운동 에너지.</i> 두 토막의 속도는 \(+y_1\)과 \(-y_1\)(m/s)로 일정하고, 각각 1 s 동안 간다. SI 단위의 숫자로 쓰면 적분은 \(\tfrac12y_1^2 + \tfrac12y_1^2 = y_1^2\)이다.</p>
+      <p>(2) <i>퍼텐셜 에너지.</i> 토막마다 높이가 0과 \(y_1\) 사이를 고르게 바뀌므로 평균 높이는 \(y_1/2\)이다. 적분은 \(\tfrac12gy_1 + \tfrac12gy_1 = gy_1\)이다.</p>
+      <p>(3) <i>정지점.</i> 작용은 \(y_1\)의 이차식이다.</p>
+      <div class="formula">\[ \begin{aligned} S(y_1) &= y_1^2 - gy_1 \\ \frac{dS}{dy_1} &= 2y_1 - g = 0 \\ y_1 &= \frac g2 = 4.905\ \text{m} \\ S &= \frac{g^2}4 - \frac{g^2}2 = -\frac{g^2}4 = -24.06\ \text{J}\cdot\text{s} \end{aligned} \]</div>
+      <p>이웃한 값과 비교하면 \(S(3) = 9 - 29.43 = -20.43\), \(S(7) = 49 - 68.67 = -19.67\)로 둘 다 더 크다. 이 경로는 꺾인 경로 가운데 작용이 가장 작다.</p>
+      <p class="calc-result"><b>결과.</b> \(y_1 = g/2 = 4.905\ \text{m}\)이고 작용은 \(-g^2/4 = -24.06\ \text{J}\cdot\text{s}\)이다.</p>
+      <p><b>확인.</b> 실제 운동은 \(y = \tfrac12g\,t(2 - t)\)이고, \(t = 1\)에서 높이가 \(g/2\)로 꼭 같다. 실제 운동의 속도는 \(g(1 - t)\)이므로 작용은 \(\int_0^2\big[\tfrac12g^2(1 - t)^2 - \tfrac12g^2t(2 - t)\big]dt = \tfrac{g^2}3 - \tfrac{2g^2}3 = -\tfrac{g^2}3 = -32.08\ \text{J}\cdot\text{s}\)이다. 매끄러운 경로까지 허락하면 작용이 더 내려가야 하므로 맞는 방향이다.</p>
+    </div>
+
+    <div class="box code" id="code-discrete-variation" data-run="python" data-packages="numpy" data-check="calc-two-segment-path">
+      <div class="box-h">꺾은선의 작용을 정지시켜 얻은 진자의 운동</div>
+      <p>시간을 \(N\)토막으로 나누고, 작용을 꼭짓점의 위치로 미분한 값이 모두 0이 되는 경로를 뉴턴 방법으로 찾는다. 공의 꼭짓점을 1개에서 15개로 늘려 작용이 \(-g^2/3\)으로 내려가는 것을 본다. 그다음 진자(\(\ddot x = -\sin x\), 시간의 단위는 \(\sqrt{l/g}\))가 \(x = 0\)에서 0.5 rad까지 정해진 시간에 가는 운동을 구한다. 얻은 경로가 진짜 운동인지는 그 처음 속도로 운동 방정식을 풀어 정해진 위치 0.5 rad에 도착하는지로 확인한다. 정지점이 극소인지도 2계 도함수 행렬의 고유값으로 살핀다. 음의 고유값이 있으면 그쪽으로 경로를 흔들 때 작용이 줄어든다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def stationary_path(x0, x1, tau, N, dV, ddV):
+    """구간을 N등분한 꺾은 경로의 작용이 정지하는 꼭짓점을 찾는다.
+    작용 = 합 [ (x[i+1]-x[i])^2/(2h) - h (V[i]+V[i+1])/2 ], m = 1"""
+    h = tau / N
+    x = np.linspace(x0, x1, N + 1)              # 처음에는 곧은 경로
+    off = np.diag(np.ones(N - 2), 1)
+    K = (2 * np.eye(N - 1) - off - off.T) / h   # 운동 에너지의 2계 도함수
+    for _ in range(50):
+        slope = (2*x[1:-1] - x[:-2] - x[2:]) / h - h * dV(x[1:-1])
+        H = K - h * np.diag(ddV(x[1:-1]))       # 작용의 2계 도함수
+        step = np.linalg.solve(H, slope)        # 뉴턴 방법
+        x[1:-1] -= step
+        if abs(step).max() &lt; 1e-12:
+            break
+    return x, h, np.linalg.eigvalsh(H)
+
+def action(x, h, V):
+    kinetic = np.sum(np.diff(x)**2) / (2 * h)
+    return kinetic - h * np.sum(V(x[1:]) + V(x[:-1])) / 2
+
+# 1) 손 계산: 던져 올린 공, 꼭짓점 하나에서 시작해 늘려 간다
+g = 9.81
+
+def V(y):                # 퍼텐셜 에너지
+    return g * y
+
+def dV(y):               # V를 한 번 미분한 것
+    return g + 0 * y
+
+def ddV(y):              # 두 번 미분한 것
+    return 0 * y
+
+x, h, _ = stationary_path(0, 0, 2.0, 2, dV, ddV)
+assert abs(x[1] - 4.905) &lt; 1e-12
+assert abs(action(x, h, V) + g**2 / 4) &lt; 1e-12
+print("토막 수  작용(J s)")
+for N in [2, 4, 8, 16]:
+    x, h, _ = stationary_path(0, 0, 2.0, N, dV, ddV)
+    print(f"{N:5d}  {action(x, h, V):10.4f}")
+print(f" 실제  {-g**2 / 3:10.4f}")
+
+# 2) 넓히기: x = 0에서 0.5 rad까지 가는 진자, x'' = -sin x
+def follow(v, tau, n=2000):
+    """처음 속도 v로 출발한 운동을 룽게-쿠타법으로 따라간다."""
+    def f(s):
+        return np.array([s[1], -np.sin(s[0])])
+    s, k = np.array([0.0, v]), tau / n
+    for _ in range(n):
+        a = f(s)
+        b = f(s + k / 2 * a)
+        c = f(s + k / 2 * b)
+        d = f(s + k * c)
+        s = s + k / 6 * (a + 2 * b + 2 * c + d)
+    return s[0]
+
+print("걸린 시간  처음 속도  작용이 줄어드는 방향  도착 위치")
+for tau in [1.0, 2.0, 3.0, 4.0, 6.0, 8.0]:
+    x, h, eig = stationary_path(0, 0.5, tau, 400, np.sin, np.cos)
+    v = (x[1] - x[0]) / h
+    print(f"{tau:6.1f}  {v:10.4f}  {sum(eig &lt; 0):10d}개"
+          f"  {follow(v, tau):12.3f}")</code></pre>
+      <pre class="code-out"><code>토막 수  작용(J s)
+    2    -24.0590
+    4    -30.0738
+    8    -31.5775
+   16    -31.9534
+ 실제    -32.0787
+걸린 시간  처음 속도  작용이 줄어드는 방향  도착 위치
+   1.0      0.5926           0개         0.500
+   2.0      0.5341           0개         0.500
+   3.0      1.1367           0개         0.500
+   4.0     -0.7388           1개         0.500
+   6.0     -0.8669           1개         0.500
+   8.0      0.4949           2개         0.500</code></pre>
+      <p class="code-note">공의 작용은 토막이 두 배가 될 때마다 실제 값과의 차이가 4분의 1로 준다. 진자의 여섯 경로는 모두 0.500 rad에 도착하므로 작용의 정지점이 실제 운동이 맞다. 걸린 시간이 4이면 처음 속도가 음수다. 진자가 반대쪽으로 먼저 갔다가 돌아오는 운동이 나온 것이고, 이때는 작용이 줄어드는 방향이 하나 있다. 곧 작용은 정지하지만 최소는 아니다. '최소 작용'이라는 이름을 글자대로 믿으면 안 되는 까닭이고, 이 절 끝의 심화 상자에서 다시 다룬다.</p>
+    </div>
+
     <h3 id="s6-conservation">보존량</h3>
     <p>21.3절의 첫 적분은 역학에서 보존 법칙이 된다. 좌표 \(q_k\)에 켤레인 <span class="term">일반화 운동량</span> <span class="en">(generalized momentum)</span>을</p>
     <div class="formula" id="eq-generalized-momentum">\[ p_k = \frac{\partial L}{\partial\dot q_k} \]</div>

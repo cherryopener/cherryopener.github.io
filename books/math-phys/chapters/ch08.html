@@ -135,6 +135,70 @@
     <p>이고, \(D^k = \operatorname{diag}(1, 2^k, 3^k)\)을 끼워 곱하면</p>
     <div class="formula" id="eq-power-example">\[ A^k = \begin{pmatrix} \tfrac{1 + 3^k}{2} & \tfrac{1 - 3^k}{2} & 0 \\ \tfrac{1 - 3^k}{2} & \tfrac{1 + 3^k}{2} & 0 \\ 2^k - 1 & 2^k - 1 & 2^k \end{pmatrix} \]</div>
     <p>이다. \(k = 1\)이면 \(A\)가 되돌아온다. \(k\)가 크면 \(3^k\)이 지배하므로, \(A\)를 거듭 작용한 벡터는 가장 큰 고유값의 고유벡터 \((1, -1, 0)\) 방향으로 몰린다.</p>
+    <p>이 성질을 거꾸로 쓰면 특성 방정식을 풀지 않고도 절댓값이 가장 큰 고유값을 얻는다. 그 고유벡터 방향의 성분이 조금이라도 있는 벡터에 행렬을 거듭 곱하기만 하면 된다. 이것을 <b>거듭제곱법</b>이라 한다.</p>
+    <div class="box calc" id="calc-power-iteration"><div class="box-h">행렬을 세 번 곱해 고유값 어림하기</div>
+      <p>\(A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\)에 \(\mathbf x_0 = (1, 0)\)에서 시작해 \(\mathbf x_{k+1} = A\mathbf x_k\)를 세 번 하고, 방향과 고유값이 얼마나 빨리 잡히는지 본다. 특성 방정식 \((2 - \lambda)^2 - 1 = 0\)에서 정답은 \(\lambda = 3\)(방향 \((1, 1)\))과 \(\lambda = 1\)(방향 \((1, -1)\))이다.</p>
+      <p><b>계산.</b> (1) <i>곱하기.</i> \((1, 0) \to (2, 1) \to (5, 4) \to (14, 13)\)이다. 성분의 비는 \(0,\ \tfrac12,\ \tfrac45,\ \tfrac{13}{14}\)으로 1에 다가간다.</p>
+      <p>(2) <i>고유값 어림.</i> \(\mathbf x\)가 고유벡터이면 \(\mathbf x\cdot A\mathbf x = \lambda\,\mathbf x\cdot\mathbf x\)이다. 그래서 고유벡터에 가까운 \(\mathbf x\)에서는 몫 \(q = (\mathbf x\cdot A\mathbf x)/(\mathbf x\cdot\mathbf x)\)가 \(\lambda\)의 어림값이 된다.</p>
+      <p>\(A(14, 13) = (41, 40)\)도 구해 두면</p>
+      <div class="formula">\[ \begin{aligned} q_1 &= \frac{(2, 1)\cdot(5, 4)}{2^2 + 1^2} = \frac{14}{5} = 2.8 \\ q_2 &= \frac{(5, 4)\cdot(14, 13)}{5^2 + 4^2} = \frac{122}{41} = 2.9756 \\ q_3 &= \frac{(14, 13)\cdot(41, 40)}{14^2 + 13^2} = \frac{1094}{365} = 2.9973 \end{aligned} \]</div>
+      <p class="calc-result"><b>결과.</b> 세 번 곱한 \(\mathbf x_3 = (14, 13)\)에서 \(\lambda \approx 2.9973\)이다. 오차는 \(0.2,\ 0.0244,\ 0.0027\)로, 한 번 곱할 때마다 약 9분의 1이 된다.</p>
+      <p><b>확인.</b> \(\mathbf x_0 = \tfrac12(1, 1) + \tfrac12(1, -1)\)이므로 \(\mathbf x_k = \tfrac12\,3^k(1, 1) + \tfrac12(1, -1)\)이다. 두 방향의 계수의 비가 \(1/3^k\)로 줄고, 몫의 오차는 그 제곱인 \(1/9^k\)으로 준다. 정확히 계산하면 \(3 - q_k = 2/(9^k + 1)\)이고, \(k = 1, 2, 3\)에서 \(\tfrac2{10},\ \tfrac2{82},\ \tfrac2{730}\)이다.</p>
+    </div>
+
+    <div class="box code" id="code-power-iteration" data-run="python" data-packages="numpy" data-check="calc-power-iteration">
+      <div class="box-h">큰 행렬의 거듭제곱법</div>
+      <p>손 계산의 벡터와 몫을 확인한 다음, \(A_{ij} = 1/(1 + \lvert i - j\rvert)\)인 \(N \times N\) 행렬로 넓힌다. 서로 이어진 \(N\)개 가운데 멀리 있는 것일수록 약하게 이어진 계를 흉내 낸 행렬이다. \(N = 200\)이면 특성 다항식은 200차라 손으로 쓸 수도 없다. 곱할 때마다 벡터의 길이를 1로 맞추고, 벡터가 한 단계에 바뀌는 양이 몇 배로 줄어드는지도 잰다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def power_iteration(A, x, tol=1e-12):
+    """거듭제곱법: 고유값의 어림, 단계 수, 벡터의 변화가 줄어드는 비."""
+    x = x / np.linalg.norm(x)
+    old_change = None
+    for step in range(1, 10_000):
+        y = A @ x                       # 행렬을 한 번 곱하고
+        y = y / np.linalg.norm(y)       # 길이를 1로 맞춘다
+        change = np.linalg.norm(y - x)  # 벡터가 얼마나 바뀌었나
+        if change &gt; 1e-9 and old_change:
+            ratio = change / old_change
+        x, old_change = y, change
+        if change &lt; tol:
+            break
+    return x @ A @ x, step, ratio
+
+# 1) 손 계산: 벡터와 몫 (x·Ax)/(x·x)을 분수 그대로 따라간다
+A = np.array([[2, 1], [1, 2]])
+x = np.array([1, 0])
+for expect in [(2, 1), (5, 4), (14, 13)]:
+    x = A @ x
+    assert tuple(x) == expect
+    q = (x @ A @ x) / (x @ x)
+    print(f"x = {x}  y/x = {x[1] / x[0]:.4f}  몫 = {q:.5f}")
+assert abs(q - 1094 / 365) &lt; 1e-12
+lam, step, ratio = power_iteration(A, np.array([1, 0]))
+assert abs(lam - 3) &lt; 1e-12 and abs(ratio - 1/3) &lt; 1e-6
+
+# 2) 넓히기: N개가 서로 이어지고, 멀수록 약한 대칭 행렬
+print("   N   단계  고유값        줄어드는 비  λ2/λ1")
+for N in [3, 10, 50, 200]:
+    i = np.arange(N)
+    A = 1 / (1 + abs(i[:, None] - i[None, :]))  # A_ij = 1/(1+|i-j|)
+    lam, step, ratio = power_iteration(A, i + 1.0)
+    exact = np.linalg.eigvalsh(A)               # 검산용 라이브러리 값
+    assert abs(lam - exact[-1]) &lt; 1e-9
+    print(f"{N:4d} {step:5d}  {lam:.8f}  {ratio:8.4f}"
+          f"  {exact[-2] / exact[-1]:8.4f}")</code></pre>
+      <pre class="code-out"><code>x = [2 1]  y/x = 0.5000  몫 = 2.80000
+x = [5 4]  y/x = 0.8000  몫 = 2.97561
+x = [14 13]  y/x = 0.9286  몫 = 2.99726
+   N   단계  고유값        줄어드는 비  λ2/λ1
+   3    27  1.89314982    0.3521    0.3521
+  10    37  3.47895020    0.4753    0.4753
+  50    60  6.26985168    0.6405    0.6405
+ 200    85  8.93840212    0.7344    0.7344</code></pre>
+      <p class="code-note">\(N = 200\)에서도 행렬과 벡터를 85번 곱하면 벡터가 \(10^{-12}\)까지 변하지 않고, 고유값은 라이브러리 <code>eigvalsh</code>의 값과 \(10^{-9}\) 안에서 같다. 오른쪽 두 열은 손 계산의 1/3을 확인한 것이다. <b>벡터</b>의 오차는 한 단계에 \(\lambda_2/\lambda_1\)배로 줄고, <b>고유값</b>의 오차는 손 계산의 1/9처럼 그 제곱으로 준다. 그래서 두 고유값이 가까울수록 단계가 많이 든다.</p>
+    </div>
+
     <div class="callout deep"><strong>대각화되지 않는 행렬과 조르당 형식</strong><p>\(A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\)(밀림 변환)은 특성 다항식이 \((1 - \lambda)^2\)이라 고유값 1의 대수적 중복도가 2다. 그러나 \((A - I)\mathbf v = 0\)의 해는 \((1, 0)\) 방향뿐이라 기하적 중복도가 1이고, <a class="ref" href="#thm-diagonalization"></a>의 3에 따라 대각화되지 않는다. 이런 행렬도 \(\begin{pmatrix} \lambda & 1 \\ 0 & \lambda \end{pmatrix}\) 같은 블록을 대각선에 늘어놓은 꼴(<span class="term">조르당 형식</span> <span class="en">(Jordan normal form)</span>)과 닮았다는 것이 알려져 있다(R. A. Horn, C. R. Johnson, <i>Matrix Analysis</i>, 2nd ed., Cambridge 2013). 물리에서 이 경우는 임계 감쇠로 나타난다. \(\ddot x + 2\gamma\dot x + \gamma^2x = 0\)을 \((x, \dot x)\)의 1계 연립 방정식으로 쓰면 계수 행렬의 고유값 \(-\gamma\)가 겹치고 고유벡터는 하나뿐이어서, \(e^{-\gamma t}\) 말고 \(te^{-\gamma t}\)라는 해가 필요해진다(<a class="ref" href="#prob-defective-exponential"></a>, 10장의 <a href="ch10.html#eq-damped-oscillator">감쇠 진동자</a>).</p></div>
 
     <h3 id="s2-lens">렌즈 열과 광선의 안정성</h3>
@@ -367,6 +431,69 @@
     </figure>
     <div class="callout tip"><strong>대칭이 모드 모양을 알려 준다</strong><p>두 예제에서 고유벡터를 거의 계산 없이 얻었다. 두 물체(두 산소)를 맞바꾸는 연산 \(P\)를 해도 계가 그대로이기 때문이다. 이때 \(P\)는 \(K\), \(M\)과 교환하고, 정규 모드는 \(P\)에 대해 짝(\(P\mathbf a = \mathbf a\))이거나 홀(\(P\mathbf a = -\mathbf a\))로 고를 수 있다. CO₂에서 \((1, 0, -1)\)은 홀, \((1, 1, 1)\)과 \((1, -2m/m_{\mathrm C}, 1)\)은 짝이다. 짝인 모드끼리만 섞이므로 \(3 \times 3\) 문제가 \(2 \times 2\)와 \(1 \times 1\)로 쪼개진다. 이 생각을 8.7절에서 <a class="ref" href="#thm-simultaneous-diag"></a>으로 정확히 한다.</p></div>
     <div class="callout deep"><strong>물체가 무한히 많으면</strong><p>같은 질점을 일렬로 이은 사슬에서 \(N \to \infty\), 간격 \(\to 0\)이면 행렬은 미분 연산자 \(d^2/dx^2\)로, 고유벡터는 줄의 <a href="ch17.html#eq-string-modes">정상 모드</a>로, 식 <a class="ref" href="#eq-normal-mode-general"></a>는 푸리에 급수로 바뀐다(<a class="ref" href="#prob-ring-chain"></a>). 고유함수가 충분히 많은가는 16장의 <a href="ch16.html#thm-sl-completeness">완비성 정리</a>가 답한다.</p></div>
+
+    <p>극한으로 가기 전에 물체를 셋, 쉰으로 늘려 보면 사슬의 모드가 사인파로 바뀌는 것을 직접 볼 수 있다. 셋까지는 위에서 말한 대칭만으로 손으로 풀린다.</p>
+    <div class="box calc" id="calc-three-mass-chain"><div class="box-h">벽 사이에 매인 물체 셋의 정규 모드</div>
+      <p>질량 \(m\)인 물체 셋을 용수철 상수가 모두 \(k\)인 용수철 넷으로 잇고 양 끝을 벽에 맨다. \(\omega_0^2 = k/m\)으로 두고 \(\lambda = \omega^2/\omega_0^2\)을 구한다.</p>
+      <p><b>계산.</b> (1) <i>행렬.</i> 물체마다 양옆의 용수철 둘이 당기므로</p>
+      <div class="formula">\[ \begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}\mathbf a = \lambda\,\mathbf a \]</div>
+      <p>(2) <i>홀 모드.</i> 왼쪽과 오른쪽을 맞바꾸면 부호가 바뀌는 모양은 \((1, 0, -1)\)뿐이다. 행렬을 곱하면 \((2, 0, -2)\)이므로 \(\lambda = 2\)이다.</p>
+      <p>(3) <i>짝 모드.</i> \((1, b, 1)\)을 넣으면 첫 줄은 \(2 - b = \lambda\), 둘째 줄은 \(-2 + 2b = \lambda b\)이다. \(b = 2 - \lambda\)를 둘째 식에 넣으면 \((2 - \lambda)^2 = 2\), 곧 \(\lambda = 2 \mp \sqrt2\)이고 \(b = \pm\sqrt2\)이다.</p>
+      <p class="calc-result"><b>결과.</b> \(\omega/\omega_0 = \sqrt{2 - \sqrt2},\ \sqrt2,\ \sqrt{2 + \sqrt2} = 0.765,\ 1.414,\ 1.848\)이고, 모양은 차례로 \((1, \sqrt2, 1)\), \((1, 0, -1)\), \((1, -\sqrt2, 1)\)이다.</p>
+      <p><b>확인.</b> 고유값의 합 \(2 - \sqrt2 + 2 + 2 + \sqrt2 = 6\)은 대각합과 같고, 곱 \(2(4 - 2) = 4\)는 행렬식 \(2 \cdot 3 - 1 \cdot 2 = 4\)와 같다. \(k = 10\ \text{N/m}\), \(m = 0.10\ \text{kg}\)이면 \(\omega_0 = 10\ \text{rad/s}\)이므로 세 진동수는 \(7.65,\ 14.1,\ 18.5\ \text{rad/s}\)이다. 가장 낮은 모드에서는 셋이 함께 움직이고, 가장 높은 모드에서는 이웃끼리 반대로 움직인다.</p>
+    </div>
+
+    <div class="box code" id="code-mass-chain" data-run="python" data-packages="numpy" data-check="calc-three-mass-chain">
+      <div class="box-h">물체 50개의 사슬과 가벼운 불순물 하나</div>
+      <p>식 <a class="ref" href="#eq-generalized-symmetric"></a>의 방법으로 \(M^{-1/2}KM^{-1/2}\)의 고유값과 고유벡터를 구한다. 손 계산의 세 모드를 확인한 뒤 물체를 50개로 늘려, 셋째 모드의 모양이 사인파 \(\sin(j\theta)\)이고 진동수가 \(2\omega_0\sin(\theta/2)\), \(\theta = p\pi/(N + 1)\)인지 본다(\(p\)는 모드 번호). \(a_j = \sin j\theta\)를 넣으면 \(-a_{j-1} + 2a_j - a_{j+1} = 4\sin^2\tfrac\theta2\,a_j\)이고, 벽의 조건 \(a_{N+1} = 0\)이 \(\theta\)를 정한다. 끝으로 51개짜리 사슬에서 한가운데 물체 하나의 질량만 절반으로 바꾼다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def chain(m):
+    """양 끝이 벽에 매인 사슬(k = 1). 진동수 ω와 모드(열)를 구한다."""
+    N = len(m)
+    K = 2 * np.eye(N) - np.eye(N, k=1) - np.eye(N, k=-1)
+    s = 1 / np.sqrt(m)                  # M^(-1/2)의 대각 성분
+    w2, B = np.linalg.eigh(s[:, None] * K * s)   # 대칭 행렬로 바꿔서
+    return np.sqrt(w2), s[:, None] * B  # a = M^(-1/2) b 로 되돌린다
+
+# 1) 손 계산: 질량 셋
+w, a = chain(np.ones(3))
+r = np.sqrt(2)
+assert np.allclose(w**2, [2 - r, 2, 2 + r])
+for j, shape in enumerate([(1, r, 1), (1, 0, -1), (1, -r, 1)]):
+    assert np.allclose(a[:, j] / a[0, j], shape)
+print("N = 3: ω/ω0 =", *(f"{q:.4f}" for q in w))
+
+# 2) 넓히기: 질량 50개. 모드 번호 p마다 θ = pπ/(N+1)
+N = 50
+w, a = chain(np.ones(N))
+theta = np.arange(1, N + 1) * np.pi / (N + 1)
+assert np.allclose(w, 2 * np.sin(theta / 2))     # 분산 관계
+j = np.arange(1, N + 1)
+wave = np.sin(j * theta[2])                      # 셋째 모드는 사인파
+assert np.allclose(a[:, 2] / a[0, 2], wave / wave[0])
+print("  p    ω/ω0    (ω/ω0)/θ")
+for p in [1, 2, 10, 25, 50]:
+    print(f"{p:3d} {w[p-1]:8.4f} {w[p-1] / theta[p-1]:9.4f}")
+
+# 3) 51개 가운데 한가운데 질량만 절반으로
+m = np.ones(51)
+m[25] = 0.5
+w, a = chain(m)
+center = a[25:30, -1] / a[25, -1]                # 가장 높은 모드의 모양
+print("불순물 사슬의 가장 높은 두 진동수:", *(f"{q:.4f}" for q in w[-2:]))
+print("가운데부터의 모양:", *(f"{q:.4f}" for q in center))</code></pre>
+      <pre class="code-out"><code>N = 3: ω/ω0 = 0.7654 1.4142 1.8478
+  p    ω/ω0    (ω/ω0)/θ
+  1   0.0616    0.9998
+  2   0.1231    0.9994
+ 10   0.6063    0.9843
+ 25   1.3923    0.9041
+ 50   1.9991    0.6490
+불순물 사슬의 가장 높은 두 진동수: 1.9964 2.3094
+가운데부터의 모양: 1.0000 -0.3333 0.1111 -0.0370 0.0123</code></pre>
+      <p class="code-note">\(p\)가 작으면 \((\omega/\omega_0)/\theta\)가 1에 가깝다. 진동수가 배의 개수에 비례하므로 줄의 정상파와 같다. \(p\)가 크면 파장이 물체 간격의 몇 배로 짧아져(가장 짧은 것이 간격의 두 배다) 이 비례가 깨지고, 진동수는 \(2\omega_0\)을 넘지 못한다. 가벼운 불순물을 하나 넣으면 그 한계 위로 진동수 하나(\(2.3094\,\omega_0\))가 튀어나온다. 그 모드에서는 가운데에서 한 칸 멀어질 때마다 진폭이 \(-\tfrac13\)배가 되어, 진동이 불순물 둘레에 갇힌다. 결정 속의 가벼운 불순물 원자도 이런 국소 진동을 한다.</p>
+    </div>
   </section>
 
   <section id="s6">

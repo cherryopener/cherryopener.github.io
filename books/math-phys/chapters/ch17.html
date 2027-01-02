@@ -168,6 +168,86 @@
       <div class="formula">\[ \begin{aligned} \text{첫 항만:}\ & 20.85\ \text{V} \\ n, m \le 3:\ & 19.98\ \text{V} \\ \text{정확한 값:}\ & V_0/6 = 20.00\ \text{V} \end{aligned} \]</div>
       <p>이다. 첫 항만으로는 4.3% 크고, 네 항이면 0.11% 안에 든다. 2차원 정사각형의 중심값 \(V_0/4\)보다 작은 것은 접지된 면이 둘 더 있기 때문이다. 각 항의 분자와 분모가 모두 볼트이고 사인과 \(\sinh\)의 비는 차원이 없으므로 단위는 맞다.</p>
     </div>
+
+    <p>급수 해는 경계가 좌표면과 나란할 때의 방법이다. 경계가 조금만 복잡해지면 급수를 쓸 수 없지만, 라플라스 방정식은 "한 점의 값은 이웃의 평균"이라는 뜻이므로 격자 위에서 평균을 되풀이해 풀 수 있다. 17.2절 처음의 정사각형 관을 안쪽 점 네 개로 손으로 풀어 급수와 비교하고, 같은 방법을 코드로 옮겨 급수로 풀기 어려운 단면에 쓴다.</p>
+    <div class="box calc" id="calc-laplace-relaxation"><div class="box-h">안쪽 점 네 개로 푼 정사각형 관의 퍼텐셜</div>
+      <p>단면이 한 변 \(a\)인 정사각형 관의 윗판이 \(V_0 = 80\ \text{V}\)이고 나머지 세 판은 접지되어 있다. 각 변을 3등분하면 안쪽에 격자점이 네 개 생긴다. 이 네 점의 퍼텐셜을 구한다.</p>
+      <p><b>계산.</b> (1) <i>평균의 식.</i> <a href="ch04.html#eq-laplacian-average">4장 식 (4.41)</a>을 평면에 쓰면 \(\nabla^2V = 0\)인 점의 값은 이웃 네 점의 평균과 같다(차이는 격자 간격의 4제곱 정도다). 좌우 대칭이므로 위쪽 두 점은 같은 값 \(A\), 아래쪽 두 점은 같은 값 \(B\)이다. \(A\)의 이웃은 윗판(80), 옆판(0), 옆의 \(A\), 아래의 \(B\)이고, \(B\)의 이웃은 아랫판(0), 옆판(0), 옆의 \(B\), 위의 \(A\)이다.</p>
+      <div class="formula">\[ A = \frac{80 + A + B}{4}, \qquad B = \frac{A + B}{4} \]</div>
+      <p>(2) <i>바로 풀기.</i> 둘째 식에서 \(A = 3B\)이고, 첫 식 \(3A = 80 + B\)에 넣으면 \(8B = 80\)이다. 따라서 \(B = 10\ \text{V}\), \(A = 30\ \text{V}\)이다.</p>
+      <p>(3) <i>되풀이로 풀기.</i> 점이 많으면 연립방정식을 푸는 대신, 아무 값에서나 시작해 모든 점을 이웃의 평균으로 바꾸는 일을 되풀이한다. 0에서 시작하면</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>되풀이</th><th>\(A\) (V)</th><th>\(B\) (V)</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>1</td><td>20</td><td>0</td></tr>
+          <tr><td>2</td><td>25</td><td>5</td></tr>
+          <tr><td>3</td><td>27.5</td><td>7.5</td></tr>
+          <tr><td>4</td><td>28.75</td><td>8.75</td></tr>
+          <tr><td>…</td><td>30</td><td>10</td></tr>
+        </tbody>
+      </table></div>
+      <p>로, 첫 번째 뒤로는 오차가 \(10, 5, 2.5, 1.25\)로 한 번에 절반씩 준다. 이 방법을 <span class="term">이완법</span> <span class="en">(relaxation method)</span>이라 한다.</p>
+      <p class="calc-result"><b>결과.</b> 위쪽 두 점은 \(30\ \text{V}\), 아래쪽 두 점은 \(10\ \text{V}\)이다. 식 <a class="ref" href="#eq-rectangle-potential"></a>의 정확한 값은 \(30.46\ \text{V}\)와 \(9.54\ \text{V}\)이다.</p>
+      <p><b>확인.</b> 네 변을 차례로 \(80\ \text{V}\)로 둔 네 문제를 겹치면 안쪽은 어디나 \(80\ \text{V}\)이다. 한 격자점은 네 문제에서 위쪽 점 노릇을 두 번, 아래쪽 점 노릇을 두 번 하므로 \(2(A + B) = 80\)이어야 하고, \(30 + 10 = 40\)으로 맞는다. 정확한 값도 \(30.46 + 9.54 = 40\)으로 이 관계를 지킨다.</p>
+    </div>
+
+    <div class="box code" id="code-laplace-relaxation" data-run="python" data-packages="numpy" data-check="calc-laplace-relaxation">
+      <div class="box-h">이완법: 정사각형 관과 네모난 동축선</div>
+      <p><a class="ref" href="#calc-laplace-relaxation"></a>의 되풀이를 \(N\)등분한 격자로 넓힌다. 세 등분에서 30 V와 10 V를 확인하고, 같은 점 \((a/3, 2a/3)\)의 값이 격자를 나눌수록 급수 해로 가는지 본다. 그다음 접지한 네모난 관의 가운데에 한 변 \(a/3\)인 네모난 도체를 넣어 \(1\ \text{V}\)로 둔다. 이 단면은 변수 분리로 바로 풀리지 않지만, 코드는 값이 고정된 점을 바꾸는 것으로 끝난다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def relax(V, free, tol=1e-9):
+    """free인 점을 이웃 네 점의 평균으로 되풀이해 바꾼다."""
+    for sweep in range(1, 100001):
+        mean = (np.roll(V, 1, 0) + np.roll(V, -1, 0)
+                + np.roll(V, 1, 1) + np.roll(V, -1, 1)) / 4
+        new = np.where(free, mean, V)    # 경계의 값은 그대로 둔다
+        change = np.max(abs(new - V))
+        V = new
+        if change &lt; tol:
+            break
+    return V, sweep
+
+def box(N, top):                         # N등분한 정사각형, V[i, j]
+    V = np.zeros((N + 1, N + 1))         # i는 y 방향, j는 x 방향
+    V[N, 1:N] = top                      # 윗변만 top, 나머지는 0
+    free = np.zeros_like(V, dtype=bool)
+    free[1:N, 1:N] = True                # 안쪽 점만 바꾼다
+    return V, free
+
+# 1) 손 계산과 같은 경우: 3등분, 안쪽 점 네 개, 윗변 80 V
+V, sweep = relax(*box(3, 80.0))
+assert np.allclose(V[2, 1:3], 30) and np.allclose(V[1, 1:3], 10)
+
+# 2) 격자를 촘촘히: 급수 해와 비교 (x = a/3, y = 2a/3)
+n = np.arange(1, 80, 2)
+series = 320 / np.pi * np.sum(np.sin(n * np.pi / 3) / n
+         * np.sinh(2 * n * np.pi / 3) / np.sinh(n * np.pi))
+for N in [3, 6, 12, 24, 48]:
+    V, sweep = relax(*box(N, 80.0))
+    print(f"N={N:&lt;3} V={V[2*N//3, N//3]:.4f} V  반복 {sweep}번")
+print(f"급수  V={series:.4f} V")
+
+# 3) 네모난 동축선: 가운데 a/3짜리 정사각형 도체를 1 V로 둔다
+for N in [12, 24, 48]:
+    V, free = box(N, 0.0)
+    core = slice(N // 3, 2 * N // 3 + 1)
+    V[core, core], free[core, core] = 1.0, False
+    V, sweep = relax(V, free)
+    C = 4 * np.sum(V[1, 1:N])            # 바깥 벽으로 가는 전기장의 합
+    print(f"N={N:&lt;3} C/eps0={C:.3f}  틈 가운데 {V[N//6, N//2]:.3f} V")</code></pre>
+      <pre class="code-out"><code>N=3   V=30.0000 V  반복 35번
+N=6   V=30.3030 V  반복 156번
+N=12  V=30.4152 V  반복 602번
+N=24  V=30.4466 V  반복 2264번
+N=48  V=30.4547 V  반복 8426번
+급수  V=30.4575 V
+N=12  C/eps0=6.447  틈 가운데 0.452 V
+N=24  C/eps0=6.305  틈 가운데 0.448 V
+N=48  C/eps0=6.251  틈 가운데 0.446 V</code></pre>
+      <p class="code-note">안쪽 점 네 개의 30 V는 급수 해와 1.5%밖에 다르지 않고, 격자를 나누면 차이가 \(1/N^2\)로 준다. 대신 되풀이 횟수도 \(N^2\)에 비례해 늘어난다. 한 번의 평균은 이웃 한 칸까지만 소식을 전하고, 그 소식은 곧게 가지 않고 확산처럼 번져서 \(N\)칸을 가는 데 \(N^2\)번쯤 걸리기 때문이다(17.4절). 아래 세 줄의 \(C\)는 단위 길이당 전기용량이고, 바깥 벽 바로 안쪽의 값을 더해 벽의 전하를 구한 것이다. 마지막 열은 두 도체 사이 한가운데의 퍼텐셜로, 바깥쪽이 넓어서 \(0.5\ \text{V}\)보다 조금 낮다. 격자를 나누면 \(6.2\,\varepsilon_0\) 근처로 다가가며, 반지름 비가 3인 둥근 동축선의 \(2\pi\varepsilon_0/\ln3 = 5.7\,\varepsilon_0\)보다 조금 크다. 도체의 모서리에서 전기장이 세어 수렴은 앞의 경우보다 느리다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 17.3 -->
@@ -267,6 +347,86 @@
       <p><b>숫자로 보기.</b> \(t = 1\ \text{s}\)이면 \(\sqrt{2(4.9 \times 10^{-13})(1)}\ \text{m} = 0.99\ \mu\text{m}\), 곧 입자 지름만큼이고, 1분이면 \(\sqrt{60} = 7.7\)배인 \(7.7\ \mu\text{m}\)이다. 60배 오래 보아도 8배밖에 더 가지 않는다. (다) \(t \approx x^2/2D = (10^{-4}\ \text{m})^2/(9.8 \times 10^{-13}\ \text{m}^2/\text{s}) = 1.0 \times 10^4\ \text{s}\), 약 3시간이다. 반대로 \(\langle x^2\rangle\)과 \(t\)를 재고 \(\eta\), \(r_p\), \(T\)를 알면 이 관계에서 볼츠만 상수(곧 아보가드로 수)를 얻을 수 있다. 페랭이 원자의 실재를 확인한 실험이 이것이다(J. Perrin, Ann. Chim. Phys. (8) 18, 5 (1909)).</p>
     </div>
     <div class="callout warn"><strong>확산 방정식은 시간을 거꾸로 풀 수 없다</strong><p>식 <a class="ref" href="#eq-diffusion-modes"></a>에서 \(t\)를 음수로 두면 모드 \(n\)이 \(e^{+n^2\lvert t\rvert/\tau_1}\)로 자란다. 지금의 온도 분포에서 \(\tau_1\)만큼 과거를 계산하려 하면, 측정에 섞인 아주 작은 \(n = 100\) 성분이 \(e^{10^4}\)배로 부풀려진다. 확산은 정보를 지우는 과정이라, 지금의 상태로 처음 상태를 되살릴 수 없다. 파동 방정식은 \(t \to -t\)에 대해 대칭이므로 이런 일이 없다.</p></div>
+
+    <p>시간을 앞으로 풀 때도 비슷한 일을 겪을 수 있다. 방정식은 얌전한데 계산 방법이 짧은 파장을 부풀리는 경우다. 막대를 네 토막으로 나누어 손으로 몇 걸음 나아가 보면 무엇이 문제인지 보이고, 안전한 걸음을 알면 급수로 풀기 어려운 막대도 코드로 풀 수 있다.</p>
+    <div class="box calc" id="calc-heat-step"><div class="box-h">네 토막으로 나눈 막대의 온도와 시간 걸음의 한계</div>
+      <p><a class="ref" href="#ex-rod-cooling"></a>의 구리 막대(\(L = 0.40\ \text{m}\), 처음 100 °C, 두 끝 0 °C)를 네 토막으로 나누어 안쪽 세 점의 온도를 시간에 따라 구한다. 걸음을 작게 잡은 경우와 크게 잡은 경우를 비교한다.</p>
+      <p><b>계산.</b> (1) <i>한 걸음의 식.</i> \(\partial_tu = D\,\partial_x^2u\)의 두 도함수를 차분으로 바꾸면 \((u_j' - u_j)/\Delta t = D(u_{j+1} - 2u_j + u_{j-1})/\Delta x^2\)이다. 프라임은 \(\Delta t\) 뒤의 온도다. \(r = D\Delta t/\Delta x^2\)으로 쓰면</p>
+      <div class="formula">\[ u_j' = u_j + r\,(u_{j+1} - 2u_j + u_{j-1}) \]</div>
+      <p>이다. 대칭이므로 \(u_3 = u_1\)이고, 끝이 0이므로 \(u_1' = u_1 + r(u_2 - 2u_1)\), \(u_2' = u_2 + 2r(u_1 - u_2)\)이다.</p>
+      <p>(2) <i>\(r = \tfrac14\).</i> \(u_1' = \tfrac12u_1 + \tfrac14u_2\), \(u_2' = \tfrac12u_2 + \tfrac12u_1\)이다. (3) <i>\(r = 1\).</i> \(u_1' = u_2 - u_1\), \(u_2' = 2u_1 - u_2\)이다. 둘 다 \((100, 100)\)에서 시작한다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>걸음</th><th>\(r = \tfrac14\)의 \((u_1, u_2)\)</th><th>\(r = 1\)의 \((u_1, u_2)\)</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>\((100,\ 100)\)</td><td>\((100,\ 100)\)</td></tr>
+          <tr><td>1</td><td>\((75,\ 100)\)</td><td>\((0,\ 100)\)</td></tr>
+          <tr><td>2</td><td>\((62.5,\ 87.5)\)</td><td>\((100,\ -100)\)</td></tr>
+          <tr><td>3</td><td>\((53.125,\ 75)\)</td><td>\((-200,\ 300)\)</td></tr>
+        </tbody>
+      </table></div>
+      <p>(4) <i>왜 터지는가.</i> 이웃한 점마다 부호가 바뀌는 가장 짧은 물결 \(u_j = (-1)^j\)을 한 걸음의 식에 넣으면 \(u_{j+1} - 2u_j + u_{j-1} = -4u_j\)이므로 \(u_j' = (1 - 4r)u_j\)이다. 이 물결이 자라지 않으려면 \(\lvert1 - 4r\rvert \le 1\), 곧</p>
+      <div class="formula">\[ r = \frac{D\,\Delta t}{\Delta x^2} \le \frac12 \]</div>
+      <p>이어야 한다. 끝이 0인 막대의 가장 짧은 물결은 이것보다 조금 덜 가파르지만, 토막이 많으면 거의 같다. 그래서 \(\tfrac12\)이 안전한 한계다.</p>
+      <p class="calc-result"><b>결과.</b> 두 걸음 뒤 안쪽 세 점의 온도는 \(r = \tfrac14\)에서 \((62.5, 87.5, 62.5)\ ^\circ\text{C}\), \(r = 1\)에서 \((100, -100, 100)\ ^\circ\text{C}\)이다. 걸음은 \(r \le \tfrac12\)이 되게 잡아야 한다.</p>
+      <p><b>확인.</b> \(r = \tfrac14\)의 두 걸음은 \(\Delta x = 0.10\ \text{m}\)에서 \(2 \times \tfrac14\Delta x^2/D = 42.7\ \text{s}\)이고, 그때 식 <a class="ref" href="#eq-rod-cooling"></a>의 정확한 온도는 \((68.0, 90.9, 68.0)\ ^\circ\text{C}\)이다. 네 토막으로도 모양은 맞는다. \(r = \tfrac12\)이면 한 걸음의 식이 \(u_j' = \tfrac12(u_{j-1} + u_{j+1})\)로, 앞에서 본 랜덤 워크의 식과 똑같다. \(r\)이 그보다 크면 \(u_j\)의 계수 \(1 - 2r\)이 음수가 되어, 입자가 제자리에 남을 확률이 음수라는 뜻 없는 말이 된다.</p>
+    </div>
+
+    <div class="box code" id="code-heat-equation" data-run="python" data-packages="numpy" data-check="calc-heat-step">
+      <div class="box-h">확산 방정식의 시간 걸음과 두 금속을 이어 붙인 막대</div>
+      <p><a class="ref" href="#calc-heat-step"></a>의 한 걸음을 함수로 짜서 두 경우를 확인한다. 이어서 <a class="ref" href="#ex-rod-cooling"></a>에서 가운데가 50 °C가 된 시각 129.5초까지 토막 수를 바꾸며 풀어 본다. 마지막에는 왼쪽 반은 구리, 오른쪽 반은 강철인 막대를 푼다. 온도 대신 이웃한 두 점 사이의 칸을 지나는 열을 셈하면 열전도도가 자리마다 달라도 된다.</p>
+      <pre><code class="language-python">import numpy as np
+
+def step(u, r):                          # 시간을 한 걸음 보낸다
+    new = u.copy()                       # 양 끝의 온도는 그대로
+    new[1:-1] = u[1:-1] + r * (u[2:] - 2 * u[1:-1] + u[:-2])
+    return new
+
+def rod(N):                              # N토막, 안쪽 100도, 끝 0도
+    u = np.full(N + 1, 100.0)
+    u[0] = u[-1] = 0
+    return u
+
+# 1) 손 계산과 같은 경우: 네 토막, r = 1/4와 r = 1
+for r, hand in [(0.25, [62.5, 87.5, 62.5]), (1, [100, -100, 100])]:
+    u = step(step(rod(4), r), r)
+    assert np.allclose(u[1:-1], hand)
+
+# 2) 구리 막대 0.40 m, 129.5초 뒤의 가운데 (급수 해 50.0도)
+L, D = 0.40, 1.17e-4
+for N, r in [(4, 0.25), (10, 0.25), (40, 0.25), (40, 0.52)]:
+    dt = r * (L / N)**2 / D              # r이 시간 걸음을 정한다
+    steps = round(129.5 / dt)
+    u = rod(N)
+    for _ in range(steps):
+        u = step(u, r)
+    print(f"N={N:&lt;3} r={r:&lt;5} {steps:4d}걸음 {steps * dt:.1f} s "
+          f"가운데 {u[N // 2]:.3g}도")
+
+# 3) 왼쪽 반은 구리, 오른쪽 반은 강철: 칸마다 전도도가 다르다
+N = 40
+k = np.where(np.arange(N) &lt; N // 2, 401.0, 50.0)     # W/(m K)
+c = np.where(np.arange(N) &lt; N // 2, 3.43e6, 3.8e6)   # J/(m^3 K)
+cm = (c[1:] + c[:-1]) / 2                # 안쪽 점이 맡는 열용량
+dx = L / N
+dt = 0.25 * dx**2 / D
+u, t = rod(N), 0.0
+for stop in [60, 300, 900]:
+    while t &lt; stop:
+        flow = k * np.diff(u) / dx       # 칸마다 지나는 열
+        u[1:-1] += dt * np.diff(flow) / (cm * dx)
+        t += dt
+    j = np.argmax(u)
+    print(f"{stop:3d} s: 이음매 {u[N//2]:.1f}도, 가장 뜨거운 곳 "
+          f"x={j * dx:.2f} m ({u[j]:.1f}도)")</code></pre>
+      <pre class="code-out"><code>N=4   r=0.25     6걸음 128.2 s 가운데 46.7도
+N=10  r=0.25    38걸음 129.9 s 가운데 49.2도
+N=40  r=0.25   606걸음 129.5 s 가운데 50도
+N=40  r=0.52   291걸음 129.3 s 가운데 4.39e+08도
+ 60 s: 이음매 86.7도, 가장 뜨거운 곳 x=0.27 m (99.8도)
+300 s: 이음매 34.6도, 가장 뜨거운 곳 x=0.28 m (68.2도)
+900 s: 이음매 7.2도, 가장 뜨거운 곳 x=0.28 m (16.6도)</code></pre>
+      <p class="code-note">토막이 늘면 가운데 온도가 급수 해의 50 °C로 간다. 그러나 같은 40토막에서 \(r\)이 0.52로 한계를 조금 넘자 온도가 수억 도로 터졌다. 한계가 \(\Delta t \le \Delta x^2/2D\)이므로 토막을 두 배로 늘리면 걸음 수는 네 배가 되어야 한다. 이어 붙인 막대에서는 열을 잘 전하는 구리 쪽이 먼저 식고, 가장 뜨거운 곳이 강철 쪽 \(x \approx 0.28\ \text{m}\)으로 옮겨 간다. 식는 데도 오래 걸려, 구리 막대라면 1 °C도 남지 않았을 900초 뒤에 아직 17 °C쯤이다.</p>
+    </div>
   </section>
 
   <!-- ============================================================ 17.5 -->
