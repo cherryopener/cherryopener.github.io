@@ -3,7 +3,7 @@
    projectile · incline · atwood · banked-curve · loop · collision · rolling · damped-spring · pendulum
    oscillator · coupled · orbit · lagrange · coriolis · waves · double-slit · efield · random-walk
    heat · ising · double-pendulum · lorenz3d · qm-packet · qm-spin
-   partial-waves · euclidean-paths · lpa-flow
+   partial-waves · euclidean-paths · lpa-flow · oblique-axes
    ========================================================================== */
 (function () {
   "use strict";
@@ -3560,6 +3560,230 @@
       S.button("k = 0으로", () => { stop(); st.t = 1; cK.set(1, false); move(); });
       vis(); compute();
       const lp = S.loop((dt) => { st.t = Math.min(1, st.t + dt / 8); cK.set(st.t, false); if (st.t >= 1) stop(); move(); });
+    },
+  });
+  /* ======================================================================
+     28. 비스듬한 축 (위 지수와 아래 지수, 상대성이론 1장)
+     ====================================================================== */
+  // 상태는 모두 직교 성분 (가로, 세로)로 들고, 판독 칸의 성분은 기저에서 다시 구한다. 민코프스키에서 (가로, 세로) = (x, t).
+  // ω의 손잡이는 "값이 1 늘어나는 선까지의 수직 변위" d이고 ω = d/|d|²이다. 끌 수 있는 값은 0.05 눈금에 맞춘다.
+  // 페이지에서 <div data-sim="oblique-axes" data-preset="hand|unit|boost"></div>로 처음 상황을 고른다.
+  Lab.register({
+    id: "oblique-axes", field: "phys", thumb: "surface", layout: "stack",
+    title: "비스듬한 축 — 기저를 끌어도 변하지 않는 수",
+    desc: "기저 벡터와 화살표와 묶음을 직접 끌어, 위 지수와 아래 지수의 성분이 반대로 변하는 동안 축약 ω(V)는 그대로인 것을 봅니다. 계량을 바꾸면 화살표에 짝지은 묶음이 어떻게 놓이는지도 보입니다.",
+    tags: ["상대성이론", "텐서", "쌍대 벡터", "민코프스키"],
+    note: "해볼 것: 기저 벡터 e₁이나 e₂의 끝을 끌어 보세요. V의 성분과 ω의 성분은 모두 바뀌는데 ω(V)는 꿈쩍하지 않습니다. 선의 수를 세는 데에는 기저가 필요 없기 때문입니다. 계량을 민코프스키로 바꾸고 V를 45° 점선 위에 올리면, V에 짝지은 묶음의 선이 V와 나란해져 V가 자기 묶음을 하나도 뚫지 않습니다. 끝점은 0.05 눈금에 맞추어 움직이고, 손잡이를 고른 뒤 화살표 키로도 옮길 수 있습니다.",
+    mount(S) {
+      const PRE = {
+        hand: { L: 4, a: [2, 0], b: [1, 1], V: [3, 1], d: [0.2, 0.4], metric: "euc", pair: false, ix: ["1", "2"], pr: "" },
+        unit: { L: 4, a: [1, 0], b: [0.5, 0.5], V: [3, 1], d: [0.2, 0.4], metric: "euc", pair: false, ix: ["1", "2"], pr: "" },
+        boost: { L: 3, a: [0.75, 1.25], b: [1.25, 0.75], V: [1, 2], d: [0.5, -0.5], metric: "min", pair: true, om: false, ix: ["0", "1"], pr: "′" },
+      };
+      const st = { show: { om: true, pair: false, grid: true }, count: "V" }, first = PRE[S.el.dataset.preset] ? S.el.dataset.preset : "hand";
+      const load = (k) => { const p = PRE[k]; ["a", "b", "V", "d"].forEach((q) => (st[q] = p[q].slice())); ["L", "metric", "ix", "pr"].forEach((q) => (st[q] = p[q])); st.show.pair = p.pair; st.show.om = p.om !== false; st.tail = null; };
+      load(first);
+      const num = (x, n = 2) => { const s = (Math.round(x * 1e9) / 1e9).toFixed(n); return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−"); };
+      const snap = (x) => Math.round(x * 20) / 20, dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+      const G = { euc: [1, 1], min: [1, -1], none: null }; // 직교 성분 (가로, 세로)의 계량
+      /** 지금 상태에서 나오는 수를 모두 구한다. 기저가 나란하면 ok = false */
+      function calc() {
+        const { a, b, V, d } = st, det = a[0] * b[1] - a[1] * b[0], la = Math.hypot(...a), lb = Math.hypot(...b), dd = dot(d, d), g = G[st.metric];
+        const r = { ok: la > 0.09 && lb > 0.09 && Math.abs(det) > 0.03 * la * lb, om: [d[0] / dd, d[1] / dd], low: g && [g[0] * V[0], g[1] * V[1]] };
+        r.val = { V: dot(r.om, V), a: dot(r.om, a), b: dot(r.om, b) };
+        if (g) { r.pv = { V: dot(r.low, V), a: dot(r.low, a), b: dot(r.low, b) }; }
+        if (!r.ok) return r;
+        r.up = [(V[0] * b[1] - V[1] * b[0]) / det, (a[0] * V[1] - a[1] * V[0]) / det];
+        if (g) {
+          const ip = (p, q) => g[0] * p[0] * q[0] + g[1] * p[1] * q[1];
+          r.g = [[ip(a, a), ip(a, b)], [ip(b, a), ip(b, b)]];
+          r.dn = r.g.map((row) => dot(row, r.up)); // V_i = g_ij V^j
+        }
+        return r;
+      }
+      let R = calc();
+
+      /* ---------------------------------------------------- 화면의 틀: 왼쪽 평면, 오른쪽 판독 칸 */
+      const row = document.createElement("div"), left = document.createElement("div"), wrap = document.createElement("div"), cap = document.createElement("div");
+      row.style.cssText = "display:flex;flex-wrap:wrap;align-items:stretch";
+      left.style.cssText = "flex:3 1 330px;min-width:0;padding:6px 8px 12px;box-sizing:border-box";
+      wrap.style.cssText = "position:relative;max-width:560px;margin:0 auto";
+      cap.style.cssText = "max-width:560px;min-height:4.7em;margin:2px auto 0;padding:0 10px;font-size:13px;line-height:1.55;color:var(--text-dim);text-align:center";
+      cap.setAttribute("aria-live", "polite");
+      left.append(wrap, cap); row.append(left); S.view.append(row);
+
+      /* ---------------------------------------------------- 그림 */
+      const M = 24; // 평면 둘레의 여백. 선의 번호와 축 이름을 적는다
+      let geo = null;
+      const TIP = { a: () => st.a, b: () => st.b, V: () => st.V, d: () => [st.tail[0] + st.d[0], st.tail[1] + st.d[1]] };
+      /** 묶음 w의 선 가운데 점 q에 가장 가까운 정수 선 위로 q를 옮긴다 */
+      const onLine = (w, q) => { const v = dot(w, q), ww = dot(w, w), k = Math.round(v); return [q[0] + ((k - v) * w[0]) / ww, q[1] + ((k - v) * w[1]) / ww]; };
+      const cv = S.canvas({ parent: wrap, aspect: 1 }, (ctx, w, h) => {
+        const P = VZ.palette(), L = st.L, sc = (w - 2 * M) / (2 * L), X = (x) => w / 2 + x * sc, Y = (y) => h / 2 - y * sc;
+        geo = { X, Y, sc, iX: (p) => (p - w / 2) / sc, iY: (p) => (h / 2 - p) / sc };
+        const used = []; // 이미 적은 글자의 자리. 겹치는 글자는 적지 않는다
+        const text = (parts, spots, color, o = {}) => {
+          const size = o.size || 15; let W = 0;
+          const run = parts.map(([s, k]) => { ctx.font = k === "b" ? VZ.font(size, false, "700") : k === "i" ? "italic " + VZ.font(size, false) : k === "sub" || k === "sup" ? VZ.font(size * 0.72, false) : k === "m" ? VZ.font(size) : VZ.font(size, false); const q = { s, f: ctx.font, dy: k === "sub" ? size * 0.25 : k === "sup" ? -size * 0.35 : 0, x: W }; W += ctx.measureText(s).width; return q; });
+          for (const [cx, cy] of spots) {
+            const B = [cx - W / 2 - 2, cy - size * 0.62, cx + W / 2 + 2, cy + size * 0.68];
+            if (B[0] < 0 || B[2] > w || B[1] < 0 || B[3] > h || used.some((u) => B[0] < u[2] && u[0] < B[2] && B[1] < u[3] && u[1] < B[3])) continue;
+            used.push(B); ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+            if (!o.bare) { ctx.strokeStyle = P.bg; ctx.lineWidth = 4; run.forEach((q) => { ctx.font = q.f; ctx.strokeText(q.s, cx - W / 2 + q.x, cy + q.dy); }); }
+            ctx.fillStyle = color; run.forEach((q) => { ctx.font = q.f; ctx.fillText(q.s, cx - W / 2 + q.x, cy + q.dy); });
+            return true;
+          }
+          return false;
+        };
+        ctx.strokeStyle = P.border; ctx.lineWidth = 1; ctx.strokeRect(M, M, w - 2 * M, h - 2 * M);
+        const ax = st.metric === "min" ? ["x", "t"] : ["x", "y"];
+        text([[ax[0], "i"], [" →"]], [[w - M - 12, h - M / 2]], P.dim, { size: 13, bare: true });
+        text([["↑ "], [ax[1], "i"]], [[M + 12, M / 2]], P.dim, { size: 13, bare: true });
+
+        /** 점 p를 지나 방향 u인 직선을 평면의 네모로 자른다 */
+        const clip = (p, u) => {
+          let t0 = -1e9, t1 = 1e9;
+          for (const i of [0, 1]) { if (Math.abs(u[i]) < 1e-12) { if (Math.abs(p[i]) > L) return null; continue; } const s = [(-L - p[i]) / u[i], (L - p[i]) / u[i]].sort((x, y) => x - y); t0 = Math.max(t0, s[0]); t1 = Math.min(t1, s[1]); }
+          return t1 - t0 > 1e-6 ? [[p[0] + t0 * u[0], p[1] + t0 * u[1]], [p[0] + t1 * u[0], p[1] + t1 * u[1]]] : null;
+        };
+        const seg = (p, q) => { ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke(); };
+        const arrow = (p, q, head) => { if (Math.hypot(q[0] - p[0], q[1] - p[1]) * sc > 2) VZ.arrow(ctx, X(p[0]), Y(p[1]), X(q[0]), Y(q[1]), head); };
+        const lines = (om, f) => { const kk = Math.floor((Math.abs(om[0]) + Math.abs(om[1])) * L + 1e-9), n2 = dot(om, om); for (let k = -kk; k <= kk; k++) { const c = clip([(k * om[0]) / n2, (k * om[1]) / n2], [-om[1], om[0]]); if (c) f(k, c); } };
+        const pierced = (k, v) => k !== 0 && k * v > 0 && Math.abs(k) <= Math.abs(v) + 1e-9;
+
+        ctx.save(); ctx.beginPath(); ctx.rect(M, M, w - 2 * M, h - 2 * M); ctx.clip();
+        // 1. 기저의 격자 (쌍대 기저의 두 묶음)
+        if (R.ok && st.show.grid) {
+          const { a, b } = st, det = a[0] * b[1] - a[1] * b[0];
+          ctx.strokeStyle = VZ.alpha(P.dim, P.dark ? 0.34 : 0.3); ctx.lineWidth = 1;
+          [[b[1] / det, -b[0] / det], [-a[1] / det, a[0] / det]].forEach((th) => { if (sc / Math.hypot(...th) > 4) lines(th, (k, c) => seg(c[0], c[1])); });
+        }
+        // 2. 빛원뿔
+        if (st.metric === "min") { ctx.strokeStyle = P.faint; ctx.lineWidth = 1.6; ctx.setLineDash([2, 5]); seg([-L, -L], [L, L]); seg([-L, L], [L, -L]); ctx.setLineDash([]); }
+        // 3. 묶음: 고른 화살표가 뚫는 선은 짙게
+        const T = { V: st.V, a: st.a, b: st.b }[st.count], stacks = [];
+        if (st.show.pair && R.low && Math.hypot(...R.low) > 0.01) stacks.push({ om: R.low, col: P.ok, v: R.pv[st.count], end: 1 });
+        if (st.show.om) stacks.push({ om: R.om, col: P.accent2, v: R.val[st.count], end: 0 });
+        stacks.forEach((s) => lines(s.om, (k, c) => { const on = pierced(k, s.v); ctx.strokeStyle = on ? s.col : VZ.alpha(s.col, P.dark ? 0.5 : 0.42); ctx.lineWidth = on ? 2.2 : 1.2; seg(c[0], c[1]); }));
+        // 4. 평행사변형 분해
+        if (R.ok && st.show.grid) {
+          const p = [R.up[0] * st.a[0], R.up[0] * st.a[1]], q = [R.up[1] * st.b[0], R.up[1] * st.b[1]];
+          ctx.strokeStyle = P.accent; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]); seg([0, 0], p); seg([0, 0], q); seg(p, st.V); seg(q, st.V); ctx.setLineDash([]);
+        }
+        // 5. 손잡이의 고리(화살촉이 가리지 않게 화살표 밑에)와 화살표
+        if (!st.tail) st.tail = onLine(R.om, [-0.6 * L, -0.6 * L]);
+        Object.keys(TIP).forEach((k) => {
+          const q = TIP[k](), hd = H[k], x = X(q[0]), y = Y(q[1]), on = k !== "d" || st.show.om, col = k === "V" ? P.accent : k === "d" ? P.accent2 : P.dim;
+          hd.style.display = on ? "" : "none"; hd.style.left = x + "px"; hd.style.top = y + "px"; if (!on) return;
+          ctx.beginPath(); ctx.arc(x, y, k === st.drag ? 13 : 11, 0, 7); ctx.fillStyle = P.bg; ctx.fill(); ctx.fillStyle = VZ.alpha(col, 0.2); ctx.fill(); ctx.strokeStyle = VZ.alpha(col, 0.75); ctx.lineWidth = 1.4; ctx.stroke();
+          used.push([x - 11, y - 11, x + 11, y + 11]);
+        });
+        ctx.strokeStyle = ctx.fillStyle = P.dim; ctx.lineWidth = 2.8; arrow([0, 0], st.a, 10); arrow([0, 0], st.b, 10);
+        ctx.strokeStyle = ctx.fillStyle = P.accent; ctx.lineWidth = 3.2; arrow([0, 0], st.V, 11);
+        // 6. 뚫는 자리
+        stacks.forEach((s) => { const n = Math.floor(Math.abs(s.v) + 1e-9); ctx.fillStyle = s.col; ctx.strokeStyle = P.bg; ctx.lineWidth = 1.2; for (let k = 1; k <= n; k++) { const t = k / Math.abs(s.v); ctx.beginPath(); ctx.arc(X(t * T[0]), Y(t * T[1]), s.end ? 3.2 : 4.2, 0, 7); ctx.fill(); ctx.stroke(); } });
+        ctx.fillStyle = P.dim; ctx.beginPath(); ctx.arc(X(0), Y(0), 3.6, 0, 7); ctx.fill();
+        // 7. 값이 커지는 쪽의 작은 화살표. ω의 것은 손잡이이기도 하다
+        stacks.forEach((s) => { const p = s.end ? onLine(s.om, [0.62 * L, -0.62 * L]) : st.tail, n2 = dot(s.om, s.om), q = [p[0] + s.om[0] / n2, p[1] + s.om[1] / n2]; ctx.strokeStyle = ctx.fillStyle = s.col; ctx.lineWidth = 2.4; arrow(p, q, 7); });
+        ctx.restore();
+        // 이름: 끝점에서 화살표의 방향으로 조금 더 간 자리부터 차례로 빈 곳을 찾는다
+        const name = (parts, v, at, color) => { const n = Math.hypot(...v) || 1, u = [v[0] / n, v[1] / n], x = X(at[0]), y = Y(at[1]), s = []; for (const r of [22, 28, 35, 44]) for (const t of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2]) { const c = Math.cos(t), z = Math.sin(t); const px = x + r * (u[0] * c - u[1] * z), py = y - r * (u[0] * z + u[1] * c); if (px > M + 8 && px < w - M - 8 && py > M + 8 && py < h - M - 8) s.push([px, py]); } text(parts, s, color); };
+        [st.V, st.a, st.b].forEach((v) => { const n = Math.ceil((Math.hypot(...v) * sc) / 7); for (let i = 0; i < n; i++) { const x = X((i / n) * v[0]), y = Y((i / n) * v[1]); used.push([x - 3, y - 3, x + 3, y + 3]); } });
+        name([["V", "i"]], st.V, st.V, P.accent);
+        name([["e", "b"], [st.pr], [st.ix[0], "sub"]], st.a, st.a, P.text); name([["e", "b"], [st.pr], [st.ix[1], "sub"]], st.b, st.b, P.text);
+        if (st.show.om) name([["ω", "i"]], st.d, TIP.d(), P.accent2);
+        // 선의 번호
+        stacks.slice().reverse().forEach((s) => {
+          const step = [1, 2, 5, 10, 20, 50].find((m) => (m * sc) / Math.abs(s.om[0]) >= 21 && (m * sc) / Math.abs(s.om[1]) >= 15) || 100;
+          lines(s.om, (k, c) => {
+            if (k % step) return;
+            const e = c.slice().sort((p, q) => q[1] - p[1] || p[0] - q[0])[s.end], [x, y] = [X(e[0]), Y(e[1])], o = M / 2;
+            const side = Math.abs(Math.abs(e[1]) - L) < 1e-6 ? [x, e[1] > 0 ? y - o : y + o] : [e[0] > 0 ? x + o : x - o, y];
+            text([[String(k).replace("-", "−")]], [side], s.col, { size: 11, bare: true });
+          });
+        });
+      });
+
+      /* ---------------------------------------------------- 손잡이: 끌기(마우스·터치)와 화살표 키 */
+      // 평면의 나머지 자리에서는 페이지가 스크롤되도록 touch-action은 손잡이에서만 끈다.
+      cv.canvas.style.touchAction = "auto";
+      const H = {};
+      const nm = (k) => (k === "V" ? "화살표 V의 끝점" : k === "d" ? "묶음 ω의 손잡이(값이 1 늘어나는 선까지의 수직 변위)" : "기저 벡터 e" + st.pr + st.ix[k === "a" ? 0 : 1] + "의 끝점");
+      function put(k, p) {
+        const L = st.L, lim = (x) => VZ.clamp(snap(x), -L, L);
+        if (k !== "d") { st[k] = [lim(p[0]), lim(p[1])]; return; }
+        let d = [p[0], p[1]]; const n = Math.hypot(...d); if (n < 1e-9) return;
+        const m = VZ.clamp(n, 0.25, 0.45 * L) / n; d = [snap(d[0] * m), snap(d[1] * m)]; if (Math.hypot(...d) > 0.19) st.d = d;
+      }
+      const rest = () => { const n2 = dot(st.d, st.d); st.tail = onLine([st.d[0] / n2, st.d[1] / n2], [-0.6 * st.L, -0.6 * st.L]); };
+      const moved = (k) => { ex.set("", false); if (k !== "d" && st.count !== k) cnt.set(k, false), (st.count = k); upd(); };
+      let grab = null;
+      Object.keys(TIP).forEach((k) => {
+        const b = (H[k] = document.createElement("button"));
+        b.type = "button"; b.dataset.handle = k;
+        b.style.cssText = "position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;padding:0;border:0;border-radius:50%;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent";
+        const pos = (e) => { const r = wrap.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+        b.addEventListener("pointerdown", (e) => {
+          if (!geo || (e.pointerType === "mouse" && e.button !== 0)) return;
+          const p = pos(e); let best = k, bd = 1e9; // 손잡이가 겹치면 가장 가까운 것을 잡는다
+          Object.keys(TIP).forEach((q) => { if (q === "d" && !st.show.om) return; const t = TIP[q](), D = Math.hypot(geo.X(t[0]) - p[0], geo.Y(t[1]) - p[1]); if (D < bd - 1e-6) { bd = D; best = q; } });
+          const t = TIP[best](); grab = { k: best, id: e.pointerId, off: [geo.X(t[0]) - p[0], geo.Y(t[1]) - p[1]] }; st.drag = best;
+          b.setPointerCapture(e.pointerId); H[best].focus({ preventScroll: true }); e.preventDefault(); if (best !== "d" && st.count !== best) { cnt.set(best, false); st.count = best; } upd();
+        });
+        b.addEventListener("pointermove", (e) => {
+          if (!grab || e.pointerId !== grab.id) return;
+          const p = pos(e), q = [geo.iX(p[0] + grab.off[0]), geo.iY(p[1] + grab.off[1])];
+          put(grab.k, grab.k === "d" ? [q[0] - st.tail[0], q[1] - st.tail[1]] : q); moved(grab.k);
+        });
+        const end = (e) => { if (!grab || e.pointerId !== grab.id) return; if (grab.k === "d") rest(); grab = null; st.drag = null; upd(); };
+        b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
+        b.addEventListener("focus", () => { if (k !== "d" && !grab && st.count !== k) { cnt.set(k, false); st.count = k; upd(); } });
+        b.addEventListener("keydown", (e) => {
+          const s = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!s) return;
+          e.preventDefault(); const q = k === "d" || e.shiftKey ? 0.05 : 0.25, c = st[k]; put(k, [c[0] + q * s[0], c[1] + q * s[1]]); if (k === "d") rest(); moved(k);
+        });
+        wrap.appendChild(b);
+      });
+
+      /* ---------------------------------------------------- 범례와 판독 칸 */
+      S.legend([{ label: "화살표 <i style='all:unset;font-style:italic'>V</i>와 분해한 두 변", color: (P) => P.accent }, { label: "기저와 격자", color: (P) => P.dim }, { label: "묶음 ω", color: (P) => P.accent2 }, { label: "<i style='all:unset;font-style:italic'>V</i>에 짝지은 묶음", color: (P) => P.ok }, { label: "빛원뿔", color: (P) => P.faint, dash: true }]);
+      const set = S.stats([
+        { k: "c", label: "ω(V) = ω<sub>i</sub>V<sup>i</sup> <b>기저에 무관</b>" }, { k: "n", label: "g<sub>ij</sub>V<sup>i</sup>V<sup>j</sup> <b>기저에 무관</b>" },
+        { k: "up", label: "V의 성분 V<sup>i</sup>" }, { k: "om", label: "ω의 성분 ω<sub>i</sub>" },
+        { k: "g", label: "계량의 표 g<sub>ij</sub>" }, { k: "dn", label: "짝지은 묶음 V<sub>i</sub>" }]);
+      const ro = S.el.querySelector(".sim-readout");
+      ro.style.cssText = "flex:2 1 270px;min-width:0;border-top:0;grid-template-columns:1fr 1fr;box-shadow:0 0 0 1px var(--border)";
+      ro.querySelectorAll(".stat").forEach((e, i) => { e.style.cssText = "padding:12px 10px 12px 14px;align-content:center;min-width:0;min-height:" + (i > 3 ? 84 : 76) + "px"; e.querySelector(".v").style.cssText = "font-size:" + (i < 2 ? 19 : 14.5) + "px;white-space:nowrap"; });
+      row.append(ro);
+      const pair = (p) => "(" + num(p[0]) + ", " + num(p[1]) + ")", small = (s) => "<small style='display:block;margin:2px 0 0'>" + s + "</small>";
+      const n3 = (x) => num(x, 3).replace(/(\.\d\d)0$/, "$1"); // 두 몫의 합이 반올림 때문에 어긋나 보이지 않게 필요하면 셋째 자리까지
+      const plus = (x, y, f = n3, u = "", v = "") => f(x) + u + (/^−/.test(f(y)) ? " − " + f(-y) : " + " + f(y)) + v;
+      const ename = (k, html) => (k === "V" ? (html ? "<i>V</i>" : "V") : "<b>e</b>" + st.pr + "<sub style='line-height:0'>" + st.ix[k === "a" ? 0 : 1] + "</sub>");
+      function upd() {
+        R = calc(); const no = "—", m = !!G[st.metric];
+        set("c", num(R.val.V) + small(R.ok ? plus(R.val.a * R.up[0], R.val.b * R.up[1]) : no)); set("n", m ? num(R.ok ? dot(R.dn, R.up) : R.pv.V) + small(R.ok ? plus(R.dn[0] * R.up[0], R.dn[1] * R.up[1]) : no) : no);
+        set("up", R.ok ? pair(R.up) : no); set("om", R.ok ? pair([R.val.a, R.val.b]) : no); set("dn", R.ok && m ? pair(R.dn) : no);
+        set("g", R.ok && m ? "<span style='display:inline-grid;grid-template-columns:auto auto;gap:1px 12px;text-align:right;padding:0 7px;border:solid var(--text-dim);border-width:0 1px;border-radius:7px'>" + R.g.flat().map((x) => "<span>" + num(x) + "</span>").join("") + "</span>" : no);
+        const who = "<b style='color:var(--text)'>" + ename(st.count, true) + "</b>", pv = [], ax2 = st.metric === "min" ? "t" : "y";
+        if (st.show.om) pv.push("ω의 선 <b>" + num(R.val[st.count]) + "</b>개"); if (st.show.pair && m) pv.push("짝지은 선 <b>" + num(R.pv[st.count]) + "</b>개");
+        const cs = [who + "의 끝 (<i>x</i>, <i>" + ax2 + "</i>) = " + pair(st[st.count]), pv.length ? "뚫는 수: " + pv.join(" · ") : "",
+          !R.ok ? "두 기저 벡터가 나란해서 성분을 정할 수 없습니다." : st.show.om ? "ω = " + plus(R.om[0], R.om[1], num, " d<i>x</i>", " d<i>" + ax2 + "</i>") : ""].filter(Boolean).join("<br>");
+        if (cs !== cap.innerHTML) cap.innerHTML = cs;
+        Object.keys(H).forEach((k) => { const q = st[k]; H[k].setAttribute("aria-label", nm(k) + " (" + num(q[0]) + ", " + num(q[1]) + "). 화살표 키로 옮깁니다"); });
+        cv.redraw();
+      }
+
+      /* ---------------------------------------------------- 조절 칸 */
+      const sync = () => { met.set(st.metric, false); cP.set(st.show.pair, false); cO.set(st.show.om, false); S.controls.querySelectorAll("[data-v=a],[data-v=b]").forEach((b) => (b.innerHTML = ename(b.dataset.v))); cP.el.disabled = !G[st.metric]; };
+      const ex = S.seg({ label: "미리 놓인 예", options: [["hand", "손 계산"], ["unit", "기저를 ½배"], ["boost", "부스트한 축 β = ⅗"]], value: first, onChange: (k) => { load(k); cnt.set("V", false); st.count = "V"; sync(); upd(); } });
+      const met = S.seg({ label: "계량", options: [["none", "없음"], ["euc", "유클리드"], ["min", "민코프스키 (세로가 시간)"]], value: st.metric, onChange: (v) => { st.metric = v; st.show.pair = v !== "none"; ex.set("", false); sync(); upd(); } });
+      const cnt = S.seg({ label: "뚫는 수를 셀 화살표", options: [["V", "<i>V</i>"], ["a", ""], ["b", ""]], value: "V", onChange: (v) => { st.count = v; upd(); } });
+      const cO = S.check({ label: "묶음 ω", value: true, onChange: (v) => { st.show.om = v; upd(); } });
+      const cP = S.check({ label: "<i>V</i>에 짝지은 묶음", value: st.show.pair, onChange: (v) => { st.show.pair = v; upd(); } });
+      const cG = S.check({ label: "격자와 분해", value: true, onChange: (v) => { st.show.grid = v; upd(); } });
+      const box = document.createElement("div"); box.className = "ctrl-row"; box.style.cssText = "gap:8px 18px;grid-column:1/-1"; S.controls.style.alignItems = "start"; box.append(...[...S.controls.querySelectorAll(".check")]); S.controls.append(box);
+      cP.el = box.querySelectorAll("input")[1]; void cG;
+      sync(); upd();
     },
   });
 })();
