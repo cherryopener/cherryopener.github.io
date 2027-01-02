@@ -65,14 +65,14 @@ GUIDE에는 그 자리에 "확인 필요", ☆, "문헌"으로 표시했습니�
 | 02 | 격자 모형과 상전이 | 1 | opus/xhigh | fable/high | draft |
 | 10 | 평균 유효 작용 Γ_k | 1 | fable/high | fable/xhigh | draft |
 | 11 | Wetterich 방정식 | 1 | fable/high | fable/xhigh | draft |
-| 03 | 평균장과 란다우 이론 | 2 | opus/xhigh | fable/high | 집필 끝 |
-| 04 | 임계 현상과 보편성 | 2 | opus/xhigh | fable/high | 집필 끝 |
+| 03 | 평균장과 란다우 이론 | 2 | opus/xhigh | fable/high | draft |
+| 04 | 임계 현상과 보편성 | 2 | opus/xhigh | fable/high | draft |
 | 12 | 조절 함수 | 2 | fable/high | fable/xhigh | draft |
 | 15 | 국소 퍼텐셜 근사 | 2 | fable/high | fable/xhigh | draft |
 | 05 | 장론으로서의 통계역학 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 06 | 윌슨의 재규격화군 | 3 | opus/xhigh | fable/xhigh (유도 중심) | — |
-| 13 | 손 계산에서 코드로 | 3 | fable/high | fable/xhigh | — |
-| 16 | 다항식 근사와 고정점 | 3 | fable/high | fable/xhigh | — |
+| 13 | 손 계산에서 코드로 | 3 | fable/high | fable/xhigh | 집필 끝 |
+| 16 | 다항식 근사와 고정점 | 3 | fable/high | fable/xhigh | 집필 끝 |
 | 07 | ε 전개와 윌슨-피셔 고정점 | 4 | opus/xhigh | fable/xhigh (유도 중심) | — |
 | 14 | Claude와 함께 계산하기 | 4 | opus/xhigh | fable/high | — |
 | 17 | 퍼텐셜 전체의 수치 흐름 | 4 | fable/high | fable/xhigh | — |
